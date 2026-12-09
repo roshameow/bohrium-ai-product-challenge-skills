@@ -1,0 +1,54 @@
+{
+  "case_id": "SYNTHETIC-DEMO",
+  "result": {
+    "task": "faithful_scientific_rewrite",
+    "language": "en",
+    "scope_statement": "Synthetic E01 only; this is a format example, not an official case result.",
+    "targets": [
+      {
+        "target_id": "E01",
+        "source_locator": "synthetic#body.p0001",
+        "original_text": "E01 We plan to test blade images under three lighting conditions, and it is important to note that the acceptance threshold remains to be validated.",
+        "replacement_text": "E01 We plan to test blade images under three lighting conditions; the acceptance threshold remains to be validated.",
+        "disposition": "rewritten",
+        "issue_addressed": "Removed empty metadiscourse while retaining planned-work and pending-validation status.",
+        "change_summary": "Deleted only ‘it is important to note that’ and joined the protected propositions directly.",
+        "editor_request": "Remove formulaic framing.",
+        "highlighted_text": ["it is important to note that"],
+        "protected_propositions": [
+          "Testing is planned, not completed.",
+          "Blade images are the object.",
+          "There are three lighting conditions.",
+          "The acceptance threshold remains unvalidated."
+        ],
+        "approved_anchor_changes": [],
+        "fidelity_check": {
+          "facts": {"status": "pass", "note": "Blade images and the test action are retained."},
+          "numbers_units": {"status": "pass", "note": "The quantity three is retained."},
+          "terminology": {"status": "pass", "note": "Acceptance threshold and lighting conditions are unchanged."},
+          "direction_comparison": {"status": "not_applicable", "note": "No directional comparison is present."},
+          "conditions_exceptions": {"status": "pass", "note": "The three lighting conditions remain attached to testing."},
+          "research_status": {"status": "pass", "note": "‘plan to test’ and ‘remains to be validated’ are retained."},
+          "citations_attribution": {"status": "not_applicable", "note": "No citation or speaker attribution is present."},
+          "evidence_relation": {"status": "pass", "note": "The sentence remains a proposed validation action, not a reported result."},
+          "claim_strength_scope": {"status": "pass", "note": "No certainty or scope was added."},
+          "edit_scope": {"status": "pass", "note": "Only the synthetic numbered paragraph is represented."},
+          "new_content": {"status": "pass", "note": "No new proposition was introduced."}
+        }
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "target_id": "E01",
+      "source_locator": "synthetic#body.p0001",
+      "source_excerpt": "We plan to test blade images under three lighting conditions ... the acceptance threshold remains to be validated.",
+      "basis": "Synthetic format demonstration; all four source propositions map directly to the replacement.",
+      "comment_ids": []
+    }
+  ],
+  "status": "partial",
+  "uncertainties": [
+    "This synthetic demonstration intentionally contains only E01 and is not a fixed-case deliverable."
+  ]
+}

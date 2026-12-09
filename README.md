@@ -1,0 +1,45 @@
+# Bohrium AI Product Challenge Skills
+
+A public, self-contained collection of reusable Skills prepared for the December 2026 Bohrium AI Product Challenge.
+
+Each directory contains a complete text-only Skill package with its runtime instructions, reusable scripts or resources, synthetic examples, validation guidance, and honest limitations. The repository does **not** contain official hidden cases, prepared official answers, private evaluation traces, account data, credentials, submission receipts, or local machine configuration.
+
+## Skills
+
+| Skill | Challenge | Public package |
+|---|---|---|
+| Improving AI-like features in academic writing | [`ai-e194e609`](https://play.bohrium.com/challenge/ai-e194e609/guide) | [`skills/ai-writing-revision`](skills/ai-writing-revision) |
+| Scientific literature translation | [`product-arena-01-5a9928c1`](https://play.bohrium.com/challenge/product-arena-01-5a9928c1/guide) | [`skills/scientific-literature-translation`](skills/scientific-literature-translation) |
+| Literature screening and intelligent ranking | [`challenge-2dd1f64c`](https://play.bohrium.com/challenge/challenge-2dd1f64c/guide) | [`skills/literature-screening-ranking`](skills/literature-screening-ranking) |
+| Deep research | [`agent-f8fb8bda`](https://play.bohrium.com/challenge/agent-f8fb8bda/guide) | [`skills/deep-research`](skills/deep-research) |
+| Automatic classification of literature and research materials | [`challenge-666fefb0`](https://play.bohrium.com/challenge/challenge-666fefb0/guide) | [`skills/research-library-classification`](skills/research-library-classification) |
+| Citation and fact checking | [`challenge-cbe96f01`](https://play.bohrium.com/challenge/challenge-cbe96f01/guide) | [`skills/citation-fact-checking`](skills/citation-fact-checking) |
+
+## Using a Skill
+
+1. Open the chosen directory and read its `README.md` and `SKILL.md`.
+2. Copy that directory to the Skill location expected by your Agent environment.
+3. Run the included synthetic tests or package validator where provided.
+4. Use the Skill on your own source material and preserve honest evidence, uncertainty, and failure states.
+
+The actual competition evaluator supplies its own cases and runtime contract. Synthetic examples in this repository demonstrate interfaces and validation only; they are not competition answers or evidence of hidden-case performance.
+
+## Privacy and release scope
+
+Published:
+
+- reusable Skill instructions;
+- general-purpose scripts and schemas;
+- synthetic examples and tests;
+- public methodological references and limitations.
+
+Excluded:
+
+- tokens, API keys, cookies, phone numbers, account identifiers, and local configuration;
+- Agent session traces, logs, attempt IDs, scoring receipts, and private evidence;
+- official hidden cases, whiteboards, or generated answers;
+- machine-specific paths and deployment state.
+
+## License
+
+No open-source license is granted by default. The repository is publicly viewable for evaluation and reference. Contact the repository owner before redistribution or commercial reuse.

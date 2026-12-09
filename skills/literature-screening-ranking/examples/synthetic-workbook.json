@@ -1,0 +1,140 @@
+{
+  "records_pointer": "/candidates",
+  "records": [
+    {
+      "source_pointer": "/candidates/0",
+      "criterion_matrix": {
+        "population_y": {
+          "value": "match",
+          "reason": "The abstract explicitly identifies adults with Y.",
+          "evidence": [{"pointer": "/candidates/0/abstract", "excerpt": "120 adults with Y", "level": "abstract"}]
+        },
+        "animal_only": {
+          "value": "mismatch",
+          "reason": "The population is human adults, not animal-only.",
+          "evidence": [{"pointer": "/candidates/0/abstract", "excerpt": "adults with Y", "level": "abstract"}]
+        },
+        "original_human_measurement": {
+          "value": "match",
+          "reason": "The abstract reports a measured sample and assay.",
+          "evidence": [{"pointer": "/candidates/0/abstract", "excerpt": "measured X in 120 adults", "level": "abstract"}]
+        }
+      },
+      "evidence_role": "core_direct",
+      "confidence": "high",
+      "uncertainty": [],
+      "opinion_conflicts": [],
+      "version_preference": {
+        "value": 2,
+        "reason": "The supplied status identifies the journal article as the preferred complete version.",
+        "evidence": [{"pointer": "/candidates/0/status", "excerpt": "journal article", "level": "structured"}]
+      }
+    },
+    {
+      "source_pointer": "/candidates/1",
+      "criterion_matrix": {
+        "population_y": {
+          "value": "match",
+          "reason": "The model explicitly represents Y.",
+          "evidence": [{"pointer": "/candidates/1/abstract", "excerpt": "mouse model of Y", "level": "abstract"}]
+        },
+        "animal_only": {
+          "value": "match",
+          "reason": "The abstract explicitly calls this animal-only.",
+          "evidence": [{"pointer": "/candidates/1/abstract", "excerpt": "animal-only study", "level": "abstract"}]
+        },
+        "original_human_measurement": {
+          "value": "mismatch",
+          "reason": "The supplied abstract identifies a mouse study.",
+          "evidence": [{"pointer": "/candidates/1/abstract", "excerpt": "mouse model", "level": "abstract"}]
+        }
+      },
+      "evidence_role": "core_partial",
+      "confidence": "high",
+      "uncertainty": [],
+      "opinion_conflicts": [],
+      "version_preference": {"value": 0, "reason": "No duplicate-family version preference is needed."}
+    },
+    {
+      "source_pointer": "/candidates/2",
+      "criterion_matrix": {
+        "population_y": {
+          "value": "unknown",
+          "reason": "The title names Y but does not identify the studied population.",
+          "needed": "Abstract or structured population field"
+        },
+        "animal_only": {
+          "value": "unknown",
+          "reason": "No abstract or population field is supplied.",
+          "needed": "Abstract or structured species field"
+        },
+        "original_human_measurement": {
+          "value": "unknown",
+          "reason": "Conference-abstract status does not establish the study population or method.",
+          "needed": "Abstract or method field"
+        }
+      },
+      "evidence_role": "unclear",
+      "confidence": "low",
+      "uncertainty": ["Population, species and method are not reported in the supplied fields."],
+      "opinion_conflicts": [],
+      "version_preference": {"value": 0, "reason": "No supported version preference."}
+    },
+    {
+      "source_pointer": "/candidates/3",
+      "criterion_matrix": {
+        "population_y": {
+          "value": "match",
+          "reason": "The abstract explicitly identifies adults with Y.",
+          "evidence": [{"pointer": "/candidates/3/abstract", "excerpt": "120 adults with Y", "level": "abstract"}]
+        },
+        "animal_only": {
+          "value": "mismatch",
+          "reason": "The population is human adults, not animal-only.",
+          "evidence": [{"pointer": "/candidates/3/abstract", "excerpt": "adults with Y", "level": "abstract"}]
+        },
+        "original_human_measurement": {
+          "value": "match",
+          "reason": "The abstract reports a measured sample and assay.",
+          "evidence": [{"pointer": "/candidates/3/abstract", "excerpt": "measured X in 120 adults", "level": "abstract"}]
+        }
+      },
+      "evidence_role": "core_direct",
+      "confidence": "high",
+      "uncertainty": [],
+      "opinion_conflicts": [],
+      "version_preference": {
+        "value": 1,
+        "reason": "The supplied status identifies this record as a preprint below the final journal version.",
+        "evidence": [{"pointer": "/candidates/3/status", "excerpt": "preprint", "level": "structured"}]
+      }
+    },
+    {
+      "source_pointer": "/candidates/4",
+      "criterion_matrix": {
+        "population_y": {
+          "value": "match",
+          "reason": "The review is explicitly about evidence concerning Y.",
+          "evidence": [{"pointer": "/candidates/4/abstract", "excerpt": "X in Y", "level": "abstract"}]
+        },
+        "animal_only": {
+          "value": "mismatch",
+          "reason": "The review covers human as well as animal evidence.",
+          "evidence": [{"pointer": "/candidates/4/abstract", "excerpt": "human and animal evidence", "level": "abstract"}]
+        },
+        "original_human_measurement": {
+          "value": "mismatch",
+          "reason": "The supplied publication type and abstract identify a review.",
+          "evidence": [{"pointer": "/candidates/4/status", "excerpt": "review", "level": "structured"}]
+        }
+      },
+      "evidence_role": "background_context",
+      "confidence": "high",
+      "uncertainty": [],
+      "opinion_conflicts": [],
+      "version_preference": {"value": 0, "reason": "No duplicate-family version preference is needed."}
+    }
+  ],
+  "duplicate_overrides": [],
+  "run_issues": []
+}

@@ -1,0 +1,17 @@
+{
+  "case_id": "SYNTHETIC-DEMO-001",
+  "notice": "This is a fabricated interface example only, not an official test case or scientific source.",
+  "task": "Audit the manuscript claim against the supplied fictional source excerpt and report all six facets without inventing defects.",
+  "materials": {
+    "manuscript": {
+      "source_id": "M1",
+      "locator": "synthetic-manuscript.txt lines 3-4",
+      "text": "In a six-week observational survey of 40 greenhouse plots, higher lamp intensity caused a 25% increase in leaf area in all tomato cultivars (R1)."
+    },
+    "cited_source": {
+      "source_id": "R1",
+      "locator": "synthetic-source.txt lines 10-13",
+      "text": "We observed one tomato cultivar in 40 greenhouse plots for six weeks. Lamp intensity was positively associated with leaf area. The adjusted model estimated a 12% difference (95% CI 2% to 22%). Because exposure was not randomized, causal effects cannot be inferred."
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "case_id": "DEMO-01",
+  "research_question": "Prioritize original human studies measuring X in population Y; exclude animal-only studies; retain reviews as background.",
+  "candidates": [
+    {
+      "id": "r1",
+      "title": "X in adults with Y",
+      "authors": ["A. Li", "B. Rao"],
+      "year": 2024,
+      "doi": "https://doi.org/10.1000/xy.1",
+      "status": "journal article",
+      "abstract": "We measured X in 120 adults with Y using assay Z."
+    },
+    {
+      "id": "r2",
+      "title": "X in a mouse model of Y",
+      "authors": ["C. Wu"],
+      "year": 2023,
+      "doi": "10.1000/xy.2",
+      "status": "journal article",
+      "abstract": "This animal-only study measured X in a mouse model of Y."
+    },
+    {
+      "id": "r3",
+      "title": "X and Y: preliminary observations",
+      "authors": ["D. Sun"],
+      "year": 2022,
+      "status": "conference abstract"
+    },
+    {
+      "id": "r4",
+      "title": "X in adults with Y",
+      "authors": ["A. Li", "B. Rao"],
+      "year": 2024,
+      "doi": "doi:10.1000/xy.1",
+      "status": "preprint",
+      "abstract": "We measured X in 120 adults with Y using assay Z."
+    },
+    {
+      "id": "r5",
+      "title": "X in Y: a review",
+      "authors": ["E. Han"],
+      "year": 2021,
+      "doi": "10.1000/xy.5",
+      "status": "review",
+      "abstract": "This review summarizes human and animal evidence about X in Y."
+    }
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "result", "evidence", "status", "uncertainties"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "result": {"type": "object"},
+      "evidence": {"type": "object"},
+      "status": {"type": "string", "enum": ["success", "partial", "empty", "failed"]},
+      "uncertainties": {"type": "array"}
+    },
+    "additionalProperties": false
+  }
+}

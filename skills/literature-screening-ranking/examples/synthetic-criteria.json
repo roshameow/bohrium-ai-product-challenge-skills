@@ -1,0 +1,40 @@
+{
+  "research_question": "Prioritize original human studies measuring X in population Y; exclude animal-only studies; retain reviews as background.",
+  "search_context": {
+    "query_inputs": ["synthetic query: X AND Y"],
+    "scope": "five-record synthetic finite snapshot",
+    "date_or_source_limits": [],
+    "notes": ["Demonstration only; no live search was performed."]
+  },
+  "top_k": 3,
+  "role_order": ["core_direct", "core_partial", "supporting_method", "background_context", "unclear"],
+  "criteria": [
+    {
+      "criterion_id": "population_y",
+      "kind": "requirement",
+      "description": "The record concerns population Y.",
+      "decisive": true,
+      "unknown_action": "pending",
+      "allow_not_applicable": false,
+      "acceptable_evidence": ["abstract", "structured", "title_metadata"]
+    },
+    {
+      "criterion_id": "animal_only",
+      "kind": "exclusion",
+      "description": "The study is animal-only.",
+      "decisive": true,
+      "unknown_action": "pass",
+      "allow_not_applicable": false,
+      "acceptable_evidence": ["abstract", "structured"]
+    },
+    {
+      "criterion_id": "original_human_measurement",
+      "kind": "preference",
+      "description": "Original human measurement is preferred for core evidence.",
+      "decisive": false,
+      "unknown_action": "pass",
+      "allow_not_applicable": false,
+      "acceptable_evidence": ["abstract", "structured"]
+    }
+  ]
+}

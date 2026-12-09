@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evidence-locked scientific translation result",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["case_id", "result", "evidence", "status", "uncertainties"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "result": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["source_language", "target_language", "requested_scope", "coverage", "glossary", "segments", "quality_summary", "change_record"],
+      "properties": {
+        "source_language": {"type": "string", "minLength": 1},
+        "target_language": {"type": "string", "minLength": 1},
+        "requested_scope": {"type": "string", "minLength": 1},
+        "coverage": {
+          "type": "object",
+          "required": ["source_segment_count", "completed_segment_count", "partial_segment_count", "untranslated_segment_count", "excluded_items"],
+          "properties": {
+            "source_segment_count": {"type": "integer", "minimum": 0},
+            "completed_segment_count": {"type": "integer", "minimum": 0},
+            "partial_segment_count": {"type": "integer", "minimum": 0},
+            "untranslated_segment_count": {"type": "integer", "minimum": 0},
+            "excluded_items": {"type": "array"}
+          },
+          "additionalProperties": true
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["source_term", "target_term", "decision_basis", "occurrence_ids", "forbidden_variants", "status"],
+            "properties": {
+              "source_term": {"type": "string", "minLength": 1},
+              "target_term": {"type": "string", "minLength": 1},
+              "decision_basis": {"type": "string", "minLength": 1},
+              "occurrence_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
+              "forbidden_variants": {"type": "array", "items": {"type": "string"}},
+              "status": {"enum": ["locked", "provisional", "retain_source", "unresolved"]}
+            },
+            "additionalProperties": true
+          }
+        },
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["segment_id", "kind", "locator", "source_text", "translation", "translation_status", "translator_notes", "checks"],
+            "properties": {
+              "segment_id": {"type": "string", "minLength": 1},
+              "kind": {"type": "string", "minLength": 1},
+              "locator": {"type": "string", "minLength": 1},
+              "source_text": {"type": "string", "minLength": 1},
+              "translation": {"type": "string"},
+              "translation_status": {"enum": ["translated", "unchanged_symbolic", "partial", "untranslated"]},
+              "translator_notes": {"type": "array", "items": {"type": "string"}},
+              "checks": {
+                "type": "array",
+                "minItems": 5,
+                "items": {
+                  "type": "object",
+                  "required": ["category", "status", "notes"],
+                  "properties": {
+                    "category": {"enum": ["meaning_and_reference", "negation_modality_and_scope", "numbers_units_formulas_and_citations", "terminology", "completeness_and_alignment"]},
+                    "status": {"enum": ["pass", "not_applicable", "uncertain", "fail"]},
+                    "notes": {"type": "string", "minLength": 1}
+                  },
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "quality_summary": {"type": "object"},
+        "change_record": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["inputs", "extraction", "segment_manifest", "validation"],
+      "properties": {
+        "inputs": {"type": "array"},
+        "extraction": {"type": "array"},
+        "segment_manifest": {"type": "string", "minLength": 1},
+        "validation": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": true
+    },
+    "status": {"enum": ["success", "partial", "unable_to_determine", "failed"]},
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "segment_ids", "evidence", "impact", "required_resolution"],
+        "properties": {
+          "type": {"type": "string", "minLength": 1},
+          "segment_ids": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"type": "string", "minLength": 1},
+          "impact": {"type": "string", "minLength": 1},
+          "required_resolution": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

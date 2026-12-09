@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research library repair result",
+  "type": "object",
+  "required": ["case_id", "result", "evidence", "status", "uncertainties"],
+  "additionalProperties": true,
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "result": {
+      "type": "object",
+      "required": ["input_inventory", "organized_library", "catalog", "version_graph", "operations", "verification", "coverage"],
+      "additionalProperties": true,
+      "properties": {
+        "input_inventory": {"type": "string", "minLength": 1},
+        "organized_library": {"type": "string", "minLength": 1},
+        "catalog": {"type": "string", "minLength": 1},
+        "version_graph": {"type": "string", "minLength": 1},
+        "operations": {"type": "string", "minLength": 1},
+        "verification": {"type": "string", "minLength": 1},
+        "coverage": {
+          "type": "object",
+          "required": ["input_files", "accounted_files", "organized", "exact_duplicates", "quarantined", "skipped"],
+          "properties": {
+            "input_files": {"type": "integer", "minimum": 0},
+            "accounted_files": {"type": "integer", "minimum": 0},
+            "organized": {"type": "integer", "minimum": 0},
+            "exact_duplicates": {"type": "integer", "minimum": 0},
+            "quarantined": {"type": "integer", "minimum": 0},
+            "skipped": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_path", "sha256", "decision", "basis", "operation_result"],
+        "properties": {
+          "source_path": {"type": "string", "minLength": 1},
+          "sha256": {"type": ["string", "null"]},
+          "decision": {"enum": ["organize", "exact_duplicate", "quarantine", "skip"]},
+          "basis": {"type": "array"},
+          "operation_result": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": true
+      }
+    },
+    "status": {"enum": ["success", "partial", "unable_to_determine", "failed"]},
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_path", "issue", "impact", "recovery"],
+        "properties": {
+          "source_path": {"type": "string", "minLength": 1},
+          "issue": {"type": "string", "minLength": 1},
+          "impact": {"type": "string", "minLength": 1},
+          "recovery": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}
