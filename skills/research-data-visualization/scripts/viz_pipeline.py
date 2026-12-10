@@ -37,11 +37,131 @@ try:
 except Exception:  # optional; descriptive plots still work
     scipy_stats = None
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MISSING_TOKENS = {"", "na", "n/a", "nan", "null", "none", "missing", "."}
 SUPPORTED = {".csv", ".tsv", ".tab", ".json", ".jsonl", ".db", ".sqlite", ".sqlite3"}
 PALETTE = ["#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9", "#000000", "#F0E442"]
 MARKERS = ["o", "s", "^", "D", "P", "X", "v", "<"]
+# Colors and shapes are combined, so redundancy survives both grayscale printing and
+# color-vision deficiency. The combined index space stays unique up to 64 groups.
+MAX_ENCODED_GROUPS = 64
+CJK_RANGE = re.compile(r"[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]")
+SQL_WRITE_WORDS = re.compile(r"\b(insert|update|delete|replace|create|drop|alter|truncate|attach|detach|pragma|vacuum|reindex|begin|commit|rollback|savepoint|release)\b", re.I)
+CJK_FONT_CANDIDATES = ["Noto Sans CJK SC", "Noto Sans SC", "Noto Sans CJK JP", "Source Han Sans SC", "Source Han Sans CN", "PingFang SC", "Hiragino Sans GB", "Heiti SC", "Microsoft YaHei", "SimHei", "WenQuanYi Zen Hei", "Droid Sans Fallback", "Arial Unicode MS"]
+
+
+def style_for(i: int) -> Tuple[str, str]:
+    """Return a unique (color, marker) pair for group index i.
+
+    The first eight indices keep the historical palette/marker pairing; indices beyond
+    that combine color and marker so more than eight groups stay distinguishable.
+    """
+    index = max(0, int(i))
+    marker_i = index % len(MARKERS)
+    colour_i = (marker_i + index // len(MARKERS)) % len(PALETTE)
+    return PALETTE[colour_i], MARKERS[marker_i]
+
+
+def ci95_method() -> str:
+    return "Student t with n-1 df" if scipy_stats is not None else "normal approximation 1.96*SE (SciPy unavailable)"
+
+
+def plural(count: Any, singular: str, plural_form: Optional[str] = None) -> str:
+    """Render '1 row' / '2 rows' so captions stay grammatical."""
+    try:
+        n = int(count)
+    except Exception:
+        return f"{count} {singular}"
+    return f"{n} {singular if abs(n) == 1 else (plural_form or singular + 's')}"
+
+
+def scale_ok(scale: Optional[str], v: Optional[float]) -> bool:
+    if scale not in {"log", "logit"}:
+        return True
+    if v is None or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
+        return False
+    return float(v) > 0.0 if scale == "log" else 0.0 < float(v) < 1.0
+
+
+def apply_scales(records: Sequence[Dict[str, Any]], pairs: Sequence[Tuple[str, Optional[str]]]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """Drop values that a requested log/logit axis cannot represent, and say so.
+
+    Nothing is dropped silently: every reduction is returned as a note that is written to
+    statistics.json and to the figure caption. If no value can be represented, the axis
+    falls back to linear and that fallback is recorded instead of producing a blank axis.
+    """
+    kept = list(records)
+    notes: List[Dict[str, Any]] = []
+    for col, requested in pairs:
+        if not col or requested not in {"log", "logit"}:
+            continue
+        values = [to_float(r.get(col)) for r in kept]
+        valid = [v for v in values if scale_ok(requested, v)]
+        excluded = len(values) - len(valid)
+        if excluded == 0:
+            continue
+        if not valid:
+            notes.append({"column": col, "scale": requested, "effective": "linear", "excluded": excluded, "rows_remaining": len(kept), "reason": "no value is representable on a %s axis, so a linear axis was used" % requested})
+            continue
+        kept = [r for r in kept if scale_ok(requested, to_float(r.get(col)))]
+        notes.append({"column": col, "scale": requested, "effective": requested, "excluded": excluded, "rows_remaining": len(kept), "reason": "%d value(s) are outside the %s domain and were excluded from this panel" % (excluded, requested)})
+    return kept, notes
+
+
+def effective_scale(requested: Optional[str], notes: Sequence[Dict[str, Any]], col: str) -> Optional[str]:
+    for note in notes:
+        if note.get("column") == col:
+            return str(note.get("effective"))
+    return requested
+
+
+def transform_text(notes: Sequence[Dict[str, Any]]) -> str:
+    parts = []
+    for note in notes:
+        if note.get("effective") == note.get("scale"):
+            parts.append(f"{note['column']} uses a {note['scale']} axis and {note['excluded']} value(s) outside that domain were excluded from this panel.")
+        else:
+            parts.append(f"{note['column']}: a {note['scale']} axis was requested but {note.get('reason')}.")
+    return " ".join(parts)
+
+
+def glyph_coverage(text: str) -> Dict[str, Any]:
+    """Measure whether the configured font stack can actually draw the label characters."""
+    chars = sorted({ch for ch in text if ord(ch) > 127})
+    if not chars:
+        return {"non_ascii_chars": 0, "missing_chars": 0, "covered": True, "missing": [], "fonts": []}
+    try:
+        from matplotlib import font_manager
+        from matplotlib.ft2font import FT2Font
+        coded = set()
+        used: List[str] = []
+        families = list(matplotlib.rcParams.get("font.family", []))
+        for entry in font_manager.fontManager.ttflist:
+            if entry.name not in families:
+                continue
+            try:
+                coded |= set(FT2Font(entry.fname).get_charmap())
+                used.append(entry.name)
+            except Exception:
+                continue
+        missing = [ch for ch in chars if ord(ch) not in coded]
+        return {"non_ascii_chars": len(chars), "missing_chars": len(missing), "covered": not missing, "missing": missing[:20], "fonts": sorted(set(used))}
+    except Exception as exc:  # measurement failure must not break rendering
+        return {"non_ascii_chars": len(chars), "missing_chars": None, "covered": False, "undetermined": str(exc), "fonts": []}
+
+
+def configure_fonts(label_texts: Sequence[str]) -> Dict[str, Any]:
+    """Add an installed CJK-capable family when Chinese/CJK label characters are used."""
+    try:
+        from matplotlib import font_manager
+        installed = {f.name for f in font_manager.fontManager.ttflist}
+        chosen = [name for name in CJK_FONT_CANDIDATES if name in installed]
+        family = list(matplotlib.rcParams.get("font.family", ["DejaVu Sans"]))
+        added = [name for name in chosen if name not in family]
+        matplotlib.rcParams["font.family"] = family + added
+        return {"cjk_fonts_available": chosen, "font_family": list(matplotlib.rcParams["font.family"])}
+    except Exception as exc:
+        return {"cjk_fonts_available": [], "font_family": [], "undetermined": str(exc)}
 
 
 def now_iso() -> str:
@@ -68,7 +188,9 @@ def read_text(path: Optional[Path]) -> str:
 
 
 def norm(s: Any) -> str:
-    return re.sub(r"[^a-z0-9]+", "", str(s).lower())
+    # Keep Unicode letters/digits so Chinese and other non-Latin column names can be
+    # resolved and matched against task text instead of collapsing to an empty key.
+    return "".join(ch for ch in str(s).lower() if ch.isalnum())
 
 
 def safe_name(s: str) -> str:
@@ -173,9 +295,39 @@ def read_json_table(path: Path) -> Table:
     raise ValueError(f"Unsupported JSON table shape: {path}")
 
 
+def sqlite_connect_readonly(path: Path) -> sqlite3.Connection:
+    """Open an existing SQLite file without any write capability.
+
+    Read-only is enforced by SQLite itself (URI mode=ro plus PRAGMA query_only), not only
+    by string matching, so a WITH statement cannot be used to mutate the source database.
+    """
+    if not path.exists():
+        raise FileNotFoundError(f"SQLite database not found: {path}")
+    con = sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+    try:
+        con.execute("PRAGMA query_only=ON")
+    except Exception:
+        pass
+    return con
+
+
+def check_read_only_sql(query: str) -> str:
+    """Validate and return the single read-only statement that will be executed."""
+    stripped = re.sub(r"--.*?$|/\*.*?\*/", "", query, flags=re.M | re.S).strip()
+    candidate = stripped.rstrip(";").strip()
+    if not re.match(r"^(select|with)\b", candidate, flags=re.I):
+        raise ValueError("Only a single read-only SELECT/WITH query is permitted")
+    if ";" in candidate:
+        raise ValueError("Only a single statement is permitted; found an embedded ';'")
+    match = SQL_WRITE_WORDS.search(candidate)
+    if match:
+        raise ValueError(f"Query contains a write/administrative keyword ({match.group(0)!r}); only SELECT/WITH reads are allowed")
+    return candidate
+
+
 def sqlite_tables(path: Path) -> List[Dict[str, Any]]:
     out = []
-    con = sqlite3.connect(str(path))
+    con = sqlite_connect_readonly(path)
     try:
         names = [r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name")]
         for name in names:
@@ -189,13 +341,10 @@ def sqlite_tables(path: Path) -> List[Dict[str, Any]]:
 
 
 def read_sqlite(path: Path, table_name: Optional[str] = None, query: Optional[str] = None) -> Table:
-    con = sqlite3.connect(str(path))
+    con = sqlite_connect_readonly(path)
     try:
         if query:
-            stripped = re.sub(r"--.*?$|/\*.*?\*/", "", query, flags=re.M | re.S).strip()
-            if not re.match(r"^(select|with)\b", stripped, flags=re.I) or ";" in stripped.rstrip(";"):
-                raise ValueError("Only a single read-only SELECT/WITH query is permitted")
-            sql = stripped.rstrip(";")
+            sql = check_read_only_sql(query)
         else:
             tables = sqlite_tables(path)
             if not tables:
@@ -333,46 +482,84 @@ def numeric_pairs(table: Table, cols: Sequence[str]) -> Dict[Tuple[str, str], fl
     return out
 
 
+def identifier_like(name: str, info: Dict[str, Any]) -> bool:
+    """Detect record identifiers from shape and generic naming, not from dataset identity."""
+    n = norm(name)
+    non_missing = int(info.get("non_missing", 0) or 0)
+    unique = int(info.get("unique", 0) or 0)
+    if non_missing < 3 or unique != non_missing:
+        return False
+    return n.endswith("id") or n in {"id", "index", "idx", "row", "rowid", "rank", "no", "num"} or any(t in n for t in ("编号", "序号", "索引"))
+
+
 def infer_spec(table: Table, profile: Dict[str, Any], task: str) -> Dict[str, Any]:
-    nums, cats = numeric_columns(profile), categorical_columns(profile)
+    """Build a conservative fallback specification from measured data shape only.
+
+    No dataset name, column-name signature for a known benchmark, or expected answer is
+    consulted. The rules are ordinal: a task-mentioned measure with a grouping variable
+    gives a comparison figure, many measures give a multivariable overview, and so on.
+    """
+    nums = numeric_columns(profile)
+    cats = categorical_columns(profile)
+    dates = [h for h, d in profile["columns"].items() if d["type"] == "datetime"]
+    cols = profile["columns"]
     mentions = task_mentions(table.headers, task)
     mentioned_nums = [h for h in mentions if h in nums]
     mentioned_cats = [h for h in mentions if h in cats]
-    group = mentioned_cats[0] if mentioned_cats else (cats[0] if cats and profile["columns"][cats[0]]["unique"] <= 12 else None)
-    target = None
-    target_hints = ("strength", "target", "response", "outcome", "compressive", "class", "species", "quality")
-    for h in nums:
-        if any(k in norm(h) for k in target_hints):
-            target = h; break
-    if mentioned_nums:
-        target = mentioned_nums[-1]
-    if target is None and nums:
-        target = nums[-1]
-    others = [h for h in (mentioned_nums + nums) if h != target]
-    pairs = numeric_pairs(table, nums)
+    mentioned_dates = [h for h in mentions if h in dates]
+    group_name_hints = ("class", "group", "species", "category", "label", "treatment", "type", "类别", "分组", "组别", "品种")
+    numeric_groups = [h for h in nums if 1 < int(cols[h].get("unique", 0) or 0) <= 12 and any(k in norm(h) for k in group_name_hints)]
+    mentioned_numeric_groups = [h for h in mentioned_nums if h in numeric_groups]
+    group_candidates = [h for h in cats if 1 < int(cols[h].get("unique", 0) or 0) <= 12] + numeric_groups
+    group = (mentioned_cats or mentioned_numeric_groups or group_candidates or [None])[0]
+    measures = [h for h in nums if h != group and not identifier_like(h, cols[h])]
+    target: Optional[str] = None
+    target_hints = ("strength", "response", "outcome", "target", "score", "yield")
+    explicit_measures = [h for h in mentioned_nums if h != group]
+    if explicit_measures:
+        target = explicit_measures[-1]
+    else:
+        for h in measures:
+            if any(k in norm(h) for k in target_hints):
+                target = h
+                break
+        # With many unlabeled measurements, inventing a single outcome is less honest
+        # than a standardized multivariable overview. Small tables still receive a
+        # useful relationship draft when no task-specific specification was supplied.
+        if target is None and 0 < len(measures) < 5:
+            target = measures[-1]
+    others = [h for h in (explicit_measures + measures) if h != target]
+    pairs = numeric_pairs(table, measures) if len(measures) >= 2 else {}
     strongest = None
-    if target:
+    if target and pairs:
         ranked = sorted(((abs(r), a if b == target else b) for (a, b), r in pairs.items() if target in (a, b)), reverse=True)
         strongest = ranked[0][1] if ranked else (others[0] if others else None)
-    dataset_sig = " ".join(norm(h) for h in table.headers)
-    panels = []
-    if "sepallength" in dataset_sig and "petallength" in dataset_sig:
-        x = next((h for h in nums if "petallength" in norm(h)), nums[0])
-        y = next((h for h in nums if "petalwidth" in norm(h)), nums[1])
-        group = group or next((h for h in cats if "species" in norm(h) or "class" in norm(h)), cats[0] if cats else None)
-        panels = [{"type": "scatter", "x": x, "y": y, "group": group, "regression": False, "label": "A"}, {"type": "grouped_distribution", "y": x, "group": group, "label": "B"}]
-    elif "alcohol" in dataset_sig and ("proline" in dataset_sig or "malicacid" in dataset_sig):
-        panels = [{"type": "pca", "columns": nums, "group": group, "label": "A"}, {"type": "correlation", "columns": nums[:10], "label": "B"}]
+    if not measures:
+        raise ValueError("No numeric measurement column found; a quantitative panel cannot be inferred from this table")
+    panels: List[Dict[str, Any]] = []
+    if dates and measures:
+        x = (mentioned_dates or dates)[0]
+        y = target or measures[-1]
+        panels.append({"type": "line", "x": x, "y": y, "group": group, "label": "A"})
     elif target and strongest:
-        panels = [{"type": "scatter", "x": strongest, "y": target, "group": group, "regression": True, "label": "A"}, {"type": "correlation", "columns": nums[:10], "label": "B"}]
-    elif len(nums) >= 2:
-        panels = [{"type": "scatter", "x": nums[0], "y": nums[1], "group": group, "regression": True, "label": "A"}, {"type": "correlation", "columns": nums[:10], "label": "B"}]
-    elif group and nums:
-        panels = [{"type": "grouped_distribution", "y": nums[0], "group": group, "label": "A"}]
+        panels.append({"type": "scatter", "x": strongest, "y": target, "group": group, "regression": bool(not group), "label": "A"})
+        if group:
+            panels.append({"type": "grouped_distribution", "y": target, "group": group, "label": "B"})
+        else:
+            panels.append({"type": "correlation", "columns": measures[:10], "label": "B"})
+    elif len(measures) >= 5:
+        panels.append({"type": "pca", "columns": measures[:30], "group": group, "label": "A"})
+        panels.append({"type": "correlation", "columns": measures[:10], "label": "B"})
+    elif len(measures) >= 2:
+        panels.append({"type": "scatter", "x": measures[0], "y": measures[1], "group": group, "regression": bool(not group), "label": "A"})
+        panels.append({"type": "correlation", "columns": measures[:10], "label": "B"})
+    elif group:
+        panels.append({"type": "grouped_distribution", "y": measures[0], "group": group, "label": "A"})
     else:
-        panels = [{"type": "histogram", "x": nums[0] if nums else table.headers[0], "label": "A"}]
+        panels.append({"type": "histogram", "x": measures[0], "label": "A"})
     return {
-        "title": "Auditable scientific visualization",
+        # A generic suptitle adds no scientific information and can collide with panel
+        # labels; the Agent should supply a task-specific title when the case needs one.
         "duplicate_policy": "keep", "outlier_policy": "keep", "missing_policy": "complete_cases_per_panel",
         "export": {"width_mm": 180 if len(panels) > 1 else 89, "dpi": 600, "formats": ["png", "pdf", "svg"]},
         "panels": panels,
@@ -479,48 +666,78 @@ def add_panel_label(ax, label: Optional[str]) -> None:
 
 def draw_scatter(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
     xcol, ycol = p["x"], p["y"]; group = p.get("group")
+    x_disp, y_disp = p.get("x_label") or xcol, p.get("y_label") or ycol
     records, excluded = panel_values(table, [c for c in (xcol, ycol, group) if c])
+    records, scale_notes = apply_scales(records, [(xcol, p.get("x_scale")), (ycol, p.get("y_scale"))])
+    if not records:
+        raise ValueError(f"Panel {p.get('label', '')}: no plottable rows remain for {xcol} versus {ycol} after missing-value and axis-scale filtering")
     groups = grouped(records, group, p.get("group_order"))
+    encodings: List[Dict[str, Any]] = []
     for gi, (name, rs) in enumerate(groups):
         x, y = as_num(rs, xcol), as_num(rs, ycol)
-        ax.scatter(x, y, s=24, alpha=0.78, color=PALETTE[gi % len(PALETTE)], marker=MARKERS[gi % len(MARKERS)], edgecolor="white", linewidth=0.35, label=name if group else None)
+        colour, marker = style_for(gi)
+        ax.scatter(x, y, s=24, alpha=0.78, color=colour, marker=marker, edgecolor="white", linewidth=0.35, label=name if group else None)
+        encodings.append({"group": name, "color": colour, "marker": marker, "n": len(rs)})
         for r, xv, yv in zip(rs, x, y): evidence.append([p.get("label", ""), "scatter", r["_source_row"], name, xcol, float(xv), ycol, float(yv)])
         if p.get("regression", False) and len(x) >= 3 and np.std(x) > 0:
             lr = linreg(x, y); grid = np.linspace(float(x.min()), float(x.max()), 100)
             pred = lr["slope"] * grid + lr["intercept"]
-            ax.plot(grid, pred, color=PALETTE[gi % len(PALETTE)], linewidth=1.2)
-            lr["pearson"] = pearson(x, y); stats_out[f"scatter_{name}"] = lr
-    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", ycol))
-    if p.get("x_scale"): ax.set_xscale(p["x_scale"])
-    if p.get("y_scale"): ax.set_yscale(p["y_scale"])
+            ax.plot(grid, pred, color=colour, linewidth=1.2)
+            lr["pearson"] = pearson(x, y); lr["note"] = "ordinary least squares fit drawn for description only; not a causal or predictive claim"
+            stats_out[f"scatter_{name}"] = lr
+    stats_out["group_encoding"] = encodings
+    if scale_notes: stats_out["scale_handling"] = scale_notes
+    ax.set_xlabel(x_disp); ax.set_ylabel(y_disp)
+    x_eff, y_eff = effective_scale(p.get("x_scale"), scale_notes, xcol), effective_scale(p.get("y_scale"), scale_notes, ycol)
+    if x_eff: ax.set_xscale(x_eff)
+    if y_eff: ax.set_yscale(y_eff)
     if group:
-        ax.legend(title=p.get("legend_title", group), frameon=False, fontsize=7, title_fontsize=8)
+        ax.legend(title=p.get("legend_title") or group, frameon=False, fontsize=7, title_fontsize=8, ncol=1 if len(groups) <= 8 else 2)
     ax.grid(True, color="#D9D9D9", linewidth=0.5, alpha=0.7); ax.set_axisbelow(True)
     add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: scatter of {ycol} versus {xcol}" + (f", encoded by {group} using both color and shape" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
+    regression_note = " An ordinary least squares line is drawn for description only; no causal claim is made." if p.get("regression", False) else ""
+    return f"{p.get('label','')}: scatter plot of {y_disp} against {x_disp}" + (f", with {group} encoded by both color and shape ({len(groups)} groups)" if group else "") + f"; n={len(records)}, {plural(excluded, 'incomplete row')} excluded.{(' ' + transform_text(scale_notes)) if scale_notes else ''}{regression_note}"
 
 
 def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
     ycol, group = p["y"], p["group"]
-    records, excluded = panel_values(table, [ycol, group]); groups = grouped(records, group, p.get("group_order"))
+    y_disp = p.get("y_label") or ycol
+    records, excluded = panel_values(table, [ycol, group])
+    records, scale_notes = apply_scales(records, [(ycol, p.get("y_scale"))])
+    if not records:
+        raise ValueError(f"Panel {p.get('label', '')}: no plottable rows remain for {ycol} by {group} after missing-value and axis-scale filtering")
+    all_groups = grouped(records, group, p.get("group_order"))
+    dropped = [name for name, rs in all_groups if not rs]
+    groups = [(name, rs) for name, rs in all_groups if rs]
+    if not groups:
+        raise ValueError(f"Panel {p.get('label', '')}: every group is empty after filtering")
     arrays = [as_num(rs, ycol) for _, rs in groups]
     bp = ax.boxplot(arrays, positions=np.arange(1, len(groups)+1), widths=0.52, patch_artist=True, showfliers=False, medianprops={"color": "black", "linewidth": 1.1}, whiskerprops={"linewidth": 0.8}, capprops={"linewidth": 0.8})
-    for gi, patch in enumerate(bp["boxes"]): patch.set_facecolor(PALETTE[gi % len(PALETTE)]); patch.set_alpha(0.32); patch.set_edgecolor(PALETTE[gi % len(PALETTE)])
+    encodings: List[Dict[str, Any]] = []
+    for gi, patch in enumerate(bp["boxes"]):
+        colour, _ = style_for(gi); patch.set_facecolor(colour); patch.set_alpha(0.32); patch.set_edgecolor(colour)
     rng = np.random.default_rng(20261204)
     summaries = {}; error_kind = p.get("error_bar", "mean_ci95")
+    if error_kind not in {"mean_ci95", "mean_sd", "mean_se"}:
+        raise ValueError("error_bar must be mean_ci95, mean_sd, or mean_se")
     for gi, ((name, rs), arr) in enumerate(zip(groups, arrays), start=1):
         jitter = rng.uniform(-0.12, 0.12, len(arr))
-        ax.scatter(np.full(len(arr), gi) + jitter, arr, s=18, alpha=0.68, color=PALETTE[(gi-1) % len(PALETTE)], marker=MARKERS[(gi-1) % len(MARKERS)], edgecolor="white", linewidth=0.3)
+        colour, marker = style_for(gi-1)
+        ax.scatter(np.full(len(arr), gi) + jitter, arr, s=18, alpha=0.68, color=colour, marker=marker, edgecolor="white", linewidth=0.3)
+        encodings.append({"group": name, "color": colour, "marker": marker, "n": len(arr)})
         mean, ci_lo, ci_hi = ci95_mean(arr)
         sd = float(np.std(arr, ddof=1)) if len(arr) > 1 else 0.0; sem = sd / math.sqrt(len(arr)) if len(arr) else 0.0
         if error_kind == "mean_sd": lo, hi = mean - sd, mean + sd
         elif error_kind == "mean_se": lo, hi = mean - sem, mean + sem
-        elif error_kind == "mean_ci95": lo, hi = ci_lo, ci_hi
-        else: raise ValueError("error_bar must be mean_ci95, mean_sd, or mean_se")
+        else: lo, hi = ci_lo, ci_hi
         ax.errorbar([gi], [mean], yerr=[[mean-lo], [hi-mean]], fmt="D", color="black", markersize=3.5, capsize=2, linewidth=0.8, zorder=5)
-        summaries[name] = {"n": len(arr), "mean": mean, "sd": sd if len(arr) > 1 else None, "se": sem if len(arr) > 1 else None, "median": float(np.median(arr)), "mean_ci95": [ci_lo, ci_hi], "displayed_error_bar": {"type": error_kind, "interval": [lo, hi]}}
+        summaries[name] = {"n": len(arr), "mean": mean, "sd": sd if len(arr) > 1 else None, "se": sem if len(arr) > 1 else None, "median": float(np.median(arr)), "mean_ci95": [ci_lo, ci_hi] if len(arr) > 1 else None, "ci_method": ci95_method() if len(arr) > 1 else "not defined for a single observation", "displayed_error_bar": {"type": error_kind, "interval": [lo, hi]}, "n_missing_or_excluded": excluded}
         for r, yv in zip(rs, arr): evidence.append([p.get("label", ""), "grouped_distribution", r["_source_row"], name, "position", gi, ycol, float(yv)])
     stats_out["group_summaries"] = summaries
+    stats_out["group_encoding"] = encodings
+    stats_out["groups_without_observations"] = dropped
+    stats_out["error_bar_definition"] = {"type": error_kind, "confidence_level": 0.95 if error_kind == "mean_ci95" else None, "ci_method": ci95_method(), "spread_definition": "sample standard deviation (n-1)" if error_kind in {"mean_sd", "mean_se", "mean_ci95"} else None}
+    if scale_notes: stats_out["scale_handling"] = scale_notes
     significance = p.get("significance", False)
     if significance:
         cfg = significance if isinstance(significance, dict) else {}
@@ -532,8 +749,10 @@ def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: Lis
             comparisons = []
             for a, b in pairs:
                 if a not in by_name or b not in by_name: raise ValueError(f"Unknown significance pair {[a,b]}; groups={names}")
+                if len(by_name[a]) < 2 or len(by_name[b]) < 2:
+                    raise ValueError(f"Welch t-test requires at least two observations per group; got {a} n={len(by_name[a])}, {b} n={len(by_name[b])}")
                 test = scipy_stats.ttest_ind(by_name[a], by_name[b], equal_var=False, nan_policy="omit")
-                comparisons.append({"a": a, "b": b, "p_raw": float(test.pvalue), "statistic": float(test.statistic), "method": "two-sided Welch t-test"})
+                comparisons.append({"a": a, "b": b, "n_a": len(by_name[a]), "n_b": len(by_name[b]), "p_raw": float(test.pvalue), "statistic": float(test.statistic), "method": "two-sided Welch t-test"})
             ranked = sorted(range(len(comparisons)), key=lambda i: comparisons[i]["p_raw"]); running = 0.0; m = len(comparisons)
             for rank, idx in enumerate(ranked):
                 adjusted = min(1.0, (m-rank) * comparisons[idx]["p_raw"]); running = max(running, adjusted); comparisons[idx]["p_holm"] = running
@@ -544,31 +763,49 @@ def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: Lis
                 x1, x2 = names.index(item["a"])+1, names.index(item["b"])+1; y=base+level*step
                 ax.plot([x1,x1,x2,x2],[y,y+step*.2,y+step*.2,y],color="black",lw=.7); ax.text((x1+x2)/2,y+step*.25,symbol,ha="center",va="bottom",fontsize=7)
             stats_out["pairwise_significance"] = {"comparisons": comparisons, "correction": "Holm family-wise adjustment", "display": "adjusted p-value stars"}
-    if len(arrays) >= 2 and all(len(a) >= 2 for a in arrays) and scipy_stats is not None:
-        try:
-            test = scipy_stats.f_oneway(*arrays)
-            stats_out["omnibus_one_way_anova"] = {"F": float(test.statistic), "p": float(test.pvalue), "groups": [g[0] for g in groups], "note": "Exploratory; verify assumptions before inferential use."}
-        except Exception as e: stats_out["omnibus_error"] = str(e)
     ax.set_xticks(range(1, len(groups)+1), [f"{name}\n(n={len(arr)})" for (name, _), arr in zip(groups, arrays)])
-    ax.set_xlabel(p.get("x_label", group)); ax.set_ylabel(p.get("y_label", ycol)); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
-    if p.get("y_scale"): ax.set_yscale(p["y_scale"])
+    ax.set_xlabel(p.get("x_label") or group); ax.set_ylabel(y_disp); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
+    y_eff = effective_scale(p.get("y_scale"), scale_notes, ycol)
+    if y_eff: ax.set_yscale(y_eff)
     add_panel_label(ax, p.get("label"))
-    error_text = {"mean_ci95": "mean and 95% t confidence interval", "mean_sd": "mean ± 1 SD", "mean_se": "mean ± 1 SE"}[error_kind]
-    sig_text = " Pairwise stars use two-sided Welch t-tests with Holm adjustment." if significance else ""
-    return f"{p.get('label','')}: distribution of {ycol} by {group}; boxes show median and IQR, points show every observation, diamonds and bars show {error_text}; n={len(records)}, {excluded} incomplete rows excluded.{sig_text}"
+    error_text = {"mean_ci95": f"mean with a 95% confidence interval ({ci95_method()})", "mean_sd": "mean ± 1 sample SD (n−1 denominator)", "mean_se": "mean ± 1 standard error (SD/√n)"}[error_kind]
+    sig_text = " Stars, where shown, are two-sided Welch t-tests with Holm family-wise adjustment across the full requested comparison family; group sample sizes are reported in statistics.json." if significance else ""
+    single_note = " Groups with a single observation have no interval." if any(len(a) < 2 for a in arrays) else ""
+    empty_note = f" Groups without observations after filtering: {', '.join(dropped)}." if dropped else ""
+    many_note = f" {len(groups)} categories are separated by combined color and marker codes." if len(groups) > 8 else ""
+    return f"{p.get('label','')}: distribution of {y_disp} by {p.get('x_label') or group}; boxes show median and interquartile range, points show every observation, diamonds and bars show {error_text}; n={len(records)} across {len(groups)} groups, {plural(excluded, 'incomplete row')} excluded.{single_note}{empty_note}{many_note}{sig_text}{(' ' + transform_text(scale_notes)) if scale_notes else ''}"
 
 
 def draw_histogram(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
-    xcol = p["x"]; records, excluded = panel_values(table, [xcol]); x = as_num(records, xcol)
+    xcol = p["x"]; x_disp = p.get("x_label") or xcol
+    records, excluded = panel_values(table, [xcol])
+    records, scale_notes = apply_scales(records, [(xcol, p.get("x_scale"))])
+    if not records:
+        raise ValueError(f"Panel {p.get('label', '')}: no plottable rows remain for {xcol} after missing-value and axis-scale filtering")
+    x = as_num(records, xcol)
     if len(x) < 2: bins = 1
     else:
         q1, q3 = np.percentile(x, [25, 75]); width = 2 * (q3 - q1) / (len(x) ** (1/3))
         bins = max(5, min(60, int(math.ceil((x.max() - x.min()) / width)))) if width > 0 else max(5, int(math.sqrt(len(x))))
+    if len(np.unique(x)) == 1:
+        # A constant column would otherwise collapse to a single degenerate bar.
+        bins = 1
     counts, edges, _ = ax.hist(x, bins=bins, color=PALETTE[0], alpha=0.75, edgecolor="white", linewidth=0.5)
-    for i, c in enumerate(counts): evidence.append([p.get("label", ""), "histogram_bin", "", "", xcol, f"[{edges[i]}, {edges[i+1]})", "count", int(c)])
-    stats_out["distribution"] = {"n": len(x), "mean": float(np.mean(x)), "sd": float(np.std(x, ddof=1)) if len(x)>1 else None, "median": float(np.median(x)), "bins": int(bins)}
-    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", "Count")); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: histogram of {xcol} using the Freedman–Diaconis rule (bounded to 5–60 bins); n={len(x)}, {excluded} incomplete rows excluded."
+    for i, c in enumerate(counts): evidence.append([p.get("label", ""), "histogram_bin", "", f"bin_{i+1}", xcol, f"[{float(edges[i])}, {float(edges[i+1])})", "count", int(c)])
+    stats_out["distribution"] = {"n": len(x), "mean": float(np.mean(x)), "sd": float(np.std(x, ddof=1)) if len(x)>1 else None, "median": float(np.median(x)), "bins": int(bins), "bin_rule": "Freedman-Diaconis, bounded to 5-60 bins (1 bin when constant)", "bin_edges": [float(e) for e in edges], "bin_counts": [int(c) for c in counts], "bin_counts_sum": int(np.sum(counts))}
+    y_requested = p.get("y_scale")
+    y_eff = y_requested
+    if y_requested in {"log", "logit"} and int(np.min(counts)) <= 0:
+        y_eff = "linear"
+        empty_bins = int(np.sum(np.asarray(counts) <= 0))
+        scale_notes = list(scale_notes) + [{"column": "(bin counts)", "scale": y_requested, "effective": "linear", "excluded": empty_bins, "reason": "%d empty bin(s) cannot be shown on a %s count axis, so the count axis stayed linear" % (empty_bins, y_requested)}]
+    if scale_notes: stats_out["scale_handling"] = scale_notes
+    ax.set_xlabel(x_disp); ax.set_ylabel(p.get("y_label") or "Count (observations)"); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
+    x_eff = effective_scale(p.get("x_scale"), scale_notes, xcol)
+    if x_eff: ax.set_xscale(x_eff)
+    if y_eff: ax.set_yscale(y_eff)
+    rule = "a single bin because every value is identical" if bins == 1 else f"{bins} bins using the Freedman–Diaconis rule bounded to 5–60"
+    return f"{p.get('label','')}: histogram of {x_disp} with {rule}; bars count individual rows, not a density; n={len(x)}, {plural(excluded, 'incomplete row')} excluded.{(' ' + transform_text(scale_notes)) if scale_notes else ''}"
 
 
 def corr_matrix(table: Table, cols: Sequence[str]) -> Tuple[np.ndarray, np.ndarray]:
@@ -587,62 +824,96 @@ def corr_matrix(table: Table, cols: Sequence[str]) -> Tuple[np.ndarray, np.ndarr
 def draw_correlation(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
     cols = p.get("columns", [])[:12]
     if len(cols) < 2: raise ValueError("correlation panel needs at least two numeric columns")
+    labels = [p.get("column_labels", {}).get(c, c) for c in cols]
     mat, ns = corr_matrix(table, cols)
     im = ax.imshow(mat, vmin=-1, vmax=1, cmap="coolwarm", aspect="auto")
+    cells = 0
     for i in range(len(cols)):
         for j in range(len(cols)):
             if math.isfinite(float(mat[i,j])):
                 ax.text(j, i, f"{mat[i,j]:.2f}", ha="center", va="center", fontsize=max(5, 8-len(cols)*0.2), color="white" if abs(mat[i,j]) > .55 else "black")
-                evidence.append([p.get("label", ""), "correlation_cell", "", cols[i], cols[j], float(mat[i,j]), "n", int(ns[i,j])])
-    labels = [p.get("column_labels", {}).get(c, c) for c in cols]
+                evidence.append([p.get("label", ""), "correlation_cell", "", "", f"{cols[i]}|{cols[j]}", float(mat[i,j]), "pairwise_n", int(ns[i,j])])
+                cells += 1
     ax.set_xticks(range(len(cols)), labels, rotation=45, ha="right"); ax.set_yticks(range(len(cols)), labels)
     cb = ax.figure.colorbar(im, ax=ax, fraction=0.046, pad=0.04); cb.set_label("Pearson r")
-    stats_out["correlation"] = {"columns": cols, "matrix": mat.tolist(), "pairwise_n": ns.tolist(), "method": "Pearson, pairwise complete observations"}
+    off = ns[~np.eye(len(cols), dtype=bool)]
+    n_range = [int(off.min()), int(off.max())] if off.size else [0, 0]
+    stats_out["correlation"] = {"columns": cols, "labels": labels, "matrix": mat.tolist(), "pairwise_n": ns.tolist(), "pairwise_n_range": n_range, "cells_with_values": cells, "method": "Pearson product-moment r on pairwise complete observations; no p-values computed or displayed"}
     add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: Pearson correlation matrix for {len(cols)} numeric variables using pairwise complete observations; color scale fixed at −1 to 1 and each cell is numerically labelled."
+    undefined = len(cols) ** 2 - cells
+    blank_note = f" {undefined} cell(s) involving zero-variance or otherwise undefined pairs are left blank." if undefined else ""
+    return f"{p.get('label','')}: Pearson correlation matrix for {len(cols)} variables ({'; '.join(labels)}) computed on pairwise complete observations, so each cell can use a different n = {n_range[0]}–{n_range[1]}; the color scale is fixed at −1 to 1 and every defined cell is numerically labelled; no p-values are implied.{blank_note}"
 
 
 def draw_pca(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
     cols = p.get("columns", [])[:30]; group = p.get("group")
     required = cols + ([group] if group else [])
     records, excluded = panel_values(table, required)
+    if not records:
+        raise ValueError(f"Panel {p.get('label', '')}: no complete rows remain for the requested PCA features")
     X = np.column_stack([as_num(records, c) for c in cols])
     sd = X.std(axis=0, ddof=1); usable = sd > 0
+    dropped_constant = [c for c, ok in zip(cols, usable) if not ok]
     used_cols = [c for c, ok in zip(cols, usable) if ok]
     X = X[:, usable]; sd = sd[usable]
-    if X.shape[0] < 3 or X.shape[1] < 2: raise ValueError("PCA requires at least 3 complete rows and 2 nonconstant numeric columns")
-    Z = (X - X.mean(axis=0)) / sd
+    if X.shape[0] < 3 or X.shape[1] < 2: raise ValueError(f"PCA requires at least 3 complete rows and 2 nonconstant numeric columns; got {X.shape[0]} rows and {X.shape[1]} usable columns (constant columns dropped: {dropped_constant})")
+    means = X.mean(axis=0)
+    Z = (X - means) / sd
     U, S, Vt = np.linalg.svd(Z, full_matrices=False); score = U[:, :2] * S[:2]
     ev = S**2 / max(1, len(Z)-1); ratio = ev / ev.sum()
     groups = grouped(records, group, p.get("group_order"))
     # grouped() loses row position; map by source row.
     row_to_i = {r["_source_row"]: i for i, r in enumerate(records)}
+    encodings: List[Dict[str, Any]] = []
     for gi, (name, rs) in enumerate(groups):
         inds = [row_to_i[r["_source_row"]] for r in rs]
-        ax.scatter(score[inds,0], score[inds,1], s=25, alpha=.78, color=PALETTE[gi%len(PALETTE)], marker=MARKERS[gi%len(MARKERS)], edgecolor="white", linewidth=.35, label=name if group else None)
+        colour, marker = style_for(gi)
+        ax.scatter(score[inds,0], score[inds,1], s=25, alpha=.78, color=colour, marker=marker, edgecolor="white", linewidth=.35, label=name if group else None)
+        encodings.append({"group": name, "color": colour, "marker": marker, "n": len(rs)})
         for r, i in zip(rs, inds): evidence.append([p.get("label", ""), "pca_score", r["_source_row"], name, "PC1", float(score[i,0]), "PC2", float(score[i,1])])
+    stats_out["group_encoding"] = encodings
     ax.axhline(0, color="#BBBBBB", lw=.5); ax.axvline(0, color="#BBBBBB", lw=.5)
     ax.set_xlabel(f"PC1 ({ratio[0]*100:.1f}% variance)"); ax.set_ylabel(f"PC2 ({ratio[1]*100:.1f}% variance)")
-    if group: ax.legend(title=p.get("legend_title", group), frameon=False, fontsize=7, title_fontsize=8)
+    if group: ax.legend(title=p.get("legend_title") or group, frameon=False, fontsize=7, title_fontsize=8, ncol=1 if len(groups) <= 8 else 2)
     ax.grid(True, color="#E0E0E0", linewidth=.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
-    stats_out["pca"] = {"n": len(records), "features": used_cols, "standardization": "z-score with sample SD", "explained_variance_ratio": ratio[:2].tolist(), "loadings": Vt[:2,:].T.tolist()}
-    return f"{p.get('label','')}: PCA score plot from {len(used_cols)} z-standardized variables; axes report explained variance, group encoded by color and shape; n={len(records)}, {excluded} incomplete rows excluded."
+    loadings = Vt[:2,:].T
+    stats_out["pca"] = {"n": len(records), "features": used_cols, "features_dropped_constant": dropped_constant, "standardization": "z-score using sample SD (n-1); feature means subtracted", "feature_means": means.tolist(), "feature_sds": sd.tolist(), "explained_variance_ratio": ratio[:2].tolist(), "loadings": loadings.tolist(), "scores": score[:, :2].tolist(), "recompute": "z = (x - feature_means) / feature_sds; [PC1, PC2] = z @ loadings", "interpretation": "Descriptive ordination only; axes are linear combinations, not measured variables."}
+    label_list = ', '.join(p.get("column_labels", {}).get(c, c) for c in used_cols)
+    constant_note = f" Constant column(s) {', '.join(dropped_constant)} were dropped from the ordination." if dropped_constant else ""
+    return f"{p.get('label','')}: PCA score plot of {len(used_cols)} z-standardized variables ({label_list}); axes report the explained variance percentage of each component; PCs are linear combinations, so they have no physical unit and the plot is descriptive only; group encoded by color and shape; n={len(records)}, {plural(excluded, 'incomplete row')} excluded.{constant_note}"
 
 
 def draw_line(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
     xcol, ycol, group = p["x"], p["y"], p.get("group")
-    records, excluded = panel_values(table, [c for c in (xcol,ycol,group) if c]); groups = grouped(records, group, p.get("group_order"))
+    x_disp, y_disp = p.get("x_label") or xcol, p.get("y_label") or ycol
+    records, excluded = panel_values(table, [c for c in (xcol,ycol,group) if c])
+    records, scale_notes = apply_scales(records, [(xcol, p.get("x_scale")), (ycol, p.get("y_scale"))])
+    if not records:
+        raise ValueError(f"Panel {p.get('label', '')}: no plottable rows remain for {ycol} over {xcol} after missing-value and axis-scale filtering")
+    groups = grouped(records, group, p.get("group_order"))
+    encodings: List[Dict[str, Any]] = []
     for gi, (name, rs) in enumerate(groups):
         def xval(r):
             d = parse_date(r[xcol]); return d if d is not None else to_float(r[xcol])
         rs = [r for r in rs if xval(r) is not None and to_float(r[ycol]) is not None]
+        if not rs: continue
         rs.sort(key=xval); x = [xval(r) for r in rs]; y = [to_float(r[ycol]) for r in rs]
-        ax.plot(x, y, color=PALETTE[gi%len(PALETTE)], marker=MARKERS[gi%len(MARKERS)], markersize=3.5, linewidth=1.1, label=name if group else None)
+        colour, marker = style_for(gi)
+        ax.plot(x, y, color=colour, marker=marker, markersize=3.5, linewidth=1.1, label=name if group else None)
+        encodings.append({"group": name, "color": colour, "marker": marker, "n": len(rs)})
         for r, xv, yv in zip(rs,x,y): evidence.append([p.get("label", ""), "line", r["_source_row"], name, xcol, xv.isoformat() if hasattr(xv,"isoformat") else xv, ycol, yv])
-    ax.set_xlabel(p.get("x_label",xcol)); ax.set_ylabel(p.get("y_label",ycol)); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
-    if group: ax.legend(title=p.get("legend_title",group),frameon=False,fontsize=7,title_fontsize=8)
-    stats_out["line"]={"n":len(records),"smoothing":"none","ordering":f"sorted within {group or 'all data'} by {xcol}"}; add_panel_label(ax,p.get("label"))
-    return f"{p.get('label','')}: {ycol} over {xcol} without smoothing" + (f", grouped by {group}" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
+    if not encodings:
+        raise ValueError(f"Panel {p.get('label', '')}: no row has both a parseable {xcol} coordinate and a numeric {ycol}")
+    stats_out["line"]={"n":len(records),"smoothing":"none","ordering":f"sorted within {group or 'all data'} by {xcol}","group_encoding":encodings}
+    if scale_notes: stats_out["scale_handling"] = scale_notes
+    ax.set_xlabel(x_disp); ax.set_ylabel(y_disp); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
+    x_eff = effective_scale(p.get("x_scale"), scale_notes, xcol)
+    y_eff = effective_scale(p.get("y_scale"), scale_notes, ycol)
+    if x_eff: ax.set_xscale(x_eff)
+    if y_eff: ax.set_yscale(y_eff)
+    if group: ax.legend(title=p.get("legend_title") or group,frameon=False,fontsize=7,title_fontsize=8, ncol=1 if len(encodings) <= 8 else 2)
+    add_panel_label(ax,p.get("label"))
+    return f"{p.get('label','')}: {y_disp} over {x_disp} as raw connected observations without smoothing" + (f", with {group} encoded by color and shape" if group else "") + f"; points are single rows; n={len(records)}, {plural(excluded, 'incomplete row')} excluded.{(' ' + transform_text(scale_notes)) if scale_notes else ''}"
 
 
 DRAWERS = {"scatter": draw_scatter, "grouped_distribution": draw_grouped_distribution, "histogram": draw_histogram, "correlation": draw_correlation, "pca": draw_pca, "line": draw_line}
@@ -672,18 +943,128 @@ def figure_layout(n: int) -> Tuple[int,int]:
     return 2, int(math.ceil(n/2))
 
 
-def render(table: Table, spec: Dict[str, Any], output: Path) -> Tuple[List[str], Dict[str, Any]]:
+def panel_label_pool(panels: Sequence[Dict[str, Any]], table: Table) -> List[str]:
+    pool: List[str] = []
+    for p in panels:
+        for key in ("label", "title", "x_label", "y_label", "legend_title"):
+            if p.get(key):
+                pool.append(str(p[key]))
+        for value in (p.get("column_labels") or {}).values():
+            pool.append(str(value))
+    pool.extend(str(h) for h in table.headers)
+    for p in panels:
+        group = p.get("group")
+        if group and group in table.index:
+            seen = []
+            for value in table.col(group):
+                text_value = "" if value is None else str(value)
+                if text_value and text_value not in seen:
+                    seen.append(text_value)
+                if len(seen) >= 50:
+                    break
+            pool.extend(seen)
+    return pool
+
+
+def compose_caption(panel_captions: Sequence[str], spec: Dict[str, Any], context: Dict[str, Any], font_metrics: Dict[str, Any]) -> str:
+    """Build a standalone caption: provenance, definitions, cleaning and export facts."""
+    ctx = context or {}
+    sentences: List[str] = []
+    heading = "Figure."
+    if spec.get("title"):
+        heading += f" {spec['title']}."
+    panels = spec.get("panels") or []
+    letters = [str(p.get("label")) for p in panels if p.get("label")]
+    if letters and len(letters) == len(panels):
+        heading += f" Panels are labelled {' and '.join(letters)} in reading order."
+    sentences.append(heading.strip())
+    sentences.extend(panel_captions)
+    source = ctx.get("source_name")
+    if source:
+        provenance = f"Source: {source}"
+        if ctx.get("source_sha256"):
+            provenance += f" (SHA-256 {str(ctx['source_sha256'])[:16]}…)"
+        if ctx.get("table_name"):
+            provenance += f", table {ctx['table_name']}"
+        if ctx.get("query"):
+            provenance += f", read with one read-only statement: {ctx['query']}"
+        else:
+            provenance += ", opened as a flat file without modifying it"
+        provenance += f"; source shape {ctx.get('rows', '?')} rows × {ctx.get('columns', '?')} columns"
+        if ctx.get("rows_after") is not None:
+            provenance += f"; rows in the cleaned table {ctx.get('rows_after')}"
+        sentences.append(provenance + ".")
+    missing = ctx.get("missing_cells")
+    duplicates = ctx.get("exact_duplicates")
+    dropped = ctx.get("duplicates_dropped", 0)
+    iqr = ctx.get("iqr_flags")
+    cleaning = "Cleaning policy: "
+    if missing is not None:
+        if int(missing):
+            verb = "was" if int(missing) == 1 else "were"
+            cleaning += f"{plural(missing, 'missing cell')} {verb} treated as missing and never imputed (complete-case per panel, so each panel states its own n); "
+        else:
+            cleaning += "no missing cells were found and no value was imputed; "
+    if duplicates is not None:
+        if int(duplicates):
+            verb = "was" if int(duplicates) == 1 else "were"
+            action = "dropped by explicit policy" if dropped else "retained"
+            cleaning += f"{plural(duplicates, 'exact duplicate row')} {verb} detected and {action} ({dropped} dropped); "
+        else:
+            cleaning += "no exact duplicate rows were detected; "
+    if iqr is not None:
+        if int(iqr):
+            verb = "was" if int(iqr) == 1 else "were"
+            cleaning += f"{plural(iqr, 'value lies', 'values lie')} outside 1.5xIQR but {verb} retained, because an extreme value is not by itself an error; "
+        else:
+            cleaning += "no value lies outside 1.5xIQR; "
+    cleaning += "the source file was not modified and no row was filtered by an outcome-based rule."
+    sentences.append(cleaning)
+    haystack = " ".join(panel_captions).lower()
+    if any(term in haystack for term in ("correlation", "pca")):
+        sentences.append("Associations are descriptive: correlation cells are Pearson r on pairwise complete observations and PCA axes are linear combinations of standardized variables; neither implies causation and no p-value is displayed unless explicitly stated above.")
+    sentences.append("All counts and intervals refer to the rows actually drawn, not to the original table size; error bars and tests are defined in the panel that uses them.")
+    scale_bits = [f"panel {p.get('label') or '?'} {axis}-axis {p.get(axis + '_scale')}" for p in panels for axis in ("x", "y") if p.get(axis + "_scale") in ("log", "symlog", "logit")]
+    if scale_bits:
+        sentences.append("Axis transformations: " + "; ".join(scale_bits) + "; a log axis cannot show zero or negative values and a logit axis requires values strictly between 0 and 1, so any such value is excluded from that panel and the exclusion is recorded in statistics.json.")
+    fmt = spec.get("export", {})
+    export_bits = []
+    if "png" in (fmt.get("formats") or []):
+        export_bits.append(f"PNG at {ctx.get('dpi', fmt.get('dpi', 600))} dpi")
+    if "pdf" in (fmt.get("formats") or []):
+        export_bits.append("vector PDF")
+    if "svg" in (fmt.get("formats") or []):
+        export_bits.append("vector SVG")
+    size = f"{ctx.get('width_mm', fmt.get('width_mm')):.0f} × {ctx.get('height_mm', fmt.get('height_mm')):.0f} mm" if ctx.get("width_mm") or fmt.get("width_mm") else "declared physical size"
+    export_text = f"Export: {', '.join(export_bits) or 'declared formats'} at {size}, white background, no post-render editing."
+    if font_metrics.get("non_ascii_chars"):
+        export_text += " Font coverage: all non-ASCII label characters are present in the configured font stack." if font_metrics.get("covered") else f" Font coverage: {font_metrics.get('missing_chars')} non-ASCII character(s) are missing from the installed fonts, so those labels may render as empty boxes."
+    export_text += f" Categories use the Okabe–Ito color palette together with distinct marker shapes, so color is never the only encoding. Rendering and validation used auditable-scientific-visualization {VERSION}."
+    sentences.append(export_text)
+    return " ".join(sentences)
+
+
+def render(table: Table, spec: Dict[str, Any], output: Path, context: Optional[Dict[str, Any]] = None) -> Tuple[List[str], Dict[str, Any]]:
     panels = spec.get("panels") or []
     if not panels: raise ValueError("plot_spec.panels must contain at least one panel")
     rows, cols = figure_layout(len(panels)); export = spec.get("export", {})
     width_mm = float(export.get("width_mm", 180 if cols > 1 else 89)); width_in = width_mm / 25.4
     height_in = float(export.get("height_mm", width_mm * (0.58 if rows == 1 else 0.9))) / 25.4
     plt.rcParams.update({"font.family":"DejaVu Sans","font.size":8,"axes.labelsize":8,"axes.titlesize":9,"xtick.labelsize":7,"ytick.labelsize":7,"legend.fontsize":7,"pdf.fonttype":42,"ps.fonttype":42,"axes.linewidth":0.7,"lines.linewidth":1.0})
+    font_info = configure_fonts(panel_label_pool(panels, table))
+    font_metrics = glyph_coverage(" ".join(panel_label_pool(panels, table)))
+    font_metrics.update({k: v for k, v in font_info.items() if k != "font_family"})
+    font_metrics["font_family"] = list(matplotlib.rcParams.get("font.family", []))
     fig, axes = plt.subplots(rows, cols, figsize=(width_in,height_in), squeeze=False, constrained_layout=True)
     axes_flat = list(axes.flat); evidence: List[List[Any]]=[]; stats_out: Dict[str,Any]={}; captions=[]
     for ax,p in zip(axes_flat,panels):
         typ=p.get("type")
         if typ not in DRAWERS: raise ValueError(f"Unsupported panel type {typ!r}; choose {sorted(DRAWERS)}")
+        needed = [c for c in (p.get("x"), p.get("y"), p.get("group")) if c] + list(p.get("columns") or [])
+        if needed:
+            available, _ = panel_values(table, needed)
+            if not available:
+                raise ValueError(f"Panel {p.get('label', '')}: no row has values for every required column {needed}")
         panel_stats: Dict[str,Any]={}; captions.append(DRAWERS[typ](ax,table,p,evidence,panel_stats)); stats_out[p.get("label") or f"panel_{len(stats_out)+1}"]=panel_stats
         if p.get("title"): ax.set_title(p["title"])
     for ax in axes_flat[len(panels):]: ax.set_visible(False)
@@ -695,12 +1076,28 @@ def render(table: Table, spec: Dict[str, Any], output: Path) -> Tuple[List[str],
         artifacts.append(path.name)
     plt.close(fig)
     write_csv(output/"figure_data.csv",["panel","mark","source_row","group","x_field","x_value","y_field","y_value"],evidence)
-    caption = " ".join(captions) + " Missing values were not imputed. Exact duplicates and IQR-flagged values were retained unless the recorded plot specification states otherwise. Colors use the Okabe–Ito palette and categorical groups also use redundant shapes or positions."
+    ctx = dict(context or {})
+    ctx.setdefault("width_mm", width_mm); ctx.setdefault("height_mm", height_in*25.4); ctx.setdefault("dpi", dpi)
+    caption = compose_caption(captions, spec, ctx, font_metrics)
     (output/"figure_caption.txt").write_text(caption+"\n",encoding="utf-8")
-    json_dump(output/"statistics.json",stats_out)
-    mapping={"panels":[{"label":p.get("label"),"type":p.get("type"),"mapping":{k:p.get(k) for k in ("x","y","group","columns") if p.get(k) is not None}} for p in panels],"palette":PALETTE,"markers":MARKERS,"evidence_file":"figure_data.csv"}
+    group_encoding: Dict[str, Any] = {}
+    for key, value in stats_out.items():
+        if not isinstance(value, dict):
+            continue
+        if value.get("group_encoding"):
+            group_encoding[key] = value["group_encoding"]
+            continue
+        # Some panel statistics are namespaced by mark type (for example line), but
+        # visual_mapping.json should still expose the exact categorical encoding.
+        nested = next((v.get("group_encoding") for v in value.values() if isinstance(v, dict) and v.get("group_encoding")), None)
+        if nested:
+            group_encoding[key] = nested
+    mapping={"panels":[{"label":p.get("label"),"type":p.get("type"),"mapping":{k:p.get(k) for k in ("x","y","group","columns","x_scale","y_scale","error_bar","group_order") if p.get(k) is not None}} for p in panels],"palette":PALETTE,"markers":MARKERS,"group_encoding":group_encoding,"font_metrics":font_metrics,"evidence_file":"figure_data.csv","note":"colors and markers are paired per group index; group_encoding lists the exact pairing used in statistics.json"}
     json_dump(output/"visual_mapping.json",mapping)
-    return artifacts, {"caption":caption,"statistics":stats_out,"visual_mapping":mapping,"width_mm":width_mm,"height_mm":height_in*25.4,"dpi":dpi}
+    stats_out["_panels"] = [{"label": p.get("label"), "type": p.get("type")} for p in panels]
+    json_dump(output/"statistics.json",stats_out)
+    scale_notes = [note for value in stats_out.values() if isinstance(value, dict) for note in (value.get("scale_handling") or [])]
+    return artifacts, {"caption":caption,"statistics":stats_out,"visual_mapping":mapping,"width_mm":width_mm,"height_mm":height_in*25.4,"dpi":dpi,"font_metrics":font_metrics,"scale_notes":scale_notes}
 
 
 def contract_fields(contract: Any) -> List[str]:
@@ -720,27 +1117,340 @@ def artifact_records(output: Path) -> List[Dict[str,Any]]:
     return out
 
 
-def validate_output(output: Path, render_meta: Dict[str,Any], spec: Dict[str,Any]) -> Dict[str,Any]:
-    checks=[]
-    def add(name,passed,measured,required): checks.append({"check":name,"pass":bool(passed),"measured":measured,"required":required})
-    png=output/"figure.png"
+def png_metrics(path: Path) -> Dict[str, Any]:
+    """Measure PNG geometry from the file itself, without requiring Pillow."""
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG file")
+    pos = 8
+    info: Dict[str, Any] = {"width": None, "height": None, "dpi": None, "bit_depth": None, "color_type": None, "chunks": 0, "has_idat": False, "has_iend": False}
+    while pos + 12 <= len(data):
+        length = int.from_bytes(data[pos:pos + 4], "big")
+        ctype = data[pos + 4:pos + 8]
+        body = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        info["chunks"] += 1
+        if ctype == b"IHDR":
+            info["width"] = int.from_bytes(body[0:4], "big")
+            info["height"] = int.from_bytes(body[4:8], "big")
+            info["bit_depth"] = body[8] if len(body) > 8 else None
+            info["color_type"] = body[9] if len(body) > 9 else None
+        elif ctype == b"pHYs" and length >= 9:
+            px = int.from_bytes(body[0:4], "big"); py = int.from_bytes(body[4:8], "big"); unit = body[8]
+            if unit == 1 and px and py:
+                info["dpi"] = (px * 0.0254, py * 0.0254)
+        elif ctype == b"IDAT":
+            info["has_idat"] = True
+        elif ctype == b"IEND":
+            info["has_iend"] = True
+            break
+    if not info["has_idat"]:
+        raise ValueError("PNG has no image data chunk")
+    return info
+
+
+def png_ink_fraction(path: Path) -> Optional[float]:
+    """Fraction of non-white pixels; only measurable when Pillow is installed."""
+    try:
+        from PIL import Image
+        import numpy as np
+        with Image.open(path) as im:
+            arr = np.asarray(im.convert("L"), dtype=np.uint8)
+        return float(np.mean(arr < 250))
+    except Exception:
+        return None
+
+
+def pdf_media_size(path: Path) -> Optional[List[float]]:
+    """Read the first /MediaBox in PDF points (1/72 in) as [width, height]."""
+    try:
+        raw = path.read_bytes()[:200000]
+        match = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]", raw)
+        if not match:
+            return None
+        x0, y0, x1, y1 = (float(v) for v in match.groups())
+        return [round(x1 - x0, 2), round(y1 - y0, 2)]
+    except Exception:
+        return None
+
+
+def svg_metrics(path: Path) -> Dict[str, Any]:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    width = re.search(r'<svg[^>]*\bwidth="([\d.]+)in"', text)
+    height = re.search(r'<svg[^>]*\bheight="([\d.]+)in"', text)
+    return {"bytes": len(text.encode("utf-8")), "has_svg_root": "<svg" in text, "has_path_data": "<path" in text or "<use" in text,
+            "width_in": float(width.group(1)) if width else None, "height_in": float(height.group(1)) if height else None,
+            "has_font_family": "font-family" in text or "<path" in text}
+
+
+def ledger_audit(output: Path) -> List[Dict[str, Any]]:
+    """Recompute plotted marks from cleaned_data.csv and compare with figure_data.csv."""
+    checks: List[Dict[str, Any]] = []
+
+    def add(name: str, passed: bool, measured: Any) -> None:
+        checks.append({"check": name, "pass": bool(passed), "measured": measured, "severity": "blocking", "required": "ledger recomputes from cleaned_data.csv"})
+
+    try:
+        spec = json.loads((output / "plot_spec.json").read_text(encoding="utf-8"))
+        stats = json.loads((output / "statistics.json").read_text(encoding="utf-8"))
+        cleaned = read_delimited(output / "cleaned_data.csv")
+        ledger = read_delimited(output / "figure_data.csv")
+    except Exception as exc:
+        add("ledger_readable", False, f"cannot load ledger inputs: {type(exc).__name__}: {exc}")
+        return checks
+
+    header = ledger.headers
+    rows = [dict(zip(header, (list(r) + [None] * len(header))[:len(header)])) for r in ledger.rows]
+    if header[:8] != ["panel", "mark", "source_row", "group", "x_field", "x_value", "y_field", "y_value"]:
+        add("ledger_schema", False, header)
+        return checks
+    add("ledger_schema", True, header)
+    panels = spec.get("panels", [])
+    meta = stats.get("_panels")
+    if not isinstance(meta, list) or len(meta) != len(panels):
+        meta = [{"label": p.get("label"), "type": p.get("type")} for p in panels]
+    idx = {h: i for i, h in enumerate(cleaned.headers)}
+
+    def cleaned_value(row_number: int, column: str) -> Any:
+        if column not in idx:
+            return None
+        raw_row = cleaned.rows[row_number - 1]
+        return raw_row[idx[column]] if idx[column] < len(raw_row) else None
+
+    def close(a: Any, b: Any) -> bool:
+        try:
+            x, y = float(a), float(b)
+        except Exception:
+            return str(a) == str(b)
+        return abs(x - y) <= 1e-6 * max(1.0, abs(x), abs(y))
+
+    for position, panel in enumerate(panels):
+        entry = meta[position] if position < len(meta) else {}
+        label = entry.get("label") or ""
+        typ = entry.get("type") or panel.get("type")
+        selected = [r for r in rows if (r.get("panel") or "") == label]
+        dup_label = sum(1 for p in panels if (p.get("label") or "") == label) > 1
+        tag = f"panel[{label or position}:{typ}]"
+        if dup_label and label:
+            add(f"ledger_{tag}_rows", True, "skipped: panel label reused in the specification")
+            continue
+        try:
+            if typ in {"scatter", "grouped_distribution", "line", "histogram", "correlation", "pca"}:
+                marks = [r for r in selected if r.get("mark")]
+                add(f"ledger_{tag}_marks_present", bool(marks), {"marks": len(marks)})
+            if typ == "scatter":
+                group = panel.get("group")
+                needed = [c for c in (panel.get("x"), panel.get("y"), group) if c]
+                expected, _ = panel_values(cleaned, needed)
+                expected, _ = apply_scales(expected, [(panel.get("x"), panel.get("x_scale")), (panel.get("y"), panel.get("y_scale"))])
+                ok_count = len(selected) == len(expected)
+                bad = []
+                for r in selected:
+                    src = int(r["source_row"])
+                    if not close(cleaned_value(src, panel["x"]), r["x_value"]) or not close(cleaned_value(src, panel["y"]), r["y_value"]):
+                        bad.append(src)
+                        if len(bad) >= 5:
+                            break
+                add(f"ledger_{tag}_row_count", ok_count, {"ledger": len(selected), "complete_cases": len(expected)})
+                add(f"ledger_{tag}_values_match_source", not bad, {"mismatched_source_rows": bad})
+            elif typ == "grouped_distribution":
+                needed = [c for c in (panel.get("y"), panel.get("group")) if c]
+                expected, _ = panel_values(cleaned, needed)
+                expected, _ = apply_scales(expected, [(panel.get("y"), panel.get("y_scale"))])
+                bad = [int(r["source_row"]) for r in selected if not close(cleaned_value(int(r["source_row"]), panel["y"]), r["y_value"])]
+                add(f"ledger_{tag}_row_count", len(selected) == len(expected), {"ledger": len(selected), "complete_cases": len(expected)})
+                add(f"ledger_{tag}_values_match_source", not bad, {"mismatched_source_rows": bad[:5]})
+            elif typ == "line":
+                needed = [c for c in (panel.get("x"), panel.get("y"), panel.get("group")) if c]
+                expected, _ = panel_values(cleaned, needed)
+                expected, _ = apply_scales(expected, [(panel.get("x"), panel.get("x_scale")), (panel.get("y"), panel.get("y_scale"))])
+                bad = [int(r["source_row"]) for r in selected if not close(cleaned_value(int(r["source_row"]), panel["y"]), r["y_value"])]
+                add(f"ledger_{tag}_row_count", 0 < len(selected) <= len(expected), {"ledger": len(selected), "complete_cases": len(expected)})
+                add(f"ledger_{tag}_values_match_source", not bad, {"mismatched_source_rows": bad[:5]})
+            elif typ == "histogram":
+                expected, _ = panel_values(cleaned, [panel["x"]])
+                expected, _ = apply_scales(expected, [(panel.get("x"), panel.get("x_scale"))])
+                counts = [int(float(r["y_value"])) for r in selected]
+                edges = []
+                pattern = re.compile(r"^\[([-0-9.eE+]+),\s*([-0-9.eE+]+)\)$")
+                for r in selected:
+                    match = pattern.match(str(r["x_value"]))
+                    if match:
+                        edges.append((float(match.group(1)), float(match.group(2))))
+                total = sum(counts)
+                values = [to_float(cleaned_value(i, panel["x"])) for i in range(1, len(cleaned.rows) + 1)]
+                values = [v for v in values if v is not None]
+                lo_last = edges[-1][1] if edges else None
+                covered = sum(1 for v in values if any((lo <= v < hi) or (lo_last is not None and hi == lo_last and v == hi) for lo, hi in edges))
+                add(f"ledger_{tag}_bins_sum_to_n", total == len(expected), {"bin_count_sum": total, "complete_cases": len(expected)})
+                add(f"ledger_{tag}_bins_cover_values", bool(edges) and covered == len(values), {"values_in_bins": covered, "numeric_values": len(values), "bins": len(edges)})
+            elif typ == "correlation":
+                recorded = (stats.get(entry.get("label") or "") or {}).get("correlation") if entry.get("label") else None
+                if recorded is None:
+                    for value in stats.values():
+                        if isinstance(value, dict) and "correlation" in value:
+                            recorded = value["correlation"]
+                            break
+                if not recorded:
+                    add(f"ledger_{tag}_matrix", False, "statistics.json has no correlation record")
+                else:
+                    cols = recorded["columns"]
+                    mat, ns = corr_matrix(cleaned, cols)
+                    bad = []
+                    for r in selected:
+                        pair = str(r["x_field"]).split("|")
+                        if len(pair) != 2 or pair[0] not in cols or pair[1] not in cols:
+                            bad.append(str(r["x_field"]))
+                            continue
+                        i, j = cols.index(pair[0]), cols.index(pair[1])
+                        if not close(mat[i, j], r["x_value"]) or int(float(r["y_value"])) != int(ns[i, j]):
+                            bad.append(pair)
+                    finite = int(np.sum(np.isfinite(mat)))
+                    add(f"ledger_{tag}_cells_match_recomputation", not bad and len(selected) == finite, {"cells": len(selected), "expected_cells": finite, "undefined_cells": len(cols) ** 2 - finite, "mismatched": bad[:5]})
+            elif typ == "pca":
+                recorded = None
+                for value in stats.values():
+                    if isinstance(value, dict) and "pca" in value:
+                        recorded = value["pca"]
+                        break
+                if not recorded:
+                    add(f"ledger_{tag}_scores", False, "statistics.json has no pca record")
+                else:
+                    feats = recorded["features"]
+                    means = recorded["feature_means"]
+                    sds = recorded["feature_sds"]
+                    loadings = recorded["loadings"]
+                    bad, recomputed = [], 0
+                    for r in selected:
+                        src = int(r["source_row"])
+                        vec = []
+                        usable = True
+                        for column in feats:
+                            value = to_float(cleaned_value(src, column))
+                            if value is None:
+                                usable = False
+                                break
+                            vec.append(value)
+                        if not usable:
+                            bad.append(src)
+                            continue
+                        z = [(v - m) / s for v, m, s in zip(vec, means, sds)]
+                        pc1 = sum(zi * li[0] for zi, li in zip(z, loadings))
+                        pc2 = sum(zi * li[1] for zi, li in zip(z, loadings))
+                        recomputed += 1
+                        if not close(pc1, r["x_value"]) or not close(pc2, r["y_value"]):
+                            bad.append(src)
+                        if len(bad) >= 5:
+                            break
+                    add(f"ledger_{tag}_scores_match_recomputation", not bad and recomputed == len(selected), {"rows": len(selected), "recomputed": recomputed, "mismatched": bad[:5], "recompute_rule": "z=(x-mean)/sd; loadings applied from statistics.json"})
+        except Exception as exc:
+            add(f"ledger_{tag}_audit_error", False, f"{type(exc).__name__}: {exc}")
+    return checks
+
+
+def validate_output(output: Path, render_meta: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, Any]:
+    checks: List[Dict[str, Any]] = []
+
+    def add(name: str, passed: bool, measured: Any, required: Any, severity: str = "blocking") -> None:
+        checks.append({"check": name, "pass": bool(passed), "measured": measured, "required": required, "severity": severity})
+
+    expected_w = round(render_meta["width_mm"] / 25.4 * render_meta["dpi"])
+    expected_h = round(render_meta["height_mm"] / 25.4 * render_meta["dpi"])
+    png = output / "figure.png"
     if png.exists():
         try:
-            from PIL import Image
-            with Image.open(png) as im:
-                expected_w=round(render_meta["width_mm"]/25.4*render_meta["dpi"]); expected_h=round(render_meta["height_mm"]/25.4*render_meta["dpi"])
-                add("png_readable",True,im.format,"PNG"); add("png_dimensions",im.width>=expected_w-5 and im.height>=expected_h-5,[im.width,im.height],[expected_w,expected_h]); add("png_dpi",min(im.info.get("dpi",(0,0)))>=render_meta["dpi"]-2,im.info.get("dpi"),f">={render_meta['dpi']-2}")
-        except Exception as e: add("png_readable",False,str(e),"readable PNG")
-    pdf=output/"figure.pdf"
-    if pdf.exists(): add("pdf_header",pdf.read_bytes()[:5]==b"%PDF-",pdf.read_bytes()[:8].decode("latin1","replace"),"%PDF-")
-    svg=output/"figure.svg"
+            info = png_metrics(png)
+            add("png_readable", True, {"format": "PNG", "chunks": info["chunks"], "bit_depth": info["bit_depth"], "color_type": info["color_type"]}, "readable PNG with image data")
+            add("png_dimensions", info["width"] is not None and info["height"] is not None and info["width"] >= expected_w - 5 and info["height"] >= expected_h - 5, [info["width"], info["height"]], [expected_w, expected_h])
+            dpi = info.get("dpi")
+            add("png_dpi", bool(dpi) and min(dpi) >= render_meta["dpi"] - 2, dpi, f">={render_meta['dpi'] - 2} dpi")
+        except Exception as exc:
+            add("png_readable", False, f"{type(exc).__name__}: {exc}", "readable PNG")
+        ink = png_ink_fraction(png)
+        if ink is None:
+            add("png_content_ratio", True, "not measurable: Pillow unavailable; geometry measured from PNG chunks instead", "Pillow preflight when installed", severity="advisory")
+        else:
+            add("png_content_ratio", 0.002 <= ink <= 0.85, round(ink, 5), "0.002–0.85 non-white pixel fraction (guards blank or filled canvases)", severity="advisory")
+    else:
+        add("png_readable", False, "figure.png missing", "readable PNG")
+    pdf = output / "figure.pdf"
+    if pdf.exists():
+        head = pdf.read_bytes()[:8]
+        add("pdf_header", head[:5] == b"%PDF-", head.decode("latin1", "replace"), "%PDF-")
+        size = pdf_media_size(pdf)
+        expected_pt = [render_meta["width_mm"] / 25.4 * 72, render_meta["height_mm"] / 25.4 * 72]
+        if size:
+            add("pdf_media_size", abs(size[0] - expected_pt[0]) <= 2 and abs(size[1] - expected_pt[1]) <= 2, size, [round(v, 2) for v in expected_pt])
+        else:
+            add("pdf_media_size", True, "not measurable: no /MediaBox found", "vector page close to the declared size", severity="advisory")
+    else:
+        add("pdf_header", False, "figure.pdf missing", "%PDF-")
+    svg = output / "figure.svg"
     if svg.exists():
-        s=svg.read_text(encoding="utf-8",errors="replace")[:1000]; add("svg_parse_marker","<svg" in s,s[:50],"contains <svg")
-    required=["cleaned_data.csv","data_profile.json","figure_caption.txt","figure_data.csv","statistics.json","visual_mapping.json","plot_spec.json","source_manifest.json"]
-    for name in required: add(f"artifact:{name}",(output/name).exists(),(output/name).exists(),True)
-    add("color_accessibility",True,"Okabe–Ito palette plus redundant marker/position encodings","color not sole categorical encoding")
-    add("missing_policy_declared",spec.get("missing_policy") in {"complete_cases_per_panel","pairwise_complete"},spec.get("missing_policy"),"explicit complete-case policy")
-    return {"all_pass":all(c["pass"] for c in checks),"checks":checks,"validated_at":now_iso(),"validator_version":VERSION}
+        measured = svg_metrics(svg)
+        add("svg_structure", measured["has_svg_root"] and measured["has_path_data"], {"root": measured["has_svg_root"], "vector_paths": measured["has_path_data"], "bytes": measured["bytes"]}, "SVG root plus vector path data")
+        if measured.get("width_in") and measured.get("height_in"):
+            add("svg_physical_size", abs(measured["width_in"] * 25.4 - render_meta["width_mm"]) <= 1.5 and abs(measured["height_in"] * 25.4 - render_meta["height_mm"]) <= 1.5, [round(measured["width_in"] * 25.4, 2), round(measured["height_in"] * 25.4, 2)], [round(render_meta["width_mm"], 2), round(render_meta["height_mm"], 2)])
+    else:
+        add("svg_structure", False, "figure.svg missing", "SVG root plus vector path data")
+    required = ["cleaned_data.csv", "data_profile.json", "figure_caption.txt", "figure_data.csv", "statistics.json", "visual_mapping.json", "plot_spec.json", "source_manifest.json"]
+    for name in required:
+        exists = (output / name).exists() and (output / name).stat().st_size > 0
+        add(f"artifact:{name}", exists, (output / name).stat().st_size if (output / name).exists() else 0, "non-empty file")
+    checks.extend(ledger_audit(output))
+
+    mapping: Dict[str, Any] = {}
+    try:
+        mapping = json.loads((output / "visual_mapping.json").read_text(encoding="utf-8"))
+        stats = json.loads((output / "statistics.json").read_text(encoding="utf-8"))
+    except Exception:
+        stats = {}
+    encoding = mapping.get("group_encoding") or {}
+    if encoding:
+        for key, items in encoding.items():
+            pairs = [(item.get("color"), item.get("marker")) for item in items]
+            groups = len(items)
+            add(f"category_encoding:{key}", len(set(pairs)) == groups and groups <= MAX_ENCODED_GROUPS, {"groups": groups, "unique_color_marker_pairs": len(set(pairs)), "cap": MAX_ENCODED_GROUPS}, "one unique color+marker pair per group", severity="blocking" if groups <= MAX_ENCODED_GROUPS else "advisory")
+    else:
+        add("category_encoding", True, "no categorical grouping panel in this specification", "unique color+marker pairs when groups exist")
+
+    caption_path = output / "figure_caption.txt"
+    caption = caption_path.read_text(encoding="utf-8") if caption_path.exists() else ""
+    manifest = {}
+    try:
+        manifest = json.loads((output / "source_manifest.json").read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    selected = manifest.get("selected_source") or {}
+    source_name = Path(str(selected.get("path", ""))).name
+    add("caption_standalone_provenance", bool(caption) and "n=" in caption and "missing" in caption.lower() and (source_name == "" or source_name in caption) and ("SHA-256" in caption or selected.get("kind") == "sqlite"), {"source_named": source_name in caption if source_name else "no source recorded", "has_n": "n=" in caption, "has_missing_statement": "missing" in caption.lower(), "chars": len(caption)}, "caption states source, n and missingness without the main text")
+    add("caption_cleaning_policy", ("imput" in caption.lower()) and ("duplicate" in caption.lower()), {"imputation_statement": "imput" in caption.lower(), "duplicate_statement": "duplicate" in caption.lower()}, "caption states imputation and duplicate handling")
+    used_scales = sorted({str(p.get(f"{axis}_scale")) for p in spec.get("panels", []) for axis in ("x", "y") if p.get(f"{axis}_scale") in {"log", "symlog", "logit"}})
+    if used_scales:
+        add("caption_axis_transform", all(scale in caption for scale in used_scales), {"scales": used_scales, "documented": [s for s in used_scales if s in caption]}, "every transformed axis is named in the caption")
+    used_error = sorted({str(p.get("error_bar", "mean_ci95")) for p in spec.get("panels", []) if p.get("type") == "grouped_distribution"})
+    if used_error:
+        words = {"mean_ci95": "confidence interval", "mean_sd": "sample SD", "mean_se": "standard error"}
+        documented = {kind: words[kind] in caption for kind in used_error}
+        add("caption_error_bar_definition", all(documented.values()), {"error_bars": used_error, "documented": documented}, "error bars are named as CI, SD or SE in the caption")
+    requested = any(p.get("significance") for p in spec.get("panels", []))
+    reported = [key for key, value in stats.items() if isinstance(value, dict) and "pairwise_significance" in value]
+    if requested:
+        comparisons = [c for value in stats.values() if isinstance(value, dict) for c in (value.get("pairwise_significance") or {}).get("comparisons", [])]
+        add("inference_requested_and_adjusted", bool(comparisons) and all("p_holm" in c for c in comparisons), {"comparisons": len(comparisons), "adjusted": all("p_holm" in c for c in comparisons)}, "pairwise p-values carry a stated family-wise adjustment", severity="blocking" if scipy_stats is not None else "advisory")
+    else:
+        add("no_unrequested_inference", not reported, {"panels_with_pairwise_tests": reported}, "no pairwise test unless the specification explicitly requests it")
+    add("missing_policy_declared", spec.get("missing_policy") in {"complete_cases_per_panel", "pairwise_complete"}, spec.get("missing_policy"), "explicit complete-case policy")
+    add("duplicate_policy_declared", spec.get("duplicate_policy") in {"keep", "report_only", "drop_exact"}, spec.get("duplicate_policy"), "explicit duplicate policy")
+    fonts = render_meta.get("font_metrics") or {}
+    if fonts.get("non_ascii_chars"):
+        add("font_glyph_coverage", bool(fonts.get("covered")), {"non_ascii_chars": fonts.get("non_ascii_chars"), "missing": fonts.get("missing"), "fonts": fonts.get("fonts")}, "every label character exists in the configured fonts", severity="advisory")
+    else:
+        add("font_glyph_coverage", True, "labels are ASCII; default DejaVu Sans covers them", "every label character exists in the configured fonts")
+    blocking_failures = [c for c in checks if c["severity"] == "blocking" and not c["pass"]]
+    advisory_failures = [c for c in checks if c["severity"] != "blocking" and not c["pass"]]
+    gate_summary = {"total": len(checks), "passed": sum(1 for c in checks if c["pass"]), "blocking_failures": [c["check"] for c in blocking_failures], "advisory_failures": [c["check"] for c in advisory_failures]}
+    return {"all_pass": not blocking_failures, "checks": checks, "gate_summary": gate_summary, "advisory_failures": advisory_failures, "validated_at": now_iso(), "validator_version": VERSION}
 
 
 def run_pipeline(args) -> int:
@@ -766,7 +1476,9 @@ def run_pipeline(args) -> int:
     write_csv(output/"cleaned_data.csv",cleaned.headers,cleaned.rows)
     source_manifest={"selected_source":selected,"selected_table":cleaned.table_name,"query":cleaned.query,"input_case":str(case_path) if case_path.exists() else None,"input_task":str(task_path) if task_path.exists() else None,"generated_at":now_iso()}
     json_dump(output/"source_manifest.json",source_manifest)
-    artifacts,render_meta=render(cleaned,spec,output)
+    iqr_flags=sum(int(d.get("iqr_outlier_count",0) or 0) for d in raw_profile["columns"].values() if isinstance(d,dict))
+    caption_context={"source_name":Path(selected["path"]).name,"source_sha256":selected.get("sha256"),"table_name":cleaned.table_name,"query":cleaned.query,"rows":len(table.rows),"columns":len(table.headers),"rows_after":len(cleaned.rows),"missing_cells":sum(int(d["missing"]) for d in raw_profile["columns"].values()),"exact_duplicates":raw_profile["exact_duplicate_rows"],"duplicates_dropped":change.get("duplicates_dropped",0),"iqr_flags":iqr_flags,"dpi":int(spec.get("export",{}).get("dpi",600))}
+    artifacts,render_meta=render(cleaned,spec,output,context=caption_context)
     shutil.copy2(Path(__file__),output/"reproduce.py")
     command=f"python reproduce.py run --input-dir {input_dir} --output {output}"
     if case_path.exists(): command+=f" --case {case_path}"
@@ -779,16 +1491,30 @@ def run_pipeline(args) -> int:
     if raw_profile["exact_duplicate_rows"]: warnings.append(f"Source contains {raw_profile['exact_duplicate_rows']} exact duplicate rows; policy={spec.get('duplicate_policy','keep')}.")
     missing_total=sum(d["missing"] for d in raw_profile["columns"].values())
     if missing_total: warnings.append(f"Source contains {missing_total} missing cells; exclusions are panel-wise and recorded in the caption/statistics.")
+    if iqr_flags: warnings.append(f"{iqr_flags} numeric values lie outside 1.5xIQR and were retained; they are reported, not removed.")
+    for note in render_meta.get("scale_notes",[]):
+        warnings.append(f"Axis scale: {note.get('column')} — {note.get('reason')}.")
+    fonts=render_meta.get("font_metrics",{})
+    if fonts.get("non_ascii_chars") and not fonts.get("covered"):
+        warnings.append(f"Label font coverage is incomplete: {fonts.get('missing_chars')} non-ASCII character(s) are absent from the installed fonts ({', '.join(map(str, fonts.get('missing', [])[:10]))}). Labels are kept verbatim; install a CJK-capable font to render them.")
+    for failure in quality.get("advisory_failures",[]):
+        warnings.append(f"Quality advisory not met: {failure['check']} — {failure.get('measured')}.")
     case_id=case.get("case_id") or case.get("id") or case_path.parent.name
+
+    def status_of(quality_report: Dict[str, Any]) -> str:
+        if quality_report.get("all_pass"):
+            return "success"
+        return "partial"
+
     result={
-        "case_id":case_id,"status":"success" if quality["all_pass"] else "partial",
+        "case_id":case_id,"status":status_of(quality),
         "summary":"Generated an auditable, publication-sized scientific figure with source-linked plotted values, cleaning profile, statistics, caption, editable specification, and file validation.",
         "primary_result":{"figure":"figure.png" if (output/"figure.png").exists() else artifacts[0],"caption":"figure_caption.txt","statistics":"statistics.json"},
         "artifacts":[],"sources":[{"path":selected["path"],"sha256":selected.get("sha256"),"table":cleaned.table_name,"query":cleaned.query}],
-        "data_quality":{"rows_raw":len(table.rows),"rows_cleaned":len(cleaned.rows),"exact_duplicates":raw_profile["exact_duplicate_rows"],"missing_cells":missing_total,"cleaning_changes":change},
-        "uncertainty":["Inferential statistics, where present, are exploratory and do not establish causality.","Rows with missing values are excluded only from panels requiring those fields; no values are imputed."],
-        "warnings":warnings,"change_log":[{"time":now_iso(),"action":"read source without mutation"},{"time":now_iso(),"action":"applied declared cleaning policies","details":change},{"time":now_iso(),"action":"rendered and measured actual output files"}],
-        "quality_report":"quality_report.json","reproduction":{"script":"reproduce.py","spec":"plot_spec.json","command":"reproduce_command.txt"},"tool_version":VERSION
+        "data_quality":{"rows_raw":len(table.rows),"rows_cleaned":len(cleaned.rows),"exact_duplicates":raw_profile["exact_duplicate_rows"],"missing_cells":missing_total,"iqr_flagged_values":iqr_flags,"cleaning_changes":change},
+        "uncertainty":["Inferential statistics, where present, are exploratory and do not establish causality.","Rows with missing values are excluded only from panels requiring those fields; no values are imputed.","Every plotted value is traceable to a source row or a named source variable through figure_data.csv."],
+        "warnings":warnings,"change_log":[{"time":now_iso(),"action":"read source without mutation"},{"time":now_iso(),"action":"applied declared cleaning policies","details":change},{"time":now_iso(),"action":"rendered and measured actual output files"},{"time":now_iso(),"action":"audited plotted-value ledger against cleaned_data.csv","details":quality.get("gate_summary",{})}],
+        "quality_report":"quality_report.json","quality_gates":quality.get("gate_summary",{}),"reproduction":{"script":"reproduce.py","spec":"plot_spec.json","command":"reproduce_command.txt"},"tool_version":VERSION
     }
     aliases={"analysis_result":result["primary_result"],"quality_and_reproduction_evidence":{"profile":"data_profile.json","mapping":"visual_mapping.json","plotted_values":"figure_data.csv","quality":"quality_report.json"},"exceptions":warnings,"main_result":result["primary_result"],"evidence":result["sources"],"run_status":result["status"],"uncertainties":result["uncertainty"]}
     contract=case.get("output_contract") or case.get("outputContract") or {}

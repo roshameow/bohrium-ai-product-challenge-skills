@@ -15,7 +15,7 @@
           "status": "success"
         },
         "returncode": 0,
-        "stderr": ""
+        "stderr": "findfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight bold for Hiragino Sans GB, now using 600.\nfindfont: Failed to find font weight bold for Heiti SC, now using 400.\nfindfont: Failed to find font weight bold for Arial Unicode MS, now using 400.\n"
       },
       "pass": true
     },
@@ -42,6 +42,7 @@
         "exceptions",
         "primary_result",
         "quality_and_reproduction_evidence",
+        "quality_gates",
         "quality_report",
         "reproduction",
         "sources",
@@ -93,7 +94,7 @@
       "detail": {
         "query": "SELECT sample_id, treatment, dose_mg, response_percent, measurement_day FROM measurements ORDER BY rowid",
         "returncode": 0,
-        "stderr": ""
+        "stderr": "findfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight bold for Hiragino Sans GB, now using 600.\nfindfont: Failed to find font weight bold for Heiti SC, now using 400.\nfindfont: Failed to find font weight bold for Arial Unicode MS, now using 400.\n"
       },
       "pass": true
     },
@@ -105,6 +106,8 @@
             "a": "Control",
             "b": "High",
             "method": "two-sided Welch t-test",
+            "n_a": 2,
+            "n_b": 4,
             "p_holm": 1.0407858468946467e-05,
             "p_raw": 1.0407858468946467e-05,
             "statistic": -33.11338374745336
@@ -115,11 +118,192 @@
       "pass": true
     },
     {
+      "check": "no_automatic_omnibus_test",
+      "detail": [
+        "A",
+        "B",
+        "_panels"
+      ],
+      "pass": true
+    },
+    {
+      "check": "fallback_multivariable_plot_choice",
+      "detail": {
+        "panels": [
+          {
+            "columns": [
+              "feature_1",
+              "feature_2",
+              "feature_3",
+              "feature_4",
+              "feature_5",
+              "feature_6",
+              "feature_7",
+              "feature_8"
+            ],
+            "group": "class",
+            "label": "A",
+            "type": "pca"
+          },
+          {
+            "columns": [
+              "feature_1",
+              "feature_2",
+              "feature_3",
+              "feature_4",
+              "feature_5",
+              "feature_6",
+              "feature_7",
+              "feature_8"
+            ],
+            "label": "B",
+            "type": "correlation"
+          }
+        ],
+        "returncode": 0,
+        "stderr": "findfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight bold for Hiragino Sans GB, now using 600.\nfindfont: Failed to find font weight bold for Heiti SC, now using 400.\nfindfont: Failed to find font weight bold for Arial Unicode MS, now using 400.\nfindfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\n"
+      },
+      "pass": true
+    },
+    {
+      "check": "arbitrary_contract_field_preserved",
+      "detail": [
+        "analysis_result",
+        "artifacts",
+        "case_id",
+        "change_log",
+        "custom_contract_field",
+        "data_quality",
+        "primary_result",
+        "quality_gates",
+        "quality_report",
+        "reproduction",
+        "sources",
+        "status",
+        "summary",
+        "tool_version",
+        "uncertainty",
+        "warnings"
+      ],
+      "pass": true
+    },
+    {
+      "check": "unicode_datetime_and_many_groups",
+      "detail": {
+        "encodings": [
+          {
+            "color": "#0072B2",
+            "group": "组01",
+            "marker": "o",
+            "n": 4
+          },
+          {
+            "color": "#D55E00",
+            "group": "组02",
+            "marker": "s",
+            "n": 4
+          },
+          {
+            "color": "#009E73",
+            "group": "组03",
+            "marker": "^",
+            "n": 4
+          },
+          {
+            "color": "#CC79A7",
+            "group": "组04",
+            "marker": "D",
+            "n": 4
+          },
+          {
+            "color": "#E69F00",
+            "group": "组05",
+            "marker": "P",
+            "n": 4
+          },
+          {
+            "color": "#56B4E9",
+            "group": "组06",
+            "marker": "X",
+            "n": 4
+          },
+          {
+            "color": "#000000",
+            "group": "组07",
+            "marker": "v",
+            "n": 4
+          },
+          {
+            "color": "#F0E442",
+            "group": "组08",
+            "marker": "<",
+            "n": 4
+          },
+          {
+            "color": "#D55E00",
+            "group": "组09",
+            "marker": "o",
+            "n": 4
+          },
+          {
+            "color": "#009E73",
+            "group": "组10",
+            "marker": "s",
+            "n": 4
+          },
+          {
+            "color": "#CC79A7",
+            "group": "组11",
+            "marker": "^",
+            "n": 4
+          },
+          {
+            "color": "#E69F00",
+            "group": "组12",
+            "marker": "D",
+            "n": 4
+          }
+        ],
+        "returncode": 0,
+        "stderr": "findfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight normal for Hiragino Sans GB, now using 300.\nfindfont: Failed to find font weight bold for Hiragino Sans GB, now using 600.\nfindfont: Failed to find font weight bold for Heiti SC, now using 400.\nfindfont: Failed to find font weight bold for Arial Unicode MS, now using 400.\nSome CFF FDArray/FontDict keys were ignored upon compile: PaintType\nSome CFF FDArray/FontDict keys were ignored upon compile: PaintType\n"
+      },
+      "pass": true
+    },
+    {
+      "check": "sqlite_mutation_rejected",
+      "detail": {
+        "error_tail": "ValueError: Query contains a write/administrative keyword ('DELETE'); only SELECT/WITH reads are allowed",
+        "result": {
+          "case_id": null,
+          "change_log": [
+            {
+              "action": "failure recorded",
+              "time": "2026-12-10T18:22:02+00:00"
+            }
+          ],
+          "error": {
+            "message": "Query contains a write/administrative keyword ('DELETE'); only SELECT/WITH reads are allowed",
+            "type": "ValueError"
+          },
+          "status": "failed",
+          "summary": "Visualization pipeline failed before a valid figure could be produced.",
+          "tool_version": "1.1.0",
+          "uncertainty": [
+            "No scientific conclusion should be drawn from this failed run."
+          ]
+        },
+        "returncode": 1,
+        "rows_after": 10,
+        "rows_before": 10
+      },
+      "pass": true
+    },
+    {
       "check": "package_limits",
       "detail": {
-        "bytes": 86439,
+        "bytes": 144430,
         "files": 16,
-        "max_file_bytes": 51551
+        "max_file_bytes": 98179
       },
       "pass": true
     },
