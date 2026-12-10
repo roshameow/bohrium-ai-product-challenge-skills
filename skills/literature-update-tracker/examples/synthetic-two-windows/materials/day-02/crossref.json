@@ -1,0 +1,71 @@
+{
+  "source": "crossref",
+  "status": "ok",
+  "query": "query.bibliographic=preterm birth AND placental MRI",
+  "window_start": "2026-05-11T00:00:00Z",
+  "window_end": "2026-05-18T00:00:00Z",
+  "imported_at": "2026-05-18T00:15:00Z",
+  "message": {
+    "total-results": 2,
+    "items": [
+      {
+        "_fixture_key": "published-version",
+        "DOI": "https://doi.org/10.9998/EXAMPLE.2026.1001",
+        "title": [
+          "Synthetic placental MRI markers for preterm birth: a pilot cohort"
+        ],
+        "author": [
+          {
+            "family": "Nakamura",
+            "given": "R."
+          },
+          {
+            "family": "Okafor",
+            "given": "D."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              5,
+              13
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Journal of Perinatal Imaging"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-05-13T09:30:00Z"
+      },
+      {
+        "_fixture_key": "unrelated-new-article",
+        "DOI": "10.9998/example.2026.1002",
+        "title": [
+          "Synthetic umbilical Doppler indices and neonatal outcome"
+        ],
+        "author": [
+          {
+            "family": "Petrov",
+            "given": "A."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              5,
+              14
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Ultrasound Practice"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-05-14T02:00:00Z"
+      }
+    ]
+  }
+}

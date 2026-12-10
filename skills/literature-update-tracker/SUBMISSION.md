@@ -1,0 +1,106 @@
+# 提交说明 / Submission note
+
+作品：`literature-update-tracker`（最新文献发现与追踪 Skill）。本文件说明三件事：
+这道题解决什么真实问题、这个 Skill 怎么用、以及目前有哪些**可核验但非官方**的效果证据。
+
+> 诚实声明：本文不声称任何官方固定案例得分、隐藏用例表现或平台白板对照结果。
+> 平台的三个固定案例由组织方运行与评分，参赛者不应也无法在此宣称其结果。
+
+## 好任务：为什么值得做
+
+科研人员真正需要的不是"再搜一次"，而是"自上次看到哪儿之后，发生了什么变化"。
+
+但"新"本身并不干净：数据库入库滞后，同一篇论文会先以预印本出现、再上线正式版、
+之后又出修订版或勘误甚至撤稿；同一批结果里混着刚被索引的旧文献、跨来源重复条目
+和被撤稿记录。如果把这些都当成新发现推送，订阅会迅速失去价值：重复让人不再看，
+延迟提醒错过时机，误报直接消耗信任。
+
+所以这道题的核心不是召回量，而是三件事：**每个窗口是否真的找出了相对上次快照的
+新增；重复与误报是否被压住；每一次增量判定是否能拿出可回放的依据。** 这正是一个
+可被 Agent 调用、可长期运行的追踪链路要解决的问题，也是本作品只做这一件事的原因。
+
+## 好作品：是什么、怎么用
+
+**一句话**：一个有状态的文献增量追踪器。它把"订阅配置 → 按时间窗检索/读取快照 →
+与上次状态比对 → 产出新增清单 → 按策略提醒 → 留下可回放证据"做成一条真实闭环，
+而不是把一次性检索改名成"追踪"。
+
+**运行方式**（Skill 安装到 `/skills/weekly-skill`，输入在 `/input`，产物在 `/app/output`）：
+
+```bash
+python3 /skills/weekly-skill/scripts/tracker.py inspect   --input-dir /input --out /app/work/inspection.json
+python3 /skills/weekly-skill/scripts/tracker.py materials --input-dir /input --out /app/work/materials.json
+
+python3 /skills/weekly-skill/scripts/tracker.py run \
+  --input-dir /input --work-dir /app/work --out-dir /app/output
+
+python3 /skills/weekly-skill/scripts/tracker.py validate --result /app/output/result.json --input-dir /input
+python3 /skills/weekly-skill/scripts/tracker.py replay   --out-dir /app/output
+```
+
+生命周期：`status` / `pause` / `resume`；批量推进：`run --max-windows N`；
+证据重算：`run --force-recompute --window-id <id>`（重算不会二次推送）。
+
+**关键设计**
+
+| 能力 | 具体做法 |
+|---|---|
+| 时间窗 | 一律 UTC、半开 `[start, end)`；声明窗口 + `window_plan` + 材料自带窗口 + `retry_of`；显示时区只用于展示，不参与归属判定 |
+| 水位 | 全局水位只前进；按源水位只在该源成功时前进，失败则冻结并登记 backfill 区间；只有显式 `retry_of` 行覆盖该区间且来源成功时才清除欠账 |
+| 归属依据 | 优先用记录自身的 `indexed_at`/`imported_at`，否则用材料的声明窗口；`indexed_basis` 明写用了哪条规则，累计导出无法伪装成新记录 |
+| 归一化 | DOI（URL/`doi:`/大小写/尾部标点）、arXiv（base 与 version 分离、旧式 id）、PMID、PMCID；非法值只拒绝，绝不截断成"像"的 id |
+| 身份判定 | 共享持久标识仅在无冲突时自动归并；预印本 DOI→期刊 DOI 需标题/作者/年份支持；同标题冲突 ID 与仅标题相似都进人工复核；勘误/撤稿靠显式关系并入作品族 |
+| 版本链 | `预印本 v1→v2→正式版→勘误→撤稿` 有序节点+边，并给出 `work_status`；后到的 DOI 不新建作品，只扩展 `identity_history` |
+| 延迟入库 | 旧文新索引 → `late_index_backfill`，`newly_published_claim: false` |
+| 重试幂等 | 两阶段提交（staging → 产物 → 提升），提交令牌由"前状态摘要+窗口+输入指纹"决定；同令牌可恢复，异令牌废弃并报告 |
+| 提醒抑制 | 最低严重度、类型抑制、按作品冷却 + 严重度升级、窗口内抑制、摘要分块；`delivery_key` 内容化，重跑/重算不会二次推送 |
+| 证据账本 | 一份 JSONL 串起：窗口 → 材料与 SHA-256 → 定位 → 原始行哈希 → 归一化 → 身份判定 → 变更事件 → 提醒决策 → 投递 → 水位迁移 |
+| 契约适配 | 解析 JSON-Schema / `fields` / 纯字段表；保留精确 `case_id` 与字段名类型；严格额外字段、嵌套必填和枚举均校验；无法支持的 `$ref`/组合 schema 或非空必填映射会 fail closed 并保留 substantive 产物，不编造内容 |
+| 诚实边界 | 零网络、零密钥；只读组织方提供的本地快照；失败源不隐藏；空窗口 ≠ 世界上没有论文 |
+
+**输入与输出**：`/input/case.json` + 任意 `.json/.jsonl/.csv/.tsv/Key: Value` 材料（Crossref /
+Europe PMC / PubMed / arXiv / 本地导入批次均可识别，PDF/XML 等只登记校验和不臆测）。
+`/app/output` 产出 `result.json`、`substantive_result.json`、`change_events.jsonl`、
+`alert_decisions.jsonl`、`delivery_log.jsonl`、`evidence_ledger.jsonl`、`windows.json`、
+`source_checkpoints.json`、`subscription_state.json`、`alert_digest.md`、`ledger/<window>/` 等。
+
+**适用与不适用**：适用于"有固定主题 + 有按窗口的本地快照 + 要持续增量"的场景；
+不做全文阅读、不写综述、不评判单篇科学结论、不绕过任何访问限制。
+
+## 好效果：有什么证据，以及不能声称什么
+
+**能证明的（本地可复现）**
+
+- `tests/run_tests.py`：150 项确定性检查全部通过。覆盖半开边界（记录恰好落在 `end`
+  只属于后一窗口）、跨源重复折叠、DOI/arXiv/PMID/PMCID 归一、冲突 ID 阻止错误合并、
+  预印本 DOI 转期刊 DOI、勘误/撤稿关系链、延迟入库、失败源显式重试并清除对应欠账、
+  未来正常行不误标为 retry、空窗口证据但不进入候选变化清单、冷却/摘要/严重度升级、
+  严格契约嵌套校验、embedded source 名称、重跑零投递、重算防二次投递和逐窗回放一致。
+- `tests/validate_package.py`：包体约束（文件数/单文件/总量/UTF-8/无符号链接/无字节码）、
+  必需文件、SKILL.md frontmatter、Python 内存编译、行为套件、凭据形态扫描。
+- 同一输入 + 同一策略 + 同一 `--run-at` 下，核心产物逐字节一致（内容哈希生成事件 id 与
+  投递 id），因此"可回放"不是文档承诺而是可执行断言。
+
+**相对"一次性检索"的机制性改善（可核查，不作分数主张）**
+
+- 重复：同一作品跨源重复行被折叠为一个变更事件，但两行都保留在证据账本中
+  （示例 fixture 中 2 行 → 1 个变更 + 2 条证据行）。
+- 误报：延迟入库不再表述为"新发表"；冷却与阈值把"同一作品的小修订"降到摘要里
+  甚至只留证据；被抑制项仍可逐条追溯原因码。
+- 可核验：任一变更都能沿 `ledger_row_ids` 回到 `relpath#locator` 与 SHA-256；
+  `replay` 用冻结快照重算并比对 id，而不是重新读今天的输入。
+
+**不能声称的**
+
+- 没有官方三案例运行结果、没有隐藏用例得分、没有平台白板对照数据；
+  也没有"实时数据库覆盖""全球最新文献"或"全领域召回"的能力。
+- 未在真实生产调度上长期运行；当前证据是合成多窗口 fixture 与确定性测试。
+- `GITHUB_URL.txt` 指向的公开仓库位置需在发布后从未登录浏览器复核一次；
+  本提交包只声明链接位置，不声明其可访问性。
+
+## 文件导航
+
+`SKILL.md`（接口与保证）· `README.md`（安装/用法/排错）· `METHOD.md`（算法与每条规则）·
+`OUTPUT_CONTRACT.md`（输入输出与契约适配）· `references/`（归一化与来源语义）·
+`examples/`（显式合成的最小示例）· `tests/`（行为套件、包校验、合成 fixture）·
+`VALIDATION.md`（验证记录与已知限制）。

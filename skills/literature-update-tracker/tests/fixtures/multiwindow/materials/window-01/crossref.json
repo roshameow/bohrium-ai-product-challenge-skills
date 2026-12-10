@@ -1,0 +1,153 @@
+{
+  "source": "crossref",
+  "query": "query.bibliographic=preterm birth AND placental imaging",
+  "window_start": "2026-01-05T00:00:00Z",
+  "window_end": "2026-01-12T00:00:00Z",
+  "imported_at": "2026-01-12T00:20:00Z",
+  "message": {
+    "total-results": 4,
+    "items": [
+      {
+        "_fixture_key": "A-crossref",
+        "DOI": "https://doi.org/10.9999/SYNTH.2026.0001. ",
+        "title": [
+          "Placental MRI radiomics for preterm birth prediction: a synthetic feasibility study"
+        ],
+        "author": [
+          {
+            "family": "Adler",
+            "given": "M."
+          },
+          {
+            "family": "Boone",
+            "given": "K."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              6
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Journal of Perinatal Imaging"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-07T02:15:00Z"
+      },
+      {
+        "_fixture_key": "B-crossref-late",
+        "DOI": "10.9999/synth.2026.0002",
+        "title": [
+          "Maternal serum proteomics and spontaneous preterm delivery"
+        ],
+        "author": [
+          {
+            "family": "Castellanos",
+            "given": "R."
+          }
+        ],
+        "published-print": {
+          "date-parts": [
+            [
+              2025,
+              10,
+              1
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Obstetrics Reports"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-08T09:00:00Z"
+      },
+      {
+        "_fixture_key": "E-crossref-window-start",
+        "DOI": "10.9999/synth.2026.0005",
+        "title": [
+          "Umbilical artery Doppler in growth restriction: a synthetic cohort"
+        ],
+        "author": [
+          {
+            "family": "Dvorak",
+            "given": "P."
+          },
+          {
+            "family": "Eriksen",
+            "given": "L."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              5
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              5
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Ultrasound Practice"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-05T00:00:00Z"
+      },
+      {
+        "_fixture_key": "F-crossref-next-window",
+        "DOI": "10.9999/synth.2026.0006",
+        "title": [
+          "Amniotic fluid metabolomics in preterm labour"
+        ],
+        "author": [
+          {
+            "family": "Fontaine",
+            "given": "C."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              12
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              12
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Metabolomics Letters"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-12T00:00:00Z"
+      }
+    ]
+  }
+}

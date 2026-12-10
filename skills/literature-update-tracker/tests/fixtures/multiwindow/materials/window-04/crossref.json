@@ -1,0 +1,54 @@
+{
+  "source": "crossref",
+  "status": "ok",
+  "query": "query.bibliographic=preterm birth AND placental imaging (retry of 2026-01-19/2026-01-26)",
+  "window_start": "2026-01-26T00:00:00Z",
+  "window_end": "2026-02-02T00:00:00Z",
+  "imported_at": "2026-02-02T00:20:00Z",
+  "message": {
+    "total-results": 1,
+    "items": [
+      {
+        "_fixture_key": "K-recovered",
+        "DOI": "10.9999/synth.2026.0008",
+        "title": [
+          "Placental perfusion mapping with synthetic arterial spin labelling"
+        ],
+        "author": [
+          {
+            "family": "Jansen",
+            "given": "A."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              21
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              21
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Journal of Perinatal Imaging"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-21T03:00:00Z"
+      }
+    ]
+  },
+  "retry_of": {
+    "start": "2026-01-19T00:00:00Z",
+    "end": "2026-01-26T00:00:00Z"
+  },
+  "note": "deliberate retry of the failed 2026-01-19/2026-01-26 window; rows carry their original index instants"
+}

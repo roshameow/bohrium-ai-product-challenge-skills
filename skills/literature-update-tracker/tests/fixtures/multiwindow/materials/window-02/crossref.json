@@ -1,0 +1,131 @@
+{
+  "source": "crossref",
+  "query": "query.bibliographic=preterm birth AND placental imaging",
+  "window_start": "2026-01-12T00:00:00Z",
+  "window_end": "2026-01-19T00:00:00Z",
+  "imported_at": "2026-01-19T00:20:00Z",
+  "message": {
+    "total-results": 3,
+    "items": [
+      {
+        "_fixture_key": "C-crossref-published",
+        "DOI": "10.9999/synth.2026.0003",
+        "title": [
+          "Deep learning on placental MRI for preterm birth: a synthetic cohort"
+        ],
+        "author": [
+          {
+            "family": "Gallo",
+            "given": "S."
+          },
+          {
+            "family": "Huang",
+            "given": "Y."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              15
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              15
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Journal of Perinatal Imaging"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-15T07:30:00Z"
+      },
+      {
+        "_fixture_key": "A-correction",
+        "DOI": "10.9999/synth.2026.0001.c1",
+        "title": [
+          "Correction to: Placental MRI radiomics for preterm birth prediction: a synthetic feasibility study"
+        ],
+        "author": [
+          {
+            "family": "Adler",
+            "given": "M."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              16
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              16
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Journal of Perinatal Imaging"
+        ],
+        "type": "correction",
+        "update-to": [
+          {
+            "DOI": "10.9999/synth.2026.0001",
+            "type": "correction",
+            "label": "Correction"
+          }
+        ],
+        "indexed_at": "2026-01-16T10:00:00Z"
+      },
+      {
+        "_fixture_key": "F-crossref-current-window",
+        "DOI": "10.9999/synth.2026.0006",
+        "title": [
+          "Amniotic fluid metabolomics in preterm labour"
+        ],
+        "author": [
+          {
+            "family": "Fontaine",
+            "given": "C."
+          }
+        ],
+        "published-online": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              12
+            ]
+          ]
+        },
+        "issued": {
+          "date-parts": [
+            [
+              2026,
+              1,
+              12
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic Metabolomics Letters"
+        ],
+        "type": "journal-article",
+        "indexed_at": "2026-01-12T00:00:00Z"
+      }
+    ]
+  }
+}

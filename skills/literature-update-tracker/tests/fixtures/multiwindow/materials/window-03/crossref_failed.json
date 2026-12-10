@@ -1,0 +1,10 @@
+{
+  "source": "crossref",
+  "status": "failed",
+  "error": "rate_limited: HTTP 429 retained response, no rows returned",
+  "query": "query.bibliographic=preterm birth AND placental imaging",
+  "window_start": "2026-01-19T00:00:00Z",
+  "window_end": "2026-01-26T00:00:00Z",
+  "imported_at": "2026-01-26T00:20:00Z",
+  "records": []
+}

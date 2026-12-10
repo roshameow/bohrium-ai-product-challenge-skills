@@ -1,0 +1,50 @@
+{
+  "_synthetic": true,
+  "_note": "Explicitly synthetic two-window example. Records, authors, journals and identifiers are fictional. It is not an official case, not real literature and not a benchmark result.",
+  "case_id": "synthetic-two-window-example-001",
+  "research_question": "Which synthetic studies report placental MRI markers for preterm birth?",
+  "subscription": {
+    "subscription_id": "sub_example_placental_mri",
+    "topic": "Synthetic tracking of placental MRI markers for preterm birth",
+    "terms": [
+      "preterm birth",
+      "placental MRI"
+    ],
+    "display_timezone": "Asia/Shanghai",
+    "requested_sources": [
+      "arxiv",
+      "crossref"
+    ],
+    "policy": {
+      "min_severity": "normal",
+      "alert_mode": "digest",
+      "cooldown_hours": 24,
+      "late_index_threshold_days": 90
+    },
+    "windows": [
+      {
+        "start": "2026-05-04T00:00:00Z",
+        "end": "2026-05-11T00:00:00Z"
+      },
+      {
+        "start": "2026-05-11T00:00:00Z",
+        "end": "2026-05-18T00:00:00Z"
+      }
+    ]
+  },
+  "output_contract": {
+    "fields": {
+      "case_id": "string",
+      "status": "string",
+      "changes": "array",
+      "evidence": "array",
+      "uncertainty": "object"
+    },
+    "required": [
+      "case_id",
+      "status",
+      "changes"
+    ],
+    "additionalProperties": false
+  }
+}
