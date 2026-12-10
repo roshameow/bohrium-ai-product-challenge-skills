@@ -16,6 +16,7 @@ never a fabricated PNG.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import hashlib
 import json
@@ -23,9 +24,12 @@ import os
 import re
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import time
+import urllib.parse
+import zlib
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -38,7 +42,7 @@ import result_adapter
 import style_engine
 import svgkit
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 SCHEMA_VERSION = "figure-series-run/v1"
 MAX_JSON_BYTES = 8 * 1024 * 1024
 MAX_FILES = 5000
@@ -218,8 +222,11 @@ def _looks_like_asset_map(value: Any) -> bool:
 def _looks_like_style(value: Any) -> bool:
     if not isinstance(value, dict):
         return False
-    keys = {"palette", "colors", "colours", "roles", "typography", "font_family",
-            "font", "strokes", "stroke_width", "panel_labels", "panel_label", "role_map"}
+    keys = {"palette", "colors", "colours", "roles", "semantic_roles", "typography",
+            "font_family", "font", "font_sizes", "font_size", "font_weight", "letter_spacing",
+            "strokes", "stroke_width", "stroke_widths", "line_width", "line_widths",
+            "panel_labels", "panel_label", "role_map", "export", "output", "preview", "previews",
+            "reference_figure", "allow_shared_colors"}
     return bool(keys & set(value))
 
 
@@ -492,6 +499,7 @@ def svg_info(doc: svgkit.SvgDoc) -> Dict[str, Any]:
     classes: set = set()
     markers: List[Dict[str, Any]] = []
     panel_elements: Dict[Any, Dict[str, Any]] = {}
+    detected_panel_labels = set(svgkit.panel_label_elements(doc.root))
 
     for element in doc.root.iter():
         if not isinstance(element.tag, str):
@@ -538,10 +546,10 @@ def svg_info(doc: svgkit.SvgDoc) -> Dict[str, Any]:
                     "x": element.get("x"), "y": element.get("y"),
                     "font_family": family, "font_size": size, "font_weight": weight,
                     "fill": fill,
-                    "panel_label": svgkit._is_panel_label(element),
+                    "panel_label": element in detected_panel_labels,
                 }
                 texts.append(record)
-                if svgkit._is_panel_label(element):
+                if element in detected_panel_labels:
                     panel_labels.append({"element": record["element"], "text": content[:100]})
                     for ancestor, panel in panel_elements.items():
                         pass
@@ -572,6 +580,7 @@ def svg_info(doc: svgkit.SvgDoc) -> Dict[str, Any]:
         "text_count": len(texts),
         "tag_counts": doc.tag_counts,
         "panels": panels,
+        "panel_sequence": svgkit.panel_sequence(doc.root),
         "panel_labels": panel_labels,
         "texts": texts[:500],
         "colors": {"fill": dict(colors_fill.most_common(50)),
@@ -593,6 +602,26 @@ def svg_info(doc: svgkit.SvgDoc) -> Dict[str, Any]:
     }
 
 
+def _data_uri_provenance(value: str) -> Dict[str, Any]:
+    header, separator, payload = value.partition(",")
+    if not separator or not header.lower().startswith("data:"):
+        raise svgkit.UnsafeSvgError("malformed data URI")
+    metadata = header[5:]
+    parts = metadata.split(";") if metadata else []
+    media_type = parts[0] if parts and "/" in parts[0] else "text/plain"
+    is_base64 = any(part.lower() == "base64" for part in parts[1:] if part)
+    try:
+        raw = base64.b64decode(payload, validate=True) if is_base64 else urllib.parse.unquote_to_bytes(payload)
+    except Exception as exc:
+        raise svgkit.UnsafeSvgError(f"malformed embedded data URI: {exc}") from exc
+    return {
+        "embedded_media_type": media_type.lower(),
+        "embedded_encoding": "base64" if is_base64 else "percent",
+        "embedded_bytes": len(raw),
+        "embedded_sha256": sha256_bytes(raw),
+    }
+
+
 def resolve_hrefs(input_root: Path, rel: str, doc: svgkit.SvgDoc,
                   parsed: Dict[str, svgkit.SvgDoc]) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
@@ -609,8 +638,12 @@ def resolve_hrefs(input_root: Path, rel: str, doc: svgkit.SvgDoc,
             out.append(record)
             continue
         if value.lower().startswith("data:"):
-            record.update({"kind": "embedded-raster", "fragment": None,
-                           "target_exists": True, "target_sha256": None})
+            provenance = _data_uri_provenance(value)
+            media = provenance.get("embedded_media_type", "")
+            kind = "embedded-raster" if media.startswith("image/") and media != "image/svg+xml" else "embedded-data"
+            record.update({"kind": kind, "fragment": None,
+                           "target_exists": True, "target_sha256": provenance["embedded_sha256"],
+                           **provenance})
             out.append(record)
             continue
         path_part, _, fragment = value.partition("#")
@@ -739,6 +772,109 @@ def png_size(path: Path) -> Optional[Tuple[int, int]]:
     return (width, height)
 
 
+def png_visual_metrics(path: Path) -> Dict[str, Any]:
+    """Decode common 8-bit, non-interlaced PNGs and reject blank previews."""
+    try:
+        data = path.read_bytes()
+        if data[:8] != b"\x89PNG\r\n\x1a\n":
+            return {"supported": False, "visual_ok": False, "reason": "not PNG"}
+        pos = 8
+        width = height = bit_depth = color_type = interlace = None
+        idat = bytearray()
+        palette = b""
+        transparency = b""
+        while pos + 12 <= len(data):
+            length = struct.unpack(">I", data[pos:pos + 4])[0]
+            kind = data[pos + 4:pos + 8]
+            payload = data[pos + 8:pos + 8 + length]
+            pos += 12 + length
+            if kind == b"IHDR":
+                width, height, bit_depth, color_type, _, _, interlace = struct.unpack(">IIBBBBB", payload)
+            elif kind == b"IDAT":
+                idat.extend(payload)
+            elif kind == b"PLTE":
+                palette = payload
+            elif kind == b"tRNS":
+                transparency = payload
+            elif kind == b"IEND":
+                break
+        channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
+        if not width or not height or bit_depth != 8 or interlace != 0 or channels is None:
+            return {"supported": False, "visual_ok": None,
+                    "reason": "visual QA supports 8-bit non-interlaced grayscale/RGB/indexed/RGBA PNGs"}
+        raw = zlib.decompress(bytes(idat))
+        stride = width * channels
+        expected = height * (stride + 1)
+        if len(raw) != expected:
+            return {"supported": False, "visual_ok": False, "reason": "unexpected decompressed PNG size"}
+        rows: List[bytes] = []
+        previous = bytearray(stride)
+        offset = 0
+        for _ in range(height):
+            filter_type = raw[offset]
+            scan = bytearray(raw[offset + 1:offset + 1 + stride])
+            offset += stride + 1
+            for index in range(stride):
+                left = scan[index - channels] if index >= channels else 0
+                up = previous[index]
+                up_left = previous[index - channels] if index >= channels else 0
+                if filter_type == 1:
+                    scan[index] = (scan[index] + left) & 255
+                elif filter_type == 2:
+                    scan[index] = (scan[index] + up) & 255
+                elif filter_type == 3:
+                    scan[index] = (scan[index] + ((left + up) // 2)) & 255
+                elif filter_type == 4:
+                    p = left + up - up_left
+                    pa, pb, pc = abs(p - left), abs(p - up), abs(p - up_left)
+                    predictor = left if pa <= pb and pa <= pc else up if pb <= pc else up_left
+                    scan[index] = (scan[index] + predictor) & 255
+                elif filter_type != 0:
+                    return {"supported": False, "visual_ok": False, "reason": f"unsupported PNG filter {filter_type}"}
+            rows.append(bytes(scan))
+            previous = scan
+        unique: set = set()
+        nontransparent = 0
+        min_luma, max_luma = 255.0, 0.0
+        min_x, min_y, max_x, max_y = width, height, -1, -1
+        for y, row in enumerate(rows):
+            for x in range(width):
+                sample = row[x * channels:(x + 1) * channels]
+                if color_type == 0:
+                    rgba = (sample[0], sample[0], sample[0], 255)
+                elif color_type == 2:
+                    rgba = (sample[0], sample[1], sample[2], 255)
+                elif color_type == 3:
+                    idx = sample[0]
+                    start = idx * 3
+                    if start + 3 > len(palette):
+                        return {"supported": False, "visual_ok": False, "reason": "invalid PNG palette index"}
+                    rgba = (palette[start], palette[start + 1], palette[start + 2],
+                            transparency[idx] if idx < len(transparency) else 255)
+                elif color_type == 4:
+                    rgba = (sample[0], sample[0], sample[0], sample[1])
+                else:
+                    rgba = (sample[0], sample[1], sample[2], sample[3])
+                if len(unique) < 4096:
+                    unique.add(rgba)
+                if rgba[3] > 0:
+                    nontransparent += 1
+                    luma = 0.2126 * rgba[0] + 0.7152 * rgba[1] + 0.0722 * rgba[2]
+                    min_luma, max_luma = min(min_luma, luma), max(max_luma, luma)
+                    if rgba[3] > 8 and (rgba[0], rgba[1], rgba[2]) != (255, 255, 255):
+                        min_x, min_y, max_x, max_y = min(min_x, x), min(min_y, y), max(max_x, x), max(max_y, y)
+        visual_ok = nontransparent > 0 and len(unique) > 1
+        return {
+            "supported": True, "visual_ok": visual_ok, "unique_rgba": len(unique),
+            "nontransparent_fraction": round(nontransparent / (width * height), 6),
+            "luminance_range": round(max_luma - min_luma, 3) if nontransparent else 0,
+            "content_bbox": None if max_x < min_x else [min_x, min_y, max_x, max_y],
+            "reason": None if visual_ok else "preview is fully transparent or visually uniform",
+        }
+    except Exception as exc:
+        return {"supported": False, "visual_ok": False, "reason": f"PNG QA failed: {type(exc).__name__}: {exc}"}
+
+
 def preview_dimensions(info: Dict[str, Any], scale: float) -> Optional[Tuple[int, int]]:
     width = info.get("width")
     height = info.get("height")
@@ -758,7 +894,8 @@ def preview_dimensions(info: Dict[str, Any], scale: float) -> Optional[Tuple[int
 def render_previews(output_dir: Path, figures: Sequence[Dict[str, Any]], spec: Dict[str, Any],
                     renderer_pref: str, custom: Optional[str], no_preview: bool) -> Dict[str, Any]:
     export = spec.get("export", {})
-    required = not no_preview and bool(export.get("preview_required", True))
+    contract_requires_preview = bool(export.get("preview_required", True))
+    required = contract_requires_preview
     scale = float(export.get("preview_scale", 1.0) or 1.0)
     report: Dict[str, Any] = {
         "schema_version": "figure-series-render/v1",
@@ -768,8 +905,11 @@ def render_previews(output_dir: Path, figures: Sequence[Dict[str, Any]], spec: D
         "all_ok": not required,
         "reason": None,
     }
+    if no_preview and contract_requires_preview:
+        report["reason"] = "preview rendering was disabled by CLI but the case/style contract requires previews"
+        return report
     if not required:
-        report["reason"] = "preview rendering disabled by request or case contract"
+        report["reason"] = "preview rendering is not required by the case/style contract"
         return report
     renderer = detect_renderer(renderer_pref, custom)
     if renderer is None:
@@ -846,17 +986,25 @@ def render_previews(output_dir: Path, figures: Sequence[Dict[str, Any]], spec: D
             size_ok = abs(measured[0] - dims[0]) <= 2 and abs(measured[1] - dims[1]) <= 2
             record["aspect_ratio_ok"] = ratio_ok
             record["size_ok"] = size_ok
-            record["status"] = "rendered" if ratio_ok and size_ok else "dimension_mismatch"
-            if not (ratio_ok and size_ok):
+            visual_qa = png_visual_metrics(png_path)
+            record["visual_qa"] = visual_qa
+            visual_ok = visual_qa.get("visual_ok") is True
+            record["status"] = "rendered" if ratio_ok and size_ok and visual_ok else (
+                "visual_qa_failed" if ratio_ok and size_ok else "dimension_mismatch"
+            )
+            if not (ratio_ok and size_ok and visual_ok):
                 ok = False
-                record["error"] = f"measured {measured} differs from expected {dims}"
+                record["error"] = (
+                    visual_qa.get("reason") if ratio_ok and size_ok
+                    else f"measured {measured} differs from expected {dims}"
+                )
         record["png"] = png_name if png_path.exists() else None
         record["bytes"] = png_path.stat().st_size if png_path.exists() else None
         record["png_sha256"] = sha256_file(png_path) if png_path.exists() else None
         report["records"].append(record)
     report["all_ok"] = ok
     if not ok and not report.get("reason"):
-        report["reason"] = "one or more previews were not produced with the expected aspect ratio"
+        report["reason"] = "one or more previews failed dimension or decoded visual-content QA"
     return report
 
 
@@ -1013,29 +1161,55 @@ def plan_outputs(paths: Sequence[Dict[str, Any]]) -> Dict[str, str]:
 
 def rewrite_hrefs(figure: Dict[str, Any], output_names: Dict[str, str],
                   refs: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    rewrites = []
-    by_value = {ref["value"]: ref for ref in refs}
+    """Rewrite direct href and CSS url() resources to copied output basenames."""
+    rewrites: List[Dict[str, Any]] = []
+    replacements: Dict[str, Tuple[str, Dict[str, Any]]] = {}
+    for ref in refs:
+        value = ref.get("value", "")
+        target_rel = ref.get("target_rel")
+        target_name = output_names.get(target_rel) if target_rel else None
+        if not value or not target_name:
+            continue
+        _, separator, fragment = value.partition("#")
+        replacements[value] = (target_name + (separator + fragment if separator else ""), ref)
+
+    def replace_urls(text: str, element: Any, attribute: str) -> str:
+        def repl(match: re.Match) -> str:
+            quote, target = match.group(1), match.group(2).strip()
+            replacement = replacements.get(target)
+            if not replacement:
+                return match.group(0)
+            new_target, ref = replacement
+            rewrites.append({
+                "element": element.get("id") or svgkit.local_name(element.tag),
+                "attribute": attribute, "reference_type": "css-url",
+                "before": target, "after": new_target,
+                "target_sha256": ref.get("target_sha256"),
+            })
+            return f"url({quote}{new_target}{quote})"
+        return svgkit.URL_FUNC_RE.sub(repl, text)
+
     for element in figure["doc"].root.iter():
         if not isinstance(element.tag, str):
             continue
         for attr, value in list(element.attrib.items()):
-            if "href" not in svgkit.local_name(attr).lower() or value.startswith("#"):
-                continue
-            ref = by_value.get(value)
-            if not ref or not ref.get("target_rel"):
-                continue
-            target_rel = ref["target_rel"]
-            target_name = output_names.get(target_rel)
-            if not target_name:
-                continue
-            path_part, separator, fragment = value.partition("#")
-            new_value = target_name + (separator + fragment if separator else "")
-            if new_value != value:
-                element.set(attr, new_value)
-                rewrites.append({"element": element.get("id") or svgkit.local_name(element.tag),
-                                 "attribute": svgkit.local_name(attr),
-                                 "before": value, "after": new_value,
-                                 "target_sha256": ref.get("target_sha256")})
+            attr_name = svgkit.local_name(attr)
+            if "href" in attr_name.lower() and value in replacements:
+                new_value, ref = replacements[value]
+                if new_value != value:
+                    element.set(attr, new_value)
+                    rewrites.append({
+                        "element": element.get("id") or svgkit.local_name(element.tag),
+                        "attribute": attr_name, "reference_type": "href",
+                        "before": value, "after": new_value,
+                        "target_sha256": ref.get("target_sha256"),
+                    })
+            elif "url(" in value.lower():
+                new_value = replace_urls(value, element, attr_name)
+                if new_value != value:
+                    element.set(attr, new_value)
+        if svgkit.local_name(element.tag).lower() == "style" and element.text and "url(" in element.text.lower():
+            element.text = replace_urls(element.text, element, "text")
     return rewrites
 
 
@@ -1162,16 +1336,17 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
             term_sources.append({"path": item["rel"], "sha256": item["sha256"], "terms": records})
 
     case_figures = case.get("figures") or []
-    case_figure_names = set()
+    case_figure_names: List[str] = []
     case_asset_names = set()
     if isinstance(case_figures, list):
         for entry in case_figures:
             if isinstance(entry, str):
-                case_figure_names.add(entry)
+                if entry not in case_figure_names:
+                    case_figure_names.append(entry)
             elif isinstance(entry, dict):
                 value = entry.get("path") or entry.get("file") or entry.get("name")
-                if value:
-                    case_figure_names.add(str(value))
+                if value and str(value) not in case_figure_names:
+                    case_figure_names.append(str(value))
     if isinstance(case.get("assets"), (list, dict)):
         values = case["assets"].keys() if isinstance(case["assets"], dict) else case["assets"]
         for value in values:
@@ -1213,10 +1388,26 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
         else:
             asset_svgs.append(info)
 
+    if case_figure_names:
+        def figure_order(item: Dict[str, Any]) -> Tuple[int, str]:
+            for index, declared in enumerate(case_figure_names):
+                if declared in {item["rel"], item["name"]} or Path(declared).name == item["name"]:
+                    return index, item["rel"]
+            return len(case_figure_names), item["rel"]
+        figures.sort(key=figure_order)
+
     if not figures and not errors:
         raise UnsupportedRequestError(
             "no series figures found; only supplied assets are present, so there is nothing to normalise as a series"
         )
+
+    discovered_figure_keys = {item["rel"] for item in figures} | {item["name"] for item in figures}
+    missing_declared_figures = [
+        declared for declared in case_figure_names
+        if declared not in discovered_figure_keys and Path(declared).name not in discovered_figure_keys
+    ]
+    if missing_declared_figures:
+        warnings.append(f"declared figure files are missing: {missing_declared_figures}")
 
     # Resolve asset references and reject missing/broken ones.
     for info in figures + asset_svgs:
@@ -1234,6 +1425,8 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
                 )
             if ref.get("kind") == "svg" and ref.get("target_rel"):
                 known = next((a for a in assets if a.get("asset_rel") == ref["target_rel"]), None)
+                if known is not None and ref.get("semantic_role") and not known.get("role"):
+                    known["role"] = ref.get("semantic_role")
                 if known is None:
                     assets.append({
                         "object_id": Path(ref["target_rel"]).stem,
@@ -1241,7 +1434,7 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
                         "asset_rel": ref["target_rel"],
                         "asset_path_resolved": str((input_dir / ref["target_rel"]).resolve()),
                         "asset_sha256": ref["target_sha256"],
-                        "role": None,
+                        "role": ref.get("semantic_role") or None,
                         "figure": info["rel"],
                         "stage": None,
                         "required": True,
@@ -1300,14 +1493,21 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
                 for ref in info.get("resolved_hrefs", []):
                     if ref.get("target_rel") != asset_rel:
                         continue
-                    ref_key = re.sub(r"[^a-z0-9]+", "", str(ref.get("id") or "").lower())
+                    ref_marker = " ".join([str(ref.get("id") or ""), str(ref.get("stage") or "")])
+                    ref_key = re.sub(r"[^a-z0-9]+", "", ref_marker.lower())
                     if stage_key and stage_key in ref_key:
                         stage_hits.append(info["rel"])
-            asset["stage_verified"] = bool(verified_use)
+            asset["stage_verified"] = bool(stage_hits)
             asset["stage_verification_method"] = (
-                "SVG reference ID matches declared stage" if stage_hits
-                else "organizer stage mapping plus verified asset reference in the declared figure"
+                "SVG/CSS reference element ID matches declared stage" if stage_hits
+                else "declared stage could not be verified from the actual reference element"
             )
+            if not stage_hits:
+                asset["stage_verification_issue"] = (
+                    f"asset {asset.get('object_id')!r} is referenced, but declared stage {asset.get('stage')!r} "
+                    "does not match a reference element ID"
+                )
+                warnings.append(asset["stage_verification_issue"])
 
     manifests = scan_manifest_hints(files, input_dir)
     for manifest in manifests:
@@ -1352,6 +1552,12 @@ def build_inventory(input_dir: Path, files: List[Dict[str, Any]], case: Dict[str
         "manifests": manifests,
         "warnings": warnings,
         "errors": errors,
+        "coverage": {
+            "figures_requested": len(case_figure_names) if case_figure_names else len(figures),
+            "figures_discovered": len(figures),
+            "declared_figures": list(case_figure_names),
+            "missing_declared_figures": missing_declared_figures,
+        },
         "case": {
             "case_id": case_id,
             "declared_keys": sorted(str(k) for k in case.keys()),
@@ -1528,7 +1734,7 @@ def run_all(args: argparse.Namespace, spec_override: Optional[Path] = None) -> i
         # Copy raster assets referenced by SVG figures byte-identically.  They are
         # never claimed to be restyled.
         inline_raster: List[Dict[str, Any]] = []
-        raster_copies: List[Dict[str, Any]] = []
+        raster_by_source: Dict[str, Dict[str, Any]] = {}
         for info in all_infos:
             for ref in refs_by_rel.get(info["rel"], []):
                 if ref.get("kind") in {"raster", "vector"} and ref.get("target_rel"):
@@ -1536,14 +1742,28 @@ def run_all(args: argparse.Namespace, spec_override: Optional[Path] = None) -> i
                     target = ensure_plain_output(output_dir, Path(ref["target_rel"]).name)
                     if not target.exists():
                         shutil.copyfile(source, target)
-                    raster_copies.append({
+                    entry = raster_by_source.setdefault(ref["target_rel"], {
                         "source": ref["target_rel"], "output": target.name,
-                        "sha256": sha256_file(target), "kind": ref["kind"],
+                        "source_sha256": ref.get("target_sha256"),
+                        "output_sha256": sha256_file(target), "kind": ref["kind"],
+                        "bytes": target.stat().st_size, "edited": False,
+                        "byte_preserved": ref.get("target_sha256") == sha256_file(target),
+                        "referenced_by": [],
+                    })
+                    use = {"figure": info["rel"], "element": ref.get("id"),
+                           "reference_type": ref.get("reference_type", "href")}
+                    if use not in entry["referenced_by"]:
+                        entry["referenced_by"].append(use)
+                elif ref.get("kind") in {"embedded-raster", "embedded-data"}:
+                    inline_raster.append({
+                        "figure": info["rel"], "element": ref.get("id"),
+                        "reference_type": ref.get("reference_type", "href"),
+                        "media_type": ref.get("embedded_media_type"),
+                        "bytes": ref.get("embedded_bytes"),
+                        "sha256": ref.get("embedded_sha256"),
                         "edited": False,
                     })
-                elif ref.get("kind") == "embedded-raster":
-                    inline_raster.append({"figure": info["rel"], "element": ref.get("id"),
-                                          "edited": False})
+        raster_copies = [raster_by_source[key] for key in sorted(raster_by_source)]
 
         spec["applications"] = applications
         spec["frozen"] = True
@@ -1588,7 +1808,20 @@ def run_all(args: argparse.Namespace, spec_override: Optional[Path] = None) -> i
         # Evidence-based status.
         limitations: List[str] = []
         warnings: List[str] = list(inventory.get("warnings", []))
-        manual_review: List[Any] = list(spec.get("manual_review", []))
+        application_reviews = [
+            {"figure": record.get("figure"), **review}
+            for record in normalization_records for review in record.get("manual_review", [])
+        ]
+        application_warnings = [
+            f"{record.get('figure')}: {warning}"
+            for record in normalization_records for warning in record.get("warnings", [])
+        ]
+        warnings.extend(application_warnings)
+        stage_reviews = [
+            {"asset": asset.get("object_id"), "reason": asset.get("stage_verification_issue")}
+            for asset in inventory.get("assets", []) if asset.get("stage_verification_issue")
+        ]
+        manual_review: List[Any] = list(spec.get("manual_review", [])) + application_reviews + stage_reviews
         status = "success"
         if not render_report.get("all_ok"):
             status = "partial"
@@ -1606,6 +1839,10 @@ def run_all(args: argparse.Namespace, spec_override: Optional[Path] = None) -> i
         if unsupported:
             status = "partial"
             limitations.append("unsupported style input keys were recorded and ignored: " + ", ".join(map(str, unsupported[:8])))
+        missing_declared = inventory.get("coverage", {}).get("missing_declared_figures", [])
+        if missing_declared:
+            status = "partial"
+            limitations.append("declared figures were missing and could not be produced: " + ", ".join(missing_declared))
         if not inventory.get("figures"):
             status = "failed"
             limitations.append("no series figures were available")
@@ -1630,6 +1867,18 @@ def run_all(args: argparse.Namespace, spec_override: Optional[Path] = None) -> i
             figures=figures_out, previews=previews_out, evidence=evidence_paths,
             artifacts=artifacts, limitations=limitations, warnings=warnings,
             manual_review=manual_review, run_id=run_id, contract=case_contract(case),
+            extra={"coverage": {
+                "figures": {
+                    "requested": inventory.get("coverage", {}).get("figures_requested", len(figures_out)),
+                    "produced": len(figures_out),
+                    "missing": inventory.get("coverage", {}).get("missing_declared_figures", []),
+                },
+                "assets": {
+                    "declared": len([a for a in inventory.get("assets", []) if a.get("object_id")]),
+                    "usage_verified": len([a for a in inventory.get("assets", []) if a.get("usage_verified")]),
+                    "stage_verified": len([a for a in inventory.get("assets", []) if a.get("stage_verified")]),
+                },
+            }},
         )
         json_dump(output_dir / "result.json", result)
 
@@ -1737,16 +1986,25 @@ def build_asset_map(inventory: Dict[str, Any], output_names: Dict[str, str],
 
     for entry in inventory.get("assets", []):
         merge(entry)
+    embedded_assets: List[Dict[str, Any]] = []
     for ref_info in inventory.get("figures", []):
         for ref in ref_info.get("resolved_hrefs", []):
-            if ref.get("kind") == "svg" and ref.get("target_rel"):
+            if ref.get("kind") in {"svg", "raster", "vector"} and ref.get("target_rel"):
                 merge({
                     "object_id": ref.get("id") or Path(ref["target_rel"]).stem,
                     "object_name": Path(ref["target_rel"]).stem,
                     "asset_rel": ref["target_rel"],
                     "asset_sha256": ref.get("target_sha256"),
                     "figure": ref_info["rel"],
-                    "source": "svg-reference",
+                    "source": f"{ref.get('reference_type', 'href')}-reference",
+                })
+            elif ref.get("kind") in {"embedded-raster", "embedded-data"}:
+                embedded_assets.append({
+                    "figure": ref_info["rel"], "element": ref.get("id"),
+                    "reference_type": ref.get("reference_type", "href"),
+                    "media_type": ref.get("embedded_media_type"),
+                    "bytes": ref.get("embedded_bytes"),
+                    "sha256": ref.get("embedded_sha256"), "edited": False,
                 })
     objects = []
     for key in order:
@@ -1757,6 +2015,7 @@ def build_asset_map(inventory: Dict[str, Any], output_names: Dict[str, str],
         "schema_version": "figure-series-asset-map/v1",
         "run_id": run_id,
         "objects": objects,
+        "embedded_assets": embedded_assets,
         "unresolved": [o for o in objects if o["status"] != "resolved"],
         "conflicts": [],
         "provenance": {
@@ -1829,6 +2088,7 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
         )
         add(f"style_applied:{out_name}", style_check["all_pass"], style_check["checks"])
         label_failures = []
+        output_panel_labels = set(svgkit.panel_label_elements(doc.root))
         for label in info.get("panel_labels", []):
             expected = svgkit.normalize_panel_label(
                 label["text"], str(spec.get("panel_labels", {}).get("case", "upper")),
@@ -1836,13 +2096,25 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
             )
             found = None
             for element in svgkit.text_elements(doc.root):
-                if svgkit._is_panel_label(element):
-                    if svgkit.panel_label_text(element) == expected:
-                        found = expected
+                if element in output_panel_labels and svgkit.panel_label_text(element) == expected:
+                    found = expected
             if found is None:
                 label_failures.append({"original": label["text"], "expected": expected})
         add(f"panel_labels:{out_name}", not label_failures, label_failures[:20])
+        before_panel_sequence = info.get("panel_sequence", [])
+        expected_panel_sequence = []
+        for panel in before_panel_sequence:
+            expected_panel_sequence.append({**panel, "labels": [
+                svgkit.normalize_panel_label(
+                    label, str(spec.get("panel_labels", {}).get("case", "upper")),
+                    str(spec.get("panel_labels", {}).get("format", "letter")),
+                ) for label in panel.get("labels", [])
+            ]})
+        after_panel_sequence = svgkit.panel_sequence(doc.root)
+        add(f"panel_order:{out_name}", expected_panel_sequence == after_panel_sequence,
+            {"before": before_panel_sequence, "expected": expected_panel_sequence, "after": after_panel_sequence})
         href_failures = []
+        embedded_after: List[Dict[str, Any]] = []
         correspondence_before = []
         correspondence_after = []
         for ref in info.get("resolved_hrefs", []):
@@ -1851,6 +2123,10 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
                                           "target_rel": ref.get("target_rel")})
         for ref in svgkit.href_targets(doc.root):
             if ref["value"].strip().lower().startswith("data:"):
+                try:
+                    embedded_after.append({**ref, **_data_uri_provenance(ref["value"].strip())})
+                except svgkit.SvgError as exc:
+                    href_failures.append({"value": "data:...", "error": str(exc)})
                 continue
             target, fragment, error = _resolve_output_href(output_dir, ref["value"])
             if error:
@@ -1868,9 +2144,20 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
                                          "target_sha256": target_sha,
                                          "kind": "internal" if target is None else "file"})
         add(f"hrefs_resolve:{out_name}", not href_failures, href_failures[:20])
+        embedded_before = sorted(
+            (c.get("embedded_sha256"), c.get("embedded_bytes"), c.get("embedded_media_type"))
+            for c in info.get("resolved_hrefs", []) if c.get("kind") in {"embedded-raster", "embedded-data"}
+        )
+        embedded_output = sorted(
+            (c.get("embedded_sha256"), c.get("embedded_bytes"), c.get("embedded_media_type"))
+            for c in embedded_after
+        )
+        add(f"embedded_asset_provenance:{out_name}", embedded_before == embedded_output,
+            {"before": embedded_before, "after": embedded_output})
         app_by_source = {v.get("source"): k for k, v in spec.get("applications", {}).items()}
         before_pairs = [(c["tag"], c["fragment"], c["target_sha256"], c.get("target_rel"))
-                        for c in correspondence_before if c["kind"] not in {"internal", "embedded-raster"}]
+                        for c in correspondence_before
+                        if c["kind"] not in {"internal", "embedded-raster", "embedded-data"}]
         after_pairs = [(c["tag"], c["fragment"], c["target_sha256"]) for c in correspondence_after if c["kind"] != "internal"]
         correspondence_ok = len(before_pairs) == len(after_pairs)
         details = []
@@ -1894,6 +2181,7 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
     render_report_path = output_dir / "evidence" / "rendering_report.json"
     render_report = read_json(render_report_path) if render_report_path.exists() else {}
     if render_report.get("required", True):
+        render_records = {record.get("png"): record for record in render_report.get("records", [])}
         for info in inventory.get("figures", []):
             out_name = info.get("output_name") or info["name"]
             png = Path(out_name).with_suffix(".png").name
@@ -1908,8 +2196,10 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
                 continue
             ratio_ok = bool(dims and abs((measured[0] / measured[1]) - (dims[0] / dims[1])) <= 0.01)
             size_ok = bool(dims and abs(measured[0] - dims[0]) <= 2 and abs(measured[1] - dims[1]) <= 2)
-            add(f"preview_png:{png}", ratio_ok and size_ok,
-                {"measured": measured, "expected": dims})
+            visual_qa = render_records.get(png, {}).get("visual_qa") or png_visual_metrics(png_path)
+            visual_ok = visual_qa.get("visual_ok") is True
+            add(f"preview_png:{png}", ratio_ok and size_ok and visual_ok,
+                {"measured": measured, "expected": dims, "visual_qa": visual_qa})
     else:
         add("previews_not_required", True, render_report.get("reason", "disabled"))
 
@@ -1928,6 +2218,8 @@ def validate_outputs(output_dir: Path, input_dir: Path, inventory: Dict[str, Any
                 wrong_types.append({"field": field.name, "expected": field.type, "actual": actual})
     add("contract_fields_present", not missing, missing)
     add("contract_types_consistent", not wrong_types, wrong_types)
+    contract_issues = result_adapter.validate_contract_value(result, contract)
+    add("contract_constraints", not contract_issues, contract_issues[:100])
     expected_case_id = case_identifier(case, None)
     add("case_id_exact", expected_case_id is None or result.get("case_id") == expected_case_id,
         {"expected": expected_case_id, "actual": result.get("case_id")})

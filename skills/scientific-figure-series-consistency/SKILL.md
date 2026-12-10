@@ -99,6 +99,8 @@ reflow scientific artwork.
 
 - Resolve roles from `data-role`/`data-semantic-role`, organiser `role_map`,
   asset-map roles, supplied terms, then class/ID tokens and nearest ancestor role.
+  Propagate an explicit `<use>` role to its exact internal fragment; propagate a
+  mapped external-asset role to that asset document before normalizing its subtree.
 - Change paint only through a role or an explicit organiser rule. Never run a
   global find/replace on every hex value.
 - Apply fill canonical values to fills and stroke canonical values to strokes,
@@ -119,8 +121,8 @@ reflow scientific artwork.
 - Never substitute a visually similar asset for a scientifically different object.
   Only an exact organiser mapping or exact SVG reference is authoritative.
 - Normalize mapped SVG assets with the same frozen spec; preserve the referenced
-  fragment ID. Flatten output paths only when necessary and log every href rewrite
-  with the target hash.
+  fragment ID. Resolve both direct hrefs and safe local CSS `url(...)` resources,
+  copy them into the output, and log each rewrite with source/output hashes and use sites.
 - Raster/PDF assets may be copied byte-identically for rendering, but must be
   reported as not editably restyled (`partial`), never claimed as normalized.
 
@@ -128,7 +130,8 @@ reflow scientific artwork.
 
 - Detect a declared renderer at runtime (`rsvg-convert`, `cairosvg`, `inkscape`,
   ImageMagick, `sips`, or a harness-supplied command). Record command, version,
-  return code, measured PNG dimensions and SHA-256.
+  return code, measured PNG dimensions and SHA-256; decode common PNG outputs to
+  reject fully transparent or visually uniform previews and record content bounds.
 - If previews are required and no renderer exists or rendering fails, keep the
   editable SVGs and return `partial`; never write a placeholder or fabricated PNG.
 - Generative/image models may inspect the preview for visual QA only. They must
@@ -143,9 +146,12 @@ JSON-Schema and table-style contracts, maps known fields, keeps declared JSON ty
 reports unmapped/required fields, and never invents scientific values. Conflicting
 wrapped metadata is a failure, not a guess. Re-adapt after validation so nested or
 aliased status fields cannot contradict the top-level status. Always include status, figures,
-previews, style/asset config paths, artifacts, evidence/change logs, limitations
-and uncertainties. Use `failed` when required inputs/assets are missing or unsafe;
-`partial` when previews or full style normalization could not be produced.
+previews, style/asset config paths, artifacts, evidence/change logs, limitations,
+uncertainties and requested/produced coverage. Enforce practical contract constraints
+such as required fields, types, enums, patterns and `minItems`. Use `failed` when
+required safe inputs/assets are unusable; use `partial` for missing declared figures,
+unverified asset stages, inconsistent repeated-object constructions, missing previews
+or unsupported style dimensions while retaining valid editable outputs.
 
 ## Safety
 

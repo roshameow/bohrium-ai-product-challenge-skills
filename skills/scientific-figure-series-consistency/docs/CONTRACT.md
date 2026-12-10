@@ -71,9 +71,10 @@ Core fields always written:
 It maps common aliases explicitly (`figures`, `previews`, `style_spec`,
 `asset_map`, `artifacts`, `evidence`, `change_log`, `validation`, `limitations`,
 `status`, `run_id`, …), recursively fills nested objects, keeps declared JSON types,
-and reports unmapped required fields. Unmapped fields are present with a truthful
-`null`/empty fallback and the run becomes `partial`; scientific values are never
-invented. `case_id` is always preserved exactly, including valid falsy values such
+and reports unmapped required fields. Validation also enforces required fields,
+types, enum, string pattern/minLength and array minItems/maxItems. Unmapped fields
+are present with a truthful `null`/empty fallback and the run becomes `partial`;
+scientific values are never invented. `case_id` is always preserved exactly, including valid falsy values such
 as numeric `0`. Contract aliases are refreshed after validation so no nested status
 can contradict the top-level status.
 
@@ -81,10 +82,10 @@ can contradict the top-level status.
 
 - **success** — every requested SVG, style/asset config and required preview was
   produced, protected fingerprints match, contract fields/types are present.
-- **partial** — editable SVGs/config exist but a required preview is missing or
-  failed, raster/PDF assets could only be copied, ambiguity/manual review remains,
-  an unsupported style feature was recorded, or a required contract field is
-  unmapped.
+- **partial** — editable SVGs/config exist but a declared figure is missing, a
+  required preview is absent/blank/invalid, raster/PDF internals could only be
+  copied, an asset stage is unverified, repeated object constructions differ,
+  unsupported style ambiguity remains, or a contract constraint is unmet.
 - **failed** — no safe, complete series could be produced: malformed/DTD/script/
   external SVG, missing required asset, contradictory organiser style mapping,
   path escape, no editable figures, or a protected fingerprint changed.
@@ -101,9 +102,9 @@ Detection order:
 
 Each render logs the resolved executable, version, argv, return code, stderr tail,
 measured PNG width/height and SHA-256. The PNG is accepted only if it has a valid
-PNG signature, the expected dimensions within two pixels and the expected aspect
-ratio. No renderer -> no PNG and `partial`. A generated but wrongly sized image is
-reported as a mismatch, not silently accepted.
+signature, expected dimensions/aspect ratio and decoded non-uniform visual content.
+The report records non-transparent fraction, luminance range and content bounds.
+No renderer -> no PNG and `partial`; CLI cannot disable a contract-required preview.
 
 ## Failure evidence
 

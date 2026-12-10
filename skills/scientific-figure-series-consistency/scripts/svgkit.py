@@ -96,6 +96,7 @@ EXTERNAL_SCHEME_RE = re.compile(
     r"^\s*(?!(?:data):)(?:[A-Za-z][A-Za-z0-9+.-]*:|//)", re.IGNORECASE
 )
 URL_FUNC_RE = re.compile(r"url\(\s*(['\"]?)([^)'\"]*)\1\s*\)", re.IGNORECASE)
+CSS_VAR_RE = re.compile(r"var\(\s*(--[A-Za-z_][\w-]*)(?:\s*,\s*([^()]*))?\s*\)")
 
 NAMED_COLORS = {
     "aliceblue": "#f0f8ff", "antiquewhite": "#faebd7", "aqua": "#00ffff",
@@ -199,6 +200,20 @@ def _first_number(value: Optional[str]) -> Optional[float]:
 
 def parse_length(value: Optional[str]) -> Optional[float]:
     return _first_number(value)
+
+
+def parse_css_length(value: Optional[str]) -> Tuple[Optional[float], str]:
+    """Return an absolute CSS/SVG length in px plus its source unit."""
+    if value is None:
+        return None, ""
+    match = re.fullmatch(r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+))(px|pt|pc|mm|cm|in|q)?\s*", value, re.I)
+    if not match:
+        return None, ""
+    number = float(match.group(1))
+    unit = (match.group(2) or "").lower()
+    factors = {"": 1.0, "px": 1.0, "pt": 96.0 / 72.0, "pc": 16.0,
+               "in": 96.0, "cm": 96.0 / 2.54, "mm": 96.0 / 25.4, "q": 96.0 / 101.6}
+    return number * factors[unit], unit
 
 
 def parse_viewbox(value: Optional[str]) -> Optional[List[float]]:
@@ -365,16 +380,21 @@ def _check_static_safety(raw: str) -> None:
 
 
 def check_external_reference(value: str, where: str) -> None:
+    """Reject network/absolute references while permitting ledgered local assets.
+
+    Relative URLs are resolved later against the input root, hashed, copied and
+    rewritten.  This keeps legitimate stylesheet/raster references usable without
+    weakening the path-escape checks in the inventory stage.
+    """
     text = value.strip()
     if EXTERNAL_SCHEME_RE.match(text):
         raise ExternalReferenceError(f"external reference at {where}: {text[:160]}")
     for match in URL_FUNC_RE.finditer(text):
         target = match.group(2).strip()
-        if target and not target.startswith("#"):
-            # Paint/filter CSS may reference only a fragment in this SVG. Relative,
-            # data, blob, javascript, file and network url() targets are not resolved
-            # by the asset ledger and therefore are rejected rather than preserved.
-            raise ExternalReferenceError(f"non-fragment url() at {where}: {target[:160]}")
+        if not target or target.startswith("#") or target.lower().startswith("data:"):
+            continue
+        if EXTERNAL_SCHEME_RE.match(target) or target.startswith(("/", "\\")):
+            raise ExternalReferenceError(f"external url() at {where}: {target[:160]}")
 
 
 @dataclass
@@ -513,13 +533,18 @@ def _split_selector(selector: str) -> List[Tuple[str, Optional[str]]]:
 
 
 def _parse_compound(compound: str) -> Optional[Dict[str, Any]]:
+    root_only = False
+    if compound == ":root":
+        compound, root_only = "*", True
+    elif compound.endswith(":root") and compound.count(":") == 1:
+        compound, root_only = compound[:-5], True
     if any(ch in compound for ch in ":()+"):
         return None
     pattern = re.compile(r"[#.]?[A-Za-z_][\w-]*|\[[^\]]+\]|\*")
     parts = pattern.findall(compound)
     if "".join(parts) != compound:
         return None
-    parsed: Dict[str, Any] = {"tag": None, "id": None, "classes": [], "attrs": []}
+    parsed: Dict[str, Any] = {"tag": None, "id": None, "classes": [], "attrs": [], "root": root_only}
     for part in parts:
         if part == "*":
             continue
@@ -540,7 +565,9 @@ def _parse_compound(compound: str) -> Optional[Dict[str, Any]]:
     return parsed
 
 
-def _compound_matches(element: ET.Element, compound: Dict[str, Any]) -> bool:
+def _compound_matches(element: ET.Element, compound: Dict[str, Any], is_root: bool = False) -> bool:
+    if compound.get("root") and not is_root:
+        return False
     if compound["tag"] and local_name(element.tag) != compound["tag"]:
         return False
     if compound["id"] and element.get("id") != compound["id"]:
@@ -568,7 +595,7 @@ def _selector_matches(element: ET.Element, ancestry: Sequence[ET.Element], selec
             return False
         parsed.append((comb, item))
     comb, compound = parsed[-1]
-    if not _compound_matches(element, compound):
+    if not _compound_matches(element, compound, is_root=not ancestry):
         return False
     index = len(parsed) - 2
     current_ancestors = list(ancestry)
@@ -577,12 +604,13 @@ def _selector_matches(element: ET.Element, ancestry: Sequence[ET.Element], selec
         target = parsed[index][1]
         matched = False
         if comb_next == ">":
-            if current_ancestors and _compound_matches(current_ancestors[-1], target):
+            if current_ancestors and _compound_matches(
+                    current_ancestors[-1], target, is_root=len(current_ancestors) == 1):
                 current_ancestors = current_ancestors[:-1]
                 matched = True
         else:
             for pos in range(len(current_ancestors) - 1, -1, -1):
-                if _compound_matches(current_ancestors[pos], target):
+                if _compound_matches(current_ancestors[pos], target, is_root=pos == 0):
                     current_ancestors = current_ancestors[:pos]
                     matched = True
                     break
@@ -672,7 +700,9 @@ class StyleResolver:
         for rule in self.rules:
             if _selector_matches(element, ancestry, rule.selector):
                 for prop, value, important in rule.declarations:
-                    if prop not in TRACKED_PROPS:
+                    prop = prop.strip()
+                    prop = prop if prop.startswith("--") else prop.lower()
+                    if prop not in TRACKED_PROPS and not prop.startswith("--"):
                         if prop not in {"font", "marker"}:
                             continue
                         self.unsupported.append(f"shorthand property ignored: {prop}")
@@ -684,7 +714,9 @@ class StyleResolver:
                         best[prop] = (key, value, "css")
         style_value = element.get("style")
         for prop, value, important in split_style(style_value):
-            if prop not in TRACKED_PROPS:
+            prop = prop.strip()
+            prop = prop if prop.startswith("--") else prop.lower()
+            if prop not in TRACKED_PROPS and not prop.startswith("--"):
                 if prop in {"font", "marker"}:
                     self.unsupported.append(f"shorthand property ignored: {prop}")
                 continue
@@ -694,28 +726,57 @@ class StyleResolver:
                 best[prop] = (key, value, "style")
         return {prop: (value, source) for prop, (_, value, source) in best.items()}, css_props
 
-    def _resolve_value(self, value: str, prop: str, parent: Optional[Dict[str, str]]) -> str:
+    def _expand_vars(self, value: str, variables: Dict[str, str]) -> str:
+        current = value
+        for _ in range(12):
+            changed = False
+            def replace(match: re.Match) -> str:
+                nonlocal changed
+                name, fallback = match.group(1), match.group(2)
+                if name in variables:
+                    changed = True
+                    return variables[name]
+                if fallback is not None:
+                    changed = True
+                    return fallback.strip()
+                return match.group(0)
+            expanded = CSS_VAR_RE.sub(replace, current)
+            current = expanded
+            if not changed:
+                break
+        return current
+
+    def _resolve_value(self, value: str, prop: str, parent: Optional[Dict[str, str]],
+                       variables: Optional[Dict[str, str]] = None) -> str:
         lowered = value.strip().lower()
         if lowered == "inherit":
             return (parent or {}).get(prop, DEFAULT_VALUES.get(prop, ""))
-        if lowered in {"initial", "unset"}:
+        if lowered == "unset":
+            if prop in INHERITED_PROPS:
+                return (parent or {}).get(prop, DEFAULT_VALUES.get(prop, ""))
             return DEFAULT_VALUES.get(prop, "")
-        return value
+        if lowered == "initial":
+            return DEFAULT_VALUES.get(prop, "")
+        return self._expand_vars(value, variables or {})
 
     def _walk(self, element: ET.Element, ancestry: List[ET.Element], parent_computed: Dict[str, str], parent: Optional[ET.Element]) -> None:
         self.parent[element] = parent
         own, css_props = self._own_declarations(element, ancestry)
         self.own[element] = own
         self.css_props[element] = css_props
-        computed: Dict[str, str] = {}
+        computed: Dict[str, str] = {k: v for k, v in parent_computed.items() if k.startswith("--")}
+        for prop, (raw, _) in own.items():
+            if prop.startswith("--"):
+                computed[prop] = self._expand_vars(raw, computed)
+        variables = {k: v for k, v in computed.items() if k.startswith("--")}
         for prop in TRACKED_PROPS:
             if prop in own:
-                value = self._resolve_value(own[prop][0], prop, parent_computed)
+                value = self._resolve_value(own[prop][0], prop, parent_computed, variables)
             elif prop in INHERITED_PROPS and prop in parent_computed:
                 value = parent_computed[prop]
             else:
                 value = DEFAULT_VALUES.get(prop, "")
-            computed[prop] = value
+            computed[prop] = self._expand_vars(value, variables)
         self.computed[element] = computed
         for child in list(element):
             if isinstance(child.tag, str):
@@ -783,6 +844,21 @@ def _protected_attributes(element: ET.Element) -> Dict[str, str]:
     return out
 
 
+def _is_panel_container(element: ET.Element) -> bool:
+    if local_name(element.tag).lower() not in {"g", "svg", "a", "symbol"}:
+        return False
+    values = [element.get("id") or "", element.get("class") or "",
+              element.get("data-panel") or "", element.get("data-panel-id") or "",
+              element.get("aria-label") or ""]
+    for value in values:
+        for token in re.split(r"\s+", value.lower().strip()):
+            if token == "panel":
+                return True
+            if re.fullmatch(r"panel[-_](?!label|letter)[a-z0-9]+", token):
+                return True
+    return False
+
+
 def _is_panel_label(element: ET.Element) -> bool:
     marker = " ".join(filter(None, [
         element.get("id") or "",
@@ -794,6 +870,63 @@ def _is_panel_label(element: ET.Element) -> bool:
     return bool(re.search(r"panel[-_ ]?(?:label|letter)|panellabel|panelletter", marker))
 
 
+def panel_label_elements(root: ET.Element) -> List[ET.Element]:
+    """Find explicit labels and one conservative top-left label per panel."""
+    parent = {child: element for element in root.iter() for child in list(element)
+              if isinstance(getattr(child, "tag", None), str)}
+    labels: List[ET.Element] = [element for element in text_elements(root) if _is_panel_label(element)]
+    labelled_panels = set()
+    for label in labels:
+        current = parent.get(label)
+        while current is not None:
+            if _is_panel_container(current):
+                labelled_panels.add(current)
+                break
+            current = parent.get(current)
+    viewbox = parse_viewbox(root.get("viewBox"))
+    if viewbox:
+        left_limit = viewbox[0] + viewbox[2] * 0.22
+        top_limit = viewbox[1] + viewbox[3] * 0.28
+    else:
+        left_limit = top_limit = None
+    for panel in [e for e in root.iter() if isinstance(e.tag, str) and _is_panel_container(e)]:
+        if panel in labelled_panels:
+            continue
+        candidates: List[ET.Element] = []
+        for element in panel.iter():
+            if element is panel or element not in text_elements(panel):
+                continue
+            text = panel_label_text(element)
+            match = re.fullmatch(r"\s*(\(?[A-Za-z][0-9]*\)?[.):]?)\s*", text)
+            if not match:
+                continue
+            punctuated = any(ch in text for ch in "().:")
+            x = parse_length(element.get("x"))
+            y = parse_length(element.get("y"))
+            top_left = (left_limit is not None and top_limit is not None and x is not None and y is not None
+                        and x <= left_limit and y <= top_limit)
+            if punctuated or top_left:
+                candidates.append(element)
+        if candidates:
+            labels.append(candidates[0])
+    return labels
+
+
+def panel_sequence(root: ET.Element) -> List[Dict[str, Any]]:
+    labels = set(panel_label_elements(root))
+    sequence: List[Dict[str, Any]] = []
+    for element in root.iter():
+        if not isinstance(element.tag, str) or not _is_panel_container(element):
+            continue
+        panel_labels = [panel_label_text(child) for child in element.iter() if child in labels]
+        sequence.append({
+            "id": element.get("id"), "class": element.get("class"),
+            "data_panel": element.get("data-panel"),
+            "labels": panel_labels,
+        })
+    return sequence
+
+
 def fingerprint(root: ET.Element) -> Dict[str, Any]:
     paths = element_paths(root)
     structure: List[Any] = []
@@ -801,6 +934,7 @@ def fingerprint(root: ET.Element) -> Dict[str, Any]:
     text: List[Any] = []
     assets: List[Any] = []
     tag_counts: Dict[str, int] = {}
+    panel_labels = set(panel_label_elements(root))
     panel_label_count = 0
     text_char_count = 0
     for element in root.iter():
@@ -816,18 +950,18 @@ def fingerprint(root: ET.Element) -> Dict[str, Any]:
         }
         structure.append(identity)
         geometry.append({"path": paths.get(element), "attrs": _protected_attributes(element)})
-        for attr, value in element.attrib.items():
-            name = local_name(attr)
-            if "href" in name.lower() or name in {"src", "data"}:
-                assets.append({"path": paths.get(element), "attr": name, "value": value})
-        if _is_panel_label(element):
+        if element in panel_labels:
             panel_label_count += 1
             continue
+        tag_lower = tag.lower()
         direct = element.text or ""
         tail = element.tail or ""
-        if direct.strip() or tail.strip():
+        if tag_lower != "style" and (direct.strip() or tail.strip()):
             text.append({"path": paths.get(element), "text": direct, "tail": tail})
             text_char_count += len(direct) + len(tail)
+    assets.extend({"path": item.get("element_path"), "attr": item.get("attr"),
+                   "value": item.get("value"), "reference_type": item.get("reference_type")}
+                  for item in href_targets(root))
     payload = {
         "structure": structure,
         "geometry": geometry,
@@ -849,18 +983,39 @@ def fingerprint(root: ET.Element) -> Dict[str, Any]:
 
 
 def href_targets(root: ET.Element) -> List[Dict[str, str]]:
+    """Return direct hrefs and CSS url(...) resources in deterministic order."""
     out: List[Dict[str, str]] = []
+    paths = element_paths(root)
     for element in root.iter():
         if not isinstance(element.tag, str):
             continue
+        tag = local_name(element.tag)
+        element_path = paths.get(element, "")
         for attr, value in element.attrib.items():
-            if "href" in local_name(attr).lower() and value.strip():
-                out.append({
-                    "tag": local_name(element.tag),
-                    "attr": local_name(attr),
-                    "value": value,
-                    "id": element.get("id") or "",
-                })
+            attr_name = local_name(attr)
+            if "href" in attr_name.lower() and value.strip():
+                out.append({"tag": tag, "attr": attr_name, "value": value,
+                            "id": element.get("id") or "", "element_path": element_path,
+                            "semantic_role": element.get("data-role") or element.get("data-semantic-role") or "",
+                            "stage": element.get("data-stage") or element.get("data-panel") or "",
+                            "reference_type": "href"})
+            if "url(" in value.lower():
+                for match in URL_FUNC_RE.finditer(value):
+                    target = match.group(2).strip()
+                    if target:
+                        out.append({"tag": tag, "attr": attr_name, "value": target,
+                                    "id": element.get("id") or "", "element_path": element_path,
+                                    "semantic_role": element.get("data-role") or element.get("data-semantic-role") or "",
+                                    "stage": element.get("data-stage") or element.get("data-panel") or "",
+                                    "reference_type": "css-attribute"})
+        if tag.lower() == "style":
+            css = "".join(element.itertext())
+            for match in URL_FUNC_RE.finditer(css):
+                target = match.group(2).strip()
+                if target:
+                    out.append({"tag": tag, "attr": "text", "value": target,
+                                "id": element.get("id") or "", "element_path": element_path,
+                                "reference_type": "css-stylesheet"})
     return out
 
 
