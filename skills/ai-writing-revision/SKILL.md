@@ -22,7 +22,7 @@ Use this workflow when the input asks for direct-replacement rewrites of marked 
 
 Work under `/app/work`; write final artifacts under `/app/output`.
 
-- Read `/input/case.json` and the supplied `task.md` (search `/input` if paths differ).
+- Read the case JSON, supplied `task.md`, and any referenced common task/output-requirements files. Start with `/input/case.json`; if it is absent, inspect `/input`, `/app/input`, and the working directory for declared paths rather than guessing.
 - Resolve the manuscript path relative to the case JSON. Confirm it exists and compute SHA-256. Compare with any declared hash.
 - Locate this Skill at `/skills/weekly-skill` and run:
 
@@ -78,6 +78,8 @@ First diagnose the flagged issue in context. Typical valid operations are:
 
 Do not “improve” a passage by changing technical terminology, moving a citation to another claim, removing a necessary repetition, or strengthening an explanation into a finding. Prefer the smallest change that solves the editor’s stated problem.
 
+Do not stop at a synonym swap or an added transition. Deleting empty framing is sufficient when that fully addresses the flagged issue; otherwise diagnose the concrete AI-style source—such as a repeated conclusion, mechanical parallelism, or an inflated close—and remove or restructure it while keeping the paragraph’s original function. If the extracted paragraph contains the visible target label (for example `E01`) as literal text, keep that label in the replacement; do not add a label that exists only as a comment anchor. Never let a target contain only analysis: `replacement_text` must be the complete drop-in passage.
+
 Language follows the source and author request. In the English fixed case, write replacements and checks in English unless the case explicitly requests otherwise.
 
 ### 5. Apply case-risk probes
@@ -97,7 +99,15 @@ For each target perform both checks:
 1. **Source → replacement:** every atomic source proposition is still present.
 2. **Replacement → source:** every replacement claim is licensed by the source and read-only context.
 
-Then check citation attachment, numbers/units, negation, modality, direction, exception, and claim scope. Revise until both directions pass. Put unresolved ambiguity in `uncertainties`; do not hide it in fluent prose.
+Then check citation attachment, numbers/units, negation, modality, direction, exception, and claim scope. In particular:
+
+- carry every exact number, unit, figure/table label, and citation unless the task explicitly authorizes a change;
+- keep each citation attached to the same claim, even after a sentence split or reordering;
+- keep the comparison baseline next to any higher/lower/difference statement, and preserve its direction;
+- preserve the meaning of hedges such as `may`, `suggests`, or `consistent with` and scope qualifiers such as `in this sample`; removing their force is a claim-strength change, not a style gain;
+- keep planned, proposed, constructed, and pending status from becoming completed work.
+
+Revise until both directions pass. Put unresolved ambiguity in `uncertainties`; do not hide it in fluent prose.
 
 ### 7. Write outputs
 
@@ -109,7 +119,7 @@ Create `/app/output/result.json` with outer fields exactly:
 - `status`
 - `uncertainties`
 
-Use the detailed structure in `resources/result-schema.json`. `result.targets` must contain one row per expected target, in source order. Each row includes exact original text, drop-in replacement, source locator, issue addressed, change summary, and a proposition-level fidelity checklist. Evidence must point to actual manuscript locations and comments, not merely say “checked”.
+Use the detailed structure in `resources/result-schema.json`. `result.targets` must contain one row per expected target, in source order. Each row includes exact original text, drop-in replacement, source locator, issue addressed, change summary, and a proposition-level fidelity checklist. Each checklist note must name the concrete protected element and where it survives (for example “n = 48 retained” or “seed-mass exception retained in clause 2”); a bare “retained” is not evidence. Evidence must point to actual manuscript locations and comments, not merely say “checked”. Do not add outer fields, and write raw JSON rather than a Markdown code fence.
 
 Also create `/app/output/result.md` for human review. It must contain only the deliverable, not hidden chain-of-thought.
 
@@ -120,6 +130,8 @@ Status values:
 - `unable_to_determine`: the manuscript or target mapping is unavailable enough that safe rewriting is impossible.
 - `failure`: a tooling or output error prevented a usable deliverable.
 
+Ordinary stylistic uncertainty does not by itself downgrade `success`: if all expected targets are present, source-mapped, rewritten or validly retained, and validated, use `success` and record minor questions in `uncertainties`. Use `partial` only when a target or required source element is genuinely missing, unreadable, or unsafe to rewrite.
+
 ### 8. Validate before finishing
 
 ```bash
@@ -129,7 +141,7 @@ python /skills/weekly-skill/scripts/validate_result.py \
   --report /app/output/validation.json
 ```
 
-Resolve every error. Review warnings individually; warnings may be accepted only with an explicit, source-grounded note in the relevant target. Confirm that no unnumbered paragraph was presented as edited and that `case_id` matches the input.
+Resolve every error. Review warnings individually; warnings may be accepted only with an explicit, source-grounded note in the relevant target. Final gate: one target row per expected ID in source order; every replacement is a complete drop-in passage; every exact number, citation attachment, comparison direction, research status, and claim-strength/scope qualifier is preserved in meaning or explicitly justified; every checklist note names the protected element; no unnumbered paragraph appears as edited; and `case_id` matches the input.
 
 ## Failure handling
 

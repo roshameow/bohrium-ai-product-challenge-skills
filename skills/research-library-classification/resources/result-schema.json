@@ -14,9 +14,12 @@
         "input_inventory": {"type": "string", "minLength": 1},
         "organized_library": {"type": "string", "minLength": 1},
         "catalog": {"type": "string", "minLength": 1},
+        "catalog_csv": {"type": "string", "minLength": 1},
+        "catalog_sqlite": {"type": "string", "minLength": 1},
         "version_graph": {"type": "string", "minLength": 1},
         "operations": {"type": "string", "minLength": 1},
         "verification": {"type": "string", "minLength": 1},
+        "answers": {"type": ["object", "array"]},
         "coverage": {
           "type": "object",
           "required": ["input_files", "accounted_files", "organized", "exact_duplicates", "quarantined", "skipped"],

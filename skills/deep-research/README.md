@@ -10,6 +10,10 @@ Submission package for challenge `agent-f8fb8bda`.
 - `EXAMPLE.md` — synthetic-only minimum invocation.
 - `REFERENCES.md` — method sources and boundaries.
 - `SUBMISSION.md` — required reviewer-facing description.
+- `SOLUTION.md` — solution overview and core chain.
+- `VALIDATION.md` — local validation record.
+- `MANIFEST.sha256` — SHA-256 hashes for package files.
+- `GITHUB_URL.txt` — public repository location.
 - `tools/research_audit.py` — standard-library initializer and structural audit.
 
 ## Install

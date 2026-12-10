@@ -61,3 +61,26 @@ python3 /skills/weekly-skill/scripts/research_library.py query \
 ```
 
 The query result contains the exact matched catalog row and a match count. It does not search the web or infer missing material.
+
+## 5. Assemble and verify result.json
+
+Store actual answers in a small JSON file, then assemble the contract-preserving result:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py result \
+  --case /input/case.json \
+  --plan /app/work/library-repair/plan.json \
+  --inventory /app/work/library-repair/inventory.json \
+  --output /app/output/library-repair \
+  --verification /app/output/library-repair/verification.json \
+  --answers /app/work/library-repair/answers.json \
+  --out /app/output/result.json
+
+python3 /skills/weekly-skill/scripts/research_library.py verify \
+  --plan /app/work/library-repair/plan.json \
+  --output /app/output/library-repair \
+  --report /app/output/library-repair/verification.json \
+  --result /app/output/result.json
+```
+
+The result contains actual coverage/evidence from the operation log, the case ID, query answers, status, and uncertainties. Keys from the original `output_contract` and any top-level rubric/check list are preserved unchanged; they are not replaced by this example.

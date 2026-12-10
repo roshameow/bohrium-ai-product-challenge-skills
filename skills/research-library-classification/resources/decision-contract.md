@@ -53,6 +53,10 @@ Every inventory file must occur exactly once in `items`; this is the coverage ga
 }
 ```
 
+## Classification values
+
+`classification.document_type` describes the artifact itself: `preprint`, `article` (accepted manuscript or version of record), `supplement`, `dataset`, `thesis`, `note`, `administrative`, `presentation`, or `unknown`. `version.kind` separately records the version relationship. A preprint stays `preprint` even when its subject matter is a journal article. Use `unassigned` for the project only when supplied evidence does not establish one.
+
 ## Dispositions
 
 - `organize`: copy the source into the structured library and index it.
@@ -62,9 +66,9 @@ Every inventory file must occur exactly once in `items`; this is the coverage ga
 
 ## Evidence rules
 
-Any non-null `title`, `authors`, `year`, `doi`, or `journal` requires an evidence entry naming that field. Extraction candidates in `inventory.json` are hints only. A filename is evidence only if the case explicitly authorizes filename-based metadata. Administrative notes can establish version or alias relations but cannot invent publisher metadata.
+Any non-null `title`, `authors`, `year`, `doi`, or `journal` requires an evidence entry naming that field. Extraction candidates in `inventory.json` are hints only. A filename is evidence only if the case explicitly authorizes filename-based metadata. Administrative notes can establish version or alias relations but cannot invent publisher metadata. When structured metadata comes from `case.json`, use a JSON-pointer locator such as `/metadata/0/title`; when it comes from a note, use a line or comment locator.
 
-Missing values remain `null` or empty arrays. Do not use plausible substitutions.
+Missing values remain `null` or empty arrays. Do not use plausible substitutions. Normalize DOI case/spacing, but do not change names, titles, years, or aliases to make a filename look cleaner.
 
 ## Version and duplicate rules
 
@@ -73,6 +77,7 @@ Missing values remain `null` or empty arrays. Do not use plausible substitutions
 - Preprint, accepted manuscript, version of record, supplement, dataset, and administrative note remain separate indexed artifacts.
 - Related versions share `work_id`; `relation_to` points to an existing `document_id`.
 - Supplements and datasets may share the parent work ID while retaining their own document IDs and file copies.
+- Aliases come from `case.json`, administrative notes, or explicit artifact labels. Attach each alias to one document ID; if an alias is genuinely ambiguous, keep the records separate and report the conflict rather than silently choosing one.
 
 ## Naming fallback
 

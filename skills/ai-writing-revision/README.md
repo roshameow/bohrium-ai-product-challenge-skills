@@ -61,7 +61,7 @@ The complete tool smoke test is:
 python tests/selftest.py
 ```
 
-It creates a temporary DOCX with a highlighted target and native comment, runs the extractor, creates an eight-target synthetic result, and runs strict validation. No generated binary is retained in the submission package.
+It creates a temporary DOCX with a highlighted target and native comment, runs the extractor, creates an eight-target synthetic result, runs strict validation, and then mutates the result to exercise four drift warnings. No generated binary is retained in the submission package.
 
 ## Interpretation of validator output
 

@@ -13,10 +13,25 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-CASE_ID_KEYS = ("case_id", "caseId", "id", "case")
+CASE_ID_KEYS = ("case_id", "caseId", "caseID")
+FALLBACK_ID_KEYS = ("task_id", "taskId", "id", "case")
 CONTRACT_KEYS = ("output_contract", "outputContract", "output_schema", "outputSchema")
+SCHEMA_STRUCTURAL_KEYS = {"$schema", "$id", "$comment", "$defs", "definitions", "required"}
+SCHEMA_TYPES = {"object", "array", "string", "number", "integer", "boolean", "null"}
+SCHEMA_DETECTION_KEYS = {
+    "type", "properties", "items", "required", "description", "title", "$schema",
+    "$id", "$comment", "$defs", "definitions", "default", "enum", "const",
+    "additionalProperties", "allOf", "oneOf", "anyOf", "format", "pattern",
+    "minItems", "maxItems", "uniqueItems", "minLength", "maxLength", "minimum",
+    "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+    "patternProperties", "propertyNames", "dependencies", "dependentRequired",
+    "dependentSchemas", "if", "then", "else", "not", "contains", "minContains",
+    "maxContains", "prefixItems", "unevaluatedItems", "unevaluatedProperties",
+    "examples", "example", "readOnly", "writeOnly", "deprecated",
+    "contentEncoding", "contentMediaType",
+}
 
 
 def now() -> str:
@@ -32,7 +47,7 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def sha256(path: Path) -> str | None:
+def sha256(path: Path) -> Optional[str]:
     if not path.exists() or not path.is_file():
         return None
     h = hashlib.sha256()
@@ -43,36 +58,99 @@ def sha256(path: Path) -> str | None:
 
 
 def deep_find(obj: Any, keys: Iterable[str]) -> Any:
-    keys = set(keys)
+    ordered = list(keys)
     if isinstance(obj, dict):
-        for key, value in obj.items():
-            if key in keys:
-                return value
+        for key in ordered:
+            if key in obj:
+                return obj[key]
         for value in obj.values():
-            found = deep_find(value, keys)
+            found = deep_find(value, ordered)
             if found is not None:
                 return found
     elif isinstance(obj, list):
         for value in obj:
-            found = deep_find(value, keys)
+            found = deep_find(value, ordered)
             if found is not None:
                 return found
     return None
 
 
 def case_id(case: Any, path: Path) -> str:
-    if isinstance(case, dict):
-        for key in CASE_ID_KEYS:
+    def search(keys: Tuple[str, ...]) -> Optional[str]:
+        def walk(obj: Any) -> Optional[str]:
+            if isinstance(obj, dict):
+                for key, value in obj.items():
+                    if key in CONTRACT_KEYS:
+                        continue
+                    if key in keys and isinstance(value, (str, int)) and str(value).strip():
+                        return str(value)
+                    found = walk(value)
+                    if found is not None:
+                        return found
+            elif isinstance(obj, list):
+                for value in obj:
+                    found = walk(value)
+                    if found is not None:
+                        return found
+            return None
+
+        return walk(case)
+
+    found = search(CASE_ID_KEYS)
+    if found is None and isinstance(case, dict):
+        for key in FALLBACK_ID_KEYS:
             value = case.get(key)
             if isinstance(value, (str, int)) and str(value).strip():
-                return str(value)
-    found = deep_find(case, CASE_ID_KEYS)
-    return str(found) if isinstance(found, (str, int)) else path.stem
+                found = str(value)
+                break
+    if found is None:
+        found = search(FALLBACK_ID_KEYS)
+    return found if found is not None else path.stem
 
 
-def empty_for_schema(schema: Any) -> Any:
+def resolve_ref(schema: Dict[str, Any], root: Any) -> Dict[str, Any]:
+    ref = schema.get("$ref")
+    if not isinstance(ref, str) or not ref.startswith("#/"):
+        return schema
+    node = root
+    for part in ref[2:].split("/"):
+        part = part.replace("~1", "/").replace("~0", "~")
+        if isinstance(node, dict) and part in node:
+            node = node[part]
+        else:
+            return schema
+    return node if isinstance(node, dict) else schema
+
+
+def looks_like_schema_object(contract: Any) -> bool:
+    if not isinstance(contract, dict):
+        return False
+    if any(key in contract for key in ("properties", "$ref", "allOf", "oneOf", "anyOf")):
+        return True
+    schema_type = contract.get("type")
+    return (
+        isinstance(schema_type, str)
+        and schema_type in SCHEMA_TYPES
+        and set(contract) <= SCHEMA_DETECTION_KEYS
+    )
+
+
+def empty_for_schema(schema: Any, root: Any = None) -> Any:
     if not isinstance(schema, dict):
         return None
+    if root is None:
+        root = schema
+    resolved = resolve_ref(schema, root)
+    if resolved is not schema:
+        return empty_for_schema(resolved, root)
+    if "allOf" in schema and isinstance(schema["allOf"], list):
+        merged: Dict[str, Any] = {}
+        for branch in schema["allOf"]:
+            value = empty_for_schema(branch, root)
+            if isinstance(value, dict):
+                merged.update(value)
+        if merged or schema.get("type") == "object":
+            return merged
     if "default" in schema:
         return schema["default"]
     if "const" in schema:
@@ -80,9 +158,22 @@ def empty_for_schema(schema: Any) -> Any:
     if "enum" in schema and isinstance(schema["enum"], list) and schema["enum"]:
         return schema["enum"][0]
     schema_type = schema.get("type")
+    if isinstance(schema_type, list):
+        for candidate in schema_type:
+            if candidate != "null":
+                narrowed = dict(schema)
+                narrowed["type"] = candidate
+                return empty_for_schema(narrowed, root)
+        return None
     properties = schema.get("properties")
     if schema_type == "object" or isinstance(properties, dict):
-        return {key: empty_for_schema(value) for key, value in (properties or {}).items()}
+        result = {key: empty_for_schema(value, root) for key, value in (properties or {}).items()}
+        required = schema.get("required")
+        if isinstance(required, list):
+            for key in required:
+                if isinstance(key, str) and key not in result:
+                    result[key] = None
+        return result
     if schema_type == "array":
         return []
     if schema_type == "string":
@@ -93,57 +184,123 @@ def empty_for_schema(schema: Any) -> Any:
         return False
     for branch_key in ("oneOf", "anyOf"):
         branches = schema.get(branch_key)
-        if isinstance(branches, list) and branches:
-            return empty_for_schema(branches[0])
+        if isinstance(branches, list):
+            for branch in branches:
+                candidate = empty_for_schema(branch, root)
+                if candidate is not None:
+                    return candidate
     return None
+
+
+def is_schema_dict(value: Any) -> bool:
+    if not isinstance(value, dict):
+        return False
+    if any(key in value for key in ("properties", "$ref", "allOf", "oneOf", "anyOf")):
+        return True
+    schema_type = value.get("type")
+    if isinstance(schema_type, str):
+        return schema_type in SCHEMA_TYPES
+    if isinstance(schema_type, list):
+        return all(item in SCHEMA_TYPES for item in schema_type)
+    return False
+
+
+def scaffold_value(value: Any, root: Any) -> Any:
+    if isinstance(value, dict):
+        if is_schema_dict(value):
+            return empty_for_schema(value, root)
+        return scaffold_from_contract(value)
+    if isinstance(value, list):
+        return []
+    if isinstance(value, bool):
+        return False
+    if isinstance(value, (int, float)):
+        return 0
+    return ""
 
 
 def scaffold_from_contract(contract: Any) -> Dict[str, Any]:
     if not isinstance(contract, dict):
         return {}
-    if isinstance(contract.get("properties"), dict) or contract.get("type") == "object":
-        value = empty_for_schema(contract)
+    # A wrapper such as {"required": [...], "fields": {...}}.
+    if isinstance(contract.get("fields"), dict):
+        result = {key: scaffold_value(value, contract) for key, value in contract["fields"].items()}
+        required = contract.get("required")
+        if isinstance(required, list):
+            for key in required:
+                if isinstance(key, str) and key not in result:
+                    result[key] = ""
+        return result
+    # A JSON Schema object, including $ref/allOf-based definitions.
+    if looks_like_schema_object(contract):
+        value = empty_for_schema(contract, contract)
         return value if isinstance(value, dict) else {}
-    # Some cases describe the contract as an example-shaped object.
+    # Some cases describe the contract as an example-shaped field map,
+    # including maps whose values are themselves small schemas.
     result: Dict[str, Any] = {}
     for key, value in contract.items():
-        if isinstance(value, dict):
-            result[key] = scaffold_from_contract(value)
-        elif isinstance(value, list):
-            result[key] = []
-        elif isinstance(value, bool):
-            result[key] = False
-        elif isinstance(value, (int, float)):
-            result[key] = 0
-        else:
-            result[key] = ""
+        if key in SCHEMA_STRUCTURAL_KEYS:
+            continue
+        result[key] = scaffold_value(value, contract)
     return result
 
 
-def contract_paths(contract: Any, prefix: str = "") -> List[str]:
+def contract_paths(contract: Any, prefix: str = "", root: Any = None) -> List[str]:
     if not isinstance(contract, dict):
         return []
+    if root is None:
+        root = contract
+    resolved = resolve_ref(contract, root)
+    if resolved is not contract:
+        return contract_paths(resolved, prefix, root)
+    all_of = contract.get("allOf")
+    if isinstance(all_of, list):
+        out: List[str] = []
+        for branch in all_of:
+            for path in contract_paths(branch, prefix, root):
+                if path not in out:
+                    out.append(path)
+        return out
+    if isinstance(contract.get("fields"), dict):
+        out = []
+        for key, sub in contract["fields"].items():
+            path = f"{prefix}.{key}" if prefix else key
+            out.append(path)
+            out.extend(contract_paths(sub, path, root))
+        required = contract.get("required")
+        if isinstance(required, list):
+            for key in required:
+                if isinstance(key, str):
+                    path = f"{prefix}.{key}" if prefix else key
+                    if path not in out:
+                        out.append(path)
+        return out
     properties = contract.get("properties")
     if isinstance(properties, dict):
-        out: List[str] = []
+        out = []
         for key, sub in properties.items():
             path = f"{prefix}.{key}" if prefix else key
             out.append(path)
-            out.extend(contract_paths(sub, path))
+            out.extend(contract_paths(sub, path, root))
+        required = contract.get("required")
+        if isinstance(required, list):
+            for key in required:
+                if isinstance(key, str):
+                    path = f"{prefix}.{key}" if prefix else key
+                    if path not in out:
+                        out.append(path)
         return out
-    # Example-shaped object: regard its keys as contract fields, but ignore
-    # conventional JSON Schema annotation keys.
-    schema_words = {"type", "required", "description", "$schema", "$id", "title", "definitions", "$defs"}
-    if any(key in contract for key in ("type", "properties", "$schema")):
+    # Example-shaped field map. Skip a schema that has no object fields to check.
+    if looks_like_schema_object(contract):
         return []
     out = []
     for key, sub in contract.items():
-        if key in schema_words:
+        if key in SCHEMA_STRUCTURAL_KEYS:
             continue
         path = f"{prefix}.{key}" if prefix else key
         out.append(path)
         if isinstance(sub, dict):
-            out.extend(contract_paths(sub, path))
+            out.extend(contract_paths(sub, path, root))
     return out
 
 

@@ -2,113 +2,84 @@
 
 ## Evidence boundary
 
-The assigned challenge directory contains only `task.md`, `challenge.json`, and `config.json`; no public paper or fixed-case material is present. Therefore this record does **not** claim an official-case translation, A/B comparison, benchmark score, or hidden-test result. The executed fixture is synthetic and exists only under `/tmp`.
+The assigned challenge directory contains only `task.md`, `challenge.json`, and `config.json`; no public paper or fixed-case material is present. Therefore this record does **not** claim an official-case translation, A/B comparison, benchmark score, or hidden-test result. All fixtures are synthetic and are created in a temporary directory by `tests/test_translation_guard.py`.
 
 ## Environment
 
-- System `python3`
+- System `python3` (tested with Python 3.9.6)
 - Standard library only
 - Network not used
 - No model or external translation service used
-- No source document modified
+- No source document or `GITHUB_URL.txt` modified
+- Tests run with `-B` so no `__pycache__` or `.pyc` remains under `outputs/`
 
 ## Synthetic fixture
 
-Two source segments were created:
+The test fixture has three source segments:
 
-1. a results paragraph containing association rather than causation, `12.5%`, `p = 0.03`, and citation `[7]`;
-2. a synthetic Figure 2 caption containing `20 °C` and `n = 24`.
+1. a results paragraph with `20 °C`, `5 cm`, `12.5%`, `p = 0.03`, `[7]`, `1,000-fold`, `Figure 2A`, `5 mg/kg`, `10^6`, and a URL ending in balanced parentheses plus a sentence period;
+2. a caption with an author-year citation `(2020)`, numeric citation `[1–3]`, `95%`, and a `1.2–3.4` range;
+3. an equation segment with LaTeX `$x = 10^6$` and inline code `` `run(42)` ``.
 
-The result included two bilingual segments, a two-entry glossary, all five checks per segment, coverage counts, evidence fields, success status, and no uncertainties. It is an interface test, not a formal case answer.
+`protect` produced 17 placeholders. The result included three bilingual segments, a one-entry glossary, all five checks per segment, coverage counts, evidence fields, success status, and no uncertainties. It is an interface test, not a formal case answer.
 
 ## Commands executed
 
 ```bash
-python3 -m py_compile outputs/scripts/translation_guard.py
+python3 -B -m py_compile outputs/scripts/translation_guard.py
 
-python3 outputs/scripts/translation_guard.py protect \
-  /tmp/lit-translation-test/source.json \
-  /tmp/lit-translation-test/protected.json
-
-python3 outputs/scripts/translation_guard.py restore \
-  /tmp/lit-translation-test/protected.json \
-  /tmp/lit-translation-test/draft.json \
-  /tmp/lit-translation-test/restored.json
-
-python3 outputs/scripts/translation_guard.py audit \
-  /tmp/lit-translation-test/protected.json \
-  /tmp/lit-translation-test/result.json \
-  /tmp/lit-translation-test/audit.json
+cd outputs
+python3 -B -m unittest discover -s tests -v
 ```
 
 ## Positive results
 
-`protect` reported:
-
-```json
-{"segments": 2, "protected_tokens": 6}
-```
-
-Protected values were `12.5%`, `p = 0.03`, `[7]`, figure identifier `2`, `20 °C`, and `n = 24`. The label “Figure” remained translatable while its identifier was locked.
-
-`restore` reported:
-
-```json
-{"segments": 2, "status": "restored"}
-```
-
-Final audit:
-
-```json
-{
-  "all_structural_and_literal_checks_pass": true,
-  "errors": [],
-  "warnings": [],
-  "segments_expected": ["P0001", "CAP0001"],
-  "segments_found": ["CAP0001", "P0001"],
-  "protected_tokens_checked": 6
-}
-```
+- 27 tests passed.
+- `protect` protected temperatures, lengths, compound concentration units, percentages, statistics, numeric citation contents, author-year years, figure identifiers, scientific notation, LaTeX, code, and URLs/DOIs.
+- `restore` restored every placeholder exactly once and accepted adjacent placeholders.
+- Final audit passed with no errors and no warnings.
+- A formatting-variant result also passed: `２０℃`, `5cm`, `12.5 %`, `０.０３`, `1000`, `10⁶`, `5mg/kg`, and full-width `２０２０` were accepted as conservative equivalents.
+- `literal_count` accepted `10⁶` for `10^6`, `R2` for `R²`, `5cm` for `5 cm`, `1000` for `1,000`, `表1至3` for `1–3`, and `［7］` for `[7]`; citation-year tokens accepted `2020年代` for `2020s` and case variation for a letter suffix, while a bare `2020` did not satisfy `2020s`.
+- Statistic labels stayed translatable: `p = 0.03` protected only `0.03`, so `P值 = 0.03` passed; `CI = 1.2–3.4` protected the range, so `置信区间为1.2至3.4` passed.
+- `literal_count` rejected `7` inside `17` and `7.5`, `12.5%` inside `112.5%`, and `95%` inside `195%`.
+- A Pi review regression check confirmed that flexible internal spacing still preserves surrounding prose boundaries: literals in `At 20 °C`, `See Figure 2A`, and `used 5 mg/kg` are found, while embedded substrings such as `At20 °C` and `25 mg/kg` do not satisfy shorter protected tokens.
+- Code and URL/DOI comparisons stayed exact (`foo_bar` ≠ `foobar`, `a_b` ≠ `ab`) while a DOI suffix survived rewriting to a `doi.org` URL.
 
 ## Negative results
 
-A draft with placeholder `⟦T00001⟧` removed caused `restore` to exit 1:
+The following cases returned a non-zero status as intended:
 
-```text
-P0001: placeholder ⟦T00001⟧ occurs 0 times; expected once
-```
-
-A result with `12.5%` changed to `13%`, CAP0001 removed, and inconsistent coverage caused `audit` to exit 1:
-
-```text
-missing translated segment: CAP0001
-P0001: protected number_unit token '12.5%' occurs 0 times; expected once
-coverage.completed_segment_count does not match result segments
-```
-
-The audit also warned that a glossary occurrence referred to the missing segment.
-
-Two edge cases were additionally executed:
-
-- two identical `5 mg` tokens in one segment received distinct placeholders, restored twice, and passed the duplicate-count logic;
-- a placeholder copied into the wrong segment was rejected with `placeholder(s) belong to another segment`.
+- a changed protected value: `12.5%` → `13%`;
+- a changed unit: `5 cm` → `5 m`;
+- a missing translated segment and inconsistent coverage;
+- a malformed placeholder such as `⟦T1⟧`;
+- an unknown placeholder number;
+- a duplicated placeholder;
+- a placeholder moved to another segment;
+- a draft `translator_notes` value that is not an array;
+- source text containing the reserved `⟦`/`⟧` delimiter;
+- a result that is not a JSON object;
+- a result whose status, check list, or glossary occurrence IDs have the wrong JSON types;
+- a malformed protected manifest, including a duplicate protected placeholder;
+- a BOM-prefixed source file was accepted, not rejected.
 
 ## Verified claims
 
-- the script compiles;
+- the script compiles under the tested Python version;
 - source segments are validated and protected with unique placeholders;
-- missing placeholders block restoration;
-- exact literal values are restored;
+- missing, duplicated, malformed, unknown, and cross-segment placeholders are rejected;
+- exact literals are restored;
 - complete synthetic output passes;
-- missing segments, altered protected values, and inconsistent coverage fail;
+- changed numbers/units, missing segments, and inconsistent coverage fail;
 - glossary occurrence mismatches are surfaced;
-- duplicate identical literals are counted correctly;
-- cross-segment placeholder movement is rejected.
+- duplicate identical literals and adjacent placeholders are handled;
+- conservative Unicode/whitespace formatting variants are accepted without accepting changed digits;
+- malformed JSON shapes produce a structured report or a clean non-zero exit rather than a traceback.
 
 ## Not verified
 
 - translation quality on official scientific cases;
 - PDF extraction, rendering, OCR, or multi-column ordering in the platform container;
-- domain-expert approval;
-- semantic equivalence beyond manual inspection of the synthetic example;
+- semantic equivalence, citation attachment, or term-choice quality beyond manual inspection of the synthetic example;
+- equivalence of translated unit words (for example `cm` → `厘米`) or alternative unit syntax (for example `mg/kg` → `mg kg−1`);
 - performance gains over the platform baseline.

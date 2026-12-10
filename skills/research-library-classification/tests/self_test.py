@@ -57,7 +57,7 @@ def main() -> int:
             {
                 "source_path": "paper_preprint.txt", "disposition": "organize", "reason": "Distinct preprint version retained.",
                 "document_id": "doc-preprint", "metadata": {"title": "Graph Catalysis Study", "authors": ["Alice Smith"], "year": 2023, "doi": "10.1000/demo.1", "journal": None},
-                "classification": common_class, "version": {"work_id": "work-graph-catalysis", "kind": "preprint", "relation_to": None, "status_note": "Preprint."},
+                "classification": {**common_class, "document_type": "preprint"}, "version": {"work_id": "work-graph-catalysis", "kind": "preprint", "relation_to": None, "status_note": "Preprint."},
                 "aliases": ["GC-preprint"], "evidence": [evidence("title", "paper_preprint.txt", "Graph Catalysis Study"), evidence("authors", "paper_preprint.txt", "Alice Smith"), evidence("year", "paper_preprint.txt", "2023"), evidence("doi", "paper_preprint.txt", "10.1000/demo.1")],
             },
             {"source_path": "paper_preprint_copy.txt", "disposition": "exact_duplicate", "reason": "Byte-identical duplicate.", "canonical_source_path": "paper_preprint.txt"},

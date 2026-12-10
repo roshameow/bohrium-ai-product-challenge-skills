@@ -2,6 +2,7 @@
 """Synthetic smoke test. Creates no persistent binary submission artifact."""
 from __future__ import annotations
 
+import copy
 import json
 import subprocess
 import sys
@@ -134,6 +135,45 @@ def run() -> None:
         ], check=True)
         validation = json.loads(report.read_text(encoding="utf-8"))
         assert validation["strict_valid"] is True
+
+        base = json.loads(result.read_text(encoding="utf-8"))
+
+        def problem_codes(mutator) -> set:
+            variant = copy.deepcopy(base)
+            mutator(variant)
+            variant_path = td / "variant.json"
+            variant_report = td / "variant-report.json"
+            variant_path.write_text(
+                json.dumps(variant, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            subprocess.run([
+                sys.executable, str(root / "scripts" / "validate_result.py"), str(variant_path),
+                "--extraction", str(extracted), "--report", str(variant_report),
+            ], check=False)
+            data = json.loads(variant_report.read_text(encoding="utf-8"))
+            return {p["code"] for p in data["problems"]}
+
+        assert "missing_outer_fields" in problem_codes(lambda d: d.pop("uncertainties"))
+
+        def bad_locator(d: dict) -> None:
+            d["result"]["targets"][0]["source_locator"] = "word/document.xml#body.p9999"
+
+        assert "unknown_locator" in problem_codes(bad_locator)
+
+        def drop_number(d: dict) -> None:
+            d["result"]["targets"][0]["replacement_text"] = (
+                "E01 We plan to test samples; validation of the threshold remains pending."
+            )
+
+        assert "number_removed" in problem_codes(drop_number)
+
+        def remove_status(d: dict) -> None:
+            d["result"]["targets"][0]["replacement_text"] = (
+                "E01 We tested 3 samples; validation of the threshold is complete."
+            )
+
+        assert "status_signal_removed" in problem_codes(remove_status)
+        print("drift regressions: PASS")
     print("selftest: PASS")
 
 

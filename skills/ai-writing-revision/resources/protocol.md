@@ -81,7 +81,7 @@ Every target must explicitly check:
 11. edit scope and locked text;
 12. newly introduced content (must be none unless directly licensed).
 
-Use `pass`, `not_applicable`, or `needs_review`; never use `pass` without a short source-grounded note.
+Use `pass`, `not_applicable`, or `needs_review`; never use `pass` without a short source-grounded note that names the protected element and its survival. A bare “retained” or “unchanged” is not evidence.
 
 ## F. Reverse-entailment audit
 

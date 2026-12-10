@@ -18,12 +18,15 @@ Repair the real library, not merely describe how it could be repaired. Inventory
 7. Keep preprints, accepted manuscripts, versions of record, revisions, conference versions, theses, supplements, datasets, and administrative notes as distinct indexed artifacts unless the supplied evidence proves byte identity.
 8. If the case provides an original 16-rubric/check list, retain its IDs, wording, order, thresholds, and pass/fail semantics unchanged. Map evidence to it; do not substitute a new rubric.
 9. Save an honest partial `result.json` early. Never report a planned operation as completed.
+10. Assemble the final `/app/output/result.json` from actual operations and verification, not from memory. Preserve every original `output_contract` field and any `rubric`/`checklist`/`checks` key unchanged in IDs, wording, order, thresholds, and pass/fail semantics.
+11. Never trade correctness for a cleaner-looking result: an unresolved file stays visible as quarantine, skip, or uncertainty.
 
 ## Runtime paths
 
 - Input: `/input` (locate `case.json` and `task.md` if nesting differs).
 - Work evidence: `/app/work/library-repair/`.
 - Final organized artifacts: `/app/output/library-repair/`.
+- Final result: `/app/output/result.json`.
 - Helper: `/skills/weekly-skill/scripts/research_library.py`.
 
 Create work/output directories first. Keep the input and output roots separate.
@@ -32,9 +35,10 @@ Create work/output directories first. Keep the input and output roots separate.
 
 Record:
 
-- case ID and exact output contract;
+- case ID and exact output contract, including any `rubric`, `checklist`, or 16-item check list;
 - actual material root(s), including the organizer-authorized document library;
 - administrative/version notes and alias sources;
+- supplied structured metadata and its locators;
 - expected file count (the current workorder may contain nine actual documents, but trust the real tree rather than this number);
 - requested classification dimensions, naming rules, questions/searches, and any locked rubric;
 - permissions and tools actually available.
@@ -67,7 +71,7 @@ If the observed file count differs from the workorder, report the discrepancy an
 
 ## 3. Recover evidence before deciding
 
-Read complete relevant text, not only the scanner excerpt. Use available local tools (`pdftotext`, PDF render/OCR, DOCX XML, text/CSV/JSON readers) and record actual commands or locators. For each accepted field keep a short evidence entry:
+Read complete relevant text, not only the scanner excerpt. Use available local tools (`pdftotext`, PDF render/OCR, DOCX/XLSX/PPTX XML, text/CSV/JSON readers) and record actual commands or locators. The scanner already tries UTF-8/UTF-16/GB18030 for text files and records the detected encoding; preserve the original bytes rather than rewriting text. For each accepted field keep a short evidence entry:
 
 - `field`;
 - evidence `source_path`;
@@ -80,6 +84,8 @@ Use evidence precedence:
 2. explicit metadata inside the artifact;
 3. clearly labeled title/author/year/DOI in the text;
 4. filename only when the case authorizes it.
+
+When `case.json` or an administrative note supplies structured metadata, cite it with a JSON-pointer or note locator. A case-supplied value outranks a filename or an OCR guess, but it still needs a visible source; an administrative note may establish version/alias relations without inventing publisher metadata.
 
 Conflicts remain conflicts. Do not choose whichever value makes a cleaner filename. Record alternatives and place the item in quarantine when the conflict prevents safe organization.
 
@@ -108,6 +114,10 @@ For organized/quarantined items assign:
 - Supplement/data/admin notes point to a parent document when evidence supports it, but remain separate records.
 - An alias points to a stable document ID; it is not a renamed file and never replaces the canonical record.
 - Administrative notes may establish relations or aliases but cannot fabricate article metadata.
+
+### Document type and project
+
+`classification.document_type` describes what the artifact is: `preprint`, `article` (accepted manuscript or version of record), `supplement`, `dataset`, `thesis`, `note`, `administrative`, `presentation`, or `unknown`. `version.kind` separately records the version relationship. Do not file a preprint as `article` merely because it is scientific, and do not file an administrative version note as an article. Use `unassigned` only when no supplied evidence establishes a project. Filenames and directory names are not classification evidence unless the case authorizes them.
 
 ### Topic discipline
 
@@ -156,7 +166,7 @@ Repeated apply with the same plan is idempotent: existing same-hash files are ve
 
 ## 7. Answer the actual searches/questions
 
-Use the generated index, not memory. For each case question run a fielded or all-field query and persist its exact result:
+Use the generated index, not memory. Translate each natural-language question into one or more focused term sets, then run and persist the exact query receipt:
 
 ```bash
 python3 /skills/weekly-skill/scripts/research_library.py query \
@@ -166,7 +176,7 @@ python3 /skills/weekly-skill/scripts/research_library.py query \
   --out /app/output/library-repair/query-QUESTION_ID.json
 ```
 
-For questions requiring reasoning across versions, cite matching document IDs and version-graph entries. A zero-match answer is valid only when the query and searched fields are recorded. Do not use web search to fill a library-internal absence unless the case explicitly authorizes discovery.
+Use `--field aliases` for alias questions, `--field version_kind` or `--field work_id` for version questions, and `--match any` for a synonym set. For an unsegmented Chinese question, pass a short subject/alias phrase (roughly 2-6 characters) or several candidate terms with `--match any`; do not pass the whole sentence as one term. Try the likely title/alias/DOI fields before accepting a zero match. For questions requiring reasoning across versions, cite matching document IDs and version-graph entries. A zero-match answer is valid only when the query, field, and match mode are recorded. Do not use web search to fill a library-internal absence unless the case explicitly authorizes discovery.
 
 ## 8. Verify the final library
 
@@ -191,6 +201,21 @@ Require `valid: true` for `success`. Independently check:
 
 ## 9. Assemble result.json
 
+Assemble the result from the actual plan, operation log, catalog, and verification rather than from memory:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py result \
+  --case /input/case.json \
+  --plan /app/work/library-repair/plan.json \
+  --inventory /app/work/library-repair/inventory.json \
+  --output /app/output/library-repair \
+  --verification /app/output/library-repair/verification.json \
+  --answers /app/work/library-repair/answers.json \
+  --out /app/output/result.json
+```
+
+The command computes coverage and per-source evidence from actual operations, derives an honest status, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`, `checklist`, or `checks` key from `case.json` unchanged. Do not renumber, rephrase, reorder, or drop rubric/check items; attach evidence and outcomes without changing their wording. Preserve every other original `output_contract` field as well. Missing or empty `--answers` keeps the result `partial` rather than falsely claiming the fixed-case questions are complete.
+
 Follow `resources/result-schema.json` while preserving any additional original contract fields. At minimum include:
 
 - `case_id`;
@@ -198,6 +223,16 @@ Follow `resources/result-schema.json` while preserving any additional original c
 - `evidence`: one record per input source with SHA-256, disposition, evidence basis, and actual operation result;
 - `status`;
 - `uncertainties` with source path, issue, impact, and recovery action.
+
+The generated result includes actual answers under `result.answers`. After assembling or editing it, run the final consistency check:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py verify \
+  --plan /app/work/library-repair/plan.json \
+  --output /app/output/library-repair \
+  --report /app/output/library-repair/verification.json \
+  --result /app/output/result.json
+```
 
 Status:
 
@@ -225,11 +260,14 @@ Rollback removes a file only when its current hash still equals the recovery rec
 
 - Corrupt/encrypted PDF: record parser error; render/OCR only when available; otherwise quarantine.
 - Scan without text: OCR if permitted and available; retain OCR provenance and uncertainty.
-- Permission denied: do not claim a hash or copy; record impact and required permission.
+- Non-UTF-8 or mixed-encoding text: keep the original bytes; use the scanner's recorded UTF-8/UTF-16/GB18030 detection and never invent or rewrite text.
+- DOCX/XLSX/PPTX: the scanner reads their OOXML text with the standard library; if no readable text exists, quarantine rather than guess.
+- Permission denied or unsupported symlink: do not claim a hash/copy; the planner will reject `organize` without a readable SHA-256, so restore access or record an authorized `skip`.
 - Same name/different hash: retain both with deterministic conflict suffix; never overwrite.
 - Same DOI/different bytes: treat as possible versions/artifacts, not exact duplicates.
 - Missing metadata: use visible fallback naming and null values.
 - Source changes after planning: stop apply, rescan, and rebuild decisions.
 - Interrupted/failed apply: inspect `apply_failure.json`; if files were already created, use `recovery-failure.json` with the rollback command before changing the plan. Rerun only after resolving the named cause.
+- Missing or contradictory result.json: rerun `result` from plan/operations/verification, then `verify --result`; never mark a verification failure as `success`.
 
 The implementation is deterministic, network-free, and uses only Python's standard library plus optional local PDF/OCR executables for evidence extraction.

@@ -39,6 +39,11 @@
 - `OUTPUT_SPEC.md`：运行产物、字段和契约适配规范。
 - `EXAMPLE.md`：明确标为 synthetic 的最小调用示例。
 - `REFERENCES.md`：方法学来源和本作品的适配边界。
+- `README.md`：安装、运行与限制摘要。
+- `SOLUTION.md`：方案概览与核心链路。
+- `VALIDATION.md`：本地结构与合成用例验证记录。
+- `MANIFEST.sha256`：包内文件 SHA-256 清单。
+- `GITHUB_URL.txt`：本作品的公开链接。
 - `tools/research_audit.py`：初始化与结构审计工具。
 
 ## 依赖与限制
@@ -46,4 +51,4 @@
 - Python 3 标准库；无额外安装。
 - 实际解析、OCR、浏览器或检索工具以 `environment/resources.yaml` 和运行环境为准。
 - 不能替代领域专家、正式风险偏倚工具、统计审查、实验验证或系统综述注册。
-- 当前未提供可验证的 GitHub 公开链接，因此未虚构 `GITHUB_URL.txt`；该附加分不在本地提交中主张。
+- `GITHUB_URL.txt` 第一行给出本作品的 GitHub 公开目录；评审无需登录即可查看。附加分资格以平台最终核验为准。

@@ -83,7 +83,7 @@ Do not expose signed URLs, API keys, cookies, or private credentials.
 
 ## Evidence form
 
-Each JSONL row should be atomic. `locator` and `quote` are required for a source-backed key claim. For tables, preserve units and identify row/column. For figures, state when values are visually estimated rather than reported.
+Each JSONL row should be atomic. `locator` and `quote` are required for a source-backed key claim. For tables, preserve units and identify row/column. For figures, state when values are visually estimated rather than reported. Also record the comparison/extraction fields, the inclusion or exclusion reason (or a `screening_id`), and the direction relative to the linked claim (`supports`, `opposes`, `qualifies`, or `context`). That is what makes the evidence matrix auditable rather than a second copy of the prose.
 
 ## Selection form
 

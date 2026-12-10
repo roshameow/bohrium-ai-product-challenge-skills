@@ -10,14 +10,15 @@
 
 `scripts/research_library.py` 只依赖 Python 标准库完成核心操作：
 
-- `scan` 生成路径、权限、大小、SHA-256、提取状态和候选信息；
-- `plan` 检查全量覆盖、字段证据、路径安全、假重复、ID/版本关系和命名冲突；
+- `scan` 生成路径、目录/权限、大小、SHA-256、提取状态和候选信息；文本按 UTF-8/UTF-16/GB18030 解码并记录编码，DOCX/XLSX/PPTX 用标准库读取 OOXML 文本；
+- `plan` 检查全量覆盖、字段证据、路径安全、假重复、ID/版本关系和命名冲突，并明确报告未知版本关系而不是崩溃；
 - `apply` 在独立输出目录中暂存、复制、哈希复核并原子落盘；
-- `verify` 核对文件、哈希、操作覆盖、目录和版本图；
-- `query` 对实际生成的 catalog 做可复现检索；
+- `verify` 核对文件、哈希、操作覆盖、目录、版本图和最终 result.json；
+- `result` 从实际计划/操作日志/验证报告组装 `/app/output/result.json`，保留原始 `output_contract` 与 16 项 rubric/check 的字段、措辞和顺序；
+- `query` 对实际生成的 catalog 做可复现检索，支持 field 与 all/any 匹配；
 - `rollback` 只删除由本计划创建且当前哈希未变化的文件。
 
-输出不仅有整理后的 `library/`，还包括 JSONL/CSV/SQLite catalog、alias 映射、version graph、逐源文件操作日志、恢复清单和验证报告。预印本、正式版、supplement、dataset 与行政 note 保持独立记录；只有 SHA-256 完全相同才记录为 exact duplicate。命名缺字段时显式退化为 `n.d.`、`unknown-author` 或 `untitled-<hash>`，不为美观补造信息。`resources/decision-contract.md` 和 `result-schema.json` 使方法可复用到新批次。
+输出不仅有整理后的 `library/`，还包括 JSONL/CSV/SQLite catalog、alias 映射、version graph、逐源文件操作日志、恢复清单、验证报告和 `/app/output/result.json`。`result` 命令从实际操作生成覆盖数、逐文件证据、问题答案、状态与不确定性，同时保留原始 `output_contract` 和 rubric/check 的字段与顺序，避免把最终 JSON 写成聊天总结。预印本、正式版、supplement、dataset 与行政 note 保持独立记录；只有 SHA-256 完全相同才记录为 exact duplicate。命名缺字段时显式退化为 `n.d.`、`unknown-author` 或 `untitled-<hash>`，不为美观补造信息。`resources/decision-contract.md` 和 `result-schema.json` 使方法可复用到新批次。
 
 # 好效果
 

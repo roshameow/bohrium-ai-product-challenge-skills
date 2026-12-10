@@ -27,12 +27,13 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 from xml.etree import ElementTree as ET
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DOI_RE = re.compile(r"(?i)\b10\.\d{4,9}/[-._;()/:A-Z0-9]+")
 ARXIV_RE = re.compile(r"(?i)\b(?:arXiv\s*:\s*)?(\d{4}\.\d{4,5})(?:v(\d+))?\b")
 YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 WORD_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 DISPOSITIONS = {"organize", "exact_duplicate", "quarantine", "skip"}
+RESULT_STATUSES = {"success", "partial", "unable_to_determine", "failed"}
 VERSION_KINDS = {
     "preprint", "accepted_manuscript", "version_of_record", "revised_version",
     "conference_version", "thesis", "supplement", "dataset", "administrative",
@@ -95,6 +96,20 @@ def normalize_space(value: str) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+def decode_text(data: bytes) -> tuple[str, str]:
+    """Decode UTF text, then the common simplified-Chinese legacy encoding."""
+    encodings = ["utf-8-sig"]
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encodings.append("utf-16")
+    encodings.append("gb18030")
+    for encoding in encodings:
+        try:
+            return data.decode(encoding), encoding
+        except (UnicodeDecodeError, LookupError):
+            continue
+    return data.decode("utf-8", errors="replace"), "utf-8-replace"
+
+
 def slug(value: Any, fallback: str, max_length: int = 80) -> str:
     if value is None:
         return fallback
@@ -124,7 +139,10 @@ def first_author(metadata: dict[str, Any]) -> str:
 
 def candidate_evidence(text: str) -> dict[str, Any]:
     lines = [normalize_space(line) for line in text.splitlines() if normalize_space(line)]
-    title_candidates = [line for line in lines[:25] if 20 <= len(line) <= 300][:3]
+    title_candidates = [
+        line for line in lines[:25]
+        if 4 <= len(line) <= 300 and not line.isdigit() and not line.casefold().startswith(("http://", "https://"))
+    ][:5]
     dois = []
     for match in DOI_RE.findall(text):
         doi = normalize_doi(match)
@@ -172,6 +190,52 @@ def extract_docx(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
         return "", {"method": "docx_xml", "status": "error", "error": str(exc)}
 
 
+def ooxml_text(archive: zipfile.ZipFile, names: list[str], limit: int) -> str:
+    parts: list[str] = []
+    for name in names:
+        try:
+            root = ET.fromstring(archive.read(name))
+        except Exception:
+            continue
+        for node in root.iter():
+            if node.tag.rsplit("}", 1)[-1] == "t" and node.text:
+                parts.append(node.text)
+    return "\n".join(parts)[:limit]
+
+
+def extract_xlsx(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+            selected = sorted(
+                name for name in names
+                if name.startswith("xl/sharedStrings") or name.startswith("xl/worksheets/sheet")
+            )
+            text = ooxml_text(archive, selected, limit)
+            return text, {"method": "xlsx_xml", "status": "ok" if text else "empty"}
+    except Exception as exc:
+        return "", {"method": "xlsx_xml", "status": "error", "error": str(exc)}
+
+
+def extract_pptx(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    try:
+        with zipfile.ZipFile(path) as archive:
+            names = archive.namelist()
+
+            def slide_number(name: str) -> int:
+                match = re.search(r"(\d+)\.xml$", name)
+                return int(match.group(1)) if match else 0
+
+            selected = sorted(
+                (name for name in names if re.match(r"ppt/slides/slide\d+\.xml$", name)),
+                key=slide_number,
+            )
+            text = ooxml_text(archive, selected, limit)
+            return text, {"method": "pptx_xml", "status": "ok" if text else "empty"}
+    except Exception as exc:
+        return "", {"method": "pptx_xml", "status": "error", "error": str(exc)}
+
+
 def extract_pdf(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[str, Any]]:
     details: dict[str, Any] = {"method": "pdftotext", "status": "unavailable"}
     if shutil.which("pdfinfo"):
@@ -191,8 +255,19 @@ def extract_pdf(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[str
             text = text[:limit]
             if len(normalize_space(text)) >= 80:
                 return text, details
+    else:
+        details["status"] = "tool_unavailable"
     if enable_ocr and shutil.which("pdftoppm") and shutil.which("tesseract"):
         details["method"] = "pdftotext_then_ocr"
+        languages = "eng"
+        lang_code, lang_stdout, _ = run_tool(["tesseract", "--list-langs"], 30)
+        if lang_code == 0:
+            available = {line.strip() for line in lang_stdout.splitlines() if line.strip() and " " not in line.strip()}
+            for candidate in ("chi_sim", "chi_tra"):
+                if candidate in available:
+                    languages = f"eng+{candidate}" if "eng" in available else candidate
+                    break
+        details["ocr_languages"] = languages
         with tempfile.TemporaryDirectory(prefix="library-ocr-") as tmp:
             prefix = str(Path(tmp) / "page")
             code, _, stderr = run_tool(["pdftoppm", "-f", "1", "-l", "3", "-r", "180", "-png", str(path), prefix], 120)
@@ -200,7 +275,7 @@ def extract_pdf(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[str
             if code == 0:
                 pages = []
                 for image in sorted(Path(tmp).glob("page-*.png")):
-                    code2, stdout2, stderr2 = run_tool(["tesseract", str(image), "stdout", "-l", "eng"], 120)
+                    code2, stdout2, stderr2 = run_tool(["tesseract", str(image), "stdout", "-l", languages], 120)
                     if code2 == 0:
                         pages.append(stdout2)
                     elif stderr2:
@@ -212,7 +287,8 @@ def extract_pdf(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[str
                     return text, details
             if stderr:
                 details["render_stderr"] = stderr[:1000]
-    details["status"] = "no_text_layer" if details.get("status") != "error" else details["status"]
+    if details.get("status") not in {"error", "tool_unavailable"}:
+        details["status"] = "no_text_layer"
     return "", details
 
 
@@ -222,9 +298,15 @@ def extract_text(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[st
         return extract_pdf(path, limit, enable_ocr)
     if suffix == ".docx":
         return extract_docx(path, limit)
+    if suffix in {".xlsx", ".xlsm"}:
+        return extract_xlsx(path, limit)
+    if suffix in {".pptx", ".pptm"}:
+        return extract_pptx(path, limit)
     if suffix in {".txt", ".md", ".csv", ".tsv", ".json", ".jsonl", ".bib", ".ris", ".xml", ".html", ".htm", ".tex", ".yaml", ".yml"}:
         try:
-            return path.read_text(encoding="utf-8", errors="replace")[:limit], {"method": "text_read", "status": "ok"}
+            data = path.read_bytes()
+            text, encoding = decode_text(data)
+            return text[:limit], {"method": "text_read", "status": "ok", "encoding": encoding}
         except Exception as exc:
             return "", {"method": "text_read", "status": "error", "error": str(exc)}
     return "", {"method": "none", "status": "unsupported"}
@@ -268,6 +350,17 @@ def scan_command(args: argparse.Namespace) -> int:
             row["text_excerpt"] = ""
             row["candidates"] = candidate_evidence("")
         rows.append(row)
+    directories = []
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix().casefold()):
+        if path.is_symlink() or not path.is_dir():
+            continue
+        directory_stat = path.stat()
+        directories.append({
+            "source_path": path.relative_to(root).as_posix(),
+            "mode_octal": oct(stat.S_IMODE(directory_stat.st_mode)),
+            "readable": os.access(path, os.R_OK),
+            "writable": os.access(path, os.W_OK),
+        })
     groups: dict[str, list[str]] = {}
     for row in rows:
         if row.get("sha256"):
@@ -279,14 +372,17 @@ def scan_command(args: argparse.Namespace) -> int:
         "generated_at": now_utc(),
         "input_root": str(root),
         "file_count": len(rows),
+        "directory_count": len(directories),
         "files": rows,
+        "directories": directories,
         "exact_duplicate_groups": exact,
         "notes": [
             "Metadata candidates are extraction hints, not accepted facts.",
             "A DOI/title/year becomes canonical only through a decision record with evidence.",
+            "Text extraction tries UTF-8/UTF-16/GB18030 and records the detected encoding.",
         ],
     }
-    payload["inventory_fingerprint"] = hash_bytes(canonical_json({"files": rows, "exact_duplicate_groups": exact}))
+    payload["inventory_fingerprint"] = hash_bytes(canonical_json({"files": rows, "directories": directories, "exact_duplicate_groups": exact}))
     write_json(args.out, payload)
     print(json.dumps({"files": len(rows), "exact_duplicate_groups": len(exact), "out": str(args.out)}, ensure_ascii=False))
     return 0
@@ -303,10 +399,11 @@ def destination_for(item: dict[str, Any], source: dict[str, Any], settings: dict
     project = slug(classification.get("project"), "unassigned", 60)
     document_type = slug(classification.get("document_type"), "unknown-type", 45)
     year = slug(metadata.get("year"), "n.d.", 10)
-    title = slug(metadata.get("title"), f"untitled-{source['sha256'][:8]}", 90)
+    digest = source.get("sha256") or "unknown00"
+    title = slug(metadata.get("title"), f"untitled-{digest[:8]}", 90)
     author = first_author(metadata)
     version_kind = slug(version.get("kind"), "unknown", 35)
-    suffix = source.get("extension") or Path(source["source_path"]).suffix.lower() or ".bin"
+    suffix = source.get("extension") or Path(str(source.get("source_path") or "")).suffix.lower() or ".bin"
     filename = f"{author}_{year}_{title}__{version_kind}{suffix.lower()}"
     return Path(project, document_type, year, filename).as_posix()
 
@@ -344,28 +441,81 @@ def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> t
         if disposition in {"organize", "quarantine"}:
             if not item.get("document_id"):
                 errors.append(f"{source_path}: document_id is required")
-            metadata = item.get("metadata") or {}
+            source = inventory_files.get(source_path)
+            if source is not None and not source.get("sha256"):
+                errors.append(f"{source_path}: cannot organize without a readable SHA-256; use skip or restore access")
+            metadata = item.get("metadata")
+            if metadata is None:
+                metadata = {}
+            if not isinstance(metadata, dict):
+                errors.append(f"{source_path}: metadata must be an object")
+                metadata = {}
+            item["metadata"] = metadata
+            authors = metadata.get("authors")
+            if authors is None:
+                metadata["authors"] = []
+            elif isinstance(authors, str):
+                metadata["authors"] = [authors]
+            elif isinstance(authors, list):
+                metadata["authors"] = [str(author) for author in authors]
+            else:
+                errors.append(f"{source_path}: metadata.authors must be an array")
+                metadata["authors"] = []
+            year = metadata.get("year")
+            if year not in (None, "") and not isinstance(year, (int, str)):
+                errors.append(f"{source_path}: metadata.year must be a string or integer")
+            doi_value = metadata.get("doi")
+            doi = normalize_doi(str(doi_value)) if doi_value not in (None, "") else None
+            if doi_value not in (None, "") and not doi:
+                errors.append(f"{source_path}: invalid DOI")
+            if doi:
+                metadata["doi"] = doi
             fields = evidence_fields(item)
             for field in ("title", "authors", "year", "doi", "journal"):
                 value = metadata.get(field)
                 if value not in (None, "", []):
                     if field not in fields:
                         errors.append(f"{source_path}: metadata.{field} lacks evidence entry")
-            doi = normalize_doi(metadata.get("doi"))
-            if metadata.get("doi") and not doi:
-                errors.append(f"{source_path}: invalid DOI")
-            if doi:
-                metadata["doi"] = doi
-            version = item.get("version") or {}
+            version = item.get("version")
+            if version is None:
+                version = {}
+            if not isinstance(version, dict):
+                errors.append(f"{source_path}: version must be an object")
+                version = {}
+            item["version"] = version
             if version.get("kind", "unknown") not in VERSION_KINDS:
                 errors.append(f"{source_path}: unsupported version.kind {version.get('kind')!r}")
             if not version.get("work_id"):
                 errors.append(f"{source_path}: version.work_id is required")
-            classification = item.get("classification") or {}
+            classification = item.get("classification")
+            if classification is None:
+                classification = {}
+            if not isinstance(classification, dict):
+                errors.append(f"{source_path}: classification must be an object")
+                classification = {}
+            item["classification"] = classification
             if not classification.get("project") or not classification.get("document_type"):
                 errors.append(f"{source_path}: classification.project and document_type are required")
-            if not isinstance(classification.get("topics", []), list):
+            topics = classification.get("topics")
+            if topics is None:
+                classification["topics"] = []
+            elif isinstance(topics, str):
+                classification["topics"] = [topics]
+            elif isinstance(topics, list):
+                classification["topics"] = [str(topic) for topic in topics]
+            else:
                 errors.append(f"{source_path}: classification.topics must be an array")
+                classification["topics"] = []
+            aliases = item.get("aliases")
+            if aliases is None:
+                item["aliases"] = []
+            elif isinstance(aliases, str):
+                item["aliases"] = [aliases]
+            elif isinstance(aliases, list):
+                item["aliases"] = [str(alias) for alias in aliases]
+            else:
+                errors.append(f"{source_path}: aliases must be an array")
+                item["aliases"] = []
         if disposition == "exact_duplicate" and not item.get("canonical_source_path"):
             errors.append(f"{source_path}: exact_duplicate requires canonical_source_path")
     missing = sorted(set(inventory_files) - seen)
@@ -381,22 +531,40 @@ def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> t
             if doc_id in document_ids:
                 errors.append(f"duplicate document_id {doc_id}: {document_ids[doc_id]} and {source_path}")
             document_ids[doc_id] = source_path
+    aliases_by_value: dict[str, set[str]] = {}
+    for source_path, item in item_by_source.items():
+        if item.get("disposition") in {"organize", "quarantine"}:
+            for alias in item.get("aliases") or []:
+                key = str(alias).strip().casefold()
+                if key:
+                    aliases_by_value.setdefault(key, set()).add(str(item.get("document_id")))
+    for alias, document_ids_for_alias in sorted(aliases_by_value.items()):
+        if len(document_ids_for_alias) > 1:
+            warnings.append(f"alias {alias!r} resolves to multiple document_ids: {sorted(document_ids_for_alias)}")
     for source_path, item in item_by_source.items():
         if item.get("disposition") == "exact_duplicate" and source_path in inventory_files:
-            canonical = item.get("canonical_source_path")
-            if canonical not in inventory_files:
-                errors.append(f"{source_path}: canonical source absent: {canonical}")
-            elif inventory_files[source_path].get("sha256") != inventory_files[canonical].get("sha256"):
-                errors.append(f"{source_path}: exact_duplicate hash differs from canonical {canonical}")
-            elif item_by_source.get(canonical, {}).get("disposition") not in {"organize", "quarantine"}:
-                errors.append(f"{source_path}: canonical source must be organized or quarantined")
+            canonical_raw = item.get("canonical_source_path")
+            try:
+                canonical = safe_relpath(str(canonical_raw))
+            except ValueError as exc:
+                errors.append(f"{source_path}: invalid canonical source: {exc}")
+                canonical = None
+            if canonical is not None:
+                item["canonical_source_path"] = canonical
+                if canonical not in inventory_files:
+                    errors.append(f"{source_path}: canonical source absent: {canonical}")
+                elif inventory_files[source_path].get("sha256") != inventory_files[canonical].get("sha256"):
+                    errors.append(f"{source_path}: exact_duplicate hash differs from canonical {canonical}")
+                elif item_by_source.get(canonical, {}).get("disposition") not in {"organize", "quarantine"}:
+                    errors.append(f"{source_path}: canonical source must be organized or quarantined")
         relation = (item.get("version") or {}).get("relation_to")
-        if relation and relation not in document_ids:
-            errors.append(f"{source_path}: version.relation_to unknown document_id {relation}")
         if relation:
-            target_item = item_by_source[document_ids[relation]]
-            if (target_item.get("version") or {}).get("work_id") != (item.get("version") or {}).get("work_id"):
-                errors.append(f"{source_path}: related versions must share version.work_id")
+            if relation not in document_ids:
+                errors.append(f"{source_path}: version.relation_to unknown document_id {relation}")
+            else:
+                target_item = item_by_source[document_ids[relation]]
+                if (target_item.get("version") or {}).get("work_id") != (item.get("version") or {}).get("work_id"):
+                    errors.append(f"{source_path}: related versions must share version.work_id")
 
     settings = decisions.get("settings") or {}
     operations: list[dict[str, Any]] = []
@@ -459,6 +627,8 @@ def plan_command(args: argparse.Namespace) -> int:
         write_json(args.report, report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1
+    plan["inventory_path"] = str(args.inventory.resolve())
+    plan["decisions_path"] = str(args.decisions.resolve())
     write_json(args.out, plan)
     write_json(args.report, report | {"operation_count": len(plan["operations"]), "plan_fingerprint": plan["plan_fingerprint"]})
     print(json.dumps({"valid": True, "operations": len(plan["operations"]), "out": str(args.out)}, ensure_ascii=False))
@@ -672,6 +842,204 @@ def load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def coverage_from_logs(plan: dict[str, Any], logs: list[dict[str, Any]]) -> dict[str, int]:
+    coverage = {
+        "input_files": len(plan.get("operations", [])),
+        "accounted_files": 0,
+        "organized": 0,
+        "exact_duplicates": 0,
+        "quarantined": 0,
+        "skipped": 0,
+    }
+    for op in logs:
+        coverage["accounted_files"] += 1
+        disposition = op.get("disposition")
+        result = op.get("result")
+        if disposition == "organize" and result in {"copied_verified", "already_present_verified"}:
+            coverage["organized"] += 1
+        elif disposition == "quarantine" and result in {"copied_verified", "already_present_verified"}:
+            coverage["quarantined"] += 1
+        elif disposition == "exact_duplicate":
+            coverage["exact_duplicates"] += 1
+        elif disposition == "skip":
+            coverage["skipped"] += 1
+    return coverage
+
+
+def deep_merge(base: Any, overlay: Any) -> Any:
+    if isinstance(base, dict) and isinstance(overlay, dict):
+        merged = dict(base)
+        for key, value in overlay.items():
+            merged[key] = deep_merge(merged[key], value) if key in merged else value
+        return merged
+    return overlay
+
+
+def result_command(args: argparse.Namespace) -> int:
+    plan = read_json(args.plan)
+    output = args.output.resolve()
+    case: dict[str, Any] = {}
+    if args.case and args.case.is_file():
+        case = read_json(args.case)
+    verification_path = (args.verification or (output / "verification.json")).resolve()
+    verification: dict[str, Any] = read_json(verification_path) if verification_path.is_file() else {}
+    inventory: dict[str, Any] = read_json(args.inventory) if args.inventory and args.inventory.is_file() else {}
+    logs = load_jsonl(output / "operations.jsonl") if (output / "operations.jsonl").is_file() else []
+    catalog = load_jsonl(output / "catalog.jsonl") if (output / "catalog.jsonl").is_file() else []
+    apply_summary = read_json(output / "apply_summary.json") if (output / "apply_summary.json").is_file() else {}
+    answers = read_json(args.answers) if args.answers and args.answers.is_file() else {}
+
+    coverage = coverage_from_logs(plan, logs)
+    plan_ops = {op["source_path"]: op for op in plan.get("operations", []) if isinstance(op, dict)}
+    log_by_source = {op["source_path"]: op for op in logs if isinstance(op, dict) and op.get("source_path")}
+    items = {
+        item["source_path"]: item
+        for item in plan.get("items", [])
+        if isinstance(item, dict) and item.get("source_path")
+    }
+    evidence = []
+    for source_path in sorted(plan_ops):
+        plan_op = plan_ops[source_path]
+        log_op = log_by_source.get(source_path, {})
+        item = items.get(source_path, {})
+        evidence.append({
+            "source_path": source_path,
+            "sha256": plan_op.get("source_sha256"),
+            "decision": plan_op.get("disposition"),
+            "basis": item.get("evidence") or [],
+            "operation_result": log_op.get("result") or "planned_not_applied",
+            "destination_path": log_op.get("destination_path") or plan_op.get("destination_path"),
+            "document_id": plan_op.get("document_id"),
+            "canonical_source_path": plan_op.get("canonical_source_path"),
+            "reason": plan_op.get("reason"),
+        })
+
+    uncertainties = []
+    for source_path in sorted(plan_ops):
+        plan_op = plan_ops[source_path]
+        log_op = log_by_source.get(source_path, {})
+        disposition = plan_op.get("disposition")
+        if not log_op:
+            uncertainties.append({
+                "source_path": source_path,
+                "issue": "No applied operation was recorded.",
+                "impact": "The source is planned but not copied or indexed.",
+                "recovery": "Run apply and inspect apply_failure.json if it fails.",
+            })
+        elif disposition == "quarantine":
+            uncertainties.append({
+                "source_path": source_path,
+                "issue": f"Quarantined: {plan_op.get('reason') or 'unresolved metadata or content'}",
+                "impact": "Kept outside normal classification; metadata may remain incomplete.",
+                "recovery": "Review the source, update its decision/evidence, then rerun plan and apply.",
+            })
+        elif disposition == "skip":
+            uncertainties.append({
+                "source_path": source_path,
+                "issue": f"Skipped: {plan_op.get('reason') or 'authorized out-of-scope decision'}",
+                "impact": "No copy or catalog record was created for this source.",
+                "recovery": "Confirm the skip is authorized or provide access/instructions and rebuild the plan.",
+            })
+    for error in verification.get("errors", []):
+        uncertainties.append({
+            "source_path": "verification.json",
+            "issue": str(error),
+            "impact": "Final library verification is not clean.",
+            "recovery": "Inspect the named artifact, correct it, then rerun verify and result.",
+        })
+    if inventory:
+        for row in inventory.get("files", []):
+            status = (row.get("extraction") or {}).get("status")
+            if status in {"error", "permission_denied", "no_text_layer"}:
+                uncertainties.append({
+                    "source_path": row.get("source_path") or "unknown",
+                    "issue": f"Evidence extraction status: {status}",
+                    "impact": "Metadata/classification may rely on limited or unavailable text.",
+                    "recovery": "Read the source with an allowed local tool or quarantine it; do not guess fields.",
+                })
+    if not verification:
+        uncertainties.append({
+            "source_path": "verification.json",
+            "issue": "Verification report is missing.",
+            "impact": "The result cannot claim a verified final library.",
+            "recovery": "Run verify --plan ... --output ... --report ... before final delivery.",
+        })
+    if not answers:
+        uncertainties.append({
+            "source_path": "answers.json",
+            "issue": "Actual search/question answers are missing or empty.",
+            "impact": "The fixed-case question requirement is not complete.",
+            "recovery": "Run recorded catalog queries, save their actual answers, and rerun result with --answers.",
+        })
+
+    if not logs:
+        status = "failed" if plan.get("operations") else "unable_to_determine"
+    elif not verification:
+        status = "partial" if catalog else "failed"
+    elif not verification.get("valid"):
+        status = "partial" if catalog else "failed"
+    elif coverage["quarantined"] or not answers:
+        status = "partial"
+    else:
+        status = "success"
+
+    case_id = (
+        args.case_id
+        or case.get("case_id")
+        or case.get("id")
+        or case.get("challenge_id")
+        or plan.get("case_id")
+        or "unknown-case"
+    )
+    inventory_path = str(args.inventory.resolve()) if args.inventory else plan.get("inventory_path") or "inventory_not_recorded"
+    if inventory_path == "inventory_not_recorded":
+        uncertainties.append({
+            "source_path": "inventory.json",
+            "issue": "Input inventory path was not recorded.",
+            "impact": "The result references plan operations but not the exact inventory file.",
+            "recovery": "Rerun result with --inventory pointing to the actual scan output.",
+        })
+    contract: dict[str, Any] = {}
+    case_contract = case.get("output_contract")
+    if isinstance(case_contract, dict):
+        contract = deep_merge(contract, case_contract)
+    elif case_contract is not None:
+        contract["output_contract"] = case_contract
+    for key, value in case.items():
+        lowered = key.casefold()
+        if "rubric" in lowered or "checklist" in lowered or lowered in {"checks", "check_list"}:
+            contract.setdefault(key, value)
+
+    generated = {
+        "case_id": str(case_id),
+        "result": {
+            "input_inventory": inventory_path,
+            "organized_library": str(output / "library"),
+            "catalog": str(output / "catalog.jsonl"),
+            "catalog_csv": str(output / "catalog.csv"),
+            "catalog_sqlite": str(output / "catalog.sqlite"),
+            "version_graph": str(output / "version_graph.json"),
+            "operations": str(output / "operations.jsonl"),
+            "verification": str(verification_path),
+            "aliases": str(output / "aliases.json"),
+            "recovery": str(output / "recovery.json"),
+            "coverage": coverage,
+            "answers": answers,
+            "apply_summary": apply_summary,
+        },
+        "evidence": evidence,
+        "status": status,
+        "uncertainties": uncertainties,
+    }
+    payload = deep_merge(contract, generated)
+    write_json(args.out, payload)
+    print(json.dumps({
+        "out": str(args.out), "case_id": payload.get("case_id"), "status": payload.get("status"),
+        "coverage": coverage, "evidence_records": len(evidence),
+    }, ensure_ascii=False))
+    return 0
+
+
 def verify_command(args: argparse.Namespace) -> int:
     plan = read_json(args.plan)
     output = args.output.resolve()
@@ -732,6 +1100,62 @@ def verify_command(args: argparse.Namespace) -> int:
                 errors.append(f"duplicate source/canonical missing during verification: {op['source_path']}")
             elif hash_file(source) != hash_file(canonical):
                 errors.append(f"exact duplicate no longer matches canonical: {op['source_path']}")
+    if getattr(args, "result", None):
+        verification_errors = list(errors)
+        result_path = args.result.resolve()
+        if not result_path.is_file():
+            errors.append("result.json missing")
+        else:
+            try:
+                result_payload = read_json(result_path)
+            except Exception as exc:
+                result_payload = {}
+                errors.append(f"result.json is not valid JSON: {exc}")
+            if result_payload:
+                for field in ("case_id", "result", "evidence", "status", "uncertainties"):
+                    if field not in result_payload:
+                        errors.append(f"result.json missing required field: {field}")
+                if not str(result_payload.get("case_id") or "").strip():
+                    errors.append("result.json case_id is empty")
+                if result_payload.get("status") not in RESULT_STATUSES:
+                    errors.append(f"result.json status is invalid: {result_payload.get('status')!r}")
+                result_body = result_payload.get("result")
+                if not isinstance(result_body, dict):
+                    errors.append("result.json result must be an object")
+                    result_body = {}
+                coverage = result_body.get("coverage")
+                if not isinstance(coverage, dict):
+                    errors.append("result.json result.coverage must be an object")
+                    coverage = {}
+                expected_coverage = {
+                    "input_files": len(plan["operations"]),
+                    "accounted_files": len(logged_sources),
+                    "organized": sum(op.get("disposition") == "organize" for op in plan["operations"]),
+                    "exact_duplicates": sum(op.get("disposition") == "exact_duplicate" for op in plan["operations"]),
+                    "quarantined": sum(op.get("disposition") == "quarantine" for op in plan["operations"]),
+                    "skipped": sum(op.get("disposition") == "skip" for op in plan["operations"]),
+                }
+                for key, expected in expected_coverage.items():
+                    if coverage.get(key) != expected:
+                        errors.append(f"result.json coverage.{key}={coverage.get(key)!r} expected {expected}")
+                evidence_records = result_payload.get("evidence")
+                if not isinstance(evidence_records, list):
+                    errors.append("result.json evidence must be an array")
+                    evidence_records = []
+                evidence_sources = sorted(
+                    str(record.get("source_path"))
+                    for record in evidence_records
+                    if isinstance(record, dict) and record.get("source_path") is not None
+                )
+                if evidence_sources != sorted(planned_sources):
+                    errors.append("result.json evidence does not cover plan sources exactly")
+                if result_payload.get("status") == "success":
+                    if verification_errors:
+                        errors.append("result.json status success contradicts verification errors")
+                    if expected_coverage["quarantined"]:
+                        errors.append("result.json status success contradicts quarantined files")
+                    if not result_body.get("answers"):
+                        errors.append("result.json status success contradicts missing answers")
     report = {
         "valid": not errors, "errors": errors, "warnings": warnings, "verified_at": now_utc(),
         "source_files_accounted": len(logged_sources), "documents_verified": len(rows),
@@ -767,16 +1191,21 @@ def flatten_search(row: dict[str, Any]) -> dict[str, str]:
 
 def query_command(args: argparse.Namespace) -> int:
     rows = load_jsonl(args.catalog)
-    terms = [term.casefold() for term in re.findall(r"\S+", args.query)]
+    terms = [
+        term.strip(".,;:!?()[]{}<>\"'").casefold()
+        for term in re.findall(r"\S+", args.query)
+    ]
+    terms = [term for term in terms if term]
     matches = []
     for row in rows:
         fields = flatten_search(row)
         haystack = fields.get(args.field, fields["all"]).casefold()
-        if all(term in haystack for term in terms):
+        matched = all(term in haystack for term in terms) if args.match == "all" else any(term in haystack for term in terms)
+        if terms and matched:
             score = sum(haystack.count(term) for term in terms)
             matches.append({"score": score, "document": row})
     matches.sort(key=lambda item: (-item["score"], str(item["document"].get("document_id"))))
-    payload = {"query": args.query, "field": args.field, "match_count": len(matches), "matches": matches}
+    payload = {"query": args.query, "field": args.field, "match_mode": args.match, "match_count": len(matches), "matches": matches}
     if args.out:
         write_json(args.out, payload)
     print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -837,16 +1266,29 @@ def parser() -> argparse.ArgumentParser:
     apply.add_argument("--output", type=Path, required=True)
     apply.set_defaults(func=apply_command)
 
+    result = commands.add_parser("result", help="Assemble result.json from the actual plan, operations and verification")
+    result.add_argument("--case", type=Path, help="Original case.json; its output_contract/rubric keys are preserved")
+    result.add_argument("--plan", type=Path, required=True)
+    result.add_argument("--output", type=Path, required=True)
+    result.add_argument("--verification", type=Path)
+    result.add_argument("--inventory", type=Path)
+    result.add_argument("--answers", type=Path, help="Optional JSON file with actual answers to case questions")
+    result.add_argument("--out", type=Path, required=True)
+    result.add_argument("--case-id")
+    result.set_defaults(func=result_command)
+
     verify = commands.add_parser("verify", help="Verify hashes, coverage, catalog and version links")
     verify.add_argument("--plan", type=Path, required=True)
     verify.add_argument("--output", type=Path, required=True)
     verify.add_argument("--report", type=Path, required=True)
+    verify.add_argument("--result", type=Path, help="Also validate the assembled result.json")
     verify.set_defaults(func=verify_command)
 
     query = commands.add_parser("query", help="Search the generated catalog")
     query.add_argument("--catalog", type=Path, required=True)
     query.add_argument("--query", required=True)
     query.add_argument("--field", default="all", choices=["all", "document_id", "title", "authors", "year", "doi", "journal", "project", "document_type", "topics", "work_id", "version_kind", "aliases", "source_paths"])
+    query.add_argument("--match", choices=["all", "any"], default="all", help="Require all terms (default) or any term")
     query.add_argument("--out", type=Path)
     query.set_defaults(func=query_command)
 

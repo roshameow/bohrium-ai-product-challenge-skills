@@ -32,7 +32,7 @@ python3 /skills/weekly-skill/scripts/translation_guard.py protect \
 Illustrative protected source:
 
 ```text
-Treatment A was associated with a ⟦T00001⟧ decrease relative to control ⟦T00002⟧ ⟦T00003⟧, but causality was not established.
+Treatment A was associated with a ⟦T00001⟧ decrease relative to control (p = ⟦T00002⟧) [⟦T00003⟧], but causality was not established.
 ```
 
 ## Draft and restore
@@ -42,7 +42,7 @@ Synthetic draft:
 ```json
 {"segments":[{
   "segment_id":"P0001",
-  "translation_with_placeholders":"与对照组相比，处理 A 与下降 ⟦T00001⟧ 相关（⟦T00002⟧）⟦T00003⟧，但尚未确立因果关系。",
+  "translation_with_placeholders":"与对照组相比，处理 A 与下降 ⟦T00001⟧ 相关（p = ⟦T00002⟧）[⟦T00003⟧]，但尚未确立因果关系。",
   "translator_notes":["Preserved association rather than causation and retained negation."]
 }]}
 ```
@@ -80,4 +80,4 @@ python3 /skills/weekly-skill/scripts/translation_guard.py audit \
   /app/work/protected.json /app/output/result.json /app/output/validation.json
 ```
 
-The audit confirms literal/structural invariants only. Semantic correctness still requires direct source comparison.
+The audit confirms literal/structural invariants only; it tolerates conservative formatting variants such as full-width forms and insignificant spacing, but does not check that a surviving literal modifies the same clause. Semantic correctness still requires direct source comparison.

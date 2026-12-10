@@ -1,43 +1,31 @@
 # Local Validation Record
 
-Validation date: 2026-12-09 (local workspace)
+Validation date: 2026-12-10 (isolated staging copy)
 
 ## Scope
 
-No official fixed cases or hidden answers were available or generated. Validation is limited to package integrity and synthetic interface behavior. It does not claim scientific accuracy, benchmark gain, or official-case completion.
+No official fixed cases, hidden answers, or evaluator traces were available in this staging copy. Checks cover package integrity, helper behavior on synthetic contracts, manifest consistency, and public-link preservation. They do not claim scientific accuracy, benchmark gain, or official-case completion.
 
 ## Executed checks
 
-1. `python3 -m py_compile tools/research_audit.py` under Python 3.9.16.
-2. Initialized a synthetic case whose `output_contract` was JSON Schema-shaped.
-3. Filled a synthetic evidence row, report, and result; audit returned:
-
-```json
-{"case_id":"synthetic-001","errors":0,"warnings":0,"evidence_rows":1}
-```
-
-4. Initialized a second synthetic case whose `output_contract` was example-shaped; the scaffold retained `status`, nested `result`, `evidence`, `uncertainties`, and `case_id`.
-5. Deliberately removed the `result` field and referenced nonexistent `E99`; audit exited nonzero and reported both the missing contract paths and unknown evidence ID.
-6. Verified valid frontmatter markers with `name: traceable-deep-research` and a nonempty description.
-7. Verified all package files are UTF-8 text, non-symlinks, each under 500 KB, total under 2 MB, and count under 50.
+1. `python3 -m py_compile tools/research_audit.py` under Python 3.9.16: pass.
+2. Initialized and audited a synthetic JSON Schema-shaped contract with `properties`, `required`, nested objects, and arrays: `errors: 0`, `warnings: 0`.
+3. Initialized and audited a synthetic example-shaped contract; the scaffold retained `status`, nested `result`, `evidence`, `uncertainties`, and `case_id`: `errors: 0`, `warnings: 0`.
+4. Exercised additional contract shapes: `{required, fields}`, a top-level field-to-schema map, `$ref`/`$defs`, and `allOf`. Each scaffold preserved the expected field paths.
+5. Negative checks: removing the required `result` field, citing unknown `E99` from the report, duplicating an evidence ID, and malformed JSONL each produced a nonzero audit exit with a specific error.
+6. Verified all package files are UTF-8 text, non-symlinks, each under 500 KB, total under 2 MB, and count under 50. There are no binary deliverables or generated caches.
+7. Verified `MANIFEST.sha256` with `shasum -a 256 -c`; every listed file matched.
+8. Preserved `GITHUB_URL.txt` byte-for-byte (SHA-256 `bf97035d46688279e57c0ccf3f6d710ac95a6879d7aba7cad65c2893de4f2a1d`). The public URL returned the package directory in an unauthenticated fetch on 2026-12-10.
 
 ## Final package measurements at validation
 
-- Files before adding this record: 8
-- Bytes before adding this record: 45,043
+- Files: 12 (including this record and the manifest)
+- Largest file: `tools/research_audit.py`, about 19 KB
+- Total size: about 58 KB
 - Binary deliverables: 0
 - Symlinks: 0
+- Generated `__pycache__`/`.pyc` files: 0
 
 ## Interpretation
 
-The helper's structural checks behave as intended on synthetic inputs. A zero-error audit does not establish source truth or domain validity; the runtime Agent must still read actual case materials and perform the evidence protocol.
-
-## Iteration 3 focused verification
-
-On 2026-12-10, the package was first restored byte-for-byte from the original v1 backup, then only focused contract/evidence guidance and the existing audit helper were adjusted.
-
-- Python compilation succeeded; generated cache files were removed.
-- A synthetic contract-only audit completed with 0 errors and 0 warnings without requiring optional ledgers.
-- The same synthetic result audited with an evidence JSONL and report also completed with 0 errors and 0 warnings.
-- All submitted files are UTF-8 text, with no symlinks or binary deliverables.
-- No official case, hidden answer, submission, publication, or benchmark claim was produced.
+The helper's structural checks behave as intended on synthetic inputs, including several plausible `output_contract` shapes. A zero-error audit does not establish source truth or domain validity; the runtime Agent must still read actual case materials and perform the evidence protocol.

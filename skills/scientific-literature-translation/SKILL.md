@@ -86,7 +86,7 @@ python3 /skills/weekly-skill/scripts/translation_guard.py protect \
   /app/work/source_segments.json /app/work/protected_segments.json
 ```
 
-The helper replaces detected numbers, units, equations/LaTeX, citations, cross-references, statistics, DOI/URLs, and equation numbers with unique placeholders. Inspect its output: regex protection is a safety net, not a semantic parser. Add any missed immutable span to the manifest manually before translating. Never remove a valid source token merely because the detector missed or over-grouped it.
+The helper replaces detected numbers and common units, statistic values/ranges/units, equations/LaTeX, inline/fenced code, numeric citation contents, citation years, cross-reference identifiers, equation numbers, and URLs/DOIs with unique placeholders. A statistic's symbol and operator stay translatable (`p = 0.03` → `P值 = 0.03`). It trims sentence punctuation from URLs, leaves a `doi:` label translatable, allows citation brackets/adjacent grouping to be localized, and protects only the year of an author-year citation so that names and `et al.`/`等` can be translated. Inspect its output: regex protection is a safety net, not a semantic parser, and the unit list is finite. Add any missed immutable span to the manifest manually before translating. Never remove a valid source token merely because the detector missed or over-grouped it.
 
 ## 5. Build and lock the glossary
 
@@ -145,7 +145,7 @@ python3 /skills/weekly-skill/scripts/translation_guard.py restore \
   /app/work/restored_bilingual.json
 ```
 
-A missing, duplicated, unknown, or moved-to-wrong-segment placeholder is a blocking error. Fix the draft; do not manually suppress the check.
+A missing, duplicated, unknown, malformed, or moved-to-wrong-segment placeholder is a blocking error. Placeholders must be copied exactly, with no added spaces or bracket substitutions. Fix the draft; do not manually suppress the check.
 
 ## 8. Perform five audits per segment
 
@@ -200,7 +200,7 @@ python3 /skills/weekly-skill/scripts/translation_guard.py audit \
   /app/output/validation.json
 ```
 
-Repair every structural/literal error and contextually review warnings. The script cannot certify reading order or semantic accuracy, so do not skip human-like source comparison.
+Repair every structural/literal error and contextually review warnings. The script accepts only conservative formatting equivalence (full-width forms, dash/range variants, superscript/subscript notation, thousands separators, and insignificant spacing) and compares code/URL/DOI tokens exactly. It cannot certify reading order, semantic accuracy, or citation attachment, so do not skip human-like source comparison.
 
 Finally reopen `result.json` and verify valid UTF-8 JSON, original contract fields, complete ordered IDs, exact source locators/text, nonempty required translations, glossary consistency, accurate coverage counts, and honest status.
 
@@ -212,6 +212,7 @@ Finally reopen `result.json` and verify valid UTF-8 JSON, original contract fiel
 - **Reference parsing failure:** retain exact reference text/marker and note the parsing limit.
 - **Mixed language:** translate only according to the case; record intentional retained terms.
 - **Source conflict or truncation:** preserve what the source says and report the conflict/truncation; do not reconcile it by invention.
+- **Reserved placeholder symbols in source:** if the paper itself contains `⟦`/`⟧`, replace those source symbols with a documented alternative before running `protect`; the helper rejects them to prevent forged placeholders.
 - **Time pressure:** freeze the full manifest and save a valid partial result first, then translate/audit in order. Never call an incomplete range complete.
 
 See `resources/translation-protocol.md` for detailed decision tables and `EXAMPLE.md` for a synthetic interface example.

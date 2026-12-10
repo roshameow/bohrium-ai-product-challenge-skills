@@ -13,7 +13,7 @@ Produce a decision-useful answer whose important claims can be checked against e
 
 ## Runtime contract
 
-Read the actual `/input/case.json`, `/input/task.md` (or task named by the case), every supplied material, and `environment/resources.yaml` if present. Labels and filenames are not evidence. Work in `/app/work`; final artifacts belong in `/app/output`. `/app/output/result.json` must preserve **every field in the original `output_contract`**, include the exact `case_id`, and honestly report status, sources, uncertainty, and changes. Never invent scores, tool state, source contents, experiments, novelty, or completeness.
+Read the actual `/input/case.json`, `/input/task.md` (or task named by the case), every supplied material, and `environment/resources.yaml` if present. Labels and filenames are not evidence. Work in `/app/work`; final artifacts belong in `/app/output`. `/app/output/result.json` must preserve **every field in the original `output_contract`**, include the exact `case_id`, and honestly report status, sources, uncertainty, and changes. Preserve the contract's exact field names, nesting, and types; do not substitute this Skill's preferred schema or flatten arrays/objects. Add `case_id` as the runtime requires; add other keys only when the contract permits or the runtime requires them. Never invent scores, tool state, source contents, experiments, novelty, or completeness.
 
 Optional initializer:
 
@@ -27,7 +27,7 @@ The helper is optional; the protocol is mandatory.
 
 ## Non-negotiable rules
 
-1. **Verify input identity.** Record case ID, source count, paths/types, access state, and whether the corpus is closed or permits supplementary search. Never answer a remembered or similarly named case.
+1. **Verify input identity.** Record case ID, source count, paths/types, access state, and whether the corpus is closed or permits supplementary search. Account for every supplied source/record, including excluded, inaccessible, unreadable, and missing items; never silently drop one. Never answer a remembered or similarly named case.
 2. **Plan before concluding.** Use the shortest plan that makes scope, subquestions, inclusion/exclusion rules, extraction fields, and stopping conditions explicit. Log only consequential changes.
 3. **Use source truth.** Read actual text, tables, figures, and supplements. A filename, title, citation, search snippet, metadata record, or model summary supports only what it explicitly contains.
 4. **Anchor material claims.** Link each important conclusion to a real source with stable identity, an exact locator, and a short verification quote or table cell. Prefer the primary source; never promote a search snippet or metadata-only record into substantive evidence.
@@ -61,6 +61,8 @@ Use PICO/PECO/PCC when appropriate, otherwise a neutral facet model. Capture:
 - hard constraints and excluded interpretations.
 
 Create independently answerable IDs (`SQ1`, `SQ2`, …) and dependencies. Include definitions/landscape, direct evidence, moderators/mechanisms, contradictory evidence, and constraints/gaps. Example: `SQ3 requires definitions from SQ1 and included records from SQ2`.
+
+Route the case shape (synthesis/review, systematic screening, trend analysis, or bounded assessment) before choosing headings; keep the same source→evidence→claim chain and change only the requested product and extraction fields.
 
 ### 2. Fix retrieval and screening rules prospectively
 

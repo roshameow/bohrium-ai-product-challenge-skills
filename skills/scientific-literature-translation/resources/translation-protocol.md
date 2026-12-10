@@ -95,12 +95,14 @@ Batch boundaries must follow semantic units, not token limits alone.
 
 ## 8. Protected-token boundaries
 
-The helper protects common literal invariants. It may over-protect a parenthetical year or miss unusual scientific notation. Before translation:
+The helper protects common literal invariants: numbers and common SI/compound units, statistic values/ranges/units, equations/LaTeX, inline/fenced code, numeric citation contents, citation years, cross-reference identifiers, equation numbers, and URLs/DOIs. A statistic's symbol and operator remain translatable (`p = 0.03` → `P值 = 0.03`). It trims sentence punctuation from a URL/DOI, leaves a `doi:` label translatable, permits citation bracket/adjacent-grouping changes, and protects only the year of an author-year citation. It may miss unusual notation, a unit outside its finite list, or a nonstandard identifier. Before translation:
 
 - inspect every protected token in context;
 - add missed formulas, identifiers, gene/protein labels, or exact quotations manually;
 - never treat placeholder survival as proof that its semantic attachment is correct;
 - after restoration, verify each literal token occurs once in the correct segment and clause.
+
+Literal comparison is intentionally narrower than "same meaning". It accepts Unicode NFKC forms (for example full-width digits, `℃`, and micro signs), dash/minus and range separators (`1–3`/`1至3`/`1~3`), superscript/subscript versus caret notation, thousands separators, and insignificant spacing. It still requires the same digit sequence and unit spelling. Code and URL/DOI tokens are compared exactly. It does not accept translated unit words, reordered citation groups, or changed identifiers, and it cannot verify that a surviving literal modifies the same clause.
 
 ## 9. Uncertainty taxonomy
 

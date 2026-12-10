@@ -25,4 +25,4 @@ See `README.md`, `SKILL.md`, `SUBMISSION.md`, and `VALIDATION.md`. The standard-
 
 Method choices are documented against PRISMA 2020, the Cochrane Handbook, SWiM, TARCiS, and GRADE boundaries in `REFERENCES.md`.
 
-This public release includes a direct `GITHUB_URL.txt` link to the Skill directory. Contest bonus eligibility still depends on an unauthenticated post-publication link check and platform verification.
+This submission includes a direct `GITHUB_URL.txt` link to the public Skill directory. Contest bonus eligibility still depends on an unauthenticated post-publication link check and platform verification.
