@@ -372,6 +372,7 @@ def infer_spec(table: Table, profile: Dict[str, Any], task: str) -> Dict[str, An
     else:
         panels = [{"type": "histogram", "x": nums[0] if nums else table.headers[0], "label": "A"}]
     return {
+        "title": "Auditable scientific visualization",
         "duplicate_policy": "keep", "outlier_policy": "keep", "missing_policy": "complete_cases_per_panel",
         "export": {"width_mm": 180 if len(panels) > 1 else 89, "dpi": 600, "formats": ["png", "pdf", "svg"]},
         "panels": panels,
@@ -469,11 +470,6 @@ def linreg(x: np.ndarray, y: np.ndarray) -> Dict[str, Any]:
     return {"n": len(x), "slope": float(coef[0]), "intercept": float(coef[1]), "r2": 1 - ss_res / ss_tot if ss_tot else None}
 
 
-def axis_note(p: Dict[str, Any], axes: Sequence[str] = ("x", "y")) -> str:
-    notes = [f"{ax} axis is {p[ax + '_scale']}-scaled" for ax in axes if p.get(ax + "_scale") and p[ax + "_scale"] != "linear"]
-    return (" " + "; ".join(notes).capitalize() + ".") if notes else ""
-
-
 def add_panel_label(ax, label: Optional[str]) -> None:
     if label:
         # Keep the label inside the axes transform. Negative offsets can be misplaced by
@@ -494,20 +490,14 @@ def draw_scatter(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]],
             pred = lr["slope"] * grid + lr["intercept"]
             ax.plot(grid, pred, color=PALETTE[gi % len(PALETTE)], linewidth=1.2)
             lr["pearson"] = pearson(x, y); stats_out[f"scatter_{name}"] = lr
-    xlab, ylab = p.get("x_label", xcol), p.get("y_label", ycol)
-    ax.set_xlabel(xlab); ax.set_ylabel(ylab)
+    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", ycol))
     if p.get("x_scale"): ax.set_xscale(p["x_scale"])
     if p.get("y_scale"): ax.set_yscale(p["y_scale"])
     if group:
         ax.legend(title=p.get("legend_title", group), frameon=False, fontsize=7, title_fontsize=8)
     ax.grid(True, color="#D9D9D9", linewidth=0.5, alpha=0.7); ax.set_axisbelow(True)
     add_panel_label(ax, p.get("label"))
-    fits = [v for k, v in stats_out.items() if k.startswith("scatter_") and isinstance(v, dict) and v.get("slope") is not None]
-    r2 = [v["r2"] for v in fits if v.get("r2") is not None]
-    fit_text = ""
-    if fits:
-        fit_text = f" Lines are ordinary least-squares fits of {ylab} on {xlab}" + (f" (R² = {min(r2):.2f}–{max(r2):.2f})" if len(r2) > 1 else f" (R² = {r2[0]:.2f})" if r2 else "") + ", given as a trend guide and not a causal claim."
-    return f"{p.get('label','')}: scatter of {ylab} versus {xlab}" + (f", encoded by {p.get('legend_title') or group} using both color and shape" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded." + fit_text + axis_note(p)
+    return f"{p.get('label','')}: scatter of {ycol} versus {xcol}" + (f", encoded by {group} using both color and shape" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
 
 
 def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
@@ -560,13 +550,12 @@ def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: Lis
             stats_out["omnibus_one_way_anova"] = {"F": float(test.statistic), "p": float(test.pvalue), "groups": [g[0] for g in groups], "note": "Exploratory; verify assumptions before inferential use."}
         except Exception as e: stats_out["omnibus_error"] = str(e)
     ax.set_xticks(range(1, len(groups)+1), [f"{name}\n(n={len(arr)})" for (name, _), arr in zip(groups, arrays)])
-    xlab, ylab = p.get("x_label", group), p.get("y_label", ycol)
-    ax.set_xlabel(xlab); ax.set_ylabel(ylab); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
+    ax.set_xlabel(p.get("x_label", group)); ax.set_ylabel(p.get("y_label", ycol)); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
     if p.get("y_scale"): ax.set_yscale(p["y_scale"])
     add_panel_label(ax, p.get("label"))
     error_text = {"mean_ci95": "mean and 95% t confidence interval", "mean_sd": "mean ± 1 SD", "mean_se": "mean ± 1 SE"}[error_kind]
     sig_text = " Pairwise stars use two-sided Welch t-tests with Holm adjustment." if significance else ""
-    return f"{p.get('label','')}: distribution of {ylab} by {xlab}; boxes show median and IQR, points show every observation, diamonds and bars show {error_text}; n={len(records)}, {excluded} incomplete rows excluded.{sig_text}" + axis_note(p, ("y",))
+    return f"{p.get('label','')}: distribution of {ycol} by {group}; boxes show median and IQR, points show every observation, diamonds and bars show {error_text}; n={len(records)}, {excluded} incomplete rows excluded.{sig_text}"
 
 
 def draw_histogram(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
@@ -578,9 +567,8 @@ def draw_histogram(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]
     counts, edges, _ = ax.hist(x, bins=bins, color=PALETTE[0], alpha=0.75, edgecolor="white", linewidth=0.5)
     for i, c in enumerate(counts): evidence.append([p.get("label", ""), "histogram_bin", "", "", xcol, f"[{edges[i]}, {edges[i+1]})", "count", int(c)])
     stats_out["distribution"] = {"n": len(x), "mean": float(np.mean(x)), "sd": float(np.std(x, ddof=1)) if len(x)>1 else None, "median": float(np.median(x)), "bins": int(bins)}
-    xlab = p.get("x_label", xcol)
-    ax.set_xlabel(xlab); ax.set_ylabel(p.get("y_label", "Count")); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: histogram of {xlab} using the Freedman–Diaconis rule (bounded to 5–60 bins); n={len(x)}, {excluded} incomplete rows excluded."
+    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", "Count")); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
+    return f"{p.get('label','')}: histogram of {xcol} using the Freedman–Diaconis rule (bounded to 5–60 bins); n={len(x)}, {excluded} incomplete rows excluded."
 
 
 def corr_matrix(table: Table, cols: Sequence[str]) -> Tuple[np.ndarray, np.ndarray]:
@@ -651,11 +639,10 @@ def draw_line(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], st
         rs.sort(key=xval); x = [xval(r) for r in rs]; y = [to_float(r[ycol]) for r in rs]
         ax.plot(x, y, color=PALETTE[gi%len(PALETTE)], marker=MARKERS[gi%len(MARKERS)], markersize=3.5, linewidth=1.1, label=name if group else None)
         for r, xv, yv in zip(rs,x,y): evidence.append([p.get("label", ""), "line", r["_source_row"], name, xcol, xv.isoformat() if hasattr(xv,"isoformat") else xv, ycol, yv])
-    xlab, ylab = p.get("x_label",xcol), p.get("y_label",ycol)
-    ax.set_xlabel(xlab); ax.set_ylabel(ylab); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
+    ax.set_xlabel(p.get("x_label",xcol)); ax.set_ylabel(p.get("y_label",ycol)); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
     if group: ax.legend(title=p.get("legend_title",group),frameon=False,fontsize=7,title_fontsize=8)
     stats_out["line"]={"n":len(records),"smoothing":"none","ordering":f"sorted within {group or 'all data'} by {xcol}"}; add_panel_label(ax,p.get("label"))
-    return f"{p.get('label','')}: {ylab} over {xlab} without smoothing" + (f", grouped by {p.get('legend_title') or group}" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
+    return f"{p.get('label','')}: {ycol} over {xcol} without smoothing" + (f", grouped by {group}" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
 
 
 DRAWERS = {"scatter": draw_scatter, "grouped_distribution": draw_grouped_distribution, "histogram": draw_histogram, "correlation": draw_correlation, "pca": draw_pca, "line": draw_line}
