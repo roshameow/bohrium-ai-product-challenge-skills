@@ -1,0 +1,78 @@
+{
+  "case_id": "SYNTHETIC-P99",
+  "result": {
+    "task": "scientific_writing_context_judgment",
+    "language": "en",
+    "scope_statement": "Synthetic format example only; no source rewriting.",
+    "candidate_order": ["P99-1", "P99-2"],
+    "candidates": [
+      {
+        "candidate_id": "P99-1",
+        "source_locators": ["word/document.xml#body.p0001"],
+        "observed_feature": "generic emphasis phrase before an already stated result boundary",
+        "formal_match": "confirmed",
+        "decision": "revise",
+        "verdict": "应修改",
+        "context_function": "The phrase adds emphasis but no new proposition or logical relation.",
+        "rationale": "The same sentence already states the null result and its pilot-sample limit, so only the empty emphasis is an editing problem.",
+        "evidence_refs": [
+          {
+            "source_locator": "word/document.xml#body.p0001",
+            "source_excerpt": "The analysis found no difference between groups. It is important to note that this null result applies only to the pilot sample.",
+            "supports": "The candidate is surrounded by the complete result and scope boundary."
+          }
+        ],
+        "handling_direction": {
+          "action": "remove_or_reduce",
+          "edit_scope": "only: the empty emphasis phrase before the stated null result",
+          "must_preserve": ["null result", "pilot-sample applicability limit"],
+          "do_not": ["do not change the null result", "do not delete the scope limitation"]
+        },
+        "confidence": "high",
+        "review_reason": null
+      },
+      {
+        "candidate_id": "P99-2",
+        "source_locators": ["word/document.xml#body.p0002"],
+        "observed_feature": "three ordinal markers grouped as one candidate",
+        "formal_match": "surface_only",
+        "decision": "keep",
+        "verdict": "应保留",
+        "context_function": "The ordinals encode preprocessing, modeling, and held-out evaluation order.",
+        "rationale": "Each marker identifies a distinct executable phase, so the pattern is functional method sequence rather than decorative parallelism.",
+        "evidence_refs": [
+          {
+            "source_locator": "word/document.xml#body.p0002",
+            "source_excerpt": "First, preprocess the records; second, estimate the model; third, evaluate on the held-out set.",
+            "supports": "The three members map to three ordered method phases."
+          }
+        ],
+        "handling_direction": {
+          "action": "retain",
+          "edit_scope": "none: retain the method-order markers",
+          "must_preserve": ["preprocess → estimate → held-out evaluation order", "three distinct phases"],
+          "do_not": ["do not merge phases", "do not output three candidate rows"]
+        },
+        "confidence": "high",
+        "review_reason": null
+      }
+    ],
+    "review_items": []
+  },
+  "evidence": [
+    {
+      "candidate_id": "P99-1",
+      "source_locator": "word/document.xml#body.p0001",
+      "source_excerpt": "The analysis found no difference between groups. It is important to note that this null result applies only to the pilot sample.",
+      "basis": "Candidate sentence contains the result and its applicability boundary."
+    },
+    {
+      "candidate_id": "P99-2",
+      "source_locator": "word/document.xml#body.p0002",
+      "source_excerpt": "First, preprocess the records; second, estimate the model; third, evaluate on the held-out set.",
+      "basis": "Grouped members encode one ordered method sequence."
+    }
+  ],
+  "status": "success",
+  "uncertainties": ["This is synthetic P99 material and is not an organizer P01 or fixed-case result."]
+}

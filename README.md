@@ -20,6 +20,7 @@ Each directory contains a complete text-only Skill package with its runtime inst
 | Federated search across multiple databases | [`challenge-5c918ff0`](https://play.bohrium.com/challenge/challenge-5c918ff0/guide) | [`skills/federated-evidence-ledger`](skills/federated-evidence-ledger) |
 | Domain-specific Chinese-English terminology database | [`challenge-4ca18f1d`](https://play.bohrium.com/challenge/challenge-4ca18f1d/guide) | [`skills/domain-terminology-database`](skills/domain-terminology-database) |
 | Consistent assets and styling across figure series | [`challenge-c6011c12`](https://play.bohrium.com/challenge/challenge-c6011c12/guide) | [`skills/scientific-figure-series-consistency`](skills/scientific-figure-series-consistency) |
+| Determine whether AI-like writing features require editing | [`ai-53cb5f80`](https://play.bohrium.com/challenge/ai-53cb5f80/guide) | [`skills/ai-writing-context-diagnosis`](skills/ai-writing-context-diagnosis) |
 
 ## Using a Skill
 
