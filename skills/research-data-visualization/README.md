@@ -49,6 +49,6 @@ This uses only `tests/fixture/`, a clearly labelled synthetic fixture. It does n
 
 - The Agent must choose a scientifically appropriate plot and labels from the actual task.
 - The renderer does not infer causal effects or experimental validity.
-- Inferential annotations are never added automatically. Explicitly requested pairwise annotations use two-sided Welch tests with Holm family-wise adjustment and require at least two observations per group; other inferential requests need a task-specific analysis plan.
+- The built-in one-way ANOVA is exploratory and uncorrected; task-specific inferential requests require an explicit analysis plan.
 - Font embedding beyond Matplotlib PDF TrueType settings and compatibility with untested external software are not claimed.
 - `GITHUB_URL.txt` points to this public Skill directory; verify anonymous access before using it in a contest submission.

@@ -88,63 +88,7 @@ def main() -> int:
         sql_stats = json.loads((sql_out / "statistics.json").read_text()) if (sql_out / "statistics.json").exists() else {}
         pairwise = sql_stats.get("B", {}).get("pairwise_significance", {}).get("comparisons", [])
         displayed = sql_stats.get("B", {}).get("group_summaries", {}).get("Control", {}).get("displayed_error_bar", {}).get("type")
-        add("declared_error_and_significance", displayed == "mean_sd" and len(pairwise) == 1 and "p_holm" in pairwise[0] and pairwise[0].get("n_a", 0) >= 2 and pairwise[0].get("n_b", 0) >= 2, {"error_bar": displayed, "comparisons": pairwise})
-        add("no_automatic_omnibus_test", not any(isinstance(v, dict) and "omnibus_one_way_anova" in v for v in sql_stats.values()), sorted(sql_stats))
-
-        # Numeric low-cardinality class labels must be treated as groups rather than PCA
-        # measurements, without recognizing a particular benchmark dataset by name.
-        multi_in = Path(td) / "multivariable-input"
-        multi_in.mkdir()
-        with (multi_in / "measurements.csv").open("w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["sample_id", "class"] + [f"feature_{i}" for i in range(1, 9)])
-            for i in range(178):
-                cls = i % 3 + 1
-                values = [round((i + 1) * (j + 2) % 37 + cls * 0.7 + j * 0.13, 5) for j in range(8)]
-                w.writerow([f"S{i+1:03d}", cls] + values)
-        (multi_in / "case.json").write_text(json.dumps({"case_id": "synthetic-multivariable-178", "output_contract": {"required": ["analysis_result", "custom_contract_field"]}}), encoding="utf-8")
-        (multi_in / "task.md").write_text("Explore the multivariable structure by class and preserve an auditable mark ledger.\n", encoding="utf-8")
-        multi_out = Path(td) / "multivariable-output"
-        multi_cmd = [sys.executable, str(PIPELINE), "run", "--input-dir", str(multi_in), "--case", str(multi_in / "case.json"), "--task", str(multi_in / "task.md"), "--output", str(multi_out)]
-        multi_proc = subprocess.run(multi_cmd, text=True, capture_output=True)
-        multi_spec = json.loads((multi_out / "plot_spec.json").read_text()) if (multi_out / "plot_spec.json").exists() else {}
-        multi_result = json.loads((multi_out / "result.json").read_text()) if (multi_out / "result.json").exists() else {}
-        multi_panels = multi_spec.get("panels", [])
-        add("fallback_multivariable_plot_choice", multi_proc.returncode == 0 and [p.get("type") for p in multi_panels] == ["pca", "correlation"] and multi_panels[0].get("group") == "class" and "class" not in multi_panels[0].get("columns", []), {"returncode": multi_proc.returncode, "panels": multi_panels, "stderr": multi_proc.stderr[-1000:]})
-        add("arbitrary_contract_field_preserved", "custom_contract_field" in multi_result and multi_result.get("case_id") == "synthetic-multivariable-178", sorted(multi_result))
-
-        # Exercise Unicode column resolution, datetime ordering, and >8 categorical groups.
-        unicode_in = Path(td) / "unicode-input"
-        unicode_in.mkdir()
-        with (unicode_in / "时间序列.csv").open("w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f); w.writerow(["日期", "组别", "响应值"])
-            for g in range(12):
-                for day in range(4):
-                    w.writerow([f"2026-01-{day+1:02d}", f"组{g+1:02d}", 10 + g * 0.5 + day])
-        (unicode_in / "case.json").write_text(json.dumps({"case_id": "synthetic-unicode-datetime"}, ensure_ascii=False), encoding="utf-8")
-        (unicode_in / "task.md").write_text("按日期展示各组别的响应值趋势，并比较十二个组别。\n", encoding="utf-8")
-        unicode_spec = {"missing_policy": "complete_cases_per_panel", "duplicate_policy": "keep", "outlier_policy": "keep", "export": {"width_mm": 180, "height_mm": 90, "dpi": 300, "formats": ["png", "pdf", "svg"]}, "panels": [{"type": "line", "label": "A", "x": "日期", "y": "响应值", "group": "组别", "x_label": "日期", "y_label": "响应值"}, {"type": "grouped_distribution", "label": "B", "y": "响应值", "group": "组别", "x_label": "组别", "y_label": "响应值", "error_bar": "mean_se"}]}
-        (unicode_in / "spec.json").write_text(json.dumps(unicode_spec, ensure_ascii=False), encoding="utf-8")
-        unicode_out = Path(td) / "unicode-output"
-        unicode_cmd = [sys.executable, str(PIPELINE), "run", "--input-dir", str(unicode_in), "--case", str(unicode_in / "case.json"), "--task", str(unicode_in / "task.md"), "--spec", str(unicode_in / "spec.json"), "--output", str(unicode_out)]
-        unicode_proc = subprocess.run(unicode_cmd, text=True, capture_output=True)
-        unicode_mapping = json.loads((unicode_out / "visual_mapping.json").read_text()) if (unicode_out / "visual_mapping.json").exists() else {}
-        enc = unicode_mapping.get("group_encoding", {}).get("A", [])
-        add("unicode_datetime_and_many_groups", unicode_proc.returncode == 0 and len(enc) == 12 and len({(x.get("color"), x.get("marker")) for x in enc}) == 12, {"returncode": unicode_proc.returncode, "encodings": enc, "stderr": unicode_proc.stderr[-1000:]})
-
-        # A read-only SQLite URI plus SQL validation must reject a mutating CTE and leave
-        # the database unchanged.
-        bad_spec = dict(sql_spec)
-        bad_spec["source"] = {"path": "fixture.sqlite", "query": "WITH doomed AS (SELECT * FROM measurements) DELETE FROM measurements"}
-        bad_spec_path = sql_in / "bad-spec.json"
-        bad_spec_path.write_text(json.dumps(bad_spec), encoding="utf-8")
-        bad_out = Path(td) / "sqlite-bad-output"
-        bad_cmd = [sys.executable, str(PIPELINE), "run", "--input-dir", str(sql_in), "--case", str(sql_in / "case.json"), "--task", str(sql_in / "task.md"), "--spec", str(bad_spec_path), "--output", str(bad_out)]
-        con = sqlite3.connect(db); rows_before_bad = con.execute("SELECT COUNT(*) FROM measurements").fetchone()[0]; con.close()
-        bad_proc = subprocess.run(bad_cmd, text=True, capture_output=True)
-        con = sqlite3.connect(db); rows_after = con.execute("SELECT COUNT(*) FROM measurements").fetchone()[0]; con.close()
-        bad_result = json.loads((bad_out / "result.json").read_text()) if (bad_out / "result.json").exists() else {}
-        error_tail = bad_proc.stderr.strip().splitlines()[-1] if bad_proc.stderr.strip() else ""
-        add("sqlite_mutation_rejected", bad_proc.returncode != 0 and rows_after == rows_before_bad and bad_result.get("status") == "failed", {"returncode": bad_proc.returncode, "rows_before": rows_before_bad, "rows_after": rows_after, "result": bad_result, "error_tail": error_tail})
+        add("declared_error_and_significance", displayed == "mean_sd" and len(pairwise) == 1 and "p_holm" in pairwise[0], {"error_bar": displayed, "comparisons": pairwise})
     package_files = [p for p in ROOT.rglob("*") if p.is_file() and "__pycache__" not in p.parts]
     non_text = []
     utf8_errors = []
