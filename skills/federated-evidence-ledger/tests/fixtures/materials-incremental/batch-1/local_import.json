@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "mode": "import",
+  "records": [
+    {
+      "import_batch": "batch-1",
+      "doi": "10.9999/syn.inc.001",
+      "title": "Synthetic incremental record first seen in batch one",
+      "authors": [
+        {
+          "family": "Pi",
+          "given": "Pia"
+        }
+      ],
+      "year": 2021,
+      "journal": "Synthetic Incremental Journal"
+    }
+  ]
+}

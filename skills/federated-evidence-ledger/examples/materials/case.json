@@ -1,0 +1,44 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic example of file-based materials. Do not treat as an official case.",
+  "case_id": "synthetic-materials-example-001",
+  "research_question": "Which synthetic records demonstrate file-based multi-source reconciliation?",
+  "search_terms": [
+    "file-based reconciliation"
+  ],
+  "requested_sources": [
+    "crossref",
+    "europe_pmc"
+  ],
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "array"
+      },
+      "uncertainty": {
+        "type": "object"
+      },
+      "changes": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainty",
+      "changes"
+    ]
+  }
+}

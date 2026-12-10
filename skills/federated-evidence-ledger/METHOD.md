@@ -1,70 +1,74 @@
 # Method
 
-## 1. Scope and accounting
+## 1. Scope and material accounting
 
-The unit of evidence is an actual local source response or import supplied by the case. Every source has an ID, kind, status, pointer, declared capabilities and record list. Failed and empty sources remain in accounting. The pipeline sends zero network requests.
+The evidence unit is an organizer-supplied local response, import, graph, or document. The pipeline sends zero network requests.
 
-## 2. Query plans
+`material_loader.py` scans the case input deterministically. It parses JSON wrappers, JSONL/NDJSON, CSV/TSV, and structured `Key: value` text. Every material keeps relative path, format, encoding, byte count, SHA-256, status, warnings, and `relpath#locator` pointers. Malformed JSONL/CSV rows are retained. Relevant unsupported scientific formats such as PDF, XML, RIS, BibTeX, NBIB, ENW, and HTML are checksummed as `unparsed`; the runtime Agent may inspect them with provided tools and add only verified extracted fields to `assembled-case.json`. Root control files such as `case.json`, `task.md`, `README.md`, and `resources.yaml` are not mistaken for source responses.
 
-`build_plans` extracts the research question, explicit search terms, dates and seeds. It preserves organizer queries when supplied; otherwise it emits source-specific descriptive syntax. Each plan records source capability, terms/filters, pagination/import mode, observed local records/pages/batches, and zero executed requests.
+Case-embedded and file-based source bundles are merged without dropping rows. Failed, empty, denied, and unparsed inputs remain in the material/source/gap ledgers.
 
-## 3. Normalized records
+## 2. Source-specific query planning
 
-Every input row receives a stable input-order ID and keeps its source pointer, bounded raw snippet and raw field names. The normalized fields are title, authors, year, venue, abstract, publication type, DOI, PMID, PMCID, arXiv, other IDs and relations.
+`build_plans` extracts the research question, terms, dates, seeds, supplied queries, pagination, import batches, and declared quotas. It emits source-specific descriptive plans rather than copying one executable query everywhere:
 
-Each field has a state:
+- Crossref bibliographic/date-filter semantics;
+- Europe PMC field tags and cursor semantics;
+- PubMed-like terms and paging;
+- publisher syntax only when supplied, otherwise a labelled placeholder;
+- reference-graph seed/direction/depth iterations;
+- local/incremental batch accounting.
 
-- `present`: usable source value;
-- `missing`: field absent;
-- `unknown`: explicit unknown/unparseable value;
-- `conflicting`: disagreeing candidates after merge;
-- `not_applicable`: source profile does not support that field.
+Each plan contains variants, planned/observed budget, status/access ledger, next action, and `executed_requests: 0`. A plan is never presented as proof that a request ran.
 
-Missing and unknown are never converted into inferred metadata.
+## 3. Normalized records and identifier ledger
+
+Every row receives a stable input-order record ID and keeps source ID, source pointer, material path, locator, canonical-row SHA-256, bounded raw snippet, and raw field names. Normalized fields include title, authors, year, venue, abstract, publication type, DOI, PMID, PMCID, arXiv, secondary identifiers, and relations.
+
+Field states remain distinct: `present`, `missing`, `unknown`, `conflicting`, and `not_applicable`.
+
+Identifier normalization is rule-based and recorded as raw value → normalized value/rejection → rule → origin/pointer. It covers DOI resolver URLs, prefixes, punctuation and case; strict PMID validation; PMCID URLs/prefixes; arXiv URLs, versions and old-style IDs; and secondary identifiers routed to a core identifier only when the value and type support it. Invalid values are never truncated into plausible IDs. See `references/identifier-normalization.md`.
 
 ## 4. Duplicate decisions
 
-Pairs are blocked/generated using identifiers and title tokens, then scored with visible components.
+Candidate generation uses persistent identifiers, title-token signatures, low-frequency title tokens, normalized titles, and author-year blocks. Generated/truncated pair counts and strategies are reported.
 
-- Shared DOI/PMID/PMCID/arXiv: `auto_merge`, unless another persistent identifier conflicts.
-- Identifier conflict: `manual_review`; records remain separate.
-- Fuzzy score uses title similarity, author overlap, year agreement/tolerance and venue similarity.
-- High fuzzy evidence with title, overlapping authors, exact year, compatible venue and composite threshold may auto-merge; the full components/rule remain visible.
-- Probable but incomplete fuzzy evidence becomes `manual_review`.
-- Similar title with disjoint authors is `distinct`; similar title alone can never auto-merge.
+- shared compatible DOI/PMID/PMCID/arXiv: automatic merge;
+- identifier conflict: no automatic merge, manual review;
+- high-confidence fuzzy evidence requires title, author, exact-year and compatible-venue support;
+- probable but incomplete evidence: manual review;
+- similar title alone: distinct or review, never automatic.
 
-The exact weights and thresholds are written in each run's `deduplication` object and summarized in `references/dedup-and-merge-policy.md`.
+Each pair exposes title/author/year/venue components, thresholds, rule, reasons, and identifier conflicts. Corrections, retractions, preprints, and later versions remain visible as source-derived relations/flags rather than being silently collapsed.
 
-## 5. Merge and field ledger
+## 5. Deterministic merge and conflict ledger
 
-Exact-identifier and narrowly defined high-confidence fuzzy pairs may form automatic clusters; identifier conflicts prevent transitive merging. For every field, the merge retains all candidates with source and pointer. The winner is selected deterministically by support, source priority, completeness and original input order. Disagreeing values set `conflicting` and remain in `alternatives`. Retraction, correction and version relations remain visible.
+Identifier conflicts prevent transitive union. Each cluster has a positional `cluster_id` and a content-derived `cluster_key` based on member record hashes for cross-run alignment.
 
-## 6. Coverage
+For every merged field, all candidates retain value, source, pointer, state, and quality. Winner selection is deterministic: support count, source priority, completeness, then input order. Disagreeing values remain in `alternatives`; unavailable values carry a specific `null_reason`. No conflict is resolved by deleting the inconvenient value.
 
-Coverage is calculated after canonical clustering so duplicate exports do not inflate unique-work counts. It includes:
+## 6. Provenance chain
 
-- requested/present/failed sources;
-- supplied, active and malformed source rows;
-- canonical clusters and unique-to-source clusters;
-- source overlap matrix;
-- per-source critical-field state counts and snapshot-relative present rate;
-- page/import/query accounting;
-- source failures, absent sources and zero-record gaps.
+`provenance_ledger.jsonl` supplies one row per merged field or identifier kind. Rows connect:
 
-These are bounded observations, not recall estimates.
+`material path/checksum → source/status → query plan or import batch → raw record pointer/content hash → duplicate edge/decision → cluster → merged winner and alternatives`.
 
-## 7. Partial failure
+This complements `source_records.jsonl`, `clusters.jsonl`, `query_plans.json`, `imports.json`, and `materials.json`, allowing a reviewer to reconstruct each decision without relying on prose.
 
-Successful sources are still normalized and merged when another source fails. The run becomes `partial`, and each failure records impact and a retry/manual action. Malformed rows are retained and also cause partial status.
+## 7. Coverage, failures, and status
+
+Coverage is computed after clustering so duplicate exports do not inflate unique-work counts. It reports requested/present/failed sources, supplied/active/malformed rows, unique-to-source clusters, overlap matrix, critical-field state counts, pages/imports, materials, access failures, and bounded gaps.
+
+Successful inputs are still delivered when another source/material fails. Source failure/partial state, malformed rows, unparsed/failed material, or unsupported contract mapping makes the run `partial`. Manual duplicate-review pairs and metadata conflicts remain explicit uncertainty even when the rest of the run completes. Zero rows can be a valid bounded empty snapshot; it never proves global absence.
 
 ## 8. Output-contract adaptation
 
-The rich substantive artifact is built before adaptation. The adapter maps known semantic field names and nested item schemas, preserves exact `case_id`, and writes a mapping ledger. Unknown/ambiguous fields are left honest and force partial mapping; they are not populated with scientific claims. A contract that cannot be parsed receives a default substantive result plus an explicit unsupported mapping report.
+The rich substantive result is built first. The adapter then maps known semantic fields into the original contract while preserving exact `case_id`, names, nesting, and types where evidence permits. Each decision is written to `contract_mapping.json`. Ambiguous required fields stay honest and force partial mapping rather than receiving invented content.
 
-## 9. Determinism
+## 9. Reproducibility
 
-Input order is the final tie-break. Stable IDs, sorted candidate generation and deterministic serialization make repeated runs over the same assembled input byte-identical for core outputs.
+Core outputs use deterministic source/material order, stable candidate generation, deterministic tie-breaks, sorted serialization, explicit policy/normalization versions, and idempotent incremental-import accounting. `run_manifest.json` records case/material hashes, input fingerprint, policy/config digest, output hashes, counts, and issues. Identical bytes plus policy reproduce byte-identical core artifacts.
 
 ## Boundaries
 
-The method does not authenticate to services, bypass limits, infer unseen records, establish a paper's retraction status beyond supplied relations, or replace human adjudication for fuzzy duplicates and unresolved metadata conflicts.
+The method does not authenticate to services, bypass limits, infer unseen records, claim live/global/latest coverage, establish full-text/citation/retraction facts beyond supplied evidence, or replace human adjudication for unresolved fuzzy duplicates and metadata conflicts.

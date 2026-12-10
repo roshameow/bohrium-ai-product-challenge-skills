@@ -88,6 +88,12 @@ SEMANTIC_ALIASES = {
     "artifacts": "artifacts",
     "files": "artifacts",
     "outputs": "artifacts",
+    "provenanceledger": "provenance_ledger",
+    "ledger": "provenance_ledger",
+    "evidencechain": "provenance_ledger",
+    "materials": "materials",
+    "inputs": "materials",
+    "filesread": "materials",
     "researchquestion": "research_question",
     "question": "research_question",
     "imports": "imports",
@@ -258,8 +264,27 @@ def _semantic_value(semantic, substantive, context):
                 "and degrade honestly when a source fails.")
     if semantic == "artifacts":
         return ["result.json", "substantive_result.json", "contract_mapping.json",
-                "query_plans.json", "coverage_report.json", "source_records.jsonl",
-                "clusters.jsonl", "run_manifest.json"]
+                "query_plans.json", "coverage_report.json", "imports.json",
+                "materials.json", "provenance_ledger.jsonl",
+                "source_records.jsonl", "clusters.jsonl", "run_manifest.json"]
+    if semantic == "provenance_ledger":
+        provenance = substantive.get("provenance", {})
+        return {
+            "artifact": provenance.get("artifact", "provenance_ledger.jsonl"),
+            "row_count": provenance.get("row_count", 0),
+            "truncated": provenance.get("truncated", False),
+            "chain": provenance.get("chain", []),
+            "note": provenance.get("note", ""),
+        }
+    if semantic == "materials":
+        return [{
+            "material_id": m.get("material_id"),
+            "path": m.get("path"),
+            "format": m.get("format"),
+            "status": m.get("status"),
+            "records": m.get("records"),
+            "sha256": m.get("sha256"),
+        } for m in substantive.get("materials", [])]
     if semantic == "research_question":
         return substantive.get("research_question")
     if semantic == "imports":
@@ -560,8 +585,11 @@ def default_result(substantive):
             "substantive_result": "substantive_result.json",
             "coverage_report": "coverage_report.json",
             "query_plans": "query_plans.json",
+            "provenance_ledger": "provenance_ledger.jsonl",
+            "materials": "materials.json",
             "source_records": "source_records.jsonl",
             "clusters": "clusters.jsonl",
+            "run_manifest": "run_manifest.json",
         },
     }
 

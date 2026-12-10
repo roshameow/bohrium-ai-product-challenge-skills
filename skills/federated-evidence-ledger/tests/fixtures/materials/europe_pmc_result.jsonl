@@ -1,0 +1,5 @@
+{"doi": "10.9999/syn.mat.001", "title": "Synthetic multi-database reconciliation of evidence ledgers", "authorList": {"author": [{"fullName": "Ada Alpha", "lastName": "Alpha"}, {"fullName": "Bo Beta", "lastName": "Beta"}]}, "pubYear": 2021, "journalTitle": "Journal of Synthetic Reconciliation", "abstractText": "Synthetic abstract from the Europe PMC fixture.", "cursor": "synthetic-cursor-1"}
+{"pmid": "99900011", "pmcid": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9990001/", "arxiv": "arXiv:2101.00002v3", "doi": "10.9999/syn.mat.003", "title": "Synthetic identifier normalization variants", "authorList": {"author": [{"lastName": "Delta"}]}, "pubYear": 2020, "journalTitle": "Synthetic Identifier Notes"}
+{"title": "Synthetic truncated jsonl record that must be retained"
+{"title": "Synthetic sparse jsonl record without identifiers", "authors": [{"family": "Epsilon"}], "year": "unknown"}
+{"title": "Synthetic other-id routing record", "authors": [{"family": "Iota"}], "year": 2023, "ids": [{"type": "doi", "value": "10.9999/SYN.MAT.008."}, {"type": "pii", "value": "PII:S9999-0002"}]}

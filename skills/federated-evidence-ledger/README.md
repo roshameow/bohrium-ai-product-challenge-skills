@@ -4,14 +4,17 @@ A self-contained, offline Skill for reconciling organizer-supplied literature-se
 
 ## What it does
 
-- Crossref, Europe PMC, PubMed-like, publisher, reference-graph and local-import planning profiles.
-- Normalized title/authors/year/venue/type/identifiers/relations with explicit field states.
-- Exact identifier merge with conflict safeguards.
+- Reads `/input/case.json` plus separate JSON, JSONL, CSV/TSV and structured-text materials, with relative paths, SHA-256 checksums and `relpath#locator` pointers; unsupported scientific documents are still inventoried as explicit gaps.
+- Crossref, Europe PMC, PubMed-like, publisher, reference-graph and local-import planning profiles, with per-source query variants, budget accounting and a status ledger.
+- Normalized title/authors/year/venue/type/identifiers/relations with explicit field states and an identifier normalization ledger (DOI URL/punctuation/case, PMID, PMCID URL, arXiv versions, secondary publisher ids).
+- Exact identifier merge with conflict safeguards; conservative blocking statistics.
 - Fuzzy duplicate components and `auto_merge`, `manual_review`, or `distinct` decisions.
-- Deterministic field winners with rejected alternatives retained.
-- Per-record, per-cluster and per-field provenance.
-- Unique-to-source sets, overlap matrix, field coverage, page/import accounting and bounded gaps.
-- Partial-source degradation and original `output_contract` adaptation.
+- Deterministic field winners with rejected alternatives retained and `null_reason` for unavailable fields.
+- Per-record, per-cluster and per-field provenance plus a `provenance_ledger.jsonl` tracing material → source → plan/import → record → duplicate decision → merged field.
+- Stable positional `cluster_id` and content-derived `cluster_key`.
+- Unique-to-source sets, overlap matrix, field coverage, material status, page/import accounting and bounded gaps.
+- Partial-source/material degradation, access-failure reporting and original `output_contract` adaptation.
+- Run manifest with case/material hashes, policy digest and artifact hashes for reproducibility.
 
 It does **not** make live requests, require credentials, read hidden answers, or claim global/latest coverage.
 
@@ -20,6 +23,8 @@ It does **not** make live requests, require credentials, read hidden answers, or
 Python 3.9+ standard library only. No installation step.
 
 ## Quick start
+
+Embedded case:
 
 ```bash
 python3 scripts/federated_search.py inspect \
@@ -35,22 +40,39 @@ python3 scripts/federated_search.py validate \
   --result /tmp/federated-output/result.json
 ```
 
-The example is synthetic and is not an official case or benchmark.
+File-based materials (case.json plus separate responses):
+
+```bash
+python3 scripts/federated_search.py materials \
+  --input-dir examples/materials --out /tmp/federated-materials.json
+
+python3 scripts/federated_search.py run \
+  --input-dir examples/materials \
+  --work-dir /tmp/federated-work --out-dir /tmp/federated-output
+
+python3 scripts/federated_search.py validate \
+  --input-dir examples/materials --result /tmp/federated-output/result.json
+```
+
+Both examples are synthetic and are neither official cases nor benchmarks.
 
 ## Runtime use
 
-The evaluator installs this directory at `/skills/weekly-skill`. Follow `SKILL.md`: read all actual `/input` files, assemble separate retained responses into `/app/work/assembled-case.json` when necessary, and write final artifacts to `/app/output`.
+The evaluator installs this directory at `/skills/weekly-skill`. Follow `SKILL.md`: run `materials`/`inspect` over `/input`, then `run --input-dir /input --work-dir /app/work --out-dir /app/output`. The helper assembles `/app/work/assembled-case.json` itself; review it before trusting counts.
 
 ## Main outputs
 
 - `result.json` — original-contract-shaped result.
 - `substantive_result.json` — complete normalized/merged result and ledgers.
 - `contract_mapping.json` — field mapping confidence and unresolved mappings.
-- `query_plans.json` — per-source plans and accounting; descriptive, not executed.
-- `coverage_report.json` — source/field coverage, overlap and gaps.
+- `query_plans.json` — per-source plans, variants, budget and status; descriptive, not executed.
+- `coverage_report.json` — source/field/material coverage, overlap and gaps.
+- `materials.json` — discovered files, checksums, formats and locators.
+- `provenance_ledger.jsonl` — per-field/identifier trace through every layer.
 - `source_records.jsonl` — all normalized source rows.
 - `clusters.jsonl` — canonical clusters with merge/conflict provenance.
-- `imports.json` and `run_manifest.json` — incremental import and run state.
+- `imports.json` — incremental batch/state ledger, including repeated declarations.
+- `run_manifest.json` — policy, input hashes, input fingerprint and artifact hashes.
 
 ## Tests and package audit
 
@@ -59,4 +81,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_package.py --root . --json
 ```
 
-The fixtures are explicitly synthetic. See `METHOD.md` and `OUTPUT_CONTRACT.md` for interpretation and boundaries.
+The fixtures are explicitly synthetic and cover embedded sources, file-based materials (JSON/JSONL/CSV/text, malformed rows, BOM, denied source, unsupported-document inventory) and incremental import snapshots. See `METHOD.md` and `OUTPUT_CONTRACT.md` for interpretation and boundaries.

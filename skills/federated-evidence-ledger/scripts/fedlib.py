@@ -11,12 +11,15 @@ contract-shaped result.
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import os
 import re
 import unicodedata
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+POLICY_VERSION = "2026-12-attempt2"
+NORMALIZATION_VERSION = "identifier-1.1"
 
 # ---------------------------------------------------------------------------
 # Text helpers
@@ -185,45 +188,204 @@ def parse_year(value):
     return None, "unknown"
 
 
-def normalize_doi(value):
-    if not isinstance(value, str):
-        return None
-    s = norm_space(value).lower()
-    s = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:\s*)", "", s)
-    s = s.strip().strip(".")
+def normalize_identifier(kind, value):
+    """Normalize one persistent identifier and report the rule that changed it.
+
+    Returns ``(normalized_or_None, rule)``.  The rule is written to the
+    identifier ledger so a reviewer can see why two spellings matched (or
+    why a value was rejected instead of silently coerced).
+    """
+    if kind == "doi":
+        return _normalize_doi_rule(value)
+    if kind == "pmid":
+        return _normalize_pmid_rule(value)
+    if kind == "pmcid":
+        return _normalize_pmcid_rule(value)
+    if kind == "arxiv":
+        return _normalize_arxiv_rule(value)
+    return None, "unsupported_identifier_kind"
+
+
+def _strip_wrapping(value):
+    s = norm_space(value)
+    s = re.sub(r"^[<\[(\s]+", "", s)
+    s = re.sub(r"^\s+|\s+$", "", s)
+    return s
+
+
+def _normalize_doi_rule(value):
+    raw = value if isinstance(value, str) else None
+    if raw is None:
+        return None, "doi_not_a_string"
+    s = _strip_wrapping(raw)
+    if not s or s.lower() in UNKNOWN_SENTINELS:
+        return None, "doi_empty_or_unknown"
+    rule = "doi_direct"
+    m = re.match(r"^(?:https?://)?(?:dx\.|www\.)?doi\.org/(.+)$", s, re.I)
+    if m:
+        s = m.group(1)
+        rule = "doi_from_url"
+    elif re.match(r"^doi\s*[: ]\s*", s, re.I):
+        s = re.sub(r"^doi\s*[: ]\s*", "", s, flags=re.I)
+        rule = "doi_prefix_stripped"
+    if "%2f" in s.lower():
+        s = s.replace("%2F", "/").replace("%2f", "/")
+        rule = rule + "+percent_decoded"
+    stripped = s
+    while stripped and stripped[-1] in ".,;:'\"<>\u3002\uff0c\u300b":
+        stripped = stripped[:-1]
+    for opener, closer in (("(", ")"), ("[", "]"), ("{", "}")):
+        while stripped.endswith(closer) and \
+                stripped.count(opener) < stripped.count(closer):
+            stripped = stripped[:-1]
+    if stripped != s:
+        rule = rule + "+punctuation_stripped"
+    s = stripped
     if not s:
-        return None
-    if re.match(r"^10\.\d{4,9}/\S+$", s):
-        return s
-    return None
+        return None, "doi_empty_after_stripping"
+    if s != s.lower():
+        rule = rule + "+lowercased"
+    s = s.lower()
+    if not re.match(r"^10\.\d{4,9}/\S+$", s):
+        return None, "doi_pattern_not_matched"
+    return s, rule
+
+
+def _normalize_pmid_rule(value):
+    if isinstance(value, int) and not isinstance(value, bool):
+        digits = str(value)
+        return (digits, "pmid_integer") if re.fullmatch(r"\d{1,9}", digits) \
+            else (None, "pmid_integer_out_of_range")
+    if not isinstance(value, str):
+        return None, "pmid_not_a_string"
+    s = norm_space(value)
+    if not s or s.lower() in UNKNOWN_SENTINELS:
+        return None, "pmid_empty_or_unknown"
+    rule = "pmid_digits"
+    prefixed = re.match(r"^pmid\s*[:#]?\s*", s, re.I)
+    if prefixed:
+        s = s[prefixed.end():]
+        rule = "pmid_prefix_stripped"
+    s = s.strip()
+    if re.fullmatch(r"\d{1,9}", s):
+        return s, rule
+    # Accept spaced/zero-padded display forms, reject embedded letters.
+    compact = re.sub(r"[\s\u00a0]+", "", s)
+    if re.fullmatch(r"\d{1,9}", compact):
+        return compact, rule + "+whitespace_removed"
+    return None, "pmid_not_numeric"
+
+
+def _normalize_pmcid_rule(value):
+    if not isinstance(value, str):
+        return None, "pmcid_not_a_string"
+    s = norm_space(value)
+    if not s or s.lower() in UNKNOWN_SENTINELS:
+        return None, "pmcid_empty_or_unknown"
+    rule = "pmcid_canonical"
+    url = re.search(r"pmc/articles/(PMC\d+)", s, re.I) or \
+        re.search(r"pmc/(PMC\d+)", s, re.I)
+    if url:
+        s = url.group(1)
+        rule = "pmcid_from_url"
+    else:
+        s = re.sub(r"^pmcid\s*[:#]?\s*", "", s, flags=re.I)
+        s = re.sub(r"^pmc[-_ ]?", "PMC", s, flags=re.I)
+        s = s.replace(" ", "")
+    upper = s.upper()
+    if upper != s:
+        rule = rule + "+uppercased"
+    s = upper
+    if re.fullmatch(r"PMC\d+", s):
+        return s, rule
+    return None, "pmcid_pattern_not_matched"
+
+
+def _normalize_arxiv_rule(value):
+    if not isinstance(value, str):
+        return None, "arxiv_not_a_string"
+    s = norm_space(value)
+    if not s or s.lower() in UNKNOWN_SENTINELS:
+        return None, "arxiv_empty_or_unknown"
+    rule = "arxiv_direct"
+    url = re.search(r"arxiv\.org/(?:abs|pdf)/([^\s?#]+)", s, re.I)
+    if url:
+        s = url.group(1)
+        rule = "arxiv_from_url"
+    else:
+        prefixed = re.match(r"^arxiv\s*[: ]\s*", s, re.I)
+        if prefixed:
+            s = s[prefixed.end():]
+            rule = "arxiv_prefix_stripped"
+    s = s.strip()
+    if s.lower().endswith(".pdf"):
+        s = s[:-4]
+        rule = rule + "+pdf_suffix_stripped"
+    if re.search(r"v\d+$", s, re.I):
+        s = re.sub(r"v\d+$", "", s, flags=re.I)
+        rule = rule + "+version_stripped"
+    if re.fullmatch(r"\d{4}\.\d{4,5}", s):
+        return s, rule
+    if re.fullmatch(r"[a-z-]+(?:\.[a-z]{2})?/\d{7}", s, re.I):
+        return s.lower(), rule + "+old_style"
+    return None, "arxiv_pattern_not_matched"
+
+
+def normalize_doi(value):
+    return normalize_identifier("doi", value)[0]
 
 
 def normalize_pmid(value):
-    if isinstance(value, int):
-        return str(value)
-    if not isinstance(value, str):
-        return None
-    s = re.sub(r"\D", "", value)
-    return s or None
+    return normalize_identifier("pmid", value)[0]
 
 
 def normalize_pmcid(value):
-    if not isinstance(value, str):
-        return None
-    s = norm_space(value).upper()
-    s = s.replace("PMCID:", "").strip()
-    if re.match(r"^PMC\d+$", s):
-        return s
-    return None
+    return normalize_identifier("pmcid", value)[0]
 
 
 def normalize_arxiv(value):
-    if not isinstance(value, str):
-        return None
-    s = norm_space(value).lower()
-    s = re.sub(r"^arxiv:\s*", "", s)
-    s = re.sub(r"v\d+$", "", s)
-    return s or None
+    return normalize_identifier("arxiv", value)[0]
+
+
+CORE_ID_KINDS = ("doi", "pmid", "pmcid", "arxiv")
+
+OTHER_ID_TYPES = {
+    "doi": "doi", "pmid": "pmid", "pubmed": "pmid", "pmcid": "pmcid",
+    "arxiv": "arxiv", "eprint": "arxiv", "arxivid": "arxiv",
+    "publisherid": "publisher_id", "publisher": "publisher_id",
+    "pii": "pii", "elocationid": "publisher_id", "articleid": "publisher_id",
+    "handle": "handle", "isbn": "isbn", "issn": "issn",
+    "openalex": "openalex", "openalexid": "openalex",
+    "semanticscholar": "semantic_scholar", "s2": "semantic_scholar",
+    "s2corpusid": "semantic_scholar", "mag": "mag", "magid": "mag",
+    "clinicaltrials": "clinical_trials", "nct": "clinical_trials",
+    "nctid": "clinical_trials", "patent": "patent", "url": "url",
+}
+
+
+def normalize_other_id(id_type, value):
+    """Return (canonical_type, trimmed_value, rule) for a secondary identifier."""
+    raw_type = norm_space(str(id_type)) if id_type is not None else ""
+    key = norm_key(raw_type)
+    canonical = OTHER_ID_TYPES.get(key)
+    rule = "other_id_type_alias" if canonical else "other_id_type_as_supplied"
+    canonical = canonical or (raw_type.lower() or "unknown")
+    val = norm_space(str(value)) if value is not None else ""
+    if not val or val.lower() in UNKNOWN_SENTINELS:
+        return None, None, "other_id_value_missing"
+    if canonical == "doi":
+        doi, doi_rule = _normalize_doi_rule(val)
+        return ("doi", doi, doi_rule) if doi else (None, None, doi_rule)
+    if canonical == "pmid":
+        pmid, pmid_rule = _normalize_pmid_rule(val)
+        return ("pmid", pmid, pmid_rule) if pmid else (None, None, pmid_rule)
+    if canonical == "pmcid":
+        pmcid, pmc_rule = _normalize_pmcid_rule(val)
+        return ("pmcid", pmcid, pmc_rule) if pmcid else (None, None, pmc_rule)
+    if canonical == "arxiv":
+        arxiv, arxiv_rule = _normalize_arxiv_rule(val)
+        return ("arxiv", arxiv, arxiv_rule) if arxiv else (None, None, arxiv_rule)
+    return canonical, val[:200], rule
 
 
 def safe_source_id(text):
@@ -237,6 +399,24 @@ def json_pointer_escape(key):
 
 def pointer_join(base, key):
     return (base or "") + "/" + json_pointer_escape(key)
+
+
+def split_locator(pointer):
+    """Split ``file.jsonl#L12`` style pointers into (file, locator)."""
+    if isinstance(pointer, str) and "#" in pointer:
+        path, locator = pointer.split("#", 1)
+        return path or None, locator or None
+    return None, None
+
+
+def content_hash(obj):
+    """Stable SHA-256 of the supplied record bytes (canonical JSON)."""
+    try:
+        text = json.dumps(obj, ensure_ascii=False, sort_keys=True,
+                          separators=(",", ":"))
+    except (TypeError, ValueError):
+        text = repr(obj)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def get_pointer(doc, pointer):
@@ -538,15 +718,23 @@ def unwrap_records(obj):
 
 def infer_kind(source_id, blob=None):
     s = (source_id or "").lower()
-    if "crossref" in s:
+    compact = re.sub(r"[^a-z0-9]+", "", s)
+    if "crossref" in compact or compact in {"crrest", "crossrefrest"}:
         return "crossref"
-    if "europe" in s or "epmc" in s or "pmc" in s:
+    if "europe" in compact or "epmc" in compact or "europepmc" in compact:
         return "europe_pmc"
-    if "pubmed" in s or "medline" in s:
+    if compact in {"pmc", "pmcid", "pmcexport"}:
+        return "europe_pmc"
+    if "pubmed" in compact or "medline" in compact or "entrez" in compact \
+            or "nlm" == compact:
         return "pubmed"
-    if "reference" in s or "citation_graph" in s or "citationgraph" in s:
+    if "reference" in compact or "citation" in compact or "citedby" in compact \
+            or "graph" in compact:
         return "reference_graph"
-    if "publisher" in s or "elsevier" in s or "springer" in s or "wiley" in s or "ieee" in s:
+    if any(vendor in compact for vendor in (
+            "publisher", "elsevier", "springer", "wiley", "ieee", "tandf",
+            "taylor", "sage", "acs", "rsc", "nature", "science", "jstage",
+            "portal", "platform")):
         return "publisher"
     if isinstance(blob, dict):
         if "message" in blob and isinstance(blob["message"], dict):
@@ -556,6 +744,16 @@ def infer_kind(source_id, blob=None):
         if "esearchresult" in blob:
             return "pubmed"
     return "local"
+
+
+SOURCE_ALIAS_NOTES = {
+    "crossref": "Crossref REST responses (message.items / message.results).",
+    "europe_pmc": "Europe PMC REST responses (resultList.result, cursorMark).",
+    "pubmed": "PubMed E-utilities responses (esearchresult.idlist or summaries).",
+    "reference_graph": "Retained citation/reference graph snapshot.",
+    "publisher": "Publisher-platform response; syntax only from supplied material.",
+    "local": "Local import/export snapshot with no remote query semantics.",
+}
 
 
 def source_capabilities(kind, declared, case):
@@ -642,20 +840,58 @@ def _source_status(entry):
         s = raw.strip().lower().replace("-", "_").replace(" ", "_")
         if s in {"ok", "success", "complete", "completed", "available"}:
             return "ok"
-        if s in {"partial", "incomplete", "degraded"}:
+        if s in {"partial", "incomplete", "degraded", "truncated"}:
             return "partial"
         if s in {"failed", "failure", "error", "timeout", "rate_limited",
-                 "unauthorized", "forbidden", "unavailable"}:
+                 "unauthorized", "forbidden", "denied", "unavailable",
+                 "blocked", "empty_failed"}:
             return "failed"
         if s in {"empty", "zero", "no_results"}:
             return "ok"
-    for key in ("error", "errors", "exception"):
+    for key in ("error", "errors", "exception", "fault"):
         if entry.get(key):
             return "failed"
     http = entry.get("http_status", entry.get("status_code"))
     if isinstance(http, int) and http >= 400:
         return "failed"
     return "unknown"
+
+
+def source_access_issue(entry):
+    """Classify a supplied access failure without re-running the request."""
+    text = ""
+    if isinstance(entry, dict):
+        for key in ("error", "errors", "status", "state", "message", "detail"):
+            val = entry.get(key)
+            if isinstance(val, str):
+                text += " " + val.lower()
+            elif isinstance(val, dict):
+                text += " " + json.dumps(val, ensure_ascii=False).lower()[:500]
+        http = entry.get("http_status", entry.get("status_code"))
+        if isinstance(http, int):
+            text += " http%d " % http
+        status = entry.get("status")
+        if isinstance(status, int) and not isinstance(status, bool):
+            text += " http%d " % status
+    for code, label in ((401, "unauthorized"), (403, "forbidden"),
+                        (429, "rate_limited"), (408, "timeout"),
+                        (504, "timeout")):
+        if re.search(r"\b%d\b" % code, text):
+            return label
+    for needle, label in (("unauthori", "unauthorized"),
+                          ("not authori", "unauthorized"),
+                          ("forbidden", "forbidden"),
+                          ("not permitted", "permission_denied"),
+                          ("permission", "permission_denied"),
+                          ("denied", "forbidden"),
+                          ("rate limit", "rate_limited"),
+                          ("rate_limit", "rate_limited"),
+                          ("quota exceed", "rate_limited"),
+                          ("timeout", "timeout"),
+                          ("timed out", "timeout")):
+        if needle in text:
+            return label
+    return None
 
 
 def discover_sources(case, records_pointer=None):
@@ -709,12 +945,27 @@ def discover_sources(case, records_pointer=None):
             "capabilities": caps,
             "priority_declared": priority,
             "status_declared": _source_status(entry),
+            "status_raw": (entry.get("status") or entry.get("state")
+                           if isinstance(entry, dict) else None),
+            "access_issue": source_access_issue(entry),
             "error": (entry.get("error") or entry.get("errors")
                       if isinstance(entry, dict) else None),
             "mode": (entry.get("mode") or entry.get("workflow")
                      if isinstance(entry, dict) else None),
             "records": recs,
             "records_pointer": rec_ptr or pointer,
+            "record_pointers": (entry.get("record_pointers")
+                                if isinstance(entry, dict) else None),
+            "material_ids": (entry.get("material_ids") or []
+                             if isinstance(entry, dict) else []),
+            "material_paths": (entry.get("material_paths") or []
+                               if isinstance(entry, dict) else []),
+            "material_sha256": (entry.get("material_sha256") or []
+                                if isinstance(entry, dict) else []),
+            "query_metadata": (entry.get("query_metadata")
+                                if isinstance(entry, dict) else None),
+            "pagination_declared": (entry.get("pagination")
+                                    if isinstance(entry, dict) else None),
             "entry": entry,
         })
         if rec_ptr:
@@ -787,12 +1038,38 @@ def discover_sources(case, records_pointer=None):
     for src in sources:
         sid = src["source_id"]
         if sid in merged:
-            merged[sid]["records"].extend(src["records"])
+            previous = merged[sid]
+            previous_ptrs = list(previous.get("record_pointers") or [])
+            if len(previous_ptrs) != len(previous["records"]):
+                base = previous.get("records_pointer") or previous["pointer"]
+                previous_ptrs = [pointer_join(base, i)
+                                 for i in range(len(previous["records"]))]
+            added_ptrs = list(src.get("record_pointers") or [])
+            if len(added_ptrs) != len(src["records"]):
+                base = src.get("records_pointer") or src["pointer"]
+                added_ptrs = [pointer_join(base, i)
+                              for i in range(len(src["records"]))]
+            previous["records"].extend(src["records"])
+            previous["record_pointers"] = previous_ptrs + added_ptrs
             merged[sid].setdefault("extra_pointers", []).append(src["pointer"])
+            merged[sid].setdefault("material_ids", [])
+            merged[sid]["material_ids"] = list(merged[sid].get(
+                "material_ids") or []) + list(src.get("material_ids") or [])
+            merged[sid].setdefault("material_paths", [])
+            merged[sid]["material_paths"] = list(merged[sid].get(
+                "material_paths") or []) + list(src.get("material_paths") or [])
+            merged[sid].setdefault("material_sha256", [])
+            merged[sid]["material_sha256"] = list(merged[sid].get(
+                "material_sha256") or []) + list(src.get("material_sha256") or [])
             if src["status_declared"] == "failed":
                 merged[sid]["status_declared"] = "failed"
-            elif src["status_declared"] == "partial" and merged[sid]["status_declared"] == "ok":
+            elif src["status_declared"] == "partial" and \
+                    merged[sid]["status_declared"] == "ok":
                 merged[sid]["status_declared"] = "partial"
+            if not merged[sid].get("access_issue") and src.get("access_issue"):
+                merged[sid]["access_issue"] = src["access_issue"]
+            if not merged[sid].get("query_metadata") and src.get("query_metadata"):
+                merged[sid]["query_metadata"] = src["query_metadata"]
         else:
             merged[sid] = src
             order.append(sid)
@@ -876,6 +1153,97 @@ def date_range(case):
     return out
 
 
+def _declared_quota(case, source_id):
+    for key in ("request_budget", "budgets", "quotas", "quota", "budget"):
+        val = case.get(key)
+        if isinstance(val, dict):
+            for candidate in (source_id, safe_source_id(source_id)):
+                if candidate in val:
+                    return val[candidate]
+        elif val is not None and not isinstance(val, (dict, list)):
+            return val
+    return None
+
+
+def query_variants(kind, terms, dr, caps, seeds, source_entry=None):
+    """Deterministic, descriptive query variants per source syntax family.
+
+    None of these are executed.  They exist so the plan shows source-specific
+    broadening/narrowing and paging rather than one string copied everywhere.
+    """
+    phrase = '"%s"' % " ".join(terms) if terms else "<no-question-terms-supplied>"
+    variants = []
+
+    def add(label, expression, rationale, origin="derived_plan_only"):
+        variants.append({
+            "label": label,
+            "expression": expression,
+            "rationale": rationale,
+            "origin": origin,
+            "executed": False,
+        })
+
+    pagination = caps.get("pagination") or {}
+    page_size = pagination.get("page_size")
+    if kind == "crossref":
+        add("broad_bibliographic", "query.bibliographic=%s" % phrase,
+            "recall-oriented free-text query on bibliographic metadata")
+        add("narrow_title_phrase", "query.title=%s" % phrase,
+            "precision-oriented title phrase variant")
+        if dr.get("from") or dr.get("to"):
+            add("date_filtered",
+                "query.bibliographic=%s&filter=from-pub-date:%s-01-01,until-pub-date:%s-12-31"
+                % (phrase, dr.get("from", "*"), dr.get("to", "*")),
+                "same terms with the supplied publication-date window")
+        add("paging_continuation",
+            "offset=%s&rows=%s" % (page_size or 50, page_size or 50),
+            "continue only if the supplied snapshot lacks a page or declares partial")
+    elif kind == "europe_pmc":
+        if terms:
+            add("title_abs_conjunction",
+                " AND ".join('TITLE_ABS:"%s"' % t for t in terms),
+                "field-tagged conjunction across title/abstract")
+            add("title_abs_phrase", "TITLE_ABS:%s" % phrase,
+                "single phrase variant for precision")
+        if dr.get("from") or dr.get("to"):
+            add("pub_year_window", "PUB_YEAR:[%s TO %s]"
+                % (dr.get("from", "*"), dr.get("to", "*")),
+                "year filter expressed in Europe PMC field syntax")
+        add("cursor_continuation", "cursorMark=<nextCursorMark from supplied page>",
+            "cursor pagination; use the retained cursor, never a guessed one")
+    elif kind == "pubmed":
+        if terms:
+            add("title_abstract_conjunction",
+                " AND ".join("%s[Title/Abstract]" % t for t in terms),
+                "bracketed field-tag syntax")
+            add("title_phrase", "%s[Title]" % phrase,
+                "title-only variant")
+        add("paging_continuation", "retstart=%s&retmax=%s"
+            % (page_size or 50, page_size or 50), "retstart/retmax paging")
+    elif kind == "reference_graph":
+        add("depth_one", "seed=%s; direction=references; depth=1"
+            % (",".join(seeds) if seeds else "<no-seed-supplied>"),
+            "one-hop traversal; needs a declared seed")
+        add("depth_two", "seed=%s; direction=references; depth=2"
+            % (",".join(seeds) if seeds else "<no-seed-supplied>"),
+            "two-hop traversal; only if the case declares the extra iteration")
+        add("cited_by", "seed=%s; direction=cited_by; depth=1"
+            % (",".join(seeds) if seeds else "<no-seed-supplied>"),
+            "reverse direction to separate discovery from reference following")
+    elif kind == "publisher":
+        template = caps.get("query_template")
+        if isinstance(template, str) and "{terms}" in template:
+            add("declared_template", template.replace("{terms}", " ".join(terms)),
+                "publisher-declared template", origin="supplied_capability")
+        else:
+            add("undeclared_syntax_placeholder", "q=%s" % phrase,
+                "UNCONFIRMED placeholder: publisher syntax was not declared")
+    else:
+        add("local_import_only", "<none>",
+            "local snapshot: no query is implied")
+    return variants
+
+
 def build_plans(case, sources, task_text=""):
     question = extract_question(case, task_text)
     terms = extract_terms(case, question)
@@ -890,6 +1258,7 @@ def build_plans(case, sources, task_text=""):
         sid = src["source_id"]
         kind = src["kind"]
         caps = src["capabilities"]
+        pagination = caps.get("pagination") or {}
         mode = (src.get("mode") or "").lower()
         if mode not in {"query", "reference", "import", "quality"}:
             mode = "reference" if kind == "reference_graph" else "query"
@@ -1025,6 +1394,38 @@ def build_plans(case, sources, task_text=""):
                         imports.add(str(rec[key]))
         plan["execution"]["pages_observed"] = len(pages) if pages else (1 if src["records"] else 0)
         plan["execution"]["import_batches_observed"] = sorted(imports)
+
+        plan["query_variants"] = query_variants(kind, terms, dr, caps, seeds,
+                                               source_entry=entry)
+        declared = _declared_quota(case, sid)
+        plan["budget"] = {
+            "declared_quota_in_case": declared,
+            "planned_max_pages": pagination.get("max_pages"),
+            "planned_max_iterations": pagination.get("max_iterations"),
+            "page_size": pagination.get("page_size"),
+            "observed_records": len(src["records"]),
+            "observed_pages": plan["execution"]["pages_observed"],
+            "observed_import_batches": sorted(imports),
+            "requests_sent_by_skill": 0,
+            "note": ("Budget accounting describes the supplied snapshot only; "
+                     "this Skill sends no request and consumes no quota."),
+        }
+        plan["status_ledger"] = {
+            "source_status": src.get("status_declared"),
+            "source_status_raw": src.get("status_raw"),
+            "access_issue": src.get("access_issue"),
+            "execution_state": (
+                "failed_in_snapshot" if src.get("status_declared") == "failed"
+                else "partial_in_snapshot" if src.get("status_declared") == "partial"
+                else "snapshot_supplied"),
+            "executed_by_skill": False,
+            "observed_records": len(src["records"]),
+            "failure": src.get("error"),
+            "next_action": (
+                "retain a successful response or report the gap"
+                if src.get("status_declared") in {"failed", "unknown"}
+                else "inspect supplied pages/imports for completeness"),
+        }
         plans.append(plan)
     return {
         "question": question,
@@ -1115,6 +1516,9 @@ def normalize_record(record, source, input_index, pointer):
             "source_id": source_id,
             "source_index": input_index,
             "source_pointer": pointer,
+            "material_path": split_locator(pointer)[0],
+            "locator": split_locator(pointer)[1],
+            "content_hash": content_hash(record),
             "active": True,
             "malformed": True,
             "malformed_reason": "record is not a JSON object (%s)" % type(record).__name__,
@@ -1122,6 +1526,7 @@ def normalize_record(record, source, input_index, pointer):
                              ("title", "authors", "year", "venue", "abstract",
                               "type", "doi", "pmid", "pmcid", "arxiv")},
             "identifiers": {},
+            "identifier_ledger": [],
             "relations": [],
             "warnings": ["malformed_record_retained"],
             "raw_snippet": bounded_snippet(record),
@@ -1194,63 +1599,121 @@ def normalize_record(record, source, input_index, pointer):
         _has_unknown_marker(type_vals),
         unsupported_field("type"))
 
-    identifiers = {}
+    identifiers = {kind: [] for kind in CORE_ID_KINDS}
     id_paths = {}
-    for field, normalizer in (("doi", normalize_doi), ("pmid", normalize_pmid),
-                              ("pmcid", normalize_pmcid),
-                              ("arxiv", normalize_arxiv)):
+    identifier_ledger = []
+
+    def add_identifier(kind, value, pointer, origin):
+        if isinstance(value, dict):
+            value = scalar_text(value.get("value") or value.get("id") or
+                                value.get("identifier"))
+        if value is None:
+            return False
+        normalized, rule = normalize_identifier(kind, value)
+        identifier_ledger.append({
+            "kind": kind,
+            "raw": bounded_snippet(value, 200),
+            "normalized": normalized,
+            "rule": rule,
+            "origin": origin,
+            "pointer": pointer,
+        })
+        if normalized:
+            if normalized not in identifiers[kind]:
+                identifiers[kind].append(normalized)
+            return True
+        if str(value).strip():
+            warnings.append("invalid_%s_retained_as_raw" % kind)
+        return False
+
+    for field in CORE_ID_KINDS:
         vals = lookup_values(record, FIELD_ALIASES[field])
-        raw_vals = [v for _, v in vals if v is not None]
-        norm_vals = []
-        for v in raw_vals:
-            if isinstance(v, list):
-                for item in v:
-                    nv = normalizer(item)
-                    if nv:
-                        norm_vals.append(nv)
-                    elif item not in (None, ""):
-                        warnings.append("invalid_%s_retained_as_raw" % field)
-            else:
-                nv = normalizer(v)
-                if nv:
-                    norm_vals.append(nv)
-                elif v not in (None, ""):
-                    warnings.append("invalid_%s_retained_as_raw" % field)
-        norm_vals = list(dict.fromkeys(norm_vals))
+        for path, value in vals:
+            items = value if isinstance(value, list) else [value]
+            for item in items:
+                add_identifier(field, item, path, "field")
         if unsupported_field(field):
             field_states[field] = "not_applicable"
             identifiers[field] = []
-        elif norm_vals:
-            identifiers[field] = norm_vals
-            field_states[field] = "conflicting" if len(norm_vals) > 1 else "present"
+        elif identifiers[field]:
+            field_states[field] = "conflicting" if len(
+                identifiers[field]) > 1 else "present"
         else:
-            identifiers[field] = []
-            if not vals:
-                field_states[field] = "missing"
-            else:
-                field_states[field] = "unknown"
+            field_states[field] = "missing" if not vals else "unknown"
         id_paths[field] = vals[0][0] if vals else None
+
+    # A DOI is also a DOI when it arrives as a doi.org URL field.
+    url_vals = lookup_values(record, ["url", "link", "links", "html", "self",
+                                      "doi_url", "fulltext_url", "permalink"])
+    for path, value in url_vals:
+        items = value if isinstance(value, list) else [value]
+        for item in items:
+            if isinstance(item, str) and "doi.org/" in item.lower():
+                if add_identifier("doi", item, path, "url_field"):
+                    field_states["doi"] = "conflicting" if len(
+                        identifiers["doi"]) > 1 else "present"
+                    id_paths.setdefault("doi", path)
 
     other_ids = []
     other_vals = lookup_values(record, FIELD_ALIASES["other_ids"])
-    for _, val in other_vals:
+    for path, val in other_vals:
         items = val if isinstance(val, list) else [val]
         for item in items:
+            id_type = None
+            id_value = None
             if isinstance(item, dict):
-                idtype = (item.get("idtype") or item.get("type") or
-                          item.get("source") or item.get("name"))
-                idval = (item.get("value") or item.get("id") or
-                         item.get("identifier"))
-                if idtype and idval:
-                    other_ids.append({"type": norm_space(str(idtype)),
-                                      "value": norm_space(str(idval))})
-            elif isinstance(item, str) and ":" in item:
-                t, v = item.split(":", 1)
-                other_ids.append({"type": norm_space(t), "value": norm_space(v)})
+                id_type = (item.get("idtype") or item.get("type") or
+                           item.get("source") or item.get("name"))
+                id_value = (item.get("value") or item.get("id") or
+                            item.get("identifier"))
+            elif isinstance(item, str):
+                if ":" in item:
+                    id_type, id_value = item.split(":", 1)
+                else:
+                    continue
+            if not id_type or id_value is None:
+                continue
+            canonical, norm_value, rule = normalize_other_id(id_type, id_value)
+            if not canonical:
+                warnings.append("unusable_other_identifier_retained_as_warning")
+                continue
+            entry = {
+                "type": canonical,
+                "value": norm_value,
+                "rule": rule,
+                "type_as_supplied": norm_space(str(id_type)),
+                "pointer": path,
+            }
+            if canonical in CORE_ID_KINDS:
+                # Publisher "article-id type=doi" is the same strong identifier.
+                if norm_value not in identifiers[canonical]:
+                    identifiers[canonical].append(norm_value)
+                entry["routed_to"] = canonical
+                identifier_ledger.append({
+                    "kind": canonical, "raw": bounded_snippet(id_value, 200),
+                    "normalized": norm_value, "rule": "other_ids+" + rule,
+                    "origin": "other_ids", "pointer": path,
+                })
+                field_states[canonical] = "conflicting" if len(
+                    identifiers[canonical]) > 1 else "present"
+                id_paths.setdefault(canonical, path)
+            other_ids.append(entry)
     if other_ids:
         field_states["other_ids"] = "present"
 
     relations = extract_relations(record)
+    if pub_type:
+        ptype = normalize_pub_type(pub_type)
+        derived = {"retraction": "publication_type_retraction",
+                   "correction": "publication_type_correction",
+                   "preprint": "preprint"}.get(ptype)
+        if derived and derived not in {r.get("kind") for r in relations}:
+            relations.append({
+                "kind": derived,
+                "value": bounded_snippet(pub_type, 120),
+                "derived_from": "publication_type_field",
+                "pointer": type_candidates[0][0] if type_candidates else None,
+            })
 
     # Explicit unknown markers for better missing/unknown distinction.
     if field_states.get("abstract") == "missing" and "abstract" in record:
@@ -1261,6 +1724,9 @@ def normalize_record(record, source, input_index, pointer):
         "source_id": source_id,
         "source_index": input_index,
         "source_pointer": pointer,
+        "material_path": split_locator(pointer)[0],
+        "locator": split_locator(pointer)[1],
+        "content_hash": content_hash(record),
         "active": bool(record.get("active", True)),
         "malformed": malformed,
         "malformed_reason": malformed_reason,
@@ -1276,6 +1742,7 @@ def normalize_record(record, source, input_index, pointer):
         "abstract": abstract,
         "type": pub_type,
         "identifiers": identifiers,
+        "identifier_ledger": identifier_ledger,
         "other_ids": other_ids,
         "field_states": field_states,
         "field_paths": {
@@ -1556,6 +2023,7 @@ def candidate_pairs(records, max_pairs=20000):
             if author and year is not None:
                 blocks.setdefault("author_year:%s:%s" % (author, year), []).append(idx)
     pairs = set()
+    truncated = False
     for key in sorted(blocks):
         members = blocks[key]
         if len(members) < 2:
@@ -1565,8 +2033,31 @@ def candidate_pairs(records, max_pairs=20000):
                 a, b = sorted((members[i], members[j]))
                 pairs.add((a, b))
                 if len(pairs) >= max_pairs:
-                    return sorted(pairs), True
-    return sorted(pairs), False
+                    truncated = True
+                    break
+            if truncated:
+                break
+        if truncated:
+            break
+    stats = {
+        "strategy": [
+            "persistent_identifier_exact",
+            "title_token_signature",
+            "low_frequency_title_token",
+            "normalized_title_exact",
+            "author_year",
+        ],
+        "blocking_keys": len(blocks),
+        "records_considered": sum(1 for r in records
+                                  if not r.get("malformed") and r.get("active", True)),
+        "pairs_generated": len(pairs),
+        "max_pairs": max_pairs,
+        "truncated": truncated,
+        "note": ("Blocking is conservative: every block is a union, identifier "
+                 "pairs are always generated, and truncation is reported rather "
+                 "than silently dropping comparisons."),
+    }
+    return sorted(pairs), truncated, stats
 
 
 class UnionFind:
@@ -1604,7 +2095,7 @@ class UnionFind:
 
 
 def deduplicate(records):
-    pairs, truncated = candidate_pairs(records)
+    pairs, truncated, blocking = candidate_pairs(records)
     uf = UnionFind(len(records))
     for idx, rec in enumerate(records):
         for kind in ("doi", "pmid", "pmcid", "arxiv"):
@@ -1671,6 +2162,8 @@ def deduplicate(records):
         "weights": dict(WEIGHTS),
         "candidate_pairs": len(pairs),
         "pairs_truncated": truncated,
+        "blocking": blocking,
+        "policy_version": POLICY_VERSION,
     }
 
 
@@ -1785,9 +2278,21 @@ def _merge_author_field(candidates, states):
     }
 
 
+NULL_REASONS = {
+    "missing": "absent_in_all_member_records",
+    "unknown": "explicit_unknown_marker_in_source",
+    "not_applicable": "field_not_supported_by_source_profile",
+    "conflicting": "unresolved_conflict_without_usable_value",
+}
+
+
 def merge_cluster(cluster, records, source_map):
     members = [records[i] for i in cluster["member_indices"]]
     member_ids = [m["record_id"] for m in members]
+    member_hashes = sorted({m.get("content_hash") or content_hash(m)
+                            for m in members})
+    cluster_key = "ck_" + hashlib.sha256(
+        "|".join(member_hashes).encode("utf-8")).hexdigest()[:12]
 
     fields_out = {}
     conflicts = []
@@ -1814,8 +2319,10 @@ def merge_cluster(cluster, records, source_map):
             fields_out[field] = {
                 "state": state,
                 "value": None,
+                "null_reason": NULL_REASONS.get(state, "no_usable_candidate_value"),
                 "winner": None,
                 "alternatives": [],
+                "candidate_count": 0,
                 "rule": "no_candidate_value",
                 "confidence": "low",
             }
@@ -1866,6 +2373,8 @@ def merge_cluster(cluster, records, source_map):
         fields_out[field] = {
             "state": state,
             "value": winner["value"],
+            "null_reason": None,
+            "candidate_count": len(candidates),
             "winner": {
                 "source_id": winner["source_id"],
                 "record_id": winner["record_id"],
@@ -1879,15 +2388,23 @@ def merge_cluster(cluster, records, source_map):
             "confidence": confidence,
         }
 
-    # Identifiers: union, with conflict visibility.
+    # Identifiers: union, with conflict visibility and normalization audit.
     ids_out = {}
-    for kind in ("doi", "pmid", "pmcid", "arxiv"):
+    for kind in CORE_ID_KINDS:
         entries = []
         for rec in members:
+            rules = {}
+            for ledger in rec.get("identifier_ledger", []):
+                if ledger.get("kind") == kind and ledger.get("normalized"):
+                    rules.setdefault(ledger["normalized"], set()).add(
+                        ledger.get("rule") or "unknown_rule")
             for val in rec.get("identifiers", {}).get(kind, []):
                 entries.append({"value": val, "source_id": rec["source_id"],
                                 "record_id": rec["record_id"],
-                                "pointer": rec["source_pointer"]})
+                                "pointer": rec["source_pointer"],
+                                "material_path": rec.get("material_path"),
+                                "normalized_by": sorted(rules.get(val, [])),
+                                "content_hash": rec.get("content_hash")})
         unique = {}
         for e in entries:
             unique.setdefault(e["value"], []).append(e)
@@ -1898,7 +2415,11 @@ def merge_cluster(cluster, records, source_map):
                 "state": "present",
                 "sources": sorted({g["source_id"] for g in group}),
                 "records": [g["record_id"] for g in group],
-                "locators": [{"source_id": g["source_id"], "pointer": g["pointer"]}
+                "normalized_by": sorted({r for g in group
+                                          for r in g.get("normalized_by") or []}),
+                "locators": [{"source_id": g["source_id"], "pointer": g["pointer"],
+                              "material_path": g.get("material_path"),
+                              "content_hash": g.get("content_hash")}
                              for g in group],
             })
         if not values:
@@ -1907,7 +2428,8 @@ def merge_cluster(cluster, records, source_map):
             state = "conflicting"
         else:
             state = "present"
-        ids_out[kind] = {"state": state, "values": values}
+        ids_out[kind] = {"state": state, "values": values,
+                         "normalization_version": NORMALIZATION_VERSION}
 
     other_ids = []
     for rec in members:
@@ -1936,20 +2458,28 @@ def merge_cluster(cluster, records, source_map):
         flags.append("correction_or_update_relation_present")
     if any((r.get("kind") or "") == "preprint" for r in relations):
         flags.append("preprint_version_relation_present")
+    if any((r.get("kind") or "") == "publication_type_retraction" for r in relations):
+        flags.append("retraction_type_field_in_source_not_independently_verified")
 
     sources = sorted({m["source_id"] for m in members})
     provenance = [{
         "record_id": m["record_id"],
         "source_id": m["source_id"],
         "pointer": m["source_pointer"],
+        "material_path": m.get("material_path"),
+        "locator": m.get("locator"),
+        "content_hash": m.get("content_hash"),
+        "import_batch": m.get("import_batch"),
         "raw_snippet": m["raw_snippet"],
     } for m in members]
 
     return {
         "cluster_id": cluster["cluster_id"],
+        "cluster_key": cluster_key,
         "decision": cluster["decision"],
         "review_status": cluster["review_status"],
         "member_record_ids": member_ids,
+        "member_content_hashes": member_hashes,
         "source_ids": sources,
         "fields": fields_out,
         "identifiers": ids_out,
@@ -1959,6 +2489,11 @@ def merge_cluster(cluster, records, source_map):
         "conflict_fields": conflicts,
         "manual_review_pairs": cluster.get("review_pairs", []),
         "provenance": provenance,
+        "merge_policy": {
+            "version": POLICY_VERSION,
+            "field_order": list(MERGE_FIELDS),
+            "rule": "support_count_then_source_priority_then_input_order",
+        },
     }
 
 
@@ -1987,6 +2522,7 @@ def summary_from_cluster(cluster, merged):
         merge_confidence = "medium"
     return {
         "cluster_id": merged["cluster_id"],
+        "cluster_key": merged["cluster_key"],
         "merge_decision": merged["decision"],
         "review_status": merged["review_status"],
         "merge_confidence": merge_confidence,
@@ -2000,14 +2536,25 @@ def summary_from_cluster(cluster, merged):
         "pmid": pmid_vals[0]["value"] if len(pmid_vals) == 1 else None,
         "pmcid": pmcid_vals[0]["value"] if len(pmcid_vals) == 1 else None,
         "arxiv": arxiv_vals[0]["value"] if len(arxiv_vals) == 1 else None,
+        "identifier_states": {k: merged["identifiers"][k]["state"]
+                              for k in CORE_ID_KINDS},
+        "field_states": {f: merged["fields"][f]["state"]
+                         for f in MERGE_FIELDS if f in merged["fields"]},
+        "unavailable_fields": {
+            f: merged["fields"][f].get("null_reason")
+            for f in MERGE_FIELDS
+            if f in merged["fields"] and merged["fields"][f]["value"] is None
+        },
         "source_ids": merged["source_ids"],
         "record_ids": merged["member_record_ids"],
         "conflicts": sorted(set(merged["conflict_fields"]) |
-                            {k for k in ("doi", "pmid", "pmcid", "arxiv")
+                            {k for k in CORE_ID_KINDS
                              if merged["identifiers"][k]["state"] == "conflicting"}),
         "flags": merged["flags"],
         "uncertainties": uncertainties,
-        "provenance": [{"source_id": p["source_id"], "pointer": p["pointer"]}
+        "provenance": [{"source_id": p["source_id"], "pointer": p["pointer"],
+                        "material_path": p.get("material_path"),
+                        "content_hash": p.get("content_hash")}
                        for p in merged["provenance"]],
     }
 
@@ -2076,6 +2623,8 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
         by_source[sid] = {
             "declared": src.get("declared", False),
             "status": src.get("status_declared", "unknown"),
+            "status_raw": src.get("status_raw"),
+            "access_issue": src.get("access_issue"),
             "kind": src.get("kind"),
             "records_supplied": len(recs),
             "records_active": len(active),
@@ -2083,6 +2632,10 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
             "unique_to_source_clusters": sorted(unique_to_source.get(sid, [])),
             "unique_to_source_count": len(unique_to_source.get(sid, [])),
             "field_coverage": fcov,
+            "material_paths": src.get("material_paths") or [],
+            "material_sha256": src.get("material_sha256") or [],
+            "record_locators_available": sum(
+                1 for r in recs if r.get("locator")),
             "error": src.get("error"),
         }
 
@@ -2144,6 +2697,66 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
                      "impact": "no records were observed in the supplied local snapshots",
                      "action": "broaden or revise the supplied queries, then supply "
                                "the new response; do not infer global absence"})
+    materials = case.get("materials") if isinstance(case.get("materials"), list) else []
+    material_counts = {"ok": 0, "partial": 0, "failed": 0, "unparsed": 0}
+    for material in materials:
+        status = material.get("status")
+        material_counts[status] = material_counts.get(status, 0) + 1
+        if status == "unparsed":
+            gaps.append({
+                "type": "material_unparsed",
+                "material_id": material.get("material_id"),
+                "path": material.get("path"),
+                "format": material.get("format"),
+                "impact": "the file was retained and checksummed but its rows were "
+                          "not usable as bibliographic records",
+                "action": "convert it to JSON/JSONL/CSV or unambiguous Key: value "
+                          "blocks, then rerun; do not infer its contents",
+                "warnings": material.get("warnings", []),
+            })
+        elif status == "failed":
+            gaps.append({
+                "type": "material_failed",
+                "material_id": material.get("material_id"),
+                "path": material.get("path"),
+                "format": material.get("format"),
+                "impact": "this material could not be parsed and contributes no records",
+                "action": "inspect the retained error/checksum and supply a readable copy",
+                "error": material.get("error"),
+                "warnings": material.get("warnings", []),
+            })
+        truncated = [w for w in material.get("warnings", [])
+                     if "truncated" in w]
+        if truncated:
+            gaps.append({
+                "type": "material_truncated",
+                "material_id": material.get("material_id"),
+                "path": material.get("path"),
+                "impact": "only the declared byte/record prefix was processed",
+                "action": "split the material or raise the documented limit explicitly",
+                "warnings": truncated,
+            })
+        for warning in material.get("warnings", []):
+            if warning.startswith("material_truncated"):
+                gaps.append({
+                    "type": "material_truncated",
+                    "material_id": material.get("material_id"),
+                    "path": material.get("path"),
+                    "impact": "only the declared byte prefix was processed",
+                    "action": "split the file or process it in declared parts",
+                })
+    for sid in source_ids:
+        issue = by_source[sid].get("access_issue")
+        if issue:
+            gaps.append({
+                "type": "source_access_denied",
+                "source_id": sid,
+                "access_issue": issue,
+                "impact": "the supplied response indicates the source refused or "
+                          "limited the request; its records are absent or partial",
+                "action": "report the authorization/rate limit as a real gap; do "
+                          "not retry from this Skill or infer its results",
+            })
 
     # Query/page/import accounting.
     accounts = []
@@ -2165,6 +2778,17 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
             "Coverage describes only the organizer-supplied local source "
             "snapshots in this run. It is not global recall, not a claim that "
             "every publication in a database exists, and not a live query result."),
+        "materials": {
+            "counts": material_counts,
+            "unparsed": [{"material_id": m.get("material_id"), "path": m.get("path"),
+                          "format": m.get("format")}
+                         for m in materials if m.get("status") == "unparsed"],
+            "failed": [{"material_id": m.get("material_id"), "path": m.get("path"),
+                        "error": m.get("error")}
+                       for m in materials if m.get("status") == "failed"],
+            "note": ("File materials are checksummed and located; unparsed files are "
+                     "reported as gaps instead of being guessed."),
+        },
         "requested_sources": requested_ids,
         "sources_present": source_ids,
         "by_source": by_source,
@@ -2180,6 +2804,9 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
             "active_source_records": sum(1 for r in records if r.get("active", True)),
             "clusters": len(clusters),
             "unique_to_source_clusters": sum(len(v) for v in unique_to_source.values()),
+            "materials": len(materials),
+            "unparsed_materials": material_counts.get("unparsed", 0),
+            "failed_materials": material_counts.get("failed", 0),
         },
     }
 
@@ -2189,28 +2816,54 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
 # ---------------------------------------------------------------------------
 
 def import_ledger(case, sources):
-    batches = []
+    """Reconcile declared incremental import states with observed records.
+
+    The ledger is organizer-local: it never re-imports from a remote system,
+    never deletes an older row, and flags repeated declarations or re-imported
+    batches instead of double-counting them silently.
+    """
+    declarations = []
     for key in ("import_states", "incremental_imports", "imports", "batches"):
         val = case.get(key)
         if isinstance(val, list):
-            for i, b in enumerate(val):
-                if isinstance(b, dict):
-                    batches.append((key, i, b))
+            for i, batch in enumerate(val):
+                if isinstance(batch, dict):
+                    declarations.append((key, i, batch))
         elif isinstance(val, dict):
-            for k, b in val.items():
-                if isinstance(b, dict):
-                    batches.append((key, k, b))
+            for k, batch in val.items():
+                if isinstance(batch, dict):
+                    declarations.append((key, k, batch))
+
+    observed = {}
+    observed_hashes = {}
+    for src in sources:
+        for rec in src["records"]:
+            if not isinstance(rec, dict):
+                continue
+            for k in ("import_batch", "batch_id", "_import", "import_id"):
+                if rec.get(k) is not None:
+                    bid = str(rec[k])
+                    observed.setdefault(bid, []).append((src["source_id"], rec))
+                    observed_hashes.setdefault(bid, []).append(content_hash(rec))
+                    break
+
     ledger = []
-    for seq, (key, idx, batch) in enumerate(batches, start=1):
+    seen = {}
+    for seq, (key, idx, batch) in enumerate(declarations, start=1):
         recs = []
         for rk in RECORDS_KEYS:
             if isinstance(batch.get(rk), list):
                 recs = batch[rk]
                 break
         state = str(batch.get("state") or batch.get("status") or "declared").lower()
+        batch_id = str(batch.get("batch_id") or batch.get("id") or idx)
+        has_declared_records = any(isinstance(batch.get(rk), list)
+                                   for rk in RECORDS_KEYS)
+        prior = seen.get(batch_id)
+        seen[batch_id] = seq
         ledger.append({
             "sequence": seq,
-            "batch_id": str(batch.get("batch_id") or batch.get("id") or idx),
+            "batch_id": batch_id,
             "source_id": safe_source_id(batch.get("source_id") or batch.get("source") or "unknown"),
             "declared_state": state,
             "records": len(recs),
@@ -2218,33 +2871,85 @@ def import_ledger(case, sources):
                 1 for r in recs if isinstance(r, dict) and
                 any(r.get(k) for k in ("import_batch", "batch_id", "_import", "import_id"))),
             "applied": state not in {"failed", "error", "skipped", "cancelled"},
+            "declaration_key": key,
+            "declaration_index": idx,
+            "has_declared_record_list": has_declared_records,
+            "repeated_declaration": prior is not None,
+            "prior_sequence": prior,
             "note": "Processed in declared order; earlier records are preserved.",
         })
+
+    declared_ids = {entry["batch_id"] for entry in ledger}
     if not ledger:
-        # group records by an embedded import/batch identifier
-        grouped = {}
-        for src in sources:
-            for rec in src["records"]:
-                if not isinstance(rec, dict):
-                    continue
-                for k in ("import_batch", "batch_id", "_import", "import_id"):
-                    if rec.get(k) is not None:
-                        grouped.setdefault(str(rec[k]), []).append((src["source_id"], rec))
-                        break
-        for seq, bid in enumerate(sorted(grouped), start=1):
+        for seq, bid in enumerate(sorted(observed), start=1):
             ledger.append({
                 "sequence": seq,
                 "batch_id": bid,
-                "source_id": sorted({x[0] for x in grouped[bid]})[0],
+                "source_id": sorted({x[0] for x in observed[bid]})[0],
                 "declared_state": "observed_in_records",
-                "records": len(grouped[bid]),
-                "records_with_explicit_import_id": len(grouped[bid]),
+                "records": len(observed[bid]),
+                "records_with_explicit_import_id": len(observed[bid]),
                 "applied": True,
+                "declaration_key": "records",
+                "declaration_index": seq,
+                "repeated_declaration": False,
+                "prior_sequence": None,
                 "note": "Inferred only from explicit per-record import ids.",
             })
+    else:
+        for bid in sorted(observed):
+            if bid not in declared_ids:
+                ledger.append({
+                    "sequence": len(ledger) + 1,
+                    "batch_id": bid,
+                    "source_id": sorted({x[0] for x in observed[bid]})[0],
+                    "declared_state": "observed_in_records_undeclared",
+                    "records": len(observed[bid]),
+                    "records_with_explicit_import_id": len(observed[bid]),
+                    "applied": True,
+                    "declaration_key": "records",
+                    "declaration_index": None,
+                    "repeated_declaration": False,
+                    "prior_sequence": None,
+                    "note": ("Records carry this batch id but no declared import "
+                             "state was supplied for it."),
+                })
+
+    for entry in ledger:
+        hashes = observed_hashes.get(entry["batch_id"], [])
+        entry["records_observed_in_sources"] = len(hashes)
+        entry["duplicate_record_hashes_within_batch"] = (
+            len(hashes) - len(set(hashes)))
+        if entry.get("has_declared_record_list") and \
+                len(hashes) != entry["records"]:
+            entry["state_conflict"] = True
+            entry["state_conflict_note"] = (
+                "declared record count differs from the records observed with "
+                "this batch id; both are retained")
+        else:
+            entry["state_conflict"] = False
+
+    duplicates = [entry["batch_id"] for entry in ledger
+                  if entry["repeated_declaration"]]
+    undeclared = [entry["batch_id"] for entry in ledger
+                  if entry["declared_state"] == "observed_in_records_undeclared"]
+    without_records = [entry["batch_id"] for entry in ledger
+                       if entry["records"] == 0 and
+                       entry["declared_state"] not in
+                       {"observed_in_records", "observed_in_records_undeclared"}]
+    reimported = [entry["batch_id"] for entry in ledger
+                  if entry["duplicate_record_hashes_within_batch"] > 0]
     return {
         "batches": ledger,
         "total_batches": len(ledger),
+        "duplicate_declarations": sorted(set(duplicates)),
+        "undeclared_record_batches": sorted(set(undeclared)),
+        "declared_without_records": sorted(set(without_records)),
+        "possible_reimport_batches": sorted(set(reimported)),
+        "ordering": "declared order, then batch id",
+        "idempotency": (
+            "Re-running over the same assembled case reproduces this ledger "
+            "byte-for-byte. A repeated batch id is flagged, never merged away."),
         "note": ("Incremental state is organizer-local. This Skill does not "
                  "re-import from a remote system or invent deleted/updated rows."),
     }
@@ -2276,8 +2981,12 @@ def normalize_all(sources):
     records = []
     idx = 0
     for src in sources:
+        pointers = src.get("record_pointers") or []
         for i, raw in enumerate(src["records"]):
-            ptr = pointer_join(src.get("records_pointer") or src["pointer"], i)
+            if i < len(pointers) and pointers[i]:
+                ptr = pointers[i]
+            else:
+                ptr = pointer_join(src.get("records_pointer") or src["pointer"], i)
             rec = normalize_record(raw, src, idx, ptr)
             records.append(rec)
             idx += 1
@@ -2312,12 +3021,19 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
         "conflicting_field_instances": sum(len(c["conflict_fields"]) for c in clusters),
     }
 
+    plan_by_source = {p["source_id"]: p["plan_id"] for p in plans["plans"]}
     source_records_public = []
     for rec in records:
         source_records_public.append({
             "record_id": rec["record_id"],
             "source_id": rec["source_id"],
             "source_pointer": rec["source_pointer"],
+            "material_path": rec.get("material_path"),
+            "locator": rec.get("locator"),
+            "content_hash": rec.get("content_hash"),
+            "plan_id": plan_by_source.get(rec["source_id"]),
+            "import_batch": rec.get("import_batch"),
+            "identifier_ledger": rec.get("identifier_ledger"),
             "active": rec.get("active", True),
             "malformed": rec.get("malformed"),
             "malformed_reason": rec.get("malformed_reason"),
@@ -2404,8 +3120,21 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
             "weights": dedup["weights"],
             "candidate_pairs": dedup["candidate_pairs"],
             "pairs_truncated": dedup["pairs_truncated"],
+            "blocking": dedup.get("blocking"),
+            "policy_version": dedup.get("policy_version"),
             "pair_reports": dedup["pair_reports"],
             "review_pairs": dedup["review_pairs"],
+            "review_queue": [{
+                "record_a": p["record_a"],
+                "record_b": p["record_b"],
+                "source_a": p["source_a"],
+                "source_b": p["source_b"],
+                "rule": p["rule"],
+                "reasons": p["reasons"],
+                "required_action": "compare the retained source pointers and "
+                                   "record an evidence-based decision; the Skill "
+                                   "does not merge this pair automatically",
+            } for p in dedup["review_pairs"]],
         },
         "coverage": coverage,
         "query_plans": plans,
@@ -2425,7 +3154,146 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
     }
 
 
-def run_pipeline(case, out_dir, task_text="", records_pointer=None):
+def _bounded(value, limit=300):
+    if isinstance(value, str):
+        return value if len(value) <= limit else value[:limit] + "…"
+    try:
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        text = repr(value)
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def build_provenance_ledger(substantive, dedup, plans, max_rows=4000):
+    """One row per merged field/identifier kind: full source->field trace."""
+    plan_by_source = {p["source_id"]: p["plan_id"] for p in plans["plans"]}
+    pair_index = {}
+    for report in dedup["pair_reports"]:
+        pair_index[(report["record_a"], report["record_b"])] = report
+    rows = []
+    truncated = False
+
+    def edge(report):
+        return {
+            "record_a": report["record_a"],
+            "record_b": report["record_b"],
+            "source_a": report["source_a"],
+            "source_b": report["source_b"],
+            "decision": report["decision"],
+            "rule": report["rule"],
+            "shared_identifiers": report.get("shared_identifiers", []),
+            "identifier_conflicts": report.get("identifier_conflicts", []),
+            "components": {k: report["components"].get(k) for k in
+                           ("title", "author_overlap", "year_diff", "venue",
+                            "composite")},
+        }
+
+    for cluster in substantive.get("cluster_details", []):
+        members = cluster.get("member_record_ids", [])
+        member_records = []
+        import_events = set()
+        for prov in cluster.get("provenance", [])[:20]:
+            member_records.append({
+                "record_id": prov.get("record_id"),
+                "source_id": prov.get("source_id"),
+                "pointer": prov.get("pointer"),
+                "material_path": prov.get("material_path"),
+                "locator": prov.get("locator"),
+                "content_hash": prov.get("content_hash"),
+                "import_batch": prov.get("import_batch"),
+            })
+            if prov.get("import_batch"):
+                import_events.add(str(prov["import_batch"]))
+        member_set = set(members)
+        edges = [edge(r) for key, r in sorted(pair_index.items())
+                 if key[0] in member_set and key[1] in member_set][:20]
+        review_edges = [edge(r) for r in cluster.get("manual_review_pairs", [])][:20]
+        common = {
+            "case_id": substantive.get("case_id"),
+            "cluster_id": cluster.get("cluster_id"),
+            "cluster_key": cluster.get("cluster_key"),
+            "member_records": member_records,
+            "member_records_truncated": len(members) > 20,
+            "duplicate_edges": edges,
+            "review_edges": review_edges,
+            "query_plan_ids": sorted({plan_by_source[s] for s in
+                                      cluster.get("source_ids", [])
+                                      if s in plan_by_source}),
+            "import_events": sorted(import_events),
+            "raw_snippets": [{ "record_id": p.get("record_id"),
+                               "source_id": p.get("source_id"),
+                               "snippet": _bounded(p.get("raw_snippet"), 400)}
+                              for p in cluster.get("provenance", [])[:5]],
+        }
+
+        for field, info in cluster.get("fields", {}).items():
+            alternatives = []
+            for alt in info.get("alternatives", [])[:8]:
+                alternatives.append({
+                    "value": _bounded(alt.get("value")),
+                    "normalized": _bounded(alt.get("normalized")),
+                    "source_id": alt.get("source_id"),
+                    "record_id": alt.get("record_id"),
+                    "pointer": alt.get("pointer"),
+                    "field_path": alt.get("field_path"),
+                    "rejected_reason": alt.get("rejected_reason"),
+                })
+            row = dict(common)
+            row.update({
+                "row_type": "merged_field",
+                "field": field,
+                "state": info.get("state"),
+                "value": _bounded(info.get("value")),
+                "value_present": info.get("value") is not None,
+                "null_reason": info.get("null_reason"),
+                "winner": info.get("winner"),
+                "candidate_count": info.get("candidate_count", 0),
+                "rule": info.get("rule"),
+                "confidence": info.get("confidence"),
+                "alternatives": alternatives,
+                "alternatives_truncated": len(info.get("alternatives", [])) > 8,
+            })
+            rows.append(row)
+
+        for kind, info in cluster.get("identifiers", {}).items():
+            values = []
+            for value in info.get("values", [])[:5]:
+                values.append({
+                    "value": value.get("value"),
+                    "sources": value.get("sources"),
+                    "records": value.get("records"),
+                    "normalized_by": value.get("normalized_by"),
+                    "locators": value.get("locators", [])[:5],
+                })
+            row = dict(common)
+            row.update({
+                "row_type": "merged_identifier",
+                "identifier_kind": kind,
+                "state": info.get("state"),
+                "values": values,
+                "values_truncated": len(info.get("values", [])) > 5,
+            })
+            rows.append(row)
+            if len(rows) >= max_rows:
+                truncated = True
+                break
+        if len(rows) >= max_rows:
+            truncated = True
+            break
+
+    return {
+        "rows": rows,
+        "row_count": len(rows),
+        "truncated": truncated,
+        "chain": ["case material (path+sha256)", "source snapshot (status)",
+                  "query plan or import batch", "normalized record (pointer+locator+content_hash)",
+                  "duplicate decision (pair rule+components)",
+                  "merged field (winner/rule/alternatives)"],
+    }
+
+
+def run_pipeline(case, out_dir, task_text="", records_pointer=None,
+                 case_meta=None):
     os.makedirs(out_dir, exist_ok=True)
     issues = []
 
@@ -2461,6 +3329,13 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         issues.append({"type": "malformed_records", "count": len(malformed),
                        "impact": "these records are retained but not fully normalized",
                        "action": "inspect the retained pointer and repair the source export"})
+    if dedup.get("review_pairs"):
+        issues.append({
+            "type": "manual_duplicate_review_pending",
+            "count": len(dedup["review_pairs"]),
+            "impact": "canonical counts may change after duplicate adjudication",
+            "action": "inspect pair evidence and confirm or reject each proposed match",
+        })
     for s in failed_sources:
         issues.append({"type": "source_failed", "source_id": s["source_id"],
                        "impact": "records from this source may be missing",
@@ -2469,6 +3344,30 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         issues.append({"type": "source_partial", "source_id": s["source_id"],
                        "impact": "source response may be incomplete",
                        "action": "check pagination/error and retry"})
+    for s in sources:
+        if s.get("access_issue"):
+            issues.append({"type": "source_access_issue",
+                           "source_id": s["source_id"],
+                           "access_issue": s["access_issue"],
+                           "impact": "the supplied response reports an authorization, "
+                                     "rate or timeout condition",
+                           "action": "record the gap and request a retained successful "
+                                     "response; no retry is attempted by this Skill"})
+    materials = case.get("materials") if isinstance(case.get("materials"), list) else []
+    unparsed_materials = [m for m in materials if m.get("status") == "unparsed"]
+    failed_materials = [m for m in materials if m.get("status") == "failed"]
+    if unparsed_materials:
+        issues.append({"type": "material_unparsed",
+                       "count": len(unparsed_materials),
+                       "paths": [m.get("path") for m in unparsed_materials][:10],
+                       "impact": "these files were checksummed but contributed no records",
+                       "action": "convert them to a parseable format or review manually"})
+    if failed_materials:
+        issues.append({"type": "material_failed",
+                       "count": len(failed_materials),
+                       "paths": [m.get("path") for m in failed_materials][:10],
+                       "impact": "these materials could not be parsed",
+                       "action": "inspect the retained error and supply a readable copy"})
 
     status = "complete"
     if not sources:
@@ -2485,9 +3384,29 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         "kind": s["kind"],
         "declared": s.get("declared"),
         "status": s.get("status_declared"),
+        "status_raw": s.get("status_raw"),
+        "access_issue": s.get("access_issue"),
         "records": len(s["records"]),
         "pointer": s.get("pointer"),
+        "material_paths": s.get("material_paths") or [],
+        "material_sha256": s.get("material_sha256") or [],
+        "alias_note": SOURCE_ALIAS_NOTES.get(s["kind"], ""),
     } for s in sources]
+
+    materials = case.get("materials") if isinstance(case.get("materials"), list) else []
+    substantive["materials"] = materials
+    ledger = build_provenance_ledger(substantive, dedup, plans)
+    substantive["provenance"] = {
+        "artifact": "provenance_ledger.jsonl",
+        "row_count": ledger["row_count"],
+        "truncated": ledger["truncated"],
+        "chain": ledger["chain"],
+        "note": ("One row per merged field or identifier kind. Each row carries "
+                 "the material path/checksum, source status, query plan/import "
+                 "batch, record pointers and content hashes, the duplicate "
+                 "decision that formed the cluster, and the merged winner with "
+                 "rejected alternatives."),
+    }
 
     # Contract adaptation is deliberately last: it must not invent result facts.
     from contract_adapter import adapt_result
@@ -2508,10 +3427,57 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
     write_json(os.path.join(out_dir, "query_plans.json"), plans)
     write_json(os.path.join(out_dir, "coverage_report.json"), coverage)
     write_json(os.path.join(out_dir, "imports.json"), imports)
+    write_json(os.path.join(out_dir, "materials.json"), {
+        "case_id": substantive["case_id"],
+        "input_dir": (case.get("material_assembly") or {}).get("input_dir"),
+        "materials": materials,
+        "counts": (case.get("material_assembly") or {}).get("counts", {}),
+        "note": ("Files discovered beside case.json. sha256 identifies the exact "
+                 "bytes read; record_pointers gives relpath#locator positions. "
+                 "Unparsed files are reported, not guessed."),
+    })
+    write_jsonl(os.path.join(out_dir, "provenance_ledger.jsonl"), ledger["rows"])
     write_jsonl(os.path.join(out_dir, "source_records.jsonl"),
                 substantive["source_records"])
     write_jsonl(os.path.join(out_dir, "clusters.jsonl"),
                 substantive["cluster_details"])
+
+    artifact_names = ["result.json", "substantive_result.json",
+                      "contract_mapping.json", "query_plans.json",
+                      "coverage_report.json", "imports.json", "materials.json",
+                      "provenance_ledger.jsonl", "source_records.jsonl",
+                      "clusters.jsonl"]
+    artifact_hashes = {
+        name: sha256_file(os.path.join(out_dir, name))
+        for name in artifact_names
+    }
+    case_meta = case_meta or {}
+    material_hashes = sorted(
+        (m.get("path") or "", m.get("sha256") or "", m.get("status") or "",
+         m.get("records", 0)) for m in materials)
+    fingerprint_doc = {
+        "case_file": case_meta.get("case_file"),
+        "case_sha256": case_meta.get("case_sha256"),
+        "materials": [[p, h] for p, h, _, _ in material_hashes],
+    }
+    input_fingerprint = hashlib.sha256(
+        json.dumps(fingerprint_doc, ensure_ascii=False, sort_keys=True,
+                   separators=(",", ":")).encode("utf-8")).hexdigest()
+    policy = {
+        "policy_version": POLICY_VERSION,
+        "normalization_version": NORMALIZATION_VERSION,
+        "dedup_thresholds": dict(DEDUP_THRESHOLDS),
+        "dedup_weights": dict(WEIGHTS),
+        "dedup_blocking": substantive["deduplication"].get("blocking"),
+        "merge_fields": list(MERGE_FIELDS),
+        "merge_tiebreak": ["support_count", "source_priority", "input_order"],
+        "status_rules": ["source_failed_or_partial", "malformed_records",
+                         "unparsed_or_failed_material", "contract_mapping_partial"],
+        "network": "disabled",
+    }
+    config_digest = hashlib.sha256(json.dumps(
+        policy, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
     write_json(os.path.join(out_dir, "run_manifest.json"), {
         "case_id": substantive["case_id"],
         "status": substantive["status"],
@@ -2520,14 +3486,40 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         "source_count": len(sources),
         "source_record_count": len(records),
         "cluster_count": len(merged),
+        "provenance_rows": ledger["row_count"],
+        "material_count": len(materials),
+        "policy": policy,
+        "config_digest": config_digest,
+        "input": {
+            "case_file": case_meta.get("case_file"),
+            "case_sha256": case_meta.get("case_sha256"),
+            "input_dir": (case.get("material_assembly") or {}).get("input_dir"),
+            "materials": [
+                {"path": path, "sha256": digest, "status": status,
+                 "records": count}
+                for path, digest, status, count in material_hashes
+            ],
+            "input_fingerprint": input_fingerprint,
+        },
+        "artifacts": artifact_names + ["run_manifest.json"],
+        "artifact_sha256": artifact_hashes,
+        "determinism": ("Identical input bytes and policy reproduce identical "
+                        "core artifacts; input_fingerprint lets a rerun be "
+                        "compared without diffing every row."),
         "run_issues": substantive["run_issues"],
-        "artifacts": ["result.json", "substantive_result.json",
-                      "contract_mapping.json", "query_plans.json",
-                      "coverage_report.json", "imports.json",
-                      "source_records.jsonl", "clusters.jsonl"],
     })
     return {"result": adapted["result"], "substantive": substantive,
-            "mapping": adapted["mapping"], "out_dir": out_dir}
+            "mapping": adapted["mapping"], "out_dir": out_dir,
+            "manifest": {"input_fingerprint": input_fingerprint,
+                         "artifact_sha256": artifact_hashes}}
+
+
+def sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def write_json(path, obj):

@@ -10,6 +10,9 @@ temporary output directory; no network access or credentials are required.
 
 from __future__ import annotations
 
+import contextlib
+import hashlib
+import io
 import json
 import os
 import shutil
@@ -27,6 +30,7 @@ if SCRIPTS not in sys.path:
 
 import fedlib  # noqa: E402
 import federated_search  # noqa: E402
+import material_loader  # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
 
@@ -199,9 +203,11 @@ class TestNormalizationAndCoverage(BaseCase):
         b = fedlib.normalize_record(
             {"title": "Synthetic adaptive catalyst long term cycling stability",
              "authors": ["A Example"], "year": 2024}, source, 1, "/records/1")
-        pairs, truncated = fedlib.candidate_pairs([a, b])
+        pairs, truncated, blocking = fedlib.candidate_pairs([a, b])
         self.assertFalse(truncated)
         self.assertIn((0, 1), pairs)
+        self.assertIn("title_token_signature", blocking["strategy"])
+        self.assertEqual(blocking["pairs_generated"], len(pairs))
 
 
 class TestFailureAndStates(BaseCase):
@@ -304,6 +310,359 @@ class TestDeterminismAndContracts(BaseCase):
             "validate", "--case", os.path.join(FIXTURES, "duplicates.json"),
             "--result", os.path.join(out, "result.json")])
         self.assertEqual(code, 0)
+
+
+
+class TestIdentifierNormalization(unittest.TestCase):
+    def test_doi_url_punctuation_and_case_variants_collapse(self):
+        values = [
+            "https://doi.org/10.9999/SYN.MAT.001. ",
+            "doi: 10.9999/syn.mat.001",
+            "<10.9999/syn.mat.001>",
+            "10.9999/syn.mat.001)",
+            "http://dx.doi.org/10.9999/syn.mat.001",
+        ]
+        normalized = {fedlib.normalize_identifier("doi", v)[0] for v in values}
+        self.assertEqual(normalized, {"10.9999/syn.mat.001"})
+
+    def test_doi_rule_chain_is_reported(self):
+        value, rule = fedlib.normalize_identifier(
+            "doi", "https://doi.org/10.9999/SYN.MAT.001. ")
+        self.assertEqual(value, "10.9999/syn.mat.001")
+        for part in ("doi_from_url", "punctuation_stripped", "lowercased"):
+            self.assertIn(part, rule)
+
+    def test_invalid_identifiers_are_rejected_not_coerced(self):
+        self.assertIsNone(fedlib.normalize_identifier("doi", "not a doi")[0])
+        self.assertIsNone(fedlib.normalize_identifier("doi", "10.12/x")[0])
+        self.assertIsNone(fedlib.normalize_identifier("pmid", "PMID: 12a45")[0])
+        self.assertIsNone(fedlib.normalize_identifier("pmid", "not available")[0])
+        self.assertIsNone(fedlib.normalize_identifier("pmcid", "PMC-not-a-number")[0])
+        self.assertIsNone(fedlib.normalize_identifier("arxiv", "arXiv:not-an-id")[0])
+
+    def test_pmid_pmcid_arxiv_variants(self):
+        self.assertEqual(
+            fedlib.normalize_identifier("pmid", "PMID: 9990 0011")[0], "99900011")
+        self.assertEqual(
+            fedlib.normalize_identifier("pmcid", "pmcid: pmc-9990001")[0],
+            "PMC9990001")
+        self.assertEqual(
+            fedlib.normalize_identifier(
+                "pmcid",
+                "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9990001/")[0],
+            "PMC9990001")
+        self.assertEqual(
+            fedlib.normalize_identifier("arxiv", "arXiv:2101.00002v3")[0],
+            "2101.00002")
+        self.assertEqual(
+            fedlib.normalize_identifier(
+                "arxiv", "https://arxiv.org/abs/2101.00002v2")[0],
+            "2101.00002")
+        self.assertEqual(
+            fedlib.normalize_identifier("arxiv", "math.GT/0309136")[0],
+            "math.gt/0309136")
+
+    def test_other_id_types_route_to_core_identifiers(self):
+        canonical, value, rule = fedlib.normalize_other_id(
+            "doi", "https://doi.org/10.9999/SYN.MAT.009.")
+        self.assertEqual((canonical, value), ("doi", "10.9999/syn.mat.009"))
+        self.assertIn("doi_from_url", rule)
+        canonical, value, _ = fedlib.normalize_other_id(
+            "article-id", "PII:S9999-0002")
+        self.assertEqual((canonical, value), ("publisher_id", "PII:S9999-0002"))
+        canonical, value, _ = fedlib.normalize_other_id("pii", "PII:S9999-0002")
+        self.assertEqual((canonical, value), ("pii", "PII:S9999-0002"))
+
+
+class MaterialCase(BaseCase):
+    """Helpers for running file-based material fixtures through the CLI."""
+
+    def prepare(self, name):
+        work = os.path.join(self.tmp, name + "-in")
+        if not os.path.exists(work):
+            shutil.copytree(os.path.join(FIXTURES, name), work)
+        return work
+
+    def run_dir(self, name, subdir="out", extra=()):
+        work = self.prepare(name)
+        out = os.path.join(self.tmp, subdir)
+        argv = ["run", "--input-dir", work, "--out-dir", out,
+                "--work-dir", os.path.join(self.tmp, "work")] + list(extra)
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = federated_search.main(argv)
+        self.assertEqual(code, 0)
+        return work, out
+
+    @staticmethod
+    def read(out, name):
+        with open(os.path.join(out, name), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    @staticmethod
+    def read_jsonl(out, name):
+        with open(os.path.join(out, name), encoding="utf-8") as handle:
+            return [json.loads(line) for line in handle if line.strip()]
+
+    @staticmethod
+    def cluster_by_doi(substantive, doi):
+        for cluster in substantive["cluster_details"]:
+            if cluster["identifiers"]["doi"]["state"] == "present" and \
+                    cluster["identifiers"]["doi"]["values"][0]["value"] == doi:
+                return cluster
+        return None
+
+    @staticmethod
+    def record_by_title(substantive, needle):
+        for record in substantive["source_records"]:
+            if needle in (record.get("title") or ""):
+                return record
+        return None
+
+
+class TestMaterialDiscovery(MaterialCase):
+    def test_cli_discovers_materials_and_writes_assembled_case(self):
+        work, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        materials = self.read(out, "materials.json")
+        self.assertEqual(substantive["case_id"], "synthetic-materials-001")
+        self.assertEqual(substantive["counts"]["source_records"], 16)
+        self.assertEqual(materials["counts"]["materials"], 8)
+        self.assertEqual(materials["counts"]["unparsed_materials"], 1)
+        self.assertTrue(os.path.exists(os.path.join(self.tmp, "work",
+                                                    "assembled-case.json")))
+        for material in materials["materials"]:
+            self.assertNotIn(os.sep + "Users" + os.sep, material["path"])
+            self.assertEqual(len(material["sha256"]), 64)
+            self.assertLessEqual(material["records"], 5)
+        # 15 rows come from files; one record is embedded in case.json itself.
+        self.assertEqual(materials["counts"]["records"], 15)
+
+    def test_jsonl_csv_and_text_material_parsing(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        note = self.record_by_title(substantive, "note-based record")
+        self.assertIsNotNone(note)
+        self.assertEqual(note["identifiers"]["doi"], ["10.9999/syn.mat.006"])
+        self.assertEqual(note["source_id"], "notes")
+        csv_record = self.record_by_title(substantive, "numeric year")
+        self.assertEqual(csv_record["identifiers"]["pmid"], ["99900012"])
+        self.assertIn("publisher_export.csv", csv_record["source_pointer"])
+        self.assertTrue(csv_record["locator"].startswith("row"))
+        jsonl_record = self.record_by_title(substantive, "identifier normalization")
+        self.assertEqual(jsonl_record["identifiers"]["pmcid"], ["PMC9990001"])
+        self.assertEqual(jsonl_record["identifiers"]["arxiv"], ["2101.00002"])
+        self.assertIn("europe_pmc_result.jsonl", jsonl_record["source_pointer"])
+
+    def test_malformed_jsonl_line_is_retained_with_locator(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        malformed = [r for r in substantive["source_records"] if r["malformed"]]
+        pointers = {r["source_pointer"] for r in malformed}
+        self.assertIn("europe_pmc_result.jsonl#L3", pointers)
+        self.assertTrue(all(r["raw_snippet"] for r in malformed))
+
+    def test_unparsed_failed_and_denied_materials_reported(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        self.assertEqual(substantive["status"], "partial")
+        gaps = substantive["coverage"]["gaps"]
+        types = {gap["type"] for gap in gaps}
+        self.assertIn("material_unparsed", types)
+        self.assertIn("material_failed", types)
+        self.assertIn("source_access_denied", types)
+        self.assertIn("source_failure", types)
+        denied = [g for g in gaps if g["type"] == "source_access_denied"][0]
+        self.assertEqual(denied["source_id"], "datacite_denied")
+        self.assertEqual(denied["access_issue"], "unauthorized")
+        unparsed = [g for g in gaps if g["type"] == "material_unparsed"][0]
+        self.assertEqual(unparsed["path"], "protocol.md")
+
+    def test_material_and_embedded_source_merge(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        publisher = substantive["coverage"]["by_source"]["publisher"]
+        self.assertEqual(publisher["records_supplied"], 5)
+        self.assertIn("publisher_export.csv", publisher["material_paths"])
+        self.assertEqual(publisher["status"], "partial")
+        pointers = [r["source_pointer"] for r in substantive["source_records"]
+                    if r["source_id"] == "publisher"]
+        self.assertTrue(any(p.startswith("/sources/publisher") for p in pointers))
+        self.assertTrue(any("publisher_export.csv" in p for p in pointers))
+
+    def test_cross_source_merge_preserves_conflict_alternatives(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        cluster = self.cluster_by_doi(substantive, "10.9999/syn.mat.001")
+        self.assertIsNotNone(cluster)
+        self.assertEqual(set(cluster["source_ids"]),
+                         {"crossref", "europe_pmc", "publisher"})
+        self.assertEqual(cluster["decision"], "auto_merge")
+        for field in ("year", "venue", "authors"):
+            info = cluster["fields"][field]
+            self.assertEqual(info["state"], "conflicting")
+            self.assertIsNotNone(info["winner"])
+            self.assertGreaterEqual(len(info["alternatives"]), 2)
+            for alternative in info["alternatives"]:
+                self.assertTrue(alternative["pointer"])
+                self.assertTrue(alternative["source_id"])
+        year_values = {info["value"] for info in
+                       [cluster["fields"]["year"], *cluster["fields"]["year"]["alternatives"]]}
+        self.assertEqual(year_values, {2021, 2020})
+        abstract = cluster["fields"]["abstract"]
+        self.assertEqual(abstract["state"], "present")
+        self.assertEqual(abstract["winner"]["source_id"], "europe_pmc")
+
+    def test_other_ids_route_doi_and_keep_secondary_ids(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        record = self.record_by_title(substantive, "other-id routing")
+        self.assertEqual(record["identifiers"]["doi"], ["10.9999/syn.mat.008"])
+        types = {oid["type"] for oid in record["other_ids"]}
+        self.assertIn("pii", types)
+        routed = [oid for oid in record["other_ids"] if oid.get("routed_to") == "doi"]
+        self.assertTrue(routed)
+        ledger_rules = {entry["rule"] for entry in record["identifier_ledger"]}
+        self.assertTrue(any(rule.startswith("other_ids+") for rule in ledger_rules))
+
+    def test_unsupported_scientific_file_is_inventoried_but_control_files_are_not(self):
+        work = self.prepare("materials")
+        with open(os.path.join(work, "retained-paper.pdf"), "wb") as handle:
+            handle.write(b"%PDF-1.4 synthetic placeholder bytes\n")
+        with open(os.path.join(work, "task.md"), "w", encoding="utf-8") as handle:
+            handle.write("Runtime instructions, not a source response.\n")
+        assembly = material_loader.load_materials(
+            work, skip_paths=[os.path.join(work, "case.json")])
+        paths = {m["path"]: m for m in assembly["materials"]}
+        self.assertIn("retained-paper.pdf", paths)
+        self.assertEqual(paths["retained-paper.pdf"]["status"], "unparsed")
+        self.assertEqual(paths["retained-paper.pdf"]["format"], "pdf")
+        self.assertEqual(len(paths["retained-paper.pdf"]["sha256"]), 64)
+        self.assertNotIn("task.md", paths)
+
+    def test_no_materials_flag_uses_only_embedded_sources(self):
+        _, out = self.run_dir("materials", subdir="out-embedded",
+                              extra=["--no-materials"])
+        substantive = self.read(out, "substantive_result.json")
+        self.assertEqual(substantive["counts"]["source_records"], 1)
+        self.assertEqual(substantive["materials"], [])
+
+
+class TestProvenanceAndManifest(MaterialCase):
+    def test_provenance_ledger_traces_every_layer(self):
+        _, out = self.run_dir("materials")
+        substantive = self.read(out, "substantive_result.json")
+        rows = self.read_jsonl(out, "provenance_ledger.jsonl")
+        cluster = self.cluster_by_doi(substantive, "10.9999/syn.mat.001")
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(row["case_id"], "synthetic-materials-001")
+            self.assertTrue(row["cluster_key"].startswith("ck_"))
+        year_rows = [r for r in rows if r["cluster_id"] == cluster["cluster_id"]
+                     and r.get("field") == "year"]
+        self.assertEqual(len(year_rows), 1)
+        row = year_rows[0]
+        self.assertEqual(row["row_type"], "merged_field")
+        self.assertEqual(row["state"], "conflicting")
+        self.assertTrue(row["winner"]["pointer"])
+        self.assertTrue(row["alternatives"])
+        self.assertTrue(row["duplicate_edges"])
+        self.assertTrue(row["query_plan_ids"])
+        self.assertEqual(len(row["member_records"]), 3)
+        for member in row["member_records"]:
+            self.assertEqual(len(member["content_hash"]), 64)
+            self.assertTrue(member["pointer"])
+            self.assertTrue(member["material_path"])
+        self.assertTrue(row["raw_snippets"])
+        identifier_rows = [r for r in rows if r["row_type"] == "merged_identifier"
+                           and r["cluster_id"] == cluster["cluster_id"]
+                           and r["identifier_kind"] == "doi"]
+        self.assertEqual(len(identifier_rows), 1)
+        self.assertTrue(any("doi_from_url" in "".join(value["normalized_by"])
+                            for value in identifier_rows[0]["values"]))
+
+    def test_manifest_hashes_match_written_artifacts(self):
+        work, out = self.run_dir("materials")
+        manifest = self.read(out, "run_manifest.json")
+        for name, expected in manifest["artifact_sha256"].items():
+            with open(os.path.join(out, name), "rb") as handle:
+                actual = hashlib.sha256(handle.read()).hexdigest()
+            self.assertEqual(actual, expected, name)
+        with open(os.path.join(work, "case.json"), "rb") as handle:
+            case_hash = hashlib.sha256(handle.read()).hexdigest()
+        self.assertEqual(manifest["input"]["case_sha256"], case_hash)
+        self.assertEqual(len(manifest["input"]["input_fingerprint"]), 64)
+        hashes = [m["sha256"] for m in manifest["input"]["materials"]]
+        self.assertEqual(len(hashes), 8)
+        self.assertEqual(manifest["policy"]["normalization_version"],
+                         fedlib.NORMALIZATION_VERSION)
+        self.assertEqual(manifest["policy"]["network"], "disabled")
+
+    def test_repeat_run_is_byte_identical_with_materials(self):
+        work, out1 = self.run_dir("materials", subdir="run-a")
+        out2 = os.path.join(self.tmp, "run-b")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = federated_search.main([
+                "run", "--input-dir", work, "--out-dir", out2])
+        self.assertEqual(code, 0)
+        for name in ("result.json", "substantive_result.json",
+                     "provenance_ledger.jsonl", "materials.json",
+                     "source_records.jsonl", "clusters.jsonl"):
+            with open(os.path.join(out1, name), "rb") as handle:
+                first = handle.read()
+            with open(os.path.join(out2, name), "rb") as handle:
+                second = handle.read()
+            self.assertEqual(first, second, name)
+        manifest_a = self.read(out1, "run_manifest.json")
+        manifest_b = self.read(out2, "run_manifest.json")
+        self.assertEqual(manifest_a["input"]["input_fingerprint"],
+                         manifest_b["input"]["input_fingerprint"])
+
+    def test_validate_accepts_material_case_result(self):
+        work, out = self.run_dir("materials")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = federated_search.main([
+                "validate", "--input-dir", work,
+                "--result", os.path.join(out, "result.json")])
+        self.assertEqual(code, 0)
+
+
+class TestIncrementalMaterials(MaterialCase):
+    def test_import_batches_and_state_conflicts(self):
+        _, out = self.run_dir("materials-incremental")
+        imports = self.read(out, "imports.json")
+        substantive = self.read(out, "substantive_result.json")
+        self.assertEqual([b["batch_id"] for b in imports["batches"]],
+                         ["batch-1", "batch-2", "batch-2"])
+        self.assertEqual(imports["duplicate_declarations"], ["batch-2"])
+        repeated = imports["batches"][2]
+        self.assertTrue(repeated["repeated_declaration"])
+        self.assertTrue(repeated["state_conflict"])
+        self.assertEqual(imports["possible_reimport_batches"], [])
+        cluster = self.cluster_by_doi(substantive, "10.9999/syn.inc.001")
+        self.assertEqual(set(cluster["member_record_ids"]), {"r0001", "r0002"})
+        abstract = cluster["fields"]["abstract"]
+        self.assertEqual(abstract["state"], "present")
+        self.assertTrue(abstract["winner"]["pointer"].startswith(
+            "batch-2/local_import.json#"))
+        self.assertEqual(substantive["status"], "complete")
+
+    def test_incremental_rerun_is_idempotent(self):
+        work, out1 = self.run_dir("materials-incremental", subdir="inc-a")
+        out2 = os.path.join(self.tmp, "inc-b")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = federated_search.main([
+                "run", "--input-dir", work, "--out-dir", out2])
+        self.assertEqual(code, 0)
+        for name in ("result.json", "imports.json", "clusters.jsonl",
+                     "provenance_ledger.jsonl"):
+            with open(os.path.join(out1, name), "rb") as handle:
+                first = handle.read()
+            with open(os.path.join(out2, name), "rb") as handle:
+                second = handle.read()
+            self.assertEqual(first, second, name)
+        bundle = self.read(out1, "substantive_result.json")
+        cluster = self.cluster_by_doi(bundle, "10.9999/syn.inc.001")
+        self.assertEqual(cluster["cluster_key"][:3], "ck_")
 
 
 if __name__ == "__main__":

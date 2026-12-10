@@ -40,11 +40,11 @@
 
 - scope and research question;
 - counts and source ledger;
-- normalized source records;
-- canonical summaries and detailed clusters;
+- normalized source records with material paths, locators and content hashes;
+- canonical summaries and detailed clusters with stable content-derived keys;
 - pair-level dedup scores/reasons/thresholds;
 - field winners, alternatives and provenance;
-- coverage/gaps and import state;
+- coverage/gaps, material registry and import state;
 - failures, uncertainties, limitations and changes.
 
 ## Other artifacts
@@ -52,12 +52,14 @@
 | File | Purpose |
 |---|---|
 | `contract_mapping.json` | field-by-field adaptation confidence and unresolved mappings |
-| `query_plans.json` | source-specific descriptive plans and zero-request accounting |
-| `coverage_report.json` | source/field coverage, overlap, unique records and bounded gaps |
+| `query_plans.json` | source-specific plans, variants, budgets, statuses and zero-request accounting |
+| `coverage_report.json` | source/field/material coverage, overlap, unique records and bounded gaps |
+| `materials.json` | relative paths, hashes, formats, statuses, warnings and record locators |
+| `provenance_ledger.jsonl` | material → source/query/import → record → duplicate decision → merged field chain |
 | `source_records.jsonl` | one normalized row per supplied source record |
 | `clusters.jsonl` | merged clusters and manual-review clusters |
 | `imports.json` | incremental batch/state ledger |
-| `run_manifest.json` | status, counts, issues and artifact list |
+| `run_manifest.json` | input fingerprint, policy/config digest, counts, issues and artifact hashes |
 
 ## Status
 

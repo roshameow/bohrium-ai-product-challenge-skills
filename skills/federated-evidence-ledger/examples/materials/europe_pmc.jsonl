@@ -1,0 +1,2 @@
+{"doi": "10.9999/example.file.001", "title": "Synthetic file-based reconciliation record", "authorList": {"author": [{"lastName": "Example"}]}, "pubYear": 2022, "journalTitle": "Journal of Synthetic File Examples", "abstractText": "Synthetic abstract supplied only in the JSONL file."}
+{"pmid": "99900021", "pmcid": "PMC9990021", "arxiv": "arXiv:2201.00021v2", "title": "Synthetic identifier variants in a JSONL file", "authorList": {"author": [{"lastName": "Variant"}]}, "pubYear": 2022, "journalTitle": "Synthetic Identifier Files"}
