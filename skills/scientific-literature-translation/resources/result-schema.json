@@ -57,7 +57,7 @@
               "translator_notes": {"type": "array", "items": {"type": "string"}},
               "checks": {
                 "type": "array",
-                "minItems": 5,
+                "minItems": 0,
                 "items": {
                   "type": "object",
                   "required": ["category", "status", "notes"],

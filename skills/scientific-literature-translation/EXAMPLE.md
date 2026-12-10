@@ -81,3 +81,34 @@ python3 /skills/weekly-skill/scripts/translation_guard.py audit \
 ```
 
 The audit confirms literal/structural invariants only; it tolerates conservative formatting variants such as full-width forms and insignificant spacing, but does not check that a surviving literal modifies the same clause. Semantic correctness still requires direct source comparison.
+
+## Readable deliverable
+
+After `result.json` exists, render the human-readable view:
+
+```bash
+python3 /skills/weekly-skill/scripts/render_bilingual.py \
+  /app/output/result.json /app/output/bilingual.md
+```
+
+For a real case, write this file as soon as the first batch is translated so a reviewer can read progress before the machine contract is complete. Missing translations stay visible and are never silently dropped. The example below is illustrative only.
+
+```markdown
+# Bilingual translation — DEMO-01
+
+- Direction: English → Chinese
+- Scope: One synthetic results paragraph
+- Status: success
+- Coverage: 1/1 completed; 0 partial; 0 untranslated
+
+## Segments
+
+### P0001 · paragraph · synthetic paragraph 1
+**Source**
+> Treatment A was associated with a 12.5% decrease relative to control (p = 0.03) [7], but causality was not established.
+
+**Translation**
+与对照组相比，处理 A 与下降 12.5% 相关（p = 0.03）[7]，但尚未确立因果关系。
+
+**Trace:** translated; checks: meaning=pass, scope=pass, literals=pass, terms=pass, alignment=pass.
+```

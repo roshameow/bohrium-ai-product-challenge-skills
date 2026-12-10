@@ -1,198 +1,144 @@
 ---
 name: evidence-locked-scientific-translation
-description: Translate scientific papers or specified passages into an evidence-linked bilingual result while preserving terminology, paragraph coverage, references, formulas, numbers, units, negation, modality, and claim relations. Use for long or layout-complex research PDFs where every translation segment must map back to the actual source and uncertain readings must be explicit.
+description: Translate scientific papers or specified passages into a traceable bilingual result while preserving terminology, paragraph coverage, references, formulas, numbers, units, negation, modality, and claim relations. Use for long or layout-complex research documents where every translated segment must map to the actual source and uncertain readings must stay explicit.
 ---
 
 # Evidence-Locked Scientific Translation
 
-Translate the requested scientific material completely and faithfully—not as a summary. Every target-language segment must point to the exact source segment, and every uncertainty must remain visible.
+Translate the requested material faithfully, not as a summary. Produce a readable paragraph-level bilingual file and a contract-complete `result.json`; keep every uncertainty visible.
 
 ## Runtime contract
 
-1. Read `/input/case.json`, the supplied `task.md`, and all referenced instructions/contracts before opening the paper.
-2. Resolve paths relative to the file that declares them. Read actual files; never infer paper content from filenames, abstracts in metadata, or domain labels.
-3. Work under `/app/work`. Create `/app/output` immediately and save an honest partial `/app/output/result.json` early.
-4. Finalize `/app/output/result.json` with all original `output_contract` fields plus `case_id`, `result`, `evidence`, `status`, and `uncertainties`.
-5. This Skill is installed at `/skills/weekly-skill`; its helper is `/skills/weekly-skill/scripts/translation_guard.py`.
-6. Do not invent software checks, source wording, citations, translations of unreadable text, benchmark gains, or human review.
+1. Read `/input/case.json`, `task.md`, and referenced contracts. Resolve paths relative to the declaring file and read the actual source.
+2. Work under `/app/work`; create `/app/output` immediately.
+3. Preserve every original `output_contract` field. Final outputs are:
+   - `/app/output/result.json` — authoritative machine result;
+   - `/app/output/bilingual.md` — readable aligned view;
+   - `/app/output/validation.json` — audit report when the helper runs.
+4. Helpers are `/skills/weekly-skill/scripts/translation_guard.py` and `render_bilingual.py`.
+5. Never infer paper content from filenames, metadata, or domain labels. Never invent source wording, citations, unreadable text, software checks, or benchmark gains.
 
-## 1. Establish the translation contract
+## Budget-first execution
 
-From the actual case, record:
+The evaluator allows about 900 seconds and 64 model requests. Work in this order:
 
-- source and requested target language;
-- exact scope: full paper, named sections, pages, paragraphs, captions, tables, equations, references, or selected fields;
-- required deliverables and field names;
-- whether references should be translated, retained, or excluded;
-- author-supplied glossary or mandatory terms;
-- output order and formatting constraints.
+1. Fix the requested language direction, scope, output fields, and source files.
+2. Extract the source and freeze all in-scope units in verified reading order.
+3. Create an honest partial `result.json` containing every frozen segment; untranslated segments may have empty translations and empty checks. Render `bilingual.md`.
+4. Translate in order, updating both deliverables after each useful batch.
+5. Backfill terminology, run the final semantic pass, audit, and regenerate `bilingual.md`.
 
-Do not default to English→Chinese if the case requests another direction. If scope is ambiguous, translate only the defensible stated range and report the ambiguity rather than silently choosing.
+If time is short, stop polishing and finalize the completed range as `partial`. Never claim full coverage for an incomplete range.
 
-## 2. Inventory and verify source files
+## 1. Freeze scope and reading order
 
-For each input record path, declared hash/version, format, page count when measurable, and role. If a hash is supplied, compute it. A mismatch is a material uncertainty.
+Record source/target language, exact requested range, required fields/order, reference handling, and any mandatory glossary. Do not default to English→Chinese or translate material outside the requested scope.
 
-For PDFs:
+For each source file record path, role, format, page count when measurable, and any supplied hash. For PDFs, extract from the actual file. Render only pages where reading order or symbols are doubtful, such as multi-column, table, equation, or image-only pages; use OCR only when available and label OCR-derived text and confidence.
 
-1. use the provided PDF text tool on the actual file;
-2. render representative pages—especially title/abstract, a two-column page, tables, equations, and final references—to verify reading order and missing symbols;
-3. if the text layer is absent or corrupt, use the provided renderer/OCR tool only if actually available; mark OCR-derived segments and confidence;
-4. compare extracted page boundaries, headings, captions, tables, and references against rendered pages.
+Create `/app/work/source_segments.json` with case/language/scope/source-file metadata and ordered segments containing:
 
-For Word/HTML/text inputs, preserve heading, paragraph, table, footnote, and caption boundaries with the best available parser. If formulas, tables, or captions exist only as images, do not pretend text extraction covered them.
+- `segment_id`, `kind`, `locator`, and exact `source_text`;
+- extraction method and reading-order basis;
+- one coherent unit per title, heading, paragraph, caption, table unit, equation, footnote, or reference in scope.
 
-## 3. Freeze a source-segment manifest
+Keep a cross-page or cross-column paragraph as one segment only when the layout shows continuity, with all locators recorded. Split extraction-merged paragraphs, but never split a sentence merely because a page or column ends. IDs must be unique, stable, and ordered. Completeness is measured against this manifest.
 
-Create `/app/work/source_segments.json` from actual source text:
+## 2. Lock terminology, then backfill
 
-```json
-{
-  "case_id": "actual case ID",
-  "source_language": "English",
-  "target_language": "Chinese",
-  "requested_scope": "actual requested range",
-  "source_files": [{"path":"...","sha256":"...","role":"primary paper"}],
-  "segments": [
-    {
-      "segment_id": "P0001",
-      "kind": "title|heading|paragraph|caption|table_cell|equation|reference|footnote",
-      "locator": "PDF p. 2, left column, paragraph 3",
-      "source_text": "exact extracted source text",
-      "extraction_method": "pdf_text|ocr|manual_from_render",
-      "reading_order_basis": "rendered two-column page"
-    }
-  ]
-}
-```
+Before long translation, record recurring technical terms, abbreviations, named methods, constructs, species/material names, and context-sensitive ordinary words. Each glossary entry needs the chosen target, decision basis, occurrence IDs, and one status: `locked`, `provisional`, `retain_source`, or `unresolved`.
 
-Rules:
+Use two passes:
 
-- one segment is the smallest coherent unit that can be translated without losing local context;
-- keep cross-page paragraphs as one segment when clearly continuous, but preserve both page locators;
-- split distinct paragraphs even when extraction merges them;
-- preserve captions, table headers/cells, equation labels, footnotes, and reference markers as distinct typed segments when in scope;
-- source text must be exact, not normalized paraphrase;
-- IDs must be unique, stable, and in verified reading order.
+1. **Draft:** use one target consistently; mark uncertain choices provisional rather than alternating translations.
+2. **Backfill:** after the full draft, search every in-scope occurrence—including title, abstract, body, captions, and conclusion when present—replace unintended variants, update occurrence IDs, and record changes.
 
-Record source page/paragraph counts and the included/excluded scope before translating. Completeness is measured against this frozen manifest, not memory.
+Do not invent a standard translation. Keep distinct senses as separate entries. If evidence is insufficient, retain the source term on first use or report the unresolved choice.
 
-## 4. Protect literal invariants before translation
+## 3. Protect literal invariants
 
-Run:
+Run once after freezing the manifest:
 
 ```bash
 python3 /skills/weekly-skill/scripts/translation_guard.py protect \
   /app/work/source_segments.json /app/work/protected_segments.json
 ```
 
-The helper replaces detected numbers and common units, statistic values/ranges/units, equations/LaTeX, inline/fenced code, numeric citation contents, citation years, cross-reference identifiers, equation numbers, and URLs/DOIs with unique placeholders. A statistic's symbol and operator stay translatable (`p = 0.03` → `P值 = 0.03`). It trims sentence punctuation from URLs, leaves a `doi:` label translatable, allows citation brackets/adjacent grouping to be localized, and protects only the year of an author-year citation so that names and `et al.`/`等` can be translated. Inspect its output: regex protection is a safety net, not a semantic parser, and the unit list is finite. Add any missed immutable span to the manifest manually before translating. Never remove a valid source token merely because the detector missed or over-grouped it.
+The helper protects common numbers/units, statistic values, equations/LaTeX, code, numeric citation contents, citation years, cross-reference identifiers, equation numbers, and URLs/DOIs. Inspect the result: regex protection is a safety net, not a semantic parser. Preserve missed formulas, identifiers, gene/protein labels, and exact quotations by direct source comparison.
 
-## 5. Build and lock the glossary
-
-Before long-form translation, extract recurring domain terms, abbreviations, named methods, constructs, species/material names, and ambiguous ordinary words used technically.
-
-For each entry record:
-
-- `source_term` and chosen `target_term`;
-- definition or contextual meaning from the paper;
-- first source locator;
-- `occurrence_ids` across title, abstract, body, captions, and conclusion;
-- decision basis: author glossary, established usage, definition in paper, or context-bound choice;
-- forbidden variants only when they would create inconsistency or factual ambiguity;
-- status: `locked`, `provisional`, `retain_source`, or `unresolved`.
-
-Do not invent a standard translation. If terminology is genuinely uncertain, retain the source term on first use or mark a provisional translation and include the uncertainty.
-
-## 6. Translate in continuity-aware batches
-
-Translate protected segments in verified order. Use batches small enough for careful review, carrying forward:
-
-- locked glossary;
-- previous and next source segment for anaphora and transition context;
-- entity/pronoun state;
-- abbreviation definitions;
-- heading/section function;
-- unresolved decisions.
-
-For each segment produce `translation_with_placeholders` and translator notes. Preserve placeholders exactly once. Translate propositions, not word shapes:
-
-- keep subject and referent identity;
-- preserve negation, quantifier scope, conditions, comparison baseline, exceptions, causality versus association, concession, modality, tense/research state, and claim strength;
-- preserve citation attachment to the same claim;
-- do not convert a noun phrase, table label, or caption into a stronger full-sentence claim;
-- keep formula symbols and reference numbering exact;
-- maintain paragraph correspondence rather than merging away distinct source units;
-- do not add explanations, mechanisms, examples, or conclusions absent from the source.
-
-A fluent sentence that changes the evidence relation is wrong.
-
-## 7. Restore exact protected spans
-
-Save draft translations as:
-
-```json
-{"segments":[
-  {"segment_id":"P0001","translation_with_placeholders":"...⟦T00001⟧...","translator_notes":[]}
-]}
-```
-
-Then run:
+Draft protected segments with each placeholder exactly once. Validate an intermediate batch with:
 
 ```bash
 python3 /skills/weekly-skill/scripts/translation_guard.py restore \
   /app/work/protected_segments.json /app/work/draft_translations.json \
-  /app/work/restored_bilingual.json
+  /app/work/restored_bilingual.json --allow-partial
 ```
 
-A missing, duplicated, unknown, malformed, or moved-to-wrong-segment placeholder is a blocking error. Placeholders must be copied exactly, with no added spaces or bracket substitutions. Fix the draft; do not manually suppress the check.
+Without `--allow-partial`, every frozen segment is required. Missing, duplicated, malformed, unknown, or cross-segment placeholders are blocking errors.
 
-## 8. Perform five audits per segment
+## 4. Translate with continuity and semantic control
 
-Use the exact categories below:
+Use batches of roughly 3–8 segments or one subsection. Carry a short continuity card:
 
-1. `meaning_and_reference` — entities, pronouns, definitions, direction, comparison, causality, and evidence relation.
-2. `negation_modality_and_scope` — not/only/all/some, conditions, exceptions, tense, uncertainty, and claim strength.
-3. `numbers_units_formulas_and_citations` — exact literal values and correct attachment.
-4. `terminology` — glossary decision applied consistently; abbreviation handling correct.
-5. `completeness_and_alignment` — no sentence/label omitted, repeated, merged out of traceability, or placed under the wrong ID.
+- previous completed sentence and next source sentence;
+- open paragraph/page/column;
+- entities, pronoun antecedents, and abbreviations;
+- active figures, tables, equations, conditions, comparison baselines, and claims;
+- glossary version and unresolved decisions.
 
-Statuses are `pass`, `not_applicable`, `uncertain`, or `fail`, always with specific notes. An `uncertain`/`fail` item or a `partial`/`untranslated` segment must appear in top-level `uncertainties` and prevents case `success`.
+At each page, column, section, or batch boundary, compare the last two source sentences before it with the first two after it. Confirm that no content is omitted, repeated, or assigned to the wrong segment.
 
-Cross-document audits:
+For every translation preserve:
 
-- compare frozen versus translated ID sets and order;
-- verify title/abstract/body/caption/conclusion terminology consistency;
-- verify every figure/table/equation/reference marker;
-- compare all numbers and units by source segment;
-- inspect first/last sentence around page and batch boundaries for missing continuation;
-- ensure citations still support the same translated clause;
-- render or inspect source pages again for segments whose extraction was uncertain.
+- entity/referent identity and paragraph alignment;
+- negation, quantifier scope, conditions, exceptions, comparison baseline, concession, and tense;
+- modality and claim strength: possibility, association, prediction, causation, or proof are not interchangeable;
+- citation attachment to the same claim;
+- numbers, units, formulas, labels, and reference numbering.
 
-## 9. Assemble result.json
+Do not add explanations, mechanisms, examples, or conclusions absent from the source. Fluency never excuses a changed evidence relation.
 
-Follow `resources/result-schema.json`. Required content includes:
+## 5. Compact fidelity pass
 
-- `result.source_language`, `target_language`, and `requested_scope`;
-- `coverage` with source/completed/partial/untranslated counts and exclusions;
-- `glossary` with occurrence mappings and decision basis;
-- ordered bilingual `segments`, each containing source text, translation, locator, status, notes, and five checks;
-- `quality_summary` and honest `change_record`;
-- `evidence.inputs`, extraction records, frozen segment manifest path, and validation report path;
-- top-level status and structured uncertainties.
+Every `translated`, `unchanged_symbolic`, or `partial` segment needs these five checks with a one-line note:
 
-`source_text` and `locator` in the result must exactly match the frozen manifest. Keep original output-contract fields even if additional.
+1. `meaning_and_reference`
+2. `negation_modality_and_scope`
+3. `numbers_units_formulas_and_citations`
+4. `terminology`
+5. `completeness_and_alignment`
+
+Statuses are `pass`, `not_applicable`, `uncertain`, or `fail`. An `untranslated` segment may use an empty checks array because no translation exists to audit. Every partial/untranslated segment, unresolved glossary entry, or uncertain/fail check must be represented in top-level `uncertainties` and prevents `success`.
+
+Before finalization, compare frozen/result ID sets and order, coverage counts, terminology after backfill, every figure/table/equation/reference marker, all numbers/units, citation attachment, and page/batch boundaries. Re-render source pages only where extraction remains doubtful.
+
+## 6. Deliver readable and machine results
+
+`result.json` follows `resources/result-schema.json` and includes:
+
+- source/target language and requested scope;
+- coverage counts and authorized exclusions;
+- glossary decisions and occurrence IDs;
+- every in-scope segment in manifest order with exact source text/locator, translation status, notes, and applicable checks;
+- quality summary, change record, input/extraction evidence, manifest path, validation path, status, and structured uncertainties.
+
+Render the readable view after each useful update:
+
+```bash
+python3 /skills/weekly-skill/scripts/render_bilingual.py \
+  /app/output/result.json /app/output/bilingual.md
+```
+
+The Markdown must show all in-scope segments in order, including partial and untranslated items; never hide missing work.
 
 Status meanings:
 
-- `success`: complete requested scope, all segments restored/audited, no material uncertainty;
-- `partial`: usable translation exists, but one or more required segments/checks remain incomplete or uncertain;
+- `success`: requested scope complete, audited, and without material uncertainty;
+- `partial`: usable translation exists but required work remains incomplete or uncertain;
 - `unable_to_determine`: evidence cannot support a defensible translation;
-- `failed`: processing/output construction failed.
+- `failed`: processing or output construction failed.
 
-## 10. Validate and finalize
-
-Run:
+## 7. Validate and finalize
 
 ```bash
 python3 /skills/weekly-skill/scripts/translation_guard.py audit \
@@ -200,19 +146,18 @@ python3 /skills/weekly-skill/scripts/translation_guard.py audit \
   /app/output/validation.json
 ```
 
-Repair every structural/literal error and contextually review warnings. The script accepts only conservative formatting equivalence (full-width forms, dash/range variants, superscript/subscript notation, thousands separators, and insignificant spacing) and compares code/URL/DOI tokens exactly. It cannot certify reading order, semantic accuracy, or citation attachment, so do not skip human-like source comparison.
+Repair structural/literal errors and review warnings. Literal checks allow only conservative formatting equivalents and cannot certify semantics, reading order, or citation attachment. For `partial`/`untranslated` segments, skipped literal checks are warnings, not verification.
 
-Finally reopen `result.json` and verify valid UTF-8 JSON, original contract fields, complete ordered IDs, exact source locators/text, nonempty required translations, glossary consistency, accurate coverage counts, and honest status.
+Finally reopen both deliverables. Verify UTF-8 JSON/Markdown, original contract fields, exact source locators/text, ordered IDs, honest coverage/status, glossary consistency, and nonempty required translations. Regenerate `bilingual.md` after the final JSON change.
 
-## Failure and recovery rules
+## Failure rules
 
-- **No text layer / unreadable scan:** render and OCR if available; label OCR segments and confidence. Otherwise return partial/unable, never guessed text.
-- **Multi-column order uncertain:** use page rendering and headings/captions to reconstruct order; mark unresolved pages if still ambiguous.
-- **Formula/table image:** transcribe only what is legible and verify against the render; do not infer missing symbols or cells.
-- **Reference parsing failure:** retain exact reference text/marker and note the parsing limit.
-- **Mixed language:** translate only according to the case; record intentional retained terms.
-- **Source conflict or truncation:** preserve what the source says and report the conflict/truncation; do not reconcile it by invention.
-- **Reserved placeholder symbols in source:** if the paper itself contains `⟦`/`⟧`, replace those source symbols with a documented alternative before running `protect`; the helper rejects them to prevent forged placeholders.
-- **Time pressure:** freeze the full manifest and save a valid partial result first, then translate/audit in order. Never call an incomplete range complete.
+- Unreadable scan: render/OCR if available; otherwise return partial/unable, never guessed text.
+- Uncertain multi-column order: reconstruct from layout/headings/captions and report unresolved pages.
+- Image formula/table: transcribe only legible content and verify against the render.
+- Reference parse failure: retain exact marker/text and report the limit.
+- Mixed language: follow the requested direction and record intentional retained terms.
+- Source conflict/truncation: preserve and report it; do not reconcile by invention.
+- Source containing `⟦`/`⟧`: document a safe replacement before `protect`; the helper rejects reserved delimiters.
 
-See `resources/translation-protocol.md` for detailed decision tables and `EXAMPLE.md` for a synthetic interface example.
+See `resources/translation-protocol.md` for decision tables and `EXAMPLE.md` for a synthetic invocation.

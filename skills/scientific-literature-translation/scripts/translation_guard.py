@@ -5,7 +5,7 @@ Standard-library only.
 
 Commands:
   protect SOURCE_SEGMENTS.json PROTECTED.json
-  restore PROTECTED.json DRAFT_TRANSLATIONS.json BILINGUAL.json
+  restore PROTECTED.json DRAFT_TRANSLATIONS.json BILINGUAL.json [--allow-partial]
   audit PROTECTED.json RESULT.json REPORT.json
 
 The tool verifies structure and literal invariants. It cannot judge semantic
@@ -504,7 +504,7 @@ def protect(source: dict) -> dict:
     }
 
 
-def restore(protected: dict, draft: dict) -> tuple[dict, list[str]]:
+def restore(protected: dict, draft: dict, *, allow_partial: bool = False) -> tuple[dict, list[str]]:
     ensure_protected(protected)
     errors: list[str] = []
     if not isinstance(draft, dict) or not isinstance(draft.get("segments"), list):
@@ -529,7 +529,8 @@ def restore(protected: dict, draft: dict) -> tuple[dict, list[str]]:
         sid = seg["segment_id"]
         draft_seg = by_id.get(sid)
         if draft_seg is None:
-            errors.append(f"missing draft segment: {sid}")
+            if not allow_partial:
+                errors.append(f"missing draft segment: {sid}")
             continue
         translated = draft_seg.get("translation_with_placeholders")
         if not isinstance(translated, str):
@@ -656,7 +657,11 @@ def audit(protected: dict, result: dict) -> dict:
                 errors.append(f"{sid}.{category}: invalid check status")
             if not isinstance(row.get("notes"), str) or not row.get("notes", "").strip():
                 errors.append(f"{sid}.{category}: notes must be nonempty")
-        missing_checks = sorted(REQUIRED_CHECKS - set(categories))
+        # An untranslated segment has no target proposition to audit. Allow an
+        # empty list in honest partial/skeleton results; if checks are supplied,
+        # require the same complete five-category set as any other segment.
+        required_checks = set() if translation_status == "untranslated" and not checks else REQUIRED_CHECKS
+        missing_checks = sorted(required_checks - set(categories))
         if missing_checks:
             errors.append(f"{sid}: missing check categories: {', '.join(missing_checks)}")
         if len(categories) != len(set(categories)):
@@ -699,6 +704,11 @@ def audit(protected: dict, result: dict) -> dict:
         scrubbed = PLACEHOLDER_RE.sub("", translation)
         if "⟦" in scrubbed or "⟧" in scrubbed:
             errors.append(f"{sid}: malformed or incomplete placeholder delimiter remains in translation")
+        if isinstance(translated_status, str) and translated_status in {"partial", "untranslated"}:
+            warnings.append(
+                f"{sid}: literal-token checks skipped because translation_status is {translated_status}"
+            )
+            continue
         token_values = Counter(token["value"] for token in source_seg.get("protected_tokens", []))
         token_categories: dict[str, set[str]] = {}
         for token in source_seg.get("protected_tokens", []):
@@ -885,6 +895,11 @@ def main() -> int:
     r.add_argument("protected")
     r.add_argument("draft")
     r.add_argument("output")
+    r.add_argument(
+        "--allow-partial",
+        action="store_true",
+        help="restore only the draft segments present; still require each supplied placeholder exactly once",
+    )
     a = sub.add_parser("audit")
     a.add_argument("protected")
     a.add_argument("result")
@@ -898,7 +913,11 @@ def main() -> int:
             print(json.dumps({"segments": payload["segment_count"], "protected_tokens": payload["protected_token_count"]}, ensure_ascii=False))
             return 0
         if args.command == "restore":
-            payload, errors = restore(load(args.protected), load(args.draft))
+            payload, errors = restore(
+                load(args.protected),
+                load(args.draft),
+                allow_partial=args.allow_partial,
+            )
             if errors:
                 print(json.dumps({"errors": errors}, ensure_ascii=False, indent=2), file=sys.stderr)
                 return 1

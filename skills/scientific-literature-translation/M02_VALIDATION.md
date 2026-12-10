@@ -11,7 +11,7 @@ The assigned challenge directory contains only `task.md`, `challenge.json`, and 
 - Network not used
 - No model or external translation service used
 - No source document or `GITHUB_URL.txt` modified
-- Tests run with `-B` so no `__pycache__` or `.pyc` remains under `outputs/`
+- Test discovery runs with `-B`; compilation bytecode is redirected outside `outputs/`, and package checks confirm no cache files remain
 
 ## Synthetic fixture
 
@@ -23,10 +23,13 @@ The test fixture has three source segments:
 
 `protect` produced 17 placeholders. The result included three bilingual segments, a one-entry glossary, all five checks per segment, coverage counts, evidence fields, success status, and no uncertainties. It is an interface test, not a formal case answer.
 
+The readable-renderer fixture has two segments (one translated title, one untranslated caption), a glossary term containing a pipe, a change record, and one structured uncertainty. The rendered Markdown keeps source order, shows the untranslated marker, escapes the table pipe, and lists the uncertainty and change record.
+
 ## Commands executed
 
 ```bash
-python3 -B -m py_compile outputs/scripts/translation_guard.py
+PYTHONPYCACHEPREFIX=/tmp/lit-translation-pycache \
+  python3 -m py_compile outputs/scripts/translation_guard.py outputs/scripts/render_bilingual.py
 
 cd outputs
 python3 -B -m unittest discover -s tests -v
@@ -34,7 +37,7 @@ python3 -B -m unittest discover -s tests -v
 
 ## Positive results
 
-- 27 tests passed.
+- 34 tests passed (30 guard tests plus 4 renderer tests).
 - `protect` protected temperatures, lengths, compound concentration units, percentages, statistics, numeric citation contents, author-year years, figure identifiers, scientific notation, LaTeX, code, and URLs/DOIs.
 - `restore` restored every placeholder exactly once and accepted adjacent placeholders.
 - Final audit passed with no errors and no warnings.
@@ -44,6 +47,11 @@ python3 -B -m unittest discover -s tests -v
 - `literal_count` rejected `7` inside `17` and `7.5`, `12.5%` inside `112.5%`, and `95%` inside `195%`.
 - A Pi review regression check confirmed that flexible internal spacing still preserves surrounding prose boundaries: literals in `At 20 °C`, `See Figure 2A`, and `used 5 mg/kg` are found, while embedded substrings such as `At20 °C` and `25 mg/kg` do not satisfy shorter protected tokens.
 - Code and URL/DOI comparisons stayed exact (`foo_bar` ≠ `foobar`, `a_b` ≠ `ab`) while a DOI suffix survived rewriting to a `doi.org` URL.
+- The renderer emitted case ID, direction, scope, status, coverage, evidence paths, glossary, ordered segments, source/translation pairs, trace notes, change record, and uncertainties.
+- The renderer preserved segment order, marked an empty translation as untranslated, escaped a glossary pipe, and wrote both explicit and default output paths.
+- A BOM-prefixed JSON source file was accepted and protected.
+- Default `restore` rejected a draft subset, while `--allow-partial` restored the supplied segment and its literals.
+- `audit` accepted an honest partial result whose untranslated segment used an empty checks array, verified structure/coverage/status, and warned that literal-token checks were skipped for that segment.
 
 ## Negative results
 
@@ -52,6 +60,7 @@ The following cases returned a non-zero status as intended:
 - a changed protected value: `12.5%` → `13%`;
 - a changed unit: `5 cm` → `5 m`;
 - a missing translated segment and inconsistent coverage;
+- a restore draft missing a frozen segment without `--allow-partial`;
 - a malformed placeholder such as `⟦T1⟧`;
 - an unknown placeholder number;
 - a duplicated placeholder;
@@ -61,7 +70,7 @@ The following cases returned a non-zero status as intended:
 - a result that is not a JSON object;
 - a result whose status, check list, or glossary occurrence IDs have the wrong JSON types;
 - a malformed protected manifest, including a duplicate protected placeholder;
-- a BOM-prefixed source file was accepted, not rejected.
+- a non-object result passed to the renderer.
 
 ## Verified claims
 
@@ -74,7 +83,9 @@ The following cases returned a non-zero status as intended:
 - glossary occurrence mismatches are surfaced;
 - duplicate identical literals and adjacent placeholders are handled;
 - conservative Unicode/whitespace formatting variants are accepted without accepting changed digits;
-- malformed JSON shapes produce a structured report or a clean non-zero exit rather than a traceback.
+- malformed JSON shapes produce a structured report or a clean non-zero exit rather than a traceback;
+- `result.json` can be rendered to a readable bilingual Markdown view without dropping untranslated segments, glossary entries, changes, or uncertainties;
+- untranslated segments may omit inapplicable semantic checks, while translated/partial segments still require all five categories.
 
 ## Not verified
 
@@ -82,4 +93,5 @@ The following cases returned a non-zero status as intended:
 - PDF extraction, rendering, OCR, or multi-column ordering in the platform container;
 - semantic equivalence, citation attachment, or term-choice quality beyond manual inspection of the synthetic example;
 - equivalence of translated unit words (for example `cm` → `厘米`) or alternative unit syntax (for example `mg/kg` → `mg kg−1`);
+- the renderer's fidelity beyond mirroring `result.json`; it does not translate, repair, or semantically audit content;
 - performance gains over the platform baseline.

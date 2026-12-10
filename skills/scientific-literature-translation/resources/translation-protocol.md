@@ -2,7 +2,7 @@
 
 This resource expands `SKILL.md`. It supplies process rules, not case facts or prepared answers.
 
-## 1. Source-unit taxonomy
+## 1. Source-unit taxonomy and reading order
 
 | Kind | Unit boundary | Translation rule |
 |---|---|---|
@@ -15,7 +15,13 @@ This resource expands `SKILL.md`. It supplies process rules, not case facts or p
 | footnote | one note | keep attachment to its source marker |
 | reference | one bibliography entry | follow case rule; never invent metadata |
 
-A source unit may cross pages only when the rendered paper clearly shows one continuous paragraph. Record all pages in its locator.
+Reading order is part of the evidence, not a formatting preference:
+
+- extract from the actual source; render only pages whose order or symbols are doubtful;
+- a paragraph may cross a page or column only when the rendered page clearly shows one continuous paragraph, and both locators must be recorded;
+- split paragraphs that extraction merged, but do not split a sentence because a column or page ends;
+- never duplicate a segment to cover two columns; assign it once, in the order a human reads it;
+- before translation, count segments by kind/page and compare against the source so a missing page or column is visible.
 
 ## 2. Relation-preservation matrix
 
@@ -32,7 +38,13 @@ A source unit may cross pages only when the rendered paper clearly shows one con
 | example/simulation | example/simulation | empirical observation |
 | no significant difference | null statistical finding | equivalence or identical effect |
 
-## 3. Coreference ledger
+Claim-strength ladder (do not move a claim up or down without source warrant):
+
+`may < suggest/associated < predict < cause < demonstrate/prove`
+
+A hedge, attribution, or limitation is part of the claim. Removing it strengthens the paper's conclusion.
+
+## 3. Coreference and entity ledger
 
 For each ambiguous pronoun or noun phrase, record:
 
@@ -42,9 +54,9 @@ For each ambiguous pronoun or noun phrase, record:
 - whether the target language can preserve ambiguity;
 - confidence and unresolved note.
 
-Do not silently resolve source ambiguity. If target grammar forces a choice without adequate evidence, use a neutral construction or mark uncertainty.
+Also carry named entities, abbreviations, and recurring methodological labels across batches. Define an abbreviation at its first source definition and use the same expansion/short form thereafter. Do not silently resolve source ambiguity; if grammar forces a choice without evidence, use a neutral construction or mark uncertainty.
 
-## 4. Negation and scope checklist
+## 4. Negation, modality, and scope
 
 Inspect every occurrence of:
 
@@ -55,7 +67,7 @@ Inspect every occurrence of:
 - if, when, under, given, conditional on;
 - however, although, despite, whereas, rather than.
 
-Check which predicate and clause the operator governs. Literal word presence is insufficient.
+Check which predicate and clause the operator governs. Literal word presence is insufficient. In Chinese, be especially careful with 并非/未/无/仅/至少/至多/除非/在……条件下 and with scope over a list or comparison.
 
 ## 5. Citation attachment
 
@@ -67,7 +79,9 @@ A citation is preserved only when it remains attached to the same proposition. V
 4. grouped citations remain grouped unless source structure clearly distinguishes them;
 5. quotation boundaries and speaker/source attribution remain intact.
 
-## 6. Terminology decisions
+Do not merge two claims with different citations, and do not move a citation across a sentence boundary to make the target read more smoothly.
+
+## 6. Terminology decisions and backfill
 
 Use one of four statuses:
 
@@ -76,11 +90,29 @@ Use one of four statuses:
 - `retain_source`: preserve source spelling, optionally explain once if authorized;
 - `unresolved`: do not force a translation; record alternatives and impact.
 
+Maintain occurrences across the whole requested scope, not just the current batch:
+
+| Location | What to verify |
+|---|---|
+| title | key term and claim strength |
+| abstract | same term, abbreviation definition, and result wording |
+| body | every occurrence, including methods and discussion |
+| captions/tables | same term and panel labels |
+| conclusion | same term and no strength drift |
+
+Backfill procedure after the full draft:
+
+1. collect the source terms and their chosen targets;
+2. search translated title, abstract, body, captions, and conclusion for competing renderings;
+3. choose one target per sense, replace earlier variants, and update `occurrence_ids`;
+4. record the decision and affected segments in `change_record`;
+5. keep genuinely distinct senses as separate entries rather than forcing one rendering.
+
 A term may legitimately have different translations only when the source uses distinct senses. Document sense-specific entries rather than allowing uncontrolled variation.
 
 ## 7. Long-document continuity state
 
-Carry this state between batches:
+Carry a compact continuity card between batches:
 
 - current section and rhetorical function;
 - glossary version;
@@ -88,17 +120,18 @@ Carry this state between batches:
 - entities and pronoun antecedents;
 - open cross-page sentence/paragraph;
 - equations/figures/tables currently discussed;
+- active claims, conditions, and comparison baselines;
 - unresolved terminology or extraction issues;
 - last translated source sentence and next source sentence.
 
-Batch boundaries must follow semantic units, not token limits alone.
+Batch boundaries must follow semantic units, not token limits alone. At every page, column, section, and batch boundary, compare the last two source sentences before the boundary with the first two after it. Confirm that nothing is omitted, repeated, or reassigned to the wrong segment.
 
 ## 8. Protected-token boundaries
 
 The helper protects common literal invariants: numbers and common SI/compound units, statistic values/ranges/units, equations/LaTeX, inline/fenced code, numeric citation contents, citation years, cross-reference identifiers, equation numbers, and URLs/DOIs. A statistic's symbol and operator remain translatable (`p = 0.03` → `P值 = 0.03`). It trims sentence punctuation from a URL/DOI, leaves a `doi:` label translatable, permits citation bracket/adjacent-grouping changes, and protects only the year of an author-year citation. It may miss unusual notation, a unit outside its finite list, or a nonstandard identifier. Before translation:
 
 - inspect every protected token in context;
-- add missed formulas, identifiers, gene/protein labels, or exact quotations manually;
+- note missed formulas, identifiers, gene/protein labels, or exact quotations and preserve them by direct comparison;
 - never treat placeholder survival as proof that its semantic attachment is correct;
 - after restoration, verify each literal token occurs once in the correct segment and clause.
 
@@ -118,9 +151,9 @@ Use structured uncertainties for:
 - `scope_ambiguous`
 - `tool_failure`
 
-Each uncertainty needs affected segment IDs, evidence, impact, and the action required for resolution.
+Each uncertainty needs affected segment IDs, evidence, impact, and the action required for resolution. Marking a guess as "uncertain" does not make it a translation; leave unreadable text unguessed.
 
-## 10. Coverage gate
+## 10. Coverage and readable-output gate
 
 A range is complete only when:
 
@@ -129,9 +162,10 @@ A range is complete only when:
 - no segment is `partial` or `untranslated`;
 - all five checks are pass/not_applicable;
 - page and batch boundaries have been reviewed;
-- exclusions are explicitly authorized by scope.
+- exclusions are explicitly authorized by scope;
+- `bilingual.md` contains the same segments in readable order, with every untranslated item marked.
 
-Do not calculate completeness from word count alone.
+Do not calculate completeness from word count alone. A machine JSON that is complete but unreadable is not the only deliverable; a readable file that silently omits paragraphs is not complete.
 
 ## 11. Quality without embellishment
 
@@ -149,9 +183,11 @@ Good scientific translation may restructure syntax but must not:
 
 A partial result should let a reviewer continue immediately. Include:
 
-- last completed segment;
-- affected page/section;
+- last completed segment and next segment;
+- affected page/section and locator;
 - unresolved source image or phrase;
 - alternatives considered;
-- glossary state;
+- glossary/backfill state;
 - exact next action (rerender page, inspect equation, consult domain terminology, or clarify scope).
+
+The `bilingual.md` file should show the completed and incomplete ranges plainly, with the same segment IDs used in `result.json`.

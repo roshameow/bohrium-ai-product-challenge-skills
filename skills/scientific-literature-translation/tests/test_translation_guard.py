@@ -240,6 +240,50 @@ class GuardTests(unittest.TestCase):
         report = json.loads((self.tmp / "variant-audit.json").read_text(encoding="utf-8"))
         self.assertTrue(report["all_structural_and_literal_checks_pass"], report)
 
+    def test_audit_accepts_honest_partial_with_skipped_literal_checks(self) -> None:
+        partial = copy.deepcopy(self.result)
+        partial["status"] = "partial"
+        partial["uncertainties"] = [{
+            "type": "source_unreadable",
+            "segment_ids": ["P3"],
+            "evidence": "synthetic missing equation",
+            "impact": "third segment remains untranslated",
+            "required_resolution": "inspect the rendered equation",
+        }]
+        partial["result"]["coverage"].update({
+            "completed_segment_count": 2,
+            "partial_segment_count": 0,
+            "untranslated_segment_count": 1,
+        })
+        last = partial["result"]["segments"][-1]
+        last["translation"] = ""
+        last["translation_status"] = "untranslated"
+        last["checks"] = []
+        path = write_json(self.tmp / "honest-partial.json", partial)
+        run_guard("audit", self.tmp / "protected.json", path, self.tmp / "honest-partial-audit.json")
+        report = json.loads((self.tmp / "honest-partial-audit.json").read_text(encoding="utf-8"))
+        self.assertTrue(report["all_structural_and_literal_checks_pass"], report)
+        self.assertTrue(any("literal-token checks skipped" in warning for warning in report["warnings"]), report)
+
+    def test_restore_default_requires_all_draft_segments(self) -> None:
+        subset = {"segments": [copy.deepcopy(self.draft["segments"][0])]}
+        proc = run_guard(
+            "restore", self.tmp / "protected.json",
+            write_json(self.tmp / "subset-draft.json", subset),
+            self.tmp / "subset-out.json", expected=1,
+        )
+        self.assertIn("missing draft segment", proc.stderr)
+
+    def test_restore_allow_partial_accepts_subset(self) -> None:
+        subset = {"segments": [copy.deepcopy(self.draft["segments"][0])]}
+        run_guard(
+            "restore", self.tmp / "protected.json",
+            write_json(self.tmp / "subset-draft-ok.json", subset),
+            self.tmp / "subset-out-ok.json", "--allow-partial",
+        )
+        restored = json.loads((self.tmp / "subset-out-ok.json").read_text(encoding="utf-8"))
+        self.assertEqual([segment["segment_id"] for segment in restored["segments"]], ["P1"])
+
     def test_audit_rejects_changed_literal(self) -> None:
         bad = copy.deepcopy(self.result)
         bad["result"]["segments"][0]["translation"] = (
