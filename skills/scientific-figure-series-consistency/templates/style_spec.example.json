@@ -1,0 +1,100 @@
+{
+  "schema_version": "figure-series-style/v1",
+  "style_id": "figure-series/example-case",
+  "version": 1,
+  "frozen": true,
+  "run_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "frozen_spec_sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "reference": {
+    "figure": "inputs/series/series_a.svg",
+    "reason": "declared reference: series_a.svg"
+  },
+  "roles": {
+    "sample": {
+      "role": "sample",
+      "fill": "#d55e00",
+      "stroke": "#222222",
+      "fill_confidence": "explicit",
+      "stroke_confidence": "reference",
+      "fill_observations": ["#ff0000", "#cc0000"],
+      "stroke_observations": ["#000000", "#222222"],
+      "fill_observed_in": ["inputs/series/series_a.svg", "inputs/series/series_b.svg"],
+      "stroke_observed_in": ["inputs/series/series_a.svg", "inputs/series/series_b.svg"],
+      "element_usage": 2,
+      "source": "organiser",
+      "origins": ["palette"]
+    },
+    "control": {
+      "role": "control",
+      "fill": "#0072b2",
+      "stroke": "#222222",
+      "fill_confidence": "explicit",
+      "stroke_confidence": "reference",
+      "fill_observations": ["#0000ff", "#000080"],
+      "stroke_observations": ["#000000", "#222222"],
+      "fill_observed_in": ["inputs/series/series_a.svg", "inputs/series/series_b.svg"],
+      "stroke_observed_in": ["inputs/series/series_a.svg", "inputs/series/series_b.svg"],
+      "element_usage": 2,
+      "source": "organiser",
+      "origins": ["palette"]
+    }
+  },
+  "typography": {
+    "font_family": "DejaVu Sans",
+    "size_tokens": [9.0, 10.0],
+    "size_map": {"9": "9", "10": "10"},
+    "weight_map": {"normal": "400", "bold": "700"},
+    "letter_spacing": "0",
+    "font_style_policy": "preserve"
+  },
+  "strokes": {
+    "width_tokens": ["0.75", "1.5"],
+    "width_map": {"0.8": "0.75", "1.2": "1.5", "1.8": "1.5"},
+    "dash_map": {"4 2": "4 3", "5 3": "4 3"},
+    "dash_signature_map": {"path||||0": "4 3"},
+    "role_dash": {},
+    "linecap": null,
+    "linejoin": null
+  },
+  "markers": {
+    "definitions": [],
+    "size": null,
+    "policy": "preserve marker geometry and size; normalise referenced paint only"
+  },
+  "panel_labels": {
+    "case": "upper",
+    "format": "letter",
+    "font_weight": "700",
+    "font_size": 10.0,
+    "font_family": "DejaVu Sans",
+    "color": null
+  },
+  "colors": {
+    "stroke_default": "#222222",
+    "text_default": null,
+    "background": null
+  },
+  "role_map": {},
+  "export": {
+    "preserve_viewbox": true,
+    "preview_format": "png",
+    "preview_required": true,
+    "preview_scale": 1.0,
+    "dpi": 96
+  },
+  "layout": {
+    "mode": "frozen",
+    "allowed_adjustments": [],
+    "note": "viewBox, transforms, coordinates, node order and node count are frozen"
+  },
+  "protected": ["d", "points", "transform", "viewBox", "x", "y", "width", "height", "id", "class"],
+  "ambiguities": [],
+  "manual_review": [],
+  "provenance": {
+    "source": "inputs/series/style.json",
+    "style_warnings": [],
+    "style_unsupported": [],
+    "reference_selection": "declared reference: series_a.svg"
+  },
+  "applications": {}
+}

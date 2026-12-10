@@ -1,0 +1,36 @@
+{
+  "schema_version": "figure-series-asset-map/v1",
+  "run_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "objects": [
+    {
+      "object_id": "sample_tube",
+      "object_name": "NMR sample tube",
+      "role": "sample",
+      "figure": "inputs/series/series_a.svg",
+      "stage": "sample-prep",
+      "asset": "inputs/assets/sample_tube.svg",
+      "asset_output": "sample_tube.svg",
+      "asset_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "required": true,
+      "status": "resolved",
+      "source": "asset-map:inputs/series/assets_map.json",
+      "normalisation": 3,
+      "used_by": ["inputs/series/series_a.svg"],
+      "usage_verified": true,
+      "stage_verified": true,
+      "stage_verification_method": "organizer stage mapping plus verified asset reference in the declared figure"
+    }
+  ],
+  "unresolved": [],
+  "conflicts": [],
+  "provenance": {
+    "sources": [
+      {
+        "path": "inputs/series/assets_map.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "entries": 1
+      }
+    ],
+    "policy": "organiser mappings and exact SVG references are authoritative; no visually similar asset is substituted"
+  }
+}

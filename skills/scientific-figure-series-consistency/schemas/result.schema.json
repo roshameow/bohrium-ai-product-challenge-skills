@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Figure-series result.json",
+  "type": "object",
+  "required": [
+    "case_id",
+    "status",
+    "figures",
+    "previews",
+    "style_spec",
+    "asset_map",
+    "artifacts",
+    "evidence",
+    "limitations"
+  ],
+  "properties": {
+    "case_id": {"type": ["string", "integer", "number"]},
+    "status": {"enum": ["success", "partial", "failed"]},
+    "summary": {"type": "string"},
+    "figures": {"type": "array", "items": {"type": "string"}},
+    "previews": {"type": "array", "items": {"type": "string"}},
+    "style_spec": {"type": "string"},
+    "asset_map": {"type": "string"},
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "bytes", "sha256", "media_type"],
+        "properties": {
+          "path": {"type": "string"},
+          "bytes": {"type": "integer"},
+          "sha256": {"type": "string"},
+          "media_type": {"type": "string"}
+        }
+      }
+    },
+    "evidence": {"type": "object"},
+    "change_log": {"type": ["string", "array", "object"]},
+    "validation": {"type": ["string", "object"]},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "uncertainties": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array"},
+    "manual_review": {"type": "array"},
+    "run_id": {"type": "string"},
+    "tool_version": {"type": "string"},
+    "contract_adapter": {"type": "object"}
+  },
+  "additionalProperties": true
+}

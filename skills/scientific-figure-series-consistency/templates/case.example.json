@@ -1,0 +1,21 @@
+{
+  "case_id": "example-case",
+  "reference_figure": "series_a.svg",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "figures": {"type": "array", "items": {"type": "string"}},
+      "previews": {"type": "array", "items": {"type": "string"}},
+      "style_spec": {"type": "string"},
+      "asset_map": {"type": "string"},
+      "status": {"type": "string"}
+    },
+    "required": ["figures", "previews", "style_spec", "asset_map", "status"]
+  },
+  "style": "inputs/series/style.json",
+  "asset_map": "inputs/series/assets_map.json",
+  "export": {
+    "preview_required": true,
+    "preview_scale": 1.0
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Frozen figure-series style spec",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "style_id",
+    "version",
+    "frozen",
+    "roles",
+    "typography",
+    "strokes",
+    "panel_labels"
+  ],
+  "properties": {
+    "schema_version": {"const": "figure-series-style/v1"},
+    "style_id": {"type": "string", "minLength": 1},
+    "version": {"type": "integer", "minimum": 1},
+    "frozen": {"type": "boolean"},
+    "run_id": {"type": "string"},
+    "frozen_spec_sha256": {"type": "string"},
+    "reference": {
+      "type": "object",
+      "properties": {
+        "figure": {"type": "string"},
+        "reason": {"type": "string"}
+      }
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "role": {"type": "string"},
+          "fill": {"type": ["string", "null"]},
+          "stroke": {"type": ["string", "null"]},
+          "fill_confidence": {"type": "string"},
+          "stroke_confidence": {"type": "string"},
+          "fill_observations": {"type": "array", "items": {"type": "string"}},
+          "stroke_observations": {"type": "array", "items": {"type": "string"}},
+          "fill_observed_in": {"type": "array", "items": {"type": "string"}},
+          "stroke_observed_in": {"type": "array", "items": {"type": "string"}},
+          "element_usage": {"type": "integer", "minimum": 0},
+          "source": {"type": "string"},
+          "origins": {"type": "array"},
+          "manual_review": {"type": "array"}
+        }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "properties": {
+        "font_family": {"type": "string"},
+        "size_tokens": {"type": "array", "items": {"type": "number"}},
+        "size_map": {"type": "object", "additionalProperties": {"type": "string"}},
+        "weight_map": {"type": "object", "additionalProperties": {"type": "string"}},
+        "letter_spacing": {"type": "string"},
+        "font_style_policy": {"type": "string"}
+      }
+    },
+    "strokes": {
+      "type": "object",
+      "properties": {
+        "width_tokens": {"type": "array", "items": {"type": "string"}},
+        "width_map": {"type": "object", "additionalProperties": {"type": "string"}},
+        "dash_map": {"type": "object", "additionalProperties": {"type": "string"}},
+        "dash_signature_map": {"type": "object", "additionalProperties": {"type": "string"}},
+        "role_dash": {"type": "object", "additionalProperties": {"type": "string"}},
+        "linecap": {"type": ["string", "null"]},
+        "linejoin": {"type": ["string", "null"]}
+      }
+    },
+    "markers": {"type": "object"},
+    "panel_labels": {
+      "type": "object",
+      "properties": {
+        "case": {"type": "string"},
+        "format": {"type": "string"},
+        "font_weight": {"type": "string"},
+        "font_size": {"type": "number"},
+        "font_family": {"type": "string"},
+        "color": {"type": ["string", "null"]}
+      }
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "stroke_default": {"type": ["string", "null"]},
+        "text_default": {"type": ["string", "null"]},
+        "background": {"type": ["string", "null"]}
+      }
+    },
+    "role_map": {"type": "object", "additionalProperties": {"type": "string"}},
+    "export": {"type": "object"},
+    "layout": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string"},
+        "allowed_adjustments": {"type": "array"},
+        "note": {"type": "string"}
+      }
+    },
+    "protected": {"type": "array", "items": {"type": "string"}},
+    "ambiguities": {"type": "array"},
+    "manual_review": {"type": "array"},
+    "provenance": {"type": "object"},
+    "applications": {"type": "object"}
+  },
+  "additionalProperties": true
+}

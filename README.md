@@ -19,6 +19,7 @@ Each directory contains a complete text-only Skill package with its runtime inst
 | Curve-image data recovery and editable redraw | [`challenge-c429b75d`](https://play.bohrium.com/challenge/challenge-c429b75d/guide) | [`skills/curve-image-data-recovery`](skills/curve-image-data-recovery) |
 | Federated search across multiple databases | [`challenge-5c918ff0`](https://play.bohrium.com/challenge/challenge-5c918ff0/guide) | [`skills/federated-evidence-ledger`](skills/federated-evidence-ledger) |
 | Domain-specific Chinese-English terminology database | [`challenge-4ca18f1d`](https://play.bohrium.com/challenge/challenge-4ca18f1d/guide) | [`skills/domain-terminology-database`](skills/domain-terminology-database) |
+| Consistent assets and styling across figure series | [`challenge-c6011c12`](https://play.bohrium.com/challenge/challenge-c6011c12/guide) | [`skills/scientific-figure-series-consistency`](skills/scientific-figure-series-consistency) |
 
 ## Using a Skill
 

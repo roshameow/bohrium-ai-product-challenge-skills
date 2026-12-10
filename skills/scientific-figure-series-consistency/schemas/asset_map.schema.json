@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Reusable figure-series asset map",
+  "type": "object",
+  "required": ["schema_version", "objects"],
+  "properties": {
+    "schema_version": {"const": "figure-series-asset-map/v1"},
+    "run_id": {"type": "string"},
+    "objects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["object_id", "asset", "status"],
+        "properties": {
+          "object_id": {"type": "string"},
+          "object_name": {"type": "string"},
+          "role": {"type": ["string", "null"]},
+          "figure": {"type": ["string", "null"]},
+          "stage": {"type": ["string", "null"]},
+          "asset": {"type": "string"},
+          "asset_output": {"type": "string"},
+          "asset_sha256": {"type": ["string", "null"]},
+          "required": {"type": "boolean"},
+          "status": {"enum": ["resolved", "missing", "unmapped"]},
+          "source": {"type": "string"},
+          "normalisation": {"type": ["integer", "null"]},
+          "used_by": {"type": "array", "items": {"type": "string"}},
+          "usage_verified": {"type": ["boolean", "null"]},
+          "stage_verified": {"type": ["boolean", "null"]},
+          "stage_verification_method": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "unresolved": {"type": "array"},
+    "conflicts": {"type": "array"},
+    "provenance": {"type": "object"}
+  },
+  "additionalProperties": true
+}

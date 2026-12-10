@@ -1,0 +1,49 @@
+{
+  "case_id": "example-case",
+  "status": "success",
+  "summary": "Normalised a series of editable scientific SVG figures with a frozen semantic style spec, preserved structure/geometry/text fingerprints, and exported reusable asset/style configuration.",
+  "figures": ["series_a.svg", "series_b.svg"],
+  "previews": ["series_a.png", "series_b.png"],
+  "style_spec": "style_spec.json",
+  "asset_map": "asset_map.json",
+  "artifacts": [
+    {
+      "path": "series_a.svg",
+      "bytes": 900,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "media_type": "image/svg+xml"
+    }
+  ],
+  "evidence": {
+    "inventory": "evidence/inventory.json",
+    "normalization_report": "evidence/normalization_report.json",
+    "change_log": "evidence/change_log.json",
+    "asset_resolution": "evidence/asset_resolution.json",
+    "style_freeze": "evidence/style_freeze.json",
+    "rendering_report": "evidence/rendering_report.json",
+    "validation_report": "evidence/validation_report.json"
+  },
+  "change_log": "evidence/change_log.json",
+  "validation": "evidence/validation_report.json",
+  "render_report": "evidence/rendering_report.json",
+  "limitations": [],
+  "uncertainties": [],
+  "warnings": [],
+  "manual_review": [],
+  "run_id": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "tool_version": "1.0.0",
+  "schema_version": "figure-series-run/v1",
+  "contract_adapter": {
+    "adapter_version": "1.0.0",
+    "declared_fields": ["figures", "style_spec", "asset_map", "status"],
+    "mapped_fields": {
+      "figures": "figures",
+      "style_spec": "style_spec",
+      "asset_map": "asset_map",
+      "status": "status"
+    },
+    "unmapped_fields": [],
+    "type_notes": [],
+    "required_unmapped": []
+  }
+}
