@@ -1,0 +1,18 @@
+{
+  "brief_version": "2.0",
+  "concept_topics": [
+    "micropore",
+    "mesopore",
+    "macropore",
+    "pore-volume",
+    "specific-surface-area",
+    "adsorption-isotherm"
+  ],
+  "topic_notes": {
+    "specific-surface-area": "Use the general specific-surface-area concept; keep the BET-specific value as a separate narrower concept.",
+    "adsorption-isotherm": "Use the general adsorption-isotherm relation; keep the paired adsorption-desorption curve as a separate concept."
+  },
+  "instructions": "Determine canonical Chinese-English expressions, definitions and boundaries from the supplied source excerpts. No answer table is supplied in this brief.",
+  "fixture_disclosure": "The organizer download omitted the materials/ files. This brief is a submission-authored fixture and is not the omitted organizer brief.",
+  "network_policy": "offline_materials_only"
+}

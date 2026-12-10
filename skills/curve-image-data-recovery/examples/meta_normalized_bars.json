@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "title": "Synthetic normalized vertical bars example",
+  "plot": {
+    "pixel_bounds": {"left": 90, "top": 60, "right": 590, "bottom": 420},
+    "x": {"scale": "linear", "min": 0, "max": 5, "label": "Condition"},
+    "y": {"scale": "normalized", "min": 0, "max": 1, "label": "Fraction of plot height"}
+  },
+  "series": [
+    {"name": "Series A", "type": "bar", "color": "#2ca02c", "baseline": 0.1},
+    {"name": "Series B", "type": "bar", "color": "#ff7f0e", "baseline": 0.1}
+  ],
+  "output_contract": {
+    "task_id": "example-normalized-bars",
+    "expected_series_count": 2,
+    "baseline_policy": "preserve declared nonzero baseline in the redrawn SVG"
+  }
+}

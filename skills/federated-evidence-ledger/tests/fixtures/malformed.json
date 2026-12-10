@@ -1,0 +1,21 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic malformed-record fixture. One valid record and two deliberately malformed records are invented.",
+  "case_id": "synthetic-malformed-001",
+  "research_question": "Synthetic question about retaining malformed records.",
+  "sources": {
+    "publisher_response": {
+      "status": "ok",
+      "records": [
+        {
+          "doi": "10.9999/syn.mal.001",
+          "title": "Synthetic valid record beside malformed rows",
+          "authors": [{"family": "Sigma", "given": "Sam"}],
+          "year": 2020
+        },
+        "synthetic non-object record that must be retained",
+        {"unexpected_field": "synthetic record with no recognized bibliographic field"}
+      ]
+    }
+  }
+}

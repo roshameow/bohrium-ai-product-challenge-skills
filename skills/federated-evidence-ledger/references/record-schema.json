@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Federated Evidence Ledger normalized source record",
+  "type": "object",
+  "required": [
+    "record_id",
+    "source_id",
+    "source_pointer",
+    "input_index",
+    "field_states",
+    "identifiers",
+    "raw_snippet"
+  ],
+  "properties": {
+    "record_id": {"type": "string"},
+    "source_id": {"type": "string"},
+    "source_pointer": {"type": "string"},
+    "input_index": {"type": "integer", "minimum": 0},
+    "active": {"type": "boolean"},
+    "malformed": {"type": "boolean"},
+    "malformed_reason": {"type": ["string", "null"]},
+    "title": {"type": ["string", "null"]},
+    "authors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["display"],
+        "properties": {
+          "family": {"type": "string"},
+          "given": {"type": "string"},
+          "display": {"type": "string"}
+        }
+      }
+    },
+    "year": {"type": ["integer", "null"]},
+    "venue": {"type": ["string", "null"]},
+    "abstract": {"type": ["string", "null"]},
+    "type": {"type": ["string", "null"]},
+    "identifiers": {
+      "type": "object",
+      "properties": {
+        "doi": {"type": ["string", "null"]},
+        "pmid": {"type": ["string", "null"]},
+        "pmcid": {"type": ["string", "null"]},
+        "arxiv": {"type": ["string", "null"]}
+      }
+    },
+    "other_ids": {"type": "array"},
+    "field_states": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": ["present", "missing", "unknown", "conflicting", "not_applicable"]
+      }
+    },
+    "field_sources": {
+      "type": "object",
+      "description": "Candidates with source pointer/raw field; cluster output adds winner/rule/alternatives."
+    },
+    "relations": {"type": "array"},
+    "warnings": {"type": "array"},
+    "raw_field_names": {"type": "array", "items": {"type": "string"}},
+    "raw_snippet": {
+      "type": "string",
+      "description": "Bounded serialized source fragment for audit, not an authorization to republish full payloads."
+    }
+  }
+}

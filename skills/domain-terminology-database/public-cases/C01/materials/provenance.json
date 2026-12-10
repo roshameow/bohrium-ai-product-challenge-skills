@@ -1,0 +1,11 @@
+{
+  "records": [
+    {
+      "record_id": "LAB-NOTE-01",
+      "kind": "personal_note",
+      "text": "回滞环=hysteresis loop? 待找正式来源。",
+      "status": "unverified",
+      "action": "keep as pending candidate; do not promote from the note alone"
+    }
+  ]
+}

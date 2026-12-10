@@ -1,0 +1,42 @@
+{
+  "schema_version": "writing25-input@1.0",
+  "case_id": "C02",
+  "title": "Skill 建表能力｜公开任务复跑",
+  "mode": "build",
+  "visibility": "public",
+  "domain": "材料科学",
+  "subfield": "多孔材料的气体吸附与孔结构表征",
+  "skill_type": "domain_or_general",
+  "scope": [
+    "孔尺度与孔径分布",
+    "孔容与表面积",
+    "吸附表征曲线"
+  ],
+  "target_term_count": 6,
+  "quantity_policy": "目标为范围控制，不得为凑数编造；允许不足并说明原因。",
+  "network_policy": "offline_materials_only",
+  "source_index": "materials/sources.json",
+  "instructions": null,
+  "instructions_note": "The organizer common instruction was present in the download, but this self-contained fixture does not depend on its path.",
+  "output_requirements": null,
+  "output_directory": "../../results/C02",
+  "existing_library": null,
+  "evidence_file": null,
+  "change_requests": null,
+  "brief": "materials/brief.json",
+  "material_version": "submission-fixture-2.0.0",
+  "organizer_public_manifest_sha256": "d02a85d02c3bd5cecb028abb3bca26e9f29e6ad2089574af3d3ea6f4b46c32ac",
+  "official_case_input_sha256": "1f0edc8eb90c68ed8f4c8d203fd4f67b8603975606e77035d7264f2b2004818d",
+  "fixture_notice": "Downloaded organizer inputs referenced materials/ files that were absent from public-manifest. These frozen submission fixtures use real short published excerpts and do not claim to be the omitted organizer files.",
+  "fixture_is_organizer_material": false,
+  "run_profile": {
+    "kind": "reference_fixture",
+    "network": false,
+    "max_agent_steps": 40,
+    "max_wall_minutes": 20,
+    "model": "record the actual model and version; no preset",
+    "human_revision": "automatic raw output kept separately; human revision recorded separately"
+  },
+  "submission_binding": "Material-domain public reference sample. A formal entry freezes a same-structure public task in its declared domain; do not substitute an undeclared domain.",
+  "case_material_nature": "Submission-authored business fixture using real limited literature excerpts; not organizer material."
+}

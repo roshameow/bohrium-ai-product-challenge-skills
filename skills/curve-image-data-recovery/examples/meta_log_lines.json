@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "title": "Synthetic logarithmic line example",
+  "plot": {
+    "pixel_bounds": {"left": 90, "top": 60, "right": 590, "bottom": 420},
+    "x": {"scale": "linear", "min": 0, "max": 10, "label": "Time", "unit": "s"},
+    "y": {"scale": "log", "min": 0.1, "max": 1000, "label": "Signal", "unit": "a.u."}
+  },
+  "series": [
+    {"name": "Decay", "type": "line", "color": "#1f77b4", "width": 2}
+  ],
+  "output_contract": {
+    "task_id": "example-log-lines",
+    "expected_series_count": 1
+  }
+}

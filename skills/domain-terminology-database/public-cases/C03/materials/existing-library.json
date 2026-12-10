@@ -1,0 +1,110 @@
+{
+  "library_version": "0.9.0-simulated",
+  "provenance": "Submission-authored audit fixture; not an organizer answer and not a prior contestant result.",
+  "terms": [
+    {
+      "term_id": "PM-GAS-001",
+      "zh": "微孔",
+      "en": "micropore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "小于2 nm的孔。",
+      "usage_boundary": "未记录约值和孔宽口径。",
+      "aliases": [],
+      "evidence_ids": [
+        "OLD-E01"
+      ],
+      "status": "collected",
+      "status_reason": "旧表收录"
+    },
+    {
+      "term_id": "PM-GAS-002",
+      "zh": "介孔",
+      "en": "mesopore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "2-50 nm的孔。",
+      "usage_boundary": "未说明中孔别名。",
+      "aliases": [
+        "中孔"
+      ],
+      "evidence_ids": [
+        "OLD-E02"
+      ],
+      "status": "collected",
+      "status_reason": "旧表收录"
+    },
+    {
+      "term_id": "PM-GAS-003",
+      "zh": "大孔",
+      "en": "macropore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "大于50 nm的孔。",
+      "usage_boundary": "未说明宏孔别名。",
+      "aliases": [
+        "宏孔"
+      ],
+      "evidence_ids": [
+        "OLD-E03"
+      ],
+      "status": "collected",
+      "status_reason": "旧表收录"
+    },
+    {
+      "term_id": "PM-GAS-004",
+      "zh": "孔容",
+      "en": "porosity",
+      "subfield": "孔容与表面积",
+      "definition": "孔的总体积或比例。",
+      "usage_boundary": "旧表混淆体积量与比例量。",
+      "aliases": [
+        "孔体积"
+      ],
+      "evidence_ids": [
+        "OLD-E04"
+      ],
+      "status": "collected",
+      "status_reason": "需核对中英对应"
+    },
+    {
+      "term_id": "PM-GAS-005",
+      "zh": "BET比表面积",
+      "en": "BET surface area",
+      "subfield": "孔容与表面积",
+      "definition": "BET方法得到的面积。",
+      "usage_boundary": "未区分一般比表面积与模型限定量。",
+      "aliases": [],
+      "evidence_ids": [
+        "OLD-E05"
+      ],
+      "status": "collected",
+      "status_reason": "旧表收录"
+    },
+    {
+      "term_id": "PM-GAS-006",
+      "zh": "吸附-脱附等温线",
+      "en": "adsorption-desorption isotherm",
+      "subfield": "吸附表征曲线",
+      "definition": "吸附和脱附曲线。",
+      "usage_boundary": "未记录吸附等温线单支概念。",
+      "aliases": [],
+      "evidence_ids": [
+        "OLD-E06"
+      ],
+      "status": "collected",
+      "status_reason": "旧表收录"
+    },
+    {
+      "term_id": "PM-GAS-006-DUP",
+      "zh": "吸附脱附等温线",
+      "en": "adsorption-desorption isotherms",
+      "subfield": "吸附表征曲线",
+      "definition": "吸脱附曲线。",
+      "usage_boundary": "与PM-GAS-006重复。",
+      "aliases": [],
+      "evidence_ids": [
+        "OLD-E07"
+      ],
+      "status": "collected",
+      "status_reason": "疑似重复词形"
+    }
+  ]
+}

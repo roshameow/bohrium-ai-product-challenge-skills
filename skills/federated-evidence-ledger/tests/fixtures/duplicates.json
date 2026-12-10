@@ -1,0 +1,234 @@
+{
+  "_synthetic": true,
+  "_note": "Entirely synthetic fixture. DOIs use the reserved 10.9999 prefix; titles, authors, venues, and findings are invented for interface testing only.",
+  "case_id": "synthetic-duplicates-001",
+  "research_question": "Which synthetic studies evaluate federated literature search and metadata reconciliation?",
+  "search_terms": ["federated search", "metadata reconciliation", "deduplication"],
+  "year_from": 2015,
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {"type": "string"},
+      "run_status": {"type": "string", "enum": ["complete", "partial", "failed"]},
+      "research_summary": {"type": "string"},
+      "candidates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {"type": "string"},
+            "doi": {"type": "string"},
+            "year": {"type": "integer"},
+            "sources": {"type": "array"},
+            "merge_decision": {"type": "string"},
+            "review_status": {"type": "string"},
+            "confidence": {"type": "string"}
+          }
+        }
+      },
+      "coverage": {
+        "type": "object",
+        "properties": {
+          "requested_sources": {"type": "array"},
+          "sources_present": {"type": "array"},
+          "gaps": {"type": "array"}
+        }
+      },
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    },
+    "required": ["case_id", "run_status", "candidates", "coverage", "uncertainties", "changes"]
+  },
+  "sources": {
+    "crossref": {
+      "status": "ok",
+      "capabilities": {
+        "query_fields": ["query.bibliographic", "query.author"],
+        "pagination": {"type": "offset", "page_size": 50, "max_pages": 2}
+      },
+      "records": [
+        {
+          "DOI": "10.9999/syn.2020.001",
+          "title": ["Synthetic federated search evaluation in small cohorts"],
+          "author": [
+            {"family": "Alpha", "given": "Ada"},
+            {"family": "Beta", "given": "Bo"}
+          ],
+          "issued": {"date-parts": [[2020, 3, 1]]},
+          "container-title": ["Journal of Synthetic Evidence"],
+          "type": "journal-article",
+          "abstract": "Synthetic abstract: a federated search workflow was evaluated on invented records."
+        },
+        {
+          "DOI": "10.9999/syn.2021.002",
+          "title": ["Synthetic biomarker reproducibility across laboratories"],
+          "author": [
+            {"family": "Gamma", "given": "Gia"},
+            {"family": "Delta", "given": "Dee"}
+          ],
+          "issued": {"date-parts": [[2021]]},
+          "container-title": ["Synthetic Reproducibility Letters"],
+          "type": "journal-article"
+        },
+        {
+          "DOI": "10.9999/syn.2019.003",
+          "title": ["Synthetic multi-source deduplication for evidence synthesis"],
+          "author": [
+            {"family": "Epsilon", "given": "Eli"},
+            {"family": "Zeta", "given": "Zoe"},
+            {"family": "Eta", "given": "Eve"}
+          ],
+          "issued": {"date-parts": [[2019]]},
+          "container-title": ["Journal of Synthetic Methods"],
+          "type": "journal-article"
+        },
+        {
+          "DOI": "10.9999/syn.2019.031",
+          "title": ["Synthetic multi-source deduplication for evidence synthesis"],
+          "author": [
+            {"family": "Theta", "given": "Theo"},
+            {"family": "Iota", "given": "Ivy"}
+          ],
+          "issued": {"date-parts": [[2019]]},
+          "container-title": ["Synthetic Methods Quarterly"],
+          "type": "journal-article"
+        },
+        {
+          "DOI": "10.9999/syn.2018.004",
+          "title": ["Synthetic cohort metadata reconciliation"],
+          "author": [{"family": "Kappa", "given": "Kay"}],
+          "issued": {"date-parts": [[2018]]},
+          "container-title": ["Synthetic Journal A"],
+          "type": "journal-article",
+          "abstract": "Synthetic abstract version A."
+        }
+      ]
+    },
+    "europe_pmc": {
+      "status": "ok",
+      "capabilities": {
+        "query_fields": ["TITLE_ABS", "AUTH", "PUB_YEAR"],
+        "pagination": {"type": "cursor", "page_size": 25, "max_pages": 2}
+      },
+      "records": [
+        {
+          "doi": "10.9999/syn.2020.001",
+          "title": "Synthetic federated search evaluation in small cohorts.",
+          "authorList": {
+            "author": [
+              {"fullName": "Ada Alpha", "lastName": "Alpha", "firstName": "Ada"},
+              {"fullName": "Bo Beta", "lastName": "Beta", "firstName": "Bo"}
+            ]
+          },
+          "pubYear": 2020,
+          "journalTitle": "Journal of Synthetic Evidence",
+          "pubType": "research-article",
+          "abstractText": "Synthetic abstract from a second database."
+        },
+        {
+          "doi": "10.9999/syn.2021.999",
+          "title": "Synthetic biomarker reproducibility across laboratories",
+          "authorList": {
+            "author": [
+              {"fullName": "Gia Gamma", "lastName": "Gamma"},
+              {"fullName": "Dee Delta", "lastName": "Delta"}
+            ]
+          },
+          "pubYear": 2021,
+          "journalTitle": "Synthetic Reproducibility Letters",
+          "pubType": "research-article"
+        },
+        {
+          "title": "Synthetic multi-source deduplication for evidence synthesis",
+          "authorList": {
+            "author": [
+              {"fullName": "Eli Epsilon", "lastName": "Epsilon"},
+              {"fullName": "Zoe Zeta", "lastName": "Zeta"}
+            ]
+          },
+          "pubYear": 2020,
+          "journalTitle": "Journal of Synthetic Methods",
+          "pubType": "research-article"
+        },
+        {
+          "doi": "10.9999/syn.2019.032",
+          "title": "Synthetic multi-source deduplication for evidence synthesis",
+          "authorList": {
+            "author": [
+              {"fullName": "Jo Jota", "lastName": "Jota"},
+              {"fullName": "Kim Kappa", "lastName": "Kappa"}
+            ]
+          },
+          "pubYear": 2019,
+          "journalTitle": "Synthetic Methods Quarterly",
+          "pubType": "research-article"
+        },
+        {
+          "doi": "10.9999/syn.2018.004",
+          "title": "Synthetic cohort metadata reconciliation",
+          "authorList": {
+            "author": [{"fullName": "Kay Kappa", "lastName": "Kappa"}]
+          },
+          "pubYear": 2019,
+          "journalTitle": "Synthetic Journal B",
+          "pubType": "research-article",
+          "abstractText": "Synthetic abstract version B."
+        },
+        {
+          "doi": "10.9999/syn.2017.007",
+          "title": "Synthetic retracted study of invented screening rules",
+          "authorList": {
+            "author": [{"fullName": "Lee Lambda", "lastName": "Lambda"}]
+          },
+          "pubYear": 2017,
+          "journalTitle": "Synthetic Retraction Examples",
+          "pubType": "research-article",
+          "is_retracted": true,
+          "update_to": "10.9999/syn.2018.008"
+        }
+      ]
+    },
+    "publisher_response": {
+      "status": "ok",
+      "capabilities": {
+        "query_fields": ["q"],
+        "query_param": "q",
+        "pagination": {"type": "offset", "page_size": 20, "max_pages": 1},
+        "unsupported_fields": ["pmid"]
+      },
+      "records": [
+        {
+          "doi": "10.9999/syn.2022.005",
+          "title": "Synthetic publisher-only record with sparse metadata",
+          "abstract": "Synthetic publisher abstract.",
+          "source": "Synthetic Publisher Platform"
+        },
+        {
+          "doi": "10.9999/syn.2023.006",
+          "title": "Synthetic record with explicit unknown year",
+          "year": "unknown",
+          "journal": null,
+          "authors": [{"family": "Mu", "given": "Mia"}]
+        }
+      ]
+    },
+    "reference_graph": {
+      "status": "ok",
+      "mode": "reference",
+      "capabilities": {
+        "supports_reference_traversal": true,
+        "pagination": {"type": "iteration", "max_iterations": 2}
+      },
+      "records": [
+        {
+          "title": "Synthetic reference-graph node without a DOI",
+          "authors": [{"family": "Nu", "given": "Nia"}],
+          "year": 2022,
+          "venue": "Synthetic Conference on Graphs",
+          "relation": "cited_by_seed"
+        }
+      ]
+    }
+  }
+}

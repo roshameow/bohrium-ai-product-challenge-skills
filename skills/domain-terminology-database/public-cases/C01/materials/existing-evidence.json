@@ -1,0 +1,75 @@
+{
+  "legacy_disclosure": "Simulated legacy evidence records. Their quote fields are placeholders, not literature quotations, and they are never reused as final evidence.",
+  "evidence": [
+    {
+      "evidence_id": "OLD-E01",
+      "term_id": "PM-GAS-001",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": "X-LIU-CLASS-ZH",
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E02",
+      "term_id": "PM-GAS-002",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": "X-LIU-CLASS-ZH",
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E03",
+      "term_id": "PM-GAS-003",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": "X-LIU-CLASS-ZH",
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E04",
+      "term_id": "PM-GAS-004",
+      "source_id": "LAB-NOTE-01",
+      "excerpt_id": null,
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E05",
+      "term_id": "PM-GAS-005",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": null,
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E06",
+      "term_id": "PM-GAS-006",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": null,
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    },
+    {
+      "evidence_id": "OLD-E07",
+      "term_id": "PM-GAS-006-DUP",
+      "source_id": "SRC-CN-LIU-2015",
+      "excerpt_id": null,
+      "quote": "旧表引用占位；需由当前运行重新关联真实短引文。",
+      "locator": "旧表记录",
+      "support_type": "term_usage",
+      "concept_note": "模拟旧表证据，不能直接作为最终证据。"
+    }
+  ]
+}

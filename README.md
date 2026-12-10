@@ -16,6 +16,9 @@ Each directory contains a complete text-only Skill package with its runtime inst
 | Citation and fact checking | [`challenge-cbe96f01`](https://play.bohrium.com/challenge/challenge-cbe96f01/guide) | [`skills/citation-fact-checking`](skills/citation-fact-checking) |
 | Experimental protocol feasibility assessment | [`challenge-2e2c5820`](https://play.bohrium.com/challenge/challenge-2e2c5820/guide) | [`skills/experimental-protocol-feasibility`](skills/experimental-protocol-feasibility) |
 | Research data visualization | [`challenge-9562cc8d`](https://play.bohrium.com/challenge/challenge-9562cc8d/guide) | [`skills/research-data-visualization`](skills/research-data-visualization) |
+| Curve-image data recovery and editable redraw | [`challenge-c429b75d`](https://play.bohrium.com/challenge/challenge-c429b75d/guide) | [`skills/curve-image-data-recovery`](skills/curve-image-data-recovery) |
+| Federated search across multiple databases | [`challenge-5c918ff0`](https://play.bohrium.com/challenge/challenge-5c918ff0/guide) | [`skills/federated-evidence-ledger`](skills/federated-evidence-ledger) |
+| Domain-specific Chinese-English terminology database | [`challenge-4ca18f1d`](https://play.bohrium.com/challenge/challenge-4ca18f1d/guide) | [`skills/domain-terminology-database`](skills/domain-terminology-database) |
 
 ## Using a Skill
 

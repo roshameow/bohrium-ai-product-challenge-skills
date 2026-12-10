@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Self-tests for the federated evidence ledger Skill.
+
+Run from the package root:
+    python3 tests/run_tests.py
+
+Every fixture is synthetic. The tests use only the standard library and a
+temporary output directory; no network access or credentials are required.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.dont_write_bytecode = True
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SCRIPTS = os.path.join(ROOT, "scripts")
+if SCRIPTS not in sys.path:
+    sys.path.insert(0, SCRIPTS)
+
+import fedlib  # noqa: E402
+import federated_search  # noqa: E402
+
+FIXTURES = os.path.join(HERE, "fixtures")
+
+
+def load(name):
+    with open(os.path.join(FIXTURES, name), "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+class BaseCase(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="fedlib-test-")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_case(self, name, subdir="out"):
+        case = load(name)
+        out = os.path.join(self.tmp, subdir)
+        outcome = fedlib.run_pipeline(case, out)
+        with open(os.path.join(out, "substantive_result.json"), encoding="utf-8") as f:
+            substantive = json.load(f)
+        with open(os.path.join(out, "result.json"), encoding="utf-8") as f:
+            result = json.load(f)
+        return case, out, substantive, result, outcome
+
+    @staticmethod
+    def pair(substantive, a, b):
+        for p in substantive["deduplication"]["pair_reports"]:
+            if {p["record_a"], p["record_b"]} == {a, b}:
+                return p
+        return None
+
+    @staticmethod
+    def cluster_for(substantive, record_id):
+        for c in substantive["cluster_details"]:
+            if record_id in c["member_record_ids"]:
+                return c
+        return None
+
+
+class TestDuplicatesAndMerge(BaseCase):
+    def test_exact_doi_duplicate_auto_merges(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        p = self.pair(s, "r0001", "r0006")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["decision"], "auto_merge")
+        self.assertEqual(p["rule"], "shared_persistent_identifier")
+        c = self.cluster_for(s, "r0001")
+        self.assertEqual(c["decision"], "auto_merge")
+        self.assertEqual(set(c["source_ids"]), {"crossref", "europe_pmc"})
+        self.assertEqual(c["identifiers"]["doi"]["values"][0]["value"],
+                         "10.9999/syn.2020.001")
+
+    def test_doi_conflict_is_not_merged(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        p = self.pair(s, "r0002", "r0007")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["decision"], "manual_review")
+        self.assertEqual(p["rule"], "identifier_conflict")
+        self.assertNotEqual(self.cluster_for(s, "r0002")["cluster_id"],
+                            self.cluster_for(s, "r0007")["cluster_id"])
+        self.assertTrue(p["identifier_conflicts"])
+
+    def test_fuzzy_probable_duplicate_goes_to_manual_review(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        p = self.pair(s, "r0003", "r0008")
+        self.assertIsNotNone(p)
+        self.assertEqual(p["decision"], "manual_review")
+        self.assertEqual(p["rule"], "fuzzy_probable_duplicate")
+        self.assertGreaterEqual(p["components"]["title"], 0.9)
+        self.assertGreaterEqual(p["components"]["author_overlap"], 0.5)
+        self.assertEqual(p["components"]["year_diff"], 1)
+        self.assertNotEqual(self.cluster_for(s, "r0003")["cluster_id"],
+                            self.cluster_for(s, "r0008")["cluster_id"])
+
+    def test_similar_title_only_never_auto_merges(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        p = self.pair(s, "r0003", "r0004")
+        self.assertIsNotNone(p)
+        self.assertNotEqual(p["decision"], "auto_merge")
+        self.assertEqual(p["decision"], "distinct")
+        self.assertEqual(p["components"]["author_overlap"], 0.0)
+        self.assertIn("disjoint", p["rule"])
+
+    def test_metadata_conflict_keeps_winner_and_alternatives(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        c = self.cluster_for(s, "r0005")
+        self.assertEqual(c["decision"], "auto_merge")
+        for field in ("year", "venue", "abstract"):
+            self.assertEqual(c["fields"][field]["state"], "conflicting")
+            self.assertIsNotNone(c["fields"][field]["winner"])
+            self.assertTrue(c["fields"][field]["alternatives"])
+            self.assertIn("majority", c["fields"][field]["rule"])
+
+    def test_retraction_and_version_relations_remain_visible(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        c = self.cluster_for(s, "r0011")
+        kinds = {r["kind"] for r in c["relations"]}
+        self.assertIn("retraction", kinds)
+        self.assertIn("update_to", kinds)
+        self.assertTrue(any("retraction" in f for f in c["flags"]))
+
+
+class TestNormalizationAndCoverage(BaseCase):
+    def test_missing_unknown_and_not_applicable_are_distinct(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        r12 = next(r for r in s["source_records"] if r["record_id"] == "r0012")
+        r13 = next(r for r in s["source_records"] if r["record_id"] == "r0013")
+        self.assertEqual(r12["field_states"]["year"], "missing")
+        self.assertEqual(r12["field_states"]["venue"], "missing")
+        self.assertEqual(r12["field_states"]["pmid"], "not_applicable")
+        self.assertEqual(r13["field_states"]["year"], "unknown")
+        self.assertEqual(r13["field_states"]["venue"], "unknown")
+        self.assertIsNone(r13["year"])
+        self.assertIsNone(r13["venue"])
+
+    def test_unique_to_source_and_overlap_matrix(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        cov = s["coverage"]
+        self.assertTrue(cov["unique_to_source"]["publisher_response"])
+        self.assertTrue(cov["unique_to_source"]["reference_graph"])
+        matrix = cov["overlap_matrix"]
+        self.assertGreaterEqual(matrix["crossref"]["europe_pmc"], 2)
+        self.assertEqual(matrix["publisher_response"]["crossref"], 0)
+        self.assertIn("not global recall", cov["scope_statement"])
+
+    def test_query_plans_are_source_specific(self):
+        _, out, _, _, _ = self.run_case("duplicates.json")
+        with open(os.path.join(out, "query_plans.json"), encoding="utf-8") as f:
+            plans = json.load(f)
+        by_source = {p["source_id"]: p for p in plans["plans"]}
+        self.assertIn("query.bibliographic", by_source["crossref"]["query_expression"])
+        self.assertIn("TITLE_ABS", by_source["europe_pmc"]["query_expression"])
+        self.assertIn("q=", by_source["publisher_response"]["query_expression"])
+        self.assertEqual(by_source["reference_graph"]["mode"], "reference")
+        expressions = [p["query_expression"] for p in plans["plans"]
+                       if p["query_expression"]]
+        self.assertEqual(len(expressions), len(set(expressions)))
+
+    def test_coverage_has_no_global_recall_claim(self):
+        _, _, s, _, _ = self.run_case("duplicates.json")
+        text = json.dumps(s).lower()
+        self.assertIn("not global recall", text)
+        for phrase in ("complete global coverage", "all publications in",
+                       "we found every paper"):
+            self.assertNotIn(phrase, text)
+
+    def test_non_latin_title_and_author_survive_normalization(self):
+        source = {
+            "source_id": "local_import", "kind": "local",
+            "capabilities": {"fields": ["title", "authors", "year"]},
+            "priority_rank": 0,
+        }
+        rec = fedlib.normalize_record(
+            {"title": "合成催化剂循环稳定性", "authors": ["刘示例"], "year": 2024},
+            source, 0, "/records/0")
+        self.assertIn("合成催化剂", rec["title_normalized"])
+        self.assertTrue(rec["author_keys"])
+
+    def test_fuzzy_candidate_block_survives_small_title_edit(self):
+        source = {
+            "source_id": "local_import", "kind": "local",
+            "capabilities": {"fields": ["title", "authors", "year"]},
+            "priority_rank": 0,
+        }
+        a = fedlib.normalize_record(
+            {"title": "Synthetic adaptive catalyst cycling stability",
+             "authors": ["A Example"], "year": 2024}, source, 0, "/records/0")
+        b = fedlib.normalize_record(
+            {"title": "Synthetic adaptive catalyst long term cycling stability",
+             "authors": ["A Example"], "year": 2024}, source, 1, "/records/1")
+        pairs, truncated = fedlib.candidate_pairs([a, b])
+        self.assertFalse(truncated)
+        self.assertIn((0, 1), pairs)
+
+
+class TestFailureAndStates(BaseCase):
+    def test_partial_source_failure_preserves_successful_records(self):
+        _, out, s, result, _ = self.run_case("failure.json")
+        self.assertEqual(s["status"], "partial")
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(s["counts"]["source_records"], 2)
+        self.assertEqual(s["counts"]["clusters"], 1)
+        gap_sources = {g["source_id"] for g in s["coverage"]["gaps"]
+                       if g["type"] == "source_failure"}
+        self.assertEqual(gap_sources, {"europe_pmc", "publisher_response"})
+        issue_types = {i["type"] for i in s["run_issues"]}
+        self.assertIn("source_failed", issue_types)
+        self.assertTrue(any("retry" in g["action"].lower()
+                            for g in s["coverage"]["gaps"]))
+        with open(os.path.join(out, "result.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["case_id"], "synthetic-failure-001")
+
+    def test_incremental_import_batches_and_merge(self):
+        _, _, s, _, _ = self.run_case("incremental.json")
+        self.assertEqual(s["imports"]["total_batches"], 2)
+        self.assertEqual([b["batch_id"] for b in s["imports"]["batches"]],
+                         ["batch-1", "batch-2"])
+        self.assertEqual(s["counts"]["clusters"], 2)
+        merged = self.cluster_for(s, "r0001")
+        self.assertEqual(set(merged["member_record_ids"]), {"r0001", "r0002"})
+        self.assertEqual(merged["fields"]["abstract"]["state"], "present")
+        self.assertEqual(merged["fields"]["abstract"]["winner"]["source_id"],
+                         "local_import")
+
+    def test_zero_results_are_honest(self):
+        _, _, s, result, _ = self.run_case("zero.json")
+        self.assertEqual(s["status"], "complete")
+        self.assertEqual(s["counts"]["clusters"], 0)
+        self.assertEqual(result["results"], [])
+        self.assertTrue(result["uncertainty"]["zero_results"])
+        self.assertTrue(any(g["type"] == "zero_records_in_snapshot"
+                            for g in s["coverage"]["gaps"]))
+        self.assertEqual(result["case_id"], "synthetic-zero-001")
+
+    def test_malformed_records_are_retained(self):
+        _, _, s, result, _ = self.run_case("malformed.json")
+        self.assertEqual(s["counts"]["source_records"], 3)
+        self.assertEqual(s["counts"]["malformed_records"], 2)
+        self.assertEqual(s["status"], "partial")
+        pointers = {r["source_pointer"] for r in s["source_records"]}
+        self.assertIn("/sources/publisher_response/records/1", pointers)
+        self.assertIn("/sources/publisher_response/records/2", pointers)
+        self.assertTrue(all(r["raw_snippet"] for r in s["source_records"]))
+        self.assertEqual(result["status"], "partial")
+
+
+class TestDeterminismAndContracts(BaseCase):
+    def test_repeated_run_is_byte_identical(self):
+        case = load("duplicates.json")
+        out1 = os.path.join(self.tmp, "a")
+        out2 = os.path.join(self.tmp, "b")
+        fedlib.run_pipeline(case, out1)
+        fedlib.run_pipeline(json.loads(json.dumps(case)), out2)
+        for name in ("result.json", "substantive_result.json",
+                     "clusters.jsonl", "coverage_report.json",
+                     "query_plans.json"):
+            with open(os.path.join(out1, name), "rb") as f:
+                a = f.read()
+            with open(os.path.join(out2, name), "rb") as f:
+                b = f.read()
+            self.assertEqual(a, b, "%s is not deterministic" % name)
+
+    def test_custom_contract_preserves_fields_and_flags_partial(self):
+        _, _, s, result, _ = self.run_case("contract-custom.json")
+        self.assertEqual(result["case_id"], "synthetic-contract-001")
+        for field in ("case_id", "custom_metric", "narrative", "papers",
+                      "source_coverage", "uncertainties", "run_status"):
+            self.assertIn(field, result)
+        self.assertIsInstance(result["papers"], list)
+        self.assertIsInstance(result["papers"][0], dict)
+        self.assertIn("title", result["papers"][0])
+        self.assertIsInstance(result["source_coverage"], dict)
+        self.assertIsInstance(result["source_coverage"]["crossref"], dict)
+        self.assertEqual(result["source_coverage"]["europe_pmc"]["status"],
+                         "not_supplied")
+        self.assertEqual(result["run_status"], "partial")
+        self.assertEqual(s["status"], "partial")
+
+    def test_default_contract_has_status_evidence_uncertainty_changes(self):
+        _, out, _, result, _ = self.run_case("incremental.json")
+        for field in ("case_id", "status", "result", "evidence",
+                      "uncertainty", "changes"):
+            self.assertIn(field, result)
+        with open(os.path.join(out, "contract_mapping.json"), encoding="utf-8") as f:
+            mapping = json.load(f)
+        self.assertEqual(mapping["mapping_status"], "absent")
+
+    def test_validate_command_accepts_duplicates_result(self):
+        case = load("duplicates.json")
+        out = os.path.join(self.tmp, "validated")
+        fedlib.run_pipeline(case, out)
+        code = federated_search.main([
+            "validate", "--case", os.path.join(FIXTURES, "duplicates.json"),
+            "--result", os.path.join(out, "result.json")])
+        self.assertEqual(code, 0)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

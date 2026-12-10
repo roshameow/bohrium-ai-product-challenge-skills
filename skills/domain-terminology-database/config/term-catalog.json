@@ -1,0 +1,425 @@
+{
+  "schema_version": "traceable-terminology-catalog/v2",
+  "catalog_version": "2.0.0",
+  "domain": "材料科学",
+  "subfield": "多孔材料的气体吸附与孔结构表征",
+  "scope": [
+    "孔尺度与孔径分布",
+    "孔容与表面积",
+    "吸附表征曲线"
+  ],
+  "boundary_policy": [
+    "Pore-class limits are approximate IUPAC conventions stated in terms of pore width, not sharp instrumental cut-offs.",
+    "Pore volume is a volume quantity; porosity is a dimensionless volume ratio. They are never aliases.",
+    "Specific surface area is the general quantity; BET surface area is one model-specific reported value and is narrower.",
+    "Adsorption isotherm is the general relation and may describe the adsorption branch alone; adsorption-desorption isotherm explicitly includes both branches.",
+    "Hysteresis-loop shape is a structural clue, not a unique pore-geometry classifier."
+  ],
+  "source_policy": "Only short attributed quotations and locators are stored. Full papers, figures and paywalled attachments are not redistributed. Case runs are offline.",
+  "terms": [
+    {
+      "term_id": "PM-GAS-001",
+      "topic": "micropore",
+      "zh": "微孔",
+      "en": "micropore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽不超过约 2 nm 的孔。",
+      "usage_boundary": "约 2 nm 是约定边界；原始中文文献写作 <2 nm，IUPAC 用 about 2 nm。依据是孔宽（pore width），不是任意仪器给出的平均孔径。不得把“微孔材料”这一材料类别、微孔体积或狭缝孔形状当作同一术语。",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "micropores"
+        ]
+      },
+      "concept_relations": {
+        "related_to": [
+          "PM-GAS-002",
+          "PM-GAS-003"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-CLASS-ZH",
+          "support_type": "bilingual_mapping",
+          "note": "Chinese source classifies 微孔材料 at <2 nm; it writes 孔径 and uses a sharp symbol, while this library records the IUPAC about-2-nm pore-width convention."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-PORE-CLASSES",
+          "support_type": "definition",
+          "note": "IUPAC uses pore width and about 2 nm; the boundary is explicitly approximate."
+        }
+      ],
+      "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded.",
+      "review_note": "Recorded the approximate IUPAC pore-width boundary and removed non-equivalent material-class and pore-shape aliases."
+    },
+    {
+      "term_id": "PM-GAS-002",
+      "topic": "mesopore",
+      "zh": "介孔",
+      "en": "mesopore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽约为 2–50 nm 的孔。",
+      "usage_boundary": "2 nm 与 50 nm 是近似约定，不是由某一种等温线类型反推的精确截断。中文“中孔”保留为别名；IV 型等温线提示介孔，但不等于所有孔均为介孔。",
+      "aliases": {
+        "zh": [
+          "中孔"
+        ],
+        "en": [
+          "mesopores"
+        ]
+      },
+      "concept_relations": {
+        "related_to": [
+          "PM-GAS-001",
+          "PM-GAS-003"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-CLASS-ZH",
+          "support_type": "bilingual_mapping",
+          "note": "Chinese source uses 介孔材料 for the 2–50 nm class; 中孔 is retained only as a Chinese word-form alias."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-PORE-CLASSES",
+          "support_type": "definition",
+          "note": "IUPAC places mesopores between 2 nm and 50 nm in pore width."
+        }
+      ],
+      "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded.",
+      "review_note": "Recorded the approximate 2–50 nm boundary, retained 中孔 as an alias and removed a dubious non-standard alias."
+    },
+    {
+      "term_id": "PM-GAS-003",
+      "topic": "macropore",
+      "zh": "大孔",
+      "en": "macropore",
+      "subfield": "孔尺度与孔径分布",
+      "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽超过约 50 nm 的孔。",
+      "usage_boundary": "约 50 nm 是近似边界；中文“宏孔”保留为别名。粒间空隙、压汞法测得的大孔与气体吸附可测范围应分别说明，不能未经模型核对就全部标成大孔。",
+      "aliases": {
+        "zh": [
+          "宏孔"
+        ],
+        "en": [
+          "macropores"
+        ]
+      },
+      "concept_relations": {
+        "related_to": [
+          "PM-GAS-001",
+          "PM-GAS-002"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-CLASS-ZH",
+          "support_type": "bilingual_mapping",
+          "note": "Chinese source uses 大孔材料 for the >50 nm class; 宏孔 is retained only as a Chinese word-form alias."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-PORE-CLASSES",
+          "support_type": "definition",
+          "note": "IUPAC calls pores with widths exceeding about 50 nm macropores."
+        }
+      ],
+      "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded.",
+      "review_note": "Recorded the approximate >50 nm boundary, retained 宏孔 as an alias and removed a porous-solid alias that could denote interparticle voids."
+    },
+    {
+      "term_id": "PM-GAS-004",
+      "topic": "pore-volume",
+      "zh": "孔容",
+      "en": "pore volume",
+      "subfield": "孔容与表面积",
+      "definition": "样品孔隙所对应的体积量；具体数值必须连同吸附质、温度、模型、压力点和归一化基准报告。",
+      "usage_boundary": "pore volume 是有量纲的体积量（常以 cm3/g 表示）；porosity（孔隙率，PM-GAS-008）是总孔体积与颗粒或聚集体体积之比，是无量纲量。二者不是同义词。总孔容、微孔孔容和模型累计孔容也不能无条件互换。",
+      "aliases": {
+        "zh": [
+          "孔体积"
+        ],
+        "en": []
+      },
+      "concept_relations": {
+        "contrast_with": [
+          "PM-GAS-008"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-ABSTRACT-EN",
+          "support_type": "term_usage",
+          "note": "English abstract names pore volume as a reported quantity alongside isotherm and pore-size distribution."
+        },
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-PARAM-ZH",
+          "support_type": "bilingual_mapping",
+          "note": "Chinese list uses 孔容 alongside 比表面积 and 孔径分布."
+        },
+        {
+          "source_id": "SRC-CN-PAN-2011",
+          "excerpt_id": "X-PAN-VOLUME-ZH",
+          "support_type": "definition",
+          "note": "Chinese method defines 孔体积 (VP) from the total adsorption at P/P0 = 0.99; this is an operational definition with a stated pressure point."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-POROSITY",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines porosity as a ratio, making the pore-volume/porosity distinction explicit."
+        }
+      ],
+      "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary.",
+      "review_note": "Corrected the bilingual mapping: 孔容 is pore volume (a volume quantity), not porosity (a dimensionless ratio)."
+    },
+    {
+      "term_id": "PM-GAS-005",
+      "topic": "bet-surface-area",
+      "zh": "BET比表面积",
+      "en": "BET surface area",
+      "subfield": "孔容与表面积",
+      "definition": "按 BET 模型由吸附等温线数据计算的比表面积，通常以 m2/g 报告。",
+      "usage_boundary": "BET 比表面积是模型限定下的具体量，不是一般 specific surface area（PM-GAS-010）的同义词；也不等于外比表面积、微孔表面积或几何表面积。BET 拟合所用压力区间和拟合质量应随数值报告。",
+      "aliases": {
+        "zh": [
+          "BET 比表面积"
+        ],
+        "en": [
+          "BET-specific surface area"
+        ]
+      },
+      "concept_relations": {
+        "narrower_than": [
+          "PM-GAS-010"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-TABLE-EN",
+          "support_type": "term_usage",
+          "note": "Table heading reports BET surface area and pore volume; it supports the English label as a reported quantity, not a full definition."
+        },
+        {
+          "source_id": "SRC-CN-PAN-2011",
+          "excerpt_id": "X-PAN-METHOD-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese method states that 比表面积 is calculated from the adsorption curve using the BET equation."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-AREA",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines general specific surface area; BET is a model-specific value, so the general concept is kept separate."
+        }
+      ],
+      "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010).",
+      "review_note": "Kept BET surface area as a model-specific narrower term instead of treating it as an alias of general specific surface area."
+    },
+    {
+      "term_id": "PM-GAS-006",
+      "topic": "adsorption-desorption-isotherm",
+      "zh": "吸附-脱附等温线",
+      "en": "adsorption-desorption isotherm",
+      "subfield": "吸附表征曲线",
+      "definition": "在恒温条件下同时记录吸附支与脱附支的曲线，展示吸附量随平衡压力的变化及两支之间的差异。",
+      "usage_boundary": "adsorption isotherm 可只指吸附关系，是本库单列的一般概念（PM-GAS-009）；不得把 adsorption isotherm 当作本词的别名。只有资料确实给出吸附与脱附两支时才使用 adsorption-desorption isotherm。sorption isotherm 还可能涵盖吸收，也不宜无条件当作同义词。",
+      "aliases": {
+        "zh": [
+          "吸脱附等温线",
+          "吸附脱附等温线"
+        ],
+        "en": [
+          "adsorption-desorption isotherms"
+        ]
+      },
+      "concept_relations": {
+        "contrast_with": [
+          "PM-GAS-009"
+        ],
+        "related_to": [
+          "PM-GAS-007"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-ABSTRACT-EN",
+          "support_type": "term_usage",
+          "note": "English abstract uses adsorption-desorption isotherm for a curve that includes both branches."
+        },
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-PARAM-ZH",
+          "support_type": "bilingual_mapping",
+          "note": "Chinese list uses 吸脱附等温线; the paired form is the basis for the Chinese term."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-ISOTHERM",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines the general adsorption isotherm; the paired two-branch term is kept distinct (PM-GAS-009)."
+        }
+      ],
+      "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept.",
+      "review_note": "Removed adsorption isotherm from the alias list; the paired term now explicitly contrasts with PM-GAS-009."
+    },
+    {
+      "term_id": "PM-GAS-007",
+      "topic": "hysteresis-loop",
+      "zh": "滞后环",
+      "en": "hysteresis loop",
+      "subfield": "吸附表征曲线",
+      "definition": "吸附支与脱附支在一定相对压力范围内不重合形成的环状差异；在介孔物理吸附中常与毛细凝聚以及孔网络/阻塞效应有关。",
+      "usage_boundary": "“回滞环”“迟滞环”作为中文别名保留。环的存在和形状可提供结构线索，但不是孔形、孔径或孔连通性的唯一判据；低压滞后还可能来自不可逆吸附、膨胀或其他非平衡效应。",
+      "aliases": {
+        "zh": [
+          "回滞环",
+          "迟滞环"
+        ],
+        "en": [
+          "adsorption hysteresis loop",
+          "hysteresis loops"
+        ]
+      },
+      "concept_relations": {
+        "related_to": [
+          "PM-GAS-002",
+          "PM-GAS-006"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-HYST-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese discussion uses 迟滞环 for a feature in the mesopore region."
+        },
+        {
+          "source_id": "SRC-CN-PAN-2011",
+          "excerpt_id": "X-PAN-HYST-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese discussion names an H1-type 滞后环 together with a type IV isotherm."
+        },
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-HYST",
+          "support_type": "definition",
+          "note": "IUPAC associates reproducible permanent hysteresis with capillary condensation; this is not a unique pore-shape classifier."
+        }
+      ],
+      "status_reason": "Chinese usage plus an IUPAC statement on capillary condensation support the term; the boundary explicitly rejects unique pore-geometry diagnosis.",
+      "review_note": "Added hysteresis loop as a separate term; interpretation is limited to a structural clue, not a unique pore-shape diagnosis."
+    },
+    {
+      "term_id": "PM-GAS-008",
+      "topic": "porosity",
+      "zh": "孔隙率",
+      "en": "porosity",
+      "subfield": "孔容与表面积",
+      "definition": "总孔体积与颗粒或聚集体体积之比，是无量纲量。",
+      "usage_boundary": "porosity 不是 pore volume（PM-GAS-004）；使用时必须说明体积基准（颗粒、聚集体或床层）。孔容以体积/质量等量纲报告，孔隙率以比值或百分数报告。",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "concept_relations": {
+        "contrast_with": [
+          "PM-GAS-004"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-POROSITY",
+          "support_type": "definition",
+          "note": "IUPAC defines porosity as total pore volume divided by particle or agglomerate volume."
+        }
+      ],
+      "status_reason": "The IUPAC definition is direct; the term is retained as a contrast concept for pore volume.",
+      "review_note": "Added porosity as a contrast concept so that pore volume is not silently equated with a dimensionless ratio."
+    },
+    {
+      "term_id": "PM-GAS-009",
+      "topic": "adsorption-isotherm",
+      "zh": "吸附等温线",
+      "en": "adsorption isotherm",
+      "subfield": "吸附表征曲线",
+      "definition": "在恒定温度下，吸附量与平衡压力（或相对压力）之间的关系；可只描述吸附支。",
+      "usage_boundary": "本词是比 adsorption-desorption isotherm（PM-GAS-006）更一般的关系表述；只有资料同时给出脱附支时才使用后者。sorption isotherm 还可能涵盖吸收，不宜无条件当作同义词。",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "concept_relations": {
+        "contrast_with": [
+          "PM-GAS-006"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-ISOTHERM",
+          "support_type": "definition",
+          "note": "IUPAC defines the relation at constant temperature between amount adsorbed and equilibrium pressure."
+        },
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-PARAM-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese source uses the paired form 吸脱附等温线; this supports the isotherm family, not a verbatim single-branch Chinese label."
+        }
+      ],
+      "status_reason": "The English definition is direct; Chinese usage is the paired form, recorded as context rather than presented as a verbatim single-branch quotation.",
+      "review_note": "Added the general adsorption isotherm as a separate concept and recorded the Chinese paired-form caveat."
+    },
+    {
+      "term_id": "PM-GAS-010",
+      "topic": "specific-surface-area",
+      "zh": "比表面积",
+      "en": "specific surface area",
+      "subfield": "孔容与表面积",
+      "definition": "单位质量吸附剂对应的表面积，是一般量；具体数值取决于所用模型和报告基准。",
+      "usage_boundary": "specific surface area 比 BET surface area（PM-GAS-005）更广；BET 比表面积是其中一种模型限定值。与 BET 值并列时必须写明方法、压力区间和归一化基准，不能把外比表面积、微孔表面积与 BET 总面积静默互换。",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "concept_relations": {
+        "broader_than": [
+          "PM-GAS-005"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-AREA",
+          "support_type": "definition",
+          "note": "IUPAC defines specific surface area per unit mass of adsorbent."
+        },
+        {
+          "source_id": "SRC-CN-LIU-2015",
+          "excerpt_id": "X-LIU-PARAM-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese list uses 比表面积 as a reported quantity."
+        },
+        {
+          "source_id": "SRC-CN-PAN-2011",
+          "excerpt_id": "X-PAN-METHOD-ZH",
+          "support_type": "term_usage",
+          "note": "Chinese method uses 比表面积 and distinguishes the BET calculation."
+        }
+      ],
+      "status_reason": "IUPAC definition and Chinese usage support the general term; BET-specific surface area is kept separate (PM-GAS-005).",
+      "review_note": "Added general specific surface area with an explicit broader-than-BET boundary."
+    }
+  ]
+}

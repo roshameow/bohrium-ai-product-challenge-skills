@@ -1,0 +1,67 @@
+{
+  "case_id": "synthetic-example-001",
+  "research_question": "Which explicitly synthetic studies describe catalyst stability under repeated cycling?",
+  "search_terms": ["synthetic catalyst", "cycling stability"],
+  "year_from": 2020,
+  "year_to": 2024,
+  "sources": {
+    "crossref": {
+      "status": "ok",
+      "records": [
+        {
+          "title": "Synthetic Catalyst Stability under Repeated Cycling",
+          "author": [{"family": "Example", "given": "A."}],
+          "issued": {"date-parts": [[2022]]},
+          "container-title": ["Journal of Synthetic Fixtures"],
+          "DOI": "10.9999/synthetic.example.001",
+          "type": "journal-article",
+          "page": 1
+        }
+      ]
+    },
+    "europe_pmc": {
+      "status": "ok",
+      "records": [
+        {
+          "title": "Synthetic catalyst stability under repeated cycling",
+          "authorList": {"author": [{"fullName": "A Example"}]},
+          "pubYear": "2022",
+          "journalTitle": "J Synthetic Fixtures",
+          "doi": "10.9999/synthetic.example.001",
+          "pmid": "99900001",
+          "cursor": "synthetic-cursor-1"
+        }
+      ]
+    },
+    "publisher_response": {
+      "status": "ok",
+      "records": [
+        {
+          "title": "A Separate Synthetic Report on Cycling Stability",
+          "authors": ["B Fixture"],
+          "year": 2024,
+          "journal": "Synthetic Publisher Reports",
+          "doi": "10.9999/synthetic.example.002"
+        }
+      ]
+    },
+    "reference_graph": {
+      "status": "failed",
+      "mode": "reference",
+      "error": "synthetic retained graph response is intentionally unavailable",
+      "records": []
+    }
+  },
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "result", "evidence", "uncertainty", "changes"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "result": {"type": "object"},
+      "evidence": {"type": "array"},
+      "uncertainty": {"type": "object"},
+      "changes": {"type": "array"}
+    }
+  }
+}

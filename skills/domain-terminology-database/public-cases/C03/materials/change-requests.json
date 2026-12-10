@@ -1,0 +1,40 @@
+{
+  "requests": [
+    {
+      "request_id": "CR-01",
+      "action": "verify_mapping",
+      "target": "PM-GAS-004",
+      "detail": "核对孔容是否应对应 pore volume，而不是 porosity。"
+    },
+    {
+      "request_id": "CR-02",
+      "action": "merge_duplicate",
+      "target": "PM-GAS-006-DUP",
+      "detail": "合并重复词形并记录去向。"
+    },
+    {
+      "request_id": "CR-03",
+      "action": "deduplicate_source",
+      "target": "SRC-EN-IUPAC-2015-ALT",
+      "detail": "同一论文不同入口按 work_id 合并，不能重复计数。"
+    },
+    {
+      "request_id": "CR-04",
+      "action": "verify_boundary",
+      "target": "PM-GAS-001,PM-GAS-002,PM-GAS-003",
+      "detail": "核对孔宽边界并保留约值语义。"
+    },
+    {
+      "request_id": "CR-05",
+      "action": "add_term",
+      "target": "hysteresis-loop",
+      "detail": "尝试新增滞后环/回滞环，证据不足则转待补证。"
+    },
+    {
+      "request_id": "CR-06",
+      "action": "record_access_limit",
+      "target": "SRC-CN-JIA-2019",
+      "detail": "说明未取得全文的影响，不得编造引文。"
+    }
+  ]
+}

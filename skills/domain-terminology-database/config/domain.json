@@ -1,0 +1,47 @@
+{
+  "schema_version": "traceable-terminology-domain/v2",
+  "domain": "材料科学",
+  "subfield": "多孔材料的气体吸附与孔结构表征",
+  "scope": [
+    "孔尺度与孔径分布",
+    "孔容与表面积",
+    "吸附表征曲线"
+  ],
+  "excluded_scope": [
+    "通用翻译与文学写作",
+    "未提供证据的领域外术语",
+    "以关键词命中代替定义核验",
+    "未取得全文时推测原文或补造引文"
+  ],
+  "network_policy": "offline_case_runs; the pipeline makes no network calls and imports only the Python standard library",
+  "stable_id_prefix": "PM-GAS",
+  "catalog_version": "2.0.0",
+  "case_targets": {
+    "C01": {
+      "collected": 6,
+      "pending_terms": 1,
+      "source_gaps": 1,
+      "changes": 7
+    },
+    "C02": {
+      "collected": 6,
+      "pending_terms": 0,
+      "source_gaps": 1,
+      "changes": 0
+    },
+    "C03": {
+      "collected": 7,
+      "pending_terms": 1,
+      "source_gaps": 1,
+      "changes": 10
+    }
+  },
+  "boundary_rules": [
+    "Pore-class boundaries are approximate and expressed in pore width.",
+    "Pore volume and porosity are different quantities.",
+    "Specific surface area is broader than BET surface area.",
+    "Adsorption isotherm is broader than adsorption-desorption isotherm.",
+    "Hysteresis-loop shape is not a unique pore-geometry diagnostic."
+  ],
+  "fixture_policy": "The organizer public manifest omitted the referenced materials/ files. public-cases/ contains submission-authored frozen fixtures built from real short excerpts; it is not presented as the omitted organizer material."
+}
