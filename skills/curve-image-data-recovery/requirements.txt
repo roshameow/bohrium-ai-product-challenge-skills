@@ -1,1 +1,2 @@
-Pillow>=9.0
+# No mandatory third-party dependency. PNG works with Python 3 standard library.
+# Optional: Pillow>=9.0 improves JPEG/PNG format coverage when already installed.

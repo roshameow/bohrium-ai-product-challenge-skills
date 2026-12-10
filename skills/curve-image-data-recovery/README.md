@@ -1,125 +1,99 @@
-# Curve image digitizer — S05
+# Curve image digitizer — attempt-2 runtime repair
 
-A compact, text-only Skill package that turns a PNG/JPG line or vertical-bar
-chart plus `meta.json` into:
+This text-only Skill converts a supplied PNG/JPG line or vertical-bar chart plus chart metadata into:
 
-- `data.csv` with the exact header `series,x,y`
-- `figure.svg` with real editable SVG text and vector primitives
-- `result.json` with status, calibration evidence, per-series confidence,
-  warnings, uncertainty, artifacts, and preserved `output_contract` fields
+- `data.csv` with exact header `series,x,y`;
+- `figure.svg` with editable SVG text and vector primitives;
+- `result.json` with exact `case_id`, declared output-contract fields, status, calibration evidence, warnings, and uncertainty.
 
-Recovered numbers are visual estimates of the raster image, not recovered
-original measurements. The source bitmap is never embedded in the SVG.
+Recovered numbers are visual estimates, not original measurements. The source bitmap is never embedded in the SVG.
 
-## Requirements
+## Harbor invocation
 
-- Python 3.8 or newer
-- **Pillow** (the only third-party dependency)
+The Skill is mounted at `/skills/weekly-skill`; official inputs are under `/input`; final artifacts belong in `/app/output`.
 
 ```sh
-python3 -m pip install Pillow
+python3 /skills/weekly-skill/runtime_probe.py run /input /app/work /app/output
 ```
 
-The script imports Pillow lazily. If Pillow is unavailable, it still writes
-all three artifacts with `status: failed` and installation guidance. It does
-not require numpy, scipy, OpenCV, pandas, matplotlib, or network access.
-
-## Usage
+`runtime_probe.py` discovers `case.json`, referenced or actual chart image and metadata files, unwraps common wrapper shapes, merges case-level `case_id`/`output_contract` into `/app/work/effective_meta.json`, creates safe failure artifacts first, and invokes:
 
 ```sh
-python3 digitize.py <image> <meta.json> <output_dir>
-python3 validate_outputs.py <output_dir> --meta <meta.json>
+python3 /skills/weekly-skill/digitize.py <image> <meta.json> <output_dir>
 ```
 
-Input images are limited to 5000 px on a side. Output files are fixed names
-inside the requested directory; paths are never taken from metadata.
+The digitizer therefore always receives exactly three positional arguments. The exact selected paths/argv and decoder probe are saved in `/app/work/runtime_probe.json`.
 
-## Metadata
-
-Canonical form (see `examples/`):
-
-```json
-{
-  "title": "Example",
-  "plot": {
-    "pixel_bounds": {"left": 90, "top": 60, "right": 590, "bottom": 420},
-    "x": {"scale": "linear", "min": 0, "max": 10, "label": "Time", "unit": "s"},
-    "y": {"scale": "log", "min": 0.1, "max": 1000, "label": "Signal"}
-  },
-  "series": [
-    {"name": "Control", "type": "line", "color": "#d62728", "width": 2},
-    {"name": "Bars", "type": "bar", "color": "#2ca02c", "baseline": 0.1}
-  ],
-  "output_contract": {"task_id": "supplied-value", "custom_field": 42}
-}
-```
-
-Accepted variations include `plot_bounds`/`bounds`/`plot_area`, `x_axis`/
-`y_axis`, `colour`/`hex`/RGB arrays, `chart_type`/`kind`, nested `domain`,
-`pixel_anchors`/`ticks` with pixel/value pairs, and normalized pixel fractions.
-`output_contract` may be a direct value mapping, a list of field names, or a
-JSON-Schema-like object with `required`/`properties`; declared fields are kept
-at the result top level without replacing the digitizer's safety fields.
-Explicit bounds or at least two anchors per axis are preferred; otherwise a
-plot frame is inferred from long neutral spines.
-
-## Package layout
-
-| Path | Purpose |
-| --- | --- |
-| `SKILL.md` | Executable workflow for the evaluator agent |
-| `SUBMISSION.md` | Required 好任务 / 好作品 / 好效果 write-up |
-| `digitize.py` | Runtime entry point |
-| `validate_outputs.py` | Runtime artifact validator |
-| `validate_package.py` | Text-only package validator |
-| `schemas/` | Canonical metadata and result JSON Schemas |
-| `examples/` | Linear lines, log lines, normalized bars |
-| `tests/test_digitize.py` | End-to-end tests; images are generated only in temp dirs |
-
-## Algorithm summary
-
-1. Parse metadata aliases defensively; reject non-finite/invalid values.
-2. Use explicit pixel bounds/anchors, or infer a frame from long neutral
-   horizontal/vertical spines. Low confidence yields `partial` or `failed`.
-3. Estimate background and classify pixels by antialias-aware distance to the
-   declared series colors, tracking ambiguity.
-4. Exclude explicit or probable corner legend swatches.
-5. For lines, choose a per-column centerline with continuity, bridge only
-   short gaps, and split long gaps. For bars, find filled components and take
-   center x plus the visible endpoint farther from the calibrated baseline,
-   so both positive and negative bars remain valid.
-6. Convert pixels with linear, log, or normalized y calibration; record
-   quantization and calibration uncertainty.
-7. Emit CSV, editable SVG, and result JSON; failures still emit header-only
-   CSV and an explanatory editable SVG.
-
-## Validation and tests
+Validate with:
 
 ```sh
-python3 -m py_compile digitize.py validate_outputs.py validate_package.py tests/test_digitize.py
+python3 /skills/weekly-skill/validate_outputs.py /app/output --meta /app/work/effective_meta.json
+```
+
+## Install-free decoding
+
+There is no mandatory third-party dependency:
+
+1. Pillow is used if already installed.
+2. PNG has a bundled Python standard library decoder (8-bit, non-interlaced grayscale/RGB/palette/RGBA variants).
+3. Existing ImageMagick or ffmpeg may decode JPEG/other supported PNG variants through PPM.
+4. If no backend can decode the input, all three final files still exist with an honest failed result.
+
+Do not install packages or use network services during evaluation. `requirements.txt` documents Pillow only as optional.
+
+## Input discovery
+
+Selection priority is deterministic:
+
+1. `/input/case.json` (or a recursively discovered case JSON);
+2. explicitly referenced PNG/JPG and metadata/config/spec JSON paths;
+3. otherwise chart-like image names (`chart`, `curve`, `plot`, `figure`) ahead of logos/icons;
+4. otherwise the JSON with direct series plus plot/axis calibration.
+
+Metadata fragments can be nested under `input`, `inputs`, `payload`, `materials`, `metadata`, `meta`, `chart_metadata`, `configuration`, `config`, `annotations`, or similar wrappers. Case-level contract fields are retained when calibration is in a separate file.
+
+## Metadata aliases
+
+The digitizer accepts:
+
+- `plot`/`chart`/`figure`, `pixel_bounds`/`plot_bounds`/`bounds`;
+- `x`/`x_axis`, `y`/`y_axis`, nested `domain`, pixel/value anchors/ticks;
+- `series`/`datasets`/`curves`/`lines`;
+- `name`/`label`, `color`/`colour`/`hex`, `type`/`chart_type`/`kind`;
+- direct/list/JSON-Schema-like `output_contract` forms.
+
+Schema placeholders are materialized with real artifact/status values where known; the actual case ID is never overwritten by a placeholder contract value.
+
+## Failure contract
+
+`runtime_probe.py` bootstraps `/app/output/data.csv`, `figure.svg`, and `result.json` before running extraction. Missing files, malformed wrappers, absent metadata, decoder failure, subprocess failure, or internal exceptions therefore remain gradable and explicit:
+
+- `data.csv`: header only;
+- `figure.svg`: editable explanatory text and axes;
+- `result.json`: `status: failed`, exact case ID, declared contract fields, warnings and uncertainty.
+
+## Algorithm scope
+
+- linear x; linear/logarithmic/normalized y;
+- multiple colored line series and filled vertical bars;
+- explicit bounds/anchors or conservative frame inference;
+- antialias/JPEG-aware color matching;
+- long-gap splitting and nonzero/positive/negative bar baselines;
+- editable vector-only SVG.
+
+Unsupported or weak cases include arbitrary photos, 3-D plots, OCR-only axes, overlapping/near-identical traces, dark dense grids, unfilled bar outlines, and severe occlusion/compression.
+
+## Package checks
+
+```sh
+python3 runtime_probe.py self-test
+python3 -m py_compile digitize.py runtime_probe.py validate_outputs.py validate_package.py tests/test_digitize.py tests/test_runtime.py
 python3 -m unittest discover -s tests -v
 python3 validate_package.py
 ```
 
-Fourteen tests create synthetic PNG/JPG images only in temporary directories.
-They cover multiple linear lines, JPEG compression, a logarithmic line,
-normalized bars with a nonzero baseline, positive/negative bars, inferred
-frames, legend contamination, direct/list/schema-style output contracts,
-invalid log domains, malformed metadata, and a missing-Pillow safe-failure
-path.
+The runtime tests exercise external/nested metadata wrappers, explicit image aliases, multiple image candidates, schema/list contracts, missing inputs, safe failure output, and standard-library PNG decoding with Pillow disabled.
 
-## Limits
+## Public link
 
-- Declared colors are the primary series separator; near-identical colors are
-  ambiguous and only partially separated.
-- Overlapping curves, very thin marks, dense gridlines, and heavy compression
-  artifacts reduce accuracy.
-- Axis tick labels are redrawn from metadata, not OCR-recovered.
-- Only the chart types above are supported. Photographs, illustrations, and
-  complex engineering drawings are out of scope.
-- The SVG is an editable visual reconstruction, not the original plotting
-  file; it does not restore hidden or lost measurements.
-
-## Public directory
-
-`GITHUB_URL.txt` points to this published Skill directory. Anonymous access must be verified before using the link in a contest submission.
+`GITHUB_URL.txt` is preserved unchanged from attempt 1. This candidate does not publish or push anything.

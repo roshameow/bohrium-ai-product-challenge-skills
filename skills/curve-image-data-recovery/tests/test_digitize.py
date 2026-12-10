@@ -331,6 +331,24 @@ class DigitizeTests(unittest.TestCase):
         rc, report = validate_outputs(list_out, list_path)
         self.assertEqual(rc, 0, report)
 
+        defaults_meta = linear_meta()
+        defaults_meta["case_id"] = "defaults-contract-001"
+        defaults_meta["output_contract"] = {
+            "defaults": {"ticket": "T-DIRECT"},
+            "result_fields": {"ticket": None},
+            "fields": ["data_csv"],
+        }
+        defaults_path = self.base / "defaults-contract.json"
+        defaults_out = self.base / "defaults-contract-out"
+        write_meta(defaults_path, defaults_meta)
+        completed = run_digitize(image, defaults_path, defaults_out)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        defaults_result = json.loads((defaults_out / "result.json").read_text())
+        self.assertEqual(defaults_result["ticket"], "T-DIRECT")
+        self.assertEqual(defaults_result["data_csv"], "data.csv")
+        rc, report = validate_outputs(defaults_out, defaults_path)
+        self.assertEqual(rc, 0, report)
+
     def test_logarithmic_line(self):
         image, meta_path, outdir = self._paths("log")
         make_log_chart(image)
@@ -551,7 +569,7 @@ class DigitizeTests(unittest.TestCase):
         self.assertEqual((bad_out / "data.csv").read_text(), "series,x,y\n")
         self.assertTrue((bad_out / "figure.svg").read_text().strip().startswith("<?xml"))
 
-    def test_missing_pillow_fails_safely(self):
+    def test_missing_pillow_uses_stdlib_png_decoder(self):
         image, meta_path, outdir = self._paths("no-pillow")
         make_linear_chart(image)
         write_meta(meta_path, linear_meta())
@@ -560,10 +578,9 @@ class DigitizeTests(unittest.TestCase):
         for name in ("data.csv", "figure.svg", "result.json"):
             self.assertTrue((outdir / name).is_file(), name)
         result = json.loads((outdir / "result.json").read_text())
-        self.assertEqual(result["status"], "failed")
-        self.assertTrue(any("Pillow" in warning for warning in result["warnings"]))
-        self.assertEqual((outdir / "data.csv").read_text(), "series,x,y\n")
-        self.assertIn("Pillow", (outdir / "figure.svg").read_text())
+        self.assertIn(result["status"], ("success", "partial"))
+        self.assertEqual(result["input"]["decoder_backend"], "stdlib-png")
+        self.assertGreater(len((outdir / "data.csv").read_text().splitlines()), 2)
         rc, report = validate_outputs(outdir, meta_path)
         self.assertEqual(rc, 0, report)
 

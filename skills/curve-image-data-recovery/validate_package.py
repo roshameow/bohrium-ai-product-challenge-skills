@@ -16,12 +16,12 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REQUIRED = (
-    "SKILL.md", "SUBMISSION.md", "README.md", "digitize.py",
+    "SKILL.md", "SUBMISSION.md", "README.md", "digitize.py", "runtime_probe.py",
     "validate_outputs.py", "validate_package.py",
     "schemas/meta.schema.json", "schemas/result.schema.json",
     "examples/meta_linear_lines.json", "examples/meta_log_lines.json",
     "examples/meta_normalized_bars.json",
-    "tests/test_digitize.py", "requirements.txt",
+    "tests/test_digitize.py", "tests/test_runtime.py", "requirements.txt",
 )
 TEXT_EXTENSIONS = {".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".csv", ".tex",
                    ".py", ".sh", ".js", ".html", ".css", ".svg", ""}
@@ -163,8 +163,11 @@ def main():
 
     skill = read_text(os.path.join(ROOT, "SKILL.md"))
     check_frontmatter(skill, errors)
-    if "Pillow" not in skill and "Pillow" not in read_text(os.path.join(ROOT, "README.md")):
-        errors.append("the Pillow dependency is not documented")
+    readme = read_text(os.path.join(ROOT, "README.md"))
+    if "runtime_probe.py run" not in skill or "/skills/weekly-skill/digitize.py" not in skill:
+        errors.append("SKILL.md must mandate the Harbor runtime launcher and absolute digitize.py path")
+    if "standard library" not in readme or "Pillow" not in readme:
+        errors.append("README.md must document the install-free PNG path and optional Pillow fallback")
 
     submission = read_text(os.path.join(ROOT, "SUBMISSION.md"))
     headings = re.findall(r"(?m)^##\s+(.+?)\s*$", submission)

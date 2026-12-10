@@ -63,13 +63,15 @@ def flatten_contract(meta):
     for container in ("fields", "result_fields"):
         value = raw.get(container)
         if isinstance(value, dict):
-            result.update(value)
+            for name, supplied in value.items():
+                result[str(name)] = defaults.get(str(name)) if supplied in (None, "", [], {}) else supplied
         elif isinstance(value, list):
             for item in value:
                 if isinstance(item, str):
                     result.setdefault(item, defaults.get(item, meta.get(item)))
                 elif isinstance(item, dict) and "name" in item:
-                    result[str(item["name"])] = item.get("value", item.get("default"))
+                    name = str(item["name"])
+                    result[name] = item.get("value", item.get("default", defaults.get(name)))
     schema_keys = {"type", "description", "schema", "$schema", "title", "required",
                    "properties", "fields", "defaults", "result_fields", "additionalProperties"}
     if not properties and not required and not any(key in raw for key in ("fields", "result_fields")):
@@ -212,7 +214,7 @@ def validate_result(path, meta, errors, warnings):
         for key, expected in contract.items():
             echo = result.get("contract_echo")
             present = key in result or (isinstance(echo, dict) and key in echo)
-            if expected is None and present:
+            if expected in (None, "", [], {}) and present:
                 continue
             if key in result and result[key] == expected:
                 continue

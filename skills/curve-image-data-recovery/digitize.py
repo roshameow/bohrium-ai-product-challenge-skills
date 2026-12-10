@@ -5,9 +5,10 @@ Usage:
     python3 digitize.py <image> <meta.json> <output_dir>
 
 The program writes exactly three runtime artifacts into <output_dir>:
-data.csv, figure.svg, result.json.  It intentionally uses only the Python
-standard library plus Pillow.  All recovered values are visual estimates of
-the pixels in the supplied image, not recovered original measurements.
+data.csv, figure.svg, result.json. PNG decoding works with the Python standard
+library alone. Pillow is used when available; ImageMagick/ffmpeg are optional
+JPEG fallbacks. All recovered values are visual estimates of the supplied
+pixels, not recovered original measurements.
 """
 
 from __future__ import annotations
@@ -19,11 +20,16 @@ import json
 import math
 import os
 import re
+import shutil
+import struct
+import subprocess
 import sys
+import tempfile
+import zlib
 from collections import Counter, defaultdict
 from xml.sax.saxutils import escape as xml_escape
 
-VERSION = "1.0.0"
+VERSION = "2.0.0-runtime-repair"
 CSV_HEADER = "series,x,y"
 STATUSES = ("success", "partial", "failed")
 MAX_DIM = 5000
@@ -31,10 +37,12 @@ MIN_ALPHA = 0.20
 MAX_RESIDUAL = 82.0
 AMBIGUITY_MARGIN = 16.0
 MAX_CSV_POINTS = 900
+MAX_INPUT_BYTES = 64 * 1024 * 1024
+MAX_DECODED_BYTES = MAX_DIM * MAX_DIM * 4 + MAX_DIM
 
 RESERVED_KEYS = {
     "schema_version", "status", "summary", "input", "calibration", "series",
-    "warnings", "uncertainty", "evidence", "artifacts", "digitization",
+    "case_id", "warnings", "uncertainty", "evidence", "artifacts", "digitization",
     "contract_preserved",
 }
 
@@ -121,6 +129,283 @@ def unique_name(name, used):
         index += 1
     used.add(candidate)
     return candidate
+
+
+# ---------------------------------------------------------------------------
+# install-free image decoding
+# ---------------------------------------------------------------------------
+
+class RasterImage:
+    """Minimal RGB image interface used by the extraction code."""
+
+    def __init__(self, width, height, pixels, format_name="unknown", backend="stdlib"):
+        self.size = (int(width), int(height))
+        self.width = int(width)
+        self.height = int(height)
+        self._pixels = bytes(pixels)
+        self.format = format_name
+        self.backend = backend
+        self.mode = "RGB"
+        self.info = {}
+
+    def getpixel(self, xy):
+        x, y = int(xy[0]), int(xy[1])
+        if x < 0 or y < 0 or x >= self.width or y >= self.height:
+            raise IndexError("pixel outside image")
+        index = (y * self.width + x) * 3
+        return tuple(self._pixels[index:index + 3])
+
+    def load(self):
+        return self
+
+    def __getitem__(self, xy):
+        return self.getpixel(xy)
+
+
+def _paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    if pb <= pc:
+        return b
+    return c
+
+
+def decode_png_stdlib(path):
+    file_size = os.path.getsize(path)
+    if file_size > MAX_INPUT_BYTES:
+        raise ValueError("PNG file exceeds %d-byte runtime limit" % MAX_INPUT_BYTES)
+    with open(path, "rb") as handle:
+        header = handle.read(33)
+    if not header.startswith(b"\x89PNG\r\n\x1a\n") or header[12:16] != b"IHDR":
+        raise ValueError("not a PNG file")
+    pre_width, pre_height = struct.unpack(">II", header[16:24])
+    if pre_width <= 0 or pre_height <= 0 or pre_width > MAX_DIM or pre_height > MAX_DIM:
+        raise ValueError("PNG dimensions %sx%s exceed the %s-pixel side limit" % (pre_width, pre_height, MAX_DIM))
+    data = open(path, "rb").read()
+    pos = 8
+    width = height = bit_depth = color_type = interlace = None
+    palette = None
+    transparency = None
+    compressed = bytearray()
+    while pos + 12 <= len(data):
+        length = struct.unpack(">I", data[pos:pos + 4])[0]
+        kind = data[pos + 4:pos + 8]
+        payload = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if kind == b"IHDR":
+            width, height, bit_depth, color_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            if compression != 0 or filtering != 0:
+                raise ValueError("unsupported PNG compression/filter method")
+        elif kind == b"PLTE":
+            palette = [tuple(payload[i:i + 3]) for i in range(0, len(payload), 3)]
+        elif kind == b"tRNS":
+            transparency = bytes(payload)
+        elif kind == b"IDAT":
+            compressed.extend(payload)
+        elif kind == b"IEND":
+            break
+    if not width or not height:
+        raise ValueError("PNG has no IHDR")
+    if bit_depth != 8 or interlace != 0:
+        raise ValueError("stdlib PNG decoder supports 8-bit non-interlaced PNG only")
+    channels = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
+    if channels is None:
+        raise ValueError("unsupported PNG color type %s" % color_type)
+    stride = width * channels
+    expected = height * (stride + 1)
+    if expected > MAX_DECODED_BYTES:
+        raise ValueError("decoded PNG exceeds runtime memory limit")
+    decoder = zlib.decompressobj()
+    raw = decoder.decompress(bytes(compressed), expected + 1)
+    if len(raw) > expected or decoder.unconsumed_tail:
+        raise ValueError("PNG expands beyond its declared dimensions")
+    raw += decoder.flush()
+    if len(raw) != expected or not decoder.eof:
+        raise ValueError("truncated or oversized PNG pixel data")
+    previous = bytearray(stride)
+    rows = []
+    offset = 0
+    for _y in range(height):
+        filter_type = raw[offset]
+        source = raw[offset + 1:offset + 1 + stride]
+        offset += stride + 1
+        row = bytearray(stride)
+        for i, value in enumerate(source):
+            left = row[i - channels] if i >= channels else 0
+            up = previous[i]
+            upper_left = previous[i - channels] if i >= channels else 0
+            if filter_type == 0:
+                decoded = value
+            elif filter_type == 1:
+                decoded = value + left
+            elif filter_type == 2:
+                decoded = value + up
+            elif filter_type == 3:
+                decoded = value + ((left + up) // 2)
+            elif filter_type == 4:
+                decoded = value + _paeth(left, up, upper_left)
+            else:
+                raise ValueError("unsupported PNG row filter %s" % filter_type)
+            row[i] = decoded & 255
+        rows.append(row)
+        previous = row
+    pixels = bytearray()
+    for row in rows:
+        for x in range(width):
+            base = x * channels
+            if color_type == 0:
+                r = g = b = row[base]
+                alpha = transparency[1] if transparency and len(transparency) >= 2 and row[base] == transparency[1] else 255
+            elif color_type == 2:
+                r, g, b = row[base:base + 3]
+                alpha = 255
+            elif color_type == 3:
+                index = row[base]
+                if not palette or index >= len(palette):
+                    raise ValueError("PNG palette index is invalid")
+                r, g, b = palette[index]
+                alpha = transparency[index] if transparency and index < len(transparency) else 255
+            elif color_type == 4:
+                r = g = b = row[base]
+                alpha = row[base + 1]
+            else:
+                r, g, b, alpha = row[base:base + 4]
+            if alpha < 255:
+                r = (r * alpha + 255 * (255 - alpha)) // 255
+                g = (g * alpha + 255 * (255 - alpha)) // 255
+                b = (b * alpha + 255 * (255 - alpha)) // 255
+            pixels.extend((r, g, b))
+    return RasterImage(width, height, pixels, "PNG", "stdlib-png")
+
+
+def _ppm_token(data, position):
+    length = len(data)
+    while position < length:
+        if data[position:position + 1] == b"#":
+            while position < length and data[position:position + 1] not in (b"\n", b"\r"):
+                position += 1
+        elif data[position:position + 1].isspace():
+            position += 1
+        else:
+            break
+    start = position
+    while position < length and not data[position:position + 1].isspace():
+        position += 1
+    return data[start:position], position
+
+
+def decode_ppm(data, backend):
+    token, pos = _ppm_token(data, 0)
+    if token != b"P6":
+        raise ValueError("external decoder did not emit PPM P6")
+    width_token, pos = _ppm_token(data, pos)
+    height_token, pos = _ppm_token(data, pos)
+    max_token, pos = _ppm_token(data, pos)
+    width, height, max_value = int(width_token), int(height_token), int(max_token)
+    while pos < len(data) and data[pos:pos + 1].isspace():
+        pos += 1
+    if max_value != 255:
+        raise ValueError("PPM max value must be 255")
+    pixels = data[pos:pos + width * height * 3]
+    if len(pixels) != width * height * 3:
+        raise ValueError("truncated PPM data")
+    return RasterImage(width, height, pixels, "PPM", backend)
+
+
+def _decoder_file_limit():
+    try:
+        import resource
+    except Exception:
+        return
+    limits = [("RLIMIT_FSIZE", MAX_DECODED_BYTES)]
+    memory_limit = 256 * 1024 * 1024
+    for name in ("RLIMIT_AS", "RLIMIT_DATA", "RLIMIT_RSS"):
+        if hasattr(resource, name):
+            limits.append((name, memory_limit))
+    for name, value in limits:
+        try:
+            resource_id = getattr(resource, name)
+            _soft, hard = resource.getrlimit(resource_id)
+            new_soft = min(value, hard) if hard != resource.RLIM_INFINITY else value
+            resource.setrlimit(resource_id, (new_soft, hard))
+        except Exception:
+            pass
+
+
+def decode_external(path):
+    commands = []
+    if shutil.which("magick"):
+        commands.append(("ImageMagick-magick", ["magick", path, "ppm:-"]))
+    if shutil.which("convert"):
+        commands.append(("ImageMagick-convert", ["convert", path, "ppm:-"]))
+    if shutil.which("ffmpeg"):
+        commands.append(("ffmpeg", ["ffmpeg", "-v", "error", "-i", path, "-f", "image2pipe", "-vcodec", "ppm", "-"]))
+    errors = []
+    for backend, command in commands:
+        try:
+            with tempfile.NamedTemporaryFile(prefix="curve-decoder-", suffix=".ppm") as handle:
+                proc = subprocess.run(command, stdout=handle, stderr=subprocess.PIPE, timeout=45,
+                                      preexec_fn=_decoder_file_limit if os.name == "posix" else None)
+                handle.flush()
+                size = os.path.getsize(handle.name)
+                if size > MAX_DECODED_BYTES:
+                    raise ValueError("decoder output exceeds runtime limit")
+                if proc.returncode == 0:
+                    handle.seek(0)
+                    return decode_ppm(handle.read(), backend)
+                errors.append("%s rc=%s" % (backend, proc.returncode))
+        except Exception as exc:
+            errors.append("%s: %s" % (backend, clean_text(exc, 100)))
+    raise ValueError("no usable external decoder (%s)" % "; ".join(errors or ["none installed"]))
+
+
+def decode_image(path):
+    errors = []
+    file_size = os.path.getsize(path)
+    if file_size > MAX_INPUT_BYTES:
+        raise ValueError("input image exceeds %d-byte runtime limit" % MAX_INPUT_BYTES)
+    force_stdlib = os.environ.get("CURVE_DIGITIZER_FORCE_STDLIB") == "1"
+    if str(path).lower().endswith(".png"):
+        with open(path, "rb") as handle:
+            header = handle.read(24)
+        if header.startswith(b"\x89PNG\r\n\x1a\n") and header[12:16] == b"IHDR":
+            width, height = struct.unpack(">II", header[16:24])
+            if width <= 0 or height <= 0 or width > MAX_DIM or height > MAX_DIM:
+                raise ValueError("PNG dimensions %sx%s exceed the %s-pixel side limit" % (width, height, MAX_DIM))
+    if not force_stdlib:
+        try:
+            from PIL import Image, ImageOps
+            with Image.open(path) as opened:
+                format_name = opened.format
+                if opened.width > MAX_DIM or opened.height > MAX_DIM:
+                    raise ValueError("image dimensions exceed %d pixels per side" % MAX_DIM)
+                image = ImageOps.exif_transpose(opened)
+                image.load()
+                if image.mode in ("RGBA", "LA") or (image.mode == "P" and "transparency" in image.info):
+                    rgba = image.convert("RGBA")
+                    background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+                    image = Image.alpha_composite(background, rgba).convert("RGB")
+                else:
+                    image = image.convert("RGB")
+                image.format = format_name
+                image.backend = "Pillow"
+                return image, format_name, "Pillow"
+        except Exception as exc:
+            errors.append("Pillow: %s" % clean_text(exc, 140))
+    if str(path).lower().endswith(".png"):
+        try:
+            image = decode_png_stdlib(path)
+            return image, "PNG", image.backend
+        except Exception as exc:
+            errors.append("stdlib PNG: %s" % clean_text(exc, 140))
+    try:
+        image = decode_external(path)
+        return image, os.path.splitext(path)[1].lstrip(".").upper(), image.backend
+    except Exception as exc:
+        errors.append("external: %s" % clean_text(exc, 140))
+    raise ValueError("; ".join(errors))
 
 
 # ---------------------------------------------------------------------------
@@ -1174,13 +1459,15 @@ def contract_fields(meta, warnings):
     for container in ("fields", "result_fields"):
         value = raw.get(container)
         if isinstance(value, dict):
-            fields.update(value)
+            for name, supplied in value.items():
+                fields[str(name)] = defaults.get(str(name)) if supplied in (None, "", [], {}) else supplied
         elif isinstance(value, list):
             for item in value:
                 if isinstance(item, str):
                     fields.setdefault(item, defaults.get(item, meta.get(item)))
                 elif isinstance(item, dict) and "name" in item:
-                    fields[str(item["name"])] = item.get("value", item.get("default"))
+                    name = str(item["name"])
+                    fields[name] = item.get("value", item.get("default", defaults.get(name)))
     schema_keys = {"type", "description", "schema", "$schema", "title", "required",
                    "properties", "fields", "defaults", "result_fields", "additionalProperties"}
     if not properties and not required and not any(key in raw for key in ("fields", "result_fields")):
@@ -1192,15 +1479,25 @@ def contract_fields(meta, warnings):
 
 def _contract_alias(key, result):
     norm = re.sub(r"[^a-z0-9]", "", str(key).lower())
+    primary = {"data_csv": "data.csv", "figure_svg": "figure.svg", "result_json": "result.json"}
     aliases = {
+        "caseid": result.get("case_id"),
         "data": "data.csv", "datacsv": "data.csv", "datatable": "data.csv",
         "svg": "figure.svg", "figuresvg": "figure.svg", "figure": "figure.svg",
         "resultjson": "result.json", "report": "result.json",
         "runstatus": result.get("status"), "resultstatus": result.get("status"),
         "uncertainties": result.get("uncertainty"), "exceptions": result.get("warnings"),
-        "evidence": result.get("evidence"), "analysisresult": {"data": "data.csv", "figure": "figure.svg"},
+        "evidence": result.get("evidence"), "sources": result.get("evidence"),
+        "changes": [{"action": "decoded chart and generated data.csv, figure.svg, and result.json"}],
+        "changelog": [{"action": "decoded chart and generated data.csv, figure.svg, and result.json"}],
+        "result": primary, "primaryresult": primary,
+        "analysisresult": {"data": "data.csv", "figure": "figure.svg"},
     }
     return aliases.get(norm)
+
+
+def _placeholder(value):
+    return value is None or value == "" or value == [] or value == {}
 
 
 def add_contract(result, fields, warnings):
@@ -1210,12 +1507,16 @@ def add_contract(result, fields, warnings):
     preserved = {}
     conflicts = {}
     for key, supplied in fields.items():
-        value = supplied if supplied is not None else _contract_alias(key, result)
+        alias = _contract_alias(key, result)
+        value = alias if _placeholder(supplied) and alias is not None else supplied
         if key in RESERVED_KEYS:
-            conflicts[key] = value
-        else:
-            result[key] = value
-            preserved[key] = value
+            # The actual case_id/status/evidence fields already satisfy schema-style
+            # contracts. Only retain a genuinely conflicting supplied constant.
+            if not _placeholder(supplied) and result.get(key) != supplied:
+                conflicts[key] = supplied
+            continue
+        result[key] = value
+        preserved[key] = value
     if conflicts:
         warnings.append("output_contract used reserved key(s) %s; those supplied values were kept under contract_echo"
                         % ", ".join(sorted(conflicts)))
@@ -1588,10 +1889,11 @@ def render_svg(width, height, cal, series_items, extra, status, warnings, failur
 # main pipeline
 # ---------------------------------------------------------------------------
 
-def _image_info(path, pil_image, meta, meta_error, width, height):
+def _image_info(path, format_name, backend, meta, meta_error, width, height):
     return {
         "image_name": os.path.basename(path),
-        "format": (pil_image.format if pil_image is not None else None),
+        "format": format_name,
+        "decoder_backend": backend,
         "width": width,
         "height": height,
         "meta_valid": meta is not None,
@@ -1622,15 +1924,6 @@ def run_pipeline(image_path, meta_path, outdir):
     failure_reason = None
     status = "failed"
 
-    try:
-        from PIL import Image, ImageOps
-    except Exception as exc:  # noqa: BLE001
-        failure_reason = ("Pillow is required but unavailable (%s). Install with: "
-                          "python3 -m pip install Pillow" % clean_text(str(exc), 120))
-        warnings.append(failure_reason)
-        return _write_all(outdir, meta, None, None, [], [], warnings, None, "failed",
-                          failure_reason, image_info, svg_width, svg_height)
-
     if not os.path.isfile(image_path):
         failure_reason = "input image does not exist or is not a regular file"
         warnings.append(failure_reason)
@@ -1638,19 +1931,12 @@ def run_pipeline(image_path, meta_path, outdir):
                           failure_reason, image_info, svg_width, svg_height)
 
     try:
-        with Image.open(image_path) as opened:
-            pil_image = ImageOps.exif_transpose(opened)
-            pil_image.load()
-            if pil_image.mode in ("RGBA", "LA") or (pil_image.mode == "P" and "transparency" in pil_image.info):
-                rgba = pil_image.convert("RGBA")
-                background = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
-                pil_image = Image.alpha_composite(background, rgba).convert("RGB")
-            else:
-                pil_image = pil_image.convert("RGB")
-            width, height = pil_image.size
-            image_info = _image_info(image_path, opened, meta, meta_error, width, height)
+        pil_image, format_name, decoder_backend = decode_image(image_path)
+        width, height = pil_image.size
+        image_info = _image_info(image_path, format_name, decoder_backend, meta, meta_error, width, height)
+        warnings.append("image decoder backend: %s" % decoder_backend)
     except Exception as exc:  # noqa: BLE001
-        failure_reason = "image could not be decoded: %s" % clean_text(str(exc), 180)
+        failure_reason = "image could not be decoded with installed or standard-library backends: %s" % clean_text(str(exc), 260)
         warnings.append(failure_reason)
         return _write_all(outdir, meta, None, None, [], [], warnings, None, "failed",
                           failure_reason, image_info, svg_width, svg_height)
