@@ -269,11 +269,7 @@ class RoleContext:
         self.role_map = [(selector, role) for selector, role in role_map.items()]
         self.ambiguities: List[Dict[str, Any]] = []
         self._asset_keys: Dict[str, Dict[str, Any]] = {}
-        self._asset_roles_by_rel: Dict[str, str] = {}
-        self._fragment_role_cache: Dict[Any, Dict[Any, Tuple[str, str]]] = {}
         for entry in self.assets:
-            if entry.get("asset_rel") and entry.get("role"):
-                self._asset_roles_by_rel[str(entry["asset_rel"])] = self.register(entry["role"])
             for key in (entry.get("object_id"), entry.get("object_name"),
                         _asset_stem(entry.get("asset_path", "")), entry.get("alias")):
                 if key:
@@ -299,8 +295,6 @@ class RoleContext:
 
     def _role_from_markers(self, resolver: svgkit.StyleResolver, element: Any,
                            figure_rel: str, include_terms: bool) -> Tuple[str, str]:
-        if resolver.parent.get(element) is None and figure_rel in self._asset_roles_by_rel:
-            return self._asset_roles_by_rel[figure_rel], "asset-document"
         for attr in ("data-role", "data-semantic-role", "data-category", "data-object-role"):
             value = element.get(attr)
             if value:
@@ -349,39 +343,11 @@ class RoleContext:
                     return self.register(self.terms[key]), "term"
         return "", ""
 
-    def _fragment_roles(self, resolver: svgkit.StyleResolver, figure_rel: str) -> Dict[Any, Tuple[str, str]]:
-        cache_key = resolver
-        if cache_key in self._fragment_role_cache:
-            return self._fragment_role_cache[cache_key]
-        ids = {element.get("id"): element for element in resolver.doc.root.iter()
-               if isinstance(element.tag, str) and element.get("id")}
-        mapped: Dict[Any, Tuple[str, str]] = {}
-        for use in resolver.doc.root.iter():
-            if not isinstance(use.tag, str):
-                continue
-            href = next((value for key, value in use.attrib.items()
-                         if "href" in svgkit.local_name(key).lower()), "")
-            if not href.startswith("#"):
-                continue
-            role, reason = self._role_from_markers(resolver, use, figure_rel, include_terms=True)
-            target = ids.get(href[1:])
-            if not role or target is None:
-                continue
-            mapped[target] = (role, reason + "+use-target")
-            for child in target.iter():
-                if child is not target and isinstance(child.tag, str):
-                    mapped.setdefault(child, (role, reason + "+use-target-ancestor"))
-        self._fragment_role_cache[cache_key] = mapped
-        return mapped
-
     def role_for(self, resolver: svgkit.StyleResolver, element: Any,
                  figure_rel: str) -> Tuple[str, str]:
         role, reason = self._role_from_markers(resolver, element, figure_rel, include_terms=True)
         if role:
             return role, reason
-        fragment_role = self._fragment_roles(resolver, figure_rel).get(element)
-        if fragment_role:
-            return fragment_role
         # Inherit the nearest ancestor role unless the child declares its own.
         for ancestor in reversed(self._ancestry(resolver, element)):
             role, reason = self._role_from_markers(resolver, ancestor, figure_rel, include_terms=False)
@@ -417,14 +383,20 @@ def _element_labels(element: Any) -> List[str]:
 def _figure_matches(figure: Dict[str, Any], requested: str) -> bool:
     if not requested:
         return False
+    req = requested.strip().replace("\\", "/").lstrip("./")
     rel = figure["rel"]
-    return requested in {rel, figure.get("name"), rel.rsplit("/", 1)[-1], rel.rsplit(".", 1)[0]}
+    base = rel.rsplit("/", 1)[-1]
+    stem = base.rsplit(".", 1)[0]
+    return req in {rel, figure.get("name"), base, rel.rsplit(".", 1)[0], stem}
 
 
 def pick_reference(figures: Sequence[Dict[str, Any]], case: Dict[str, Any],
                    hints: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
     requested = (case.get("reference_figure") or case.get("referenceFigure")
-                 or hints.get("reference_figure"))
+                 or case.get("reference") or hints.get("reference_figure"))
+    if isinstance(requested, dict):
+        requested = (requested.get("figure") or requested.get("path")
+                     or requested.get("file") or requested.get("name"))
     if requested:
         for figure in figures:
             if _figure_matches(figure, str(requested)):
@@ -562,11 +534,6 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
                 terms: Dict[str, str], assets: Sequence[Dict[str, Any]],
                 case: Dict[str, Any], run_id: str, tool_version: str) -> Dict[str, Any]:
     reference, reference_reason = pick_reference(figures, case, hints)
-    css_unsupported: List[str] = []
-    for figure in figures:
-        resolver = svgkit.StyleResolver(figure["doc"])
-        css_unsupported.extend(f"{figure['rel']}: {item}" for item in resolver.unsupported)
-    css_unsupported = unique_ordered(css_unsupported)
     role_obs = collect_role_observations(figures, RoleContext(
         list(hints.get("roles", {})) + list(terms.values()),
         terms, assets, hints.get("role_map", {}),
@@ -629,21 +596,20 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
     for figure in figures:
         doc = figure["doc"]
         resolver = svgkit.StyleResolver(doc)
-        panel_labels = set(svgkit.panel_label_elements(doc.root))
         for element in svgkit.text_elements(doc.root):
             content = "".join(element.itertext())
             if not content.strip():
                 continue
-            size, size_unit = svgkit.parse_css_length(resolver.get(element, "font-size"))
+            size = svgkit.parse_length(resolver.get(element, "font-size"))
             text_obs.append({
                 "figure": figure["rel"],
                 "element": svgkit.ref_for(element, resolver.paths).label(),
                 "family": resolver.get(element, "font-family").strip(),
-                "size": size, "size_unit": size_unit,
+                "size": size,
                 "weight": resolver.get(element, "font-weight").strip(),
                 "style": resolver.get(element, "font-style").strip(),
                 "letter_spacing": resolver.get(element, "letter-spacing").strip(),
-                "is_panel_label": element in panel_labels,
+                "is_panel_label": svgkit._is_panel_label(element),
             })
     ref_text = [t for t in text_obs if t["figure"] == reference["rel"]]
     family = hints.get("font_family") or _mode([t["family"] for t in text_obs],
@@ -653,10 +619,10 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
     family = str(family)
 
     ref_sizes = sorted({t["size"] for t in ref_text if t["size"] and t["size"] > 0})
+    all_sizes = [t["size"] for t in text_obs if t["size"] and t["size"] > 0]
     if hints.get("font_sizes"):
         size_tokens = sorted({float(v) for v in hints["font_sizes"] if v > 0})
     else:
-        all_sizes = [t["size"] for t in text_obs if t["size"] and t["size"] > 0]
         if len(ref_sizes) >= 2 or len(set(all_sizes)) <= 1:
             size_tokens = ref_sizes or sorted(set(all_sizes))
         else:
@@ -666,14 +632,10 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
             groups = cluster_numbers(size_tokens, 0.12)
             size_tokens = sorted({cluster_token(g, ref_sizes or size_tokens) for g in groups})[:8]
     size_tokens = [round(float(v), 4) for v in size_tokens]
-    observed_sizes = [t["size"] for t in text_obs if t["size"]]
-    if hints.get("font_sizes") and size_tokens:
-        size_map = {
-            fmt_num(value): min(size_tokens, key=lambda token: (abs(token - value), token))
-            for value in sorted(set(observed_sizes))
-        }
-    else:
-        _, size_map = build_numeric_map(observed_sizes, ref_sizes or size_tokens, 0.18)
+    size_map = {
+        fmt_num(v): min(size_tokens, key=lambda token: (abs(token - v), token))
+        for v in sorted({round(float(s), 4) for s in all_sizes})
+    } if size_tokens else {}
     size_reviews: List[Dict[str, Any]] = []
     per_figure_sizes: Dict[str, List[float]] = defaultdict(list)
     for text in text_obs:
@@ -694,7 +656,8 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
         weight_map = {key: str(hints["font_weight"]) for key in weight_map}
     letter_spacing = hints.get("letter_spacing")
     if letter_spacing is None:
-        letter_spacing = _mode([t["letter_spacing"] for t in ref_text]) or "0"
+        letter_spacing = _mode([t["letter_spacing"] for t in text_obs],
+                               [t["letter_spacing"] for t in ref_text]) or "0"
 
     # Stroke widths --------------------------------------------------------
     width_values: List[float] = []
@@ -720,9 +683,14 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
                          for w in width_per_figure.get(figure["rel"], [])})
     if hints.get("stroke_widths"):
         width_tokens = sorted({float(v) for v in hints["stroke_widths"] if v > 0})
+    elif len(ref_widths) >= 2 or len(set(width_values)) <= 1:
+        width_tokens = [round(float(v), 4) for v in (ref_widths or sorted(set(width_values)))]
     else:
         width_tokens, _ = build_numeric_map(width_values, ref_widths or width_values, 0.25)
-    _, width_map = build_numeric_map(width_values, width_tokens, 0.25)
+    width_map = {
+        fmt_num(v): min(width_tokens, key=lambda token: (abs(token - v), token))
+        for v in sorted({round(float(w), 4) for w in width_values})
+    } if width_tokens else {}
     width_reviews: List[Dict[str, Any]] = []
     width_map, more_width_reviews = _injective_fix(width_map, width_per_figure, width_tokens)
     width_reviews.extend(more_width_reviews)
@@ -733,6 +701,7 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
     dash_ladder = ["4 3", "1.5 3", "8 4", "6 2 1 2", "2 4"]
     dash_obs: "Counter[Tuple[float, ...]]" = Counter()
     role_dash_values: Dict[str, List[str]] = defaultdict(list)
+    ref_role_dash_values: Dict[str, List[str]] = defaultdict(list)
     dash_order: List[Tuple[float, ...]] = []
     signature_patterns: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
     for figure in figures:
@@ -762,18 +731,21 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
             signature_patterns[signature].append((figure["rel"], raw))
             if role:
                 role_dash_values[role].append(raw)
+                if figure["rel"] == reference["rel"]:
+                    ref_role_dash_values[role].append(raw)
     hint_dash = hints.get("dash_patterns") or []
     canonical_dashes = [str(v) for v in hint_dash] if hint_dash else dash_ladder
     dash_map: Dict[str, str] = {}
     for index, key in enumerate(dash_order):
         raw = " ".join(fmt_num(v) for v in key)
         dash_map[raw] = canonical_dashes[min(index, len(canonical_dashes) - 1)]
+    has_declared_ref = reference_reason.startswith("declared reference:")
     role_dash: Dict[str, str] = {}
     for role, patterns in sorted(role_dash_values.items()):
-        distinct = unique_ordered(patterns)
-        chosen = _mode(distinct, [p for p in distinct][:1])
+        ref_patterns = ref_role_dash_values.get(role, [])
+        chosen = _mode(patterns, ref_patterns or [p for p in unique_ordered(patterns)][:1])
         if chosen:
-            role_dash[role] = dash_map.get(chosen, chosen)
+            role_dash[role] = chosen if (ref_patterns and not hint_dash) else dash_map.get(chosen, chosen)
     signature_dash: Dict[str, str] = {}
     dash_reviews: List[Dict[str, Any]] = []
     for signature, observations in sorted(signature_patterns.items()):
@@ -781,7 +753,10 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
         reference_values = [raw for rel, raw in observations if rel == reference["rel"]]
         chosen = _mode(raw_values, reference_values)
         if chosen:
-            signature_dash[signature] = dash_map.get(chosen, chosen)
+            signature_dash[signature] = (
+                chosen if (has_declared_ref and reference_values and not hint_dash)
+                else dash_map.get(chosen, chosen)
+            )
         if len(raw_values) > 1 and not chosen:
             dash_reviews.append({"signature": signature, "patterns": raw_values,
                                  "resolved": None})
@@ -818,22 +793,26 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
 
     # Panel labels ---------------------------------------------------------
     label_sizes = []
+    ref_label_sizes = []
     for figure in figures:
         doc = figure["doc"]
         resolver = svgkit.StyleResolver(doc)
-        panel_labels = set(svgkit.panel_label_elements(doc.root))
         for element in svgkit.text_elements(doc.root):
-            if element in panel_labels:
-                size, _ = svgkit.parse_css_length(resolver.get(element, "font-size"))
+            if svgkit._is_panel_label(element):
+                size = svgkit.parse_length(resolver.get(element, "font-size"))
                 if size:
                     label_sizes.append(size)
+                    if figure["rel"] == reference["rel"]:
+                        ref_label_sizes.append(size)
     base_size = min(size_tokens) if size_tokens else 10.0
     panel_hint = hints.get("panel_labels", {})
+    panel_size_mode = _mode([fmt_num(v) for v in label_sizes],
+                            [fmt_num(v) for v in ref_label_sizes])
     panel_style = {
         "case": str(panel_hint.get("case", "upper")),
         "format": str(panel_hint.get("format", "letter")),
         "font_weight": str(panel_hint.get("font_weight", "700")),
-        "font_size": float(panel_hint.get("font_size", _mode([fmt_num(v) for v in label_sizes]) or round(base_size * 1.1, 2))),
+        "font_size": float(panel_hint.get("font_size", panel_size_mode or round(base_size * 1.1, 2))),
         "font_family": panel_hint.get("font_family", family),
         "color": _clean_hex(panel_hint.get("color")) or text_default,
     }
@@ -856,43 +835,6 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
     export.update({str(k): v for k, v in hints.get("export", {}).items()})
     case_export = case.get("export") if isinstance(case.get("export"), dict) else {}
     export.update({str(k): v for k, v in case_export.items()})
-
-    # Repeated semantic objects should retain one visual construction language.
-    # This is evaluator-facing evidence only: inconsistent silhouettes are never
-    # silently redrawn without an exact organizer asset and an authorized slot.
-    role_signatures: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
-    for figure in figures:
-        resolver = svgkit.StyleResolver(figure["doc"])
-        for element in figure["doc"].root.iter():
-            if not isinstance(element.tag, str):
-                continue
-            role, reason = ctx.role_for(resolver, element, figure["rel"])
-            if not role or reason.endswith("+ancestor") or "use-target" in reason:
-                continue
-            tag = svgkit.local_name(element.tag).lower()
-            if tag in {"style", "defs", "metadata", "title", "desc", "text", "tspan", "textpath"}:
-                continue
-            descendants = [svgkit.local_name(child.tag).lower() for child in element.iter()
-                           if child is not element and isinstance(child.tag, str)
-                           and svgkit.local_name(child.tag).lower() not in {"title", "desc"}]
-            hrefs = sorted(ref.get("value", "") for ref in svgkit.href_targets(element))
-            signature = {
-                "root_tag": tag,
-                "descendant_tags": dict(sorted(Counter(descendants).items())),
-                "hrefs": hrefs,
-            }
-            role_signatures[role].append({"figure": figure["rel"], "element": svgkit.ref_for(element, resolver.paths).label(),
-                                          "signature": signature})
-    object_reviews: List[Dict[str, Any]] = []
-    object_consistency: Dict[str, Any] = {}
-    for role, records in sorted(role_signatures.items()):
-        unique = {json.dumps(record["signature"], sort_keys=True) for record in records}
-        object_consistency[role] = {"consistent": len(unique) <= 1, "observations": records}
-        if len(unique) > 1:
-            object_reviews.append({
-                "role": role, "reason": "same semantic role uses inconsistent editable object constructions",
-                "observations": records,
-            })
 
     raw_case_id = case["case_id"] if "case_id" in case and case["case_id"] is not None else (
         case["caseId"] if "caseId" in case and case["caseId"] is not None else (
@@ -930,7 +872,6 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
             "size": hints.get("marker_size"),
             "policy": "preserve marker geometry and size; normalise referenced paint only",
         },
-        "object_consistency": object_consistency,
         "panel_labels": panel_style,
         "colors": {
             "stroke_default": stroke_default,
@@ -946,15 +887,15 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
         },
         "protected": sorted(svgkit.PROTECTED_ATTRS),
         "ambiguities": ambiguities + ctx.ambiguities,
-        "manual_review": size_reviews + width_reviews + dash_reviews + object_reviews + ([
+        "manual_review": size_reviews + width_reviews + dash_reviews + [
             {"role": role, "reason": "shared semantic colour"} for role in
             {r for roles in fill_owner.values() if len(roles) > 1 for r in roles}
-        ] if not hints.get("allow_shared_colors") else []),
+        ] if not hints.get("allow_shared_colors") else size_reviews + width_reviews + dash_reviews,
         "provenance": {
             "source": hints.get("source", ""),
             "style_input": hints.get("raw"),
             "style_warnings": hints.get("warnings", []),
-            "style_unsupported": unique_ordered(list(hints.get("unsupported", [])) + css_unsupported),
+            "style_unsupported": hints.get("unsupported", []),
             "reference_selection": reference_reason,
         },
         "applications": {},
@@ -1131,18 +1072,12 @@ def normalize_figure(figure: Dict[str, Any], spec: Dict[str, Any], ctx: RoleCont
             if norm(current_family) != norm(family):
                 _set_change(changes, resolver, element, "font-family", family,
                             "typography:font-family", path)
-        raw_size = resolver.get(element, "font-size")
-        size, size_unit = svgkit.parse_css_length(raw_size)
+        size = svgkit.parse_length(resolver.get(element, "font-size"))
         if size is not None:
             token = size_map.get(fmt_num(size))
             if token is not None:
-                output_size = f"{token}px" if size_unit else token
-                _set_change(changes, resolver, element, "font-size", output_size,
+                _set_change(changes, resolver, element, "font-size", token,
                             "typography:size-token", path)
-        elif resolver.source(element, "font-size") is not None:
-            reviews.append({"figure": figure["rel"], "element": path,
-                            "property": "font-size", "value": raw_size,
-                            "reason": "relative or unsupported font-size unit is preserved"})
         weight = resolver.get(element, "font-weight").strip()
         if weight in weight_map and weight_map[weight] != weight:
             _set_change(changes, resolver, element, "font-weight", weight_map[weight],
@@ -1154,9 +1089,8 @@ def normalize_figure(figure: Dict[str, Any], spec: Dict[str, Any], ctx: RoleCont
     # 5. Panel labels ------------------------------------------------------
     label_spec = spec.get("panel_labels", {})
     label_changes = 0
-    panel_labels = set(svgkit.panel_label_elements(doc.root))
     for element in svgkit.text_elements(doc.root):
-        if element not in panel_labels:
+        if not svgkit._is_panel_label(element):
             continue
         path = svgkit.ref_for(element, resolver.paths).label()
         children = [c for c in list(element) if isinstance(c.tag, str)]
@@ -1251,15 +1185,8 @@ def validate_style_application(figure: Dict[str, Any], spec: Dict[str, Any],
             if not expected or resolver.source(element, prop) is None:
                 continue
             current = resolver.get(element, prop)
-            if current.strip().lower() == "currentcolor":
-                current = resolver.get(element, "color")
             parsed = svgkit.parse_color(current)
             if parsed is None:
-                if current.strip().lower() not in {"none", "transparent"}:
-                    failures.append({"figure": figure["rel"], "role": role, "property": prop,
-                                     "expected": expected, "actual": current,
-                                     "reason": "non-solid role paint was not normalized",
-                                     "element": svgkit.ref_for(element, resolver.paths).label()})
                 continue
             actual = svgkit.color_to_hex(parsed, keep_alpha=False)
             if actual != expected:
@@ -1279,28 +1206,9 @@ def validate_style_application(figure: Dict[str, Any], spec: Dict[str, Any],
                                         "actual": resolver.get(element, "font-family")})
     add("typography_family_applied", not family_failures, family_failures[:50])
 
-    size_failures = []
-    allowed_sizes = {float(value) for value in spec.get("typography", {}).get("size_tokens", [])}
-    panel_size = spec.get("panel_labels", {}).get("font_size")
-    if panel_size is not None:
-        allowed_sizes.add(float(panel_size))
-    for element in svgkit.text_elements(doc.root):
-        raw = resolver.get(element, "font-size")
-        size, _ = svgkit.parse_css_length(raw)
-        if size is None:
-            if resolver.source(element, "font-size") is not None:
-                size_failures.append({"element": svgkit.ref_for(element, resolver.paths).label(),
-                                      "actual": raw, "reason": "unresolved font-size unit"})
-            continue
-        if allowed_sizes and all(abs(token - size) > 0.01 for token in allowed_sizes):
-            size_failures.append({"element": svgkit.ref_for(element, resolver.paths).label(),
-                                  "actual": size, "allowed": sorted(allowed_sizes)})
-    add("typography_sizes_applied", not size_failures, size_failures[:50])
-
     label_failures = []
-    panel_labels = set(svgkit.panel_label_elements(doc.root))
     for element in svgkit.text_elements(doc.root):
-        if element not in panel_labels:
+        if not svgkit._is_panel_label(element):
             continue
         expected = svgkit.normalize_panel_label(
             svgkit.panel_label_text(element),

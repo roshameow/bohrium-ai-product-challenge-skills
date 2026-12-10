@@ -66,21 +66,19 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_package.py --root .
 ```
 
-The 36-test synthetic suite adds targeted multi-panel/nested-SVG cases, CSS
-variables and `unset`, safe local stylesheet `url(...)` raster copying/rewriting,
-embedded-raster provenance, internal `<use>` role propagation, reference-led
-font selection and absolute-unit normalization, declared figure order/coverage,
-asset-stage verification, repeated-object construction checks, contract `minItems`,
-and decoded PNG visual-content QA. It retains the original coverage for semantic
-colours, frozen fingerprints, required assets, unsafe SVG/CSS rejection, recursive
-contracts, status aliases, deterministic output and package legality.
+The 25-test synthetic suite covers two-figure unification, distinct semantic
+colours, inherited/style-attribute normalization, frozen fingerprints, panel
+labels, required-asset usage and missing assets, DTD/malformed/external/CSS-URL
+rejection, deterministic output, exact falsy/top-level/wrapped `case_id`, recursive
+JSON-Schema and table-style contracts, contradictory wrapped metadata, explicit
+basename figure declarations, status-alias consistency, raster-reference rewriting,
+renderer-unavailable partial status, and the text-only package validator.
 
 ## Limits
 
-- The CSS engine supports simple selectors, `:root` custom properties, `var(...)`,
-  inheritance and safe ledgered local `url(...)` resources, but not arbitrary
-  pseudo-classes, sibling selectors, animation or every shorthand.
-- `foreignObject` and raster/PDF artwork are preserved/copied with hashes and
-  reference provenance but cannot be editably restyled.
+- The CSS engine supports simple selectors and common inherited/presentation
+  properties, not arbitrary CSS cascade or animations.
+- `foreignObject` and raster/PDF artwork are preserved/copied honestly but cannot
+  be editably restyled.
 - Layout reflow, node insertion/deletion and scientific redrawing are out of scope.
 - No network, credentials or competition APIs are used.

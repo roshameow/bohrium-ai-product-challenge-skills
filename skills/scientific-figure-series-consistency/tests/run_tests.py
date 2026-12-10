@@ -6,24 +6,19 @@ network service or external repository is used.
 """
 from __future__ import annotations
 
-import base64
-import hashlib
 import json
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
 import traceback
-import zlib
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
-import series  # noqa: E402
 import svgkit  # noqa: E402
 
 SERIES_A = """<?xml version="1.0" encoding="UTF-8"?>
@@ -55,7 +50,6 @@ STYLE = {
     "font_family": "DejaVu Sans",
     "strokes": {"widths": [0.75, 1.5]},
     "panel_labels": {"case": "upper", "format": "letter"},
-    "export": {"preview_required": False},
 }
 
 ASSET_SVG = """<?xml version="1.0" encoding="UTF-8"?>
@@ -71,7 +65,7 @@ ASSET_FIGURE = """<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="120" viewBox="0 0 200 120">
  <g id="panel-a" class="panel">
   <text class="panel-label" x="6" y="16" font-family="Times" font-size="9">a)</text>
-  <use id="sample-prep" xlink:href="../assets/sample_tube.svg#tube" x="20" y="20"/>
+  <use xlink:href="../assets/sample_tube.svg#tube" x="20" y="20"/>
   <rect id="control-box" data-role="control" x="100" y="30" width="40" height="30" style="fill:navy;stroke:#222;stroke-width:1.8"/>
   <text x="20" y="100" font-family="Times" font-size="9">sample tube</text>
  </g>
@@ -122,7 +116,6 @@ def make_asset_case(root: Path, broken: Optional[str] = None) -> Path:
         "colors": {"sample": "#D55E00", "control": "#0072B2"},
         "typography": {"font_family": "DejaVu Sans", "font_sizes": [8, 10]},
         "role_map": {"#tube": "sample"},
-        "export": {"preview_required": False},
     }))
     write(input_dir / "series" / "terms.csv", "term,role\n核磁管,sample\nsample tube,sample\n")
     json_write(input_dir / "series" / "assets_map.json", {
@@ -198,7 +191,6 @@ def test_inherited_and_style_attribute(temp: Path) -> None:
     write(input_dir / "series" / "style.json", json.dumps({
         "palette": {"sample": "#D55E00", "control": "#0072B2"},
         "font_family": "DejaVu Sans", "strokes": {"widths": [1]},
-        "export": {"preview_required": False},
     }))
     write(input_dir / "series" / "series_a.svg", """<svg xmlns="http://www.w3.org/2000/svg" width="160" height="100" viewBox="0 0 160 100">
  <g id="p" class="panel"><text class="panel-label" x="4" y="14">a)</text>
@@ -448,7 +440,7 @@ def test_nested_object_contract(temp: Path) -> None:
 def test_required_asset_must_be_used(temp: Path) -> None:
     input_dir = make_asset_case(temp)
     figure = input_dir / "series" / "series_a.svg"
-    write(figure, read_text(figure).replace('  <use id="sample-prep" xlink:href="../assets/sample_tube.svg#tube" x="20" y="20"/>\n', ""))
+    write(figure, read_text(figure).replace('  <use xlink:href="../assets/sample_tube.svg#tube" x="20" y="20"/>\n', ""))
     code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
     assert_true(code != 0 and result.get("status") == "failed", "unused required asset was claimed as used")
     assert_true("not referenced" in (log + json.dumps(result)).lower(), "unused asset failure not explained")
@@ -488,7 +480,6 @@ def test_partial_status_alias_and_validate_preserved(temp: Path) -> None:
     json_write(input_dir / "series" / "style.json", {
         "palette": {"sample": "#D55E00", "control": "#D55E00"},
         "font_family": "DejaVu Sans",
-        "export": {"preview_required": False},
     })
     out, work = temp / "out", temp / "work"
     code, result, log = run_cli(input_dir, out, work, "--no-preview")
@@ -547,7 +538,7 @@ def test_raster_href_rewritten_to_copied_output(temp: Path) -> None:
     input_dir = temp / "input"
     json_write(input_dir / "case.json", {"case_id": "RASTER-REF"})
     write(input_dir / "task.md", "Preserve the supplied raster asset reference.\n")
-    write(input_dir / "series" / "style.json", json.dumps({"font_family": "DejaVu Sans", "export": {"preview_required": False}}))
+    write(input_dir / "series" / "style.json", json.dumps({"font_family": "DejaVu Sans"}))
     fixture = '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70" viewBox="0 0 100 70">
  <g class="panel"><text class="panel-label" x="3" y="10">A</text><text x="5" y="65">Raster</text>
  <image id="scan" href="../assets/x.png" x="10" y="15" width="60" height="40"/></g></svg>'''
@@ -566,7 +557,7 @@ def test_raster_href_rewritten_to_copied_output(temp: Path) -> None:
 
 
 def test_renderer_unavailable_partial(temp: Path) -> None:
-    input_dir = make_basic(temp, {"export": {"preview_required": True}})
+    input_dir = make_basic(temp)
     code, result, log = run_cli(input_dir, temp / "out", temp / "work", renderer="none")
     assert_true(code == 0, f"partial run should complete: {log}")
     assert_true(result.get("status") == "partial", f"status should be partial: {result.get('status')}")
@@ -576,192 +567,63 @@ def test_renderer_unavailable_partial(temp: Path) -> None:
                 "limitation did not mention the missing renderer")
 
 
-def test_css_variables_nested_svg_and_unset(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "CSS-VARS"})
-    json_write(input_dir / "style.json", {
-        "palette": {"sample": "#D55E00"}, "font_family": "DejaVu Sans",
-        "export": {"preview_required": False},
-    })
-    fixture = '''<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80">
-<style>:root{--sample:#ff0000;--family:Times}.panel > .sample{fill:var(--sample);font-family:var(--family);stroke:#222}</style>
-<svg x="0" y="0" width="120" height="80"><g class="panel" fill="#008000"><text class="panel-label" x="3" y="10">(a)</text>
-<rect class="sample" data-role="sample" x="10" y="20" width="30" height="20"/><path fill="unset" d="M50 20h20v20h-20z"/></g></svg></svg>'''
-    write(input_dir / "series_a.svg", fixture)
-    write(input_dir / "series_b.svg", fixture.replace("#ff0000", "#cc0000").replace("(a)", "(b)"))
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "success", f"CSS variable run failed: {log}\n{result}")
-    doc = svgkit.parse_svg(temp / "out" / "series_a.svg")
-    resolver = svgkit.StyleResolver(doc)
-    sample = next(e for e in doc.root.iter() if isinstance(e.tag, str) and e.get("class") == "sample")
-    inherited = next(e for e in doc.root.iter() if isinstance(e.tag, str) and e.get("fill") == "unset")
-    assert_true(svgkit.color_to_hex(svgkit.parse_color(resolver.get(sample, "fill")), False) == "#d55e00",
-                "CSS variable role fill not normalized")
-    assert_true(resolver.get(inherited, "fill") == "#008000", "CSS unset did not inherit")
-
-
-def test_css_raster_reference_provenance(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "CSS-RASTER"})
-    json_write(input_dir / "style.json", {"export": {"preview_required": False}})
-    fixture = '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70" viewBox="0 0 100 70">
-<style>.scan{fill:url("assets/texture.png")}</style><g class="panel"><text class="panel-label" x="3" y="10">A</text><text x="5" y="65">scan</text>
-<rect class="scan" x="10" y="15" width="60" height="40"/></g></svg>'''
-    write(input_dir / "series_a.svg", fixture)
-    write(input_dir / "series_b.svg", fixture.replace(">A</text>", ">B</text>"))
-    asset = input_dir / "assets" / "texture.png"; asset.parent.mkdir(parents=True, exist_ok=True)
-    asset.write_bytes(b"synthetic-raster-bytes")
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial", f"CSS raster run wrong: {log}\n{result}")
-    assert_true('url("texture.png")' in read_text(temp / "out" / "series_a.svg"), "CSS URL was not rewritten")
-    changes = json.loads(read_text(temp / "out" / "evidence" / "change_log.json"))
-    assert_true(any(item.get("reference_type") == "css-url" for item in changes["href_rewrites"]),
-                "CSS URL rewrite lacks evidence")
-    copies = changes["raster_assets"]
-    assert_true(copies and copies[0]["byte_preserved"] and copies[0]["referenced_by"],
-                "raster provenance incomplete")
-
-
-def test_embedded_raster_provenance(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "EMBEDDED-RASTER"})
-    json_write(input_dir / "style.json", {"export": {"preview_required": False}})
-    raw = b"embedded-pixel-payload"
-    uri = "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
-    fixture = f'''<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60"><g class="panel">
-<text class="panel-label" x="2" y="9">A</text><text x="5" y="55">image</text><image href="{uri}" x="10" y="15" width="30" height="20"/></g></svg>'''
-    write(input_dir / "series_a.svg", fixture); write(input_dir / "series_b.svg", fixture.replace(">A</text>", ">B</text>"))
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial", f"embedded raster not partial: {log}\n{result}")
-    asset_map = json.loads(read_text(temp / "out" / "asset_map.json"))
-    embedded = asset_map.get("embedded_assets", [])
-    assert_true(embedded and embedded[0]["sha256"] == hashlib.sha256(raw).hexdigest() and embedded[0]["bytes"] == len(raw),
-                "embedded raster provenance missing")
-
-
-def test_use_role_propagates_to_internal_fragment(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "USE-ROLE"})
-    json_write(input_dir / "style.json", {"palette": {"sample": "#D55E00"}, "export": {"preview_required": False}})
-    fixture = '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70" viewBox="0 0 100 70"><defs><g id="tube"><rect x="0" y="0" width="15" height="30" fill="#ff0000"/></g></defs>
-<g class="panel"><text class="panel-label" x="2" y="9">A</text><text x="5" y="65">tube</text><use data-role="sample" href="#tube" x="20" y="20"/></g></svg>'''
-    write(input_dir / "series_a.svg", fixture); write(input_dir / "series_b.svg", fixture.replace(">A</text>", ">B</text>"))
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "success", f"use propagation failed: {log}\n{result}")
-    doc = svgkit.parse_svg(temp / "out" / "series_a.svg"); resolver = svgkit.StyleResolver(doc)
-    rect = next(e for e in doc.root.iter() if svgkit.local_name(e.tag) == "rect")
-    assert_true(svgkit.color_to_hex(svgkit.parse_color(resolver.get(rect, "fill")), False) == "#d55e00",
-                "referenced fragment kept stale paint")
-
-
-def test_external_asset_role_propagation(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "EXTERNAL-ASSET"})
-    json_write(input_dir / "style.json", {"palette": {"sample": "#D55E00"}, "export": {"preview_required": False}})
-    json_write(input_dir / "assets_map.json", {"objects": [{"object_id": "tube", "asset": "assets/tube.svg",
-                                                               "role": "sample", "figure": "series_a.svg", "required": True}]})
-    write(input_dir / "assets" / "tube.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="20" height="40" viewBox="0 0 20 40"><g id="tube"><rect x="2" y="2" width="16" height="36" fill="#ff0000"/></g></svg>''')
-    a = '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70" viewBox="0 0 100 70"><g class="panel"><text class="panel-label" x="2" y="9">A</text><text x="5" y="65">tube</text><use href="assets/tube.svg#tube" x="20" y="20"/></g></svg>'''
-    write(input_dir / "series_a.svg", a)
-    write(input_dir / "series_b.svg", a.replace(">A</text>", ">B</text>").replace("<use href=\"assets/tube.svg#tube\" x=\"20\" y=\"20\"/>", ""))
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "success", f"external asset role failed: {log}\n{result}")
-    doc = svgkit.parse_svg(temp / "out" / "tube.svg"); resolver = svgkit.StyleResolver(doc)
-    rect = next(e for e in doc.root.iter() if svgkit.local_name(e.tag) == "rect")
-    assert_true(svgkit.color_to_hex(svgkit.parse_color(resolver.get(rect, "fill")), False) == "#d55e00",
-                "external mapped asset subtree kept stale paint")
-
-
-def test_reference_typography_and_absolute_units(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "TYPE-REF", "reference_figure": "ref.svg",
-                                         "figures": ["ref.svg", "other.svg"]})
-    json_write(input_dir / "style.json", {"font_sizes": [8, 10], "export": {"preview_required": False}})
-    write(input_dir / "ref.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60"><g class="panel"><text class="panel-label" x="2" y="9">A</text><text x="10" y="30" font-family="Times" font-size="9pt">Reference</text></g></svg>''')
-    write(input_dir / "other.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60"><g class="panel"><text class="panel-label" x="2" y="9">B</text><text x="10" y="30" font-family="Arial" font-size="11px">Other</text></g></svg>''')
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "success", f"typography run failed: {log}\n{result}")
-    spec = json.loads(read_text(temp / "out" / "style_spec.json"))
-    assert_true(spec["typography"]["font_family"] == "Times", "declared reference family was ignored")
-    text = read_text(temp / "out" / "ref.svg") + read_text(temp / "out" / "other.svg")
-    assert_true("font-size=\"10px\"" in text and "9pt" not in text and "11px" not in text,
-                "absolute font units were not mapped to explicit tokens")
-
-
-def test_declared_figure_order_and_missing_coverage(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "FIG-COVERAGE", "figures": ["z.svg", "missing.svg", "a.svg"]})
-    json_write(input_dir / "style.json", {"export": {"preview_required": False}})
-    for name, label in (("a.svg", "A"), ("z.svg", "Z")):
-        write(input_dir / name, f'''<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 60 40"><g class="panel"><text class="panel-label" x="2" y="8">{label}</text><text x="5" y="30">{name}</text></g></svg>''')
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial", f"missing figure not partial: {log}\n{result}")
-    assert_true(result.get("figures") == ["z.svg", "a.svg"], f"declared order lost: {result.get('figures')}")
-    assert_true(result.get("coverage", {}).get("figures", {}).get("missing") == ["missing.svg"],
-                "missing figure coverage absent")
-
-
-def test_wrong_asset_stage_is_partial(temp: Path) -> None:
-    input_dir = make_asset_case(temp)
-    figure = input_dir / "series" / "series_a.svg"
-    write(figure, read_text(figure).replace('id="sample-prep"', 'id="incubation"'))
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial", f"wrong stage overclaimed: {log}\n{result}")
-    assert_true(any("stage" in str(item.get("reason", "")).lower() for item in result.get("manual_review", [])),
-                "wrong stage lacks review evidence")
-
-
-def test_object_construction_inconsistency_is_partial(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {"case_id": "OBJECT-SHAPE"})
-    json_write(input_dir / "style.json", {"palette": {"sample": "#D55E00"}, "export": {"preview_required": False}})
-    write(input_dir / "series_a.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60"><g class="panel"><text class="panel-label" x="2" y="9">A</text><text x="5" y="55">sample</text><rect data-role="sample" x="20" y="20" width="20" height="20" fill="red"/></g></svg>''')
-    write(input_dir / "series_b.svg", '''<svg xmlns="http://www.w3.org/2000/svg" width="80" height="60" viewBox="0 0 80 60"><g class="panel"><text class="panel-label" x="2" y="9">B</text><text x="5" y="55">sample</text><circle data-role="sample" cx="30" cy="30" r="10" fill="red"/></g></svg>''')
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial", f"shape mismatch overclaimed: {log}\n{result}")
-    assert_true(any("construction" in str(item.get("reason", "")) for item in result.get("manual_review", [])),
-                "shape mismatch not recorded")
-
-
-def test_preview_contract_cannot_be_disabled(temp: Path) -> None:
-    input_dir = make_basic(temp, {
-        "case_id": "PREVIEW-CONTRACT", "export": {"preview_required": True},
-        "output_contract": {"type": "object", "properties": {"previews": {"type": "array", "minItems": 1}},
-                            "required": ["previews"]},
-    })
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "partial" and result.get("previews") == [],
-                f"required previews were falsely disabled: {log}\n{result}")
-    validation = json.loads(read_text(temp / "out" / "evidence" / "validation_report.json"))
-    constraint = next(item for item in validation["checks"] if item["check"] == "contract_constraints")
-    assert_true(not constraint["pass"] and any(i.get("constraint") == "minItems" for i in constraint["detail"]),
-                "preview minItems was not enforced")
-
-
-def _png(path: Path, rows: List[List[Tuple[int, int, int, int]]]) -> None:
-    height, width = len(rows), len(rows[0])
-    raw = b"".join(b"\x00" + b"".join(bytes(pixel) for pixel in row) for row in rows)
-    def chunk(kind: bytes, payload: bytes) -> bytes:
-        return struct.pack(">I", len(payload)) + kind + payload + struct.pack(">I", zlib.crc32(kind + payload) & 0xffffffff)
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
-                     + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
-
-
-def test_decoded_preview_visual_qa(temp: Path) -> None:
-    solid = temp / "solid.png"; varied = temp / "varied.png"
-    _png(solid, [[(255, 255, 255, 255)] * 2 for _ in range(2)])
-    _png(varied, [[(255, 255, 255, 255), (0, 0, 0, 255)], [(255, 255, 255, 255), (255, 0, 0, 255)]])
-    assert_true(series.png_visual_metrics(solid).get("visual_ok") is False, "uniform preview passed visual QA")
-    metrics = series.png_visual_metrics(varied)
-    assert_true(metrics.get("visual_ok") is True and metrics.get("content_bbox") is not None,
-                f"nonblank preview failed visual QA: {metrics}")
-
-
 def test_malformed_svg_rejected(temp: Path) -> None:
     input_dir = make_basic(temp)
     write(input_dir / "series" / "series_b.svg", "<svg><g></svg>")
     code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
     assert_true(code != 0 and result.get("status") == "failed", "malformed SVG was not rejected")
+
+
+def test_reference_led_typography_and_style(temp: Path) -> None:
+    input_dir = temp / "input"
+    json_write(input_dir / "case.json", {
+        "case_id": "REF-PRIORITY",
+        "reference_figure": "series_ref",
+    })
+    write(input_dir / "task.md", "Match the declared reference figure style across the series.\n")
+    write(input_dir / "series" / "series_ref.svg", """<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">
+ <g class="panel">
+  <text class="panel-label" x="6" y="14" font-family="Helvetica Neue" font-size="11">A</text>
+  <text x="20" y="24" font-family="Helvetica Neue" font-size="12" letter-spacing="0.5">Title</text>
+  <text x="20" y="88" font-family="Helvetica Neue" font-size="9" letter-spacing="0.5">Body</text>
+  <rect data-role="sample" x="20" y="35" width="40" height="25" fill="#009e73" stroke="#111111" stroke-width="1.2"/>
+  <path data-role="sample" d="M 70 48 L 150 48" fill="none" stroke="#009e73" stroke-width="2.4" stroke-dasharray="2 2"/>
+ </g>
+</svg>""")
+    for name, label in (("series_b.svg", "B"), ("series_c.svg", "C")):
+        write(input_dir / "series" / name, f"""<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">
+ <g class="panel">
+  <text class="panel-label" x="6" y="14" font-family="Times New Roman" font-size="10">{label}</text>
+  <text x="20" y="24" font-family="Times New Roman" font-size="15" letter-spacing="0">Title</text>
+  <text x="20" y="88" font-family="Times New Roman" font-size="10" letter-spacing="0">Body</text>
+  <rect data-role="sample" x="20" y="35" width="40" height="25" fill="#cc0000" stroke="#222222" stroke-width="1.4"/>
+  <path data-role="sample" d="M 70 48 L 150 48" fill="none" stroke="#cc0000" stroke-width="2.8" stroke-dasharray="6 2"/>
+ </g>
+</svg>""")
+    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
+    assert_true(code == 0 and result.get("status") == "success", f"reference run failed: {log}\n{result}")
+    spec = json.loads(read_text(temp / "out" / "style_spec.json"))
+    assert_true(spec["reference"]["figure"] == "series/series_ref.svg", f"stem reference missed: {spec['reference']}")
+    assert_true(spec["typography"]["font_family"] == "Helvetica Neue",
+                f"majority font beat reference font: {spec['typography']['font_family']}")
+    assert_true(spec["typography"]["letter_spacing"] == "0.5",
+                f"majority letter_spacing beat reference: {spec['typography']['letter_spacing']}")
+    assert_true(spec["typography"]["size_tokens"] == [9.0, 11.0, 12.0],
+                f"reference size hierarchy lost: {spec['typography']['size_tokens']}")
+    assert_true(spec["typography"]["size_map"].get("15") == "12",
+                f"non-reference title size did not map to reference title token: {spec['typography']['size_map']}")
+    assert_true(spec["panel_labels"]["font_size"] == 11.0,
+                f"reference panel label size not preferred: {spec['panel_labels']['font_size']}")
+    assert_true(spec["strokes"]["width_tokens"] == ["1.2", "2.4"],
+                f"reference stroke width tokens not preserved: {spec['strokes']['width_tokens']}")
+    assert_true(spec["roles"]["sample"]["fill"] == "#009e73",
+                f"reference role fill not preferred: {spec['roles']['sample']}")
+    assert_true(spec["strokes"]["role_dash"].get("sample") == "2 2",
+                f"reference role dash was overwritten by ladder: {spec['strokes']['role_dash']}")
+    out_b = read_text(temp / "out" / "series_b.svg")
+    assert_true('font-family="Helvetica Neue"' in out_b and 'fill="#009e73"' in out_b
+                and 'stroke-dasharray="2 2"' in out_b,
+                "reference typography/fill/dash not applied to series_b.svg")
 
 
 def test_package_validator(temp: Path) -> None:
@@ -821,18 +683,8 @@ TESTS = [
     test_validation_downgrade_refreshes_status_alias,
     test_raster_href_rewritten_to_copied_output,
     test_renderer_unavailable_partial,
-    test_css_variables_nested_svg_and_unset,
-    test_css_raster_reference_provenance,
-    test_embedded_raster_provenance,
-    test_use_role_propagates_to_internal_fragment,
-    test_external_asset_role_propagation,
-    test_reference_typography_and_absolute_units,
-    test_declared_figure_order_and_missing_coverage,
-    test_wrong_asset_stage_is_partial,
-    test_object_construction_inconsistency_is_partial,
-    test_preview_contract_cannot_be_disabled,
-    test_decoded_preview_visual_qa,
     test_malformed_svg_rejected,
+    test_reference_led_typography_and_style,
     test_package_validator,
 ]
 

@@ -259,56 +259,6 @@ def _adapt_object(schema: Dict[str, Any], local_core: Dict[str, Any], root_core:
     return out
 
 
-def validate_contract_value(value: Any, contract: Any) -> List[Dict[str, Any]]:
-    """Validate the practical JSON-Schema subset used by challenge contracts."""
-    schema = contract_schema(contract)
-    issues: List[Dict[str, Any]] = []
-
-    def walk(current: Any, detail: Dict[str, Any], path: str) -> None:
-        declared_type = detail.get("type")
-        actual = _type_of(current)
-        if declared_type and actual != declared_type and not (declared_type == "number" and actual == "integer"):
-            issues.append({"path": path or "$", "constraint": "type",
-                           "expected": declared_type, "actual": actual})
-            return
-        if "enum" in detail and isinstance(detail["enum"], list) and current not in detail["enum"]:
-            issues.append({"path": path or "$", "constraint": "enum", "value": current})
-        if isinstance(current, dict):
-            properties = detail.get("properties") if isinstance(detail.get("properties"), dict) else {}
-            required = detail.get("required") if isinstance(detail.get("required"), list) else []
-            for name in required:
-                if name not in current or current[name] is None:
-                    issues.append({"path": f"{path}.{name}" if path else str(name),
-                                   "constraint": "required"})
-            for name, child in properties.items():
-                if name in current:
-                    walk(current[name], child if isinstance(child, dict) else {},
-                         f"{path}.{name}" if path else str(name))
-        elif isinstance(current, list):
-            if isinstance(detail.get("minItems"), int) and len(current) < detail["minItems"]:
-                issues.append({"path": path or "$", "constraint": "minItems",
-                               "expected": detail["minItems"], "actual": len(current)})
-            if isinstance(detail.get("maxItems"), int) and len(current) > detail["maxItems"]:
-                issues.append({"path": path or "$", "constraint": "maxItems",
-                               "expected": detail["maxItems"], "actual": len(current)})
-            item_schema = detail.get("items") if isinstance(detail.get("items"), dict) else {}
-            for index, item in enumerate(current):
-                walk(item, item_schema, f"{path}[{index}]")
-        elif isinstance(current, str):
-            if isinstance(detail.get("minLength"), int) and len(current) < detail["minLength"]:
-                issues.append({"path": path or "$", "constraint": "minLength"})
-            if isinstance(detail.get("pattern"), str):
-                try:
-                    if re.search(detail["pattern"], current) is None:
-                        issues.append({"path": path or "$", "constraint": "pattern",
-                                       "pattern": detail["pattern"], "value": current})
-                except re.error:
-                    issues.append({"path": path or "$", "constraint": "invalid_contract_pattern"})
-
-    walk(value, schema, "")
-    return issues
-
-
 def adapt_result(core: Dict[str, Any], contract: Any) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """Return a core-rich result with recursively populated contract fields."""
     schema = contract_schema(contract)
@@ -320,7 +270,7 @@ def adapt_result(core: Dict[str, Any], contract: Any) -> Tuple[Dict[str, Any], D
     adapted = _adapt_object(schema, core, core, "", mapped, unmapped, type_notes, declared)
     result.update(adapted)
     report = {
-        "adapter_version": "1.2.0",
+        "adapter_version": "1.1.0",
         "declared_fields": declared,
         "mapped_fields": mapped,
         "unmapped_fields": unmapped,

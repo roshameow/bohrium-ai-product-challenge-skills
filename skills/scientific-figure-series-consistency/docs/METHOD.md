@@ -19,10 +19,8 @@ Manifests that happen to contain a `files` array are only cross-checked; their
 filename is not hard-coded. Missing declared files are reported. Required asset
 mappings are verified against the actual SVG references in the declared figure;
 a file that merely exists on disk is not reported as used. Input symlinks,
-DTD/ENTITY declarations, scripts, event handlers, unsafe schemes and network or
-absolute CSS `url(...)` references are rejected. Safe relative CSS resources are
-confined to the input root, hashed, copied and rewritten with provenance; data URIs
-are decoded only to record media type, byte count and SHA-256, then preserved.
+DTD/ENTITY declarations, scripts, event handlers, unsafe schemes and non-fragment
+CSS `url(...)` references are rejected before any rewrite.
 
 ## 2. Candidate style inference
 
@@ -63,20 +61,14 @@ free-form guess from arbitrary English words.
   `ambiguities` and, unless the organiser explicitly allows shared colours, in
   `manual_review`.
 - Fills use fill canonical values; strokes use stroke canonical values. Alpha is
-  preserved per element. `currentColor` is normalized through `color`; gradients,
-  `none` and patterns are not flattened and remain an explicit partial/review item.
-- An explicit `<use>` role propagates to its exact internal fragment. A mapped
-  external SVG asset receives the same role at its document root and subtree.
+  preserved per element. Gradients, `none`, patterns and `currentColor` are not
+  flattened.
 - Near-black stroke/text variants can be consolidated to one neutral token.
   Chromatic semantic fills are never globally replaced.
 
 ### Typography
 
-- The canonical family is the organiser family or the declared reference family;
-  reference observations take precedence over the pooled series mode.
-- Absolute source sizes (`pt`, `pc`, `mm`, `cm`, `in`, `q`, `px`) are converted to
-  px and mapped to explicit organiser tokens when supplied. Relative units are
-  preserved and reported.
+- The canonical family is the organiser family or the reference family.
 - Distinct source sizes are clustered and mapped to an injective size scale.
   If two distinct sizes would collapse inside one figure, one is reassigned to the
   next nearest token; if no token remains, the source value is preserved and
@@ -153,10 +145,9 @@ source→output correspondence, not the literal path string.
 
 - Output SVGs are UTF-8 text with the original namespace, viewBox and element order.
 - Preview dimensions come from width/height or viewBox and the declared preview
-  scale. A CLI flag cannot disable previews required by the case/style contract.
-- PNG dimensions are measured from IHDR. Common 8-bit non-interlaced PNGs are
-  decoded to check pixel diversity, non-transparent fraction, luminance range and
-  content bounds; commands, versions, return codes, sizes and hashes are logged.
+  scale. Renderers are detected/verified at runtime.
+- PNG dimensions are measured from the IHDR bytes; commands, versions, return
+  codes, measured sizes and hashes are logged.
 - Missing renderer or failed render -> SVGs remain valid, status `partial`, no
   fabricated image.
 
