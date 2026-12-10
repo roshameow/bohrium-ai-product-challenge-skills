@@ -1,0 +1,205 @@
+{
+  "case_id": "SYNTHETIC-DEMO-01",
+  "result": {
+    "review_scope": {
+      "case_version": "synthetic-v1",
+      "plans_reviewed": ["P-DEMO/v1"],
+      "notice": "Illustrative output only; not an organizer fixed-case answer. Feasibility is limited to the two arithmetic constraints stated in the synthetic input."
+    },
+    "source_register": [
+      {
+        "source_id": "SRC-DEMO",
+        "path": "examples/synthetic-case.json",
+        "role": "synthetic planning contract"
+      }
+    ],
+    "plan_assessments": [
+      {
+        "plan_id": "P-DEMO",
+        "version": "v1",
+        "decision": "feasible",
+        "hard_failures": [],
+        "unresolved_hard_checks": [],
+        "seven_area_review": {
+          "hypothesis_and_variables": [
+            {
+              "check_id": "F01-F02",
+              "state": "not_applicable",
+              "reason": "The synthetic demonstration tests only the solver interface, not scientific design.",
+              "evidence_ids": ["EV-SCOPE-01"]
+            }
+          ],
+          "controls_and_readouts": [
+            {
+              "check_id": "F03-F04",
+              "state": "not_applicable",
+              "reason": "Outside the explicitly limited synthetic task.",
+              "evidence_ids": ["EV-SCOPE-01"]
+            }
+          ],
+          "equipment_materials_and_samples": [
+            {
+              "check_id": "F07",
+              "state": "pass",
+              "claim": "The selected combination requires 800 uL, not more than 1500 uL.",
+              "evidence_ids": ["EV-PLAN-01", "EV-STOCK-01", "EV-CALC-01"]
+            }
+          ],
+          "time_booking_labor_and_cost": [
+            {
+              "check_id": "F11",
+              "state": "pass",
+              "claim": "Four replicates cost 160 fictional units, not more than the budget of 200.",
+              "evidence_ids": ["EV-PRICE-01", "EV-CALC-02"]
+            }
+          ],
+          "parameter_ranges_and_domains": [
+            {
+              "check_id": "F13",
+              "state": "pass",
+              "claim": "All four supplied finite combinations were enumerated; three satisfy both hard constraints.",
+              "evidence_ids": ["EV-PLAN-01", "EV-CALC-03"]
+            }
+          ],
+          "risks_exceptions_and_fallbacks": [
+            {
+              "check_id": "F14",
+              "state": "not_applicable",
+              "reason": "No operational risk scenario is defined in the synthetic arithmetic demonstration.",
+              "evidence_ids": ["EV-SCOPE-01"]
+            }
+          ],
+          "ethics_and_safety": [
+            {
+              "check_id": "F15-F16",
+              "state": "not_applicable",
+              "reason": "The fictional input contains no biological, human, animal, personal-data, chemical, or physical experiment.",
+              "evidence_ids": ["EV-SCOPE-01"]
+            }
+          ]
+        },
+        "calculations": [
+          {
+            "calculation_id": "CALC-01",
+            "formula": "groups * replicates * volume_ul",
+            "substitution": "4 * 4 * 50 uL",
+            "result": "800 uL",
+            "threshold": "<= 1500 uL",
+            "margin": "700 uL",
+            "evidence_ids": ["EV-CALC-01"]
+          },
+          {
+            "calculation_id": "CALC-02",
+            "formula": "replicates * cost_per_replicate",
+            "substitution": "4 * 40",
+            "result": "160 fictional currency units",
+            "threshold": "<= 200",
+            "margin": "40 fictional currency units",
+            "evidence_ids": ["EV-CALC-02"]
+          }
+        ],
+        "risks_and_exceptions": [],
+        "expert_confirmations": []
+      }
+    ],
+    "comparison": {
+      "hard_gate_summary": [
+        "The combination replicates=4, volume_ul=100 fails stock capacity (1600 > 1500 uL)."
+      ],
+      "eligible_plans": ["P-DEMO/v1 with (3,50), (3,100), or (4,50)"],
+      "tie_break_application": [
+        "The stated objective maximizes replicates, selecting replicates=4; among hard-feasible combinations that leaves volume_ul=50."
+      ]
+    },
+    "recommended_plan": {
+      "plan_id": "P-DEMO",
+      "version": "v1",
+      "selected_parameters": {
+        "replicates": 4,
+        "volume_ul": 50
+      },
+      "decision_scope": "Arithmetic feasibility under the synthetic constraints only."
+    },
+    "conditions_to_start": [],
+    "execution_ready_protocol": {
+      "state": "not_applicable",
+      "blocking_items": [],
+      "reason": "This is a solver demonstration, not an executable scientific protocol."
+    },
+    "change_record": []
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-SCOPE-01",
+      "source_type": "organizer_contract",
+      "source_path": "examples/synthetic-case.json",
+      "source_version": "synthetic-v1",
+      "locator": "$.notice and $.task",
+      "quote_or_value": "Illustrative input only; choose a replicate/volume combination under stated stock and budget constraints.",
+      "supports": ["review scope"],
+      "interpretation": "Limits this example to interface and arithmetic demonstration."
+    },
+    {
+      "evidence_id": "EV-PLAN-01",
+      "source_type": "candidate_plan",
+      "source_path": "examples/synthetic-case.json",
+      "source_version": "P-DEMO/v1",
+      "locator": "$.plans[0]",
+      "quote_or_value": "replicate_domain=[3,4], volume_ul_domain=[50,100]",
+      "supports": ["F13", "CALC-01"],
+      "interpretation": "Defines the complete finite domain."
+    },
+    {
+      "evidence_id": "EV-STOCK-01",
+      "source_type": "organizer_contract",
+      "source_path": "examples/synthetic-case.json",
+      "source_version": "synthetic-v1",
+      "locator": "$.constraints.groups and $.constraints.available_ul",
+      "quote_or_value": "groups=4; available_ul=1500",
+      "supports": ["F07", "C-SAMPLE"],
+      "interpretation": "Prospective synthetic stock constraint."
+    },
+    {
+      "evidence_id": "EV-PRICE-01",
+      "source_type": "organizer_contract",
+      "source_path": "examples/synthetic-case.json",
+      "source_version": "synthetic-v1",
+      "locator": "$.constraints.cost_per_replicate and $.constraints.budget",
+      "quote_or_value": "cost_per_replicate=40; budget=200",
+      "supports": ["F11", "C-BUDGET"],
+      "interpretation": "Prospective synthetic cost constraint."
+    },
+    {
+      "evidence_id": "EV-CALC-01",
+      "source_type": "derived_calculation",
+      "source_path": "examples/synthetic-domain-result.json",
+      "source_version": "finite-domain-decimal-v1",
+      "locator": "combination with replicates=4 and volume_ul=50, derived.sample_demand_ul",
+      "quote_or_value": "800 uL <= 1500 uL",
+      "supports": ["F07", "CALC-01"],
+      "interpretation": "Exact arithmetic under cited synthetic inputs."
+    },
+    {
+      "evidence_id": "EV-CALC-02",
+      "source_type": "derived_calculation",
+      "source_path": "examples/synthetic-domain-result.json",
+      "source_version": "finite-domain-decimal-v1",
+      "locator": "combination with replicates=4 and volume_ul=50, derived.cost",
+      "quote_or_value": "160 <= 200",
+      "supports": ["F11", "CALC-02"],
+      "interpretation": "Exact arithmetic under cited synthetic inputs."
+    },
+    {
+      "evidence_id": "EV-CALC-03",
+      "source_type": "derived_calculation",
+      "source_path": "examples/synthetic-domain-result.json",
+      "source_version": "finite-domain-decimal-v1",
+      "locator": "$.total_combinations and $.hard_feasible_count",
+      "quote_or_value": "4 total combinations; 3 hard-feasible",
+      "supports": ["F13"],
+      "interpretation": "Complete enumeration of the supplied finite domain."
+    }
+  ],
+  "status": "success",
+  "uncertainties": []
+}

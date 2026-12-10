@@ -1,0 +1,67 @@
+{
+  "case_id": "CASE_ID_FROM_INPUT",
+  "result": {
+    "review_scope": {
+      "case_version": "VERSION_FROM_INPUT",
+      "plans_reviewed": [],
+      "output_contract_interpretation": "Preserve all case-required fields; this template is additive only."
+    },
+    "source_register": [],
+    "plan_assessments": [
+      {
+        "plan_id": "PLAN_ID",
+        "version": "PLAN_VERSION",
+        "decision": "indeterminate",
+        "hard_failures": [],
+        "unresolved_hard_checks": [],
+        "seven_area_review": {
+          "hypothesis_and_variables": [],
+          "controls_and_readouts": [],
+          "equipment_materials_and_samples": [],
+          "time_booking_labor_and_cost": [],
+          "parameter_ranges_and_domains": [],
+          "risks_exceptions_and_fallbacks": [],
+          "ethics_and_safety": []
+        },
+        "calculations": [],
+        "risks_and_exceptions": [],
+        "expert_confirmations": []
+      }
+    ],
+    "comparison": {
+      "hard_gate_summary": [],
+      "eligible_plans": [],
+      "tie_break_application": []
+    },
+    "recommended_plan": null,
+    "conditions_to_start": [],
+    "execution_ready_protocol": {
+      "state": "blocked",
+      "blocking_items": []
+    },
+    "change_record": []
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-EXAMPLE",
+      "source_type": "candidate_plan",
+      "source_path": "path/from/input",
+      "source_version": "version",
+      "locator": "JSON pointer, lines, row, or PDF page/section",
+      "quote_or_value": "exact short quote or value",
+      "supports": ["check or calculation ID"],
+      "interpretation": "claim no broader than the source",
+      "sha256": "hash for local source when practical"
+    }
+  ],
+  "status": "partial",
+  "uncertainties": [
+    {
+      "id": "U-EXAMPLE",
+      "description": "Replace with a real unresolved item.",
+      "affected_plans": [],
+      "affected_checks": [],
+      "resolution_needed": "specific evidence or expert decision"
+    }
+  ]
+}

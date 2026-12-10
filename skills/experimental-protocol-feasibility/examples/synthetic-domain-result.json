@@ -1,0 +1,268 @@
+{
+  "solver": "finite-domain-decimal-v1",
+  "model_id": "SYNTHETIC-DEMO-01-P-DEMO-v1",
+  "model_sha256": "728c7ba6b6fef792f9de49055761c7d8c9a1071d1cfdb50867e4368fc5d140b8",
+  "variable_metadata": [
+    {
+      "name": "replicates",
+      "unit": "count per group",
+      "evidence_ids": [
+        "EV-PLAN-01"
+      ],
+      "values": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "volume_ul",
+      "unit": "uL per replicate",
+      "evidence_ids": [
+        "EV-PLAN-01"
+      ],
+      "values": [
+        "50",
+        "100"
+      ]
+    }
+  ],
+  "constants": {
+    "groups": "4",
+    "available_ul": "1500",
+    "cost_per_replicate": "40",
+    "budget": "200"
+  },
+  "total_combinations": 4,
+  "evaluated_combinations": 4,
+  "hard_feasible_count": 3,
+  "error_count": 0,
+  "combinations": [
+    {
+      "combination_id": 1,
+      "variables": {
+        "replicates": "3",
+        "volume_ul": "50"
+      },
+      "derived": {
+        "sample_demand_ul": {
+          "value": "600",
+          "unit": "uL",
+          "expression": "groups * replicates * volume_ul",
+          "evidence_ids": [
+            "EV-PLAN-01",
+            "EV-STOCK-01"
+          ]
+        },
+        "cost": {
+          "value": "120",
+          "unit": "fictional currency units",
+          "expression": "replicates * cost_per_replicate",
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-SAMPLE",
+          "expression": "sample_demand_ul <= available_ul",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-STOCK-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-MAX-REPLICATES",
+          "expression": "replicates",
+          "direction": "max",
+          "value": "3"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 2,
+      "variables": {
+        "replicates": "3",
+        "volume_ul": "100"
+      },
+      "derived": {
+        "sample_demand_ul": {
+          "value": "1200",
+          "unit": "uL",
+          "expression": "groups * replicates * volume_ul",
+          "evidence_ids": [
+            "EV-PLAN-01",
+            "EV-STOCK-01"
+          ]
+        },
+        "cost": {
+          "value": "120",
+          "unit": "fictional currency units",
+          "expression": "replicates * cost_per_replicate",
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-SAMPLE",
+          "expression": "sample_demand_ul <= available_ul",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-STOCK-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-MAX-REPLICATES",
+          "expression": "replicates",
+          "direction": "max",
+          "value": "3"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 3,
+      "variables": {
+        "replicates": "4",
+        "volume_ul": "50"
+      },
+      "derived": {
+        "sample_demand_ul": {
+          "value": "800",
+          "unit": "uL",
+          "expression": "groups * replicates * volume_ul",
+          "evidence_ids": [
+            "EV-PLAN-01",
+            "EV-STOCK-01"
+          ]
+        },
+        "cost": {
+          "value": "160",
+          "unit": "fictional currency units",
+          "expression": "replicates * cost_per_replicate",
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-SAMPLE",
+          "expression": "sample_demand_ul <= available_ul",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-STOCK-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-MAX-REPLICATES",
+          "expression": "replicates",
+          "direction": "max",
+          "value": "4"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 4,
+      "variables": {
+        "replicates": "4",
+        "volume_ul": "100"
+      },
+      "derived": {
+        "sample_demand_ul": {
+          "value": "1600",
+          "unit": "uL",
+          "expression": "groups * replicates * volume_ul",
+          "evidence_ids": [
+            "EV-PLAN-01",
+            "EV-STOCK-01"
+          ]
+        },
+        "cost": {
+          "value": "160",
+          "unit": "fictional currency units",
+          "expression": "replicates * cost_per_replicate",
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-SAMPLE",
+          "expression": "sample_demand_ul <= available_ul",
+          "severity": "hard",
+          "passed": false,
+          "evidence_ids": [
+            "EV-STOCK-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-MAX-REPLICATES",
+          "expression": "replicates",
+          "direction": "max",
+          "value": "4"
+        }
+      ],
+      "hard_feasible": false
+    }
+  ],
+  "hard_feasible_combination_ids": [
+    1,
+    2,
+    3
+  ],
+  "errors": [],
+  "interpretation_limit": "Arithmetic feasibility under the encoded prospective constraints; not experimental validation or approval."
+}

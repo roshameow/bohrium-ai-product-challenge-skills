@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Auditable scientific visualization plot specification",
+  "type": "object",
+  "required": ["missing_policy", "duplicate_policy", "outlier_policy", "export", "panels"],
+  "properties": {
+    "title": {"type": "string"},
+    "source": {
+      "type": "object",
+      "properties": {
+        "path": {"type": "string", "description": "Input-relative path, basename, or absolute path."},
+        "table": {"type": "string", "description": "SQLite table; ignored for flat files."},
+        "query": {"type": "string", "description": "Single read-only SELECT/WITH query."}
+      },
+      "additionalProperties": false
+    },
+    "missing_policy": {"enum": ["complete_cases_per_panel", "pairwise_complete"]},
+    "duplicate_policy": {"enum": ["keep", "report_only", "drop_exact"]},
+    "outlier_policy": {"enum": ["keep", "report_only"]},
+    "export": {
+      "type": "object",
+      "properties": {
+        "width_mm": {"type": "number", "minimum": 50, "maximum": 250},
+        "height_mm": {"type": "number", "minimum": 40, "maximum": 300},
+        "dpi": {"type": "integer", "minimum": 300, "maximum": 1200},
+        "formats": {"type": "array", "items": {"enum": ["png", "pdf", "svg"]}, "minItems": 1, "uniqueItems": true}
+      }
+    },
+    "panels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {"enum": ["scatter", "grouped_distribution", "histogram", "correlation", "pca", "line"]},
+          "label": {"type": "string"},
+          "title": {"type": "string"},
+          "x": {"type": "string"},
+          "y": {"type": "string"},
+          "group": {"type": "string"},
+          "columns": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 30},
+          "x_label": {"type": "string"},
+          "y_label": {"type": "string"},
+          "legend_title": {"type": "string"},
+          "group_order": {"type": "array", "items": {"type": ["string", "number"]}, "uniqueItems": true},
+          "x_scale": {"enum": ["linear", "log", "symlog", "logit"]},
+          "y_scale": {"enum": ["linear", "log", "symlog", "logit"]},
+          "regression": {"type": "boolean"},
+          "error_bar": {"enum": ["mean_ci95", "mean_sd", "mean_se"]},
+          "significance": {
+            "oneOf": [
+              {"type": "boolean"},
+              {"type": "object", "properties": {"pairs": {"type": "array", "items": {"type": "array", "items": {"type": ["string", "number"]}, "minItems": 2, "maxItems": 2}}, "show_ns": {"type": "boolean"}}, "additionalProperties": false}
+            ]
+          },
+          "column_labels": {"type": "object", "additionalProperties": {"type": "string"}}
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

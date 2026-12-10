@@ -14,6 +14,8 @@ Each directory contains a complete text-only Skill package with its runtime inst
 | Deep research | [`agent-f8fb8bda`](https://play.bohrium.com/challenge/agent-f8fb8bda/guide) | [`skills/deep-research`](skills/deep-research) |
 | Automatic classification of literature and research materials | [`challenge-666fefb0`](https://play.bohrium.com/challenge/challenge-666fefb0/guide) | [`skills/research-library-classification`](skills/research-library-classification) |
 | Citation and fact checking | [`challenge-cbe96f01`](https://play.bohrium.com/challenge/challenge-cbe96f01/guide) | [`skills/citation-fact-checking`](skills/citation-fact-checking) |
+| Experimental protocol feasibility assessment | [`challenge-2e2c5820`](https://play.bohrium.com/challenge/challenge-2e2c5820/guide) | [`skills/experimental-protocol-feasibility`](skills/experimental-protocol-feasibility) |
+| Research data visualization | [`challenge-9562cc8d`](https://play.bohrium.com/challenge/challenge-9562cc8d/guide) | [`skills/research-data-visualization`](skills/research-data-visualization) |
 
 ## Using a Skill
 

@@ -1,0 +1,141 @@
+{
+  "all_pass": true,
+  "checks": [
+    {
+      "check": "python_compile",
+      "detail": "scripts/viz_pipeline.py",
+      "pass": true
+    },
+    {
+      "check": "pipeline_exit",
+      "detail": {
+        "observed": {
+          "case_id": "self-test-synthetic-001",
+          "quality_all_pass": true,
+          "status": "success"
+        },
+        "returncode": 0,
+        "stderr": ""
+      },
+      "pass": true
+    },
+    {
+      "check": "artifact_set",
+      "detail": {
+        "missing": []
+      },
+      "pass": true
+    },
+    {
+      "check": "case_id_preserved",
+      "detail": "self-test-synthetic-001",
+      "pass": true
+    },
+    {
+      "check": "contract_fields_preserved",
+      "detail": [
+        "analysis_result",
+        "artifacts",
+        "case_id",
+        "change_log",
+        "data_quality",
+        "exceptions",
+        "primary_result",
+        "quality_and_reproduction_evidence",
+        "quality_report",
+        "reproduction",
+        "sources",
+        "status",
+        "summary",
+        "tool_version",
+        "uncertainty",
+        "warnings"
+      ],
+      "pass": true
+    },
+    {
+      "check": "honest_quality_status",
+      "detail": "success",
+      "pass": true
+    },
+    {
+      "check": "missing_detected",
+      "detail": 1,
+      "pass": true
+    },
+    {
+      "check": "duplicate_detected_and_retained",
+      "detail": {
+        "duplicates_dropped": 0,
+        "outliers_dropped": 0,
+        "rows_after": 10,
+        "rows_before": 10
+      },
+      "pass": true
+    },
+    {
+      "check": "plotted_value_ledger_nonempty",
+      "detail": {
+        "rows_including_header": 19
+      },
+      "pass": true
+    },
+    {
+      "check": "deterministic_scientific_evidence",
+      "detail": {
+        "different": [],
+        "second_returncode": 0
+      },
+      "pass": true
+    },
+    {
+      "check": "sqlite_read_only_query",
+      "detail": {
+        "query": "SELECT sample_id, treatment, dose_mg, response_percent, measurement_day FROM measurements ORDER BY rowid",
+        "returncode": 0,
+        "stderr": ""
+      },
+      "pass": true
+    },
+    {
+      "check": "declared_error_and_significance",
+      "detail": {
+        "comparisons": [
+          {
+            "a": "Control",
+            "b": "High",
+            "method": "two-sided Welch t-test",
+            "p_holm": 1.0407858468946467e-05,
+            "p_raw": 1.0407858468946467e-05,
+            "statistic": -33.11338374745336
+          }
+        ],
+        "error_bar": "mean_sd"
+      },
+      "pass": true
+    },
+    {
+      "check": "package_limits",
+      "detail": {
+        "bytes": 86439,
+        "files": 16,
+        "max_file_bytes": 51551
+      },
+      "pass": true
+    },
+    {
+      "check": "text_only_utf8",
+      "detail": {
+        "errors": [],
+        "non_text": []
+      },
+      "pass": true
+    },
+    {
+      "check": "no_symlinks",
+      "detail": true,
+      "pass": true
+    }
+  ],
+  "validation_scope": "synthetic fixture only; no organizer cases or benchmark scores"
+}

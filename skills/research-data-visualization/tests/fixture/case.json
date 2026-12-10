@@ -1,0 +1,7 @@
+{
+  "case_id": "self-test-synthetic-001",
+  "output_contract": {
+    "required": ["analysis_result", "quality_and_reproduction_evidence", "exceptions"]
+  },
+  "note": "Synthetic validation fixture; not an organizer test case."
+}

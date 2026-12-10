@@ -1,0 +1,11 @@
+sample_id,treatment,dose_mg,response_percent,measurement_day
+S01,Control,0,11.2,2026-01-01
+S02,Control,0,10.5,2026-01-02
+S03,Control,0,NA,2026-01-03
+S04,Low,5,18.1,2026-01-01
+S05,Low,5,19.4,2026-01-02
+S06,Low,5,17.8,2026-01-03
+S07,High,10,28.8,2026-01-01
+S08,High,10,31.0,2026-01-02
+S09,High,10,29.7,2026-01-03
+S09,High,10,29.7,2026-01-03

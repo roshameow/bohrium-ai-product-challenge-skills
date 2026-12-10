@@ -1,0 +1,29 @@
+{
+  "title": "Example only — replace fields from the actual task",
+  "source": {"path": "example_data.csv"},
+  "missing_policy": "complete_cases_per_panel",
+  "duplicate_policy": "keep",
+  "outlier_policy": "keep",
+  "export": {"width_mm": 180, "height_mm": 92, "dpi": 600, "formats": ["png", "pdf", "svg"]},
+  "panels": [
+    {
+      "type": "scatter",
+      "label": "A",
+      "x": "dose_mg",
+      "y": "response_percent",
+      "group": "treatment",
+      "x_label": "Dose (mg)",
+      "y_label": "Response (%)",
+      "legend_title": "Treatment",
+      "regression": false
+    },
+    {
+      "type": "grouped_distribution",
+      "label": "B",
+      "y": "response_percent",
+      "group": "treatment",
+      "x_label": "Treatment",
+      "y_label": "Response (%)"
+    }
+  ]
+}
