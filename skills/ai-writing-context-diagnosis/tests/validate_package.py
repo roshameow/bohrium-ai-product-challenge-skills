@@ -22,8 +22,9 @@ PRIVATE_PATHS = [
 REQUIRED = {
     "SKILL.md", "SUBMISSION.md", "README.md", "M02_SYNTHETIC_RUN.md", "GITHUB_URL.txt",
     "CASE_MATERIAL_STATUS.md", "resources/protocol.md", "resources/result-schema.json",
-    "scripts/extract_docx.py", "scripts/validate_result.py", "examples/synthetic_result.json",
-    "tests/selftest.py", "tests/validate_package.py",
+    "resources/adversarial-cases.json", "scripts/extract_docx.py", "scripts/validate_result.py",
+    "examples/synthetic_result.json", "tests/selftest.py", "tests/test_adversarial_policy.py",
+    "tests/validate_package.py",
 }
 
 

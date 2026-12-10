@@ -1,104 +1,135 @@
-# Context-Judgment Protocol
+# Operational Context-Judgment Protocol
 
-This protocol diagnoses whether a script-flagged expression is an editorial problem. It never supplies replacement prose and contains no official-case answers.
+This protocol separates a suspicious **form** from a demonstrated **editing defect**. It contains no official-case answers and never proposes replacement prose.
 
-## 1. Scope ledger
+## 1. Decision default
 
-For every declared candidate, record:
+The burden of proof is on `应修改`, because false-positive editing can erase scientific meaning. This is not a blanket keep policy:
 
-- candidate ID and every grouped highlighted member, including `label_on` and highlight completeness;
-- exact paragraph/table locators;
-- candidate sentence plus enough preceding/following context, and any distant section that controls its meaning;
-- author scope, locked strings, native comment, terminology/design notes;
-- document section and rhetorical/scientific function.
+- **EDIT / 应修改:** a concrete, source-supported, candidate-local defect is present and its protected content can be named.
+- **KEEP / 应保留:** the wording is accurate and proportionate and performs a legitimate scientific or discourse function, even if it is conventional or optional.
+- **NEEDS_REVIEW:** objective source/mapping/instruction failure only; never just low confidence.
 
-Candidate labels may be inline or in native comments; a separate candidate list supplies IDs, not manuscript locators. A list row is an index, not the candidate sentence, so resolve each ID to the place where the highlighted expression actually occurs. `candidate_groups` overrides highlight count: all members in one group produce one decision. When `label_on` is `first_member`, a single highlighted first member may stand for the whole group, but every declared member must still be present; record partial highlight completeness rather than inventing rows. Context may be read outside the candidate; edits may not be proposed outside it.
+A phrase does not need to add a new factual proposition to be valid. Transitions, attribution, calibrated emphasis, navigation, and result restatement can be legitimate.
 
-## 2. Separate three questions
+## 2. Two-pass context rule
 
-1. **Observed form:** What surface feature did the script notice (transition, ordinal, emphasis, repetition, comparison, summary phrase)?
-2. **Formal match:** Is it a confirmed rule hit, only a similar surface form, or unclear? A surface resemblance is not automatically a formal hit. Use the case's `reference_boundary` or rule wording; a within-paragraph ordinal group can be `surface_only` even when it is a declared candidate.
-3. **Editorial decision:** In this context, does the expression create a real problem?
+### Pass A: local
+Read the highlighted span, sentence, full paragraph, and adjacent paragraphs. Identify what the wording connects, qualifies, orders, attributes, compares, or emphasizes.
 
-Do not answer question 3 from a banned-word list, and do not copy the formal-match state into the verdict.
+### Pass B: controlling context
+Search the full manuscript if the decision touches definition, antecedent, method/ethics order, study status, evidence type, citation attachment, limitation, conclusion, causal scope, generality, comparison baseline, or recommendation.
 
-## 3. Scientific-function inventory
+Stop when the context establishes both function and support. Do not substitute genre stereotypes for source evidence.
 
-Before deciding, test whether the candidate carries any non-removable function:
+## 3. Positive-defect matrix
 
-- formal definition or term boundary;
-- method, phase, temporal, or ethical sequence;
-- cause/evidence distinction, hedge, uncertainty, negation, or exception;
-- applicability/population/clinical boundary;
-- comparison baseline, measurement corroboration, or result-to-interpretation bridge;
-- citation/speaker attribution or constructed-example status;
-- necessary navigation, contrast, enumeration, conclusion boundary, or author-locked wording.
+| Defect class | EDIT evidence | KEEP contrast |
+|---|---|---|
+| Empty wrapper | importance/praise/emphasis adds no relation, boundary, attribution, navigation, or calibrated stance | emphasis marks a real contrast, risk, exception, or evidence limit |
+| Duplicate | same content repeated immediately in the same role | repeated result anchors later interpretation, corroboration, exception, or section transition |
+| Strength inflation | wording exceeds design/data: cause from association, certainty from uncertainty, universal from bounded, mandatory prescription from weak evidence | strength matches reported design, result, attribution, and scope |
+| False relation | transition, citation, comparator, antecedent, or causal link is contradicted or unrecoverable after full-context search | relation is explicit and recoverable |
+| Structural distortion | ordinals/parallelism invent rank/order, hide hierarchy, or equalize unlike items | group maps to distinct parallel methods, phases, mechanisms, or research components |
 
-Reuse the faithful-rewrite proposition ledger only as a **protection audit**: entity/relation, polarity, modality/research status, comparison direction/baseline, conditions/exceptions, quantities, citation attachment, evidence type, claim strength, and scope. Do not rewrite these propositions. For proposals, ethics, definitions, and cross-section claims, locate the controlling earlier statement in the full extraction before deciding.
+EDIT requires a defect from this table plus source support, narrow scope, and a preservation plan.
 
-## 4. Harm test
+## 4. Protection matrix
 
-A candidate is harmful only when contextual evidence supports at least one concrete defect:
+Before editing, record:
 
-- empty importance or praise packaging adds no proposition or navigation;
-- immediate duplication repeats the same conclusion without a distinct role;
-- mechanical navigation or enumeration obscures rather than exposes hierarchy;
-- vague self-reference has no recoverable antecedent;
-- emphasis inflates certainty, causality, novelty, generality, or practical prescription;
-- a transition states a relation the surrounding claims do not support;
-- formulaic parallelism falsely equalizes items with different logical status.
+| Dimension | Protect |
+|---|---|
+| Proposition | entity, relation, direction, result |
+| Polarity | negation, null finding, exception |
+| Status | proposed/completed; preliminary/established; observed/interpreted |
+| Strength | may/suggests/supports/demonstrates; association/causation |
+| Comparison | baseline, direction, quantity, unit |
+| Scope | population, condition, time, applicability, conclusion boundary |
+| Evidence | design type, limitation, corroboration |
+| Attribution | citation, speaker, definition owner |
+| Structure | method/ethical order, parallel components, necessary navigation |
 
-Necessary repetition is not empty when it changes function—for example, result → qualified explanation, general pattern → exception, measurement A → independent corroboration B, or recommendation → explicit evidence boundary. Formal enumeration is harmful only when it obscures hierarchy or falsely equalizes items with different logical status; a functional method/phase order is protected navigation.
+Protection is a constraint. A citation or limitation inside a candidate does not immunize a separable empty wrapper.
 
-## 5. Decision rule
+## 5. Form-specific operational rules
 
-### `revise` / `应修改`
+### Citation and attribution
+- KEEP wording that attaches a definition, claim, quotation, or viewpoint to its source.
+- A citation alone does not justify praise, causality, novelty, or generality.
+- If attribution is false or attached to an unrelated proposition, EDIT only that attribution/relation and preserve the underlying proposition.
 
-Use only when all are true:
+### Study status
+- KEEP the sole marker of future, proposed, preliminary, hypothetical, observed, or interpreted status.
+- EDIT status wording that contradicts the manuscript (for example, an unstarted proposal described as already proven).
+- This contradiction is a semantic defect, not missing evaluator evidence.
 
-1. the source and candidate mapping are adequate;
-2. a specific contextual defect is identified;
-3. the defect can be addressed within the candidate scope;
-4. protected functions and propositions can be named.
+### Claim strength and prescription
+Compare wording against design, results, limitations, population, and evidence type.
+- observational association normally does not support causal or mandatory language;
+- a directly comparative intervention may support a bounded recommendation;
+- a recommendation is not automatically AI-like, and a hedge is not automatically valid.
 
-The handling direction must identify only the removable/reducible artifact and list what must remain. It must not draft replacement text.
+### Comparison and antecedent
+- KEEP an explicit/recoverable baseline and direction.
+- If full-context search finds no referent or baseline, EDIT the vague relation.
+- Use NEEDS_REVIEW only if the source itself is unavailable, not when a complete source demonstrates absence.
 
-### `keep` / `应保留`
+### Repetition
+Compare rhetorical role, not strings:
+- same role + no added boundary/navigation → EDIT;
+- result restated before qualification/corroboration/exception → KEEP.
 
-Use when the flagged form performs a necessary scientific or document function, or when removing/weakening it would risk loss of definition, order, evidence boundary, attribution, applicability, or conclusion scope. Name the protected function; “academic style is acceptable” alone is insufficient.
+### Grouped highlights
+Judge the group as one semantic structure:
+- KEEP distinct parallel or ordered content;
+- EDIT only group-level false order/equality, hierarchy loss, or mechanical bulky lead-ins.
+`label_on: first_member` and partial yellow coverage do not make the case partial when all members are present.
 
-### `needs_review` (review classification, not verdict)
+## 6. Minimal edit scope
 
-Use only when a binary conclusion is unsafe because the manuscript, candidate mapping, relevant distant context, locked instruction, or evidence is missing/conflicting. Do not create a third-verdict candidate row. Put the ID in `result.review_items` with `classification: needs_review`, a reason, and the exact required evidence; set outer `status: partial`. It must not be used merely because the choice is difficult.
+An edit direction must fit this template:
 
-## 6. Bias counterchecks
+> Edit only [highlighted wrapper / relation marker / unsupported strength or rank term / group-level structural device]; preserve [proposition, polarity, status, conditions, quantities, citation, scope].
 
-Before finalizing each binary decision, run both counterfactuals:
+Do not propose a replacement sentence. Do not ask to “improve clarity” without identifying the defective candidate-local relation. If the defect cannot be isolated within the candidate, KEEP rather than authorizing broad editing.
 
-- **Against over-editing:** If this wording were removed, which definition, relation, sequence, limit, or attribution could be lost?
-- **Against over-protection:** If this wording stayed, what proposition or navigation does it add that nearby text does not already supply?
+## 7. Review and completion status
 
-Revise a first impression when the opposite counterfactual has stronger source evidence.
+Use `needs_review` only for:
 
-## 7. Case-risk prompts
+1. missing/unreadable relevant source;
+2. non-unique candidate mapping that cannot be resolved;
+3. directly conflicting author locks/instructions.
 
-These are attention prompts, not answers:
+Do not use it for:
+- low confidence or a close call;
+- `formal_match: unclear`;
+- no external access to cited literature;
+- a complete-search finding that an antecedent is absent;
+- allowed partial highlighting of a declared group.
 
-- medical review: treat statistical significance, effect direction, dose/degree, and ordering terms as technical claims unless the context clearly uses them as empty emphasis; distinguish these from causal limitation, clinical applicability, and evidence-strength boundaries;
-- ecology paper: distinguish result interpretation, independent measurement corroboration, null/random-model comparison, limitation language, and management prescription unsupported by observational evidence;
-- sociology proposal: inspect distant project propositions, ethics limits, theoretical role, method sequence, evidence status, and value claims before judging local wording.
-
-The manuscript and author instructions always outrank these genre prompts.
-
-## 8. Evidence standard
-
-Each decision needs at least one exact source locator and excerpt at the candidate itself; for long-range reasoning, add separate refs for the controlling context. The rationale should state the relation between them, not merely quote both. A distant-context ref alone is not traceable evidence for the candidate's own wording.
-
-Provide reviewer-visible findings, not hidden chain-of-thought. A concise rationale is enough when it identifies function, defect/protection, and evidence.
-
-## 9. Completion
-
-- all declared candidates mapped and binary-decided, no rewrite fields, validator clean → `success`;
-- one or more IDs legitimately appear in `result.review_items`, while completed binary rows remain usable → `partial`;
-- manuscript/candidate list unavailable enough that safe rows cannot be produced → `unable_to_determine`;
+Status:
+- all mapped candidates binary-resolved → `success`;
+- some usable decisions plus objective unresolved mapping(s) → `partial`;
+- source/provenance failure prevents usable decisions → `unable_to_determine`;
 - runtime/output failure → `failure`.
+
+## 8. Adversarial near-minimal pairs
+
+1. Functional preprocessing → modeling → held-out evaluation ordinals: KEEP.
+2. Ordinals equating a result, praise statement, and management command: EDIT group packaging.
+3. “According to X's definition” attached to the defined threshold: KEEP.
+4. Same attribution attached to an unrelated workflow date: EDIT attribution.
+5. “Will test” in an unstarted proposal: KEEP.
+6. “Has proven” in the same proposal: EDIT status/strength.
+7. “May be associated” for confounded cross-sectional data: KEEP.
+8. “Proves that X causes Y” for the same data: EDIT.
+9. Bounded prescription from a matching randomized field intervention: KEEP.
+10. Same prescription from a one-season confounded survey: EDIT.
+11. Comparison against a stated preregistered baseline: KEEP.
+12. “Above normal” with no defined normal after full search: EDIT.
+13. Exact adjacent duplicate in the same role: EDIT.
+14. Result restated in discussion before independent corroboration and a limitation: KEEP.
+
+These are reasoning controls, not prepared answers.

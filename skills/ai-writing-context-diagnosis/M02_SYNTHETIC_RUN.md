@@ -1,49 +1,51 @@
-# M02 synthetic development run
+# M02 synthetic development run — attempt 2
 
-> Executed synthetic validation only. This is not organizer P01 and not a C01-C03 answer. The fixture deliberately uses `P99` IDs so it cannot be mistaken for the official `P01` case.
+> Synthetic validation only. This is not organizer P01 and not a C01-C03 answer. Synthetic IDs use P99/A1-A16 so they cannot be mistaken for formal cases.
 
 ## Evidence boundary
 
-The downloaded public snapshot contains `public-manifest.json`, common task/output instructions, and C01-C03 `input.json` descriptors. It does not contain the referenced P01 or fixed-case Word manuscripts. Therefore no official candidate text, binary verdict, benchmark, or score is claimed. No prepared P01/C01-C03 answer is present in this package.
+The public snapshot includes common instructions and C01-C03 input descriptors, but not the referenced Word manuscripts. No official binary verdict, benchmark, or score is claimed, and the package contains no prepared hidden-case answer.
 
-## Input and configuration
+## Reviewer strategy
 
-`tests/selftest.py` creates temporary OOXML Word files with:
+The scored baseline was produced from an OpenCode `opencode-go/deepseek-v4.1-flash` candidate plus Pi mechanical review. Attempt 2 deliberately changed strategy: Pi rewrote the semantic policy around false-positive control, then two isolated read-only worker reviews independently audited (1) likely semantic gaps and (2) near-minimal adversarial cases. Their shared high-priority findings were incorporated: positive defect burden, rare objective-only review state, group-level decisions, full-context lookup, citation/status/strength separation, and narrow edit scope. An AGY second-opinion request timed out and was not treated as evidence or agreement.
 
-- `P99-1`: an empty emphasis phrase surrounded by an explicit null result and pilot-sample boundary;
-- `P99-2`: three highlighted ordinal members declared as one `candidate_groups` item and used for method order;
-- `P99-3`: a highlighted hedge in a table paragraph, attached to an association/confounding statement and citation;
-- `P99-4`: a Chinese five-member ordinal group whose declared `label_on` is `first_member`, tested with the anchor present, with the anchor text differing, and with a declared member missing;
-- one native editor comment.
+## Executed synthetic checks
 
-The test invokes the package extractor with each synthetic case JSON, creates a structured result with one revise and two keep decisions, and runs strict validation. It also checks a positive SHA-256 match and a deliberate hash mismatch.
+`tests/selftest.py` creates temporary OOXML Word fixtures for:
 
-Local execution uses the Python 3 standard library only for fixture generation, extraction, and validation. This deterministic run uses no model inference, random sampling, or seed; it is not a DeepSeek Harness model run, and no official model version, parameter setting, benchmark, or score is claimed.
+- empty emphasis versus protected result/scope content;
+- grouped method ordinals;
+- table-based hedge with association/confounding and citation;
+- `label_on=first_member` Chinese ordinal group;
+- native comment, footnote, tracked insertion, hash match/mismatch, mapping and no-rewrite checks.
+
+`tests/test_adversarial_policy.py` verifies 16 semantic controls:
+
+- 7 near-minimal KEEP/EDIT pairs covering grouping, citation, study status, claim strength, prescription, comparison baseline, and repetition;
+- 1 objective non-unique mapping → `needs_review` / partial;
+- 1 whole-source provenance failure → `unable_to_determine`;
+- policy text explicitly prevents low confidence, formal-match uncertainty, or partial group highlighting from making a complete case partial.
 
 ## Commands
 
 ```bash
 python3 tests/selftest.py
+python3 tests/test_adversarial_policy.py
 python3 tests/validate_package.py
 python3 -m py_compile scripts/*.py tests/*.py
 ```
 
 ## Observed results
 
-- candidate IDs extracted in source order: `P99-1`, `P99-2`, `P99-3`;
-- declared SHA-256 match: recorded as true; a wrong hash is rejected with exit code 3;
-- grouped candidate mapping: 3 highlighted ordinal members → 1 output row;
-- first-member group with only the first ordinal highlighted: mapped with `highlight_completeness: partial`, not expanded into five rows;
-- anchor fallback: all declared members locate the group when the anchor text differs;
-- missing declared member or empty member list: `needs_review`, not a guessed row;
-- native comments, table paragraph, footnote text, and a tracked-insertion run: recovered;
-- strict result validation: 0 errors, 0 warnings;
-- regression gates: missing/duplicate candidate, source-order reversal, invalid order ID, wrong candidate locator, verdict mismatch, decision `needs_review`, duplicate locators, distant-only or one-character evidence, wrong-candidate outer evidence, forbidden rewrite key or sentence-like edit scope, missing source files, missing candidate inventory, invalid uncertainty type, and `needs_review` under `success` were detected;
-- an extra unlabeled yellow highlight is recorded in `unassigned_highlights` and makes strict validation fail;
-- `examples/synthetic_result.json` passes explicit `--structural-only` validation as a shape check;
-- package/privacy validation: passed in this run;
-- no persistent DOCX or other binary was placed in the package.
+- original synthetic DOCX extraction/result regression: passed;
+- candidate source order and grouped mapping: passed;
+- `first_member` group with partial yellow coverage remains one mapped candidate: passed;
+- exact hash verification and deliberate mismatch detection: passed;
+- structural result validation: passed;
+- semantic policy controls: 16/16 present, with expected mix 7 KEEP, 7 EDIT, 1 NEEDS_REVIEW, 1 unable-to-determine;
+- seven near-minimal pairs have opposite expected decisions;
+- package/privacy validation and Python compilation: passed;
+- no persistent DOCX/binary, credential, or personal path is included.
 
-Run status: `success` for the synthetic checks above; all commands exited 0. This status applies only to the synthetic test, not to any official case.
-
-Exact console output is reproducible with the commands above. This run checks execution and contract behavior, not hidden-case semantic accuracy.
+Run status: `success` for these synthetic checks only. Hidden-case semantic improvement is a reasoned candidate hypothesis, not a claimed platform score.

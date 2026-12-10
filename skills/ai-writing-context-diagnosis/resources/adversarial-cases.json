@@ -1,0 +1,22 @@
+{
+  "schema_version": "semantic-adversarial/v2",
+  "purpose": "Near-minimal controls for EDIT versus KEEP and objective review status; synthetic only.",
+  "cases": [
+    {"id":"A1","theme":"grouping","expected":"keep","text":"First, clean the data; second, fit the model; third, evaluate on the held-out set.","reason":"Distinct executable phases with functional order."},
+    {"id":"A2","theme":"grouping","expected":"revise","text":"First, soil moisture increased; second, this is important; third, policy must change immediately.","reason":"Ordinals falsely equalize result, appraisal, and prescription."},
+    {"id":"A3","theme":"citation","expected":"keep","text":"According to Li et al. (2022), recovery is defined as a 50% symptom-score reduction.","reason":"Attribution attaches the definition to its source."},
+    {"id":"A4","theme":"citation","expected":"revise","text":"According to Li et al. (2022), this study finished data cleaning on Friday.","reason":"Citation is attached to an unrelated workflow event."},
+    {"id":"A5","theme":"status","expected":"keep","text":"This study will test whether night lighting changes migration timing.","reason":"Future modality preserves proposal status."},
+    {"id":"A6","theme":"status","expected":"revise","text":"This study has proven that night lighting changes migration timing.","reason":"Contradicts the unstarted proposal and inflates evidence status."},
+    {"id":"A7","theme":"strength","expected":"keep","text":"Green-space exposure may be associated with lower stress scores.","reason":"Calibrated to cross-sectional association and residual confounding."},
+    {"id":"A8","theme":"strength","expected":"revise","text":"These data prove that green-space exposure causes stress reduction.","reason":"Unsupported causal escalation."},
+    {"id":"A9","theme":"prescription","expected":"revise","text":"Annual mowing should be prioritized over the other frequencies.","context":"One-season observational survey with management confounding.","reason":"Evidence does not support comparative prescription."},
+    {"id":"A10","theme":"prescription","expected":"keep","text":"In trial-matched degraded grassland, annual mowing should be prioritized over the two tested frequencies.","context":"Three-year randomized comparative field intervention with adverse-effect monitoring.","reason":"Bounded recommendation matches direct evidence."},
+    {"id":"A11","theme":"comparison","expected":"keep","text":"Accuracy was 12 percentage points above the preregistered random-model baseline.","reason":"Baseline, direction, and unit are explicit."},
+    {"id":"A12","theme":"comparison","expected":"revise","text":"Accuracy was 12 percentage points above normal.","context":"No definition of normal exists anywhere in the complete manuscript.","reason":"Undefined comparator is a demonstrated defect."},
+    {"id":"A13","theme":"repetition","expected":"revise","text":"Canopy temperature fell by 1.8 C. Canopy temperature fell by 1.8 C.","reason":"Immediate same-role duplicate adds no function."},
+    {"id":"A14","theme":"repetition","expected":"keep","text":"The discussion restates the 1.8 C fall before independent transpiration corroboration and a drought-season limitation.","reason":"Restatement changes rhetorical role."},
+    {"id":"A15","theme":"review","expected":"needs_review","text":"One declared anchor occurs identically in two paragraphs with no disambiguating comment.","reason":"Objective non-unique mapping."},
+    {"id":"A16","theme":"status","expected":"unable_to_determine","text":"The only manuscript fails the declared hash and no trusted candidate evidence remains.","reason":"Whole-source provenance failure."}
+  ]
+}
