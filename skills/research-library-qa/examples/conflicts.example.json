@@ -1,0 +1,56 @@
+{
+  "schema": "rlqa-conflicts-1",
+  "case_id": "synthetic-example-only",
+  "notes": [
+    "EXAMPLE ONLY: decisions for the synthetic fixture library."
+  ],
+  "decisions": [
+    {
+      "candidate_id": "cc_19edf5f17a",
+      "decision": "version_difference",
+      "explanation": "72% (preprint, uncorrected calibration) vs 68% (current calibrated); the administrative note records the supersession, so this is a version difference rather than a standing contradiction.",
+      "evidence": [
+        "anc_e9c555029252",
+        "anc_6cc853fd9090"
+      ]
+    },
+    {
+      "candidate_id": "cc_677b25f4c6",
+      "decision": "not_conflict",
+      "explanation": "Both anchors explicitly preserve the same unreconciled 68.4%/70.2% pair; they corroborate the existence of the discrepancy rather than contradict each other.",
+      "evidence": [
+        "anc_5a903241a9a2",
+        "anc_b0f26a0fe62a"
+      ]
+    },
+    {
+      "candidate_id": "cc_4c1162f8bd",
+      "decision": "version_difference",
+      "explanation": "The lab note is explicitly historical and uncalibrated; the current article supersedes it for planning values.",
+      "evidence": [
+        "anc_e9c555029252"
+      ]
+    },
+    {
+      "candidate_id": "cc_ca200f1d41",
+      "decision": "confirmed_conflict",
+      "explanation": "The CSV is the 70.2% instrument export, while the operator note also records a 68.4% reintegration value for the same R2 event and says the values were never reconciled; both values must remain visible.",
+      "evidence": [
+        "anc_5a903241a9a2",
+        "anc_d8871bb3532c"
+      ]
+    },
+    {
+      "candidate_id": "cc_33f323c048",
+      "decision": "not_conflict",
+      "explanation": "Shared vocabulary is fixture documentation only; the anchors do not assert competing measurements.",
+      "evidence": []
+    },
+    {
+      "candidate_id": "cc_aadaa0228e",
+      "decision": "not_conflict",
+      "explanation": "Shared vocabulary is fixture documentation only; the anchors do not assert competing measurements.",
+      "evidence": []
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "aliases": {
+    "levulinate-paper": "papers/article-v2.md",
+    "catalyst-x-paper": "papers/preprint-v1.md",
+    "ghost-document": "papers/does-not-exist.md"
+  }
+}
