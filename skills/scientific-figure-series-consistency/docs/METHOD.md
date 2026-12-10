@@ -63,6 +63,9 @@ free-form guess from arbitrary English words.
 - Fills use fill canonical values; strokes use stroke canonical values. Alpha is
   preserved per element. Gradients, `none`, patterns and `currentColor` are not
   flattened.
+- Achromatic label text (chroma below 0.18: white, near-black, grey) keeps its own
+  paint, so a caption is never repainted with the fill of the shape it names.
+  Chromatic label text still follows the role.
 - Near-black stroke/text variants can be consolidated to one neutral token.
   Chromatic semantic fills are never globally replaced.
 

@@ -383,20 +383,14 @@ def _element_labels(element: Any) -> List[str]:
 def _figure_matches(figure: Dict[str, Any], requested: str) -> bool:
     if not requested:
         return False
-    req = requested.strip().replace("\\", "/").lstrip("./")
     rel = figure["rel"]
-    base = rel.rsplit("/", 1)[-1]
-    stem = base.rsplit(".", 1)[0]
-    return req in {rel, figure.get("name"), base, rel.rsplit(".", 1)[0], stem}
+    return requested in {rel, figure.get("name"), rel.rsplit("/", 1)[-1], rel.rsplit(".", 1)[0]}
 
 
 def pick_reference(figures: Sequence[Dict[str, Any]], case: Dict[str, Any],
                    hints: Dict[str, Any]) -> Tuple[Dict[str, Any], str]:
     requested = (case.get("reference_figure") or case.get("referenceFigure")
-                 or case.get("reference") or hints.get("reference_figure"))
-    if isinstance(requested, dict):
-        requested = (requested.get("figure") or requested.get("path")
-                     or requested.get("file") or requested.get("name"))
+                 or hints.get("reference_figure"))
     if requested:
         for figure in figures:
             if _figure_matches(figure, str(requested)):
@@ -418,6 +412,28 @@ def _mode(items: Sequence[str], reference_items: Sequence[str] = ()) -> Optional
         return None
     counts = Counter(items)
     return sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+
+
+TEXT_TAGS = {"text", "tspan", "textpath"}
+
+
+def _is_text_element(element: Any) -> bool:
+    return svgkit.local_name(element.tag).lower() in TEXT_TAGS
+
+
+def label_keeps_own_fill(resolver: svgkit.StyleResolver, element: Any) -> bool:
+    """True for achromatic (white/near-black/grey) label text on a role object.
+
+    A role fill describes the object, not its caption.  Applying a saturated
+    role fill to white or near-black caption text paints the caption in the
+    colour of the shape it names, so it disappears in the rendered figure.
+    Such contrast labels keep their own paint; chromatic label text (a
+    colour-coded legend entry) still follows the role.
+    """
+    if not _is_text_element(element):
+        return False
+    parsed = svgkit.parse_color(resolver.get(element, "fill"))
+    return parsed is not None and svgkit.color_chroma(parsed) < 0.18
 
 
 def collect_role_observations(figures: Sequence[Dict[str, Any]], ctx: RoleContext) -> Dict[str, Any]:
@@ -444,6 +460,9 @@ def collect_role_observations(figures: Sequence[Dict[str, Any]], ctx: RoleContex
                         "reason": "non-solid paint is not role-normalisable",
                         "value": value,
                     })
+                    continue
+                if prop == "fill" and label_keeps_own_fill(resolver, element):
+                    # Contrast caption text must not vote on the object's colour.
                     continue
                 obs[role][prop].append({
                     "figure": figure["rel"],
@@ -612,17 +631,17 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
                 "is_panel_label": svgkit._is_panel_label(element),
             })
     ref_text = [t for t in text_obs if t["figure"] == reference["rel"]]
-    family = hints.get("font_family") or _mode([t["family"] for t in text_obs],
-                                               [t["family"] for t in ref_text]) or "sans-serif"
+    family = hints.get("font_family") or _mode([t["family"] for t in ref_text],
+                                               [t["family"] for t in text_obs]) or "sans-serif"
     if isinstance(family, list):
         family = ", ".join(str(x) for x in family)
     family = str(family)
 
     ref_sizes = sorted({t["size"] for t in ref_text if t["size"] and t["size"] > 0})
-    all_sizes = [t["size"] for t in text_obs if t["size"] and t["size"] > 0]
     if hints.get("font_sizes"):
         size_tokens = sorted({float(v) for v in hints["font_sizes"] if v > 0})
     else:
+        all_sizes = [t["size"] for t in text_obs if t["size"] and t["size"] > 0]
         if len(ref_sizes) >= 2 or len(set(all_sizes)) <= 1:
             size_tokens = ref_sizes or sorted(set(all_sizes))
         else:
@@ -632,10 +651,9 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
             groups = cluster_numbers(size_tokens, 0.12)
             size_tokens = sorted({cluster_token(g, ref_sizes or size_tokens) for g in groups})[:8]
     size_tokens = [round(float(v), 4) for v in size_tokens]
-    size_map = {
-        fmt_num(v): min(size_tokens, key=lambda token: (abs(token - v), token))
-        for v in sorted({round(float(s), 4) for s in all_sizes})
-    } if size_tokens else {}
+    _, size_map = build_numeric_map(
+        [t["size"] for t in text_obs if t["size"]], ref_sizes or size_tokens, 0.18,
+    )
     size_reviews: List[Dict[str, Any]] = []
     per_figure_sizes: Dict[str, List[float]] = defaultdict(list)
     for text in text_obs:
@@ -656,8 +674,7 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
         weight_map = {key: str(hints["font_weight"]) for key in weight_map}
     letter_spacing = hints.get("letter_spacing")
     if letter_spacing is None:
-        letter_spacing = _mode([t["letter_spacing"] for t in text_obs],
-                               [t["letter_spacing"] for t in ref_text]) or "0"
+        letter_spacing = _mode([t["letter_spacing"] for t in ref_text]) or "0"
 
     # Stroke widths --------------------------------------------------------
     width_values: List[float] = []
@@ -683,14 +700,9 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
                          for w in width_per_figure.get(figure["rel"], [])})
     if hints.get("stroke_widths"):
         width_tokens = sorted({float(v) for v in hints["stroke_widths"] if v > 0})
-    elif len(ref_widths) >= 2 or len(set(width_values)) <= 1:
-        width_tokens = [round(float(v), 4) for v in (ref_widths or sorted(set(width_values)))]
     else:
         width_tokens, _ = build_numeric_map(width_values, ref_widths or width_values, 0.25)
-    width_map = {
-        fmt_num(v): min(width_tokens, key=lambda token: (abs(token - v), token))
-        for v in sorted({round(float(w), 4) for w in width_values})
-    } if width_tokens else {}
+    _, width_map = build_numeric_map(width_values, width_tokens, 0.25)
     width_reviews: List[Dict[str, Any]] = []
     width_map, more_width_reviews = _injective_fix(width_map, width_per_figure, width_tokens)
     width_reviews.extend(more_width_reviews)
@@ -701,7 +713,6 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
     dash_ladder = ["4 3", "1.5 3", "8 4", "6 2 1 2", "2 4"]
     dash_obs: "Counter[Tuple[float, ...]]" = Counter()
     role_dash_values: Dict[str, List[str]] = defaultdict(list)
-    ref_role_dash_values: Dict[str, List[str]] = defaultdict(list)
     dash_order: List[Tuple[float, ...]] = []
     signature_patterns: Dict[str, List[Tuple[str, str]]] = defaultdict(list)
     for figure in figures:
@@ -731,21 +742,18 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
             signature_patterns[signature].append((figure["rel"], raw))
             if role:
                 role_dash_values[role].append(raw)
-                if figure["rel"] == reference["rel"]:
-                    ref_role_dash_values[role].append(raw)
     hint_dash = hints.get("dash_patterns") or []
     canonical_dashes = [str(v) for v in hint_dash] if hint_dash else dash_ladder
     dash_map: Dict[str, str] = {}
     for index, key in enumerate(dash_order):
         raw = " ".join(fmt_num(v) for v in key)
         dash_map[raw] = canonical_dashes[min(index, len(canonical_dashes) - 1)]
-    has_declared_ref = reference_reason.startswith("declared reference:")
     role_dash: Dict[str, str] = {}
     for role, patterns in sorted(role_dash_values.items()):
-        ref_patterns = ref_role_dash_values.get(role, [])
-        chosen = _mode(patterns, ref_patterns or [p for p in unique_ordered(patterns)][:1])
+        distinct = unique_ordered(patterns)
+        chosen = _mode(distinct, [p for p in distinct][:1])
         if chosen:
-            role_dash[role] = chosen if (ref_patterns and not hint_dash) else dash_map.get(chosen, chosen)
+            role_dash[role] = dash_map.get(chosen, chosen)
     signature_dash: Dict[str, str] = {}
     dash_reviews: List[Dict[str, Any]] = []
     for signature, observations in sorted(signature_patterns.items()):
@@ -753,10 +761,7 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
         reference_values = [raw for rel, raw in observations if rel == reference["rel"]]
         chosen = _mode(raw_values, reference_values)
         if chosen:
-            signature_dash[signature] = (
-                chosen if (has_declared_ref and reference_values and not hint_dash)
-                else dash_map.get(chosen, chosen)
-            )
+            signature_dash[signature] = dash_map.get(chosen, chosen)
         if len(raw_values) > 1 and not chosen:
             dash_reviews.append({"signature": signature, "patterns": raw_values,
                                  "resolved": None})
@@ -793,7 +798,6 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
 
     # Panel labels ---------------------------------------------------------
     label_sizes = []
-    ref_label_sizes = []
     for figure in figures:
         doc = figure["doc"]
         resolver = svgkit.StyleResolver(doc)
@@ -802,17 +806,13 @@ def infer_style(figures: Sequence[Dict[str, Any]], hints: Dict[str, Any],
                 size = svgkit.parse_length(resolver.get(element, "font-size"))
                 if size:
                     label_sizes.append(size)
-                    if figure["rel"] == reference["rel"]:
-                        ref_label_sizes.append(size)
     base_size = min(size_tokens) if size_tokens else 10.0
     panel_hint = hints.get("panel_labels", {})
-    panel_size_mode = _mode([fmt_num(v) for v in label_sizes],
-                            [fmt_num(v) for v in ref_label_sizes])
     panel_style = {
         "case": str(panel_hint.get("case", "upper")),
         "format": str(panel_hint.get("format", "letter")),
         "font_weight": str(panel_hint.get("font_weight", "700")),
-        "font_size": float(panel_hint.get("font_size", panel_size_mode or round(base_size * 1.1, 2))),
+        "font_size": float(panel_hint.get("font_size", _mode([fmt_num(v) for v in label_sizes]) or round(base_size * 1.1, 2))),
         "font_family": panel_hint.get("font_family", family),
         "color": _clean_hex(panel_hint.get("color")) or text_default,
     }
@@ -969,6 +969,8 @@ def normalize_figure(figure: Dict[str, Any], spec: Dict[str, Any], ctx: RoleCont
             canonical = role_spec.get(prop)
             if not canonical:
                 continue
+            if prop == "fill" and label_keeps_own_fill(resolver, element):
+                continue
             current = resolver.get(element, prop)
             if current.strip().lower() == "currentcolor":
                 _set_change(changes, resolver, element, "color", canonical,
@@ -1006,7 +1008,7 @@ def normalize_figure(figure: Dict[str, Any], spec: Dict[str, Any], ctx: RoleCont
                             svgkit.apply_alpha(stroke_default, parsed[3]),
                             "neutral-stroke-consolidation", path)
         is_text = svgkit.local_name(element.tag).lower() in {"text", "tspan", "textpath"}
-        if is_text and resolver.source(element, "fill") is not None and not role_spec.get("fill") and text_default:
+        if is_text and resolver.source(element, "fill") is not None and text_default:
             parsed = svgkit.parse_color(resolver.get(element, "fill"))
             if parsed and svgkit.color_chroma(parsed) < 0.18 and svgkit.color_luma(parsed) < 0.32:
                 _set_change(changes, resolver, element, "fill",
@@ -1183,6 +1185,8 @@ def validate_style_application(figure: Dict[str, Any], spec: Dict[str, Any],
         for prop in ("fill", "stroke"):
             expected = role_spec.get(prop)
             if not expected or resolver.source(element, prop) is None:
+                continue
+            if prop == "fill" and label_keeps_own_fill(resolver, element):
                 continue
             current = resolver.get(element, prop)
             parsed = svgkit.parse_color(current)

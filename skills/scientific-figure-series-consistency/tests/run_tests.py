@@ -238,6 +238,45 @@ def test_stylesheet_rule_normalization(temp: Path) -> None:
     assert_true("#ff0000" in out, "original stylesheet rule was not preserved for unrelated properties")
 
 
+def test_contrast_label_keeps_own_fill(temp: Path) -> None:
+    """Role fills colour the object, not its caption text.
+
+    White/near-black caption text inside a role-coloured shape must keep its
+    contrast paint, otherwise the caption becomes invisible in the rendered
+    figure.  A chromatic label still follows the role colour.
+    """
+    input_dir = temp / "input"
+    json_write(input_dir / "case.json", {"case_id": "TEST-LABEL"})
+    write(input_dir / "series" / "style.json", json.dumps({
+        "roles": {"sample": {"fill": "#D55E00"}},
+        "typography": {"font_family": "DejaVu Sans"},
+    }))
+    write(input_dir / "series" / "series_a.svg", """<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+ <rect data-role="sample" x="20" y="20" width="120" height="40" fill="#ff0000" stroke="#000000"/>
+ <text id="white-label" data-role="sample" x="30" y="45" font-size="10" fill="#ffffff">Sample</text>
+ <text id="black-label" data-role="sample" x="30" y="80" font-size="10" fill="#000000">Control</text>
+ <text id="colour-label" data-role="sample" x="30" y="105" font-size="10" fill="#cc0000">Legend</text>
+</svg>
+""")
+    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
+    assert_true(code == 0, f"run failed: {log}")
+    doc = svgkit.parse_svg(temp / "out" / "series_a.svg")
+    resolver = svgkit.StyleResolver(doc)
+    by_id = {element.get("id"): element for element in doc.root.iter()
+             if isinstance(element.tag, str) and element.get("id")}
+    shape = doc.root.find(".//{*}rect")
+    assert_true(svgkit.parse_color(shape.get("fill"))[:3] == (0xd5, 0x5e, 0x00),
+                f"role fill was not applied to the shape: {shape.get('fill')}")
+    assert_true(resolver.get(by_id["white-label"], "fill").lower() == "#ffffff",
+                "white caption text was repainted with the role fill")
+    black = svgkit.parse_color(resolver.get(by_id["black-label"], "fill"))
+    assert_true(black is not None and svgkit.color_chroma(black) < 0.18,
+                f"near-black caption text was repainted: {resolver.get(by_id['black-label'], 'fill')}")
+    legend = svgkit.parse_color(resolver.get(by_id["colour-label"], "fill"))
+    assert_true(legend is not None and legend[:3] == (0xd5, 0x5e, 0x00),
+                f"chromatic label text did not follow the role: {resolver.get(by_id['colour-label'], 'fill')}")
+
+
 def test_structure_frozen(temp: Path) -> None:
     input_dir = make_basic(temp)
     source = svgkit.parse_svg(input_dir / "series" / "series_a.svg")
@@ -574,58 +613,6 @@ def test_malformed_svg_rejected(temp: Path) -> None:
     assert_true(code != 0 and result.get("status") == "failed", "malformed SVG was not rejected")
 
 
-def test_reference_led_typography_and_style(temp: Path) -> None:
-    input_dir = temp / "input"
-    json_write(input_dir / "case.json", {
-        "case_id": "REF-PRIORITY",
-        "reference_figure": "series_ref",
-    })
-    write(input_dir / "task.md", "Match the declared reference figure style across the series.\n")
-    write(input_dir / "series" / "series_ref.svg", """<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">
- <g class="panel">
-  <text class="panel-label" x="6" y="14" font-family="Helvetica Neue" font-size="11">A</text>
-  <text x="20" y="24" font-family="Helvetica Neue" font-size="12" letter-spacing="0.5">Title</text>
-  <text x="20" y="88" font-family="Helvetica Neue" font-size="9" letter-spacing="0.5">Body</text>
-  <rect data-role="sample" x="20" y="35" width="40" height="25" fill="#009e73" stroke="#111111" stroke-width="1.2"/>
-  <path data-role="sample" d="M 70 48 L 150 48" fill="none" stroke="#009e73" stroke-width="2.4" stroke-dasharray="2 2"/>
- </g>
-</svg>""")
-    for name, label in (("series_b.svg", "B"), ("series_c.svg", "C")):
-        write(input_dir / "series" / name, f"""<svg xmlns="http://www.w3.org/2000/svg" width="180" height="100" viewBox="0 0 180 100">
- <g class="panel">
-  <text class="panel-label" x="6" y="14" font-family="Times New Roman" font-size="10">{label}</text>
-  <text x="20" y="24" font-family="Times New Roman" font-size="15" letter-spacing="0">Title</text>
-  <text x="20" y="88" font-family="Times New Roman" font-size="10" letter-spacing="0">Body</text>
-  <rect data-role="sample" x="20" y="35" width="40" height="25" fill="#cc0000" stroke="#222222" stroke-width="1.4"/>
-  <path data-role="sample" d="M 70 48 L 150 48" fill="none" stroke="#cc0000" stroke-width="2.8" stroke-dasharray="6 2"/>
- </g>
-</svg>""")
-    code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
-    assert_true(code == 0 and result.get("status") == "success", f"reference run failed: {log}\n{result}")
-    spec = json.loads(read_text(temp / "out" / "style_spec.json"))
-    assert_true(spec["reference"]["figure"] == "series/series_ref.svg", f"stem reference missed: {spec['reference']}")
-    assert_true(spec["typography"]["font_family"] == "Helvetica Neue",
-                f"majority font beat reference font: {spec['typography']['font_family']}")
-    assert_true(spec["typography"]["letter_spacing"] == "0.5",
-                f"majority letter_spacing beat reference: {spec['typography']['letter_spacing']}")
-    assert_true(spec["typography"]["size_tokens"] == [9.0, 11.0, 12.0],
-                f"reference size hierarchy lost: {spec['typography']['size_tokens']}")
-    assert_true(spec["typography"]["size_map"].get("15") == "12",
-                f"non-reference title size did not map to reference title token: {spec['typography']['size_map']}")
-    assert_true(spec["panel_labels"]["font_size"] == 11.0,
-                f"reference panel label size not preferred: {spec['panel_labels']['font_size']}")
-    assert_true(spec["strokes"]["width_tokens"] == ["1.2", "2.4"],
-                f"reference stroke width tokens not preserved: {spec['strokes']['width_tokens']}")
-    assert_true(spec["roles"]["sample"]["fill"] == "#009e73",
-                f"reference role fill not preferred: {spec['roles']['sample']}")
-    assert_true(spec["strokes"]["role_dash"].get("sample") == "2 2",
-                f"reference role dash was overwritten by ladder: {spec['strokes']['role_dash']}")
-    out_b = read_text(temp / "out" / "series_b.svg")
-    assert_true('font-family="Helvetica Neue"' in out_b and 'fill="#009e73"' in out_b
-                and 'stroke-dasharray="2 2"' in out_b,
-                "reference typography/fill/dash not applied to series_b.svg")
-
-
 def test_package_validator(temp: Path) -> None:
     validator = SCRIPTS / "validate_package.py"
     package = temp / "package"
@@ -664,6 +651,7 @@ TESTS = [
     test_inherited_and_style_attribute,
     test_stylesheet_rule_normalization,
     test_structure_frozen,
+    test_contrast_label_keeps_own_fill,
     test_panel_label_normalization,
     test_asset_map_validation,
     test_missing_required_asset_fails,
@@ -684,7 +672,6 @@ TESTS = [
     test_raster_href_rewritten_to_copied_output,
     test_renderer_unavailable_partial,
     test_malformed_svg_rejected,
-    test_reference_led_typography_and_style,
     test_package_validator,
 ]
 

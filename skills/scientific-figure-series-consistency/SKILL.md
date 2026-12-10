@@ -22,12 +22,6 @@ regenerating scientific content.
 
 ## Required workflow
 
-**Budget-safe fast path:** after reading `/input/case.json` and `/input/task.md`, run
-`series.py run` directly (Step 4). It executes `inventory -> freeze -> normalize ->
-render -> validate` in one deterministic pass. Use individual subcommands (`inventory`,
-`freeze`, `normalize`, `validate`) only when inspecting or overriding an intermediate
-`style_spec.frozen.json`.
-
 ### 1. Read the complete contract first
 
 Read the whole task, case and `output_contract`. Record `case_id`, every contract
@@ -110,6 +104,9 @@ reflow scientific artwork.
 - Apply fill canonical values to fills and stroke canonical values to strokes,
   preserving alpha. Leave `url(#gradient)`, `none`, patterns and non-solid paints
   untouched and record them for review.
+- A role fill describes the object, not its caption. White, near-black and grey
+  label text keeps its own contrast paint so it never disappears into the shape
+  it names; chromatic (colour-coded) label text still follows the role.
 - Keep two roles distinct even when their source colors differ; if organiser rules
   force one colour onto two roles, report a contradiction instead of collapsing
   categories.

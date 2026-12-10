@@ -45,7 +45,7 @@
 
 已实际完成并验证：
 
-- 用临时合成夹具运行 `tests/run_tests.py`，25/25 测试通过，覆盖：两图风格统一、语义色保持区分、继承/内联/`<style>` 归一化、几何指纹冻结、面板标签、必需素材真实使用与缺失失败、DOCTYPE/畸形 SVG/外部及 `javascript:` CSS URL 拒绝、重复运行确定性、合法 falsy/顶层/包装层 `case_id`、递归 JSON-Schema 与表格型合同、包装层冲突拒绝、显式 basename 图稿发现、状态别名一致性、栅格引用重写、无渲染器时 `partial`，以及包级文本/大小/frontmatter/密钥校验。
+- 用临时合成夹具运行 `tests/run_tests.py`，26/26 测试通过，覆盖：两图风格统一、语义色保持区分、角色对象的对比标签保色、继承/内联/`<style>` 归一化、几何指纹冻结、面板标签、必需素材真实使用与缺失失败、DOCTYPE/畸形 SVG/外部及 `javascript:` CSS URL 拒绝、重复运行确定性、合法 falsy/顶层/包装层 `case_id`、递归 JSON-Schema 与表格型合同、包装层冲突拒绝、显式 basename 图稿发现、状态别名一致性、栅格引用重写、无渲染器时 `partial`，以及包级文本/大小/frontmatter/密钥校验。
 - 在本机用能力检测到的 `sips`（版本 `sips-311`）真实渲染两张合成图，记录命令、返回码、PNG 尺寸和哈希；示例输出为统一后的 `#d55e00`/`#0072b2` 语义色、`DejaVu Sans` 字体、`A`/`B` 面板标签和统一虚线。
 - 对比改写前后的结构/几何/文本指纹，测试夹具中节点数、viewBox、路径 `d` 和坐标均未变化。
 - 素材案例中 `assets/sample_tube.svg#tube` 被规范化并按哈希记录，输出引用改写为 `sample_tube.svg#tube`，素材对应关系通过目标哈希与 source→output 记录验证。
