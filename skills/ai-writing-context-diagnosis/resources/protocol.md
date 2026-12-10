@@ -12,95 +12,98 @@ For every declared candidate, record:
 - author scope, locked strings, native comment, terminology/design notes;
 - document section and rhetorical/scientific function.
 
-Candidate labels may be inline or in native comments; a separate candidate list supplies IDs, not manuscript locators. A list row is an index, not the candidate sentence, so resolve each ID to the place where the highlighted expression actually occurs. `candidate_groups` overrides highlight count: all members in one group produce one decision. When `label_on` is `first_member`, a single highlighted first member may stand for the whole group, but every declared member must still be present; record partial highlight completeness rather than inventing rows. Context may be read outside the candidate; edits may not be proposed outside it.
+Candidate labels may be inline or in native comments; a separate candidate list supplies IDs, not manuscript locators. Resolve each ID to the actual highlighted expression. `candidate_groups` overrides highlight count: all members in one group produce one decision. When `label_on` is `first_member`, one highlighted first member may stand for the group only when every declared member is present. Context may be read outside the candidate; edits may not be proposed outside it.
 
 ## 2. Separate three questions
 
-1. **Observed form:** What surface feature did the script notice (transition, ordinal, emphasis, repetition, comparison, summary phrase)?
-2. **Formal match:** Is it a confirmed rule hit, only a similar surface form, or unclear? A surface resemblance is not automatically a formal hit. Use the case's `reference_boundary` or rule wording; a within-paragraph ordinal group can be `surface_only` even when it is a declared candidate.
+1. **Observed form:** What surface feature did the script notice?
+2. **Formal match:** Is it a confirmed rule hit, a similar surface form, or unclear?
 3. **Editorial decision:** In this context, does the expression create a real problem?
 
-Do not answer question 3 from a banned-word list, and do not copy the formal-match state into the verdict. Formal match is reporting metadata, not evidence for `revise` or `keep`.
+Do not answer question 3 from a phrase list, and do not copy the formal-match state into the verdict. Formal match is reporting metadata, not decision evidence.
 
-## 3. Scientific-function inventory
+## 3. Legitimate-function inventory
 
-Before deciding, test whether the candidate serves a legitimate, proportionate function. The wording need not be indispensable or add a new factual proposition:
+Before deciding, test whether the candidate accurately and proportionately serves a function such as:
 
-- formal definition or term boundary;
-- method, phase, temporal, or ethical sequence;
-- cause/evidence distinction, hedge, uncertainty, negation, or exception;
+- definition or term boundary;
+- method, phase, temporal, analytic, or ethical order;
+- cause/evidence distinction, hedge, uncertainty, negation, condition, or exception;
 - applicability/population/clinical boundary;
-- comparison baseline, measurement corroboration, or result-to-interpretation bridge;
+- comparison baseline or direction, independent measurement corroboration, or result-to-interpretation bridge;
 - citation/speaker attribution or constructed-example status;
-- necessary navigation, contrast, enumeration, conclusion boundary, or author-locked wording.
+- research status, including completed versus proposed work;
+- necessary navigation, contrast, hierarchy, conclusion boundary, or a restatement with a distinct role or changed document scope;
+- an explicitly marked value or positionality statement that is not presented as an empirical finding;
+- an anaphoric reference with a recoverable antecedent;
+- author-locked wording.
 
-Reuse the faithful-rewrite proposition ledger only as a **protection audit**: entity/relation, polarity, modality/research status, comparison direction/baseline, conditions/exceptions, quantities, citation attachment, evidence type, claim strength, and scope. Do not rewrite these propositions. For proposals, ethics, definitions, and cross-section claims, locate the controlling earlier statement in the full extraction before deciding.
+Optionality is not a defect. A candidate need not add a new factual proposition if it accurately performs a real rhetorical or scientific job. Verify the claimed job against the surrounding items, evidence, and document structure rather than the connective or label alone.
 
-## 4. Harm test
+Use the proposition ledger only as a protection audit: entity/relation, polarity, modality/research status, comparison direction/baseline, conditions/exceptions, quantities, citation attachment, evidence type, claim strength, and scope. Do not rewrite these propositions.
 
-A candidate is harmful only when contextual evidence supports at least one concrete defect:
+## 4. Positive defect inventory
 
-- empty importance or praise packaging adds no proposition or navigation;
-- immediate duplication repeats the same conclusion without a distinct role;
-- mechanical navigation or enumeration obscures rather than exposes hierarchy;
-- vague self-reference has no recoverable antecedent;
-- emphasis inflates certainty, causality, novelty, generality, or practical prescription;
-- a transition states a relation the surrounding claims do not support;
-- formulaic parallelism falsely equalizes items with different logical status.
+A revise verdict requires contextual evidence for at least one candidate-local defect:
 
-Necessary repetition is not empty when it changes function—for example, result → qualified explanation, general pattern → exception, measurement A → independent corroboration B, or recommendation → explicit evidence boundary. Formal enumeration is harmful only when it obscures hierarchy or falsely equalizes items with different logical status; a functional method/phase order is protected navigation.
+- **D1 empty packaging:** attention, importance, praise, or novelty framing adds no proposition, relation, boundary, attribution, or useful navigation. Test what disappears if only the frame is removed; a phrase is not defective merely because it is conventional.
+- **D2 same-role duplication:** the same statement, scope, and rhetorical role is repeated without qualification or progression. Repetition is not D2 when it changes role, for example result → qualified explanation, pattern → exception, measurement A → independent corroboration B, recommendation → evidence limit, or abstract → conclusion.
+- **D3 unsupported strength, causality, generality, or prescription:** the candidate claims more than the supplied study design, results, limitations, or cited support warrant. Check association versus cause, observed versus proposed work, sample/site scope versus general scope, and observation versus clinical/management prescription. A hedge that matches or lowers evidential strength is not a defect.
+- **D4 false relation, antecedent, or comparison:** a transition, reference, or comparison asserts a contrast, cause, consequence, antecedent, direction, or baseline that the supplied text does not support. A bare additive connective is not defective solely because it is removable.
+- **D5 misleading enumeration or parallelism:** items of materially different logical status are presented as equal, interchangeable, ranked, or sequential without support. Genuine method, phase, ethics, or argument order is protected.
 
-## 5. Decision rule
+Protected content does not immunize a separable defect. Conversely, the presence of a familiar AI-like form does not establish any defect.
 
-### `revise` / `应修改`
+## 5. Balanced decision rule
 
-Use only when all are true:
+Run both sides before deciding:
 
-1. the source and candidate mapping are adequate;
-2. a specific contextual defect is identified;
-3. the defect can be addressed within the candidate scope;
-4. protected functions and propositions can be named.
+1. Name the candidate's strongest legitimate function, if any.
+2. Name the strongest positive defect, if any, and point to the source evidence that establishes it.
+3. Ask whether a narrow candidate-local handling direction can remove or reduce the defect while preserving every legitimate function.
 
-The handling direction must identify only the removable/reducible artifact and list what must remain. It must not draft replacement text.
+Then decide:
 
-### `keep` / `应保留`
+- **`keep` / `应保留`:** the wording is accurate and proportionate, performs a legitimate function, and no positive defect is established; or it is neutral scaffolding whose removability alone does not make it an editing problem.
+- **`revise` / `应修改`:** a D1–D5 defect is positively established, confined to the candidate, and a narrow direction can preserve all protected meaning.
+- If legitimate function and a separable defect coexist, revise only the separable defect. If the alleged defect cannot be isolated without weakening the function or rewriting the claim, keep.
+- If the case is close but the source and mapping are adequate, still give a binary verdict; use `confidence` and the rationale to record evidence distance.
 
-Use when the wording is accurate and proportionate and performs a legitimate scientific, rhetorical, or document function, including a distinct-role restatement. Name the protected function; “academic style is acceptable” alone is insufficient. Compare repetition by rhetorical role, not surface similarity.
+For a declared candidate group, judge the group's controlling function. A group is revise when the enumeration or parallel framing itself creates D2 or D5; it is keep when the grouping carries real phase, method, ethics, or argument structure. Do not let one visually salient member determine the whole group.
 
-Protected content constrains edit scope but does not immunize a separable empty wrapper, unsupported strength term, or false relation.
+## 6. `needs_review` boundary
 
-### `needs_review` (review classification, not verdict)
+`needs_review` is a review classification, not a third verdict. Use it only for:
 
-Use only for an objectively missing/unreadable source, unresolved candidate mapping, or directly conflicting lock/instruction. Do not create a third-verdict candidate row. Put the ID in `result.review_items` with `classification: needs_review`, a reason, and the exact required evidence; set outer `status: partial`. Never use it for low confidence, semantic uncertainty, or a close call.
+- an objectively missing, unreadable, or hash-invalid manuscript/candidate source;
+- an unresolved candidate-to-locator or group-member mapping;
+- a directly conflicting lock or instruction;
+- an explicitly referenced required source that is unavailable and without which a binary judgment would be fabricated.
 
-## 6. Bias counterchecks
+Do not use it merely because more background would be desirable, evidence is thin, confidence is low, or the semantic choice is difficult. Put the ID only in `result.review_items`, state the exact missing/conflicting evidence, and use outer `status: partial`.
 
-Before finalizing each binary decision, run both counterfactuals:
+## 7. Bias counterchecks
 
-- **Against over-editing:** What legitimate definition, relation, sequence, limit, attribution, navigation, emphasis, or distinct rhetorical role does the wording serve?
-- **Against over-protection:** Does the complete source positively show a candidate-local defect, rather than merely conventional or optional wording?
+Before finalizing each binary decision, ask:
 
-Revise a first impression when the opposite counterfactual has stronger source evidence.
+- **Against over-editing:** What definition, relation, sequence, limit, attribution, status, navigation, or distinct rhetorical role would the proposed change weaken?
+- **Against over-protection:** What exact candidate-local defect does the source establish, and can it be removed without losing that function?
 
-## 7. Case-risk prompts
+Change the first impression when the opposite side has stronger source evidence.
 
-These are attention prompts, not answers:
+## 8. Case-risk prompts
 
-- medical review: treat statistical significance, effect direction, dose/degree, and ordering terms as technical claims unless the context clearly uses them as empty emphasis; distinguish these from causal limitation, clinical applicability, and evidence-strength boundaries;
-- ecology paper: distinguish result interpretation, independent measurement corroboration, null/random-model comparison, limitation language, and management prescription unsupported by observational evidence;
-- sociology proposal: inspect distant project propositions, ethics limits, theoretical role, method sequence, evidence status, and value claims before judging local wording.
+These are attention prompts, not answers; the manuscript wins:
 
-The manuscript and author instructions always outrank these genre prompts.
+- medical review: distinguish technical effect direction, severity/dose ordering, causal restriction, evidence strength, and clinical applicability from empty evaluative emphasis or causal upgrade;
+- ecology paper: distinguish interpretation, limitation, independent measurement corroboration, null/random-model comparison, and hypothesis status from management prescription exceeding observational evidence;
+- sociology proposal: inspect distant propositions, ethics limits, theoretical role, method order, evidence status, and explicit value positions; do not present proposed work, limitations, or values as completed empirical findings.
 
-## 8. Evidence standard
+## 9. Evidence and completion
 
-Each decision needs at least one exact source locator and excerpt at the candidate itself; for long-range reasoning, add separate refs for the controlling context. The rationale should state the relation between them, not merely quote both. A distant-context ref alone is not traceable evidence for the candidate's own wording.
-
-Provide reviewer-visible findings, not hidden chain-of-thought. A concise rationale is enough when it identifies function, defect/protection, and evidence.
-
-## 9. Completion
+Each decision needs an exact candidate locator and excerpt; add a separate reference when distant context controls the judgment. The rationale should state the relation between sources, not merely quote them.
 
 - all declared candidates mapped and binary-decided, `review_items` empty, no rewrite fields, validator clean → `success`;
-- one or more IDs have objective source/mapping/lock failure and legitimately appear in `result.review_items`, while completed binary rows remain usable → `partial`;
-- manuscript/candidate list unavailable enough that safe rows cannot be produced → `unable_to_determine`;
+- objective source/mapping/lock failure for some IDs while other rows remain usable → `partial`;
+- manuscript/candidate inventory unavailable enough that safe rows cannot be produced → `unable_to_determine`;
 - runtime/output failure → `failure`.

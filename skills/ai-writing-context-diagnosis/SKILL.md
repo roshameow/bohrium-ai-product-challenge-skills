@@ -14,7 +14,7 @@ Use this Skill only when a task supplies a manuscript and a declared candidate l
 3. A script hit or formal match is metadata about form, not the verdict. Decide from contextual evidence of the candidate's scientific and rhetorical function.
 4. Protect definitions, method/phase/ethical order, negation, conditions, exceptions, comparison baselines, evidence and causal limits, research status, citations/attribution, applicability, and conclusion scope.
 5. Never output replacement, rewritten, or polished prose. Give only an actionable edit boundary: what may be removed/reduced and what must remain.
-6. Every mapped candidate must use the strict binary verdict `应修改` or `应保留`. Use `needs_review` only for objective source or mapping failure, never for low confidence or a close semantic call. If all declared candidates are mapped and resolved, outer `status` must be `success`.
+6. Every mapped candidate must use the strict binary verdict `应修改` or `应保留`. Use `needs_review` only for objective source, mapping, or lock failure, never for low confidence or a close semantic call. `confidence` records evidence distance; it never creates a third verdict. If all declared candidates are mapped and resolved, outer `status` must be `success`.
 
 ## Runtime workflow
 
@@ -79,24 +79,40 @@ Name what the expression does here, such as:
 - links two measurements as corroboration rather than repetition;
 - supports citation/speaker attribution;
 - provides necessary navigation, contrast, enumeration, or conclusion scope;
-- adds empty packaging, duplicate summary, unjustified emphasis, or unsupported prescription.
+- adds empty packaging, same-role duplication, unsupported strength/causality/prescription, a false relation, or misleading enumeration.
 
 Build a small internal protection ledger for entity/relation, polarity, modality/status, comparison direction/baseline, condition/exception, quantity, citation attachment, evidence type, claim strength, and scope. This ledger is for safe diagnosis; do not produce a rewrite.
 
-### 5. Apply the decision gate
+### 5. Apply the balanced decision gate
 
-Use both counterchecks:
+Do not short-circuit from either a protected form or a suspicious phrase. For every adequately mapped candidate, run both sides:
 
-1. **Over-editing check:** What legitimate scientific, rhetorical, or structural function does the expression serve here?
-2. **Over-protection check:** Does the complete source positively show a candidate-local defect rather than merely conventional wording?
+1. **Legitimate-function check:** name the strongest scientific, rhetorical, or structural job the candidate performs, if any. Check definition/scope, attribution, method or ethics order, evidence/causal limit, comparison baseline, research status, necessary navigation, conclusion boundary, explicit value position, or a restatement with a distinct role.
+2. **Positive-defect check:** name the strongest candidate-local defect, if any, and the source evidence establishing it:
+   - **D1 empty packaging:** attention, importance, praise, or novelty framing adds no proposition, relation, boundary, attribution, or useful navigation;
+   - **D2 same-role duplication:** the same statement, scope, and rhetorical role is repeated without qualification or progression;
+   - **D3 unsupported strength, causality, generality, or prescription:** the candidate exceeds the supplied design, results, limitations, or cited support—for example association → cause, observed → completed, sample/site → general population, or observation → clinical/management prescription;
+   - **D4 false relation, antecedent, or comparison:** the asserted contrast, cause, consequence, reference, direction, or baseline is absent or contrary in the supplied text;
+   - **D5 misleading enumeration or parallelism:** items of different logical status are falsely equalized, ranked, or ordered.
+3. **Preservation check:** ask whether a narrow candidate-local direction can remove or reduce the defect while preserving every legitimate function.
 
 Then decide:
 
-- `keep` + `应保留`: the wording is accurate and proportionate and serves a legitimate function such as definition/scope, attribution, method or ethics order, evidence/causal limitation, comparison baseline, research status, necessary navigation, or restatement in a distinct role. It need not be indispensable or add a new factual proposition.
-- `revise` + `应修改`: the complete source positively shows empty packaging, same-role duplication, unsupported strength/causality/prescription, a false relation/antecedent/comparison, or structure that falsely ranks or equalizes items; the defect is confined to the candidate and a narrow direction can preserve protected meaning.
-- `needs_review`: put the ID in `result.review_items` only for an objectively missing/unreadable source, unresolved candidate mapping, or directly conflicting lock/instruction. Use `partial`; do not use review status for uncertainty or difficulty.
+- `keep` + `应保留`: the wording is accurate and proportionate, serves a legitimate function, and no positive defect is established; or it is neutral scaffolding whose removability alone is not an editing problem. Conventional or optional wording need not be indispensable or add a new factual proposition.
+- `revise` + `应修改`: a D1–D5 defect is positively established, confined to the candidate, and a narrow direction can preserve protected meaning.
+- If function and a separable defect coexist, revise only the separable defect. If the alleged defect cannot be isolated without weakening the function or rewriting the claim, keep.
+- If the source and mapping are adequate but the choice is close, still give a binary verdict; record the tension in `rationale` and use medium/low `confidence`.
 
-Protected content constrains edit scope but does not immunize a separable empty wrapper, unsupported strength term, or false relation. Do not keep empty packaging merely because it is grammatical, and do not revise a formal ordinal, comparison, emphasis, citation, or repeated term merely because it looks model-like. Compare repetition by rhetorical role. Judge a declared ordinal group as one unit: functional order is protected navigation; mechanical enumeration is harmful only when it obscures hierarchy or falsely equalizes unequal items.
+Compare repetition by rhetorical role, not string similarity: result → qualified explanation, pattern → exception, measurement A → independent corroboration B, recommendation → evidence limit, and abstract → conclusion can be distinct functions. A hedge matching or lowering evidential strength is not D3. A bare additive connective is not D4 solely because it is removable. Genuine method, phase, ethics, or argument order is not D5.
+
+For a declared candidate group, judge the group's controlling function, not its most striking member. Revise when the enumeration or parallel framing itself creates D2/D5; keep when the grouping carries real phase, method, ethics, or argument structure.
+
+Use `needs_review` only for an objectively missing/unreadable/hash-invalid source, unresolved candidate/group mapping, directly conflicting lock/instruction, or an explicitly required referenced source whose absence would make a verdict fabricated. Extra background that would merely be helpful, thin evidence, low confidence, or a difficult choice is not review status. Put unresolved IDs only in `result.review_items`, state the required evidence, and set outer `status: partial`.
+
+Before finalizing, run both counterchecks:
+
+- **Against over-editing:** what definition, relation, sequence, limit, attribution, status, navigation, or distinct role would the proposed change weaken?
+- **Against over-protection:** what exact candidate-local defect does the source establish, and can it be removed without losing that function?
 
 ### 6. State handling direction without rewriting
 
@@ -160,8 +176,8 @@ Use the actual IDs, not the example. Resolve every error and warning. Final gate
 
 Use only as attention prompts; source text wins:
 
-- medical review: treat statistical significance, effect direction, dose/degree, and ordering terms as technical claims unless the context clearly uses them as empty emphasis; distinguish these from causal restrictions, evidence strength, and clinical applicability;
-- ecology paper: distinguish explanation, limitation, independent measurement corroboration, null/random-model comparison, and management prescription exceeding observational evidence;
-- sociology proposal: inspect project propositions, ethics, theoretical role, method order, evidence status, and value statements across distant context.
+- medical review: distinguish technical effect direction, severity/dose ordering, causal restriction, evidence strength, and clinical applicability from empty evaluative emphasis or causal upgrade;
+- ecology paper: distinguish interpretation, limitation, independent measurement corroboration, null/random-model comparison, and hypothesis status from management prescription exceeding observational evidence;
+- sociology proposal: inspect distant propositions, ethics limits, theoretical role, method order, evidence status, and explicit value positions; do not present proposed work, limitations, or values as completed findings.
 
 Read `resources/protocol.md` for the full decision matrix and `README.md` for commands and failure handling.
