@@ -293,6 +293,8 @@ def main() -> int:
             add(problems, "error", "candidate_source_order", "resolved candidate rows must follow source order")
     if data.get("status") == "success" and (review_items or (expected and candidate_ids != expected)):
         add(problems, "error", "success_not_binary_complete", "success requires all candidates binary-resolved in source order")
+    if data.get("status") == "partial" and expected and candidate_ids == expected and not review_items:
+        add(problems, "error", "complete_requires_success", "a fully mapped, binary-resolved case must use outer status success")
     if review_items and data.get("status") != "partial":
         add(problems, "error", "review_requires_partial", "review_items require outer status partial")
     if data.get("status") == "unable_to_determine" and candidates:

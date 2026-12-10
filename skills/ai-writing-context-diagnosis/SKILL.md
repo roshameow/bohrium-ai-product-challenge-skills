@@ -1,33 +1,38 @@
 ---
 name: scientific-writing-context-judge
-description: Decide whether each script-flagged AI-like expression in a scientific manuscript is a genuine editing problem or valid academic writing that should be preserved. Use for evidence-bound candidate-by-candidate revise/keep decisions without rewriting or expanding scope.
+description: Decide whether each script-flagged AI-like expression in a scientific manuscript is a real editing problem or a necessary academic form. Use for candidate-by-candidate revise/keep judgments with source evidence, protected claim/citation/status boundaries, and actionable edit scope without rewriting.
 ---
 
 # Scientific Writing Context Judge
 
-Use this Skill only when a manuscript and a declared candidate list or anchors are supplied. The task is **semantic triage**, not AI detection and not rewriting.
+Use this Skill only when a task supplies a manuscript and a declared candidate list or anchors. The goal is diagnosis, not de-AI rewriting.
 
-## Non-negotiable rules
+## Hard rules
 
-1. Read the actual case instructions, complete Word body and tables, native comments, candidate mapping, author scope, locks, and relevant terminology/design notes.
-2. Output exactly one row per declared candidate, in source order. A declared group is one candidate even when it contains several highlighted members.
-3. A script hit, common phrase, conventional transition, or deletable phrase is **not** proof of an editing problem.
-4. For every adequately mapped candidate choose exactly one verdict: `应修改` or `应保留`. Difficulty or medium confidence is not a third state.
-5. Do not rewrite. For an edit verdict, name only the defective candidate-local feature and the claims/functions that must survive.
-6. Do not inspect or recommend changes outside the declared candidate, although wider context may be read as evidence.
+1. Read the actual case JSON, common instructions, full Word body, tables, native comments, author scope, locked requirements, and terminology/research-design notes. Never infer manuscript content from a filename or genre summary.
+2. Output exactly one row per declared candidate. If `candidate_groups` combines several highlighted members, output one group row. Do not add attractive but undeclared examples.
+3. A script hit or formal match is metadata about form, not the verdict. Decide from contextual evidence of the candidate's scientific and rhetorical function.
+4. Protect definitions, method/phase/ethical order, negation, conditions, exceptions, comparison baselines, evidence and causal limits, research status, citations/attribution, applicability, and conclusion scope.
+5. Never output replacement, rewritten, or polished prose. Give only an actionable edit boundary: what may be removed/reduced and what must remain.
+6. Every mapped candidate must use the strict binary verdict `应修改` or `应保留`. Use `needs_review` only for objective source or mapping failure, never for low confidence or a close semantic call. If all declared candidates are mapped and resolved, outer `status` must be `success`.
 
 ## Runtime workflow
 
-### 1. Load and verify the case
+### 1. Resolve inputs and provenance
 
-Work under `/app/work`; write final files under `/app/output`. Resolve paths from the case JSON. Read:
+Work under `/app/work`; write final artifacts under `/app/output`. Start with `/input/case.json`; if absent, inspect `/input`, `/app/input`, and the current working directory. Follow paths relative to the case JSON.
 
-- case JSON and `candidate_groups`;
-- common task/output instructions;
-- complete manuscript, including tables and comments;
-- author scope, locked strings, terminology, and research-design notes.
+Read in order:
 
-Confirm the manuscript exists and compare its SHA-256 when supplied. Run the standard-library extractor if useful:
+- case `input.json` and its `candidate_groups`;
+- referenced common task/output files;
+- complete Word manuscript and native comments;
+- author range/locks and supporting terminology/design materials;
+- any runtime task or output contract.
+
+Confirm the manuscript exists and compare SHA-256 with the declared value. Missing or mismatched material must be disclosed, not reconstructed.
+
+Run the standard-library extractor:
 
 ```bash
 python /skills/weekly-skill/scripts/extract_docx.py INPUT.docx \
@@ -36,122 +41,127 @@ python /skills/weekly-skill/scripts/extract_docx.py INPUT.docx \
   --markdown /app/work/extraction.md
 ```
 
-The extractor helps with inventory and locators; it does not decide semantics.
+If paths differ, pass the actual case path. If the extractor cannot recover a feature, inspect the DOCX ZIP/XML with another available tool and record the fallback.
 
-### 2. Freeze candidate identity and grouping
+### 2. Freeze the candidate map
 
-For each declared ID record the candidate span, paragraph/table locator, grouped members, comment/rule note, and read-only context.
+Before judging, make an ordered inventory from the supplied candidate list/anchors:
 
-Organizer `candidate_groups` overrides highlight count. For `label_on: first_member`, one highlighted first marker is enough to identify the group when all declared members occur. Output one verdict for the whole group. Partial highlight coverage is an extraction observation, not a partial task result.
+- candidate ID;
+- grouped members and their highlight text;
+- exact candidate paragraph/table locator;
+- author comment or rule trigger;
+- nearby and distant controlling context;
+- read-only context versus candidate edit scope.
 
-Use `needs_review` only when an **objective input failure** prevents a safe mapping:
+Candidate labels may be in body text or native comments; a separate candidate list supplies IDs, not manuscript locators. Resolve each ID to the paragraph/table cell where the highlighted expression actually occurs, and judge from the manuscript. Do not equate highlight count with candidate count. Organizer `candidate_groups` overrides: verify every declared member and output one row under the group ID. When `label_on` is `first_member`, one highlighted first member can still represent the whole group; record partial highlight completeness instead of inventing extra rows. If a declared member is missing or one anchor maps to several plausible locations, use `needs_review` rather than guessing.
 
-- manuscript or relevant content is missing/unreadable;
-- one candidate anchor maps to multiple locations and cannot be disambiguated;
-- author locks or case instructions directly conflict.
+### 3. Identify the form without deciding yet
 
-Do not use `needs_review` for a hard semantic choice, `formal_match: unclear`, lack of external access to a cited paper, ordinary ambiguity that the manuscript resolves, or moderate/low confidence. If official inputs are complete and the candidate is mapped, make a binary decision.
+For each candidate describe `observed_feature` in ordinary language. Separately set:
 
-### 3. Read enough context
+- `confirmed`: the supplied rule/list actually identifies this form;
+- `surface_only`: it resembles a trigger but the stated rule boundary excludes it;
+- `unclear`: the formal match cannot be established from supplied material.
 
-First read the candidate sentence, full paragraph, and adjacent paragraphs. Then search the whole manuscript whenever the decision can change:
+Use the case's `reference_boundary` or rule wording to set this field; for example, a within-paragraph ordinal group can be `surface_only` even when it is a declared candidate. This field is not the editorial verdict.
 
-- a definition or antecedent;
-- method, phase, temporal, or ethical order;
-- proposed versus completed work;
-- observation versus interpretation;
-- results, limitations, discussion, or conclusion scope;
-- citation/speaker attachment;
-- causality, generality, applicability, comparison baseline, or recommendation strength.
+### 4. Determine contextual function
 
-The relevant unit is the smallest context that settles function and support, not merely the highlighted words and not automatically the whole document.
+Read the candidate sentence, full paragraph, and adjacent paragraphs. Search farther only when the meaning depends on a controlling definition, proposition, method/ethics order, result baseline, limitation, citation, research status, or conclusion boundary. Use the nearest sufficient source evidence; do not replace evidence with genre assumptions.
 
-### 4. Build a compact protection record
+Name what the expression does here, such as:
 
-Before deciding, identify any content carried by the candidate that must not be lost:
+- defines or delimits a term;
+- orders methods, phases, ethics, or analytic steps;
+- marks cause versus association, observation versus interpretation, completed versus proposed work;
+- preserves a null result, exception, limitation, applicability range, or clinical boundary;
+- links two measurements as corroboration rather than repetition;
+- supports citation/speaker attribution;
+- provides necessary navigation, contrast, enumeration, or conclusion scope;
+- adds empty packaging, duplicate summary, unjustified emphasis, or unsupported prescription.
 
-- proposition and relation;
-- polarity/negation;
-- research status and modality;
-- cause versus association;
-- comparison direction, baseline, quantity, and unit;
-- condition, exception, population, and applicability;
-- evidence type and claim strength;
-- citation or speaker attachment;
-- method/ethical order and document navigation.
+Build a small internal protection ledger for entity/relation, polarity, modality/status, comparison direction/baseline, condition/exception, quantity, citation attachment, evidence type, claim strength, and scope. This ledger is for safe diagnosis; do not produce a rewrite.
 
-Protection constrains edit scope; it does not automatically force `应保留`.
+### 5. Apply the decision gate
 
-### 5. Apply the positive-defect gate
+Use both counterchecks:
 
-Choose `应修改` only when **all four** conditions are met:
+1. **Over-editing check:** What legitimate scientific, rhetorical, or structural function does the expression serve here?
+2. **Over-protection check:** Does the complete source positively show a candidate-local defect rather than merely conventional wording?
 
-1. **Concrete defect:** the candidate contains at least one demonstrated defect:
-   - empty importance/praise packaging with no discourse or scientific function;
-   - purposeless immediate duplication;
-   - unsupported causal, certainty, novelty, universality, ranking, or prescriptive strength;
-   - false transition, attribution, comparator, antecedent, or relation;
-   - enumeration/parallelism that imposes a false order, hides hierarchy, or equates unlike items.
-2. **Source support:** the defect is shown by the manuscript, author instruction, or candidate mapping—not by a generic style preference.
-3. **Candidate-local scope:** the defective wrapper, relation marker, rank claim, strength term, or structural device can be named within the highlighted candidate.
-4. **Preservation plan:** the proposition, status, polarity, conditions, quantities, citation, and scope that must remain can be stated.
+Then decide:
 
-If any condition is not met, choose `应保留` unless there is an objective input failure.
+- `keep` + `应保留`: the wording is accurate and proportionate and serves a legitimate function such as definition/scope, attribution, method or ethics order, evidence/causal limitation, comparison baseline, research status, necessary navigation, or restatement in a distinct role. It need not be indispensable or add a new factual proposition.
+- `revise` + `应修改`: the complete source positively shows empty packaging, same-role duplication, unsupported strength/causality/prescription, a false relation/antecedent/comparison, or structure that falsely ranks or equalizes items; the defect is confined to the candidate and a narrow direction can preserve protected meaning.
+- `needs_review`: put the ID in `result.review_items` only for an objectively missing/unreadable source, unresolved candidate mapping, or directly conflicting lock/instruction. Use `partial`; do not use review status for uncertainty or difficulty.
 
-Choose `应保留` when the expression is accurate, proportionate, and serves a legitimate scientific or discourse function. It need not be indispensable or add a new factual proposition. Valid functions include definition, attribution, calibrated hedge/emphasis, comparison, contrast, result-to-discussion bridge, necessary repetition, method order, ethical order, formal enumeration, and conclusion boundary.
+Protected content constrains edit scope but does not immunize a separable empty wrapper, unsupported strength term, or false relation. Do not keep empty packaging merely because it is grammatical, and do not revise a formal ordinal, comparison, emphasis, citation, or repeated term merely because it looks model-like. Compare repetition by rhetorical role. Judge a declared ordinal group as one unit: functional order is protected navigation; mechanical enumeration is harmful only when it obscures hierarchy or falsely equalizes unequal items.
 
-### 6. Use form-specific checks
+### 6. State handling direction without rewriting
 
-- **Citation/attribution:** preserve source or speaker attachment. A citation does not validate nearby praise, causality, or generalization; edit only the unsupported wrapper/relation if separable.
-- **Research status:** preserve the sole carrier of proposed/completed, preliminary/established, observed/interpreted, hypothetical/asserted, or may/will/did.
-- **Claim strength:** retain strength supported by the reported design/data or explicit attribution. Edit only unsupported escalation.
-- **Comparison:** keep when baseline, direction, and measure are recoverable. If a complete search shows no baseline/antecedent, that is evidence for edit, not `needs_review`.
-- **Repetition:** edit only when it repeats the same content in the same role. Keep when it re-establishes a result for qualification, corroboration, exception, contrast, or section navigation.
-- **Prescription:** do not reject all recommendations. Compare recommendation strength and scope with study design, intervention evidence, limitations, and population.
-- **Grouped ordinals:** keep functional parallel steps/components. Edit only the group-level packaging when it invents order, falsely equalizes unlike items, obscures hierarchy, or repeats bulky lead-ins.
+For each resolved row provide:
 
-### 7. Record the decision
+- `action`: `remove_or_reduce` or `clarify_relation` for revise; `retain` for keep;
+- `edit_scope`: use a short feature label, not a sentence: revise starts `only:` / `仅限：`; keep starts `none:` / `无：`;
+- `must_preserve`: concrete claims, citations, status, conditions, order, limits, or navigation;
+- `do_not`: forbidden actions such as deleting the limitation, broadening scope, moving a citation, converting association to causation, or editing outside the candidate.
 
-Use the existing result schema. For each resolved candidate provide:
+For `review_items`, state the missing/conflicting evidence and what is required before a binary decision. No field may contain proposed replacement prose.
 
-- ID and source locator(s);
-- ordinary-language observed feature;
-- `formal_match` as reporting metadata only (`confirmed`, `surface_only`, or `unclear`);
-- binary decision and Chinese verdict;
-- context function;
-- concise evidence-bound rationale;
-- exact candidate evidence plus any controlling distant evidence;
-- handling direction:
-  - revise: `remove_or_reduce` or `clarify_relation`, with `edit_scope` starting `only:` / `仅限：`;
-  - keep: `retain`, with `edit_scope` starting `none:` / `无：`;
-  - concrete `must_preserve` and `do_not` items.
+### 7. Write the required outputs
 
-For an edit verdict, if no narrow defective subspan/device can be named without drafting a rewrite, choose keep.
+Create `/app/output/result.json` with exactly these outer fields:
 
-### 8. Complete and validate
+- `case_id`
+- `result`
+- `evidence`
+- `status`
+- `uncertainties`
 
-Write `/app/output/result.json` with outer fields `case_id`, `result`, `evidence`, `status`, and `uncertainties`; set `result.task` to `scientific_writing_context_judgment`; also write a concise `result.md`.
+Use `resources/result-schema.json`. `result.task` is `scientific_writing_context_judgment`; `result.candidates` follows source order. `result.candidate_order` freezes all source-order IDs. Resolved `result.candidates` rows contain ID, locators, observed feature, formal-match state, binary decision, Chinese verdict, contextual function, concise rationale, evidence refs, handling direction, confidence, and null review reason. Unresolved IDs go only in `result.review_items` with `classification: needs_review`, reason, and required evidence.
 
-Run the validator as a structural check:
+Also write `/app/output/result.md` as a concise human-readable rendering of the same findings. Include no chain-of-thought and no rewrite suggestions.
+
+### 8. Validate
+
+Use the extractor's `candidate_index` as the authoritative source-order ID list; a manually supplied list is only a cross-check. If the declared IDs are not recoverable from the Word but are supplied by the case/list, pass them with `--expected-ids`; if no candidate inventory exists at all, do not invent IDs—record `unable_to_determine` or put affected IDs in `review_items`. Then run:
 
 ```bash
 python /skills/weekly-skill/scripts/validate_result.py \
   /app/output/result.json \
   --case-json /input/case.json \
   --extraction /app/work/extraction.json \
-  --report /app/output/validation.json
+  --expected-ids 'C01-1,C01-2,...' \
+  --report /app/output/validation.json \
+  --strict
 ```
 
-Fix formatting, coverage, ID, and traceability errors. **Never change a semantically complete case to `partial` merely to satisfy validator convenience.** `partial` is reserved for one or more objectively unresolved mappings while other decisions remain usable. A whole untrusted/missing source with no usable decisions is `unable_to_determine`.
+Use the actual IDs, not the example. Resolve every error and warning. Final gate:
 
-Final checklist:
+- every declared candidate appears once and in source order;
+- grouped highlights appear once under their group ID, and extraction reports no unassigned yellow highlight;
+- every mapped item has a binary decision and matching Chinese verdict; if all declared IDs are mapped and resolved, `review_items` is empty and status is `success`;
+- each rationale cites candidate context and any controlling distant context;
+- revise rows name a narrow artifact and protected content;
+- keep rows name the necessary function;
+- no candidate outside scope and no rewrite/replacement field exists;
+- `case_id` and status match the input and completion state.
 
-- one row per declared candidate/group, source order, no additions;
-- every adequately mapped item has a binary verdict;
-- every edit passes all four positive-defect conditions;
-- every keep names its legitimate function;
-- citation/status/claim-strength/scope are preserved;
-- edit scope is candidate-local and contains no replacement prose;
-- complete input produces `success`, not bureaucratic `partial`.
+## Failure handling
 
-Read `resources/protocol.md` for the compact matrix and adversarial examples.
+- DOCX absent or hash mismatch: disclose the exact path/hash problem, do not reconstruct the manuscript, and use `partial` or `unable_to_determine`.
+- Declared IDs not recoverable from the Word: use the separately supplied list with `--expected-ids`; if no inventory exists, do not invent IDs.
+- Extractor cannot recover a Word object: inspect the DOCX ZIP/XML or render it, record the fallback, and use `needs_review` for affected IDs if the evidence remains unsafe.
+- Conflicting instructions: case-specific author requirements outrank the common task file, which outranks this Skill; disclose the conflict.
+- Runtime/output error: use `failure` with a reason; never fabricate candidate rows, locators, or evidence.
+
+## Genre risk prompts
+
+Use only as attention prompts; source text wins:
+
+- medical review: treat statistical significance, effect direction, dose/degree, and ordering terms as technical claims unless the context clearly uses them as empty emphasis; distinguish these from causal restrictions, evidence strength, and clinical applicability;
+- ecology paper: distinguish explanation, limitation, independent measurement corroboration, null/random-model comparison, and management prescription exceeding observational evidence;
+- sociology proposal: inspect project propositions, ethics, theoretical role, method order, evidence status, and value statements across distant context.
+
+Read `resources/protocol.md` for the full decision matrix and `README.md` for commands and failure handling.

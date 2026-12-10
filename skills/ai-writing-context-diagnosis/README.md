@@ -1,40 +1,29 @@
-# Scientific Writing Context Judge — attempt 2
+# Scientific Writing Context Judge
 
-A text-only Harbor Skill for deciding whether each script-flagged AI-like expression is a genuine editing problem or valid academic writing that should be preserved. It returns evidence-backed `应修改` / `应保留` decisions and candidate-local handling boundaries; it never rewrites or expands scope.
+A text-only Harbor Skill for deciding whether each script-flagged AI-like expression is a genuine editing problem or a necessary scientific form. It returns evidence-backed `应修改` / `应保留` decisions and narrow handling boundaries; it never rewrites the manuscript.
 
-Attempt 2 responds to baseline attempt `154237` (64.3333, rank 14/22, top 76.6667). The main change is semantic, not architectural: EDIT now has a four-part positive-defect burden of proof, while valid conventional academic style no longer has to be “indispensable” or add a unique factual proposition to be kept.
+Package version: attempt-1 candidate. The extractor and validator require only the Python 3 standard library; no network access or third-party package is needed.
 
-The extractor and validator use only the Python 3 standard library. No network or third-party package is required.
-
-## Attempt-2 semantic changes
-
-- EDIT requires a concrete defect, manuscript evidence, candidate-local scope, and an explicit preservation plan.
-- KEEP covers accurate, proportionate transitions, calibrated emphasis/hedges, comparisons, attribution, formal navigation, method/ethical order, and functional repetition—even when wording is optional.
-- `needs_review` is restricted to objective source, mapping, or instruction failure; hard choices and low confidence remain binary.
-- Full-document lookup is mandatory for status, causality, citation, baseline, limitations, prescription, method/ethics order, and conclusion scope.
-- Grouped highlights receive one group-level verdict; `first_member`/partial yellow coverage does not make a complete case partial.
-- Citation, study status, claim strength, prescription, comparison, and repetition each have explicit near-minimal EDIT/KEEP contrasts.
-- Minimal edit scope must identify a separable highlighted device; otherwise the verdict is KEEP rather than broad rewriting.
+Provenance: the DOCX extraction structure and protection-ledger ideas are adapted from the provided `reference-faithful-rewrite` package; this package changes the action to binary context diagnosis and adds candidate-group, review-state, and no-rewrite validation.
 
 ## Package map
 
-- `SKILL.md` — evaluator entry point and operational decision workflow.
-- `resources/protocol.md` — positive-defect and protection matrices, full-context rule, status policy, and near-minimal contrasts.
-- `resources/adversarial-cases.json` — 16 synthetic controls: 7 KEEP, 7 EDIT, 1 NEEDS_REVIEW, 1 unable-to-determine.
+- `SKILL.md` — evaluator entry point and runtime workflow.
+- `resources/protocol.md` — contextual decision matrix, protection ledger, counterchecks, and status rules.
 - `resources/result-schema.json` — machine-readable result contract.
-- `scripts/extract_docx.py` — standard-library DOCX extractor for paragraphs, tables, highlights, comments, labels, locators, and candidate groups.
-- `scripts/validate_result.py` — structural coverage, mapping, traceability, status, and no-rewrite checks; it is not a semantic judge.
-- `tests/selftest.py` — temporary synthetic DOCX extraction/result regression test.
-- `tests/test_adversarial_policy.py` — semantic-policy and near-minimal-pair regression test.
+- `scripts/extract_docx.py` — standard-library DOCX extractor for paragraphs, tables, run highlights, comments, labels, stable locators, and organizer candidate groups (including `label_on` and highlight-completeness diagnostics).
+- `scripts/validate_result.py` — candidate coverage/order, binary verdict mapping, exact locator/excerpt, review separation, source-hash, scope, status, and no-rewrite validator.
+- `tests/selftest.py` — temporary synthetic DOCX end-to-end test.
 - `tests/validate_package.py` — Harbor limits, UTF-8/text-only, JSON, frontmatter, symlink, credential, and personal-path checks.
+- `examples/synthetic_result.json` — format example, explicitly not an official case answer.
 - `M02_SYNTHETIC_RUN.md` — executed local development record.
 - `CASE_MATERIAL_STATUS.md` — exact boundary on unavailable organizer manuscripts.
 - `SUBMISSION.md` — required challenge explanation.
-- `GITHUB_URL.txt` — preserved exact public Skill directory.
+- `GITHUB_URL.txt` — exact public Skill directory; verify anonymously before contest submission.
 
 ## Runtime
 
-At evaluation this package's `SKILL.md` is `/app/submission/SKILL.md`, mounted at `/skills/weekly-skill`.
+At evaluation this package's `SKILL.md` is the `/app/submission/SKILL.md` entry, and the package directory is mounted at `/skills/weekly-skill`.
 
 ```bash
 python /skills/weekly-skill/scripts/extract_docx.py /input/materials/input.docx \
@@ -45,25 +34,26 @@ python /skills/weekly-skill/scripts/extract_docx.py /input/materials/input.docx 
 python /skills/weekly-skill/scripts/validate_result.py /app/output/result.json \
   --case-json /input/case.json \
   --extraction /app/work/extraction.json \
-  --report /app/output/validation.json
+  --expected-ids 'C01-1,C01-2,...' \
+  --report /app/output/validation.json --strict
 ```
 
-The validator is a structural aid. It must not be used to turn a complete, mapped semantic case into `partial`. With complete official inputs, every candidate/group receives a binary decision.
+Use actual paths and candidate IDs. The agent must first read full context and author restrictions as directed by `SKILL.md`. The extractor's `candidate_index` is the authoritative inventory; `--expected-ids` is only a cross-check when the declared IDs are supplied separately. For a grouped ordinal candidate, all declared members map to one row; a `first_member` highlight is enough only when every member is present, and completeness is recorded as `partial` rather than turned into extra rows.
 
 ## Local verification
 
 ```bash
 python3 tests/selftest.py
-python3 tests/test_adversarial_policy.py
 python3 tests/validate_package.py
 python3 -m py_compile scripts/*.py tests/*.py
 ```
 
-The adversarial suite covers functional versus false ordinal grouping, valid versus misattached citation, proposed versus invented-completed status, calibrated association versus causal inflation, intervention-backed versus observational prescription, explicit versus undefined comparison baseline, functional versus purposeless repetition, objective mapping failure, and whole-source provenance failure.
+The self-test creates a DOCX only in a temporary directory and checks a declared hash, a grouped ordinal candidate, a first-member/partial-highlight group, anchor fallback, a missing group member, a harmful empty emphasis candidate, a protected evidence hedge, table extraction, native comments, footnote text, tracked-insertion text, candidate coverage/order, binary-verdict mapping, review-state rules, and rejection of rewrite fields. It also validates `examples/synthetic_result.json`; the example is a shape check only and is not an official case answer.
 
 ## Limits
 
-- Deterministic tests verify package behavior and policy coverage, not hidden-case semantic accuracy.
-- Official P01/C01-C03 Word manuscripts were absent from the public snapshot, so no formal-case answers or scores are claimed.
-- Unusual Word objects may require direct OOXML/render inspection.
-- The preserved GitHub URL currently identifies the public project directory; the attempt-2 directory must be published and anonymously rechecked before formal submission.
+- Deterministic tools verify structure and traceability, not the semantic correctness of a revise/keep judgment.
+- Unusual Word objects such as drawings, text boxes, or complex tracked changes may require direct OOXML/render inspection.
+- `needs_review` is a separate `review_items` classification for missing/conflicting evidence, never a third candidate verdict; it makes outer status `partial`.
+- If an extraction contains no declared candidate IDs and no supplied list is available, the validator reports `no_candidate_inventory` instead of accepting unresolvable coverage; use `--expected-ids` only for a declared list, never for invented IDs.
+- The GitHub URL points to this published package and must be anonymously checked before contest submission.

@@ -186,6 +186,7 @@ def run() -> None:
         )
         assert "bad_candidate_order_id" in codes(lambda d: d["result"]["candidate_order"].__setitem__(0, "BOGUS"))
         assert "candidate_source_order" in codes(lambda d: d["result"]["candidates"].reverse())
+        assert "complete_requires_success" in codes(lambda d: d.update({"status": "partial"}))
         assert "missing_candidate_context_ref" in codes(
             lambda d: d["result"]["candidates"][0]["evidence_refs"].__setitem__(0, {
                 "source_locator": "word/document.xml#body.tbl001.r001.c001.p001",
