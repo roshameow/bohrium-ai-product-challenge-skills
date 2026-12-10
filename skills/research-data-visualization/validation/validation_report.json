@@ -117,9 +117,9 @@
     {
       "check": "package_limits",
       "detail": {
-        "bytes": 86919,
+        "bytes": 87796,
         "files": 16,
-        "max_file_bytes": 51551
+        "max_file_bytes": 52428
       },
       "pass": true
     },
