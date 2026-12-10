@@ -1,74 +1,90 @@
 ---
 name: curve-image-digitizer
-description: Recover visible line/bar chart data from PNG/JPG inputs and redraw editable SVG, with Harbor input discovery, exact case/result contract preservation, and safe failure artifacts.
+version: 3.0.0
+description: Execute a supplied PNG/JPG line or vertical-bar chart case by reading the real case, metadata, and image; building a case-specific three-argument digitizer; and inspecting editable CSV/SVG outputs.
 ---
 
-# Curve image digitizer — mandatory Harbor workflow
+# Execute the real chart case
 
-Use this Skill for the supplied two-dimensional line-chart or vertical-bar-chart case. Values are estimates from visible pixels, not recovered original measurements.
+Do not answer with advice or only run a package self-test. Finish the real files in `/app/output`.
 
-## Do this, not just describe it
+## 1. Read before coding
 
-The evaluator installs this directory at `/skills/weekly-skill`. **You must execute the runner once before answering.** Do not stop after reading files or giving advice. Do not run `pip install` and do not assume the current directory is the Skill directory.
-
-```sh
+```bash
 mkdir -p /app/work /app/output
-python3 /skills/weekly-skill/runtime_probe.py run /input /app/work /app/output
+find /input -maxdepth 3 -type f -print | sort
 ```
 
-The runner reads `/input/case.json` when present, searches all of `/input` for referenced/actual PNG/JPG and metadata JSON files, unwraps common `input`/`materials`/`payload`/`metadata`/`chart_metadata` shapes, writes `/app/work/effective_meta.json`, creates safe failure artifacts first, and then invokes the required runtime script with **exactly three positional arguments**:
+Read complete `case.json` (if present), task text, and every referenced JSON. Open the actual PNG/JPG with the harness image viewer or another available image-inspection tool. Do not select by filename alone.
 
-```sh
-python3 /skills/weekly-skill/digitize.py <actual-image> /app/work/effective_meta.json /app/output
+Write `/app/work/observations.md` with real paths for `CASE`, `IMAGE`, and `META`; exact `case_id` and `output_contract`; image format/dimensions; plot bounds; axis ranges/scales/labels; series names/colors/types; legend and bar baseline; visible shape, overlap, compression, grid, and ambiguity. Record missing facts instead of inventing them.
+
+## 2. Save partial artifacts now
+
+Use the real case path; if there is no separate case file, use the metadata JSON.
+
+```bash
+python3 /skills/weekly-skill/artifact_guard.py init --case "$CASE" --output /app/output
 ```
 
-It records the exact argv and selected files in `/app/work/runtime_probe.json`. Final files must remain at these exact paths:
+Never leave `/app/output` empty if later work fails.
 
-- `/app/output/data.csv` — exact header `series,x,y`;
-- `/app/output/figure.svg` — editable text and real vector objects, never an embedded raster;
-- `/app/output/result.json` — exact `case_id`, all declared `output_contract` fields, honest status/evidence/uncertainty.
+## 3. Probe what is actually installed
 
-After the runner, inspect rather than replace its artifacts:
+```bash
+python3 - <<'PY'
+import importlib.util
+for n in ('PIL','cv2','numpy','imageio','matplotlib'):
+    print(n, bool(importlib.util.find_spec(n)))
+PY
+for x in python3 magick convert identify ffmpeg; do command -v "$x" || true; done
+file "$IMAGE"
+```
 
-```sh
-cat /app/work/runtime_probe.json
+Use installed tools only; do not install packages or use the network. Confirm the chosen decoder opens this image.
+
+## 4. Create `/app/work/digitize.py`
+
+Read `/skills/weekly-skill/reference_digitizer.py`. Copy it to `/app/work/digitize.py` only if its assumptions fit the observed case: declared colors, explicit plot bounds, linear x, linear/log/normalized y, and colored lines or filled vertical bars. Adapt it for the actual metadata shape, decoder, legend/grid, color tolerance, and chart type. If the assumptions fail, write a smaller case-specific replacement.
+
+Create `/app/work/effective_meta.json` from the actual metadata, preserving exact `case_id` and `output_contract`; normalize only fields the runtime needs. Never use bundled examples as case data.
+
+The runtime must accept exactly:
+
+```text
+digitize.py <image> <meta.json> <output_dir>
+```
+
+Calibrate pixels from supplied bounds/anchors. For y pixel `p`, visible height fraction is `(bottom-p)/(bottom-top)`; apply the declared linear, log-space, or normalized mapping. Separate declared colors with antialias/JPEG tolerance, preserve real gaps, and recover bar centers/endpoints relative to the declared or observed baseline.
+
+SVG text must be `<text>` and data must be real `<polyline>`, `<path>`, `<circle>`, `<line>`, or `<rect>` objects. Never embed the source bitmap, base64, `foreignObject`, or scripts.
+
+## 5. Execute exactly three arguments
+
+```bash
+python3 /app/work/digitize.py "$IMAGE" /app/work/effective_meta.json /app/output
+```
+
+Required finals:
+
+- `data.csv`, exact header `series,x,y`;
+- `figure.svg`, editable text and vector data;
+- `result.json`, exact case/contract fields plus honest status, evidence, warnings, and uncertainty.
+
+## 6. Inspect meaning, not just exit code
+
+```bash
+wc -l /app/output/data.csv
+head -n 12 /app/output/data.csv
 cat /app/output/result.json
-python3 /skills/weekly-skill/validate_outputs.py /app/output --meta /app/work/effective_meta.json
+python3 /skills/weekly-skill/artifact_guard.py validate --case "$CASE" --output /app/output
 ```
 
-A validation error means report `partial`/`failed`; do not invent data. Even when image, metadata, decoder, or extraction is unavailable, keep the three generated files. `data.csv` must then be header-only and `figure.svg` must explain the failure with editable text.
+Then:
 
-## Discovery and selection rules
+1. Compare each series' CSV count, x/y range, turning points, gaps, or bar heights with the actual image and metadata.
+2. Parse and render/open the SVG; compare axes, labels, colors, legend, and curve/bar shapes with the source. Confirm editable vectors and no raster.
+3. Check at least three recovered values per nonempty series by converting their source pixels through the calibration.
+4. Repair `digitize.py` or `effective_meta.json`, rerun the exact command, and re-inspect when wrong.
 
-1. Treat `/input/case.json`, its exact `case_id`, `output_contract`, referenced files, and actual files as authoritative.
-2. Prefer an explicitly referenced image (`image`, `chart_image`, `figure`, `raster`, or material path). Otherwise choose the chart-like PNG/JPG, not a logo/icon/thumbnail.
-3. Prefer explicitly referenced metadata/config/spec JSON. Otherwise choose the JSON containing series plus plot/axis calibration. Metadata may be nested under wrappers such as `input`, `payload`, `metadata`, `meta`, `chart_metadata`, `configuration`, or `materials`.
-4. Keep case-level contract fields while merging chart calibration from a separate metadata file. Never use an example JSON as the official case.
-5. Work only under `/app/work` and `/app/output`; never write into `/input` or the mounted Skill.
-
-## Decoder behavior
-
-No install step is required. The runtime tries, in order:
-
-1. already-installed Pillow;
-2. the bundled standard-library decoder for 8-bit non-interlaced PNG;
-3. already-installed ImageMagick or ffmpeg as a JPEG/PNG-to-PPM fallback.
-
-If none can decode the actual file, the run still emits contract-complete failed artifacts. Do not spend the case budget installing packages or using network services.
-
-## Extraction boundaries
-
-- Supported: linear x; linear/log/normalized y; colored line series; filled vertical bars; declared or inferred plot bounds; declared series colors and optional bar baselines.
-- Colors are separated with antialias/JPEG-aware distance. Near-identical colors, neutral/black traces, overlap, long gaps, heavy compression, and uncertain frame inference lower status.
-- Long gaps stay split; positive/negative bars use the visible endpoint farther from the baseline.
-- SVG may contain `<text>`, `<polyline>`, `<circle>`, `<rect>`, `<line>`, or `<path>`, but never `<image>`, data URLs, base64, scripts, or `foreignObject`.
-
-## Runtime probe
-
-For a fast package-level diagnostic (not an official-case answer):
-
-```sh
-python3 /skills/weekly-skill/runtime_probe.py self-test
-```
-
-This generates a temporary PNG using only the standard library and verifies discovery, the exact three-argument digitizer call, contract fields, and the required artifacts without Pillow.
+Use `success` only for useful data and a matching editable redraw; `partial` for meaningful incomplete recovery; `failed` when no defensible data can be recovered. Always retain the three artifacts and exact reason.
