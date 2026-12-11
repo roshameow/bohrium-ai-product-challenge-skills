@@ -30,7 +30,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 TEXT_EXT = {".txt", ".md", ".rst", ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml", ".html", ".htm", ".xml", ".tex", ".log", ".unknownext"}
 OFFICE_EXT = {".docx", ".pptx", ".xlsx"}
 CONTROL_NAMES = {"case.json", "task.md", "resources.yaml"}
@@ -103,6 +103,15 @@ def xml_text(blob: bytes) -> str:
     return clean_text(" ".join(pieces).replace(" \n ", "\n"))
 
 
+def paragraph_texts(text: str) -> list[str]:
+    """Return stable paragraph-sized units without inventing page structure."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    blocks = [clean_text(x) for x in re.split(r"\n\s*\n", text) if clean_text(x)]
+    if len(blocks) <= 1:
+        blocks = [clean_text(x) for x in text.splitlines() if clean_text(x)]
+    return blocks
+
+
 def extract_office(path: Path) -> tuple[list[dict], str | None]:
     units = []
     try:
@@ -124,9 +133,15 @@ def extract_office(path: Path) -> tuple[list[dict], str | None]:
             elif path.suffix.lower() == ".pptx":
                 slides = sorted((n for n in names if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)), key=lambda x: int(re.search(r"(\d+)", x).group(1)))
                 for i, name in enumerate(slides, 1):
-                    txt = xml_text(zf.read(name))
-                    if txt:
-                        units.append({"locator": f"slide {i}", "text": txt, "page": i})
+                    root = ET.fromstring(zf.read(name))
+                    pno = 0
+                    for p in root.iter():
+                        if p.tag.rsplit("}", 1)[-1] != "p":
+                            continue
+                        txt = clean_text(" ".join((n.text or "") for n in p.iter() if n.tag.rsplit("}", 1)[-1] == "t"))
+                        if txt:
+                            pno += 1
+                            units.append({"locator": f"slide {i}, paragraph {pno}", "text": txt, "page": i})
             else:
                 shared = []
                 if "xl/sharedStrings.xml" in names:
@@ -167,9 +182,8 @@ def extract_pdf(path: Path, work: Path, ocr: bool) -> tuple[list[dict], str | No
                 pages = text.split("\f")
                 units = []
                 for i, page in enumerate(pages, 1):
-                    page = clean_text(page)
-                    if page:
-                        units.append({"locator": f"PDF page {i}", "text": page, "page": i})
+                    for pno, paragraph in enumerate(paragraph_texts(page), 1):
+                        units.append({"locator": f"PDF page {i}, paragraph {pno}", "text": paragraph, "page": i})
                 if units:
                     return units, None, "pdf_text"
         except (subprocess.TimeoutExpired, OSError):
@@ -190,9 +204,8 @@ def extract_pdf(path: Path, work: Path, ocr: bool) -> tuple[list[dict], str | No
             proc = run_command(["tesseract", str(image), "stdout", "--psm", "6"], 60)
             if proc.returncode == 0:
                 text, _ = decode_text(proc.stdout)
-                text = clean_text(text)
-                if text:
-                    units.append({"locator": f"PDF page {i} (OCR)", "text": text, "page": i})
+                for pno, paragraph in enumerate(paragraph_texts(text), 1):
+                    units.append({"locator": f"PDF page {i} (OCR), paragraph {pno}", "text": paragraph, "page": i})
         if units:
             return units, None, "ocr"
         return [], "OCR produced no text", "scan_or_ocr_required"
@@ -223,10 +236,7 @@ def text_units(path: Path, text: str) -> list[dict]:
         return lines
     if ext in {".html", ".htm", ".xml"}:
         text = html.unescape(re.sub(r"<[^>]+>", " ", text))
-    blocks = [clean_text(x) for x in re.split(r"\n\s*\n", text) if clean_text(x)]
-    if len(blocks) <= 1:
-        blocks = [clean_text(x) for x in text.splitlines() if clean_text(x)]
-    return [{"locator": f"paragraph {i}", "text": block, "page": None} for i, block in enumerate(blocks, 1)]
+    return [{"locator": f"paragraph {i}", "text": block, "page": None} for i, block in enumerate(paragraph_texts(text), 1)]
 
 
 def extract_file(path: Path, work: Path, ocr: bool) -> tuple[list[dict], str | None, str]:
@@ -271,39 +281,71 @@ def flatten_strings(value, pointer="#"):
 
 def discover_questions(case: dict, task_text: str) -> list[dict]:
     found = []
-    keys = {"questions", "question", "queries", "query", "searches", "search", "qa", "prompts"}
-    def walk(value, parent=""):
+    keys = {"questions", "question", "queries", "query", "searches", "search", "qa", "prompts", "researchquestions", "questionstoanswer", "requestedquestions", "informationneeds"}
+    skip_branches = {"outputcontract", "outputschema", "resultschema", "resultcontract", "rubric", "checklist", "evaluation", "criteria"}
+
+    def norm_key(key: object) -> str:
+        return re.sub(r"[^a-z0-9]", "", str(key).lower())
+
+    def add_item(item, source: str):
+        if isinstance(item, str):
+            found.append((None, item, source))
+        elif isinstance(item, dict):
+            q = next((item.get(k) for k in ("question", "query", "question_text", "query_text", "text", "prompt", "request") if item.get(k)), None)
+            if q:
+                found.append((item.get("id") or item.get("question_id") or item.get("query_id"), str(q), source))
+
+    def walk(value, pointer="#"):
         if isinstance(value, dict):
             for k, v in value.items():
-                kl = str(k).lower()
-                if kl in keys:
-                    if isinstance(v, str):
-                        found.append((None, v, f"case:{k}"))
-                    elif isinstance(v, list):
+                nk = norm_key(k)
+                child = f"{pointer}/{k}"
+                if nk in skip_branches:
+                    continue
+                if nk in keys:
+                    if isinstance(v, list):
                         for item in v:
-                            if isinstance(item, str):
-                                found.append((None, item, f"case:{k}"))
-                            elif isinstance(item, dict):
-                                q = item.get("question") or item.get("query") or item.get("text") or item.get("prompt")
-                                if q:
-                                    found.append((item.get("id") or item.get("question_id"), str(q), f"case:{k}"))
-                walk(v, kl)
+                            add_item(item, f"case:{child}")
+                    else:
+                        add_item(v, f"case:{child}")
+                walk(v, child)
         elif isinstance(value, list):
-            for item in value:
-                walk(item, parent)
+            for i, item in enumerate(value):
+                walk(item, f"{pointer}/{i}")
+
     walk(case)
-    for line in task_text.splitlines():
-        s = re.sub(r"^[\s#>*\-\d.()]+", "", line).strip()
-        if 6 <= len(s) <= 500 and (s.endswith("?") or s.endswith("？")):
+    in_question_section = False
+    for raw in task_text.splitlines():
+        stripped = raw.strip()
+        heading = re.sub(r"^[#\s]+", "", stripped).strip().rstrip(":：")
+        if stripped.startswith("#") or (stripped.endswith((":", "：")) and len(heading) <= 80):
+            in_question_section = bool(re.search(r"question|query|search|问题|检索|问答", heading, re.I))
+            if stripped.startswith("#") or in_question_section:
+                continue
+        if not stripped:
+            in_question_section = False
+            continue
+        listed = bool(re.match(r"^(?:[-*+]\s+|(?:\d+|[A-Za-z])[.、)）]\s*)", stripped))
+        s = re.sub(r"^[\s>*\-]+", "", stripped)
+        s = re.sub(r"^(?:\d+|[A-Za-z])[.、)）]\s*", "", s).strip()
+        if 6 <= len(s) <= 500 and ((s.endswith("?") or s.endswith("？")) or (in_question_section and listed)):
             found.append((None, s, "task.md"))
-    rows, seen = [], set()
+
+    rows, seen_text, used_ids = [], set(), set()
     for qid, text, source in found:
         text = clean_text(text)
         key = text.lower()
-        if not text or key in seen:
+        if not text or key in seen_text:
             continue
-        seen.add(key)
-        rows.append({"question_id": str(qid or f"Q{len(rows)+1}"), "question": text, "source": source})
+        seen_text.add(key)
+        base = str(qid or f"Q{len(rows)+1}")
+        final_id = base
+        suffix = 2
+        while final_id in used_ids:
+            final_id = f"{base}-{suffix}"
+            suffix += 1
+        used_ids.add(final_id)
+        rows.append({"question_id": final_id, "question": text, "source": source})
     return rows
 
 
@@ -395,10 +437,29 @@ def detect_aliases(case: dict, extracted_json: list[tuple[str, object]], paths: 
 
 
 def find_contract(case: dict):
-    for key in ("output_contract", "outputContract", "contract", "output_schema"):
-        if key in case:
-            return case[key], key
-    return None, None
+    explicit_names = {"outputcontract", "outputschema", "resultschema", "resultcontract", "expectedoutput", "expectedoutputs", "outputrequirements"}
+    top_level_names = explicit_names | {"contract"}
+    for key, value in case.items():
+        if re.sub(r"[^a-z0-9]", "", str(key).lower()) in top_level_names:
+            return value, str(key)
+
+    def walk(value, pointer="#"):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                child_pointer = f"{pointer}/{key}"
+                if re.sub(r"[^a-z0-9]", "", str(key).lower()) in explicit_names:
+                    return child, child_pointer
+                hit = walk(child, child_pointer)
+                if hit:
+                    return hit
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                hit = walk(child, f"{pointer}/{i}")
+                if hit:
+                    return hit
+        return None
+
+    return walk(case) or (None, None)
 
 
 def rubric_blocks(case: dict) -> dict:
@@ -627,15 +688,28 @@ def prepare(args) -> int:
                 score *= 0.85
             hits.append({"anchor_id": a["anchor_id"], "path": a["path"], "locator": a["locator"], "version_state": a["version_state"], "score": round(score, 3), "matched_terms": sorted(overlap), "quote": a["quote"]})
         hits.sort(key=lambda x: (-x["score"], x["path"], x["locator"]))
-        diverse, per_path = [], {}
+        # First expose the strongest hit from each independent path, then use
+        # remaining slots for extra context. This prevents three paragraphs
+        # from one file from hiding corroborating or conflicting sources.
+        diverse, per_path, chosen = [], {}, set()
         for hit in hits:
-            if per_path.get(hit["path"], 0) >= 3:
+            if hit["path"] in per_path:
                 continue
             diverse.append(hit)
-            per_path[hit["path"]] = per_path.get(hit["path"], 0) + 1
+            chosen.add(hit["anchor_id"])
+            per_path[hit["path"]] = 1
             if len(diverse) >= 10:
                 break
-        retrieval.append({"question_id": q["question_id"], "question": q["question"], "query_terms": sorted(qterms), "hits": diverse, "zero_hit": not diverse})
+        if len(diverse) < 10:
+            for hit in hits:
+                if hit["anchor_id"] in chosen or per_path.get(hit["path"], 0) >= 3:
+                    continue
+                diverse.append(hit)
+                chosen.add(hit["anchor_id"])
+                per_path[hit["path"]] = per_path.get(hit["path"], 0) + 1
+                if len(diverse) >= 10:
+                    break
+        retrieval.append({"question_id": q["question_id"], "question": q["question"], "query_terms": sorted(qterms), "hits": diverse, "paths_represented": sorted(per_path), "zero_hit": not diverse})
 
     failures = [x for x in inventory if x["status"] != "indexed"]
     summary = {"files_seen": len(inventory), "files_indexed": len(inventory) - len(failures), "anchors": len(anchors), "questions": len(questions), "exact_duplicate_groups": len(duplicates), "version_relations": len(versions["relations"]), "failures_or_gaps": len(failures), "elapsed_seconds": round(time.time() - started, 3)}
@@ -691,6 +765,8 @@ def finalize(args) -> int:
         raise SystemExit("index.json missing; run prepare first")
     anchor_map = {a["anchor_id"]: a for a in index["anchors"]}
     qmap = {q["question_id"]: q for q in index["questions"]}
+    gap_by_path = {g["path"]: g for g in index.get("coverage", {}).get("gaps", [])}
+    current_sensitive = re.compile(r"\b(current|latest|present|now|planning|authoritative|version of record)\b|当前|现行|最新|目前|正式版", re.I)
     rows = authored.get("answers") if isinstance(authored, dict) else authored
     if not isinstance(rows, list):
         raise SystemExit("answers file must contain an answers list")
@@ -718,8 +794,14 @@ def finalize(args) -> int:
             refusal = row.get("refusal") if isinstance(row.get("refusal"), dict) else row
             missing = str(refusal.get("missing") or "").strip()
             recovery = str(refusal.get("recovery_action") or "").strip()
+            checked_scope = refusal.get("checked_scope") or []
+            if isinstance(checked_scope, str):
+                checked_scope = [checked_scope]
+            checked_scope = [str(x) for x in checked_scope if str(x).strip()]
             if not missing or not recovery:
                 errors.append(f"{qid}: refusal needs missing and recovery_action")
+            if not checked_scope:
+                errors.append(f"{qid}: refusal needs an explicit checked_scope")
             packet = next((x for x in index["retrieval"] if x["question_id"] == qid), {})
             negative_evidence = []
             refusal_anchor_ids = refusal.get("anchor_ids") or []
@@ -731,7 +813,30 @@ def finalize(args) -> int:
                     errors.append(f"{qid}: unknown refusal anchor {aid}")
                     continue
                 negative_evidence.append({"anchor_id": anchor["anchor_id"], "file": anchor["path"], "version": anchor["version_state"], "locator": anchor["locator"], "quote": anchor["quote"], "quote_sha256": anchor["quote_sha256"]})
-            final_answers.append({"question_id": qid, "question": question, "status": "refused", "answer": None, "claims": [], "refusal": {"reason": reason, "missing": missing, "checked_scope": refusal.get("checked_scope") or ["all indexed files"], "query_terms": packet.get("query_terms", []), "negative_evidence": negative_evidence, "recovery_action": recovery}})
+            blocked_paths = refusal.get("blocked_paths") or [p for p in checked_scope if p in gap_by_path]
+            if isinstance(blocked_paths, str):
+                blocked_paths = [blocked_paths]
+            blocked_paths = [str(p) for p in blocked_paths]
+            expected_gap = {
+                "unreadable_or_permission_blocked": {"unreadable", "skipped_too_large"},
+                "scan_or_ocr_required": {"scan_or_ocr_required"},
+                "unparsed_format": {"unparsed_format"},
+            }
+            if reason in expected_gap:
+                if not blocked_paths:
+                    errors.append(f"{qid}: {reason} refusal needs blocked_paths naming relevant inventory gaps")
+                for path in blocked_paths:
+                    gap = gap_by_path.get(path)
+                    if not gap:
+                        errors.append(f"{qid}: blocked path {path!r} is not an inventory gap")
+                    elif gap.get("status") not in expected_gap[reason]:
+                        errors.append(f"{qid}: blocked path {path!r} has status {gap.get('status')!r}, not {reason}")
+            if reason == "conflicting_evidence":
+                if len({x["file"] for x in negative_evidence}) < 2:
+                    errors.append(f"{qid}: conflicting_evidence needs anchors from at least two distinct files")
+            if reason == "absent_in_library" and packet.get("hits") and not negative_evidence:
+                warnings.append(f"{qid}: absent_in_library refusal has lexical hits; record explicit negative evidence or verify each hit before submission")
+            final_answers.append({"question_id": qid, "question": question, "status": "refused", "answer": None, "claims": [], "refusal": {"reason": reason, "missing": missing, "checked_scope": checked_scope, "blocked_paths": blocked_paths, "query_terms": packet.get("query_terms", []), "negative_evidence": negative_evidence, "recovery_action": recovery}})
             continue
         if status != "answered":
             errors.append(f"{qid}: status must be answered or refused")
@@ -759,6 +864,15 @@ def finalize(args) -> int:
                 citations.append({"anchor_id": anchor["anchor_id"], "file": anchor["path"], "version": anchor["version_state"], "locator": anchor["locator"], "quote": anchor["quote"], "quote_sha256": anchor["quote_sha256"], "extraction": anchor["extraction"]})
             checked_claims.append({"claim_id": f"{qid}-C{i}", "text": text, "citations": citations, "confidence": claim.get("confidence", "high" if citations else "low"), "version_note": claim.get("version_note")})
         answer_text = clean_text(str(row.get("answer") or " ".join(c["text"] for c in checked_claims)))
+        if not answer_text:
+            errors.append(f"{qid}: answered row needs a concise answer")
+        if len(answer_text) > 2000:
+            warnings.append(f"{qid}: answer exceeds 2000 characters; keep the answer concise and leave detail in citations")
+        packet = next((x for x in index["retrieval"] if x["question_id"] == qid), {})
+        has_relevant_current = any(h.get("version_state") == "current" for h in packet.get("hits", []))
+        cited_states = {c.get("version") for claim in checked_claims for c in claim.get("citations", [])}
+        if current_sensitive.search(question) and has_relevant_current and "current" not in cited_states:
+            errors.append(f"{qid}: current/latest question cites no current-version anchor despite a retrieved current source")
         limitations = row.get("limitations") if isinstance(row.get("limitations"), list) else []
         final_answers.append({"question_id": qid, "question": question, "status": "answered", "answer": answer_text, "claims": checked_claims, "limitations": limitations})
     for qid in qmap:
@@ -769,9 +883,12 @@ def finalize(args) -> int:
 
     blocking_refusals = [a for a in final_answers if a["status"] == "refused" and a["refusal"]["reason"] in {"unreadable_or_permission_blocked", "scan_or_ocr_required", "unparsed_format", "conflicting_evidence"}]
     state = "partial" if errors or blocking_refusals else "success"
-    message = (f"Completed {len(final_answers)} question(s) with per-claim source anchors." if state == "success" else f"Usable partial result: {len(errors)} validation error(s), {len(blocking_refusals)} evidence-blocked refusal(s).")
+    answered_count = sum(a["status"] == "answered" for a in final_answers)
+    refused_count = sum(a["status"] == "refused" for a in final_answers)
+    message = (f"Completed {len(final_answers)} question(s): {answered_count} answered and {refused_count} honestly refused." if state == "success" else f"Usable partial result: {len(errors)} validation error(s), {len(blocking_refusals)} evidence-blocked refusal(s).")
     status_obj = {"state": state, "message": message}
     uncertainties = [{"type": "validation_error", "detail": e, "recovery_action": "Correct answers.json and rerun finalize."} for e in errors]
+    uncertainties += [{"type": "review_warning", "detail": w, "blocking": False} for w in warnings]
     uncertainties += [{"type": "evidence_blocked_refusal", "question_id": a["question_id"], "reason": a["refusal"]["reason"], "recovery_action": a["refusal"]["recovery_action"]} for a in blocking_refusals]
     # Non-blocking library gaps stay visible without automatically downgrading a completed case.
     for gap in index["coverage"]["gaps"]:
@@ -824,6 +941,10 @@ def validate(args) -> int:
         if state not in {"success", "partial", "unable_to_determine", "failed"}:
             errors.append("invalid status state")
         library = (result.get("result") or {}).get("library_qa") or {}
+        blocking_reasons = {"unreadable_or_permission_blocked", "scan_or_ocr_required", "unparsed_format", "conflicting_evidence"}
+        validation_record = load_json(output / "evidence" / "validation.json", {}) or {}
+        if state == "success" and validation_record.get("errors"):
+            errors.append("success status conflicts with recorded validation errors")
         for answer in library.get("answers", []):
             if answer.get("status") == "answered":
                 for claim in answer.get("claims", []):
@@ -834,8 +955,10 @@ def validate(args) -> int:
                             errors.append(f"incomplete citation in {answer.get('question_id')}")
             elif answer.get("status") == "refused":
                 refusal = answer.get("refusal") or {}
-                if not refusal.get("reason") or not refusal.get("missing") or not refusal.get("recovery_action"):
+                if not refusal.get("reason") or not refusal.get("missing") or not refusal.get("recovery_action") or not refusal.get("checked_scope"):
                     errors.append(f"incomplete refusal in {answer.get('question_id')}")
+                if state == "success" and refusal.get("reason") in blocking_reasons:
+                    errors.append(f"success status conflicts with blocking refusal in {answer.get('question_id')}")
                 for cit in refusal.get("negative_evidence", []):
                     if not all(cit.get(k) is not None for k in ("file", "version", "locator", "quote", "quote_sha256")):
                         errors.append(f"incomplete refusal citation in {answer.get('question_id')}")
