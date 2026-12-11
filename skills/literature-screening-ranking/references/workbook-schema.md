@@ -36,7 +36,7 @@ This is the input contract for `scripts/screening_pipeline.py`. It is generic pr
 }
 ```
 
-`kind` is `requirement`, `exclusion`, or `preference`. `unknown_action` is `pending` or `pass` and governs both `unknown` and an allowed `not_applicable` value for requirement/exclusion criteria; this prevents non-applicability from bypassing a hard gate. `allow_not_applicable` defaults to false. `allow_external_evidence` defaults to false; enable it only for criteria that legitimately depend on task/policy evidence outside the paper record. `acceptable_evidence` must use `full_text`, `structured`, `abstract`, `title_metadata`, or `opinion_or_label`. Missing evidence is represented by `unknown` plus `needed`, not an evidence object. Every criterion ID must be unique. `top_k` is a non-negative integer or `null`.
+`kind` is `requirement`, `exclusion`, or `preference`. `unknown_action` is `pending` or `pass`. `allow_not_applicable` defaults to false. `allow_external_evidence` defaults to false; enable it only for criteria that legitimately depend on task/policy evidence outside the paper record. `acceptable_evidence` must use `full_text`, `structured`, `abstract`, `title_metadata`, or `opinion_or_label`. Missing evidence is represented by `unknown` plus `needed`, not an evidence object. Every criterion ID must be unique. `top_k` is a non-negative integer or `null`.
 
 ## `workbook.json`
 

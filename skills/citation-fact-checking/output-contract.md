@@ -91,49 +91,11 @@ Citation findings additionally require:
 "citation_support": {
   "label": "fully_supported|partially_supported|not_supported|contradicted|not_verifiable",
   "matched_components": [],
-  "unmatched_components": [],
-  "component_checks": [
-    {
-      "component": "population|design|outcome|direction|magnitude|uncertainty|time|context|modality|other",
-      "manuscript_value": "what the claim asserts",
-      "source_value": "what the cited source states, or null when unavailable",
-      "verdict": "match|narrower|broader|different|opposite|missing_in_source|unresolved",
-      "evidence_refs": ["comparison_evidence[0]"]
-    }
-  ]
+  "unmatched_components": []
 }
 ```
 
-`component_checks` is required for a citation finding unless the case contract forbids extra subfields. Include every material component, not only the failed one. The whole-claim label must follow the aggregation rules in `audit-rules.md`.
-
-When applicable, findings also include:
-
-```json
-"source_status": {
-  "checked_as_of": "YYYY-MM-DD or ISO-8601",
-  "version": "preprint|accepted_manuscript|version_of_record|later_version|unknown",
-  "status": "current|corrected|retracted|expression_of_concern|withdrawn|unknown",
-  "status_evidence_refs": ["comparison_evidence[1]"],
-  "claim_impact": "unchanged|narrowed|superseded|corrected_value|unreliable|disputed|unresolved"
-},
-"numeric_check": {
-  "expression": "formula or comparison performed",
-  "inputs": [{"name": "numerator", "value": 12, "unit": "participants"}],
-  "reported": {"value": 25, "unit": "%"},
-  "expected": {"value": 30, "unit": "%"},
-  "basis": {
-    "population": "population to which both values apply",
-    "comparator": "baseline/comparison used",
-    "denominator": "denominator, or 'not applicable: <reason>'"
-  },
-  "conversion": "required only when reported and expected units differ",
-  "tolerance": "exact|rounding rule",
-  "difference": "5 percentage points",
-  "result": "consistent|rounding_only|mismatch|unresolved"
-}
-```
-
-Do not put `fully_supported` items in `findings` unless the case specifically requests a row for every claim. Put them in `checks_passed` by default, with the claim ID, source locator and short basis.
+Do not put `fully_supported` items in `findings` unless the case specifically requests a row for every claim. Put them in `checks_passed` by default.
 
 ## Evidence object
 
@@ -151,7 +113,7 @@ Every evidence item must use a real locator and verbatim quote:
 }
 ```
 
-Do not use an unquoted URL as sufficient evidence. URLs identify sources; quoted passages/records support judgments. Locators must identify a page/section/paragraph/line/table/figure/row/record or similarly reproducible target; `unknown`, a bare filename, or a home-page URL is not enough.
+Do not use an unquoted URL as sufficient evidence. URLs identify sources; quoted passages/records support judgments.
 
 ## Claim ledger
 
@@ -165,7 +127,7 @@ Do not use an unquoted URL as sufficient evidence. URLs identify sources; quoted
 }
 ```
 
-Each claim follows the structure in `SKILL.md` and includes a final disposition reference: `finding_ids`, `pass_check_id`, or `not_assessed_id`. Exactly one outcome route must be populated for each audited claim. The ledger should preserve component qualifiers and, for cited claims, the source-specific support label or unresolved state.
+Each claim follows the structure in `SKILL.md` and includes a final disposition reference: `finding_ids`, `pass_check_id`, or `not_assessed_id`.
 
 ## Source register
 

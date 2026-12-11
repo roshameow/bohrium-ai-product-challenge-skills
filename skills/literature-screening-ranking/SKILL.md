@@ -108,13 +108,13 @@ Each criterion has:
 
 Semantics are exact:
 
-| kind | match | mismatch | unknown | not_applicable |
-|---|---|---|---|---|
-| `requirement` | passes the requirement | excludes if decisive | follows `unknown_action` | follows `unknown_action` |
-| `exclusion` | excludes if decisive | exclusion condition not present | follows `unknown_action` | follows `unknown_action` |
-| `preference` | improves rank | no rank credit | no rank credit | no rank credit |
+| kind | match | mismatch | unknown |
+|---|---|---|---|
+| `requirement` | passes the requirement | excludes if decisive | pending when `unknown_action=pending` |
+| `exclusion` | excludes if decisive | exclusion condition not present | pending or pass as declared |
+| `preference` | improves rank | no rank credit | no rank credit |
 
-Use `unknown_action=pass` for exclusion conditions when the case requires affirmative evidence to exclude. Use `pending` when missing evidence or genuine non-applicability still blocks a safe decision. Thus `allow_not_applicable=true` permits the label but never silently turns off a hard gate. Record policy conflicts explicitly; do not silently choose the convenient interpretation.
+Use `unknown_action=pass` for exclusion conditions when the case requires affirmative evidence to exclude. Use `pending` when the unknown itself blocks a safe decision. Record policy conflicts explicitly; do not silently choose the convenient interpretation.
 
 Do not add generic preferences for journal prestige, citations, recency, peer review, or study design unless the question makes them relevant.
 

@@ -42,18 +42,6 @@ The source provides evidence incompatible with the manuscript claim (opposite di
 
 The source or relevant part cannot be accessed/resolved, extraction is too uncertain, or the cited item is ambiguous. This is not a negative semantic verdict.
 
-### Component-level aggregation (normative)
-
-Evaluate each applicable component before assigning the whole-claim label. Allowed component verdicts are `match`, `narrower`, `broader`, `different`, `opposite`, `missing_in_source`, and `unresolved`.
-
-1. `not_verifiable` — any component material to the conclusion is unresolved because the relevant source/version/locator cannot be checked and the available evidence cannot support a narrower verdict.
-2. `contradicted` — direct source evidence is incompatible with at least one material component (`opposite`, or a mutually exclusive value/design/status), not merely silent about it.
-3. `not_supported` — no material component is affirmatively supported, or topic overlap is the only connection, and there is no direct contradiction.
-4. `partially_supported` — at least one material component matches and at least one has a scope/coverage gap (`narrower`, `broader`, or `missing_in_source`), with no direct conflict and no unresolved material component.
-5. `fully_supported` — every material component matches within an explicit rounding/tolerance rule; no component is unresolved.
-
-Do not call absence a contradiction. `missing_in_source` normally yields partial/not-supported; `opposite` or mutually exclusive direct evidence can yield contradicted. With multiple citations, first retain a label per source. A collective label may combine compatible evidence only when the manuscript presents the sources collectively and the combined evidence actually covers the same proposition.
-
 ## 3. Finding types
 
 Use one primary type; add secondary categories when useful.
@@ -124,22 +112,15 @@ Every substantive problem finding requires:
 
 For a citation-support verdict, metadata-only evidence is insufficient. For a source-status finding, semantic article text may be unnecessary if an authoritative update notice directly establishes status.
 
-Evidence references inside a component matrix must resolve to quoted evidence in the same finding or to stable IDs in the evidence artifacts. A URL without a quoted record and locator is not a status proof. A quote without a locator is not reviewable evidence.
-
 ## 7. Numerical checks
 
-- Preserve the reported value, original unit, population, denominator and comparator before normalization.
-- State formula, substituted inputs and output; never report a recomputation that was not executed.
-- State the rounding/tolerance rule before calling a mismatch. `rounding_only` is not a substantive contradiction.
-- Percentages require a denominator; distinguish percent from percentage points and relative from absolute change.
-- Do not compare dimensionally different quantities or silently convert units with an unknown basis.
-- Distinguish mean/median, SD/SE/CI, adjusted/unadjusted, rate/risk/odds/hazard and per-unit/total quantities.
+- Preserve original units and transformations.
+- State formula and all inputs.
+- Distinguish exact mismatch from permitted rounding.
+- Percentages require a stated denominator.
 - Do not derive participant-level claims from aggregate data.
 - Do not recompute inferential tests without necessary data/assumptions.
-- A P value does not establish effect size, importance, causality or absence of effect.
-- If a table, figure and prose disagree, preserve each value and locator; do not choose the most plausible silently.
-
-Applicable numeric findings should expose `reported`, `expected`, `units`, `formula`, `inputs`, `tolerance`, `difference`, and `result` (`consistent`, `rounding_only`, `mismatch`, or `unresolved`).
+- A P value does not establish effect size, importance, causality, or absence of effect.
 
 ## 8. Method and norm checks
 
@@ -165,20 +146,7 @@ Choose the smallest defensible action:
 
 Only provide replacement prose when the evidence supports every word. Otherwise provide an instruction plus the missing evidence needed.
 
-## 10. Version, status and currentness
-
-For a source whose version or publication status can affect a finding, record:
-
-- `checked_as_of`: case cutoff date if supplied, otherwise the audit date;
-- exact source version and identifier;
-- relation among preprint/accepted/version-of-record/later versions;
-- authoritative status and status-record locator/quote;
-- whether the status existed at the manuscript-relevant date;
-- `claim_impact`: unchanged, narrowed, superseded, corrected value, unreliable, disputed, or unresolved.
-
-A correction or retraction notice is a separate record from the affected article. Status alone does not determine severity: explain whether the audited proposition depends on the affected content and whether independent support remains. If identity, relation or status is unresolved, use `needs_verification` and do not claim currentness.
-
-## 11. Coverage accounting
+## 10. Coverage accounting
 
 For each requested facet report one of:
 

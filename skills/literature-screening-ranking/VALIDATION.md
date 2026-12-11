@@ -1,6 +1,6 @@
 # Validation record
 
-Validation date: 2026-12-11. Scope: local synthetic workflow and package integrity only. No official fixed case, baseline comparison, or benchmark score is claimed. Attempt-5 candidate delta is intentionally limited to making allowed `not_applicable` values obey the same declared `unknown_action` as unresolved hard criteria.
+Validation date: 2026-12-10. Scope: local synthetic workflow and package integrity only. No official fixed case, baseline comparison, or benchmark score is claimed.
 
 ## Commands
 
@@ -39,14 +39,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 outputs/scripts/screening_pipeline.py --help
 20. Abstract evidence is rejected when a criterion permits only structured evidence.
 21. A malformed non-object candidate is forced to pending even when exclusion unknowns normally pass.
 22. arXiv `v1`/`v2` identifiers are grouped into one work family while source records remain separate.
-23. `not_applicable` on a requirement with `unknown_action=pending` derives pending rather than silently including the record.
-24. `not_applicable` on an exclusion criterion with `unknown_action=pending` also derives pending.
-25. An affirmative-only exclusion with `unknown_action=pass` may still use an allowed `not_applicable` value without creating false uncertainty.
 
 Observed output:
 
 ```text
-self_test: PASS (positive workflow + coverage + contract + 16 edge/negative checks)
+self_test: PASS (positive workflow + coverage + contract + 13 edge/negative checks)
 ```
 
 ## Package validation
@@ -58,7 +55,7 @@ self_test: PASS (positive workflow + coverage + contract + 16 edge/negative chec
   "valid": true,
   "errors": [],
   "files": 16,
-  "bytes": 128621,
+  "bytes": 123049,
   "limits": {
     "max_files": 50,
     "max_file_bytes": 512000,
