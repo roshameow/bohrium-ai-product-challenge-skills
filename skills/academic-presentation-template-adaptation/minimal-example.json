@@ -1,0 +1,31 @@
+{
+  "example_only": true,
+  "deck_id": "synthetic-bilingual-migration",
+  "slides": [
+    {
+      "source_slide": 1,
+      "role": "title",
+      "title": "Synthetic Study / 合成研究",
+      "claim": "This title is synthetic and demonstrates the interface only.",
+      "sources": [{"id": "SYN-01", "locator": "synthetic-starting.pptx slide 1"}],
+      "uncertainty": "No scientific claim; interface demonstration.",
+      "speaker_notes": "State that this is a synthetic example."
+    },
+    {
+      "source_slide": 2,
+      "role": "results_chart",
+      "title": "Measured response increased",
+      "claim": "The synthetic series rises from 12 to 21 arbitrary units.",
+      "blocks": [
+        {"kind": "chart", "source_unit_ids": ["S002-U003"]},
+        {"kind": "text", "source_unit_ids": ["S002-U002"]}
+      ],
+      "sources": [{"id": "SYN-01", "locator": "synthetic-starting.pptx slide 2 chart and caption"}],
+      "uncertainty": "Synthetic arbitrary units; no external inference.",
+      "speaker_notes": "Explain the synthetic trend without treating it as real data."
+    }
+  ],
+  "omissions": [
+    {"unit_id": "S001-U003", "reason": "Synthetic decorative line duplicated by the target master."}
+  ]
+}

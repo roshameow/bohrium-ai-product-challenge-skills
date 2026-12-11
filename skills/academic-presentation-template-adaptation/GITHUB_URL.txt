@@ -1,0 +1,2 @@
+https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/academic-presentation-template-adaptation
+SKILL.md
