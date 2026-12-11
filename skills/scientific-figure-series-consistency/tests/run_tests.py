@@ -256,6 +256,7 @@ def test_contrast_label_keeps_own_fill(temp: Path) -> None:
  <text id="white-label" data-role="sample" x="30" y="45" font-size="10" fill="#ffffff">Sample</text>
  <text id="black-label" data-role="sample" x="30" y="80" font-size="10" fill="#000000">Control</text>
  <text id="colour-label" data-role="sample" x="30" y="105" font-size="10" fill="#cc0000">Legend</text>
+ <text id="currentcolor-label" data-role="sample" x="100" y="45" font-size="10" fill="currentColor" color="#ffffff">Catalyst</text>
 </svg>
 """)
     code, result, log = run_cli(input_dir, temp / "out", temp / "work", "--no-preview")
@@ -275,6 +276,10 @@ def test_contrast_label_keeps_own_fill(temp: Path) -> None:
     legend = svgkit.parse_color(resolver.get(by_id["colour-label"], "fill"))
     assert_true(legend is not None and legend[:3] == (0xd5, 0x5e, 0x00),
                 f"chromatic label text did not follow the role: {resolver.get(by_id['colour-label'], 'fill')}")
+    currentcolor = by_id["currentcolor-label"]
+    assert_true(resolver.get(currentcolor, "fill").lower() == "currentcolor" and
+                resolver.get(currentcolor, "color").lower() == "#ffffff",
+                "achromatic currentColor caption was repainted with the role fill")
 
 
 def test_structure_frozen(temp: Path) -> None:

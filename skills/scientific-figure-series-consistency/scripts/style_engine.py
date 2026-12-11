@@ -432,7 +432,10 @@ def label_keeps_own_fill(resolver: svgkit.StyleResolver, element: Any) -> bool:
     """
     if not _is_text_element(element):
         return False
-    parsed = svgkit.parse_color(resolver.get(element, "fill"))
+    fill = resolver.get(element, "fill").strip()
+    parsed = svgkit.parse_color(
+        resolver.get(element, "color") if fill.lower() == "currentcolor" else fill
+    )
     return parsed is not None and svgkit.color_chroma(parsed) < 0.18
 
 

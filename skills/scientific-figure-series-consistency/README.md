@@ -67,7 +67,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_package.py --root .
 ```
 
 The 26-test synthetic suite covers two-figure unification, distinct semantic
-colours, contrast-label preservation, inherited/style-attribute normalization,
+colours, contrast-label preservation (including SVG `currentColor`), inherited/style-attribute normalization,
 frozen fingerprints, panel labels, required-asset usage and missing assets, DTD/malformed/external/CSS-URL
 rejection, deterministic output, exact falsy/top-level/wrapped `case_id`, recursive
 JSON-Schema and table-style contracts, contradictory wrapped metadata, explicit
