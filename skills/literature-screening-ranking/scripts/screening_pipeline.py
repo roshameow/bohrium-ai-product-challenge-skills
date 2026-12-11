@@ -286,12 +286,12 @@ def derive_row(case: Any, inventory: dict[str, Any], supplied: dict[str, Any], c
                 hard_matches += 1
             elif value == "mismatch" and criterion["decisive"]:
                 exclusion_hits.append(cid)
-            elif value == "unknown" and criterion["unknown_action"] == "pending":
+            elif value in {"unknown", "not_applicable"} and criterion["unknown_action"] == "pending":
                 pending_hits.append(cid)
         elif kind == "exclusion":
             if value == "match" and criterion["decisive"]:
                 exclusion_hits.append(cid)
-            elif value == "unknown" and criterion["unknown_action"] == "pending":
+            elif value in {"unknown", "not_applicable"} and criterion["unknown_action"] == "pending":
                 pending_hits.append(cid)
         elif kind == "preference" and value == "match":
             preference_matches += 1

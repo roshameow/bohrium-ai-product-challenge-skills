@@ -132,6 +132,51 @@ def main() -> None:
         (tmp / "strict-criteria.json").write_text(json.dumps(strict_criteria), encoding="utf-8")
         run(SCRIPT, "run", "--case", EX / "synthetic-case.json", "--criteria", tmp / "strict-criteria.json", "--workbook", EX / "synthetic-workbook.json", "--out-dir", tmp / "strict-out", expected=2)
 
+        na_criteria = json.loads((EX / "synthetic-criteria.json").read_text(encoding="utf-8"))
+        na_criteria["criteria"][0]["allow_not_applicable"] = True
+        na_workbook = json.loads((EX / "synthetic-workbook.json").read_text(encoding="utf-8"))
+        na_workbook["records"][0]["criterion_matrix"]["population_y"] = {
+            "value": "not_applicable",
+            "reason": "The criterion is genuinely inapplicable to this supplied evidence role."
+        }
+        na_workbook["records"][0]["uncertainty"] = ["Population requirement remains unresolved for this evidence role."]
+        (tmp / "na-criteria.json").write_text(json.dumps(na_criteria), encoding="utf-8")
+        (tmp / "na-workbook.json").write_text(json.dumps(na_workbook), encoding="utf-8")
+        run(SCRIPT, "run", "--case", EX / "synthetic-case.json", "--criteria", tmp / "na-criteria.json", "--workbook", tmp / "na-workbook.json", "--out-dir", tmp / "na-out")
+        na_result = json.loads((tmp / "na-out" / "substantive_result.json").read_text(encoding="utf-8"))
+        na_row = next(row for row in na_result["record_decisions"] if row["source_pointer"] == "/candidates/0")
+        assert na_row["decision"] == "pending" and "population_y" in na_row["pending_criteria"]
+
+        na_exclusion_criteria = json.loads((EX / "synthetic-criteria.json").read_text(encoding="utf-8"))
+        na_exclusion_criteria["criteria"][1]["allow_not_applicable"] = True
+        na_exclusion_criteria["criteria"][1]["unknown_action"] = "pending"
+        na_exclusion_workbook = json.loads((EX / "synthetic-workbook.json").read_text(encoding="utf-8"))
+        na_exclusion_workbook["records"][0]["criterion_matrix"]["animal_only"] = {
+            "value": "not_applicable",
+            "reason": "The exclusion criterion is genuinely inapplicable to this supplied evidence role."
+        }
+        na_exclusion_workbook["records"][0]["uncertainty"] = ["Animal-only exclusion remains unresolved for this evidence role."]
+        (tmp / "na-exclusion-criteria.json").write_text(json.dumps(na_exclusion_criteria), encoding="utf-8")
+        (tmp / "na-exclusion-workbook.json").write_text(json.dumps(na_exclusion_workbook), encoding="utf-8")
+        run(SCRIPT, "run", "--case", EX / "synthetic-case.json", "--criteria", tmp / "na-exclusion-criteria.json", "--workbook", tmp / "na-exclusion-workbook.json", "--out-dir", tmp / "na-exclusion-out")
+        na_exclusion_result = json.loads((tmp / "na-exclusion-out" / "substantive_result.json").read_text(encoding="utf-8"))
+        na_exclusion_row = next(row for row in na_exclusion_result["record_decisions"] if row["source_pointer"] == "/candidates/0")
+        assert na_exclusion_row["decision"] == "pending" and "animal_only" in na_exclusion_row["pending_criteria"]
+
+        na_pass_criteria = json.loads((EX / "synthetic-criteria.json").read_text(encoding="utf-8"))
+        na_pass_criteria["criteria"][1]["allow_not_applicable"] = True
+        na_pass_workbook = json.loads((EX / "synthetic-workbook.json").read_text(encoding="utf-8"))
+        na_pass_workbook["records"][0]["criterion_matrix"]["animal_only"] = {
+            "value": "not_applicable",
+            "reason": "The affirmative-only exclusion does not apply to this evidence role."
+        }
+        (tmp / "na-pass-criteria.json").write_text(json.dumps(na_pass_criteria), encoding="utf-8")
+        (tmp / "na-pass-workbook.json").write_text(json.dumps(na_pass_workbook), encoding="utf-8")
+        run(SCRIPT, "run", "--case", EX / "synthetic-case.json", "--criteria", tmp / "na-pass-criteria.json", "--workbook", tmp / "na-pass-workbook.json", "--out-dir", tmp / "na-pass-out")
+        na_pass_result = json.loads((tmp / "na-pass-out" / "substantive_result.json").read_text(encoding="utf-8"))
+        na_pass_row = next(row for row in na_pass_result["record_decisions"] if row["source_pointer"] == "/candidates/0")
+        assert na_pass_row["decision"] == "include" and "animal_only" not in na_pass_row["pending_criteria"]
+
         malformed_case = {"case_id": "MALFORMED", "candidates": ["not-an-object"], "output_contract": json.loads((EX / "synthetic-case.json").read_text(encoding="utf-8"))["output_contract"]}
         malformed_case["output_contract"]["properties"]["case_id"] = {"type": "string"}
         malformed_criteria = {"research_question": "demo", "search_context": {}, "top_k": None, "role_order": ["core_direct", "core_partial", "supporting_method", "background_context", "unclear"], "criteria": [{"criterion_id": "exclude_flag", "kind": "exclusion", "description": "demo", "decisive": True, "unknown_action": "pass", "allow_not_applicable": False, "allow_external_evidence": False, "acceptable_evidence": ["structured"]}]}
@@ -151,7 +196,7 @@ def main() -> None:
         arxiv = json.loads((tmp / "arxiv-out" / "substantive_result.json").read_text(encoding="utf-8"))
         assert len(arxiv["duplicate_clusters"]) == 1
 
-    print("self_test: PASS (positive workflow + coverage + contract + 13 edge/negative checks)")
+    print("self_test: PASS (positive workflow + coverage + contract + 16 edge/negative checks)")
 
 
 if __name__ == "__main__":

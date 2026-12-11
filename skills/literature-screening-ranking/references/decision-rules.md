@@ -16,13 +16,13 @@ Lower-level evidence cannot override contrary higher-level paper evidence. Title
 
 ## Criterion semantics
 
-| kind | match | mismatch | unknown |
-|---|---|---|---|
-| requirement | passes | excludes when decisive | pending if configured |
-| exclusion | excludes when decisive | condition absent | pending or pass as configured |
-| preference | rank credit | no credit | no credit |
+| kind | match | mismatch | unknown | not_applicable |
+|---|---|---|---|---|
+| requirement | passes | excludes when decisive | follows `unknown_action` | follows `unknown_action` |
+| exclusion | excludes when decisive | condition absent | follows `unknown_action` | follows `unknown_action` |
+| preference | rank credit | no credit | no credit | no credit |
 
-Every match/mismatch needs an exact excerpt and locator. Every unknown needs the missing fact. `not_applicable` means the criterion truly does not apply to that evidence role, not “not checked.”
+Every match/mismatch needs an exact excerpt and locator. Every unknown needs the missing fact. `not_applicable` means the criterion truly does not apply to that evidence role, not “not checked”; for a hard criterion it remains pending whenever `unknown_action=pending`.
 
 ## Decision boundaries
 
