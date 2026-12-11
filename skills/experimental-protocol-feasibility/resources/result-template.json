@@ -4,6 +4,8 @@
     "review_scope": {
       "case_version": "VERSION_FROM_INPUT",
       "plans_reviewed": [],
+      "files_expected": [],
+      "files_read": [],
       "output_contract_interpretation": "Preserve all case-required fields; this template is additive only."
     },
     "source_register": [],
@@ -14,6 +16,23 @@
         "decision": "indeterminate",
         "hard_failures": [],
         "unresolved_hard_checks": [],
+        "requirement_matrix": [
+          {
+            "check_id": "CASE_RUBRIC_ID",
+            "area": "one of the seven required areas",
+            "class": "hard",
+            "requirement": "exact case wording or faithful structured transcription",
+            "state": "unknown",
+            "plan_locator": "exact plan location",
+            "requirement_evidence_ids": [],
+            "plan_evidence_ids": [],
+            "quantitative_gate_id": null,
+            "predecessor_ids": [],
+            "consequence": "what this state blocks",
+            "smallest_permitted_correction": null,
+            "expert_confirmation_gate_id": null
+          }
+        ],
         "seven_area_review": {
           "hypothesis_and_variables": [],
           "controls_and_readouts": [],
@@ -23,8 +42,66 @@
           "risks_exceptions_and_fallbacks": [],
           "ethics_and_safety": []
         },
+        "dependency_graph": {
+          "nodes": [],
+          "critical_path_node_ids": [],
+          "critical_resource_ids": [],
+          "deadline_slack": null,
+          "calendar_complete": false
+        },
+        "quantitative_gate_register": [
+          {
+            "gate_id": "PLAN-GATE-ID",
+            "check_id": "CASE_RUBRIC_ID",
+            "class": "hard",
+            "expression": "source-grounded expression",
+            "left_value": "exact unrounded value",
+            "operator": "<=",
+            "threshold": "exact source threshold",
+            "unit": "normalized unit",
+            "margin": "signed margin with stated convention",
+            "state": "unresolved",
+            "predecessor_ids": [],
+            "evidence_ids": []
+          }
+        ],
+        "confirmation_gates": [
+          {
+            "gate_id": "PLAN-EXPERT-GATE-ID",
+            "affected_check_ids": [],
+            "affected_step_ids": [],
+            "question": "exact yes/no or bounded question",
+            "why_unresolved": "specific evidence gap or contradiction",
+            "confirming_role": "required qualified role",
+            "required_artifact": "record or measurement needed",
+            "due_before": "step ID or date",
+            "state": "unresolved",
+            "if_negative": "decision consequence",
+            "if_unresolved": "decision consequence",
+            "evidence_ids": []
+          }
+        ],
         "calculations": [],
         "risks_and_exceptions": [],
+        "recovery_plans": [
+          {
+            "recovery_id": "PLAN-RECOVERY-ID",
+            "trigger": "observable trigger",
+            "detection": "measurement or record",
+            "immediate_action": "containment/stop action",
+            "fallback": "source-authorized action or null",
+            "estimand_and_controls_preserved": null,
+            "source_authorization_evidence_ids": [],
+            "changed_step_ids": [],
+            "resource_time_cost_sample_deltas": [],
+            "new_or_changed_gate_ids": [],
+            "revalidation_threshold": null,
+            "reentry_criterion": null,
+            "classification": "proposed_unverified",
+            "residual_risk": "",
+            "evidence_ids": []
+          }
+        ],
         "expert_confirmations": []
       }
     ],
@@ -49,7 +126,7 @@
       "source_version": "version",
       "locator": "JSON pointer, lines, row, or PDF page/section",
       "quote_or_value": "exact short quote or value",
-      "supports": ["check or calculation ID"],
+      "supports": ["check, gate, calculation, dependency node, or recovery ID"],
       "interpretation": "claim no broader than the source",
       "sha256": "hash for local source when practical"
     }
@@ -61,7 +138,7 @@
       "description": "Replace with a real unresolved item.",
       "affected_plans": [],
       "affected_checks": [],
-      "resolution_needed": "specific evidence or expert decision"
+      "resolution_needed": "specific evidence, artifact, measurement, or expert decision"
     }
   ]
 }

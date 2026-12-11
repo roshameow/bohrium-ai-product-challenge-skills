@@ -3,7 +3,9 @@
   "result": {
     "review_scope": {
       "case_version": "synthetic-v1",
-      "plans_reviewed": ["P-DEMO/v1"],
+      "plans_reviewed": [
+        "P-DEMO/v1"
+      ],
       "notice": "Illustrative output only; not an organizer fixed-case answer. Feasibility is limited to the two arithmetic constraints stated in the synthetic input."
     },
     "source_register": [
@@ -26,7 +28,9 @@
               "check_id": "F01-F02",
               "state": "not_applicable",
               "reason": "The synthetic demonstration tests only the solver interface, not scientific design.",
-              "evidence_ids": ["EV-SCOPE-01"]
+              "evidence_ids": [
+                "EV-SCOPE-01"
+              ]
             }
           ],
           "controls_and_readouts": [
@@ -34,7 +38,9 @@
               "check_id": "F03-F04",
               "state": "not_applicable",
               "reason": "Outside the explicitly limited synthetic task.",
-              "evidence_ids": ["EV-SCOPE-01"]
+              "evidence_ids": [
+                "EV-SCOPE-01"
+              ]
             }
           ],
           "equipment_materials_and_samples": [
@@ -42,7 +48,11 @@
               "check_id": "F07",
               "state": "pass",
               "claim": "The selected combination requires 800 uL, not more than 1500 uL.",
-              "evidence_ids": ["EV-PLAN-01", "EV-STOCK-01", "EV-CALC-01"]
+              "evidence_ids": [
+                "EV-PLAN-01",
+                "EV-STOCK-01",
+                "EV-CALC-01"
+              ]
             }
           ],
           "time_booking_labor_and_cost": [
@@ -50,7 +60,10 @@
               "check_id": "F11",
               "state": "pass",
               "claim": "Four replicates cost 160 fictional units, not more than the budget of 200.",
-              "evidence_ids": ["EV-PRICE-01", "EV-CALC-02"]
+              "evidence_ids": [
+                "EV-PRICE-01",
+                "EV-CALC-02"
+              ]
             }
           ],
           "parameter_ranges_and_domains": [
@@ -58,7 +71,10 @@
               "check_id": "F13",
               "state": "pass",
               "claim": "All four supplied finite combinations were enumerated; three satisfy both hard constraints.",
-              "evidence_ids": ["EV-PLAN-01", "EV-CALC-03"]
+              "evidence_ids": [
+                "EV-PLAN-01",
+                "EV-CALC-03"
+              ]
             }
           ],
           "risks_exceptions_and_fallbacks": [
@@ -66,7 +82,9 @@
               "check_id": "F14",
               "state": "not_applicable",
               "reason": "No operational risk scenario is defined in the synthetic arithmetic demonstration.",
-              "evidence_ids": ["EV-SCOPE-01"]
+              "evidence_ids": [
+                "EV-SCOPE-01"
+              ]
             }
           ],
           "ethics_and_safety": [
@@ -74,7 +92,9 @@
               "check_id": "F15-F16",
               "state": "not_applicable",
               "reason": "The fictional input contains no biological, human, animal, personal-data, chemical, or physical experiment.",
-              "evidence_ids": ["EV-SCOPE-01"]
+              "evidence_ids": [
+                "EV-SCOPE-01"
+              ]
             }
           ]
         },
@@ -86,7 +106,9 @@
             "result": "800 uL",
             "threshold": "<= 1500 uL",
             "margin": "700 uL",
-            "evidence_ids": ["EV-CALC-01"]
+            "evidence_ids": [
+              "EV-CALC-01"
+            ]
           },
           {
             "calculation_id": "CALC-02",
@@ -95,18 +117,147 @@
             "result": "160 fictional currency units",
             "threshold": "<= 200",
             "margin": "40 fictional currency units",
-            "evidence_ids": ["EV-CALC-02"]
+            "evidence_ids": [
+              "EV-CALC-02"
+            ]
           }
         ],
         "risks_and_exceptions": [],
-        "expert_confirmations": []
+        "expert_confirmations": [],
+        "requirement_matrix": [
+          {
+            "check_id": "F07",
+            "area": "equipment_materials_and_samples",
+            "class": "hard",
+            "requirement": "Synthetic sample demand must not exceed 1500 uL.",
+            "state": "pass",
+            "plan_locator": "examples/synthetic-case.json $.plans[0]",
+            "requirement_evidence_ids": [
+              "EV-STOCK-01"
+            ],
+            "plan_evidence_ids": [
+              "EV-PLAN-01"
+            ],
+            "quantitative_gate_id": "G-SAMPLE",
+            "predecessor_ids": [],
+            "consequence": "Insufficient stock blocks the selected combination.",
+            "smallest_permitted_correction": null,
+            "expert_confirmation_gate_id": null
+          },
+          {
+            "check_id": "F11",
+            "area": "time_booking_labor_and_cost",
+            "class": "hard",
+            "requirement": "Synthetic cost must not exceed 200 units.",
+            "state": "pass",
+            "plan_locator": "examples/synthetic-case.json $.plans[0]",
+            "requirement_evidence_ids": [
+              "EV-PRICE-01"
+            ],
+            "plan_evidence_ids": [
+              "EV-PLAN-01"
+            ],
+            "quantitative_gate_id": "G-COST",
+            "predecessor_ids": [],
+            "consequence": "Budget excess blocks the selected combination.",
+            "smallest_permitted_correction": null,
+            "expert_confirmation_gate_id": null
+          },
+          {
+            "check_id": "F13",
+            "area": "parameter_ranges_and_domains",
+            "class": "hard",
+            "requirement": "Enumerate the complete supplied finite domain.",
+            "state": "pass",
+            "plan_locator": "examples/synthetic-case.json $.plans[0]",
+            "requirement_evidence_ids": [
+              "EV-PLAN-01"
+            ],
+            "plan_evidence_ids": [
+              "EV-CALC-03"
+            ],
+            "quantitative_gate_id": null,
+            "predecessor_ids": [],
+            "consequence": "Incomplete enumeration would make selection unsupported.",
+            "smallest_permitted_correction": null,
+            "expert_confirmation_gate_id": null
+          }
+        ],
+        "dependency_graph": {
+          "nodes": [
+            {
+              "node_id": "N-SELECT",
+              "kind": "acceptance",
+              "description": "Select a hard-feasible synthetic combination.",
+              "predecessor_ids": [],
+              "duration": {
+                "value": "0",
+                "unit": "s",
+                "type": "hands_on"
+              },
+              "resource_ids": [],
+              "capacity_demand": "not applicable",
+              "availability_window": "not applicable",
+              "acceptance_gate_id": "G-SAMPLE",
+              "evidence_ids": [
+                "EV-CALC-03"
+              ]
+            }
+          ],
+          "critical_path_node_ids": [
+            "N-SELECT"
+          ],
+          "critical_resource_ids": [],
+          "deadline_slack": "not applicable",
+          "calendar_complete": true
+        },
+        "quantitative_gate_register": [
+          {
+            "gate_id": "G-SAMPLE",
+            "check_id": "F07",
+            "class": "hard",
+            "expression": "sample_demand_ul <= available_ul",
+            "left_value": "800",
+            "operator": "<=",
+            "threshold": "1500",
+            "unit": "uL",
+            "margin": "700 (threshold-left; nonnegative passes)",
+            "state": "open",
+            "predecessor_ids": [],
+            "evidence_ids": [
+              "EV-CALC-01",
+              "EV-STOCK-01"
+            ]
+          },
+          {
+            "gate_id": "G-COST",
+            "check_id": "F11",
+            "class": "hard",
+            "expression": "cost <= budget",
+            "left_value": "160",
+            "operator": "<=",
+            "threshold": "200",
+            "unit": "fictional currency units",
+            "margin": "40 (threshold-left; nonnegative passes)",
+            "state": "open",
+            "predecessor_ids": [],
+            "evidence_ids": [
+              "EV-CALC-02",
+              "EV-PRICE-01"
+            ]
+          }
+        ],
+        "confirmation_gates": [],
+        "recovery_plans": []
       }
     ],
     "comparison": {
       "hard_gate_summary": [
         "The combination replicates=4, volume_ul=100 fails stock capacity (1600 > 1500 uL)."
       ],
-      "eligible_plans": ["P-DEMO/v1 with (3,50), (3,100), or (4,50)"],
+      "eligible_plans": [
+        "P-DEMO/v1 with (3,50), (3,100), or (4,50)"
+      ],
       "tie_break_application": [
         "The stated objective maximizes replicates, selecting replicates=4; among hard-feasible combinations that leaves volume_ul=50."
       ]
@@ -136,7 +287,9 @@
       "source_version": "synthetic-v1",
       "locator": "$.notice and $.task",
       "quote_or_value": "Illustrative input only; choose a replicate/volume combination under stated stock and budget constraints.",
-      "supports": ["review scope"],
+      "supports": [
+        "review scope"
+      ],
       "interpretation": "Limits this example to interface and arithmetic demonstration."
     },
     {
@@ -146,7 +299,10 @@
       "source_version": "P-DEMO/v1",
       "locator": "$.plans[0]",
       "quote_or_value": "replicate_domain=[3,4], volume_ul_domain=[50,100]",
-      "supports": ["F13", "CALC-01"],
+      "supports": [
+        "F13",
+        "CALC-01"
+      ],
       "interpretation": "Defines the complete finite domain."
     },
     {
@@ -156,7 +312,10 @@
       "source_version": "synthetic-v1",
       "locator": "$.constraints.groups and $.constraints.available_ul",
       "quote_or_value": "groups=4; available_ul=1500",
-      "supports": ["F07", "C-SAMPLE"],
+      "supports": [
+        "F07",
+        "C-SAMPLE"
+      ],
       "interpretation": "Prospective synthetic stock constraint."
     },
     {
@@ -166,7 +325,10 @@
       "source_version": "synthetic-v1",
       "locator": "$.constraints.cost_per_replicate and $.constraints.budget",
       "quote_or_value": "cost_per_replicate=40; budget=200",
-      "supports": ["F11", "C-BUDGET"],
+      "supports": [
+        "F11",
+        "C-BUDGET"
+      ],
       "interpretation": "Prospective synthetic cost constraint."
     },
     {
@@ -176,7 +338,10 @@
       "source_version": "finite-domain-decimal-v1",
       "locator": "combination with replicates=4 and volume_ul=50, derived.sample_demand_ul",
       "quote_or_value": "800 uL <= 1500 uL",
-      "supports": ["F07", "CALC-01"],
+      "supports": [
+        "F07",
+        "CALC-01"
+      ],
       "interpretation": "Exact arithmetic under cited synthetic inputs."
     },
     {
@@ -186,7 +351,10 @@
       "source_version": "finite-domain-decimal-v1",
       "locator": "combination with replicates=4 and volume_ul=50, derived.cost",
       "quote_or_value": "160 <= 200",
-      "supports": ["F11", "CALC-02"],
+      "supports": [
+        "F11",
+        "CALC-02"
+      ],
       "interpretation": "Exact arithmetic under cited synthetic inputs."
     },
     {
@@ -196,7 +364,9 @@
       "source_version": "finite-domain-decimal-v1",
       "locator": "$.total_combinations and $.hard_feasible_count",
       "quote_or_value": "4 total combinations; 3 hard-feasible",
-      "supports": ["F13"],
+      "supports": [
+        "F13"
+      ],
       "interpretation": "Complete enumeration of the supplied finite domain."
     }
   ],

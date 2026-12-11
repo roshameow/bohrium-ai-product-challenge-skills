@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the generic feasibility-review contract and evidence linkage."""
+"""Validate feasibility-review structure, evidence linkage, gates, and dependencies."""
 
 from __future__ import annotations
 
@@ -12,6 +12,10 @@ from typing import Any, Iterable
 OUTER_FIELDS = {"case_id", "result", "evidence", "status", "uncertainties"}
 STATUSES = {"success", "partial", "cannot_determine", "failed"}
 DECISIONS = {"feasible", "conditionally_feasible", "infeasible", "indeterminate"}
+CHECK_STATES = {"pass", "fail", "unknown", "not_applicable"}
+GATE_STATES = {"open", "closed", "unresolved"}
+RECOVERY_CLASSES = {"ready", "conditional", "proposed_unverified", "forbidden"}
+OPERATORS = {"<", "<=", ">", ">=", "==", "!="}
 SEVEN_KEYS = {
     "hypothesis_and_variables",
     "controls_and_readouts",
@@ -63,7 +67,7 @@ def iter_evidence_references(value: Any, path: str = "$") -> Iterable[tuple[str,
             child_path = f"{path}.{key}"
             if key == "evidence_id" and isinstance(child, str):
                 yield child_path, child
-            elif key.endswith("evidence_ids") and isinstance(child, list):
+            elif (key.endswith("evidence_ids") or key == "source_authorization_evidence_ids") and isinstance(child, list):
                 for index, item in enumerate(child):
                     if isinstance(item, str):
                         yield f"{child_path}[{index}]", item
@@ -71,6 +75,73 @@ def iter_evidence_references(value: Any, path: str = "$") -> Iterable[tuple[str,
     elif isinstance(value, list):
         for index, child in enumerate(value):
             yield from iter_evidence_references(child, f"{path}[{index}]")
+
+
+def require_nonempty(obj: dict[str, Any], keys: Iterable[str], prefix: str, errors: list[str]) -> None:
+    for key in keys:
+        if obj.get(key) in (None, "", []):
+            errors.append(f"{prefix}.{key} must be non-empty")
+
+
+def check_dependency_graph(graph: Any, prefix: str, errors: list[str], warnings: list[str]) -> None:
+    if not isinstance(graph, dict):
+        errors.append(f"{prefix} must be an object")
+        return
+    nodes = graph.get("nodes")
+    if not isinstance(nodes, list):
+        errors.append(f"{prefix}.nodes must be an array")
+        return
+    if not nodes:
+        warnings.append(f"{prefix}.nodes is empty; no dependency/critical-path proof is available")
+        return
+    by_id: dict[str, dict[str, Any]] = {}
+    for index, node in enumerate(nodes):
+        np = f"{prefix}.nodes[{index}]"
+        if not isinstance(node, dict):
+            errors.append(f"{np} must be an object")
+            continue
+        node_id = node.get("node_id")
+        if not isinstance(node_id, str) or not node_id:
+            errors.append(f"{np}.node_id must be non-empty")
+            continue
+        if node_id in by_id:
+            errors.append(f"{prefix} duplicate node_id: {node_id}")
+        by_id[node_id] = node
+        predecessors = node.get("predecessor_ids", [])
+        if not isinstance(predecessors, list) or not all(isinstance(x, str) for x in predecessors):
+            errors.append(f"{np}.predecessor_ids must be an array of strings")
+        if not isinstance(node.get("evidence_ids", []), list):
+            errors.append(f"{np}.evidence_ids must be an array")
+
+    for node_id, node in by_id.items():
+        for predecessor in node.get("predecessor_ids", []):
+            if predecessor not in by_id:
+                errors.append(f"{prefix} node {node_id} references missing predecessor {predecessor}")
+
+    color: dict[str, int] = {node_id: 0 for node_id in by_id}
+
+    def visit(node_id: str, stack: list[str]) -> None:
+        if color[node_id] == 1:
+            errors.append(f"{prefix} dependency cycle: {' -> '.join(stack + [node_id])}")
+            return
+        if color[node_id] == 2:
+            return
+        color[node_id] = 1
+        for predecessor in by_id[node_id].get("predecessor_ids", []):
+            if predecessor in by_id:
+                visit(predecessor, stack + [node_id])
+        color[node_id] = 2
+
+    for node_id in by_id:
+        visit(node_id, [])
+
+    critical = graph.get("critical_path_node_ids", [])
+    if not isinstance(critical, list) or not all(isinstance(x, str) for x in critical):
+        errors.append(f"{prefix}.critical_path_node_ids must be an array of strings")
+    else:
+        for node_id in critical:
+            if node_id not in by_id:
+                errors.append(f"{prefix}.critical_path_node_ids references missing node {node_id}")
 
 
 def main() -> int:
@@ -95,7 +166,6 @@ def main() -> int:
     missing_outer = OUTER_FIELDS - set(data)
     if missing_outer:
         errors.append(f"missing outer fields: {sorted(missing_outer)}")
-
     if not isinstance(data.get("case_id"), (str, int)) or data.get("case_id") == "":
         errors.append("case_id must be a non-empty string or integer")
     if not isinstance(data.get("result"), dict):
@@ -127,6 +197,7 @@ def main() -> int:
                 warnings.append(f"evidence[{index}] lacks quote_or_value")
 
     result = data.get("result")
+    plan_by_key: dict[tuple[Any, Any], dict[str, Any]] = {}
     if isinstance(result, dict):
         assessments = result.get("plan_assessments")
         if assessments is None:
@@ -147,6 +218,8 @@ def main() -> int:
                     errors.append(f"duplicate plan/version: {key}")
                 else:
                     seen_plans.add(key)
+                    plan_by_key[key] = plan
+
                 decision = plan.get("decision")
                 if decision not in DECISIONS:
                     errors.append(f"{prefix}.decision must be one of {sorted(DECISIONS)}")
@@ -159,6 +232,7 @@ def main() -> int:
                         errors.append(f"{prefix} has hard failures but decision is {decision}")
                     if unresolved and decision == "feasible":
                         errors.append(f"{prefix} has unresolved hard checks but is feasible")
+
                 areas = plan.get("seven_area_review")
                 if not isinstance(areas, dict):
                     errors.append(f"{prefix}.seven_area_review must be an object")
@@ -166,6 +240,115 @@ def main() -> int:
                     missing = SEVEN_KEYS - set(areas)
                     if missing:
                         errors.append(f"{prefix} missing seven-area keys: {sorted(missing)}")
+
+                matrix = plan.get("requirement_matrix")
+                if matrix is None:
+                    warnings.append(f"{prefix}.requirement_matrix is absent; exact plan×rubric coverage cannot be checked")
+                elif not isinstance(matrix, list) or not matrix:
+                    errors.append(f"{prefix}.requirement_matrix must be a non-empty array")
+                else:
+                    seen_checks: set[str] = set()
+                    for row_index, row in enumerate(matrix):
+                        rp = f"{prefix}.requirement_matrix[{row_index}]"
+                        if not isinstance(row, dict):
+                            errors.append(f"{rp} must be an object")
+                            continue
+                        check_id = row.get("check_id")
+                        if not isinstance(check_id, str) or not check_id:
+                            errors.append(f"{rp}.check_id must be non-empty")
+                        elif check_id in seen_checks:
+                            errors.append(f"{prefix} duplicate requirement row for {check_id}")
+                        else:
+                            seen_checks.add(check_id)
+                        if row.get("state") not in CHECK_STATES:
+                            errors.append(f"{rp}.state must be one of {sorted(CHECK_STATES)}")
+                        require_nonempty(row, ("area", "requirement", "consequence"), rp, errors)
+
+                quantitative = plan.get("quantitative_gate_register")
+                gate_ids: set[str] = set()
+                unresolved_hard_gates = False
+                if quantitative is None:
+                    warnings.append(f"{prefix}.quantitative_gate_register is absent")
+                elif not isinstance(quantitative, list):
+                    errors.append(f"{prefix}.quantitative_gate_register must be an array")
+                else:
+                    for gate_index, gate in enumerate(quantitative):
+                        gp = f"{prefix}.quantitative_gate_register[{gate_index}]"
+                        if not isinstance(gate, dict):
+                            errors.append(f"{gp} must be an object")
+                            continue
+                        gate_id = gate.get("gate_id")
+                        if not isinstance(gate_id, str) or not gate_id:
+                            errors.append(f"{gp}.gate_id must be non-empty")
+                        elif gate_id in gate_ids:
+                            errors.append(f"{prefix} duplicate gate_id {gate_id}")
+                        else:
+                            gate_ids.add(gate_id)
+                        require_nonempty(gate, ("check_id", "expression", "left_value", "operator", "threshold", "unit", "margin", "state"), gp, errors)
+                        if gate.get("operator") not in OPERATORS:
+                            errors.append(f"{gp}.operator must be one of {sorted(OPERATORS)}")
+                        if gate.get("state") not in GATE_STATES:
+                            errors.append(f"{gp}.state must be one of {sorted(GATE_STATES)}")
+                        if gate.get("class", "hard") == "hard" and gate.get("state") != "open":
+                            unresolved_hard_gates = True
+                    if decision == "feasible" and unresolved_hard_gates:
+                        errors.append(f"{prefix} is feasible but has a closed/unresolved hard quantitative gate")
+
+                confirmations = plan.get("confirmation_gates")
+                unresolved_confirmations = False
+                if confirmations is None:
+                    warnings.append(f"{prefix}.confirmation_gates is absent")
+                elif not isinstance(confirmations, list):
+                    errors.append(f"{prefix}.confirmation_gates must be an array")
+                else:
+                    for gate_index, gate in enumerate(confirmations):
+                        gp = f"{prefix}.confirmation_gates[{gate_index}]"
+                        if not isinstance(gate, dict):
+                            errors.append(f"{gp} must be an object")
+                            continue
+                        require_nonempty(gate, ("gate_id", "question", "why_unresolved", "confirming_role", "required_artifact", "due_before", "state", "if_negative", "if_unresolved"), gp, errors)
+                        if gate.get("state") not in GATE_STATES:
+                            errors.append(f"{gp}.state must be one of {sorted(GATE_STATES)}")
+                        if gate.get("state") != "open":
+                            unresolved_confirmations = True
+                    if decision == "feasible" and unresolved_confirmations:
+                        errors.append(f"{prefix} is feasible but has unresolved confirmation gates")
+
+                graph = plan.get("dependency_graph")
+                if graph is None:
+                    warnings.append(f"{prefix}.dependency_graph is absent; ordering and critical path cannot be checked")
+                else:
+                    check_dependency_graph(graph, f"{prefix}.dependency_graph", errors, warnings)
+
+                recoveries = plan.get("recovery_plans")
+                if recoveries is None:
+                    warnings.append(f"{prefix}.recovery_plans is absent")
+                elif not isinstance(recoveries, list):
+                    errors.append(f"{prefix}.recovery_plans must be an array")
+                else:
+                    for recovery_index, recovery in enumerate(recoveries):
+                        rp = f"{prefix}.recovery_plans[{recovery_index}]"
+                        if not isinstance(recovery, dict):
+                            errors.append(f"{rp} must be an object")
+                            continue
+                        classification = recovery.get("classification")
+                        if classification not in RECOVERY_CLASSES:
+                            errors.append(f"{rp}.classification must be one of {sorted(RECOVERY_CLASSES)}")
+                            continue
+                        require_nonempty(recovery, ("recovery_id", "trigger", "detection", "immediate_action", "reentry_criterion"), rp, errors)
+                        if classification in {"ready", "conditional"}:
+                            require_nonempty(recovery, ("fallback", "source_authorization_evidence_ids", "changed_step_ids", "new_or_changed_gate_ids", "revalidation_threshold", "evidence_ids"), rp, errors)
+                            if recovery.get("estimand_and_controls_preserved") is not True:
+                                errors.append(f"{rp} is credited as {classification} but does not affirm estimand/control preservation")
+
+        recommended = result.get("recommended_plan")
+        if isinstance(recommended, dict):
+            key = (recommended.get("plan_id"), recommended.get("version"))
+            assessed = plan_by_key.get(key)
+            if assessed is None:
+                errors.append(f"result.recommended_plan {key} is not present in plan_assessments")
+            elif assessed.get("decision") not in {"feasible", "conditionally_feasible"}:
+                errors.append(f"result.recommended_plan {key} has decision {assessed.get('decision')}")
 
     for reference_path, evidence_id in iter_evidence_references(data.get("result", {}), "$.result"):
         if evidence_id not in evidence_ids:

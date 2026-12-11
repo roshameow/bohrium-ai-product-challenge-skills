@@ -71,8 +71,9 @@ A combination is hard-feasible only when all hard constraints evaluate to true a
 1. Transcribe only case-supported values and domains.
 2. Convert units before comparison; name converted values clearly.
 3. Represent ranges by enumerating the organizer-supplied finite values. Do not discretize a continuous range silently.
-4. Include all stated fixed costs, per-run costs, overage/loss, setup/cleanup, capacity, and validation requirements.
-5. Model strict versus inclusive bounds exactly.
+4. Include all stated fixed costs, per-run costs, overage/loss, setup/cleanup, capacity, and pilot/validation/QC requirements. Required validation consumes samples, materials, runs, cost, and time unless the case says otherwise.
+5. Model strict versus inclusive bounds exactly and retain the unrounded values used for each gate.
 6. Keep uncertain values as finite alternatives if the case supplies alternatives; otherwise handle them as an explicit assumption/sensitivity outside the solver.
-7. Preserve the model and solver output as evidence for the final review.
-8. Never call a solver combination experimentally validated; it is only arithmetically feasible under the encoded prospective constraints.
+7. Use the solver for finite arithmetic choices, not for precedence or calendars. Represent procurement, approval, booking, validation, execution, and handoff ordering in the dependency graph described by `gates-and-recovery.md`; recompute capacity over dated intervals.
+8. Preserve the model and solver output as evidence for the final review.
+9. Never call a solver combination experimentally validated, booked, approved, or execution-ready; it is only arithmetically feasible under the encoded prospective constraints.

@@ -15,9 +15,11 @@ It is designed for the fixed-case runtime described by the challenge:
 - `SKILL.md` — Agent entry point and complete review procedure.
 - `resources/checklist.md` — 16 checks spanning the seven required review areas.
 - `resources/domain-model.md` — finite-domain model format and arithmetic rules.
-- `resources/result-template.json` — generic output skeleton, not a formal-case answer.
+- `resources/result-template.json` — generic output skeleton with plan×rubric rows, dependency graph, quantitative gates, confirmation gates, and recovery records; not a formal-case answer.
+- `resources/gates-and-recovery.md` — concise schemas and rules for critical paths, resource/safety gates, expert confirmation, and evidence-backed fallback recomputation.
 - `scripts/finite_domain_solver.py` — dependency-free, safe Decimal enumerator.
-- `scripts/validate_result.py` — output/evidence/hard-gate structural validator.
+- `scripts/validate_result.py` — output/evidence/hard-gate/dependency/recovery structural validator.
+- `tests/test_validator.py` and `tests/ADVERSARIAL_CASES.md` — synthetic regression tests and realistic hidden-case stress patterns.
 - `examples/synthetic-case.json` — explicitly fictional minimal input.
 - `examples/synthetic-domain-model.json` — fictional finite-domain model.
 - `examples/synthetic-domain-result.json` — generated solver trace.
@@ -51,11 +53,13 @@ Expected demonstration results:
 2. Separate scientific evidence, organizer prospective contracts, candidate-plan claims, derived arithmetic, and unresolved expert confirmation.
 3. Preserve any case-supplied 16 public rubrics and hard thresholds exactly; use the generic 16-check file only as a coverage map.
 4. Normalize units and expose formula, substitutions, unrounded result, threshold, and slack.
-5. Exhaustively enumerate finite domains with Decimal arithmetic.
-6. Apply hard constraints before preferences; never average away a hard failure.
-7. Treat missing or contradictory evidence as unknown rather than satisfied.
-8. Return executable conditions, blockers, risk actions, and exact evidence locators.
-9. Validate evidence references and decision consistency before completion.
+5. Build an acyclic dependency graph before scheduling; compute critical path from precedence and supplied calendars, and identify interval capacity bottlenecks.
+6. Exhaustively enumerate finite domains with Decimal arithmetic, including case-required validation/QC demand and exact operators/margins.
+7. Apply hard resource, deadline, safety, ethics, and validation gates before preferences; never average away a hard failure.
+8. Turn each unknown into an explicit confirmation gate with question, qualified role, required artifact, due point, and negative/unresolved consequence.
+9. Credit a recovery only when source-authorized, estimand-preserving, and fully recomputed for samples, resources, schedule, cost, parameters, safety, and revalidation.
+10. Return executable conditions in dependency order, blockers, risk actions, and exact evidence locators.
+11. Validate evidence references, gate consistency, dependency cycles, and recovery claims before completion.
 
 ## Dependencies
 
@@ -76,4 +80,5 @@ From the package root:
 python -m py_compile scripts/*.py
 python scripts/finite_domain_solver.py --model examples/synthetic-domain-model.json --output examples/synthetic-domain-result.json
 python scripts/validate_result.py --result examples/synthetic-result.json --case examples/synthetic-case.json
+python -m unittest discover -s tests -p 'test_*.py'
 ```
