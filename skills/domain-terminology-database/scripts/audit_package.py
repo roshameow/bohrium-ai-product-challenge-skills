@@ -33,7 +33,9 @@ REQUIRED_TOP = [
     "scripts/build_case.py",
     "scripts/maintain_case.py",
     "scripts/audit_package.py",
+    "scripts/query_terms.py",
     "scripts/update_manifest.py",
+    "templates/README.md",
     "tests/test_pipeline.py",
 ]
 ALLOWED_SUFFIX = {
@@ -109,7 +111,7 @@ def audit(root=ROOT):
     if not catalog.get("boundary_policy"):
         fail("catalog has no boundary_policy")
     for term in catalog["terms"]:
-        for key in ["term_id", "topic", "zh", "en", "subfield", "definition", "usage_boundary", "aliases", "evidence_refs", "status_reason"]:
+        for key in ["term_id", "topic", "zh", "en", "subfield", "definition_zh", "definition_en", "usage_boundary", "aliases", "evidence_refs", "status_reason"]:
             if key not in term:
                 fail(f"catalog term {term.get('term_id', '?')} missing {key}")
         if not isinstance(term.get("aliases"), dict):
@@ -145,17 +147,34 @@ def audit(root=ROOT):
         if any(not (case_dir / name).is_file() for name in CASE_FILES):
             continue
 
-        terms = load(case_dir / "terms.json")["terms"]
+        terms_doc = load(case_dir / "terms.json")
+        terms = terms_doc["terms"]
         pending_doc = load(case_dir / "pending.json")
         pending = pending_doc["terms"]
         source_gaps = pending_doc.get("source_gaps", [])
-        evidence = load(case_dir / "evidence.json")["evidence"]
+        evidence_doc = load(case_dir / "evidence.json")
+        evidence = evidence_doc["evidence"]
         sources_doc = load(case_dir / "sources.json")
         sources = sources_doc["sources"]
         changes_doc = load(case_dir / "changes.json")
         changes = changes_doc["changes"]
         run_log = load(case_dir / "run-log.json")
         summary = (case_dir / "summary.md").read_text(encoding="utf-8")
+
+        run_ids = {
+            terms_doc.get("run_id"), pending_doc.get("run_id"), evidence_doc.get("run_id"),
+            sources_doc.get("run_id"), changes_doc.get("run_id"), run_log.get("run_id"),
+        }
+        if None in run_ids or len(run_ids) != 1:
+            fail(f"{case}: result files do not share one deterministic run_id")
+        if terms_doc.get("catalog_version") != catalog.get("catalog_version"):
+            fail(f"{case}: terms catalog_version differs from package catalog")
+        redirects = terms_doc.get("id_redirects", [])
+        if redirects != changes_doc.get("id_redirects", []):
+            fail(f"{case}: id_redirects differ between terms and changes")
+        for redirect in redirects:
+            if redirect.get("canonical_term_id") not in {term.get("term_id") for term in terms}:
+                fail(f"{case}: redirect destination is not a collected term")
 
         expected = domain.get("case_targets", {}).get(case)
         if not expected:
@@ -191,6 +210,10 @@ def audit(root=ROOT):
                     fail(f"{case}: collected term {tid} has no evidence")
                 if not str(term.get("definition", "")).strip():
                     fail(f"{case}: collected term {tid} has blank definition")
+                if term.get("definition") != term.get("definition_zh"):
+                    fail(f"{case}: collected term {tid} definition must equal definition_zh for compatibility")
+                if not str(term.get("definition_en", "")).strip():
+                    fail(f"{case}: collected term {tid} has blank definition_en")
                 if not str(term.get("usage_boundary", "")).strip():
                     fail(f"{case}: collected term {tid} has blank usage_boundary")
                 for eid in term.get("evidence_ids", []):
@@ -205,14 +228,35 @@ def audit(root=ROOT):
                 fail(f"{case}: {tid} has unexpected status {term.get('status')}")
 
         source_ids = {source["source_id"] for source in sources}
-        excerpt_ids = {(source["source_id"], excerpt["excerpt_id"]) for source in sources for excerpt in source.get("excerpts", [])}
+        source_by_id = {source["source_id"]: source for source in sources}
+        excerpt_by_id = {
+            (source["source_id"], excerpt["excerpt_id"]): excerpt
+            for source in sources for excerpt in source.get("excerpts", [])
+        }
+        excerpt_ids = set(excerpt_by_id)
         for item in evidence:
             if item.get("term_id") not in term_ids:
                 fail(f"{case}: evidence {item.get('evidence_id')} points to unknown term {item.get('term_id')}")
             if item.get("source_id") not in source_ids:
                 fail(f"{case}: evidence {item.get('evidence_id')} points to absent source")
-            if (item.get("source_id"), item.get("excerpt_id")) not in excerpt_ids:
+            key = (item.get("source_id"), item.get("excerpt_id"))
+            if key not in excerpt_ids:
                 fail(f"{case}: evidence {item.get('evidence_id')} points to absent excerpt")
+            else:
+                excerpt = excerpt_by_id[key]
+                if item.get("quote") != excerpt.get("quote") or item.get("locator") != excerpt.get("locator"):
+                    fail(f"{case}: evidence {item.get('evidence_id')} quote/locator differs from source excerpt")
+                expected_digest = hashlib.sha256(
+                    (excerpt.get("quote", "") + "\n" + excerpt.get("locator", "")).encode("utf-8")
+                ).hexdigest()
+                if item.get("excerpt_sha256") != expected_digest:
+                    fail(f"{case}: evidence {item.get('evidence_id')} excerpt_sha256 mismatch")
+                if item.get("source_work_id") != source_by_id[item.get("source_id")].get("work_id"):
+                    fail(f"{case}: evidence {item.get('evidence_id')} source_work_id mismatch")
+                if item.get("origin_source_id") != excerpt.get("origin_source_id"):
+                    fail(f"{case}: evidence {item.get('evidence_id')} origin_source_id mismatch")
+                if source_by_id[item.get("source_id")].get("access_status") != "read":
+                    fail(f"{case}: evidence {item.get('evidence_id')} uses a non-readable source")
             if not str(item.get("quote", "")).strip() or not str(item.get("locator", "")).strip():
                 fail(f"{case}: evidence {item.get('evidence_id')} has empty quote or locator")
             if item.get("support_type") not in SUPPORT_TYPES:
@@ -287,7 +331,7 @@ def audit(root=ROOT):
 
         if run_log.get("network_used_during_case_run") is not False:
             fail(f"{case}: run-log must state network_used_during_case_run = false")
-        for key in ["case_id", "mode", "model", "started_at", "ended_at", "execution_engine", "known_limitations", "inputs_read", "actual_counts"]:
+        for key in ["run_id", "case_id", "mode", "model", "started_at", "ended_at", "execution_engine", "known_limitations", "inputs_read", "actual_counts", "catalog_version", "catalog_sha256", "domain_config_sha256", "legacy_evidence_summary"]:
             if key not in run_log:
                 fail(f"{case}: run-log missing {key}")
         if run_log.get("actual_counts") != {
@@ -375,7 +419,7 @@ def audit(root=ROOT):
     def term_boundary(tid, terms):
         for term in terms:
             if term["term_id"] == tid:
-                return term["usage_boundary"], term["definition"]
+                return term["usage_boundary"], term.get("definition_zh", term.get("definition", ""))
         return "", ""
 
     c03_terms = load(root / "results/C03/terms.json")["terms"] if (root / "results/C03/terms.json").is_file() else []

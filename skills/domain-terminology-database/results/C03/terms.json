@@ -1,7 +1,18 @@
 {
-  "library_version": "2.0.0",
+  "schema_version": "traceable-terminology-library/v3",
+  "library_version": "2.1.0",
+  "previous_library_version": "0.9.0-simulated",
+  "catalog_version": "2.1.0",
+  "run_id": "RUN-83EC4537420A06930F82",
   "domain": "材料科学",
   "subfield": "多孔材料的气体吸附与孔结构表征",
+  "id_redirects": [
+    {
+      "legacy_term_id": "PM-GAS-006-DUP",
+      "canonical_term_id": "PM-GAS-006",
+      "reason": "canonicalized_or_merged"
+    }
+  ],
   "terms": [
     {
       "term_id": "PM-GAS-001",
@@ -10,6 +21,8 @@
       "topic": "micropore",
       "subfield": "孔尺度与孔径分布",
       "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽不超过约 2 nm 的孔。",
+      "definition_zh": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽不超过约 2 nm 的孔。",
+      "definition_en": "In the IUPAC gas-physisorption classification used by this library, a pore with a width not exceeding about 2 nm.",
       "usage_boundary": "约 2 nm 是约定边界；原始中文文献写作 <2 nm，IUPAC 用 about 2 nm。依据是孔宽（pore width），不是任意仪器给出的平均孔径。不得把“微孔材料”这一材料类别、微孔体积或狭缝孔形状当作同一术语。",
       "aliases": {
         "zh": [],
@@ -37,11 +50,11 @@
       "topic": "mesopore",
       "subfield": "孔尺度与孔径分布",
       "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽约为 2–50 nm 的孔。",
-      "usage_boundary": "2 nm 与 50 nm 是近似约定，不是由某一种等温线类型反推的精确截断。中文“中孔”保留为别名；IV 型等温线提示介孔，但不等于所有孔均为介孔。",
+      "definition_zh": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽约为 2–50 nm 的孔。",
+      "definition_en": "In the IUPAC gas-physisorption classification used by this library, a pore with a width of about 2–50 nm.",
+      "usage_boundary": "2 nm 与 50 nm 是近似约定，不是由某一种等温线类型反推的精确截断。IV 型等温线提示介孔，但不等于所有孔均为介孔。",
       "aliases": {
-        "zh": [
-          "中孔"
-        ],
+        "zh": [],
         "en": [
           "mesopores"
         ]
@@ -66,11 +79,11 @@
       "topic": "macropore",
       "subfield": "孔尺度与孔径分布",
       "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽超过约 50 nm 的孔。",
-      "usage_boundary": "约 50 nm 是近似边界；中文“宏孔”保留为别名。粒间空隙、压汞法测得的大孔与气体吸附可测范围应分别说明，不能未经模型核对就全部标成大孔。",
+      "definition_zh": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽超过约 50 nm 的孔。",
+      "definition_en": "In the IUPAC gas-physisorption classification used by this library, a pore with a width exceeding about 50 nm.",
+      "usage_boundary": "约 50 nm 是近似边界；粒间空隙、压汞法测得的大孔与气体吸附可测范围应分别说明，不能未经模型核对就全部标成大孔。",
       "aliases": {
-        "zh": [
-          "宏孔"
-        ],
+        "zh": [],
         "en": [
           "macropores"
         ]
@@ -95,6 +108,8 @@
       "topic": "pore-volume",
       "subfield": "孔容与表面积",
       "definition": "样品孔隙所对应的体积量；具体数值必须连同吸附质、温度、模型、压力点和归一化基准报告。",
+      "definition_zh": "样品孔隙所对应的体积量；具体数值必须连同吸附质、温度、模型、压力点和归一化基准报告。",
+      "definition_en": "The volume associated with the pores of a sample; a reported value must state the adsorptive, temperature, model, pressure point and normalization basis.",
       "usage_boundary": "pore volume 是有量纲的体积量（常以 cm3/g 表示）；porosity（孔隙率，PM-GAS-008）是总孔体积与颗粒或聚集体体积之比，是无量纲量。二者不是同义词。总孔容、微孔孔容和模型累计孔容也不能无条件互换。",
       "aliases": {
         "zh": [
@@ -123,14 +138,14 @@
       "topic": "bet-surface-area",
       "subfield": "孔容与表面积",
       "definition": "按 BET 模型由吸附等温线数据计算的比表面积，通常以 m2/g 报告。",
+      "definition_zh": "按 BET 模型由吸附等温线数据计算的比表面积，通常以 m2/g 报告。",
+      "definition_en": "The specific surface area calculated from adsorption-isotherm data with the BET model, commonly reported in m²/g.",
       "usage_boundary": "BET 比表面积是模型限定下的具体量，不是一般 specific surface area（PM-GAS-010）的同义词；也不等于外比表面积、微孔表面积或几何表面积。BET 拟合所用压力区间和拟合质量应随数值报告。",
       "aliases": {
         "zh": [
           "BET 比表面积"
         ],
-        "en": [
-          "BET-specific surface area"
-        ]
+        "en": []
       },
       "concept_relations": {
         "narrower_than": [
@@ -152,6 +167,8 @@
       "topic": "adsorption-desorption-isotherm",
       "subfield": "吸附表征曲线",
       "definition": "在恒温条件下同时记录吸附支与脱附支的曲线，展示吸附量随平衡压力的变化及两支之间的差异。",
+      "definition_zh": "在恒温条件下同时记录吸附支与脱附支的曲线，展示吸附量随平衡压力的变化及两支之间的差异。",
+      "definition_en": "A constant-temperature curve containing both adsorption and desorption branches, showing adsorbed amount versus equilibrium pressure and the difference between the branches.",
       "usage_boundary": "adsorption isotherm 可只指吸附关系，是本库单列的一般概念（PM-GAS-009）；不得把 adsorption isotherm 当作本词的别名。只有资料确实给出吸附与脱附两支时才使用 adsorption-desorption isotherm。sorption isotherm 还可能涵盖吸收，也不宜无条件当作同义词。",
       "aliases": {
         "zh": [
@@ -184,15 +201,15 @@
       "en": "hysteresis loop",
       "topic": "hysteresis-loop",
       "subfield": "吸附表征曲线",
-      "definition": "吸附支与脱附支在一定相对压力范围内不重合形成的环状差异；在介孔物理吸附中常与毛细凝聚以及孔网络/阻塞效应有关。",
-      "usage_boundary": "“回滞环”“迟滞环”作为中文别名保留。环的存在和形状可提供结构线索，但不是孔形、孔径或孔连通性的唯一判据；低压滞后还可能来自不可逆吸附、膨胀或其他非平衡效应。",
+      "definition": "吸附支与脱附支在一定相对压力范围内不重合形成的环状差异；在介孔物理吸附中常与毛细凝聚有关。",
+      "definition_zh": "吸附支与脱附支在一定相对压力范围内不重合形成的环状差异；在介孔物理吸附中常与毛细凝聚有关。",
+      "definition_en": "The loop-like separation formed when adsorption and desorption branches do not coincide over a relative-pressure interval; in mesoporous physisorption it is commonly associated with capillary condensation.",
+      "usage_boundary": "“迟滞环”在已提供中文来源中有实际用法，作为中文变体保留；未获直接支持的“回滞环”不提升为别名。环的存在和形状可提供结构线索，但不是孔形、孔径或孔连通性的唯一判据；低压滞后还可能来自不可逆吸附、膨胀或其他非平衡效应。",
       "aliases": {
         "zh": [
-          "回滞环",
           "迟滞环"
         ],
         "en": [
-          "adsorption hysteresis loop",
           "hysteresis loops"
         ]
       },

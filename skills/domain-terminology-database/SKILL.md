@@ -1,6 +1,6 @@
 ---
 name: traceable-bilingual-porous-material-terminology
-version: 2.0.0
+version: 2.1.0
 license: MIT
 compatibility: Python 3.9+ standard library; offline case runs supported.
 description: Build, audit and maintain an evidence-linked Chinese-English terminology library for porous-material gas adsorption and pore characterization, preserving stable IDs, aliases, concept boundaries, short quotations, locators, source-work deduplication and honest pending states.
@@ -16,7 +16,7 @@ Use this Skill for the declared domain **porous-material gas adsorption and pore
 - pore volume and surface area;
 - adsorption-characterization curves.
 
-Do **not** use it as a general translator, as a substitute for reading a full paper, to infer a definition from a keyword hit alone, or to promote a term from an inaccessible source. The domain is deliberately narrow; a different domain needs its own frozen catalog and sources.
+Do **not** use it as a general translator, as a substitute for reading a full paper, to infer a definition from a keyword hit alone, or to promote a term from an inaccessible source. The bundled catalog is deliberately narrow. A different domain must provide its own matching domain configuration, catalog and sources through the case fields `domain_config` and `catalog`; a mismatched case is rejected.
 
 ## Input contract
 
@@ -30,12 +30,12 @@ Write these files under the case output directory:
 
 | file | content |
 |---|---|
-| `terms.json` | `library_version` and `terms`; each term has `term_id`, `zh`, `en`, `subfield`, `definition`, `usage_boundary`, `aliases`, `evidence_ids`, `status`, `status_reason` |
-| `pending.json` | `terms` with `status=pending` and a reason; `source_gaps` for declared access failures |
-| `sources.json` | canonical sources, `source_aliases` and a `works` index |
-| `evidence.json` | `evidence_id`, `term_id`, `source_id`, `excerpt_id`, `quote`, `locator`, `support_type`, `concept_note` |
-| `changes.json` | add/modify/merge/to-pending/source-merge/access-limit changes, full before/after states, reasons and evidence; build cases may be empty |
-| `run-log.json` | model, harness, tools, mode, network use, timestamps, inputs read, counts, findings and limitations |
+| `terms.json` | deterministic `run_id`, version lineage, ID redirects and terms; each collected term includes `definition_zh`, `definition_en`, boundary, aliases, relations and evidence IDs |
+| `pending.json` | requested or legacy terms that cannot be confirmed, plus declared source gaps; unknown topics are retained instead of silently dropped |
+| `sources.json` | canonical sources, same-work aliases, merged excerpts with `origin_source_id`, and a works index |
+| `evidence.json` | exact quote and locator, canonical/origin source IDs, work ID and `excerpt_sha256`; values must equal the frozen source excerpt |
+| `changes.json` | add/modify/merge/to-pending/source-merge/access-limit changes, full before/after states, request links and ID redirects |
+| `run-log.json` | deterministic run ID, catalog/input hashes, legacy-evidence disposition, runtime conditions, counts and limitations |
 | `summary.md` | completion, counts, key revisions, pending items, source gaps and limitations |
 
 Keep an untouched automatic copy in `raw/` before any human revision. `status=collected` means the curator accepted the entry; it is not a third-party review result.
@@ -43,17 +43,18 @@ Keep an untouched automatic copy in `raw/` before any human revision. `status=co
 ## Runtime protocol
 
 1. Read `input.json`, every referenced local file and the output contract before deciding anything. If a referenced file is absent, stop with a clear message. Do not silently substitute a different file.
-2. Deduplicate sources by `work_id` first. Choose a readable copy as canonical; keep every alternate `source_id` in `source_aliases`. Count independent works, not URLs.
-3. Build the candidate set from the requested scope or brief. For each candidate, check Chinese usage, English usage, definition or boundary support, aliases and locator separately.
-4. Resolve legacy rows by matching both language fields where possible. Preserve legacy `term_id` values. Merge only word-form duplicates of the same concept and record the losing ID, destination and evidence.
-5. Accept a term only when every `evidence_id` resolves to a real short quote and locator in the supplied records. Otherwise write a term-shaped pending record stating exactly what is missing or conflicting.
-6. Record changes with full `before` and `after` states, not just IDs. For maintenance cases, add `request_ids` and a `request_coverage` block so every public request is traceable.
-7. Keep `raw/` and the current outputs identical unless a human revision is separately documented with `actor=human`.
-8. Run the package audit and tests before delivery. Structural validation is not scholarly peer review.
+2. Verify that case domain, subfield and scope match the selected frozen configuration; never reuse this catalog under a relabeled domain.
+3. Deduplicate sources by `work_id` first. Choose a readable copy as canonical, preserve alternate metadata, and merge non-conflicting excerpts with their original source IDs. Count independent works, not URLs.
+4. Build the candidate set from the requested scope or brief. Every requested topic must become collected or pending; unknown topics may not disappear.
+5. Resolve legacy rows by stable ID first, then by compatible bilingual expressions. Preserve conflicts as pending, inventory the incoming evidence file, and record redirects for merged or canonicalized IDs.
+6. Accept a term only when every evidence quote, locator and digest exactly match a supplied excerpt from a readable source. Otherwise fail or retain the term as pending.
+7. Record changes with full `before` and `after` states, not just IDs. Derive `request_ids` from request action and target, then emit `request_coverage` for every maintenance request.
+8. Keep `raw/` and the current outputs identical unless a human revision is separately documented with `actor=human`.
+9. Run the package audit, adversarial tests and retrieval check before delivery. Structural validation is not scholarly peer review.
 
 ## Scientific boundary rules
 
-- **Pore classes.** The IUPAC limits are approximate and stated in pore width: micropore ≲2 nm, mesopore ≈2–50 nm, macropore ≳50 nm. A Chinese source may write `<2 nm` or `孔径`; do not turn a convention into a sharp instrumental cut-off. Keep 中孔 and 宏孔 only as justified Chinese word-form aliases.
+- **Pore classes.** The IUPAC limits are approximate and stated in pore width: micropore ≲2 nm, mesopore ≈2–50 nm, macropore ≳50 nm. A Chinese source may write `<2 nm` or `孔径`; do not turn a convention into a sharp instrumental cut-off. Do not promote unsupported regional variants merely because they are plausible.
 - **Pore volume vs porosity.** Pore volume is a volume quantity (often cm3/g); porosity is the dimensionless ratio of total pore volume to particle or agglomerate volume. They are never aliases.
 - **Surface area.** Specific surface area is the general quantity per unit mass. BET surface area is one model-specific reported value and is narrower. Do not silently interchange BET, external, micropore and geometric areas.
 - **Isotherms.** Adsorption isotherm is the general relation at constant temperature and may describe the adsorption branch alone. Adsorption-desorption isotherm explicitly includes both branches. Do not list the general term as an alias of the paired term.
@@ -70,7 +71,8 @@ python3 scripts/build_case.py       # C02 build fixture
 python3 scripts/maintain_case.py    # C03 maintenance fixture
 rm -rf scripts/__pycache__ tests/__pycache__
 python3 scripts/update_manifest.py  # refresh after generated outputs change
-python3 scripts/audit_package.py    # includes manifest/contract audit
+python3 scripts/audit_package.py    # includes exact evidence/manifest audit
+python3 scripts/query_terms.py 滞后环 --exact --evidence
 python3 -m unittest discover -s tests -v
 ```
 
@@ -83,11 +85,12 @@ python3 scripts/terminology_pipeline.py path/to/input.json --out path/to/output
 ## Error handling
 
 - Missing input, source index, legacy library, evidence file, brief or change-request file is a hard error with the path in the message.
-- An unresolved excerpt reference is a hard error; do not fall back to a similar quote.
+- A domain, subfield or scope mismatch is a hard error; a case cannot relabel the bundled catalog.
+- An unresolved excerpt, altered quote/locator, same-work excerpt collision or non-readable evidence source is a hard error.
 - A source with `access_status=access_failed` produces a `source_gap`, not a quote. The pipeline never invents text for it.
-- An unmatched legacy row becomes a pending record with a reason, not a guessed canonical ID.
+- An unmatched legacy row or unknown build topic becomes pending with a reason, not a guessed term or silent omission.
 - An unsupported or uncovered maintenance request fails the run and is reported in `request_coverage`.
 
 ## Reuse
 
-Copy the package, replace `config/term-catalog.json` with a catalog for the new declared domain, freeze new source records and case inputs, then run the same pipeline. Keep the output contract and the same evidence discipline. Do not reuse this domain's terms for an undeclared domain.
+For a new declared domain, freeze a matching domain config, catalog, source index and case input, then set relative `domain_config` and `catalog` paths in that input. Keep the v3 output contract and evidence discipline. `templates/README.md` gives the minimum fields; the test suite includes a molecular-biology simulation proving that a separate catalog works while relabeling this catalog fails.

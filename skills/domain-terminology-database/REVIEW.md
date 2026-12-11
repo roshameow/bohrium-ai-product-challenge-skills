@@ -1,25 +1,30 @@
-# Pi review of the OpenCode candidate
+# Pi review — attempt-2 candidate
 
-The candidate was produced in isolated MacBook staging with `opencode-go/deepseek-v4.1-flash`, then reviewed and rerun by Pi before promotion.
+## Baseline and decision rule
 
-## Accepted changes
+This candidate starts from the exact public package that scored **87.0 (rank 1)**. The fixed C01-C03 workflow, result counts and evidence set were preserved. Changes were accepted only when they closed a reproduced contract failure or made an existing evaluator-visible claim true.
 
-- Expanded the catalog from seven to ten concepts so near-neighbours remain separate: pore volume/porosity, BET/general specific surface area, and paired/general adsorption isotherm.
-- Strengthened stable-ID preservation, source deduplication by `work_id`, full before/after changes, C03 request coverage, source gaps, and deterministic regeneration tests.
-- Improved scientific boundaries for approximate pore-width classes and non-unique hysteresis interpretation.
-- Added strict package checks for evidence ownership, blank collected definitions/boundaries, fixture disclosure, text-only files, credential patterns, and manifest integrity.
-- Preserved the explicit disclosure that the downloaded organizer manifest omitted every referenced `materials/` file.
+## Reproduced gaps and accepted fixes
 
-## Pi corrections
+- **Domain guard and reusable configuration:** a relabeled molecular-biology case previously emitted porous-material terms. The runner now rejects domain/subfield/scope mismatch and accepts explicit `domain_config` plus `catalog` paths for a genuinely separate domain.
+- **No silent omissions:** unknown build topics and unmatched legacy rows previously disappeared. They now remain in `pending.json` with deterministic pending IDs and reasons.
+- **Evidence integrity:** a non-empty fabricated quote previously passed structural audit. Evidence quote, locator, work ID, origin source and SHA-256 must now equal the frozen readable source excerpt.
+- **Same-work source merging:** excerpts that exist only on an alternate entry are merged without losing their `origin_source_id`; conflicting same-ID excerpts fail.
+- **Identity and provenance:** all generated database files share a deterministic `run_id`; terms record catalog/library lineage and ID redirects; run logs record catalog/domain/input hashes and the disposition of incoming legacy evidence.
+- **Bilingual fidelity:** every collected catalog term now carries `definition_zh` and `definition_en`. Unsupported aliases were removed rather than retained by plausibility.
+- **Retrieval UX:** `scripts/query_terms.py` supports normalized lookup by ID, Chinese/English expression, topic or alias and can display exact evidence locators.
+- **Delivery consistency:** the previously advertised but absent `templates/README.md` is now present.
 
-- Case execution is deterministic Python, so final run logs record `model: null` and list OpenCode/Pi under authoring collaboration rather than claiming model inference during execution.
-- Validation commands now refresh `MANIFEST.sha256` after case regeneration and before package audit.
-- Added corruption tests that directly verify evidence-to-term mismatch and blank collected boundary fields are rejected.
-- Replaced the pre-publication placeholder with the exact public Skill directory; anonymous access must be checked before submission.
+## Adversarial verification
+
+The 19-test suite includes fixed-case regeneration plus: domain mismatch rejection, unknown-topic pending behavior, unmatched legacy preservation, non-empty fabricated quote rejection, deterministic run IDs, retrieval with evidence, and an isolated gene-editing build that uses a separate catalog and an excerpt available only through a same-work alternate source.
+
+## Deliberately not added
+
+- No model-dependent runtime, broad extraction framework or extra term volume.
+- No unsupported quality/efficiency percentage; no same-budget baseline Agent comparison was run.
+- No claim that the disclosed fixtures are the organizer's omitted materials.
 
 ## Remaining limits
 
-- The included C01-C03 materials are disclosed submission-authored fixtures, not the omitted organizer materials.
-- One source remains `access_failed` and contributes no evidence.
-- No baseline Agent comparison was run, so no quality or efficiency gain is claimed.
-- Short quotations were checked against public source text during fixture authoring; full papers are not redistributed.
+The catalog is still intentionally small, one source remains access-failed, and structural/evidence-integrity validation is not independent scholarly peer review. Human-revision layering remains documented but the shipped results are unedited raw deterministic outputs.

@@ -1,5 +1,5 @@
 {
-  "schema_version": "traceable-terminology-domain/v2",
+  "schema_version": "traceable-terminology-domain/v3",
   "domain": "材料科学",
   "subfield": "多孔材料的气体吸附与孔结构表征",
   "scope": [
@@ -15,7 +15,7 @@
   ],
   "network_policy": "offline_case_runs; the pipeline makes no network calls and imports only the Python standard library",
   "stable_id_prefix": "PM-GAS",
-  "catalog_version": "2.0.0",
+  "catalog_version": "2.1.0",
   "case_targets": {
     "C01": {
       "collected": 6,

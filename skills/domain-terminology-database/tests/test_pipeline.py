@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import audit_package  # noqa: E402
+import query_terms  # noqa: E402
 
 
 def load(path):
@@ -153,7 +154,7 @@ class PipelineTest(unittest.TestCase):
                 self.assertTrue(any(f"blank {field}" in error for error in errors), errors)
 
     def test_offline_standard_library_only(self):
-        for name in ["terminology_pipeline.py", "audit_case.py", "build_case.py", "maintain_case.py", "audit_package.py", "update_manifest.py"]:
+        for name in ["terminology_pipeline.py", "audit_case.py", "build_case.py", "maintain_case.py", "audit_package.py", "query_terms.py", "update_manifest.py"]:
             text = (ROOT / "scripts" / name).read_text(encoding="utf-8")
             for token in ["import requests", "import urllib", "import socket", "from urllib", "http://", "https://"]:
                 self.assertNotIn(token, text, f"{name} contains network token {token}")
@@ -169,6 +170,119 @@ class PipelineTest(unittest.TestCase):
             self.assertFalse(fixture["fixture_is_organizer_material"])
             self.assertIn("not", fixture["fixture_notice"].lower())
             self.assertIn("organizer", fixture["fixture_notice"].lower())
+
+    def test_unknown_build_topic_is_retained_as_pending(self):
+        with tempfile.TemporaryDirectory() as td:
+            case_dir = Path(td) / "C02"
+            shutil.copytree(ROOT / "public-cases/C02", case_dir)
+            brief_path = case_dir / "materials/brief.json"
+            brief = load(brief_path)
+            brief["concept_topics"].append("unknown-spectroscopy-concept")
+            brief_path.write_text(json.dumps(brief, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            out = Path(td) / "out"
+            subprocess.run([sys.executable, str(ROOT / "scripts/terminology_pipeline.py"), str(case_dir / "input.json"), "--out", str(out)], check=True)
+            pending = load(out / "pending.json")["terms"]
+            self.assertEqual(len(pending), 1)
+            self.assertEqual(pending[0]["topic"], "unknown-spectroscopy-concept")
+            self.assertEqual(pending[0]["pending_kind"], "topic_not_in_frozen_catalog")
+
+    def test_unmatched_legacy_row_is_not_dropped(self):
+        with tempfile.TemporaryDirectory() as td:
+            case_dir = Path(td) / "C01"
+            shutil.copytree(ROOT / "public-cases/C01", case_dir)
+            library_path = case_dir / "materials/existing-library.json"
+            library = load(library_path)
+            library["terms"].append({
+                "term_id": "LEGACY-UNKNOWN-99", "zh": "未知术语", "en": "unknown term",
+                "subfield": "孔容与表面积", "definition": "", "usage_boundary": "",
+                "aliases": [], "evidence_ids": [], "status": "collected", "status_reason": "legacy",
+            })
+            library_path.write_text(json.dumps(library, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            out = Path(td) / "out"
+            subprocess.run([sys.executable, str(ROOT / "scripts/terminology_pipeline.py"), str(case_dir / "input.json"), "--out", str(out)], check=True)
+            pending_ids = {item["term_id"] for item in load(out / "pending.json")["terms"]}
+            self.assertIn("PENDING-LEGACY-UNKNOWN-99", pending_ids)
+
+    def test_domain_mismatch_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            case_dir = Path(td) / "C02"
+            shutil.copytree(ROOT / "public-cases/C02", case_dir)
+            input_path = case_dir / "input.json"
+            case = load(input_path)
+            case["domain"] = "分子生物学"
+            input_path.write_text(json.dumps(case, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(ROOT / "scripts/terminology_pipeline.py"), str(input_path), "--out", str(Path(td) / "out")], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("domain does not match", proc.stderr)
+
+    def test_nonempty_fabricated_quote_is_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            copy = Path(td) / "package"
+            shutil.copytree(ROOT, copy)
+            for relative in ["results/C01/evidence.json", "results/C01/raw/evidence.json"]:
+                path = copy / relative
+                doc = load(path)
+                doc["evidence"][0]["quote"] = "FABRICATED NONEMPTY QUOTE"
+                path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            errors, _, _ = audit_package.audit(copy)
+            self.assertTrue(any("quote/locator differs" in error for error in errors), errors)
+
+    def test_query_retrieves_alias_and_evidence(self):
+        matches = query_terms.search(ROOT / "results/C03", "迟滞环", exact=True)
+        self.assertEqual([item["term_id"] for item in matches], ["PM-GAS-007"])
+        enriched = query_terms.attach_evidence(ROOT / "results/C03", matches)
+        self.assertTrue(enriched[0]["evidence"])
+        self.assertTrue(all(item["locator"] for item in enriched[0]["evidence"]))
+
+    def test_run_id_is_deterministic_and_shared(self):
+        with tempfile.TemporaryDirectory() as td:
+            ids = []
+            for index in [1, 2]:
+                out = Path(td) / f"out{index}"
+                subprocess.run([sys.executable, str(ROOT / "scripts/terminology_pipeline.py"), str(ROOT / "public-cases/C02/input.json"), "--out", str(out)], check=True)
+                docs = [load(out / name) for name in ["terms.json", "pending.json", "sources.json", "evidence.json", "changes.json", "run-log.json"]]
+                run_ids = {doc["run_id"] for doc in docs}
+                self.assertEqual(len(run_ids), 1)
+                ids.append(run_ids.pop())
+            self.assertEqual(ids[0], ids[1])
+
+    def test_custom_domain_and_same_work_alternate_excerpt(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            (base / "materials").mkdir()
+            domain = {"domain": "分子生物学", "subfield": "基因编辑", "scope": ["编辑系统"], "catalog_version": "1.0.0", "case_targets": {}}
+            catalog = {
+                "catalog_version": "1.0.0", "domain": "分子生物学", "subfield": "基因编辑", "scope": ["编辑系统"],
+                "boundary_policy": ["Do not equate a nuclease with the complete editing system."],
+                "terms": [{
+                    "term_id": "GE-001", "topic": "crispr-cas9", "zh": "CRISPR-Cas9基因编辑系统", "en": "CRISPR-Cas9 genome editing system",
+                    "subfield": "编辑系统", "definition_zh": "由向导RNA与Cas9核酸酶组成的靶向基因组编辑系统。",
+                    "definition_en": "A targeted genome-editing system comprising guide RNA and the Cas9 nuclease.",
+                    "usage_boundary": "Cas9 alone is not the complete editing system.", "aliases": {"zh": [], "en": ["CRISPR-Cas9"]},
+                    "concept_relations": {}, "status_reason": "Direct bilingual usage and a bounded definition are supplied.",
+                    "evidence_refs": [{"source_id": "SRC-ALT", "excerpt_id": "X-ALT", "support_type": "definition", "note": "Direct definition."}],
+                }],
+            }
+            sources = {"sources": [
+                {"source_id": "SRC-MAIN", "work_id": "W-1", "title": "Main entry", "year": 2024, "access_status": "read", "read_scope": "abstract", "excerpts": [{"excerpt_id": "X-MAIN", "quote": "Genome editing overview.", "locator": "abstract sentence 1"}]},
+                {"source_id": "SRC-ALT", "work_id": "W-1", "title": "Alternate entry", "year": 2024, "access_status": "read", "read_scope": "section 2", "excerpts": [{"excerpt_id": "X-ALT", "quote": "CRISPR-Cas9 uses guide RNA and Cas9 nuclease for targeted genome editing.", "locator": "section 2, sentence 3"}]},
+            ]}
+            brief = {"concept_topics": ["crispr-cas9", "prime-editing"]}
+            case = {"case_id": "SIM-GE", "mode": "build", "domain": "分子生物学", "subfield": "基因编辑", "scope": ["编辑系统"], "target_term_count": 2,
+                    "source_index": "materials/sources.json", "brief": "materials/brief.json", "catalog": "catalog.json", "domain_config": "domain.json", "output_directory": "out"}
+            for name, obj in [("domain.json", domain), ("catalog.json", catalog), ("input.json", case)]:
+                (base / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (base / "materials/sources.json").write_text(json.dumps(sources, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            (base / "materials/brief.json").write_text(json.dumps(brief, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            out = base / "out"
+            subprocess.run([sys.executable, str(ROOT / "scripts/terminology_pipeline.py"), str(base / "input.json"), "--out", str(out)], check=True)
+            self.assertEqual(load(out / "terms.json")["terms"][0]["term_id"], "GE-001")
+            self.assertEqual(load(out / "pending.json")["terms"][0]["topic"], "prime-editing")
+            evidence = load(out / "evidence.json")["evidence"][0]
+            self.assertEqual(evidence["source_id"], "SRC-MAIN")
+            self.assertEqual(evidence["origin_source_id"], "SRC-ALT")
+            merged = next(item for item in load(out / "sources.json")["sources"] if item["source_id"] == "SRC-MAIN")
+            self.assertIn("X-ALT", {item["excerpt_id"] for item in merged["excerpts"]})
 
 
 if __name__ == "__main__":

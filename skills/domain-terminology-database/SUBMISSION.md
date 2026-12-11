@@ -10,7 +10,7 @@
 
 # 好作品
 
-`SKILL.md` 是 Agent 入口，写明适用范围、输入/输出契约、运行协议、科学边界、命令和异常处理。`config/domain.json` 固定申报领域、范围、案例目标与边界规则；`config/term-catalog.json` 保存 10 个经证据核对的规范概念（稳定 ID、别名、概念关系、证据引用、审核说明）。`scripts/terminology_pipeline.py` 用一个确定性离线引擎执行 audit/build/maintain：先按 `work_id` 去重来源、解析旧表双语字段、建立候选概念，再逐条解析短引文和定位，最后输出术语表、待补证、来源、证据、变更、运行日志和摘要，并把自动结果另存到 `raw/`。三个便捷入口分别复跑 C01-C03；`audit_package.py` 检查字段、稳定链接、声明计数、来源去重、变更请求覆盖、科学边界措辞、夹具披露、文本文件类型、明显凭据和 manifest 一致性；`update_manifest.py` 最后刷新 SHA-256。`public-cases/` 保存公开冻结夹具，`results/` 是脚本实际生成的结果，`tests/` 验证可重跑性、概念边界、来源去重、CR 覆盖、篡改检测和包审计。新增领域时替换 catalog、sources 和 case inputs，沿用同一输出契约和证据纪律。
+`SKILL.md` 是 Agent 入口，写明适用范围、输入/输出契约、运行协议、科学边界、命令和异常处理。`config/domain.json` 固定申报领域、范围、案例目标与边界规则；`config/term-catalog.json` 保存 10 个经证据核对的规范概念，并同时给出中英文定义。`scripts/terminology_pipeline.py` 用确定性离线引擎执行 audit/build/maintain：校验领域边界，按 `work_id` 合并同一作品入口且保留摘录来源，解析旧表稳定 ID 与双语冲突，把未知主题和无法匹配的旧条目保留到 pending，再输出带统一 `run_id`、版本沿袭、ID 重定向、输入哈希和旧证据处置记录的数据库。证据中的 quote、locator 和 SHA-256 必须与可读来源摘录逐字一致。`query_terms.py` 支持按 ID、中英文、topic 或别名检索并展开证据定位；`audit_package.py` 执行严格包审计。`tests/` 除固定案例外，还覆盖伪造非空引文、领域错配、未知主题、旧条目丢失、同作品备用入口摘录和独立分子生物学目录复用。
 
 # 好效果
 
@@ -20,6 +20,6 @@
 - **C02 build**：6 条收录、0 条待补证术语、1 个来源缺口、0 条变更。按 brief 的 6 个主题从冻结摘录建表；刻意纳入一般比表面积（`PM-GAS-010`）和一般吸附等温线（`PM-GAS-009`），并在边界中指向 BET 特定值与吸附-脱附成对曲线。该运行只读离线材料，不声称联网检索或穷尽文献。
 - **C03 maintain**：7 条收录、1 条待补证（`PENDING-BJH-PSD-001`，方法摘录只提到 BJH 与孔径分布，未提供模型定义）、1 个来源缺口、10 条变更。CR-01 至 CR-06 均有 `request_ids` 与 `request_coverage` 记录；保留稳定 ID，新增“滞后环 / hysteresis loop”，合并同一 IUPAC 论文的不同入口，未取得全文的 2019 来源只记为缺口，没有编造引文。
 
-实际执行命令包括 `python3 scripts/audit_case.py`、`python3 scripts/build_case.py`、`python3 scripts/maintain_case.py`、`python3 scripts/audit_package.py`、`python3 -m unittest discover -s tests -v`。包审计和单元测试均通过；具体命令输出与计数见 `VALIDATION.md` 和 `results/*/summary.md`。
+实际执行命令包括 `python3 scripts/audit_case.py`、`python3 scripts/build_case.py`、`python3 scripts/maintain_case.py`、`python3 scripts/audit_package.py`、`python3 scripts/query_terms.py 滞后环 --exact --evidence`、`python3 -m unittest discover -s tests -v`。固定案例计数保持不变；19 项测试与包审计通过，并完成独立基因编辑目录的 build/pending/同作品摘录合并模拟。具体命令和结果见 `VALIDATION.md`。
 
 **限制**：主办方下载清单缺少三个官方 input 所引用的 `materials/`，本包公开案例是明确披露的自建冻结夹具，不冒充缺失文件；`SRC-CN-JIA-2019` 访问失败；`SRC-EN-IUPAC-2015-ALT` 是同一 `work_id` 的备用入口，不构成独立佐证；C02 不声称外部检索；未做同输入基准 Agent 对照，因此不声称质量或效率增益百分比；结构审计不等同于学术同行评审。

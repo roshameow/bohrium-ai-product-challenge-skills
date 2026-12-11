@@ -1,4 +1,5 @@
 {
+  "run_id": "RUN-83EC4537420A06930F82",
   "sources": [
     {
       "source_id": "SRC-CN-LIU-2015",
@@ -20,27 +21,32 @@
         {
           "excerpt_id": "X-LIU-CLASS-ZH",
           "quote": "多孔材料按照孔径大小可以分为3类：微孔材料（<2 nm）、介孔材料（2~50 nm）和大孔材料（>50 nm）。",
-          "locator": "p.379, opening paragraph"
+          "locator": "p.379, opening paragraph",
+          "origin_source_id": "SRC-CN-LIU-2015"
         },
         {
           "excerpt_id": "X-LIU-ABSTRACT-EN",
           "quote": "The calculation methods of pore size distribution for the hierarchical porous molecular sieves were studied, to reveal the relationships among the adsorption-desorption isotherm, pore size distribution, pore shape and pore volume.",
-          "locator": "p.379, English abstract"
+          "locator": "p.379, English abstract",
+          "origin_source_id": "SRC-CN-LIU-2015"
         },
         {
           "excerpt_id": "X-LIU-PARAM-ZH",
           "quote": "获得了吸脱附等温线、孔径分布、比表面积、孔容等信息",
-          "locator": "p.380, end of introduction"
+          "locator": "p.380, end of introduction",
+          "origin_source_id": "SRC-CN-LIU-2015"
         },
         {
           "excerpt_id": "X-LIU-TABLE-EN",
           "quote": "BET surface area ... Pore volume",
-          "locator": "p.381, Table 1 column headings"
+          "locator": "p.381, Table 1 column headings",
+          "origin_source_id": "SRC-CN-LIU-2015"
         },
         {
           "excerpt_id": "X-LIU-HYST-ZH",
           "quote": "在中高相对压力区产生了明显的迟滞环，表明经改性后产生了介孔。",
-          "locator": "p.383, discussion of Fig. 7(a)"
+          "locator": "p.383, discussion of Fig. 7(a)",
+          "origin_source_id": "SRC-CN-LIU-2015"
         }
       ],
       "duplicate_entries": []
@@ -69,17 +75,20 @@
         {
           "excerpt_id": "X-PAN-METHOD-ZH",
           "quote": "样品的比表面积和孔径分布分别根据BET公式和BJH模型由吸附曲线计算得到。",
-          "locator": "p.814, section 2.3"
+          "locator": "p.814, section 2.3",
+          "origin_source_id": "SRC-CN-PAN-2011"
         },
         {
           "excerpt_id": "X-PAN-VOLUME-ZH",
           "quote": "孔体积（VP）由P/P0在0.99时的总吸附量求得",
-          "locator": "p.814, section 2.3"
+          "locator": "p.814, section 2.3",
+          "origin_source_id": "SRC-CN-PAN-2011"
         },
         {
           "excerpt_id": "X-PAN-HYST-ZH",
           "quote": "所有样品均具有典型的IV型等温线和H1型滞后环",
-          "locator": "p.815, discussion of Figs. 2-3"
+          "locator": "p.815, discussion of Figs. 2-3",
+          "origin_source_id": "SRC-CN-PAN-2011"
         }
       ],
       "duplicate_entries": []
@@ -109,27 +118,32 @@
         {
           "excerpt_id": "X-IUPAC-PORE-CLASSES",
           "quote": "pores with widths exceeding about 50 nm are called macropores; pores of widths between 2 nm and 50 nm are called mesopores; pores with widths not exceeding about 2 nm are called micropores",
-          "locator": "journal p.1054 (PDF p.4), pore classification paragraph"
+          "locator": "journal p.1054 (PDF p.4), pore classification paragraph",
+          "origin_source_id": "SRC-EN-IUPAC-2015"
         },
         {
           "excerpt_id": "X-IUPAC-ISOTHERM",
           "quote": "the relation, at constant temperature, between the amount adsorbed ... and the equilibrium pressure of the gas is known as the adsorption isotherm",
-          "locator": "journal p.1053 (PDF p.3), terminology section"
+          "locator": "journal p.1053 (PDF p.3), terminology section",
+          "origin_source_id": "SRC-EN-IUPAC-2015"
         },
         {
           "excerpt_id": "X-IUPAC-AREA",
           "quote": "The specific surface area (as) refers to unit mass of adsorbent",
-          "locator": "journal p.1055 (PDF p.5), eq. (3) discussion"
+          "locator": "journal p.1055 (PDF p.5), eq. (3) discussion",
+          "origin_source_id": "SRC-EN-IUPAC-2015"
         },
         {
           "excerpt_id": "X-IUPAC-POROSITY",
           "quote": "Porosity is defined as the ratio of the total pore volume to the volume of the particle or agglomerate.",
-          "locator": "journal p.1054 (PDF p.4), pore terminology paragraph"
+          "locator": "journal p.1054 (PDF p.4), pore terminology paragraph",
+          "origin_source_id": "SRC-EN-IUPAC-2015"
         },
         {
           "excerpt_id": "X-IUPAC-HYST",
           "quote": "Reproducible, permanent hysteresis loops ... are generally associated with capillary condensation.",
-          "locator": "journal p.1059 (PDF p.9), section 4.3.1"
+          "locator": "journal p.1059 (PDF p.9), section 4.3.1",
+          "origin_source_id": "SRC-EN-IUPAC-2015"
         }
       ],
       "duplicate_entries": [
@@ -162,6 +176,8 @@
       "duplicate_source_id": "SRC-EN-IUPAC-2015-ALT",
       "canonical_source_id": "SRC-EN-IUPAC-2015",
       "work_id": "W-IUPAC-2015",
+      "access_status": "metadata_only",
+      "read_scope": "Metadata/alternate entry only; same work_id as SRC-EN-IUPAC-2015, not counted as a second work.",
       "reason": "Alternate entry for the same work_id; it is an alias, not independent corroboration."
     }
   ],

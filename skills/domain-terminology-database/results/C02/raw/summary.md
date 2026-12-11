@@ -9,7 +9,7 @@
 
 ## Key outcomes
 
-Six terms were built from the frozen source excerpts with stable IDs, aliases, concept boundaries and evidence links. The set deliberately includes both general specific surface area and general adsorption isotherm, with explicit contrasts to the BET-specific and paired adsorption-desorption concepts. The run claims no external search.
+The deterministic build run produced 6 collected and 0 pending term records. Every requested topic was either matched to the frozen catalog or retained as pending; no external search or guessed term was claimed.
 
 ## Pending and access state
 
@@ -23,10 +23,10 @@ Six terms were built from the frozen source excerpts with stable IDs, aliases, c
 
 ## Limitations
 
-- The downloaded organizer public manifest omitted every referenced materials/ file; these are disclosed submission fixtures, not reconstructed organizer files.
+- Downloaded organizer inputs referenced materials/ files that were absent from public-manifest. These frozen submission fixtures use real short published excerpts and do not claim to be the omitted organizer files.
 - Only bounded short quotations and declared read scopes were used; no paper full text or figure is redistributed.
 - Structure validation does not constitute independent scholarly peer review.
 - No external search is claimed for the build case; the run used the frozen excerpts only.
 - The access-limited source remains excluded from evidence and is reported as a source gap.
 - Structural validation is not independent scholarly peer review.
-- The organizer download omitted the materials/ files referenced by the official inputs; this result is from a disclosed submission-authored fixture, not the omitted organizer material.
+- The organizer download omitted the referenced materials/ files; this result is from a disclosed submission-authored fixture, not the omitted organizer material.

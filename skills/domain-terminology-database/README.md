@@ -1,6 +1,6 @@
 # Porous-material Chinese-English terminology Skill
 
-A text-only, offline-runnable Skill package for the declared domain **多孔材料的气体吸附与孔结构表征 / porous-material gas adsorption and pore characterization**. It contains a reusable Skill, a ten-concept evidence-linked catalog, deterministic audit/build/maintain scripts, disclosed public fixtures, generated C01-C03 results, package tests and a SHA-256 manifest.
+A text-only, offline-runnable Skill package for the declared domain **多孔材料的气体吸附与孔结构表征 / porous-material gas adsorption and pore characterization**. Version 2.1 adds exact evidence integrity, bilingual definitions, deterministic version/run provenance, guarded cross-domain reuse and end-user lookup while preserving the scored C01-C03 workflow and counts.
 
 ## Important fixture disclosure
 
@@ -18,11 +18,12 @@ The official downloaded `public-manifest.json` lists only the three `input.json`
 | `config/term-catalog.json` | ten canonical concepts with stable IDs, aliases, relations, evidence references and review notes |
 | `scripts/terminology_pipeline.py` | single deterministic offline engine for audit/build/maintain |
 | `scripts/audit_case.py`, `build_case.py`, `maintain_case.py` | convenience entry points for C01-C03 |
-| `scripts/audit_package.py` | strict package/contract audit |
+| `scripts/audit_package.py` | strict package/contract audit, including exact quote/locator/digest equality |
+| `scripts/query_terms.py` | ID, Chinese, English, topic and alias lookup with optional evidence display |
 | `scripts/update_manifest.py` | deterministic manifest writer/checker |
 | `public-cases/C01-C03/` | frozen fixture inputs, sources, legacy tables, provenance and change requests |
 | `results/C01-C03/` | generated outputs and untouched `raw/` copies |
-| `tests/test_pipeline.py` | regeneration, boundary, deduplication, request-coverage, tamper and manifest tests |
+| `tests/test_pipeline.py` | 19 fixed-case and adversarial tests, including new-domain simulation and retrieval |
 | `REVIEW.md` | evaluator-style review findings and resolutions |
 | `SOURCES_AND_METHOD.md` | source inventory, access states, quotation and network policy |
 | `VALIDATION.md` | exact commands, expected counts and limits |
@@ -39,10 +40,10 @@ The official downloaded `public-manifest.json` lists only the three `input.json`
 Key corrections:
 
 - C01: the legacy `孔容 → porosity` mismatch is corrected to `孔容 → pore volume`; `porosity` is kept separate as `PM-GAS-008`.
-- C01/C03: approximate IUPAC pore-width boundaries are restored; `中孔` and `宏孔` remain justified Chinese aliases.
+- C01/C03: approximate IUPAC pore-width boundaries are restored; plausible but unsupported regional aliases are not promoted.
 - C01/C03: BET surface area (`PM-GAS-005`) is kept distinct from general specific surface area (`PM-GAS-010`).
 - C01/C03: adsorption-desorption isotherm (`PM-GAS-006`) is kept distinct from general adsorption isotherm (`PM-GAS-009`); the general term is no longer listed as an alias.
-- C03: hysteresis loop (`PM-GAS-007`) is added as the seventh term, with a boundary saying loop shape is not a unique pore-geometry diagnosis.
+- C03: hysteresis loop (`PM-GAS-007`) is added as the seventh term; only supplied Chinese usage (`滞后环`, `迟滞环`) is retained, and loop shape is not treated as a unique pore-geometry diagnosis.
 - C03: the alternate IUPAC entry is merged by `work_id`; the inaccessible 2019 source is recorded as a source gap with no invented quote.
 - C02: builds the six requested concepts, deliberately using the general specific-surface-area and general adsorption-isotherm concepts while keeping the narrower paired concepts in the catalog.
 
@@ -56,10 +57,11 @@ python3 scripts/maintain_case.py
 rm -rf scripts/__pycache__ tests/__pycache__
 python3 scripts/update_manifest.py
 python3 scripts/audit_package.py
+python3 scripts/query_terms.py 滞后环 --exact --evidence
 python3 -m unittest discover -s tests -v
 ```
 
-The scripts import only the Python standard library, make no network calls, and write deterministic result files. `run-log.json` timestamps vary between runs; the other result files are reproducible.
+The scripts import only the Python standard library and make no network calls. Every generated database file shares a deterministic `run_id`; `run-log.json` timestamps vary, while scientific records and provenance hashes are reproducible.
 
 ## Honest limits
 

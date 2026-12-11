@@ -1,5 +1,6 @@
 {
-  "schema_version": "traceable-terminology-run/v2",
+  "schema_version": "traceable-terminology-run/v3",
+  "run_id": "RUN-D246582C7F57F099B204",
   "case_id": "C01",
   "mode": "audit",
   "model": null,
@@ -8,8 +9,8 @@
     "OpenCode opencode-go/deepseek-v4.1-flash in isolated staging",
     "Pi coding-agent review; Pi model identifier not asserted in package"
   ],
-  "started_at": "2026-12-10T10:22:22+00:00",
-  "ended_at": "2026-12-10T10:22:22+00:00",
+  "started_at": "2026-12-11T17:30:51+00:00",
+  "ended_at": "2026-12-11T17:30:51+00:00",
   "execution_engine": "Python standard library deterministic pipeline; no model inference during case execution",
   "tools": [
     "python3",
@@ -20,7 +21,7 @@
   "source_collection_note": "Public source URLs were checked during fixture authoring before the case run. The case run itself made no network calls and used only frozen short excerpts.",
   "human_revision": false,
   "raw_preserved": true,
-  "fixture_disclosure": "public-cases/ are submission-authored frozen fixtures; they are not the omitted organizer materials.",
+  "fixture_disclosure": "Downloaded organizer inputs referenced materials/ files that were absent from public-manifest. These frozen submission fixtures use real short published excerpts and do not claim to be the omitted organizer files.",
   "inputs_read": [
     {
       "path": "public-cases/C01/input.json",
@@ -33,6 +34,16 @@
       "role": "source index"
     },
     {
+      "path": "config/term-catalog.json",
+      "sha256": "928bef6292f529e9eeaea1175037cc027091eed0953f390955fc73449fa07f55",
+      "role": "term catalog"
+    },
+    {
+      "path": "config/domain.json",
+      "sha256": "f1d78b3e87067d63f94a45102093bf84112fe9ec99ee4f9ae412289044066c22",
+      "role": "domain configuration"
+    },
+    {
       "path": "public-cases/C01/materials/existing-library.json",
       "sha256": "0299926017fbce7f5f8c9b714381d034cc8b130969c2f1eb6f3cb02a1d8edfc3",
       "role": "legacy library"
@@ -43,6 +54,23 @@
       "role": "legacy evidence"
     }
   ],
+  "catalog_version": "2.1.0",
+  "catalog_sha256": "928bef6292f529e9eeaea1175037cc027091eed0953f390955fc73449fa07f55",
+  "domain_config_sha256": "f1d78b3e87067d63f94a45102093bf84112fe9ec99ee4f9ae412289044066c22",
+  "legacy_evidence_summary": {
+    "records_read": 7,
+    "legacy_term_ids": [
+      "PM-GAS-001",
+      "PM-GAS-002",
+      "PM-GAS-003",
+      "PM-GAS-004",
+      "PM-GAS-005",
+      "PM-GAS-006",
+      "PM-GAS-006-DUP"
+    ],
+    "reused_as_final_evidence": false,
+    "disposition": "Read and inventoried; final evidence was rebuilt from frozen source excerpts."
+  },
   "declared_counts": {
     "collected": 6,
     "pending_terms": 1,
@@ -95,11 +123,12 @@
       "work_id": "W-JIA-2019",
       "access_status": "access_failed",
       "read_scope": "Landing page was JavaScript-only during collection; no full-text quote used.",
-      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration."
+      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration.",
+      "request_ids": []
     }
   ],
   "known_limitations": [
-    "The downloaded organizer public manifest omitted every referenced materials/ file; these are disclosed submission fixtures, not reconstructed organizer files.",
+    "Downloaded organizer inputs referenced materials/ files that were absent from public-manifest. These frozen submission fixtures use real short published excerpts and do not claim to be the omitted organizer files.",
     "Only bounded short quotations and declared read scopes were used; no paper full text or figure is redistributed.",
     "Structure validation does not constitute independent scholarly peer review.",
     "No external search is claimed for the build case; the run used the frozen excerpts only.",

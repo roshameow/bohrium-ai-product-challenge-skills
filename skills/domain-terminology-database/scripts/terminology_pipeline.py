@@ -21,7 +21,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "config" / "term-catalog.json"
 DOMAIN_PATH = ROOT / "config" / "domain.json"
-LIBRARY_VERSION = "2.0.0"
 READ_STATUSES = {"read", "metadata_only", "access_failed", "missing", "unread"}
 
 
@@ -64,7 +63,7 @@ def excerpt_map(sources):
 
 
 def dedupe_sources(sources):
-    """Choose one canonical source per work_id and retain every alternate entry."""
+    """Choose one canonical source per work_id and retain alternate metadata and excerpts."""
     grouped = {}
     for source in sources["sources"]:
         grouped.setdefault(source["work_id"], []).append(source)
@@ -81,7 +80,25 @@ def dedupe_sources(sources):
     works = []
     for work_id, group in grouped.items():
         chosen = sorted(group, key=rank)[0]
-        canonical.append(copy.deepcopy(chosen))
+        combined = copy.deepcopy(chosen)
+        combined_excerpts = []
+        seen_excerpts = {}
+        for source in [chosen, *[item for item in group if item is not chosen]]:
+            for excerpt in source.get("excerpts", []):
+                item = copy.deepcopy(excerpt)
+                item["origin_source_id"] = source["source_id"]
+                key = item["excerpt_id"]
+                signature = (item.get("quote"), item.get("locator"))
+                if key in seen_excerpts and seen_excerpts[key] != signature:
+                    raise ValueError(
+                        f"same-work excerpt collision for {work_id}/{key}: "
+                        "quote or locator differs between source entries"
+                    )
+                if key not in seen_excerpts:
+                    seen_excerpts[key] = signature
+                    combined_excerpts.append(item)
+        combined["excerpts"] = combined_excerpts
+        canonical.append(combined)
         source_ids = [s["source_id"] for s in group]
         for source in group:
             if source["source_id"] != chosen["source_id"]:
@@ -89,6 +106,8 @@ def dedupe_sources(sources):
                     "duplicate_source_id": source["source_id"],
                     "canonical_source_id": chosen["source_id"],
                     "work_id": work_id,
+                    "access_status": source.get("access_status"),
+                    "read_scope": source.get("read_scope", ""),
                     "reason": "Alternate entry for the same work_id; it is an alias, not independent corroboration.",
                 })
         works.append({
@@ -141,12 +160,23 @@ def make_evidence(term, excerpts, canonical_of):
                 f"{source_id}/{excerpt_id}"
             )
         source, excerpt = excerpts[(source_id, excerpt_id)]
+        if source.get("access_status") != "read":
+            raise ValueError(
+                f"catalog term {term['term_id']} uses {source_id}/{excerpt_id} "
+                f"from non-readable source status {source.get('access_status')}"
+            )
         note = ref.get("note", "")
+        excerpt_digest = hashlib.sha256(
+            (excerpt["quote"] + "\n" + excerpt["locator"]).encode("utf-8")
+        ).hexdigest()
         evidence.append({
             "evidence_id": f"EV-{term['term_id']}-{index:02d}",
             "term_id": term["term_id"],
             "source_id": canonical_id,
+            "origin_source_id": source_id,
+            "source_work_id": source["work_id"],
             "excerpt_id": excerpt_id,
+            "excerpt_sha256": excerpt_digest,
             "quote": excerpt["quote"],
             "locator": excerpt["locator"],
             "support_type": ref["support_type"],
@@ -164,7 +194,9 @@ def final_term(term, evidence):
         "en": term["en"],
         "topic": term["topic"],
         "subfield": term["subfield"],
-        "definition": term["definition"],
+        "definition": term["definition_zh"],
+        "definition_zh": term["definition_zh"],
+        "definition_en": term["definition_en"],
         "usage_boundary": term["usage_boundary"],
         "aliases": copy.deepcopy(term["aliases"]),
         "concept_relations": copy.deepcopy(term.get("concept_relations", {})),
@@ -175,9 +207,15 @@ def final_term(term, evidence):
 
 
 def resolve_catalog_term(row, index, by_id):
+    if row.get("term_id") in by_id:
+        # A known stable ID anchors identity even when a legacy language field is wrong.
+        return row["term_id"]
     zh_candidates = index.get(norm(row.get("zh", "")), set())
     en_candidates = index.get(norm(row.get("en", "")), set())
     candidates = zh_candidates & en_candidates
+    if zh_candidates and en_candidates and not candidates:
+        # Both languages resolve, but to different concepts: preserve as conflict.
+        return None
     if not candidates and len(zh_candidates) == 1:
         candidates = zh_candidates
     if not candidates and len(en_candidates) == 1:
@@ -195,26 +233,40 @@ def change_reason(tid, by_id, mode):
     return "Maintained the canonical record and refreshed its evidence-backed boundary."
 
 
-def request_ids_for(tid, mode):
+def target_tokens(value):
+    return {item.strip() for item in str(value or "").split(",") if item.strip()}
+
+
+def request_ids_for_term(tid, mode, requests, by_id, legacy_id=None):
     if mode != "maintain":
         return []
-    return {
-        "PM-GAS-001": ["CR-04"],
-        "PM-GAS-002": ["CR-04"],
-        "PM-GAS-003": ["CR-04"],
-        "PM-GAS-004": ["CR-01"],
-        "PM-GAS-006": ["CR-02"],
-        "PM-GAS-007": ["CR-05"],
-    }.get(tid, [])
+    linked = []
+    topic = by_id.get(tid, {}).get("topic")
+    for request in requests:
+        action = request.get("action")
+        targets = target_tokens(request.get("target"))
+        if action in {"verify_mapping", "verify_boundary"} and tid in targets:
+            linked.append(request.get("request_id"))
+        elif action == "add_term" and topic in targets:
+            linked.append(request.get("request_id"))
+        elif action == "merge_duplicate" and legacy_id and legacy_id in targets:
+            linked.append(request.get("request_id"))
+    return [item for item in linked if item]
 
 
-def source_gaps_for(dsrc, mode):
+def source_gaps_for(dsrc, requests):
     gaps = []
     for work in dsrc["works"]:
         source = next(s for s in dsrc["sources"] if s["source_id"] == work["canonical_source_id"])
         status = source.get("access_status")
         if status == "read":
             continue
+        request_ids = []
+        source_ids = set(work.get("source_ids", []))
+        for request in requests:
+            if (request.get("action") == "record_access_limit"
+                    and target_tokens(request.get("target")) & source_ids):
+                request_ids.append(request.get("request_id"))
         gap = {
             "source_id": source["source_id"],
             "work_id": work["work_id"],
@@ -224,11 +276,34 @@ def source_gaps_for(dsrc, mode):
                 "No readable full-text excerpt or locator was obtained from this entry, "
                 "so it contributes no accepted term and is not counted as independent corroboration."
             ),
+            "request_ids": [item for item in request_ids if item],
         }
-        if mode == "maintain":
-            gap["request_ids"] = ["CR-06"]
         gaps.append(gap)
     return gaps
+
+
+def pending_topic(topic, subfield):
+    digest = hashlib.sha256(str(topic).encode("utf-8")).hexdigest()[:10].upper()
+    return {
+        "term_id": f"PENDING-TOPIC-{digest}",
+        "topic": topic,
+        "zh": "",
+        "en": "",
+        "subfield": subfield,
+        "definition": "",
+        "definition_zh": "",
+        "definition_en": "",
+        "usage_boundary": "",
+        "aliases": {"zh": [], "en": []},
+        "concept_relations": {},
+        "evidence_ids": [],
+        "status": "pending",
+        "pending_kind": "topic_not_in_frozen_catalog",
+        "status_reason": (
+            "The requested concept topic is not present in the frozen catalog; "
+            "it remains pending instead of being silently dropped or guessed."
+        ),
+    }
 
 
 def build_pending(case, cdir, selected_tids, dsrc, mode, request_ids=None):
@@ -295,24 +370,23 @@ def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes):
         "## Key outcomes",
         "",
     ]
-    if mode == "audit":
+    if mode == "audit" and case.get("case_id") == "C01":
         lines += [
             "The seven-row fixture was reduced to six canonical concepts after merging one duplicate isotherm word form. "
             "The 孔容/porosity mapping was corrected to 孔容/pore volume, approximate IUPAC pore-width boundaries were restored, "
             "BET surface area was kept distinct from general specific surface area, and adsorption isotherm was separated from "
             "adsorption-desorption isotherm. The unverified lab-note hysteresis candidate stayed pending.",
         ]
-    elif mode == "build":
-        lines += [
-            "Six terms were built from the frozen source excerpts with stable IDs, aliases, concept boundaries and evidence links. "
-            "The set deliberately includes both general specific surface area and general adsorption isotherm, with explicit "
-            "contrasts to the BET-specific and paired adsorption-desorption concepts. The run claims no external search.",
-        ]
-    else:
+    elif mode == "maintain" and case.get("case_id") == "C03":
         lines += [
             "Stable IDs were retained and the six canonical concepts were refreshed. Hysteresis loop was added as the seventh term. "
             "The pore-volume mapping and approximate pore-width boundaries were corrected, the duplicate term form and alternate "
             "IUPAC entry were merged, and the inaccessible 2019 source was recorded as a source gap without invented text.",
+        ]
+    else:
+        lines += [
+            f"The deterministic {mode} run produced {len(terms)} collected and {len(pending)} pending term records. "
+            "Every requested topic was either matched to the frozen catalog or retained as pending; no external search or guessed term was claimed.",
         ]
     lines += [
         "",
@@ -341,11 +415,10 @@ def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes):
     ]
     for note in notes:
         lines.append(f"- {note}")
-    lines += [
-        "- Structural validation is not independent scholarly peer review.",
-        "- The organizer download omitted the materials/ files referenced by the official inputs; this result is from a disclosed submission-authored fixture, not the omitted organizer material.",
-        "",
-    ]
+    lines.append("- Structural validation is not independent scholarly peer review.")
+    if case.get("fixture_notice"):
+        lines.append("- The organizer download omitted the referenced materials/ files; this result is from a disclosed submission-authored fixture, not the omitted organizer material.")
+    lines.append("")
     text = "\n".join(lines)
     (out / "summary.md").write_text(text, encoding="utf-8")
     return text
@@ -361,19 +434,37 @@ def run(case_path, out_override=None):
         raise ValueError(f"unsupported mode: {mode}")
 
     sources_path = cdir / case["source_index"]
+    catalog_path = (cdir / case["catalog"]).resolve() if case.get("catalog") else CATALOG_PATH
+    domain_path = (cdir / case["domain_config"]).resolve() if case.get("domain_config") else DOMAIN_PATH
     sources = load(sources_path)
     dsrc = dedupe_sources(sources)
     canonical_of = canonical_source_ids(dsrc)
     excerpts = excerpt_map(sources)
-    catalog = load(CATALOG_PATH)
-    domain = load(DOMAIN_PATH)
+    catalog = load(catalog_path)
+    domain = load(domain_path)
+    if case.get("domain") != catalog.get("domain") or case.get("domain") != domain.get("domain"):
+        raise ValueError("case domain does not match the frozen catalog/domain configuration")
+    if case.get("subfield") != catalog.get("subfield") or case.get("subfield") != domain.get("subfield"):
+        raise ValueError("case subfield does not match the frozen catalog/domain configuration")
+    unknown_scope = set(case.get("scope", [])) - set(catalog.get("scope", []))
+    if unknown_scope:
+        raise ValueError(f"case scope is outside the frozen catalog: {sorted(unknown_scope)}")
     by_id = {term["term_id"]: term for term in catalog["terms"]}
     order = {term["term_id"]: index for index, term in enumerate(catalog["terms"])}
 
-    inputs = [(case_path, "case input"), (sources_path, "source index")]
+    inputs = [
+        (case_path, "case input"),
+        (sources_path, "source index"),
+        (catalog_path, "term catalog"),
+        (domain_path, "domain configuration"),
+    ]
     selected = []
     pending = []
     old_rows = []
+    old_doc = {}
+    legacy_evidence = {}
+    legacy_evidence_summary = {}
+    requests = []
     mapping = {}
     duplicated = {}
 
@@ -393,16 +484,35 @@ def run(case_path, out_override=None):
             build_note = "No brief file was present; concept topics were taken from the case input or catalog scope."
         if topics:
             selected = [term["term_id"] for term in catalog["terms"] if term["topic"] in topics]
+            matched_topics = {by_id[tid]["topic"] for tid in selected}
+            pending.extend(pending_topic(topic, case["subfield"]) for topic in topics if topic not in matched_topics)
         else:
             selected = [term["term_id"] for term in catalog["terms"]
                         if term["subfield"] in case.get("scope", [])][:case.get("target_term_count", 6)]
-        if not selected:
+        if not selected and not pending:
             raise ValueError("build mode selected no catalog terms; check concept_topics and the catalog")
     else:
         library_path = cdir / case["existing_library"]
         evidence_path = cdir / case["evidence_file"]
-        old = load(library_path)["terms"]
+        old_doc = load(library_path)
+        old = old_doc["terms"]
         legacy_evidence = load(evidence_path)
+        legacy_rows = legacy_evidence.get("evidence")
+        if not isinstance(legacy_rows, list):
+            raise ValueError("legacy evidence file must contain an evidence list")
+        old_ids = {row.get("term_id") for row in old}
+        legacy_ids = [row.get("evidence_id") for row in legacy_rows]
+        if any(not item for item in legacy_ids) or len(legacy_ids) != len(set(legacy_ids)):
+            raise ValueError("legacy evidence IDs must be present and unique")
+        unlinked_legacy = sorted({row.get("term_id") for row in legacy_rows} - old_ids)
+        if unlinked_legacy:
+            raise ValueError(f"legacy evidence points to unknown legacy term IDs: {unlinked_legacy}")
+        legacy_evidence_summary = {
+            "records_read": len(legacy_rows),
+            "legacy_term_ids": sorted({row.get("term_id") for row in legacy_rows if row.get("term_id")}),
+            "reused_as_final_evidence": False,
+            "disposition": "Read and inventoried; final evidence was rebuilt from frozen source excerpts.",
+        }
         inputs += [(library_path, "legacy library"), (evidence_path, "legacy evidence")]
         index = alias_index(catalog)
         seen = {}
@@ -450,8 +560,8 @@ def run(case_path, out_override=None):
         terms.append(item)
         term_by_id[tid] = item
 
-    pending = build_pending(case, cdir, selected, dsrc, mode)
-    source_gaps = source_gaps_for(dsrc, mode)
+    pending.extend(build_pending(case, cdir, selected, dsrc, mode))
+    source_gaps = source_gaps_for(dsrc, requests)
 
     changes = []
     if mode in {"audit", "maintain"}:
@@ -490,7 +600,7 @@ def run(case_path, out_override=None):
                     "after": {"merged_into": destination, "status": "merged"},
                     "reason": "Duplicate word form maps to the same canonical concept; the destination and evidence links are retained.",
                     "evidence_ids": term_by_id[destination]["evidence_ids"],
-                    "request_ids": request_ids_for(destination, mode),
+                    "request_ids": request_ids_for_term(destination, mode, requests, by_id, legacy_id=old_id),
                     "actor": "pipeline",
                 })
                 continue
@@ -507,7 +617,7 @@ def run(case_path, out_override=None):
                     "after": copy.deepcopy(after),
                     "reason": change_reason(tid, by_id, mode),
                     "evidence_ids": after["evidence_ids"],
-                    "request_ids": request_ids_for(tid, mode),
+                    "request_ids": request_ids_for_term(tid, mode, requests, by_id, legacy_id=old_id),
                     "actor": "pipeline",
                 })
         legacy_tids = {tid for tid in mapping.values() if tid}
@@ -525,7 +635,7 @@ def run(case_path, out_override=None):
                 "after": copy.deepcopy(after),
                 "reason": "Change request satisfied with Chinese usage plus IUPAC definition evidence.",
                 "evidence_ids": after["evidence_ids"],
-                "request_ids": request_ids_for(tid, mode),
+                "request_ids": request_ids_for_term(tid, mode, requests, by_id),
                 "actor": "pipeline",
             })
         if mode == "maintain":
@@ -538,7 +648,11 @@ def run(case_path, out_override=None):
                     "after": {"source_id": alias["canonical_source_id"], "work_id": alias["work_id"]},
                     "reason": f"Same work_id {alias['work_id']}; the alternate entry is retained as an alias, not a second work.",
                     "evidence_ids": [],
-                    "request_ids": ["CR-03"],
+                    "request_ids": [
+                        request.get("request_id") for request in requests
+                        if request.get("action") == "deduplicate_source"
+                        and alias["duplicate_source_id"] in target_tokens(request.get("target"))
+                    ],
                     "actor": "pipeline",
                 })
             for request in load(cdir / case["change_requests"])["requests"]:
@@ -590,8 +704,9 @@ def run(case_path, out_override=None):
                 "source_gap_ids": gap_linked,
                 "note": request.get("detail", ""),
             })
-        if any(item["status"] == "unresolved" for item in request_coverage):
-            raise ValueError("one or more change requests were not covered by a change or source gap")
+        unresolved = [item["request_id"] for item in request_coverage if item["status"] == "unresolved"]
+        if unresolved:
+            raise ValueError(f"change requests not covered by a change or source gap: {unresolved}")
 
     out = Path(out_override).resolve() if out_override else (cdir / case["output_directory"]).resolve()
     if out.exists():
@@ -618,6 +733,27 @@ def run(case_path, out_override=None):
             "note": build_note if "build_note" in locals() else "",
         }
 
+    input_fingerprints = [
+        {"path": rel(path), "sha256": sha256_file(path), "role": role}
+        for path, role in inputs
+    ]
+    run_material = json.dumps(
+        {
+            "case_id": case["case_id"],
+            "mode": mode,
+            "catalog_version": catalog.get("catalog_version"),
+            "inputs": input_fingerprints,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    run_id = "RUN-" + hashlib.sha256(run_material.encode("utf-8")).hexdigest()[:20].upper()
+    id_redirects = [
+        {"legacy_term_id": old_id, "canonical_term_id": tid, "reason": "canonicalized_or_merged"}
+        for old_id, tid in sorted(mapping.items())
+        if old_id and tid and old_id != tid
+    ]
     actual_counts = {
         "collected": len(terms),
         "pending_terms": len(pending),
@@ -626,18 +762,20 @@ def run(case_path, out_override=None):
     }
     declared = domain.get("case_targets", {}).get(case["case_id"], {})
     known_limitations = [
-        "The downloaded organizer public manifest omitted every referenced materials/ file; these are disclosed submission fixtures, not reconstructed organizer files.",
         "Only bounded short quotations and declared read scopes were used; no paper full text or figure is redistributed.",
         "Structure validation does not constitute independent scholarly peer review.",
         "No external search is claimed for the build case; the run used the frozen excerpts only.",
     ]
+    if case.get("fixture_notice"):
+        known_limitations.insert(0, case["fixture_notice"])
     if source_gaps:
         known_limitations.append(
             "The access-limited source remains excluded from evidence and is reported as a source gap."
         )
 
     run_log = {
-        "schema_version": "traceable-terminology-run/v2",
+        "schema_version": "traceable-terminology-run/v3",
+        "run_id": run_id,
         "case_id": case["case_id"],
         "mode": mode,
         "model": None,
@@ -655,8 +793,15 @@ def run(case_path, out_override=None):
         "source_collection_note": "Public source URLs were checked during fixture authoring before the case run. The case run itself made no network calls and used only frozen short excerpts.",
         "human_revision": False,
         "raw_preserved": True,
-        "fixture_disclosure": "public-cases/ are submission-authored frozen fixtures; they are not the omitted organizer materials.",
-        "inputs_read": [{"path": rel(path), "sha256": sha256_file(path), "role": role} for path, role in inputs],
+        "fixture_disclosure": case.get(
+            "fixture_notice",
+            "No organizer-material claim is made; this run uses the explicitly selected local case inputs.",
+        ),
+        "inputs_read": input_fingerprints,
+        "catalog_version": catalog.get("catalog_version"),
+        "catalog_sha256": sha256_file(catalog_path),
+        "domain_config_sha256": sha256_file(domain_path),
+        "legacy_evidence_summary": legacy_evidence_summary,
         "declared_counts": declared,
         "actual_counts": actual_counts,
         "audit_findings": audit_findings,
@@ -667,11 +812,21 @@ def run(case_path, out_override=None):
     }
 
     result_files = {
-        "terms.json": {"library_version": LIBRARY_VERSION, "domain": case["domain"], "subfield": case["subfield"], "terms": terms},
-        "pending.json": {"terms": pending, "source_gaps": source_gaps},
-        "sources.json": dsrc,
-        "evidence.json": {"evidence": evidence},
-        "changes.json": {"changes": changes, "request_coverage": request_coverage},
+        "terms.json": {
+            "schema_version": "traceable-terminology-library/v3",
+            "library_version": catalog.get("catalog_version"),
+            "previous_library_version": old_doc.get("library_version"),
+            "catalog_version": catalog.get("catalog_version"),
+            "run_id": run_id,
+            "domain": case["domain"],
+            "subfield": case["subfield"],
+            "id_redirects": id_redirects,
+            "terms": terms,
+        },
+        "pending.json": {"run_id": run_id, "terms": pending, "source_gaps": source_gaps},
+        "sources.json": {"run_id": run_id, **dsrc},
+        "evidence.json": {"run_id": run_id, "evidence": evidence},
+        "changes.json": {"run_id": run_id, "changes": changes, "request_coverage": request_coverage, "id_redirects": id_redirects},
         "run-log.json": run_log,
     }
     for name, obj in result_files.items():
