@@ -1,4 +1,0 @@
-run_id,catalyst,temperature_c,time_h,yield_percent,note
-R1,catalyst-X,60,6,68.4,calibrated duplicate of the 2025 series
-R2,catalyst-X,60,6,70.2,re-injected sample flagged for review
-R3,catalyst-Y,60,6,41.0,control catalyst

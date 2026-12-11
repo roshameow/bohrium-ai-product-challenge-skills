@@ -1,11 +1,17 @@
-# Synthetic example
+# Synthetic minimal example
 
-Everything in this directory is invented for interface and regression testing. It is not an organizer case, formal answer, scientific result, or benchmark score.
+These files only demonstrate the interface; they are not organizer cases or prepared answers.
 
-- `case.example.json` declares five synthetic questions and an output contract.
-- `synthetic-library/` contains current/historical texts, an exact copy, aliases, administrative version notes, CSV data, and conflicting event records.
-- `answers.example.json` illustrates atomic claims, exact quote checks, a no-evidence refusal, and a scan refusal.
-- `conflicts.example.json` illustrates candidate-specific adjudication.
-- `SCAN_FIXTURE.md` explains why the scan placeholder is generated only at test runtime.
+To try the prepare step locally, create a temporary input directory containing:
 
-Run `python3 tests/run_tests.py`; it copies this library to a temporary input tree and adds a scan marker, unreadable file, unsupported binary, symlink, and deep path before running the full index/retrieve/assemble/validate/manifest flow.
+- `case.json` copied from `case.example.json`;
+- `task.md` with the actual instruction;
+- the `library/` tree.
+
+Then run `scripts/library_qa.py prepare` with explicit `--input`, `--work`, and `--output` paths. Read the generated `EVIDENCE_BRIEF.md`, copy `answers.template.json` to `answers.json`, use actual anchor IDs, and run `finalize`.
+
+Expected behavior:
+
+- the administrative note marks `article-v2.md` current and `preprint-v1.md` superseded;
+- Q1 can be answered with the current article anchor;
+- Q2 must be refused as absent from the library, despite an explicit statement that no such experiment was performed.

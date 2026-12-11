@@ -1,361 +1,176 @@
 #!/usr/bin/env python3
-"""Deterministic regression tests using synthetic data only."""
 from __future__ import annotations
-
-import copy
-import hashlib
 import json
-import os
 from pathlib import Path
-import shutil
-import stat
 import subprocess
-import sys
 import tempfile
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-CLI = ROOT / "scripts" / "rlqa.py"
-FIXTURE = ROOT / "examples" / "synthetic-library"
-
-PASSED = 0
+SCRIPT = ROOT / "scripts" / "library_qa.py"
 
 
-def check(condition, message):
-    global PASSED
-    if not condition:
-        raise AssertionError(message)
-    PASSED += 1
+def run(*args, expect=0):
+    p = subprocess.run(["python3", str(SCRIPT), *map(str, args)], text=True, capture_output=True, timeout=60)
+    if p.returncode != expect:
+        raise AssertionError(f"rc={p.returncode}, expected={expect}\nstdout={p.stdout}\nstderr={p.stderr}")
+    return p
 
 
-def run(args, ok=True, timeout=30):
-    proc = subprocess.run([sys.executable, str(CLI)] + list(args), text=True,
-                          capture_output=True, timeout=timeout)
-    if ok and proc.returncode != 0:
-        raise AssertionError("command failed (%s):\nSTDOUT\n%s\nSTDERR\n%s" %
-                             (proc.returncode, proc.stdout, proc.stderr))
-    if not ok and proc.returncode == 0:
-        raise AssertionError("command unexpectedly passed: %s" % args)
-    return proc
+def write(path: Path, text: str):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
 
 
-def read(path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def anchor(index, needle, path=None):
+    hits = [a for a in index["anchors"] if needle.lower() in a["quote"].lower() and (path is None or a["path"] == path)]
+    assert hits, (needle, path)
+    return hits[0]["anchor_id"]
 
 
-def write(path, obj):
-    Path(path).parent.mkdir(parents=True, exist_ok=True)
-    Path(path).write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True,
-                                     indent=2) + "\n", encoding="utf-8")
+def setup(base: Path, case: dict, task: str):
+    inp, work, out = base / "input", base / "work", base / "output"
+    inp.mkdir(parents=True)
+    write(inp / "case.json", json.dumps(case, ensure_ascii=False, indent=2))
+    write(inp / "task.md", task)
+    return inp, work, out
 
 
-def sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
-
-
-def setup_case(base):
-    input_dir = base / "input"
-    library = input_dir / "library"
-    work = base / "work"
-    out = base / "output"
-    shutil.copytree(FIXTURE, library)
-    shutil.copy2(ROOT / "examples" / "case.example.json", input_dir / "case.json")
-    (input_dir / "task.md").write_text(
-        "# Synthetic task\nAnswer every supplied question from actual fixture files.\n",
-        encoding="utf-8")
-    # Runtime-only binary/permission edge cases; none are shipped in the package.
-    scan = library / "misc" / "scanned-supplementary.pdf"
-    scan.write_bytes(b"%PDF-1.4\n% SYNTHETIC NO_TEXT_LAYER\n")
-    (library / "misc" / "unsupported.bin").write_bytes(b"\x00\x01\x02\xff")
-    unreadable = library / "misc" / "permission-denied.txt"
-    unreadable.write_text("restricted synthetic evidence\n", encoding="utf-8")
-    unreadable.chmod(0)
-    try:
-        (library / "papers" / "article-alias.symlink").symlink_to("article-v2.md")
-    except (OSError, NotImplementedError):
-        pass
-    deep = library
-    for i in range(15):
-        deep = deep / ("deep-%02d" % i)
-    deep.mkdir(parents=True)
-    (deep / "too-deep.txt").write_text("must not be indexed\n", encoding="utf-8")
-    return input_dir, library, work, out, unreadable
-
-
-def conflict_decisions(index_dir):
-    candidates = read(index_dir / "conflict_candidates.json")["candidates"]
-    decisions = []
-    for candidate in candidates:
-        pair = {candidate["a_relpath"], candidate["b_relpath"]}
-        if pair == {"papers/preprint-v1.md", "papers/article-v2.md"} or \
-                pair == {"notes/lab-notes-2024-11.md", "papers/article-v2.md"}:
-            decision = "version_difference"
-            explanation = "Administrative version evidence makes this a historical/current difference."
-        elif pair == {"data/measurements-notes.md", "data/measurements.csv"}:
-            decision = "confirmed_conflict"
-            explanation = "The same R2 event retains unreconciled 68.4% and 70.2% values."
-        else:
-            decision = "not_conflict"
-            explanation = "The full anchors describe compatible context or explicitly preserve the same discrepancy."
-        decisions.append({"candidate_id": candidate["candidate_id"],
-                          "decision": decision, "explanation": explanation,
-                          "evidence": [candidate["a_anchor"], candidate["b_anchor"]]})
-    return {"schema": "rlqa-conflicts-1", "case_id": "synthetic-example-only",
-            "notes": ["Generated only for synthetic regression tests."],
-            "decisions": decisions}
-
-
-def run_pipeline(base):
-    input_dir, library, work, out, unreadable = setup_case(base)
-    run(["doctor", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--task", str(input_dir / "task.md")])
-    run(["index", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--task", str(input_dir / "task.md"), "--work-dir", str(work),
-         "--index-dir", str(work)])
-    run(["questions", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--out", str(work / "questions.json"), "--template", str(work / "template.json")])
-    run(["retrieve", "--index-dir", str(work), "--questions",
-         str(work / "questions.json"), "--out-dir", str(work / "queries")])
-    shutil.copy2(ROOT / "examples" / "answers.example.json", work / "answers.json")
-    write(work / "conflicts.json", conflict_decisions(work))
-    assemble = run(["assemble", "--input", str(input_dir), "--case",
-                    str(input_dir / "case.json"), "--task", str(input_dir / "task.md"),
-                    "--index-dir", str(work), "--answers", str(work / "answers.json"),
-                    "--conflicts", str(work / "conflicts.json"), "--out-dir", str(out)])
-    summary = json.loads(assemble.stdout)
-    check(summary["errors"] == 0, "example assembly must have no validation error")
-    run(["validate", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--task", str(input_dir / "task.md"), "--index-dir", str(work),
-         "--result", str(out / "result.json"), "--strict"])
-    unreadable.chmod(stat.S_IRUSR | stat.S_IWUSR)
-    return input_dir, library, work, out
-
-
-def test_pipeline():
-    with tempfile.TemporaryDirectory(prefix="rlqa-tests-") as td:
-        base = Path(td)
-        input_dir, library, work, out = run_pipeline(base)
-        inventory = read(work / "inventory.json")
-        docs = read(work / "documents.json")
-        duplicates = read(work / "duplicates.json")
-        aliases = read(work / "aliases.json")
-        versions = read(work / "version_graph.json")
-        coverage = read(work / "coverage.json")
-        validation = read(out / "evidence" / "validation.json")
-        result = read(out / "result.json")
-
-        check(duplicates["counts"]["exact_groups"] == 1,
-              "byte-identical article copy must be an exact duplicate")
-        check(any(x["alias"] == "ghost-document" and x["status"] == "broken_alias"
-                  for x in aliases["aliases"]), "broken alias must remain visible")
-        check(any(f["precedence"] == "explicit" and len(f["document_ids"]) == 2
-                  for f in versions["families"]), "preprint/current family must be explicit")
-        check(versions["counts"]["relation_cycles"] == 0,
-              "normal fixture must not have a relation cycle")
-        check("misc/scanned-supplementary.pdf" in
-              coverage["extraction"]["scan_or_ocr_required"],
-              "scan-only PDF must be reported")
-        check("misc/unsupported.bin" in coverage["extraction"]["unparsed"],
-              "unsupported binary must be explicit")
-        check(coverage["scope"]["depth_truncated"] is True,
-              "deep traversal must be bounded")
-        check(not any(e["relpath"].endswith("too-deep.txt")
-                      for e in inventory["entries"]),
-              "file below depth bound must not be indexed")
-        symlinks = [e for e in inventory["entries"] if e["status"] == "symlink_skipped"]
-        if (library / "papers" / "article-alias.symlink").is_symlink():
-            check(bool(symlinks), "symlink must be inventoried but not followed")
-        check(all(a.get("locator") and a.get("excerpt_sha256")
-                  for a in read_jsonl(work / "anchors.jsonl")),
-              "every anchor must have locator and content hash")
-        check(validation["counts"]["errors"] == 0,
-              "accepted example must have zero assembly errors")
-        check(result["status"]["state"] == "partial",
-              "blocked files and broken aliases require honest partial status")
-        check(not any(k.startswith("__") for k in result["result"]["library_qa"]),
-              "internal assembly keys must not leak")
-        case = read(input_dir / "case.json")
-        check(set(case["output_contract"]) <= set(result["result"]),
-              "all original contract fields must be preserved")
-        check(result["rubric"] == case["rubric"], "rubric must be verbatim")
-        check(len(result["result"]["library_qa"]["claims"]) == 5,
-              "example must produce five atomic claims")
-        check(len(result["result"]["library_qa"]["refusals"]) == 2,
-              "example must produce two explicit refusals")
-
-        manifest = out / "MANIFEST.json"
-        run(["manifest", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-             "--index-dir", str(work), "--out-dir", str(out), "--work-dir", str(work),
-             "--out", str(manifest)])
-        first = sha(manifest)
-        old = base / "manifest-old.json"
-        shutil.copy2(manifest, old)
-        second_run = run(["manifest", "--input", str(input_dir), "--case",
-                          str(input_dir / "case.json"), "--index-dir", str(work),
-                          "--out-dir", str(out), "--work-dir", str(work),
-                          "--out", str(manifest), "--compare", str(old)])
-        second = read(manifest)
-        check(json.loads(second_run.stdout)["comparison"]["changed"] == [],
-              "manifest comparison must be stable")
-        # comparison_to_previous changes the second file by design; core file table remains stable.
-        check(not any(td in json.dumps(second) for td in [str(base), str(input_dir)]),
-              "manifest must not expose host-local temporary paths")
-        check(all(row["path"] != "MANIFEST.json" for row in second["files"]
-                  if row["scope"] == "output"),
-              "manifest must exclude itself")
-        check(first != "", "manifest must be hashable")
-
-        # Zero-hit classification must not blame an unrelated scan.
-        unrelated = run(["retrieve", "--index-dir", str(work), "--question",
-                         "QX::zebrafish embryo acute toxicity", "--out-dir",
-                         str(work / "zero-unrelated")])
-        zero_u = read(work / "zero-unrelated" / "QX.json")
-        zero_u_reason = zero_u["zero_reason_candidates"] or zero_u["refusal_hints"]
-        check(zero_u_reason["reason"] == "absent_in_index",
-              "unrelated blocked file must not cause scan refusal")
-        run(["retrieve", "--index-dir", str(work), "--question",
-             "QY::funding in scanned supplementary", "--out-dir",
-             str(work / "zero-scan")])
-        zero_s = read(work / "zero-scan" / "QY.json")
-        zero_s_reason = zero_s["zero_reason_candidates"] or zero_s["refusal_hints"]
-        check(zero_s_reason["reason"] == "scan_or_ocr_required",
-              "matched scan path should suggest OCR refusal")
-
-        negative_tests(input_dir, work, out, base)
-        override_tests(input_dir, work, base)
-
-
-def negative_tests(input_dir, work, out, base):
-    answers = read(ROOT / "examples" / "answers.example.json")
-    conflicts = read(work / "conflicts.json")
-
-    bad = copy.deepcopy(answers)
-    bad["answers"][0]["claims"][0]["quote_checks"][0]["quote"] = "fabricated quote"
-    bad_path = base / "bad-quote.json"
-    write(bad_path, bad)
-    bad_out = base / "bad-quote-out"
-    summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                              str(input_dir / "case.json"), "--index-dir", str(work),
-                              "--answers", str(bad_path), "--conflicts",
-                              str(work / "conflicts.json"), "--out-dir", str(bad_out)]).stdout)
-    check(summary["errors"] > 0, "fabricated quote must create assembly error")
-    run(["validate", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--index-dir", str(work), "--result", str(bad_out / "result.json"), "--strict"],
-        ok=False)
-
-    wrong_anchor = copy.deepcopy(answers)
-    claim = wrong_anchor["answers"][0]["claims"][0]
-    claim["quote_checks"][0]["anchor_id"] = "anc_d8871bb3532c"
-    path = base / "bad-anchor.json"
-    write(path, wrong_anchor)
-    summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                              str(input_dir / "case.json"), "--index-dir", str(work),
-                              "--answers", str(path), "--conflicts", str(work / "conflicts.json"),
-                              "--out-dir", str(base / "bad-anchor-out")]).stdout)
-    check(summary["errors"] > 0, "quote anchor outside claim evidence must fail")
-
-    stale = copy.deepcopy(answers)
-    stale_claim = stale["answers"][1]["claims"][0]
-    stale_claim["evidence"] = ["anc_6cc853fd9090"]
-    stale_claim["quote_checks"] = [{"anchor_id": "anc_6cc853fd9090",
-                                     "quote": "yield of 72% after 6 hours at 60 C"}]
-    path = base / "stale.json"
-    write(path, stale)
-    summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                              str(input_dir / "case.json"), "--index-dir", str(work),
-                              "--answers", str(path), "--conflicts", str(work / "conflicts.json"),
-                              "--out-dir", str(base / "stale-out")]).stdout)
-    check(summary["errors"] > 0, "stale current-state claim must fail")
-
-    bad_scope = copy.deepcopy(answers)
-    bad_scope["answers"][4]["refusal"]["checked_scope"] = ["papers/article-v2.md"]
-    path = base / "bad-scope.json"
-    write(path, bad_scope)
-    summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                              str(input_dir / "case.json"), "--index-dir", str(work),
-                              "--answers", str(path), "--conflicts", str(work / "conflicts.json"),
-                              "--out-dir", str(base / "bad-scope-out")]).stdout)
-    check(summary["errors"] > 0, "blocked-file refusal must cover the blocked path")
-
-    bad_conflicts = copy.deepcopy(conflicts)
-    bad_conflicts["decisions"][0]["evidence"] = ["anc_d8871bb3532c"]
-    path = base / "bad-conflicts.json"
-    write(path, bad_conflicts)
-    summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                              str(input_dir / "case.json"), "--index-dir", str(work),
-                              "--answers", str(work / "answers.json"), "--conflicts", str(path),
-                              "--out-dir", str(base / "bad-conflict-out")]).stdout)
-    check(summary["errors"] > 0, "conflict evidence outside candidate pair must fail")
-
-
-def override_tests(input_dir, work, base):
-    inventory = read(work / "inventory.json")
-    article = next(e for e in inventory["entries"]
-                   if e["relpath"] == "papers/article-v2.md")
-    good = {
-        "schema": "rlqa-overrides-1",
-        "documents": [{
-            "entry_id": article["entry_id"],
-            "fields": {"project": "verified-fixture-project"},
-            "evidence": {"source": "papers/article-v2.md",
-                         "quote": "Synthetic fixture document."}
-        }, {
-            "entry_id": article["entry_id"],
-            "fields": {"project": "fabricated"},
-            "evidence": {"source": "papers/article-v2.md",
-                         "quote": "text that is not in the source"}
-        }]
+def test_case_1_version_duplicate_multifile(tmp: Path):
+    case = {
+        "case_id": "sim-version-duplicate",
+        "questions": [
+            {"id": "Q1", "question": "What yield should current planning use, and why?"},
+            {"id": "Q2", "question": "Which solvent and temperature were used?"}
+        ],
+        "aliases": {"current-paper": "papers/article-v2.md"},
+        "output_contract": {"inventory": None, "metadata": None, "versions": None, "duplicates": None, "aliases": None, "answers": None, "evidence": None, "status": None, "uncertainties": None, "failures": None, "operations": None, "coverage": None, "permissions": None, "summary": None, "questions": None},
+        "rubric": {"items": ["per-claim anchors", "version handling"]}
     }
-    path = base / "overrides.json"
-    write(path, good)
-    target = base / "override-work"
-    run(["index", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-         "--work-dir", str(target), "--index-dir", str(target),
-         "--overrides", str(path)])
-    report = read(target / "index_meta.json")["override_report"]
-    check(len(report["applied"]) == 1 and len(report["rejected"]) == 1,
-          "override evidence must be source-verified")
-    check(report["applied"][0]["evidence"]["verified"] is True,
-          "accepted override must record verification")
+    inp, work, out = setup(tmp, case, "Answer all supplied questions from the files.")
+    old = "Preprint v1 reports a preliminary yield of 72% in ethanol at 55 C."
+    cur = "Article v2 reports the corrected yield as 68%. The reaction used 2-propanol at 60 C."
+    write(inp / "papers" / "preprint-v1.md", old)
+    write(inp / "papers" / "article-v2.md", cur)
+    write(inp / "copies" / "article-v2-copy.md", cur)
+    write(inp / "admin" / "version-notes.md", "papers/article-v2.md supersedes papers/preprint-v1.md and is the current version for planning.")
+    write(inp / "notes" / "scaleup.md", "For the scale-up handoff, use the corrected 68% value from the current article.")
+    run("prepare", "--input", inp, "--work", work, "--output", out)
+    index = json.loads((work / "index.json").read_text())
+    assert index["summary"]["files_seen"] == 5
+    assert len(index["duplicates"]) == 1
+    states = {x["path"]: x["state"] for x in index["versions"]["items"]}
+    assert states["papers/article-v2.md"] == "current"
+    assert states["papers/preprint-v1.md"] == "superseded"
+    a68 = anchor(index, "corrected yield as 68%", "papers/article-v2.md")
+    ahandoff = anchor(index, "use the corrected 68%", "notes/scaleup.md")
+    asolvent = anchor(index, "2-propanol at 60 C", "papers/article-v2.md")
+    answers = {"answers": [
+        {"question_id": "Q1", "status": "answered", "answer": "Use 68% for current planning; the current article corrects the superseded 72% preprint value.", "claims": [
+            {"text": "The current article reports a corrected yield of 68%.", "anchor_ids": [a68], "version_note": "Administrative note marks article-v2 current."},
+            {"text": "The scale-up handoff also directs planners to use 68%.", "anchor_ids": [ahandoff]}
+        ]},
+        {"question_id": "Q2", "status": "answered", "answer": "The reaction used 2-propanol at 60 C.", "claims": [{"text": "The reaction used 2-propanol at 60 C.", "anchor_ids": [asolvent]}]}
+    ]}
+    write(work / "answers.json", json.dumps(answers))
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "answers.json")
+    run("validate", "--output", out)
+    result = json.loads((out / "result.json").read_text())
+    assert result["status"]["state"] == "success"
+    assert result["rubric"] == case["rubric"]
+    assert set(case["output_contract"]).issubset(result["result"])
+    claims = result["result"]["library_qa"]["answers"][0]["claims"]
+    assert all(c["citations"] for c in claims)
+    assert claims[0]["citations"][0]["version"] == "current"
 
 
-def test_checked_in_example():
-    """The published illustrative JSON must remain executable on its synthetic fixture."""
-    with tempfile.TemporaryDirectory(prefix="rlqa-example-") as td:
-        base = Path(td)
-        input_dir = base / "input"
-        work = base / "work"
-        out = base / "output"
-        shutil.copytree(FIXTURE, input_dir / "library")
-        shutil.copy2(ROOT / "examples" / "case.example.json", input_dir / "case.json")
-        (input_dir / "task.md").write_text("# Synthetic example task\n", encoding="utf-8")
-        (input_dir / "library" / "misc" / "scanned-supplementary.pdf").write_bytes(
-            b"%PDF-1.4\n% SYNTHETIC NO_TEXT_LAYER\n")
-        run(["index", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-             "--work-dir", str(work), "--index-dir", str(work)])
-        shutil.copy2(ROOT / "examples" / "answers.example.json", work / "answers.json")
-        shutil.copy2(ROOT / "examples" / "conflicts.example.json", work / "conflicts.json")
-        summary = json.loads(run(["assemble", "--input", str(input_dir), "--case",
-                                  str(input_dir / "case.json"), "--index-dir", str(work),
-                                  "--answers", str(work / "answers.json"), "--conflicts",
-                                  str(work / "conflicts.json"), "--out-dir", str(out)]).stdout)
-        check(summary["errors"] == 0, "checked-in synthetic example must assemble cleanly")
-        check(summary["conflicts"]["open"] == 0,
-              "checked-in synthetic conflict decisions must cover all candidates")
-        run(["validate", "--input", str(input_dir), "--case", str(input_dir / "case.json"),
-             "--index-dir", str(work), "--result", str(out / "result.json"), "--strict"])
-        check(read(out / "result.json")["case_id"] == "synthetic-example-only",
-              "checked-in example must preserve its synthetic case id")
+def make_docx(path: Path, paragraphs: list[str]):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = "".join("<w:p><w:r><w:t>" + p + "</w:t></w:r></w:p>" for p in paragraphs)
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{body}</w:body></w:document>'
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("word/document.xml", xml)
 
 
-def read_jsonl(path):
-    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()
-            if line.strip()]
+def test_case_2_absence_and_blocked_gap(tmp: Path):
+    case = {
+        "case_id": "sim-absence",
+        "questions": [
+            {"id": "Q1", "question": "What pH was used in the assay?"},
+            {"id": "Q2", "question": "What was the zebrafish acute toxicity endpoint?"}
+        ],
+        "output_contract": {"answers": [], "source_records": [], "file_status": [], "failure_and_recovery": [], "run_status": None}
+    }
+    inp, work, out = setup(tmp, case, "Use actual evidence and refuse unsupported questions.")
+    make_docx(inp / "methods" / "assay.docx", ["The assay buffer was adjusted to pH 7.4 before incubation."])
+    (inp / "supplement.bin").write_bytes(b"\x00\x01\x02not parseable")
+    write(inp / "README.md", "The supplied library contains methods and results only; no animal toxicity study is included.")
+    run("prepare", "--input", inp, "--work", work, "--output", out)
+    index = json.loads((work / "index.json").read_text())
+    aph = anchor(index, "pH 7.4", "methods/assay.docx")
+    ano = anchor(index, "no animal toxicity study", "README.md")
+    answers = {"answers": [
+        {"question_id": "Q1", "status": "answered", "answer": "The assay used pH 7.4.", "claims": [{"text": "The assay buffer was pH 7.4.", "anchor_ids": [aph]}]},
+        {"question_id": "Q2", "status": "refused", "reason": "absent_in_library", "missing": "No zebrafish acute-toxicity experiment or endpoint is present in the supplied library.", "checked_scope": ["all indexed files"], "anchor_ids": [ano], "recovery_action": "Provide the animal-toxicity study or supplement."}
+    ]}
+    write(work / "answers.json", json.dumps(answers))
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "answers.json")
+    result = json.loads((out / "result.json").read_text())
+    # An unrelated unsupported binary remains visible, but a completed answer plus honest absence refusal is success.
+    assert result["status"]["state"] == "success"
+    gaps = result["result"]["library_qa"]["coverage"]["gaps"]
+    assert any(g["path"] == "supplement.bin" for g in gaps)
+    refusal = result["result"]["library_qa"]["answers"][1]["refusal"]
+    assert refusal["reason"] == "absent_in_library"
+    assert refusal["negative_evidence"][0]["file"] == "README.md"
+    run("validate", "--output", out)
+
+
+def test_case_3_contract_and_adversarial_validation(tmp: Path):
+    case = {
+        "case_id": "sim-contract",
+        "questions": [{"id": "Q1", "question": "Which sample concentration is recorded in both files?"}],
+        "output_contract": {
+            "main_result": None,
+            "source_records": [],
+            "document_inventory": {},
+            "version_relationships": {},
+            "duplicate_files": [],
+            "permission_records": [],
+            "change_records": [],
+            "failure_and_recovery": [],
+            "nested": {"custom_required_field": "preserve-me"}
+        },
+        "evaluation_checklist": {"required": ["case_id", "sources", "recovery"]}
+    }
+    inp, work, out = setup(tmp, case, "Return the concentration with citations to both independent files.")
+    write(inp / "results.csv", "sample,concentration\nS1,5 mM\n")
+    write(inp / "lab-note.md", "Independent preparation note: sample S1 concentration was 5 mM.")
+    run("prepare", "--input", inp, "--work", work, "--output", out)
+    index = json.loads((work / "index.json").read_text())
+    a1 = anchor(index, "S1 | 5 mM", "results.csv")
+    a2 = anchor(index, "concentration was 5 mM", "lab-note.md")
+    bad = {"answers": [{"question_id": "Q1", "status": "answered", "answer": "5 mM", "claims": [{"text": "S1 was 5 mM.", "anchor_ids": ["A-fabricated"]}]}]}
+    write(work / "bad.json", json.dumps(bad))
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "bad.json", expect=2)
+    good = {"answers": [{"question_id": "Q1", "status": "answered", "answer": "Both independent files record 5 mM for S1.", "claims": [{"text": "The CSV records S1 at 5 mM.", "anchor_ids": [a1]}, {"text": "The independent lab note also records 5 mM.", "anchor_ids": [a2]}]}]}
+    write(work / "answers.json", json.dumps(good))
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "answers.json")
+    result = json.loads((out / "result.json").read_text())
+    assert result["evaluation_checklist"] == case["evaluation_checklist"]
+    assert result["result"]["nested"]["custom_required_field"] == "preserve-me"
+    assert set(case["output_contract"]).issubset(result["result"])
+    assert len(result["result"]["library_qa"]["answers"][0]["claims"]) == 2
+    run("validate", "--output", out)
 
 
 def main():
-    test_pipeline()
-    test_checked_in_example()
-    print("PASS: %d assertions" % PASSED)
+    with tempfile.TemporaryDirectory(prefix="lean-rlqa-test-") as td:
+        base = Path(td)
+        test_case_1_version_duplicate_multifile(base / "case1")
+        test_case_2_absence_and_blocked_gap(base / "case2")
+        test_case_3_contract_and_adversarial_validation(base / "case3")
+    print("PASS: 3 realistic cases + fabricated-anchor adversarial check")
 
 
 if __name__ == "__main__":

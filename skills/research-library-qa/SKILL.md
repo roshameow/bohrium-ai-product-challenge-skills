@@ -1,176 +1,140 @@
 ---
-name: research-library-qa
-description: Build a deterministic, version-aware index of a research file library and answer questions only through file/version/page-or-paragraph evidence anchors, with duplicate/alias tracking, conflict matrices, explicit no-evidence refusals, and replay manifests. Use for multi-file scientific knowledge-base QA, library repair, source-linked handoff, or questions where unreadable files, scans, permissions, duplicates, and historical versions must remain visible.
+name: lean-research-library-qa
+description: Answer questions over an actual multi-file research library with concise per-claim file/version/paragraph or page citations, exact-copy and explicit-version handling, honest no-evidence refusals, recovery records, and preservation of the supplied result contract. Use for research knowledge-base QA, messy file libraries, duplicate/version-aware retrieval, and source-linked handoff.
 ---
 
-# Research Library QA
+# Lean Research Library QA
 
-Use this Skill when the answer must be independently traceable to the **actual supplied files**, not to filenames, general knowledge, or model memory. Work only under `/app/work`; final artifacts belong under `/app/output`. Save a partial result early, then improve it.
+Produce the useful answer first. Do not build a database, rewrite the library, or review unrelated global conflicts.
 
-## Non-negotiable rules
+## Hard rules
 
-1. Read `/input/case.json`, `/input/task.md`, and actual materials. Preserve `case_id`, every original `output_contract` field, and organizer rubric/checklist blocks.
-2. Never infer content from a filename. Never invent a page, quote, permission, version relation, OCR result, software state, or missing paper.
-3. A key claim is one atomic statement. It needs at least one indexed `anchor_id`; a direct claim also needs an exact source substring in `quote_checks`.
-4. “Current/latest” requires explicit version evidence. Historical text stays visible; it is not silently replaced.
-5. No evidence means an explicit refusal, not a plausible answer. Distinguish `absent_in_index`, `unreadable_or_permission_blocked`, `scan_or_ocr_required`, `unparsed_format`, `conflicting_only`, and `out_of_scope`.
-6. Conflict candidates are prompts for review, not automatic contradictions. Record `confirmed_conflict`, `version_difference`, or `not_conflict` with an explanation and only the candidate's two anchors.
-7. Do not modify `/input`. OCR scratch data is written outside the source directory and removed. Do not make network calls.
+1. Read `/input/case.json`, `/input/task.md`, and the actual supplied files. Never infer scientific content from filenames.
+2. Work only in `/app/work/library-qa`; write final artifacts to `/app/output`; never modify `/input`.
+3. Every factual claim must cite at least one real anchor. The finalizer expands each anchor into **file + version state + page/paragraph/row + exact source quote + hash**.
+4. Treat byte-identical files as copies, not independent evidence. Keep every path visible.
+5. A filename such as `v2` is only a label. Call a version current/superseded only when the case, metadata, or an administrative note says so.
+6. If the checked library does not support a question, explicitly refuse and state what is missing and how to recover it. Do not answer from model memory.
+7. Preserve every supplied `output_contract` field and organizer rubric/checklist block. Keep the answer concise; evidence artifacts carry the detail.
 
-## Runtime procedure
-
-Set the script path once:
+## 1. Prepare once and land an early result
 
 ```bash
-RLQA=/skills/weekly-skill/scripts/rlqa.py
-mkdir -p /app/work/qa /app/output
-python3 "$RLQA" doctor --input /input --case /input/case.json --task /input/task.md
+QA=/skills/weekly-skill/scripts/library_qa.py
+mkdir -p /app/work/library-qa /app/output
+python3 "$QA" prepare \
+  --input /input \
+  --case /input/case.json \
+  --task /input/task.md \
+  --work /app/work/library-qa \
+  --output /app/output
 ```
 
-### 1. Inventory and index actual files
+This immediately writes:
 
-If OCR tools are available and scans are in scope, include `--ocr`; otherwise leave scans explicit.
+- `/app/output/result.json` — honest early `partial` result with the original contract preserved;
+- `/app/output/EVIDENCE_BRIEF.md` — questions plus compact multi-file evidence packets;
+- `/app/output/evidence/inventory.json` — path, bytes, SHA-256, permission, type, extraction status;
+- `/app/output/evidence/anchors.jsonl` — stable source anchors;
+- `/app/output/evidence/retrieval.json` — query terms and ranked hits;
+- `/app/work/library-qa/answers.template.json` — minimal authoring shape.
 
-```bash
-python3 "$RLQA" index \
-  --input /input --case /input/case.json --task /input/task.md \
-  --work-dir /app/work/qa --index-dir /app/work/qa --ocr
-```
+If a relevant PDF is a scan, rerun the same command with `--ocr`. Do not OCR unrelated files merely to eliminate a warning.
 
-Immediately inspect the JSON summary and these files:
+## 2. Inspect the brief, then verify the actual source
 
-- `inventory.json`: path, SHA-256, bytes, permission mode, readability, type detection, status;
-- `documents.json`: canonical document, exact copies, metadata alternatives, extraction method/quality;
-- `aliases.json`: resolved, broken, and ambiguous aliases;
-- `version_graph.json`: families, relations, precedence, cycles, unknown/ambiguous current state;
-- `coverage.json`: unreadable, scan/OCR, unparsed, empty, truncated, and depth-limit gaps;
-- `conflict_candidates.json`: bounded candidate pairs only.
+Read `EVIDENCE_BRIEF.md`. For each question:
 
-If the selected library root is wrong, rerun with `--library /input/<actual-directory>`. Never choose a directory merely because its label looks scientific.
+- use evidence from more than one relevant file when the answer requires synthesis;
+- compare a current source with historical material when versions differ;
+- do not count an exact duplicate as corroboration;
+- inspect the full source/anchor when a short packet is ambiguous;
+- if lexical retrieval misses a paraphrase, search the extracted anchors or actual files directly before refusing.
 
-### 2. Detect questions and retrieve compact evidence
+Do not perform a global review of every numerical difference. Only resolve differences that affect an asked question or requested library repair.
 
-```bash
-python3 "$RLQA" questions \
-  --input /input --case /input/case.json \
-  --out /app/work/qa/questions.json \
-  --template /app/work/qa/answers.template.json
-python3 "$RLQA" retrieve \
-  --index-dir /app/work/qa \
-  --questions /app/work/qa/questions.json \
-  --out-dir /app/work/qa/queries
-```
+## 3. Write a small `answers.json`
 
-If `questions.json` is empty, transcribe only the actual questions from `task.md` into the same schema. Do not invent questions. Retrieval scans indexed anchors and records terms, stages, scope, evidence strength, and zero-hit candidates.
+Create `/app/work/library-qa/answers.json`.
 
-Use `show` before relying on a truncated packet:
-
-```bash
-python3 "$RLQA" show --index-dir /app/work/qa --anchor <anchor_id>
-```
-
-### 3. Review versions, duplicates, aliases, and conflicts
-
-- Exact duplicates merge only by identical SHA-256; every path remains in inventory.
-- Probable duplicates are review items and are never auto-merged.
-- Shared explicit work IDs/DOIs/arXiv bases may form a work family but do **not** establish order.
-- Administrative relations and metadata establish order only when their source locator and quote are retained.
-- A supersedes cycle or multiple current documents makes precedence ambiguous.
-
-Create `/app/work/qa/conflicts.json` from every current candidate:
+Answered question:
 
 ```json
 {
-  "schema": "rlqa-conflicts-1",
-  "case_id": "actual-case-id",
-  "decisions": [{
-    "candidate_id": "cc_...",
-    "decision": "confirmed_conflict",
-    "explanation": "Why these exact anchors conflict rather than describe versions/context.",
-    "evidence": ["anc_left", "anc_right"]
+  "answers": [{
+    "question_id": "Q1",
+    "status": "answered",
+    "answer": "Concise source-linked answer.",
+    "claims": [
+      {
+        "text": "One atomic factual claim.",
+        "anchor_ids": ["A-actual-anchor"],
+        "confidence": "high",
+        "version_note": "Why this version applies, if version-sensitive."
+      }
+    ],
+    "limitations": ["Optional supported boundary or unresolved subpart."]
   }]
 }
 ```
 
-Leave a candidate `open` if it cannot be adjudicated. The run will remain honestly partial.
+Use separate claims when one sentence would require different sources. A claim may cite multiple anchors when it genuinely synthesizes files.
 
-Optional metadata/relation corrections go in `overrides.json` and require a quote that the index can verify in the named source. Fabricated or unresolved evidence is rejected. Re-run `index --overrides ...` before retrieval.
-
-### 4. Write atomic answers or explicit refusals
-
-Write `/app/work/qa/answers.json` using `answers.template.json` and `schemas/answers.schema.json`.
-
-Answered claim:
-
-```json
-{
-  "question_id": "Q1",
-  "question": "Actual question",
-  "answer_status": "answered",
-  "claims": [{
-    "claim_id": "Q1-C1",
-    "text": "One atomic statement, no unsupported extension.",
-    "claim_type": "factual",
-    "support": "direct",
-    "confidence": "high",
-    "version_basis": "Why this version is applicable, if relevant.",
-    "evidence": ["anc_..."],
-    "quote_checks": [{"anchor_id": "anc_...", "quote": "Exact source substring"}]
-  }]
-}
-```
-
-Refusal:
+Unsupported question:
 
 ```json
 {
   "question_id": "Q2",
-  "question": "Actual question",
-  "answer_status": "refused",
-  "refusal": {
-    "reason": "absent_in_index",
-    "missing": "The specific evidence that is absent.",
-    "checked_scope": ["all indexed files"],
-    "queries": ["recorded terms or query receipt"],
-    "negative_evidence": [],
-    "conflict_candidate_ids": [],
-    "recovery_action": "What file/access/OCR/decision would make an answer possible."
-  }
+  "status": "refused",
+  "reason": "absent_in_library",
+  "missing": "The supplied files contain no measured value for the requested endpoint.",
+  "checked_scope": ["all indexed files"],
+  "anchor_ids": ["A-optional-explicit-not-measured-statement"],
+  "recovery_action": "Provide the missing study, supplement, or database export."
 }
 ```
 
-For a scan, unreadable file, or unparsed format, `checked_scope` must name the supporting blocked path (or the entire library). `conflicting_only` must name confirmed conflict IDs. Do not use a blocked file as the reason when it is unrelated to the question.
+Allowed refusal reasons:
 
-### 5. Assemble early, correct, validate, and replay
+- `absent_in_library`
+- `unreadable_or_permission_blocked`
+- `scan_or_ocr_required`
+- `unparsed_format`
+- `conflicting_evidence`
+- `out_of_scope`
 
-```bash
-python3 "$RLQA" assemble \
-  --input /input --case /input/case.json --task /input/task.md \
-  --index-dir /app/work/qa \
-  --answers /app/work/qa/answers.json \
-  --conflicts /app/work/qa/conflicts.json \
-  --audit /app/work/qa/agent_audit.jsonl \
-  --out-dir /app/output
-```
+Use `anchor_ids` when a source explicitly says the requested measurement was not performed; the finalizer records it as negative evidence. Omit it when absence is based on the documented checked scope. Use a blocked-file reason only when that file could materially answer the question. Otherwise use `absent_in_library` and separately report the unrelated gap.
 
-Read the summary and `/app/output/evidence/validation.json`. Any assembly error is a real blocker: correct the answer/conflict record and rerun. Do not merely relabel the run `partial`.
+## 4. Finalize and validate
 
 ```bash
-python3 "$RLQA" validate \
-  --input /input --case /input/case.json --task /input/task.md \
-  --index-dir /app/work/qa --result /app/output/result.json --strict
-python3 "$RLQA" manifest \
-  --input /input --case /input/case.json \
-  --index-dir /app/work/qa --out-dir /app/output --work-dir /app/work/qa \
-  --out /app/output/MANIFEST.json
+python3 "$QA" finalize \
+  --input /input \
+  --case /input/case.json \
+  --work /app/work/library-qa \
+  --answers /app/work/library-qa/answers.json \
+  --output /app/output
+
+python3 "$QA" validate --output /app/output
 ```
 
-Final delivery must include `/app/output/result.json`, evidence artifacts, honest status/uncertainties, and `MANIFEST.json`. Core IDs and sorted JSON are deterministic for unchanged inputs and tool outputs; the manifest excludes itself and uses logical `/input` paths.
+Final outputs include:
 
-## Boundaries
+- `result.json` — original contract fields plus stable `result.library_qa` data;
+- `ANSWER.md` — concise human-readable answer with source links;
+- `evidence/` — inventory, anchors, retrieval, validation;
+- `MANIFEST.json` — hashes of final artifacts.
 
-- Supported directly: UTF-8/fallback text, Markdown, CSV/TSV, JSON/JSONL, rendered HTML, PDF text, optional PDF/image OCR, DOCX, PPTX, XLSX.
-- Legacy office files, archives, encrypted PDFs, missing tools, unreadable files, and exhausted limits remain explicit gaps unless the runtime Agent uses an authorized tool and records the resulting provenance.
-- OCR text is evidence only with its page/image locator and confidence; low confidence lowers claim confidence or requires review.
-- The scripts verify anchors and exact quotes, not scientific entailment. The Agent must keep claims narrow and inspect full source context.
-- Synthetic files under `examples/` demonstrate interfaces only. They are not organizer cases, official answers, or benchmark evidence.
+Correct validation errors and rerun `finalize`. Never hide an invalid claim by changing the overall status to `partial`.
+
+## Status policy
+
+- `success`: every detected question has an anchored answer or an honest `absent_in_library`/`out_of_scope` refusal; unrelated library gaps remain visible but do not downgrade the entire case.
+- `partial`: a requested answer is blocked by access, scan/OCR, unsupported format, unresolved conflict, or authored validation error.
+- Never mark unread or unsupported material as completed.
+
+## Supported inputs and limits
+
+Direct extraction supports UTF-8/fallback text, Markdown, CSV/TSV, JSON/JSONL, HTML/XML, PDF text, DOCX, PPTX, and XLSX. Optional local OCR handles a bounded number of PDF pages. Unsupported, encrypted, over-limit, unreadable, or empty files remain explicit gaps with recovery actions.
+
+The helper is standard-library-only, offline, bounded to 500 files and 30 MB per file, and designed for the official 900-second runtime. It creates no index service and requires only two main commands.

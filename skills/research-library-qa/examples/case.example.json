@@ -1,49 +1,18 @@
 {
-  "case_id": "synthetic-example-only",
-  "title": "Example case for the research-library QA Skill (synthetic)",
-  "library_root": "library",
+  "case_id": "synthetic-minimal-example",
   "questions": [
-    {"id": "Q1", "question": "Which catalyst is used for levulinate ester hydrogenation in the current article?"},
-    {"id": "Q2", "question": "What isolated yield does the current article report for catalyst-X?"},
-    {"id": "Q3", "question": "What yield does the instrument export list for run R2?"},
-    {"id": "Q4", "question": "What is the acute toxicity of catalyst-X in zebrafish embryos?"},
-    {"id": "Q5", "question": "What funding source is stated in the scanned supplementary PDF?"}
+    {"id": "Q1", "question": "Which yield should current planning use?"},
+    {"id": "Q2", "question": "What animal-toxicity endpoint was measured?"}
   ],
-  "documents": [
-    {
-      "path": "data/measurements.csv",
-      "title": "2025 catalyst measurement export",
-      "document_type": "dataset",
-      "year": 2025
-    }
-  ],
-  "aliases": {
-    "ester-paper": "papers/article-v2.md"
-  },
   "output_contract": {
     "inventory": null,
-    "metadata": null,
     "versions": null,
     "duplicates": null,
-    "aliases": null,
     "answers": null,
     "evidence": null,
     "status": null,
     "uncertainties": null,
     "failures": null,
-    "operations": null,
-    "coverage": null,
-    "permissions": null,
-    "summary": null,
-    "questions": null
-  },
-  "rubric": {
-    "rubric_id": "synthetic-example-rubric",
-    "note": "Synthetic checklist used to test verbatim rubric preservation. Not organizer material.",
-    "items": [
-      {"id": "R1", "text": "Every claim cites a resolvable anchor.", "weight": 1},
-      {"id": "R2", "text": "Absent evidence is refused with a reason and scope.", "weight": 1},
-      {"id": "R3", "text": "Version relations are preserved without invention.", "weight": 1}
-    ]
+    "operations": null
   }
 }
