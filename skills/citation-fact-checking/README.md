@@ -65,18 +65,21 @@ python3 check_result.py examples/synthetic_result.json --no-artifact-check
 python3 validate_package.py
 ```
 
-The runtime validator checks structure, controlled labels, finding/claim IDs, evidence fields and status consistency. The package validator checks UTF-8 text-only contents, required files, frontmatter and challenge size limits. It cannot certify quotation fidelity or scientific correctness; those require checking the actual source files.
+The runtime validator checks structure, controlled labels, component-label consistency, numerical/status subrecords, finding/claim IDs, cross-artifact source IDs, evidence fields and honest status. The package validator checks UTF-8 text-only contents, required files, frontmatter and challenge size limits. It cannot certify quotation fidelity or scientific correctness; those require checking the actual source files.
 
 ## Method in brief
 
 1. Freeze the case contract and inventory/hash actual inputs.
 2. Extract page/section/line-addressable text, with OCR fallback and quality labels.
 3. Build a source register with document role, version and publication status.
-4. Split in-scope manuscript statements into atomic claims.
+4. Split in-scope manuscript statements into atomic claims, including separate population, design, direction, magnitude, uncertainty, timeframe and modality propositions where they can fail independently.
 5. Run six facets: factual claims, citation support, method design/reporting, statistics, argument chain, and academic norms.
-6. Write one evidence-linked finding per distinct problem; also preserve checked passes and unassessed items.
-7. Recommend the smallest defensible repair.
-8. Validate machine-readable output and artifact references.
+6. Derive citation labels from an explicit component matrix; preserve direct contradictions instead of averaging them with supporting sources.
+7. Check source version/status as of the relevant date and state its claim-specific impact.
+8. Verify material numbers with values, units, denominators, formula and tolerance, distinguishing percent from percentage points and relative from absolute change.
+9. Write one evidence-linked finding per distinct problem; also preserve checked passes and unassessed items.
+10. Recommend the smallest defensible repair, leaving replacement prose empty when a material premise remains unresolved.
+11. Validate machine-readable output, cross-artifact claim/source IDs and honest status.
 
 ## Safety and limits
 

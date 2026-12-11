@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parent
 REQUIRED = {
     "SKILL.md",
     "SUBMISSION.md",
+    "MANIFEST.txt",
     "README.md",
     "audit-rules.md",
     "output-contract.md",
@@ -84,6 +86,33 @@ def main() -> int:
                 json.loads(path.read_text(encoding="utf-8"))
             except json.JSONDecodeError as exc:
                 errors.append(f"{rel}: invalid JSON: {exc}")
+
+    manifest = ROOT / "MANIFEST.txt"
+    if manifest.exists():
+        declared: dict[str, str] = {}
+        for lineno, line in enumerate(manifest.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            parts = line.split(None, 1)
+            if len(parts) != 2 or not parts[1].startswith("./"):
+                errors.append(f"MANIFEST.txt:{lineno}: expected '<sha256>  ./relative/path'")
+                continue
+            digest, rel = parts[0], parts[1][2:]
+            if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                errors.append(f"MANIFEST.txt:{lineno}: invalid SHA-256")
+                continue
+            if rel in declared:
+                errors.append(f"MANIFEST.txt:{lineno}: duplicate path {rel}")
+            declared[rel] = digest
+        expected = sorted(rel for rel in rels if rel != "MANIFEST.txt")
+        if sorted(declared) != expected:
+            errors.append("MANIFEST.txt: path set does not exactly match package files excluding MANIFEST.txt")
+        for rel, digest in declared.items():
+            path = ROOT / rel
+            if path.is_file():
+                actual = hashlib.sha256(path.read_bytes()).hexdigest()
+                if actual != digest:
+                    errors.append(f"MANIFEST.txt: digest mismatch for {rel}")
 
     checker = ROOT / "check_result.py"
     example = ROOT / "examples/synthetic_result.json"

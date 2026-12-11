@@ -38,6 +38,22 @@ For every case, create `/app/output/result.json` and, unless the case contract f
 10. **Record failures.** Extraction errors, inaccessible sources, OCR uncertainty, ambiguous references and conflicting versions belong in the output, not only in hidden reasoning.
 11. **Avoid double counting.** One underlying defect gets one primary finding with secondary categories, not duplicate findings.
 12. **Protect private material.** Do not upload local unpublished text to external services unless the case explicitly permits it. Prefer local extraction and identifier-only metadata queries.
+13. **Make the decision inspectable.** For every citation verdict, expose the component-level comparison that produced it; for every numerical verdict, expose the values, units, formula and tolerance; for every version/status verdict, expose the authoritative status record and its effect on the audited claim.
+14. **Unresolved means unresolved.** Do not write a corrected replacement sentence, `verified`, or `success` when a material source, locator, unit, denominator, version relation or status premise remains unavailable.
+
+## Evaluator-visible minimum record
+
+A concise report is acceptable, but the evidence chain must be explicit. For each audited cited claim, preserve either in `result.json` or the claim ledger:
+
+- one atomic proposition and its manuscript locator/quote;
+- the cited source identity and exact version used;
+- component checks for population/object, design, outcome, direction, magnitude, uncertainty, timeframe/context and modality when applicable;
+- a source quote and locator for every semantic verdict;
+- a final label derived by the aggregation rules in `audit-rules.md`;
+- any contradiction, missing premise or unresolved component;
+- the smallest repair that does not exceed the evidence.
+
+Do not hide these decisions only in narrative prose. The machine-readable record is the review substrate; `review_report.md` is its readable projection.
 
 ## Phase 0 — Read the contract and save an honest checkpoint
 
@@ -122,6 +138,15 @@ Extract every in-scope checkable manuscript claim. Prioritize claims that are:
 
 For a compound sentence, create one ledger item per proposition. Preserve the complete sentence as context but audit each proposition separately.
 
+Use this decomposition test before assigning an ID:
+
+1. Split coordinated clauses joined by *and/or/but/while*, unless they express one inseparable measurement.
+2. Split distinct population, intervention/exposure, outcome, direction, magnitude, timeframe and causal/modal assertions.
+3. Split a numerical estimate from its uncertainty, denominator and comparison when each can fail independently.
+4. Resolve pronouns and terms such as “this improvement” into a self-contained proposition without changing meaning.
+5. Keep qualifiers such as “in mice”, “at 12 weeks”, “after adjustment”, “may”, “associated with” and “caused” inside the atomic claim; they are not optional context.
+6. If one sentence cites multiple sources, record which source is offered for which component. Do not let support for separate components silently combine into support for the whole proposition.
+
 Each ledger item should contain:
 
 ```json
@@ -171,15 +196,30 @@ For each atomic cited claim:
    - uncertainty;
    - timeframe/context;
    - causal or modal strength.
-5. Assign exactly one support label:
+   Record each applicable dimension as `match`, `narrower`, `broader`, `different`, `opposite`, `missing_in_source`, or `unresolved`, with the source evidence reference used.
+5. Derive exactly one support label using `audit-rules.md`, rather than choosing by overall impression:
    - `fully_supported`;
    - `partially_supported`;
    - `not_supported`;
    - `contradicted`;
    - `not_verifiable`.
 6. State which components match and which do not. Citation presence alone is never evidence of support.
+7. For multiple citations, evaluate each source separately first. Combine support only when the manuscript clearly uses the sources collectively and their evidence is compatible; preserve source-specific failures and contradictions.
+8. If one authoritative source directly conflicts with the claim while another supports it, do not average the conflict away. Report the scope/version difference, mark the proposition disputed or contradicted as warranted, and state what determines current applicability.
 
 A review article citing a primary study can support a broad background statement, but a precise number or method claim should be checked against the primary source when available. A source's own citation does not automatically transfer support to the manuscript.
+
+### Source version, status and currentness checkpoint
+
+For every source material to a finding, record an `as_of` date derived from the case cutoff or runtime date, then distinguish:
+
+- bibliographic identity from semantic support;
+- preprint, accepted manuscript, version of record and later version;
+- original article from correction/retraction/withdrawal notice;
+- status at the manuscript's relevant date from current status at audit time;
+- status existence from status impact on this particular claim.
+
+Use authoritative records in this order when available: publisher/Crossmark notice, registry record linked to the article, Crossref/PubMed update relation, then other reliable metadata. Search snippets and third-party summaries are leads only. If version relation or current status cannot be confirmed, use `needs_verification`; do not silently assume the newest-looking item is authoritative.
 
 ### B. Factual and numerical consistency
 
@@ -194,6 +234,16 @@ Check:
 - whether a fact is current for the relevant cutoff date.
 
 Use calculations when the necessary data are supplied. Record formula, inputs, units and output. Do not reconstruct unavailable raw data or claim a recomputation you did not perform.
+
+For every material numeric check, create a compact numeric ledger containing:
+
+- reported value, comparator/baseline, denominator and original unit;
+- normalized value/unit only when the conversion is explicit and reversible;
+- formula and substituted inputs;
+- expected value, stated rounding/tolerance rule and observed difference;
+- result: `consistent`, `rounding_only`, `mismatch`, or `unresolved`.
+
+Explicitly distinguish percentage from percentage points, relative from absolute change, mean from median, SD from SE/CI, adjusted from unadjusted estimates, and per-unit from total quantities. Never compare bare numbers whose dimensions, populations or denominators differ. A conversion with an unknown basis remains unresolved.
 
 Classify an internal mismatch separately from an externally false claim. If two supplied sources conflict, report the conflict and version/date context rather than choosing silently.
 
@@ -272,7 +322,7 @@ Create one finding per distinct problem. Required finding fields:
 {
   "finding_id": "F001",
   "primary_category": "citation_support",
-  "secondary_categories": ["logic"],
+  "secondary_categories": ["argument_chain"],
   "finding_type": "citation_mismatch",
   "disposition": "confirmed_problem",
   "severity": "major",
@@ -288,13 +338,30 @@ Create one finding per distinct problem. Required finding fields:
     "source_id": "R1",
     "locator": "...",
     "quote": "...",
+    "extraction_quality": "native|ocr_verified|ocr_uncertain|manual_visual|metadata",
     "access": "local_file|publisher|metadata_api",
     "accessed_at": "..."
   }],
   "citation_support": {
     "label": "partially_supported",
     "matched_components": ["population", "direction"],
-    "unmatched_components": ["causal strength", "magnitude"]
+    "unmatched_components": ["population scope"],
+    "component_checks": [
+      {
+        "component": "population",
+        "manuscript_value": "all enrolled adults",
+        "source_value": "one clinic's enrolled adults",
+        "verdict": "broader",
+        "evidence_refs": ["comparison_evidence[0]"]
+      },
+      {
+        "component": "direction",
+        "manuscript_value": "increased",
+        "source_value": "increased",
+        "verdict": "match",
+        "evidence_refs": ["comparison_evidence[0]"]
+      }
+    ]
   },
   "reasoning": "Why the quoted evidence warrants this disposition and no stronger one.",
   "revision": {
@@ -308,7 +375,15 @@ Create one finding per distinct problem. Required finding fields:
 }
 ```
 
-If the source is unavailable, do not populate a semantic support label from guesswork. Use `disposition: "needs_verification"`, `verification_state: "unverified"`, explain attempted access, and specify the evidence needed.
+If the source is unavailable, do not populate a semantic support label from guesswork. Use `citation_support.label: "not_verifiable"`, `disposition: "needs_verification"`, `verification_state: "unverified"`, explain attempted access, leave unsupported replacement prose empty, and specify the evidence needed.
+
+Required when the finding is a citation finding, and otherwise when applicable:
+
+- `citation_support.component_checks` — component, manuscript value, source value, verdict and nonempty evidence references;
+- `source_status` — checked-as-of date, source version, authoritative status, status evidence and claim-specific impact;
+- `numeric_check` — expression/formula, inputs with units, expected/reported values, tolerance and result.
+
+These records do not replace short verbatim quotes and locators; they show how the quotes yielded the verdict.
 
 ### Passes and unassessed items
 

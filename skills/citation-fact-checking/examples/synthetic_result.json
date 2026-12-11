@@ -1,7 +1,7 @@
 {
   "case_id": "SYNTHETIC-DEMO-001",
   "result": {
-    "summary": "The fictional citation supports a positive association in one cultivar but not causation, a 25% magnitude, or generalization to all cultivars. No additional defect was forced in facets for which the synthetic material supplies no contrary evidence.",
+    "summary": "The fictional source supports a positive association in one cultivar but directly conflicts with the manuscript causal wording and 25% value, and supports only a narrower population than all cultivars. The three atomic propositions are reported separately.",
     "materials_reviewed": [
       {
         "source_id": "M1",
@@ -21,23 +21,203 @@
       }
     ],
     "coverage": {
-      "factual_claims": {"state": "complete", "checked": 3, "notes": "Magnitude, population and direction checked against R1."},
-      "citation_support": {"state": "complete", "checked": 3, "notes": "Three atomic cited propositions checked."},
-      "method_design": {"state": "complete", "checked": 1, "notes": "Observational design compared with causal wording."},
-      "statistical_reporting": {"state": "complete", "checked": 1, "notes": "Magnitude and interval in the fictional source compared with the manuscript."},
-      "argument_chain": {"state": "complete", "checked": 2, "notes": "Causal and population generalization links checked."},
-      "academic_norms": {"state": "complete", "checked": 1, "notes": "No applicable norm defect can be assessed from this deliberately narrow synthetic task; applicability was explicitly checked."}
+      "factual_claims": {
+        "state": "complete",
+        "checked": 3,
+        "notes": "Magnitude, population and direction checked against R1."
+      },
+      "citation_support": {
+        "state": "complete",
+        "checked": 3,
+        "notes": "Three atomic cited propositions checked."
+      },
+      "method_design": {
+        "state": "complete",
+        "checked": 1,
+        "notes": "Observational design compared with causal wording."
+      },
+      "statistical_reporting": {
+        "state": "complete",
+        "checked": 1,
+        "notes": "Magnitude and interval in the fictional source compared with the manuscript."
+      },
+      "argument_chain": {
+        "state": "complete",
+        "checked": 2,
+        "notes": "Causal and population generalization links checked."
+      },
+      "academic_norms": {
+        "state": "complete",
+        "checked": 1,
+        "notes": "No applicable norm defect can be assessed from this deliberately narrow synthetic task; applicability was explicitly checked."
+      }
     },
     "findings": [
       {
         "finding_id": "F001",
         "primary_category": "citation_support",
-        "secondary_categories": ["factual_claims", "method_design", "argument_chain"],
+        "secondary_categories": [
+          "method_design",
+          "argument_chain"
+        ],
         "finding_type": "citation_mismatch",
         "disposition": "confirmed_problem",
         "severity": "major",
-        "title": "The cited observational excerpt does not support causation, 25%, or all-cultivar generalization",
-        "claim_ids": ["C001", "C002", "C003"],
+        "title": "The observational source directly conflicts with the causal wording",
+        "claim_ids": [
+          "C001"
+        ],
+        "manuscript_evidence": [
+          {
+            "source_id": "M1",
+            "locator": "synthetic-manuscript.txt lines 3-4",
+            "quote": "higher lamp intensity caused a 25% increase in leaf area in all tomato cultivars (R1)",
+            "extraction_quality": "native"
+          }
+        ],
+        "comparison_evidence": [
+          {
+            "source_id": "R1",
+            "locator": "synthetic-source.txt lines 10-13",
+            "quote": "Lamp intensity was positively associated with leaf area. The adjusted model estimated a 12% difference (95% CI 2% to 22%). Because exposure was not randomized, causal effects cannot be inferred.",
+            "extraction_quality": "native",
+            "access": "local_file",
+            "accessed_at": null
+          }
+        ],
+        "citation_support": {
+          "label": "contradicted",
+          "matched_components": [],
+          "unmatched_components": [
+            "causal strength"
+          ],
+          "component_checks": [
+            {
+              "component": "modality",
+              "manuscript_value": "caused",
+              "source_value": "causal effects cannot be inferred",
+              "verdict": "opposite",
+              "evidence_refs": [
+                "comparison_evidence[0]"
+              ]
+            }
+          ]
+        },
+        "reasoning": "The manuscript asserts causation, while R1 explicitly says the observational design cannot support causal effects.",
+        "revision": {
+          "action": "narrow_claim",
+          "minimal_change": "Replace causal language with association language.",
+          "replacement_text": "Higher lamp intensity was associated with greater leaf area in the observational survey (R1).",
+          "evidence_needed": []
+        },
+        "confidence": "high",
+        "verification_state": "verified"
+      },
+      {
+        "finding_id": "F002",
+        "primary_category": "citation_support",
+        "secondary_categories": [
+          "factual_claims",
+          "statistical_reporting"
+        ],
+        "finding_type": "numerical_error",
+        "disposition": "confirmed_problem",
+        "severity": "major",
+        "title": "The cited estimate is 12%, not 25%",
+        "claim_ids": [
+          "C002"
+        ],
+        "manuscript_evidence": [
+          {
+            "source_id": "M1",
+            "locator": "synthetic-manuscript.txt lines 3-4",
+            "quote": "higher lamp intensity caused a 25% increase in leaf area in all tomato cultivars (R1)",
+            "extraction_quality": "native"
+          }
+        ],
+        "comparison_evidence": [
+          {
+            "source_id": "R1",
+            "locator": "synthetic-source.txt lines 10-13",
+            "quote": "Lamp intensity was positively associated with leaf area. The adjusted model estimated a 12% difference (95% CI 2% to 22%). Because exposure was not randomized, causal effects cannot be inferred.",
+            "extraction_quality": "native",
+            "access": "local_file",
+            "accessed_at": null
+          }
+        ],
+        "citation_support": {
+          "label": "contradicted",
+          "matched_components": [],
+          "unmatched_components": [
+            "magnitude"
+          ],
+          "component_checks": [
+            {
+              "component": "magnitude",
+              "manuscript_value": "25%",
+              "source_value": "12% (95% CI 2% to 22%)",
+              "verdict": "different",
+              "evidence_refs": [
+                "comparison_evidence[0]"
+              ]
+            }
+          ]
+        },
+        "numeric_check": {
+          "expression": "25% - 12% = 13 percentage points",
+          "inputs": [
+            {
+              "name": "manuscript_estimate",
+              "value": 25,
+              "unit": "%"
+            },
+            {
+              "name": "source_adjusted_estimate",
+              "value": 12,
+              "unit": "%"
+            }
+          ],
+          "reported": {
+            "value": 25,
+            "unit": "%"
+          },
+          "expected": {
+            "value": 12,
+            "unit": "%"
+          },
+          "basis": {
+            "population": "the one tomato cultivar studied by R1",
+            "comparator": "the adjusted comparison reported by R1",
+            "denominator": "not applicable: R1 reports an adjusted percentage estimate directly"
+          },
+          "tolerance": "Exact reported estimates; no rounding rule can bridge 13 percentage points.",
+          "difference": "13 percentage points",
+          "result": "mismatch"
+        },
+        "reasoning": "R1 reports an adjusted 12% estimate with a 95% CI of 2% to 22%; 25% is outside the quoted estimate and cannot be explained by rounding.",
+        "revision": {
+          "action": "correct_value",
+          "minimal_change": "Use the cited estimate and uncertainty.",
+          "replacement_text": "Higher lamp intensity was associated with 12% greater leaf area (95% CI 2% to 22%; R1).",
+          "evidence_needed": []
+        },
+        "confidence": "high",
+        "verification_state": "verified"
+      },
+      {
+        "finding_id": "F003",
+        "primary_category": "citation_support",
+        "secondary_categories": [
+          "factual_claims",
+          "argument_chain"
+        ],
+        "finding_type": "citation_mismatch",
+        "disposition": "confirmed_problem",
+        "severity": "major",
+        "title": "One studied cultivar does not support an all-cultivar generalization",
+        "claim_ids": [
+          "C003"
+        ],
         "manuscript_evidence": [
           {
             "source_id": "M1",
@@ -66,51 +246,73 @@
         ],
         "citation_support": {
           "label": "partially_supported",
-          "matched_components": ["positive direction", "greenhouse plots", "six-week timeframe"],
-          "unmatched_components": ["causal strength", "25% magnitude", "all-cultivar population"]
+          "matched_components": [
+            "tomato cultivar",
+            "leaf-area direction"
+          ],
+          "unmatched_components": [
+            "all-cultivar scope"
+          ],
+          "component_checks": [
+            {
+              "component": "population",
+              "manuscript_value": "all tomato cultivars",
+              "source_value": "one tomato cultivar",
+              "verdict": "broader",
+              "evidence_refs": [
+                "comparison_evidence[1]"
+              ]
+            },
+            {
+              "component": "direction",
+              "manuscript_value": "increase in leaf area",
+              "source_value": "positive association with leaf area",
+              "verdict": "match",
+              "evidence_refs": [
+                "comparison_evidence[0]"
+              ]
+            }
+          ]
         },
-        "reasoning": "R1 reports a positive association, but explicitly rejects causal inference, estimates 12% rather than 25%, and studies one cultivar rather than all cultivars. These are material components of the manuscript claim.",
+        "reasoning": "R1 supports the direction for its one studied cultivar, but not a universal statement covering all tomato cultivars.",
         "revision": {
           "action": "narrow_claim",
-          "minimal_change": "Replace the causal, numerical and universal statement with the association, estimate and one-cultivar scope actually reported by R1.",
-          "replacement_text": "In a six-week observational survey of 40 greenhouse plots containing one tomato cultivar, higher lamp intensity was associated with 12% greater leaf area (95% CI 2% to 22%; R1).",
+          "minimal_change": "Limit the population to the studied cultivar unless broader evidence is supplied.",
+          "replacement_text": "In the one tomato cultivar studied, higher lamp intensity was associated with greater leaf area (R1).",
           "evidence_needed": []
         },
         "confidence": "high",
         "verification_state": "verified"
       }
     ],
-    "checks_passed": [
-      {
-        "check_id": "P001",
-        "facet": "citation_support",
-        "claim_id": "C001",
-        "basis": "R1 supports the direction of association and six-week greenhouse context.",
-        "evidence": ["M1 lines 3-4", "R1 lines 10-13"]
-      }
-    ],
+    "checks_passed": [],
     "not_assessed": [],
-    "priorities": ["Revise the claim before use; do not retain causal or all-cultivar wording without new evidence."]
+    "priorities": [
+      "Replace causal wording, correct the estimate to 12% with its interval, and limit the population to the one studied cultivar."
+    ]
   },
   "evidence": {
     "source_register": "evidence/source_register.json",
     "claim_ledger": "evidence/claim_ledger.json",
     "audit_log": "evidence/audit_log.jsonl",
     "locator_map": "evidence/locator_map.md",
-    "artifacts": ["review_report.md", "change_log.md"],
+    "artifacts": [
+      "review_report.md",
+      "change_log.md"
+    ],
     "method": "source-bound atomic-claim audit",
     "generated_at": "2026-12-09T00:00:00Z"
   },
   "status": {
     "state": "success",
-    "message": "The deliberately narrow synthetic task and all stated facets were checked against the complete fictional excerpts. This status does not describe any official case."
+    "message": "The deliberately narrow synthetic task and all stated facets were checked against the complete fictional excerpts; each atomic proposition has one outcome route. This status does not describe any official case."
   },
   "uncertainties": [],
   "change_log": [
     {
       "artifact": "examples/synthetic_result.json",
-      "action": "created",
-      "description": "Synthetic contract-validation example; not an official answer."
+      "action": "updated",
+      "description": "Synthetic atomic-claim contract example with separate causal, numerical and population findings; not an official answer."
     }
   ]
 }
