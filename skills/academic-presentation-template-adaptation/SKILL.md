@@ -13,42 +13,31 @@ Produce as many as the case permits:
 
 - `presentation.pptx`: editable, target-template-native deck;
 - `presentation.pdf` and `previews/slide-XX.png`;
-- `source-index.json` and `case-discovery.json`: recursive input discovery, hashes, case references, and staged target/source decisions;
-- `deck-inventory.json`: every target master/layout/theme plus source-deck semantic units and fallback needs;
+- `source-index.json`: hashes and stable locators for every used source;
+- `deck-inventory.json`: target layouts/theme plus source-deck semantic units;
 - `slide-plan.json`: role, claim, sources, uncertainty, notes, and mappings;
 - `evidence-map.json`: page-level provenance and layout decisions;
 - `content-preservation-ledger.json`: every starting-deck unit mapped, reasoned omission, nonsemantic, or unmapped;
-- `change-log.json`, `speaker-notes.json`, `run-report.json`, `render-manifest.json`, `validation-report.json`, `contract-status.json`;
-- `result.json` with `case_id`, honest status, every required original `output_contract` field, artifact paths, sources, uncertainties, limitations, and changes.
+- `change-log.json`, `speaker-notes.json`, `run-report.json`, `render-manifest.json`, `validation-report.json`;
+- `result.json` with `case_id`, honest status, all original `output_contract` fields, artifact paths, sources, uncertainties, limitations, and changes.
 
 Never call a run complete if rendering is missing, source units remain unmapped, scientific claims lack locators, or blocking validation remains.
 
 ## Phase 0 — read the frozen contract
 
-Run the bounded bootstrap first, before long reading or rendering:
-
-```bash
-python /skills/weekly-skill/case_pipeline.py prepare \
-  --input /input --work /app/work --output /app/output
-```
-
-This recursively resolves case references, profiles every presentation, stages the best-supported files as `/app/work/staged/target.pptx` and optional `starting.pptx`, writes `source-index.json`/`case-discovery.json`, and immediately saves an honest partial `/app/output/result.json` with the original output-contract fields.
-
-Then:
-
-1. Read `/input/case.json`, the referenced task file, every provided material, `case-discovery.json`, and `environment/resources.yaml`.
-2. Verify the staged target/source choices; override them when the case semantics disagree with the classifier.
-3. Copy every field name from `output_contract`; do not replace the contract with this Skill's suggested schema.
-4. Record audience, duration, language, fixed slide count, required sections, allowed omissions, and full-source rules.
-5. If the target template or required source is absent/corrupt, keep the early evidence bundle and return `partial`; do not fabricate compliance.
+1. Read `/input/case.json`, the referenced task file, every provided material, and `environment/resources.yaml`.
+2. Copy every field name from `output_contract`; do not replace the contract with this Skill's suggested schema.
+3. Record audience, duration, language, fixed slide count, required sections, template, starting deck, allowed omissions, and full-source rules.
+4. Enumerate input path, media type, byte size, and SHA-256 in `/app/work/source-index.json`.
+5. If the target template or required source is absent/corrupt, preserve the evidence plan and return `partial`; do not fabricate compliance.
 
 ## Phase 1 — inspect before editing
 
 Run the bundled inventory tool:
 
 ```bash
-python /skills/weekly-skill/inspect_template.py /app/work/staged/target.pptx \
-  --source-deck /app/work/staged/starting.pptx \
+python /skills/weekly-skill/inspect_template.py /app/work/target.pptx \
+  --source-deck /app/work/starting.pptx \
   --include-installed-fonts \
   --output /app/work/deck-inventory.json
 ```
@@ -57,23 +46,10 @@ Omit `--source-deck` only for genuine paper-to-new-deck cases.
 
 The inventory exposes:
 
-- all target masters and all of their layouts (not only the first master), placeholder indices/types/geometry, insertion compatibility, and semantic capabilities;
+- slide size, target master/layout names, placeholder indices/types/geometry and semantic capabilities;
 - theme color scheme and major/minor/East-Asian font tokens;
-- every source slide's inferred role and every shape as `S###-U###`, plus notes as `S###-N001`;
-- editable text, table cells/merges, chart categories/series/workbook hashes, image hashes, groups, SmartArt/equation/OLE flags, notes, and original layout/master.
-
-If any content-bearing unit says `fallback_required`, render the **source deck** before adaptation so the adapter can crop only that object rather than flattening a whole slide:
-
-```bash
-python /skills/weekly-skill/render_deck.py \
-  --pptx /app/work/staged/starting.pptx \
-  --pdf /app/work/source-render.pdf \
-  --png-dir /app/work/source-previews \
-  --manifest /app/work/source-render-manifest.json \
-  --backend auto --timeout 120
-```
-
-If no renderer exists, keep those units unmapped, record the missing dependency, and remain partial; never call them decorative.
+- every source slide's inferred role and every shape as `S###-U###`;
+- editable text, table cells, chart categories/series, image hashes, notes, and original layout/master.
 
 Do not continue from filenames alone. For PDF sources, extract text and render pages; inspect figures/captions visually. OCR only where necessary and record uncertainty.
 
@@ -128,9 +104,8 @@ Every block still needs page-level scientific locators in `sources`.
 
 ```bash
 python /skills/weekly-skill/adapt_deck.py \
-  --template /app/work/staged/target.pptx \
-  --source-deck /app/work/staged/starting.pptx \
-  --source-preview-dir /app/work/source-previews \
+  --template /app/work/target.pptx \
+  --source-deck /app/work/starting.pptx \
   --plan /app/work/slide-plan.json \
   --output /app/output/presentation.pptx \
   --evidence-map /app/output/evidence-map.json \
@@ -143,16 +118,15 @@ python /skills/weekly-skill/adapt_deck.py \
 The adapter:
 
 1. opens the supplied target PPTX and retains its package, masters, layouts, theme, and recurring graphics;
-2. scores layouts across every target master by requested name, semantic role, placeholder capabilities, and stable per-role reuse;
-3. creates every page from a target layout/master and records the exact master/layout pair;
-4. inserts text/pictures/charts/tables into compatible target placeholders when possible, then uses weighted nonoverlapping geometry fallbacks;
+2. scores target layouts by requested name, semantic role, placeholder capabilities, and stable per-role reuse;
+3. creates every page from a target layout/master;
+4. uses target placeholder geometry when available and normalized target-page geometry otherwise;
 5. writes new text with target major/minor/East-Asian theme fonts instead of fixed personal fonts;
 6. recreates text, tables, and supported charts as editable PowerPoint objects;
 7. aspect-fits images without stretching;
-8. applies a bounded font/geometry repair staircase (compatible placeholder → weighted text/visual reflow → 14 pt minimum) and emits unresolved overflow instead of hiding it;
-9. preserves source notes by default, records image/chart asset hashes, and writes evidence, layout decisions, repair attempts, and a source-unit preservation ledger;
-10. raster-preserves unsupported groups/SmartArt/equations from source previews when available, explicitly recording editability loss;
-11. exits nonzero and reports `partial` if content is unmapped, assets are missing, overflow remains, or raster fallback was not explicitly allowed by the actual case.
+8. applies a readable font-size staircase and emits overflow risk instead of shrinking below 14 pt;
+9. writes notes, evidence, layout decisions, and a source-unit preservation ledger;
+10. exits nonzero and reports `partial` if content is unmapped, assets are missing, or estimated overflow remains.
 
 A nonzero partial exit is evidence, not permission to discard artifacts. Inspect `run-report.json`, revise plan/layout/content, and rerun.
 
@@ -207,24 +181,14 @@ python /skills/weekly-skill/validate_deck.py \
   --speaker-notes /app/output/speaker-notes.json \
   --evidence-map /app/output/evidence-map.json \
   --preservation-ledger /app/output/content-preservation-ledger.json \
-  --render-manifest /app/output/render-manifest.json \
   --output /app/output/validation-report.json
 ```
 
-The validator blocks on changed template theme/master parts, output layouts not belonging to the target master/layout set, out-of-bounds objects, significant visible-shape collisions, estimated text overflow, missing notes/evidence or asset provenance, unmapped source content/notes, unapproved raster editability loss, partial render state, blank/missing renders, and page-count mismatch. It emits concrete repair suggestions. Font discovery and role-layout inconsistency are warnings requiring visual review. Technical validation does not certify scientific correctness; the page-level source review remains mandatory.
+The validator blocks on changed template theme/master parts, out-of-bounds objects, significant visible-shape collisions, estimated text overflow, missing notes/evidence, unmapped source content, blank/missing renders, and page-count mismatch. Font discovery and role-layout inconsistency are warnings requiring visual review. Technical validation does not certify scientific correctness; the page-level source review remains mandatory.
 
 ## Phase 7 — honest `result.json`
 
-Finalize from actual sidecars; do not hand-wave status or omit organizer fields:
-
-```bash
-python /skills/weekly-skill/case_pipeline.py finalize \
-  --case /input/case.json --output /app/output
-```
-
-Use `--draft /app/work/result-draft.json` only for case-specific scientific fields the Agent must author. The finalizer respects `additionalProperties: false`, fills known aliases, writes `contract-status.json`, and downgrades a nominally complete run when a required contract field is unresolved.
-
-At minimum retain:
+Start from the case's actual `output_contract` and preserve every required key. Add only fields the contract allows. At minimum retain:
 
 - `case_id` and `status: complete|partial|failed`;
 - editable and rendered artifact paths;
@@ -247,16 +211,15 @@ A pretty deck without verifiable science is not complete. A valid JSON file with
 - Missing font → select an installed, metrically reasonable fallback for Latin and CJK separately; record it, rerender, inspect wrapping.
 - Source conflict → cite both locations and expose uncertainty; do not choose silently.
 - Missing figure → retain locator and labeled gap only if permitted; never substitute an unrelated image.
-- Overflow/collision → inspect validator repair suggestions; rerun the bounded loop with a compatible alternate layout, shorter source-faithful wording, or changed block order. Keep 14 pt minimum and rerender after every repair.
+- Overflow/collision → shorten without changing fact, split/merge within fixed count, or choose another target layout; rerender.
 - Renderer failure → retain PPTX/logs, mark partial, do not fabricate PDF/PNG.
 - Unsupported chart/SmartArt/group/equation → do not label it decorative automatically; preserve or explicitly omit it, record editability loss, and keep status partial until resolved.
 - Renderer rejects generated notes parts → keep `speaker-notes.json`, compile a visually identical render copy with `--no-embed-notes`, and record that the editable primary copy still carries the intended notes policy.
 
 ## Bundled tools
 
-- `case_pipeline.py`: recursive source/template discovery, early partial result, exact output-contract finalization.
-- `inspect_template.py`: all-master template/theme/placeholder and source-unit inventory.
-- `adapt_deck.py`: semantic layout compilation, compatible-placeholder insertion, editable transfer, and object-level raster fallback.
+- `inspect_template.py`: template/theme/placeholder and source-unit inventory.
+- `adapt_deck.py`: semantic layout compilation and editable transfer.
 - `render_deck.py`: bounded PDF/PNG/contact-sheet rendering with manifest.
 - `validate_deck.py`: inheritance, preservation, geometry, font, and render checks.
 - `validate_package.py`: submission package limits and frontmatter audit.
