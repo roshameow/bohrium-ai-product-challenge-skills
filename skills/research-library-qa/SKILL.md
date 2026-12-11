@@ -45,8 +45,8 @@ If a relevant PDF is a scan, rerun the same command with `--ocr`. Do not OCR unr
 
 Read `EVIDENCE_BRIEF.md`. For each question:
 
-- use evidence from more than one relevant file when the answer requires synthesis; the packet shows the strongest hit from each independent path before extra same-file context;
-- compare a current source with historical material when versions differ, and cite a current anchor when the question asks for the current/latest answer;
+- use evidence from more than one relevant file when the answer requires synthesis;
+- compare a current source with historical material when versions differ;
 - do not count an exact duplicate as corroboration;
 - inspect the full source/anchor when a short packet is ambiguous;
 - if lexical retrieval misses a paraphrase, search the extracted anchors or actual files directly before refusing.
@@ -103,7 +103,7 @@ Allowed refusal reasons:
 - `conflicting_evidence`
 - `out_of_scope`
 
-Use `anchor_ids` when a source explicitly says the requested measurement was not performed; the finalizer records it as negative evidence. Omit it when absence is based on the documented checked scope. Every refusal must provide `checked_scope`. For `unreadable_or_permission_blocked`, `scan_or_ocr_required`, or `unparsed_format`, also provide `blocked_paths` naming actual relevant inventory gaps. `conflicting_evidence` needs anchors from at least two distinct files. Otherwise use `absent_in_library` and separately report unrelated gaps.
+Use `anchor_ids` when a source explicitly says the requested measurement was not performed; the finalizer records it as negative evidence. Omit it when absence is based on the documented checked scope. Use a blocked-file reason only when that file could materially answer the question. Otherwise use `absent_in_library` and separately report the unrelated gap.
 
 ## 4. Finalize and validate
 
@@ -137,4 +137,4 @@ Correct validation errors and rerun `finalize`. Never hide an invalid claim by c
 
 Direct extraction supports UTF-8/fallback text, Markdown, CSV/TSV, JSON/JSONL, HTML/XML, PDF text, DOCX, PPTX, and XLSX. Optional local OCR handles a bounded number of PDF pages. Unsupported, encrypted, over-limit, unreadable, or empty files remain explicit gaps with recovery actions.
 
-The helper is standard-library-only, offline, bounded to 500 files and 30 MB per file, and designed for the official 900-second runtime. PDF and Office citations use page/slide plus paragraph-level locators where the source structure permits. It creates no index service and requires only two main commands.
+The helper is standard-library-only, offline, bounded to 500 files and 30 MB per file, and designed for the official 900-second runtime. It creates no index service and requires only two main commands.

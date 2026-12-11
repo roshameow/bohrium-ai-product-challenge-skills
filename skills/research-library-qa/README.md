@@ -30,12 +30,11 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py
 python3 scripts/library_qa.py audit-package .
 ```
 
-The tests simulate four realistic official-case shapes:
+The tests simulate three realistic official-case shapes:
 
-1. current vs superseded files, an exact duplicate, cross-file synthesis, and rejection of a stale-only answer to a current question;
-2. DOCX extraction, explicit absent-evidence refusal, an unrelated unsupported file, and rejection of a mismatched blocked-file refusal;
-3. irregular output-contract names, rubric preservation, two-file corroboration, and rejection of a fabricated anchor;
-4. nested contract/question naming, task-section question extraction, paragraph-level PDF/PPTX anchors, and one-hit-per-path retrieval diversity.
+1. current vs superseded files, an exact duplicate, and cross-file synthesis;
+2. DOCX extraction, explicit absent-evidence refusal, and an unrelated unsupported file that remains visible without incorrectly downgrading a completed case;
+3. irregular output-contract names, rubric preservation, two-file corroboration, and rejection of a fabricated anchor.
 
 ## Evidence policy
 

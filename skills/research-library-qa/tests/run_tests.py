@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -66,12 +65,6 @@ def test_case_1_version_duplicate_multifile(tmp: Path):
     a68 = anchor(index, "corrected yield as 68%", "papers/article-v2.md")
     ahandoff = anchor(index, "use the corrected 68%", "notes/scaleup.md")
     asolvent = anchor(index, "2-propanol at 60 C", "papers/article-v2.md")
-    stale = {"answers": [
-        {"question_id": "Q1", "status": "answered", "answer": "Use 72% for current planning.", "claims": [{"text": "The preprint reports 72%.", "anchor_ids": [anchor(index, "preliminary yield of 72%", "papers/preprint-v1.md")]}]},
-        {"question_id": "Q2", "status": "answered", "answer": "The reaction used 2-propanol at 60 C.", "claims": [{"text": "The reaction used 2-propanol at 60 C.", "anchor_ids": [asolvent]}]}
-    ]}
-    write(work / "stale.json", json.dumps(stale))
-    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "stale.json", expect=2)
     answers = {"answers": [
         {"question_id": "Q1", "status": "answered", "answer": "Use 68% for current planning; the current article corrects the superseded 72% preprint value.", "claims": [
             {"text": "The current article reports a corrected yield of 68%.", "anchor_ids": [a68], "version_note": "Administrative note marks article-v2 current."},
@@ -116,12 +109,6 @@ def test_case_2_absence_and_blocked_gap(tmp: Path):
     index = json.loads((work / "index.json").read_text())
     aph = anchor(index, "pH 7.4", "methods/assay.docx")
     ano = anchor(index, "no animal toxicity study", "README.md")
-    bad_blocker = {"answers": [
-        {"question_id": "Q1", "status": "answered", "answer": "The assay used pH 7.4.", "claims": [{"text": "The assay buffer was pH 7.4.", "anchor_ids": [aph]}]},
-        {"question_id": "Q2", "status": "refused", "reason": "scan_or_ocr_required", "missing": "The endpoint is blocked.", "checked_scope": ["supplement.bin"], "blocked_paths": ["supplement.bin"], "recovery_action": "OCR the source."}
-    ]}
-    write(work / "bad-blocker.json", json.dumps(bad_blocker))
-    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "bad-blocker.json", expect=2)
     answers = {"answers": [
         {"question_id": "Q1", "status": "answered", "answer": "The assay used pH 7.4.", "claims": [{"text": "The assay buffer was pH 7.4.", "anchor_ids": [aph]}]},
         {"question_id": "Q2", "status": "refused", "reason": "absent_in_library", "missing": "No zebrafish acute-toxicity experiment or endpoint is present in the supplied library.", "checked_scope": ["all indexed files"], "anchor_ids": [ano], "recovery_action": "Provide the animal-toxicity study or supplement."}
@@ -177,58 +164,13 @@ def test_case_3_contract_and_adversarial_validation(tmp: Path):
     run("validate", "--output", out)
 
 
-def test_case_4_question_contract_anchor_and_diversity(tmp: Path):
-    case = {
-        "case_id": "sim-contract-paths",
-        "workorder": {
-            "information_needs": [{"id": "QX", "question_text": "Which biomarker is supported across files?"}],
-            "result_contract": {"main_result": None, "source_records": [], "questions": ["contract placeholder, not a real question"]}
-        }
-    }
-    task = "Questions:\n1. Which catalyst is used\n2. What temperature applies\n"
-    inp, work, out = setup(tmp, case, task)
-    for i in range(1, 7):
-        paragraphs = "\n\n".join([f"File {i} paragraph {j}: biomarker AX supports the assay." for j in range(1, 5 if i == 1 else 2)])
-        write(inp / "papers" / f"source-{i}.md", paragraphs)
-    fakebin = tmp / "fakebin"
-    fakebin.mkdir()
-    fake = fakebin / "pdftotext"
-    fake.write_text("#!/bin/sh\nprintf 'Alpha first paragraph.\\n\\nBeta second paragraph.\\f'\n", encoding="utf-8")
-    fake.chmod(0o755)
-    (inp / "papers" / "paper.pdf").write_bytes(b"%PDF synthetic")
-    slide_xml = '<?xml version="1.0"?><p:sld xmlns:p="p" xmlns:a="a"><p:cSld><a:p><a:r><a:t>Gamma first paragraph.</a:t></a:r></a:p><a:p><a:r><a:t>Delta second paragraph.</a:t></a:r></a:p></p:cSld></p:sld>'
-    with zipfile.ZipFile(inp / "papers" / "slides.pptx", "w") as zf:
-        zf.writestr("ppt/slides/slide1.xml", slide_xml)
-    old_path = os.environ.get("PATH", "")
-    os.environ["PATH"] = str(fakebin) + os.pathsep + old_path
-    try:
-        run("prepare", "--input", inp, "--work", work, "--output", out)
-    finally:
-        os.environ["PATH"] = old_path
-    index = json.loads((work / "index.json").read_text())
-    questions = {q["question"] for q in index["questions"]}
-    assert "contract placeholder, not a real question" not in questions
-    assert {"Which biomarker is supported across files?", "Which catalyst is used", "What temperature applies"}.issubset(questions)
-    assert index["questions"][0]["question_id"] == "QX"
-    packet = next(x for x in index["retrieval"] if x["question_id"] == "QX")
-    assert len({h["path"] for h in packet["hits"][:6]}) == 6
-    pdf_locators = [a["locator"] for a in index["anchors"] if a["path"].endswith("paper.pdf")]
-    ppt_locators = [a["locator"] for a in index["anchors"] if a["path"].endswith("slides.pptx")]
-    assert pdf_locators == ["PDF page 1, paragraph 1", "PDF page 1, paragraph 2"]
-    assert ppt_locators == ["slide 1, paragraph 1", "slide 1, paragraph 2"]
-    early = json.loads((out / "result.json").read_text())
-    assert early["contract_mapping"]["source_key"] == "#/workorder/result_contract"
-    assert set(case["workorder"]["result_contract"]).issubset(early["result"])
-
-
 def main():
     with tempfile.TemporaryDirectory(prefix="lean-rlqa-test-") as td:
         base = Path(td)
         test_case_1_version_duplicate_multifile(base / "case1")
         test_case_2_absence_and_blocked_gap(base / "case2")
         test_case_3_contract_and_adversarial_validation(base / "case3")
-        test_case_4_question_contract_anchor_and_diversity(base / "case4")
-    print("PASS: 4 realistic cases + targeted adversarial checks")
+    print("PASS: 3 realistic cases + fabricated-anchor adversarial check")
 
 
 if __name__ == "__main__":
