@@ -13,7 +13,7 @@ Produce the useful answer first. Do not build a database, rewrite the library, o
 2. Work only in `/app/work/library-qa`; write final artifacts to `/app/output`; never modify `/input`.
 3. Every factual claim must cite at least one real anchor. The finalizer expands each anchor into **file + version state + page/paragraph/row + exact source quote + hash**.
 4. Treat byte-identical files as copies, not independent evidence. Keep every path visible.
-5. A filename such as `v2` is only a label. Call a version current/superseded only when the case, supplied metadata, document frontmatter, or an administrative note says so.
+5. A filename such as `v2` is only a label. Call a version current/superseded only when the case, metadata, or an administrative note says so.
 6. If the checked library does not support a question, explicitly refuse and state what is missing and how to recover it. Do not answer from model memory.
 7. Preserve every supplied `output_contract` field and organizer rubric/checklist block. Keep the answer concise; evidence artifacts carry the detail.
 
@@ -35,7 +35,6 @@ This immediately writes:
 - `/app/output/result.json` — honest early `partial` result with the original contract preserved;
 - `/app/output/EVIDENCE_BRIEF.md` — questions plus compact multi-file evidence packets;
 - `/app/output/evidence/inventory.json` — path, bytes, SHA-256, permission, type, extraction status;
-- `/app/output/evidence/metadata.json` — supplied and document-frontmatter metadata with its source locator;
 - `/app/output/evidence/anchors.jsonl` — stable source anchors;
 - `/app/output/evidence/retrieval.json` — query terms and ranked hits;
 - `/app/work/library-qa/answers.template.json` — minimal authoring shape.
@@ -48,7 +47,6 @@ Read `EVIDENCE_BRIEF.md`. For each question:
 
 - use evidence from more than one relevant file when the answer requires synthesis;
 - compare a current source with historical material when versions differ;
-- use the supplied/document metadata (title, authors, year, DOI, document kind) when the contract asks for it; each value already carries its `case.json` JSON pointer or frontmatter line;
 - do not count an exact duplicate as corroboration;
 - inspect the full source/anchor when a short packet is ambiguous;
 - if lexical retrieval misses a paraphrase, search the extracted anchors or actual files directly before refusing.

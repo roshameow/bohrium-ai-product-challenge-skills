@@ -30,17 +30,8 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-VERSION = "2.1.0"
+VERSION = "2.0.0"
 TEXT_EXT = {".txt", ".md", ".rst", ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml", ".html", ".htm", ".xml", ".tex", ".log", ".unknownext"}
-FRONTMATTER_EXT = {".md", ".markdown", ".txt", ".rst", ".tex", ".yml", ".yaml"}
-STATE_SYNONYMS = {
-    "current": "current", "latest": "current", "versionofrecord": "current",
-    "version_of_record": "current", "vor": "current", "authoritative": "current",
-    "active": "current", "published": "current", "inuse": "current",
-    "superseded": "superseded", "replaced": "superseded", "obsolete": "superseded",
-    "historical": "historical", "archive": "historical", "archived": "historical",
-    "deprecated": "historical", "old": "historical",
-}
 OFFICE_EXT = {".docx", ".pptx", ".xlsx"}
 CONTROL_NAMES = {"case.json", "task.md", "resources.yaml"}
 MAX_FILES = 500
@@ -91,118 +82,6 @@ def clean_text(text: str) -> str:
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
-
-
-def norm_rel(value) -> str:
-    text = str(value or "").replace("\\", "/").strip()
-    return re.sub(r"^\.?/+", "", text)
-
-
-def parse_frontmatter(text: str) -> list[tuple[int, str, str]]:
-    """Return (line_number, key, value) rows for a leading YAML-ish `---` block."""
-    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    if not lines or lines[0].strip() != "---":
-        return []
-    rows = []
-    for i in range(1, len(lines)):
-        line = lines[i].strip()
-        if line in {"---", "..."}:
-            break
-        if not line or line.startswith("#"):
-            continue
-        match = re.match(r"^([A-Za-z0-9_.-]+)\s*:\s*(.+?)\s*$", line)
-        if not match:
-            continue
-        key = match.group(1).strip().lower()
-        value = match.group(2).strip().strip("'\"")
-        if value:
-            rows.append((i + 1, key, value))
-    return rows
-
-
-def resolve_meta_target(value, paths: list[str]) -> str | None:
-    target = norm_rel(value)
-    if not target:
-        return None
-    for path in paths:
-        if norm_rel(path).lower() == target.lower():
-            return path
-    base = Path(target).name.lower()
-    stem = Path(target).stem.lower()
-    hits = [p for p in paths if Path(p).name.lower() == base or Path(p).stem.lower() == stem]
-    if len(hits) == 1:
-        return hits[0]
-    suffix = [p for p in paths if norm_rel(p).lower().endswith(target.lower())]
-    return suffix[0] if len(suffix) == 1 else None
-
-
-def extract_case_metadata(case: dict) -> dict[str, dict]:
-    """Explicit structured metadata supplied in case.json, keyed by declared path."""
-    collected: dict[str, dict] = {}
-
-    def record(raw_path, node, pointer):
-        entry = collected.setdefault(norm_rel(raw_path), {"fields": {}, "evidence": []})
-        for field, value in node.items():
-            low = str(field).lower()
-            if "path" in low or "file" in low or value in (None, "", [], {}):
-                continue
-            entry["fields"][str(field)] = value
-            entry["evidence"].append({"field": str(field), "source": "case.json", "locator": f"{pointer}/{field}", "quote": json.dumps(value, ensure_ascii=False)[:300]})
-
-    def walk(value, pointer="#"):
-        if isinstance(value, dict):
-            path_keys = [k for k in value if str(k).lower() in {"path", "source_path", "file_path", "relative_path", "document_path"}]
-            if path_keys and isinstance(value.get(path_keys[0]), str) and value[path_keys[0]].strip():
-                record(value[path_keys[0]], value, pointer)
-            for k, v in value.items():
-                walk(v, f"{pointer}/{k}")
-        elif isinstance(value, list):
-            for i, v in enumerate(value):
-                walk(v, f"{pointer}/{i}")
-
-    walk(case)
-    return collected
-
-
-def structured_version_evidence(meta_by_path: dict[str, dict], paths: list[str]) -> tuple[dict, list[dict]]:
-    """Explicit path-scoped version state/relations from supplied metadata and frontmatter."""
-    states: dict[str, list[dict]] = {}
-    relations: list[dict] = []
-    for path, entry in meta_by_path.items():
-        fields = entry.get("fields", {})
-        by_field = {}
-        for ev in entry.get("evidence", []):
-            by_field.setdefault(str(ev.get("field", "")).lower(), ev)
-
-        def ev_for(key, fallback):
-            ev = by_field.get(key, {})
-            return {"source": ev.get("source", fallback), "locator": ev.get("locator", key), "quote": ev.get("quote", fallback)}
-
-        for state_key in ("version_state", "status", "version_status", "document_status"):
-            raw = fields.get(state_key)
-            if raw is None:
-                continue
-            token = re.sub(r"[^a-z0-9]", "", str(raw).lower())
-            mapped = STATE_SYNONYMS.get(token)
-            if mapped:
-                states.setdefault(path, []).append({"state": mapped, "evidence": ev_for(state_key, str(raw))})
-                break
-        if str(fields.get("current", fields.get("is_current", ""))).strip().lower() in {"true", "yes", "1"}:
-            states.setdefault(path, []).append({"state": "current", "evidence": ev_for("current", "current: true")})
-        for rel_key, forward in (("supersedes", True), ("replaces", True), ("superseded_by", False), ("replaced_by", False)):
-            raw = fields.get(rel_key)
-            if raw is None:
-                continue
-            for value in (raw if isinstance(raw, list) else [raw]):
-                other = resolve_meta_target(value, paths) if isinstance(value, (str, int)) else None
-                if not other or other == path:
-                    continue
-                newer, older = (path, other) if forward else (other, path)
-                evidence = ev_for(rel_key, str(value))
-                states.setdefault(newer, []).append({"state": "current", "evidence": evidence})
-                states.setdefault(older, []).append({"state": "superseded", "evidence": evidence})
-                relations.append({"newer": newer, "older": older, "relation": "supersedes", "evidence": evidence})
-    return states, relations
 
 
 def run_command(args: list[str], timeout: int = 45) -> subprocess.CompletedProcess:
@@ -582,25 +461,15 @@ def adapt_contract(template, payloads: dict) -> tuple[object, list[str]]:
 def build_payload(index: dict, answers: list, status: dict, uncertainties: list, operations: list) -> dict:
     inventory = index["inventory"]
     failures = [x for x in inventory if x["status"] != "indexed"]
-    meta_by_path = {row["path"]: row for row in index.get("metadata", [])}
-
-    def meta_row(row):
-        base = {"path": row["path"], "sha256": row["sha256"], "bytes": row["bytes"], "type": row["type"], "extraction": row["extraction"]}
-        supplied = meta_by_path.get(row["path"])
-        if supplied:
-            base["fields"] = supplied["fields"]
-            base["evidence"] = supplied["evidence"]
-        return base
-
     return {
         "case_id": index["case_id"],
         "inventory": inventory,
-        "metadata": [meta_row(x) for x in inventory],
+        "metadata": [{"path": x["path"], "sha256": x["sha256"], "bytes": x["bytes"], "type": x["type"], "extraction": x["extraction"]} for x in inventory],
         "versions": index["versions"],
         "duplicates": index["duplicates"],
         "aliases": index["aliases"],
         "answers": answers,
-        "evidence": {"anchors": "evidence/anchors.jsonl", "inventory": "evidence/inventory.json", "retrieval": "evidence/retrieval.json", "metadata": "evidence/metadata.json", "brief": "EVIDENCE_BRIEF.md"},
+        "evidence": {"anchors": "evidence/anchors.jsonl", "inventory": "evidence/inventory.json", "retrieval": "evidence/retrieval.json", "brief": "EVIDENCE_BRIEF.md"},
         "status": status,
         "uncertainties": uncertainties,
         "failures": failures,
@@ -661,7 +530,6 @@ def prepare(args) -> int:
                 continue
             files.append((rel, path))
     inventory, anchors, extracted_json = [], [], []
-    doc_frontmatter: dict[str, dict] = {}
     admin_rows = [("case.json", ptr, txt) for ptr, txt in flatten_strings(case)]
     admin_rows += [("task.md", f"line {i}", clean_text(line)) for i, line in enumerate(task_text.splitlines(), 1) if clean_text(line)]
 
@@ -690,14 +558,6 @@ def prepare(args) -> int:
         if not units:
             row.update(status=method if method in {"scan_or_ocr_required", "unparsed_format", "unreadable"} else "empty", detail=err, recovery_action=("rerun prepare --ocr or provide text" if method == "scan_or_ocr_required" else "convert to a supported text/PDF/Office format"))
         inventory.append(row)
-        if row["status"] == "indexed" and data and path.suffix.lower() in FRONTMATTER_EXT:
-            preview, _ = decode_text(data[:16384])
-            fm_rows = parse_frontmatter(preview)
-            if fm_rows:
-                entry = doc_frontmatter.setdefault(rel, {"fields": {}, "evidence": []})
-                for line_no, fm_key, fm_value in fm_rows:
-                    entry["fields"][fm_key] = fm_value
-                    entry["evidence"].append({"field": fm_key, "source": rel, "locator": f"frontmatter line {line_no}", "quote": fm_value[:300]})
         if path.suffix.lower() == ".json" and data:
             obj = load_json(path)
             if obj is not None:
@@ -737,55 +597,6 @@ def prepare(args) -> int:
         for p in group["paths"]:
             canonical_by_path[p] = group["canonical_path"]
     versions = detect_versions(paths, admin_rows)
-    meta_by_path: dict[str, dict] = {}
-
-    def merge_meta(path_key, entry):
-        target = meta_by_path.setdefault(path_key, {"fields": {}, "evidence": []})
-        target["fields"].update(entry.get("fields", {}))
-        for ev in entry.get("evidence", []):
-            if ev not in target["evidence"]:
-                target["evidence"].append(ev)
-
-    for rel, entry in doc_frontmatter.items():
-        merge_meta(rel, entry)
-    for raw_key, entry in extract_case_metadata(case).items():
-        resolved = resolve_meta_target(raw_key, paths)
-        if resolved:
-            merge_meta(resolved, entry)
-    structured_states, structured_relations = structured_version_evidence(meta_by_path, paths)
-    by_path = {x["path"]: x for x in versions["items"]}
-    for path_key, entries in structured_states.items():
-        item = by_path.get(path_key)
-        if item is None or not entries:
-            continue
-        for entry in entries:
-            source = str(entry["evidence"].get("source", "")).lower()
-            # Organizer case.json metadata is authoritative; document frontmatter
-            # fills a state that no administrative note already established.
-            if item["state"] == "unknown" or source.endswith("case.json"):
-                item["state"] = entry["state"]
-            if entry["evidence"] not in item["evidence"]:
-                item["evidence"].append(entry["evidence"])
-    for relation in structured_relations:
-        relation["newer"] = canonical_by_path.get(relation["newer"], relation["newer"])
-        relation["older"] = canonical_by_path.get(relation["older"], relation["older"])
-        if relation["newer"] == relation["older"]:
-            continue
-        if any({r["newer"], r["older"]} == {relation["newer"], relation["older"]} for r in versions["relations"]):
-            continue
-        versions["relations"].append(relation)
-    for group in duplicates:
-        canonical = group["canonical_path"]
-        canonical_state = by_path.get(canonical, {}).get("state", "unknown")
-        group["canonical_state"] = canonical_state
-        if canonical_state == "unknown":
-            continue
-        for path_key in group["paths"]:
-            item = by_path.get(path_key)
-            if item is not None and item["state"] == "unknown":
-                item["state"] = canonical_state
-                item["evidence"].append({"source": canonical, "locator": "exact duplicate", "quote": f"byte-identical to {canonical} (state {canonical_state})"})
-    metadata_rows = [{"path": path_key, "fields": entry["fields"], "evidence": entry["evidence"]} for path_key, entry in sorted(meta_by_path.items()) if entry.get("fields")]
     vstate = {x["path"]: x["state"] for x in versions["items"]}
     for anchor in anchors:
         anchor["version_state"] = vstate.get(anchor["path"], "unknown")
@@ -829,22 +640,15 @@ def prepare(args) -> int:
     failures = [x for x in inventory if x["status"] != "indexed"]
     summary = {"files_seen": len(inventory), "files_indexed": len(inventory) - len(failures), "anchors": len(anchors), "questions": len(questions), "exact_duplicate_groups": len(duplicates), "version_relations": len(versions["relations"]), "failures_or_gaps": len(failures), "elapsed_seconds": round(time.time() - started, 3)}
     coverage = {"indexed_paths": [x["path"] for x in inventory if x["status"] == "indexed"], "gaps": failures, "limits": {"max_files": MAX_FILES, "max_file_bytes": MAX_BYTES, "ocr_pages": MAX_PDF_PAGES_OCR}}
-    index = {"schema": "lean-library-qa-index-2", "tool_version": VERSION, "case_id": str(case.get("case_id") or case.get("id") or "unknown-case"), "summary": summary, "inventory": inventory, "anchors": anchors, "questions": questions, "retrieval": retrieval, "duplicates": duplicates, "versions": versions, "aliases": aliases, "metadata": metadata_rows, "coverage": coverage}
+    index = {"schema": "lean-library-qa-index-2", "tool_version": VERSION, "case_id": str(case.get("case_id") or case.get("id") or "unknown-case"), "summary": summary, "inventory": inventory, "anchors": anchors, "questions": questions, "retrieval": retrieval, "duplicates": duplicates, "versions": versions, "aliases": aliases, "coverage": coverage}
     write_json(work / "index.json", index)
     write_json(evidence / "inventory.json", inventory)
     write_jsonl(evidence / "anchors.jsonl", anchors)
     write_json(evidence / "retrieval.json", retrieval)
-    write_json(evidence / "metadata.json", metadata_rows)
 
     brief = ["# Evidence brief", "", f"Case: `{index['case_id']}`", f"Indexed {summary['files_indexed']}/{summary['files_seen']} files into {summary['anchors']} anchors.", ""]
     if duplicates:
         brief += ["## Exact duplicates", ""] + [f"- `{d['canonical_path']}` also appears as " + ", ".join(f"`{p}`" for p in d["paths"] if p != d["canonical_path"]) for d in duplicates] + [""]
-    if metadata_rows:
-        brief += ["## Supplied and document metadata", ""]
-        for entry in metadata_rows:
-            summary_fields = ", ".join(f"{k}={v}" for k, v in sorted(entry["fields"].items()))
-            brief.append(f"- `{entry['path']}` — {summary_fields}")
-        brief.append("")
     brief += ["## Versions", ""]
     for item in versions["items"]:
         if item["label"] or item["state"] != "unknown":
