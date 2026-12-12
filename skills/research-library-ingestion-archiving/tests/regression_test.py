@@ -133,6 +133,7 @@ def main() -> int:
         case_path = work / "case.json"
         case_path.write_text(json.dumps({
             "id": "REG-1",
+            "searches": ["sample"],
             "output_contract": {
                 "case_id": "contract-placeholder",
                 "library_manifest_required": True,
@@ -172,6 +173,20 @@ def main() -> int:
         assert result["checklist"][0]["id"] == "C01"
         assert result["result"]["custom_note"] == "preserve me"
         assert result["result"]["answers"]["Q1"]["document_ids"] == ["doc-data"]
+
+        # A case with no question strings must not be penalized for empty answers.
+        noq_path = work / "case-noq.json"
+        noq_path.write_text(json.dumps({"id": "REG-NOQ", "output_contract": {"case_id": "x", "files": []}}, ensure_ascii=False), encoding="utf-8")
+        noq_result = output / "result-noq.json"
+        run(
+            "result", "--case", str(noq_path), "--plan", str(plan), "--output", str(output),
+            "--verification", str(verification), "--inventory", str(inventory), "--out", str(noq_result),
+        )
+        noq = json.loads(noq_result.read_text(encoding="utf-8"))
+        assert noq["case_id"] == "REG-NOQ"
+        assert noq["status"] == "success", noq["status"]
+        assert noq["result"]["questions_required"] is False
+        assert not any(item.get("source_path") == "answers.json" for item in noq["uncertainties"])
 
         run("verify", "--plan", str(plan), "--output", str(output), "--report", str(verification), "--result", str(result_path))
 

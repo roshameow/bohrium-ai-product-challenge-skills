@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 from xml.etree import ElementTree as ET
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 DOI_RE = re.compile(r"(?i)\b10\.\d{4,9}/[-._;()/:A-Z0-9]+")
 ARXIV_RE = re.compile(r"(?i)\b(?:arXiv\s*:\s*)?(\d{4}\.\d{4,5})(?:v(\d+))?\b")
 YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
@@ -432,57 +432,135 @@ def extract_text(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[st
     return "", {"method": "none", "status": "unsupported"}
 
 
+def scan_one_file(path: Path, rel: str, args: argparse.Namespace) -> dict[str, Any]:
+    """Build one inventory row. Isolated so one bad file cannot abort the scan."""
+    file_stat = path.stat()
+    readable = os.access(path, os.R_OK)
+    writable = os.access(path, os.W_OK)
+    row: dict[str, Any] = {
+        "source_path": rel,
+        "kind": "file",
+        "size_bytes": file_stat.st_size,
+        "sha256": hash_file(path) if readable else None,
+        "extension": path.suffix.lower(),
+        "mime": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
+        "mode_octal": oct(stat.S_IMODE(file_stat.st_mode)),
+        "mtime_epoch": int(file_stat.st_mtime),
+        "mtime_utc": dt.datetime.fromtimestamp(file_stat.st_mtime, dt.timezone.utc).replace(microsecond=0).isoformat(),
+        "readable": readable,
+        "writable": writable,
+    }
+    if readable:
+        try:
+            text, extraction = extract_text(path, args.max_text_chars, args.ocr)
+        except Exception as exc:  # noqa: BLE001 - keep the batch alive
+            text, extraction = "", {"method": "none", "status": "probe_error", "error": str(exc)}
+            row["probe_error"] = str(exc)
+        row["extraction"] = extraction
+        row["text_characters"] = len(text)
+        row["text_excerpt"] = text[: args.excerpt_chars]
+        try:
+            row["candidates"] = candidate_evidence(text)
+        except Exception as exc:  # noqa: BLE001
+            row["candidates"] = candidate_evidence("")
+            row["probe_error"] = str(exc)
+    else:
+        row["extraction"] = {"method": "none", "status": "permission_denied"}
+        row["text_characters"] = 0
+        row["text_excerpt"] = ""
+        row["candidates"] = candidate_evidence("")
+    return row
+
+
+def collect_tree(root: Path) -> tuple[list[Path], list[dict[str, Any]]]:
+    """Deterministically walk a tree without aborting on an unreadable directory.
+
+    ``Path.rglob`` raises ``PermissionError`` while iterating a mode-000
+    directory, which would lose the whole inventory. This walker records the
+    unreadable directory and continues with its siblings.
+    """
+    found: list[Path] = []
+    unreadable: list[dict[str, Any]] = []
+    stack = [root]
+    while stack:
+        current = stack.pop()
+        try:
+            entries = list(current.iterdir())
+        except OSError as exc:
+            rel = current.relative_to(root).as_posix() or "."
+            unreadable.append({"source_path": rel, "error": str(exc)})
+            continue
+        for entry in entries:
+            found.append(entry)
+            if entry.is_dir() and not entry.is_symlink():
+                stack.append(entry)
+    found.sort(key=lambda path: path.relative_to(root).as_posix().casefold())
+    unreadable.sort(key=lambda item: item["source_path"])
+    return found, unreadable
+
+
 def scan_command(args: argparse.Namespace) -> int:
     root = args.input.resolve()
     if not root.is_dir():
         raise SystemExit(f"input is not a directory: {root}")
     rows = []
-    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix().casefold()):
+    errors: list[str] = []
+    tree, unreadable_directories = collect_tree(root)
+    for path in tree:
         rel = path.relative_to(root).as_posix()
         if path.is_symlink():
             rows.append({"source_path": rel, "kind": "symlink", "status": "unsupported_symlink", "target": os.readlink(path)})
             continue
         if not path.is_file():
             continue
-        file_stat = path.stat()
-        readable = os.access(path, os.R_OK)
-        writable = os.access(path, os.W_OK)
-        row: dict[str, Any] = {
-            "source_path": rel,
-            "kind": "file",
-            "size_bytes": file_stat.st_size,
-            "sha256": hash_file(path) if readable else None,
-            "extension": path.suffix.lower(),
-            "mime": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
-            "mode_octal": oct(stat.S_IMODE(file_stat.st_mode)),
-            "mtime_epoch": int(file_stat.st_mtime),
-            "mtime_utc": dt.datetime.fromtimestamp(file_stat.st_mtime, dt.timezone.utc).replace(microsecond=0).isoformat(),
-            "readable": readable,
-            "writable": writable,
-        }
-        if readable:
-            text, extraction = extract_text(path, args.max_text_chars, args.ocr)
-            row["extraction"] = extraction
-            row["text_characters"] = len(text)
-            row["text_excerpt"] = text[: args.excerpt_chars]
-            row["candidates"] = candidate_evidence(text)
-        else:
-            row["extraction"] = {"method": "none", "status": "permission_denied"}
-            row["text_characters"] = 0
-            row["text_excerpt"] = ""
-            row["candidates"] = candidate_evidence("")
+        # Per-file isolation: one unreadable/corrupt/exotic file must not abort the
+        # whole inventory. A failed probe is recorded as an explicit failure row.
+        try:
+            row = scan_one_file(path, rel, args)
+            if row.get("probe_error"):
+                errors.append(rel)
+        except Exception as exc:  # noqa: BLE001 - defensive isolation
+            errors.append(rel)
+            row = {
+                "source_path": rel,
+                "kind": "file",
+                "size_bytes": None,
+                "sha256": None,
+                "extension": path.suffix.lower(),
+                "mime": mimetypes.guess_type(path.name)[0] or "application/octet-stream",
+                "mode_octal": None,
+                "mtime_epoch": None,
+                "mtime_utc": None,
+                "readable": False,
+                "writable": False,
+                "extraction": {"method": "none", "status": "probe_error", "error": str(exc)},
+                "text_characters": 0,
+                "text_excerpt": "",
+                "candidates": candidate_evidence(""),
+                "probe_error": str(exc),
+            }
         rows.append(row)
     directories = []
-    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix().casefold()):
+    for path in tree:
         if path.is_symlink() or not path.is_dir():
             continue
-        directory_stat = path.stat()
-        directories.append({
-            "source_path": path.relative_to(root).as_posix(),
-            "mode_octal": oct(stat.S_IMODE(directory_stat.st_mode)),
-            "readable": os.access(path, os.R_OK),
-            "writable": os.access(path, os.W_OK),
-        })
+        try:
+            directory_stat = path.stat()
+            directories.append({
+                "source_path": path.relative_to(root).as_posix(),
+                "mode_octal": oct(stat.S_IMODE(directory_stat.st_mode)),
+                "readable": os.access(path, os.R_OK),
+                "writable": os.access(path, os.W_OK),
+            })
+        except OSError as exc:
+            directories.append({
+                "source_path": path.relative_to(root).as_posix(),
+                "mode_octal": None,
+                "readable": False,
+                "writable": False,
+                "probe_error": str(exc),
+            })
+    directories.extend({"source_path": item["source_path"], "readable": False, "writable": False, "probe_error": item["error"]} for item in unreadable_directories)
     groups: dict[str, list[str]] = {}
     for row in rows:
         if row.get("sha256"):
@@ -498,10 +576,13 @@ def scan_command(args: argparse.Namespace) -> int:
         "files": rows,
         "directories": directories,
         "exact_duplicate_groups": exact,
+        "probe_errors": errors,
+        "unreadable_directories": unreadable_directories,
         "notes": [
             "Metadata candidates are extraction hints, not accepted facts.",
             "A DOI/title/year becomes canonical only through a decision record with evidence.",
             "Text extraction tries UTF-8/UTF-16/GB18030 and records the detected encoding.",
+            "A per-file probe failure is isolated and recorded as probe_error; the rest of the batch continues.",
         ],
     }
     payload["inventory_fingerprint"] = hash_bytes(canonical_json({"files": rows, "directories": directories, "exact_duplicate_groups": exact}))
@@ -900,7 +981,11 @@ def catalog_rows(plan: dict[str, Any], applied: dict[str, dict[str, Any]]) -> li
     for source_path, item in sorted(item_by_source.items()):
         if item.get("disposition") not in {"organize", "quarantine"}:
             continue
-        op = applied[source_path]
+        op = applied.get(source_path)
+        if op is None:
+            # A per-file copy failure is isolated; it is reported in unfinished.json
+            # and deliberately has no catalog row so nothing is claimed as complete.
+            continue
         metadata = dict(item.get("metadata") or {})
         metadata["doi"] = normalize_doi(metadata.get("doi"))
         source_paths = [source_path] + sorted(duplicates.get(source_path, []))
@@ -976,6 +1061,7 @@ def apply_command(args: argparse.Namespace) -> int:
     applied: dict[str, dict[str, Any]] = {}
     operation_log: list[dict[str, Any]] = []
     created_files: list[dict[str, Any]] = []
+    failed_operations: list[dict[str, Any]] = []
     try:
         for op in plan["operations"]:
             source_path = op["source_path"]
@@ -987,31 +1073,49 @@ def apply_command(args: argparse.Namespace) -> int:
                 record["result"] = "recorded_no_copy"
                 operation_log.append(record)
                 continue
-            if not source.is_file():
-                raise RuntimeError(f"source disappeared: {source_path}")
-            current_hash = hash_file(source)
-            if current_hash != op["source_sha256"]:
-                raise RuntimeError(f"source changed since planning: {source_path}")
-            destination_rel = safe_relpath(op["destination_path"])
-            destination = output_root / destination_rel
-            ensure_within(output_root, destination)
-            if destination.exists():
-                existing_hash = hash_file(destination)
-                if existing_hash != current_hash:
-                    raise RuntimeError(f"destination conflict with different content: {destination_rel}")
-                record["result"] = "already_present_verified"
-            else:
-                staged = stage / destination_rel
-                staged.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, staged)
-                if hash_file(staged) != current_hash:
-                    raise RuntimeError(f"copy verification failed: {source_path}")
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(staged, destination)
-                created_files.append({"path": destination_rel, "sha256": current_hash})
-                record["result"] = "copied_verified"
-            applied[source_path] = op
-            operation_log.append(record)
+            try:
+                if not source.is_file():
+                    raise RuntimeError(f"source disappeared: {source_path}")
+                current_hash = hash_file(source)
+                if current_hash != op["source_sha256"]:
+                    raise RuntimeError(f"source changed since planning: {source_path}")
+                destination_rel = safe_relpath(op["destination_path"])
+                destination = output_root / destination_rel
+                ensure_within(output_root, destination)
+                if destination.exists() and hash_file(destination) != current_hash:
+                    # Same destination name but different bytes: never overwrite.
+                    # Keep both with a deterministic content suffix.
+                    suffix = current_hash[:8]
+                    candidate = destination.with_name(f"{destination.stem}__{suffix}{destination.suffix}")
+                    counter = 2
+                    while candidate.exists() and hash_file(candidate) != current_hash:
+                        candidate = destination.with_name(f"{destination.stem}__{suffix}-{counter}{destination.suffix}")
+                        counter += 1
+                    destination = candidate
+                    destination_rel = destination.relative_to(output_root).as_posix()
+                    record["conflict_suffix_applied"] = True
+                    record["destination_path"] = destination_rel
+                if destination.exists():
+                    record["result"] = "already_present_verified"
+                else:
+                    staged = stage / destination_rel
+                    staged.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, staged)
+                    if hash_file(staged) != current_hash:
+                        raise RuntimeError(f"copy verification failed: {source_path}")
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(staged, destination)
+                    created_files.append({"path": destination_rel, "sha256": current_hash})
+                    record["result"] = "copied_verified"
+                applied[source_path] = op
+                if record.get("destination_path"):
+                    applied[source_path] = dict(op, destination_path=record["destination_path"])
+                operation_log.append(record)
+            except Exception as exc:  # noqa: BLE001 - isolate per-file failure
+                record["result"] = "failed"
+                record["error"] = str(exc)
+                operation_log.append(record)
+                failed_operations.append({"source_path": source_path, "error": str(exc), "disposition": disposition})
         rows = catalog_rows(plan, applied)
         write_jsonl(output_root / "catalog.jsonl", rows)
         with (output_root / "catalog.csv").open("w", encoding="utf-8", newline="") as handle:
@@ -1057,13 +1161,34 @@ def apply_command(args: argparse.Namespace) -> int:
         }
         write_json(output_root / "recovery.json", recovery)
         summary = {
-            "status": "success", "documents_indexed": len(rows), "source_files_accounted": len(plan["operations"]),
+            "status": "success" if not failed_operations else "partial",
+            "documents_indexed": len(rows), "source_files_accounted": len(plan["operations"]),
             "files_created": len(created_files), "managed_created_files": len(cumulative_created), "exact_duplicates_recorded": sum(op["disposition"] == "exact_duplicate" for op in plan["operations"]),
-            "skipped": sum(op["disposition"] == "skip" for op in plan["operations"]), "plan_fingerprint": plan["plan_fingerprint"],
+            "skipped": sum(op["disposition"] == "skip" for op in plan["operations"]),
+            "failed_operations": failed_operations, "plan_fingerprint": plan["plan_fingerprint"],
         }
         write_json(output_root / "apply_summary.json", summary)
-        write_json(output_root / "reconciliation.json", plan.get("reconciliation") or {"fields": []})
-        write_json(output_root / "version_chains.json", plan.get("version_chains") or {"chains": []})
+        delivered_ids = {row["document_id"] for row in rows}
+        reconciliation_payload = _clone(plan.get("reconciliation") or {"fields": []})
+        if isinstance(reconciliation_payload.get("fields"), list):
+            reconciliation_payload["fields"] = [
+                record for record in reconciliation_payload["fields"]
+                if record.get("document_id") in delivered_ids
+            ]
+        chains_payload = _clone(plan.get("version_chains") or {"chains": []})
+        if isinstance(chains_payload.get("chains"), list):
+            filtered_chains = []
+            for chain in chains_payload["chains"]:
+                nodes = [node for node in (chain.get("nodes") or []) if node.get("document_id") in delivered_ids]
+                if not nodes:
+                    continue
+                chain = dict(chain)
+                chain["nodes"] = nodes
+                chain["member_count"] = len(nodes)
+                filtered_chains.append(chain)
+            chains_payload["chains"] = filtered_chains
+        write_json(output_root / "reconciliation.json", reconciliation_payload)
+        write_json(output_root / "version_chains.json", chains_payload)
         provenance_entries = []
         for entry in operation_log:
             provenance_entries.append({
@@ -1089,10 +1214,11 @@ def apply_command(args: argparse.Namespace) -> int:
             op["source_path"] for op in plan["operations"]
             if op.get("disposition") in {"organize", "quarantine"} and op["source_path"] not in applied
         ]
+        applied_operation_count = sum(1 for op in operation_log if op.get("result"))
         extraction_issues = [
             {"source_path": op["source_path"], "extraction_status": op.get("source_extraction")}
             for op in plan["operations"]
-            if op.get("source_extraction") in {"error", "permission_denied", "no_text_layer", "unsupported", "tool_unavailable"}
+            if op.get("source_extraction") in {"error", "permission_denied", "no_text_layer", "unsupported", "tool_unavailable", "probe_error"}
         ]
         unresolved_relations = []
         for chain in (plan.get("version_chains") or {}).get("chains", []):
@@ -1103,12 +1229,17 @@ def apply_command(args: argparse.Namespace) -> int:
         unfinished = {
             "schema_version": "research-library-unfinished/v1",
             "generated_at": now_utc(),
-            "status": "clear" if not (unapplied or extraction_issues or unresolved_relations) else "open",
+            "status": "clear" if not (unapplied or extraction_issues or unresolved_relations or failed_operations) else "open",
             "planned_operations": len(plan["operations"]),
-            "applied_operations": sum(1 for op in operation_log if op.get("result")),
+            "applied_operations": applied_operation_count,
             "unapplied_operations": unapplied,
+            "failed_operations": failed_operations,
             "quarantined": [op["source_path"] for op in plan["operations"] if op.get("disposition") == "quarantine"],
             "skipped": [op["source_path"] for op in plan["operations"] if op.get("disposition") == "skip"],
+            "refusals": [
+                {"source_path": op["source_path"], "reason": op.get("reason"), "disposition": op.get("disposition")}
+                for op in plan["operations"] if op.get("disposition") in {"skip", "quarantine"}
+            ],
             "extraction_issues": extraction_issues,
             "unresolved_version_relations": unresolved_relations,
             "rollback": {"available": True, "created_files": len(cumulative_created), "recovery": "recovery.json"},
@@ -1117,7 +1248,7 @@ def apply_command(args: argparse.Namespace) -> int:
         print(json.dumps(summary, ensure_ascii=False))
         return 0
     except Exception as exc:
-        failure = {"status": "failed", "error": str(exc), "created_files": created_files, "operations": operation_log}
+        failure = {"status": "failed", "error": str(exc), "created_files": created_files, "operations": operation_log, "failed_operations": failed_operations}
         write_json(output_root / "apply_failure.json", failure)
         if created_files:
             write_json(output_root / "recovery-failure.json", {
@@ -1363,12 +1494,302 @@ def questions_command(args: argparse.Namespace) -> int:
     return 0
 
 
+CONTRACT_CONTAINER_KEYS = {
+    "outputcontract", "contract", "resultcontract", "outputspec", "expectedoutput",
+    "requiredoutput", "outputschema", "resultschema", "outputcontractspec",
+}
+RUBRIC_KEYS = {"rubric", "checklist", "checks", "checklist", "acceptancecriteria"}
+DECLARED_FIELD_LIST_KEYS = {
+    "requiredfields", "fields", "outputfields", "resultfields", "requiredkeys",
+    "keys", "requirements", "requiredoutputs", "deliverables", "expectedfields",
+}
+# Field-name synonym map. normalized name -> canonical id.
+FIELD_SYNONYMS: dict[str, list[str]] = {
+    "case_id": ["caseid", "id", "challengeid", "taskid", "sampleid", "sample", "casename", "casereference", "inputid"],
+    "status": ["status", "state", "overallstatus", "resultstatus", "completion", "completionstatus", "case_status"],
+    "result": ["result", "results", "output", "outputs", "deliverable", "deliverables", "artifacts", "products", "body"],
+    "evidence": ["evidence", "provenance", "sources", "citations", "source_records", "sourceevidence"],
+    "uncertainties": ["uncertainties", "uncertainty", "risks", "openquestions", "unknowns", "limitations", "caveats"],
+    "coverage": ["coverage", "counts", "accounting", "reconciliationcounts"],
+    "library_root": ["library", "libraryroot", "organizedlibrary", "outputdir", "outputdirectory", "librarydir", "destination", "destinationroot", "archive_dir"],
+    "directory_tree": ["directorytree", "tree", "directorystructure", "dirtree", "folderstructure", "layout", "treestructure", "directories"],
+    "file_inventory": ["files", "filelist", "fileinventory", "inventory", "inputfiles", "sourcefiles", "sourcelist", "file_manifest", "manifest"],
+    "metadata_catalog": ["metadata", "metadatacatalog", "catalog", "documents", "documentlist", "records", "items", "metadatalist", "metadata_manifest"],
+    "version_relations": ["versions", "versiongraph", "versionchains", "versionrelations", "versionrelations", "versioning", "versionhistory", "versionsandrelations"],
+    "duplicates": ["duplicates", "duplicategroups", "deduplication", "duplicategroups", "exactduplicates"],
+    "operations_log": ["operations", "operationlog", "log", "changelog", "actions", "actionlog", "audit", "auditlog", "changerecords", "operationrecords"],
+    "skipped_failures": ["skipped", "skips", "failures", "failed", "unfinished", "refusals", "refused", "exceptions", "unresolved", "conflicts", "skippedorfailed"],
+    "archive": ["archive", "archivepackage", "archivemanifest", "archivesummary", "archival"],
+    "questions": ["questions", "answers", "searches", "search", "queries", "query", "qanda", "questionanswers"],
+    "reconciliation": ["reconciliation", "metadatareconciliation", "fieldsources", "metadataevidence", "metadata_reconciliation"],
+    "archive_manifest": ["archivemanifest", "archivemanifestfile", "manifestarchive"],
+    "recovery": ["recovery", "rollback", "recoverymanifest", "rollbackmanifest", "recoverymanifest"],
+    "unfinished": ["unfinished", "unfinishedoperations", "openitems", "pending"],
+}
+def normalize_name(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(value).casefold())
+
+
+NORMALIZED_FIELD_MAP: dict[str, str] = {}
+for _canon, _names in FIELD_SYNONYMS.items():
+    NORMALIZED_FIELD_MAP[normalize_name(_canon)] = _canon
+    for _n in _names:
+        NORMALIZED_FIELD_MAP[normalize_name(_n)] = _canon
+
+
+def looks_like_field_name(value: str) -> bool:
+    text = str(value).strip()
+    if not text or len(text) > 60:
+        return False
+    if text.endswith((".", "。", "!", "?", ":", ";", ",")):
+        return False
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.\- ]*", text):
+        return False
+    return 1 <= len(re.split(r"[\s/]+", text)) <= 4
+
+
+def _clone(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _clone(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_clone(v) for v in value]
+    return value
+
+
+def _is_placeholder(value: Any) -> bool:
+    return value is None or value == "" or value == [] or value == {}
+
+
+def find_contract_fragments(case: Any, max_depth: int = 8) -> list[tuple[str, Any]]:
+    """Locate contract/rubric fragments anywhere in the case object."""
+    fragments: list[tuple[str, Any]] = []
+    seen_keys: set[str] = set()
+
+    def walk(node: Any, depth: int) -> None:
+        if depth > max_depth:
+            return
+        if isinstance(node, dict):
+            for key, value in node.items():
+                nk = normalize_name(key)
+                if nk in CONTRACT_CONTAINER_KEYS or "contract" in nk or nk.endswith("spec") or nk.endswith("schema"):
+                    if str(key) not in seen_keys:
+                        seen_keys.add(str(key))
+                        fragments.append((str(key), value))
+                    continue
+                if nk in RUBRIC_KEYS:
+                    if str(key) not in seen_keys:
+                        seen_keys.add(str(key))
+                        fragments.append((str(key), value))
+                    continue
+                walk(value, depth + 1)
+        elif isinstance(node, list):
+            for child in node[:100]:
+                walk(child, depth + 1)
+
+    walk(case, 0)
+    return fragments
+
+
+def build_directory_tree(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    root: dict[str, Any] = {}
+    for row in rows:
+        dest = str(row.get("destination_path") or "")
+        if not dest:
+            continue
+        parts = Path(dest).parts
+        node = root
+        for part in parts[:-1]:
+            child = node.get(part)
+            if not isinstance(child, dict):
+                child = {}
+                node[part] = child
+            node = child
+        node[parts[-1]] = {"document_id": row.get("document_id"), "sha256": row.get("sha256")}
+    return root
+
+
+def build_contract_values(ctx: dict[str, Any]) -> dict[str, Any]:
+    plan = ctx["plan"]
+    catalog = ctx["catalog"]
+    operations = plan.get("operations", [])
+    logs = ctx["log_by_source"]
+    coverage = ctx["coverage"]
+    generated = ctx["generated"]
+    unfinished = ctx["unfinished"]
+    file_inventory = [
+        {
+            "source_path": op.get("source_path"),
+            "sha256": op.get("source_sha256"),
+            "size_bytes": op.get("source_size_bytes"),
+            "extension": Path(str(op.get("source_path") or "")).suffix.lower(),
+            "disposition": op.get("disposition"),
+            "destination_path": op.get("destination_path"),
+            "operation_result": (logs.get(op.get("source_path")) or {}).get("result"),
+        }
+        for op in operations
+    ]
+    metadata_catalog = [
+        {
+            "document_id": row.get("document_id"),
+            "destination_path": row.get("destination_path"),
+            "sha256": row.get("sha256"),
+            "size_bytes": row.get("size_bytes"),
+            "metadata": row.get("metadata") or {},
+            "classification": row.get("classification") or {},
+            "version": row.get("version") or {},
+            "aliases": row.get("aliases") or [],
+            "source_paths": row.get("source_paths") or [],
+        }
+        for row in catalog
+    ]
+    skipped_failures = []
+    for op in operations:
+        if op.get("disposition") in {"skip", "quarantine"}:
+            skipped_failures.append({
+                "source_path": op.get("source_path"),
+                "disposition": op.get("disposition"),
+                "reason": op.get("reason"),
+            })
+    for failure in unfinished.get("failed_operations") or []:
+        skipped_failures.append({"source_path": failure.get("source_path"), "disposition": "failed", "reason": failure.get("error")})
+    duplicates = [
+        {"source_path": op.get("source_path"), "canonical_source_path": op.get("canonical_source_path"), "sha256": op.get("source_sha256")}
+        for op in operations if op.get("disposition") == "exact_duplicate"
+    ]
+    operations_log = []
+    for op in operations:
+        entry = dict(op)
+        entry.update({k: v for k, v in (logs.get(op.get("source_path")) or {}).items() if k in {"result", "timestamp", "error", "conflict_suffix_applied"}})
+        operations_log.append(entry)
+    return {
+        "case_id": ctx["case_id"],
+        "status": generated["status"],
+        "result": generated["result"],
+        "evidence": generated["evidence"],
+        "uncertainties": generated["uncertainties"],
+        "coverage": coverage,
+        "library_root": generated["result"]["organized_library"],
+        "directory_tree": build_directory_tree(catalog),
+        "file_inventory": file_inventory,
+        "metadata_catalog": metadata_catalog,
+        "version_relations": ctx["version_chains"],
+        "duplicates": duplicates,
+        "operations_log": operations_log,
+        "skipped_failures": skipped_failures,
+        "archive": ctx["archive_summary"],
+        "archive_manifest": ctx["archive_manifest"],
+        "questions": ctx["answers"],
+        "reconciliation": ctx["reconciliation"],
+        "recovery": ctx["recovery"],
+        "unfinished": unfinished,
+    }
+
+
+def contract_field_value(name: str, values: dict[str, Any]) -> Any:
+    canon = NORMALIZED_FIELD_MAP.get(normalize_name(name))
+    if canon is None:
+        return None
+    return _clone(values.get(canon))
+
+
+def adapt_contract_node(value: Any, values: dict[str, Any], declared: dict[str, None]) -> Any:
+    """Recursively preserve a contract fragment, fill recognizable placeholders,
+    and record any field names the contract declares."""
+    if isinstance(value, dict):
+        out: dict[str, Any] = {}
+        for key, child in value.items():
+            nk = normalize_name(key)
+            if isinstance(child, list) and child and all(isinstance(x, str) for x in child) and all(looks_like_field_name(x) for x in child):
+                if nk in DECLARED_FIELD_LIST_KEYS or nk in CONTRACT_CONTAINER_KEYS:
+                    for item in child:
+                        declared.setdefault(item.strip(), None)
+                out[str(key)] = list(child)
+            elif isinstance(child, dict) and nk in DECLARED_FIELD_LIST_KEYS:
+                for item in child.keys():
+                    declared.setdefault(str(item).strip(), None)
+                out[str(key)] = adapt_contract_node(child, values, declared)
+            elif _is_placeholder(child) and nk in NORMALIZED_FIELD_MAP:
+                out[str(key)] = contract_field_value(key, values)
+            elif isinstance(child, dict):
+                out[str(key)] = adapt_contract_node(child, values, declared)
+            elif isinstance(child, list) and child and all(isinstance(x, dict) for x in child):
+                out[str(key)] = [adapt_contract_node(x, values, declared) for x in child]
+            else:
+                out[str(key)] = _clone(child)
+        return out
+    if isinstance(value, list):
+        if value and all(isinstance(x, str) for x in value) and all(looks_like_field_name(x) for x in value):
+            for item in value:
+                declared.setdefault(item.strip(), None)
+            return list(value)
+        return [adapt_contract_node(x, values, declared) for x in value]
+    return _clone(value)
+
+
+def discover_case_id(case: Any, fallback: Any = None) -> str:
+    """Find the authoritative case identifier wherever the case object stores it.
+
+    Priority: strong top-level keys, then nested non-contract keys, then a weak
+    top-level ``id``, then (last) ids that only appear inside a contract fragment.
+    """
+    strong = {"caseid": 0, "challengeid": 1, "sampleid": 2, "taskid": 3, "inputid": 4, "casename": 5}
+    all_keys = dict(strong)
+    all_keys["id"] = 6
+
+    def is_value(value: Any) -> bool:
+        return isinstance(value, (str, int)) and str(value).strip() != ""
+
+    strong_shallow: list[tuple[int, str]] = []
+    weak_shallow: list[str] = []
+    if isinstance(case, dict):
+        for key, value in case.items():
+            nk = normalize_name(key)
+            if nk in strong and is_value(value):
+                strong_shallow.append((strong[nk], str(value).strip()))
+            elif nk == "id" and is_value(value):
+                weak_shallow.append(str(value).strip())
+    if strong_shallow:
+        strong_shallow.sort()
+        return strong_shallow[0][1]
+
+    non_contract: list[tuple[int, int, str]] = []
+    in_contract: list[tuple[int, int, str]] = []
+
+    def walk(node: Any, depth: int, inside_contract: bool) -> None:
+        if depth > 8:
+            return
+        if isinstance(node, dict):
+            for key, value in node.items():
+                nk = normalize_name(key)
+                now_contract = inside_contract or nk in CONTRACT_CONTAINER_KEYS or "contract" in nk
+                if nk in all_keys and is_value(value):
+                    (in_contract if now_contract else non_contract).append((all_keys[nk], depth, str(value).strip()))
+                walk(value, depth + 1, now_contract)
+        elif isinstance(node, list):
+            for child in node[:100]:
+                walk(child, depth + 1, inside_contract)
+
+    walk(case, 0, False)
+    if non_contract:
+        non_contract.sort()
+        return non_contract[0][2]
+    if weak_shallow:
+        return weak_shallow[0]
+    if in_contract:
+        in_contract.sort()
+        return in_contract[0][2]
+    if fallback not in (None, "", "unknown-case"):
+        return str(fallback)
+    return "unknown-case"
+
+
 def result_command(args: argparse.Namespace) -> int:
     plan = read_json(args.plan)
     output = args.output.resolve()
     case: dict[str, Any] = {}
     if args.case and args.case.is_file():
         case = read_json(args.case)
+    case_questions = extract_questions(case) if case else []
     verification_path = (args.verification or (output / "verification.json")).resolve()
     verification: dict[str, Any] = read_json(verification_path) if verification_path.is_file() else {}
     inventory: dict[str, Any] = read_json(args.inventory) if args.inventory and args.inventory.is_file() else {}
@@ -1380,6 +1801,8 @@ def result_command(args: argparse.Namespace) -> int:
     provenance = read_json(output / "provenance.json") if (output / "provenance.json").is_file() else {}
     unfinished = read_json(output / "unfinished.json") if (output / "unfinished.json").is_file() else {}
     archive_summary = read_json(output / "archive_summary.json") if (output / "archive_summary.json").is_file() else {}
+    archive_manifest = read_json(output / "archive_manifest.json") if (output / "archive_manifest.json").is_file() else {}
+    recovery = read_json(output / "recovery.json") if (output / "recovery.json").is_file() else {}
     answers = read_json(args.answers) if args.answers and args.answers.is_file() else {}
 
     coverage = coverage_from_logs(plan, logs)
@@ -1443,13 +1866,20 @@ def result_command(args: argparse.Namespace) -> int:
     if inventory:
         for row in inventory.get("files", []):
             status = (row.get("extraction") or {}).get("status")
-            if status in {"error", "permission_denied", "no_text_layer"}:
+            if status in {"error", "permission_denied", "no_text_layer", "probe_error", "unsupported", "tool_unavailable"}:
                 uncertainties.append({
                     "source_path": row.get("source_path") or "unknown",
                     "issue": f"Evidence extraction status: {status}",
                     "impact": "Metadata/classification may rely on limited or unavailable text.",
                     "recovery": "Read the source with an allowed local tool or quarantine it; do not guess fields.",
                 })
+        for item in inventory.get("unreadable_directories") or []:
+            uncertainties.append({
+                "source_path": item.get("source_path") or ".",
+                "issue": f"Directory could not be listed: {item.get('error')}",
+                "impact": "Files inside this directory were not inventoried and are not accounted for.",
+                "recovery": "Restore read permission and rescan, or record an authorized scope exclusion.",
+            })
     if not verification:
         uncertainties.append({
             "source_path": "verification.json",
@@ -1458,12 +1888,28 @@ def result_command(args: argparse.Namespace) -> int:
             "recovery": "Run verify --plan ... --output ... --report ... before final delivery.",
         })
     if not answers:
-        uncertainties.append({
-            "source_path": "answers.json",
-            "issue": "Actual search/question answers are missing or empty.",
-            "impact": "The fixed-case question requirement is not complete.",
-            "recovery": "Run recorded catalog queries, save their actual answers, and rerun result with --answers.",
-        })
+        if case_questions:
+            uncertainties.append({
+                "source_path": "answers.json",
+                "issue": "Actual search/question answers are missing or empty.",
+                "impact": "The fixed-case question requirement is not complete.",
+                "recovery": "Run recorded catalog queries, save their actual answers, and rerun result with --answers.",
+            })
+        else:
+            uncertainties.append({
+                "source_path": "case.json",
+                "issue": "The case supplies no search/question strings; answers are intentionally empty.",
+                "impact": "No query was possible because there was nothing to answer.",
+                "recovery": "Provide question strings in the case if answers are expected.",
+            })
+    for answer in answers.values() if isinstance(answers, dict) else []:
+        if isinstance(answer, dict) and answer.get("status") == "no_catalog_match":
+            uncertainties.append({
+                "source_path": str(answer.get("question_locator") or "case.json"),
+                "issue": f"Question refused honestly: no catalog match for {answer.get('question')!r}.",
+                "impact": "The library cannot support this answer; no value was invented.",
+                "recovery": "Supply the missing material or accept the recorded refusal.",
+            })
     for source_path in unfinished.get("unapplied_operations") or []:
         uncertainties.append({
             "source_path": source_path,
@@ -1485,19 +1931,12 @@ def result_command(args: argparse.Namespace) -> int:
         status = "partial" if catalog else "failed"
     elif not verification.get("valid"):
         status = "partial" if catalog else "failed"
-    elif coverage["quarantined"] or not answers:
+    elif coverage["quarantined"] or (case_questions and not answers) or unfinished.get("failed_operations") or unfinished.get("unapplied_operations"):
         status = "partial"
     else:
         status = "success"
 
-    case_id = (
-        args.case_id
-        or case.get("case_id")
-        or case.get("id")
-        or case.get("challenge_id")
-        or plan.get("case_id")
-        or "unknown-case"
-    )
+    case_id = str(args.case_id) if args.case_id else discover_case_id(case, plan.get("case_id"))
     inventory_path = str(args.inventory.resolve()) if args.inventory else plan.get("inventory_path") or "inventory_not_recorded"
     if inventory_path == "inventory_not_recorded":
         uncertainties.append({
@@ -1506,16 +1945,7 @@ def result_command(args: argparse.Namespace) -> int:
             "impact": "The result references plan operations but not the exact inventory file.",
             "recovery": "Rerun result with --inventory pointing to the actual scan output.",
         })
-    contract: dict[str, Any] = {}
-    case_contract = case.get("output_contract")
-    if isinstance(case_contract, dict):
-        contract = deep_merge(contract, case_contract)
-    elif case_contract is not None:
-        contract["output_contract"] = case_contract
-    for key, value in case.items():
-        lowered = key.casefold()
-        if "rubric" in lowered or "checklist" in lowered or lowered in {"checks", "check_list"}:
-            contract.setdefault(key, value)
+    contract_fragments = find_contract_fragments(case) if case else []
 
     generated = {
         "case_id": str(case_id),
@@ -1538,12 +1968,14 @@ def result_command(args: argparse.Namespace) -> int:
             "recovery": str(output / "recovery.json"),
             "coverage": coverage,
             "answers": answers,
+            "questions_required": bool(case_questions),
             "apply_summary": apply_summary,
             "reconciliation_summary": reconciliation.get("summary") or {},
             "version_chain_summary": {"chains": len(version_chains.get("chains") or [])},
             "unfinished_summary": {
                 "status": unfinished.get("status"),
                 "unapplied_operations": len(unfinished.get("unapplied_operations") or []),
+                "failed_operations": len(unfinished.get("failed_operations") or []),
                 "extraction_issues": len(unfinished.get("extraction_issues") or []),
                 "unresolved_version_relations": len(unfinished.get("unresolved_version_relations") or []),
             },
@@ -1559,7 +1991,49 @@ def result_command(args: argparse.Namespace) -> int:
         "status": status,
         "uncertainties": uncertainties,
     }
-    payload = deep_merge(contract, generated)
+    payload_source: dict[str, Any] = {}
+    declared_fields: dict[str, None] = {}
+    # Build the semantic value table now that `generated` exists, then adapt each fragment.
+    contract_values = build_contract_values({
+        "plan": plan, "catalog": catalog, "log_by_source": log_by_source,
+        "coverage": coverage, "generated": generated, "unfinished": unfinished,
+        "version_chains": version_chains, "archive_summary": archive_summary,
+        "archive_manifest": archive_manifest, "answers": answers,
+        "reconciliation": reconciliation, "recovery": recovery, "case_id": str(case_id),
+    })
+    payload_source = {}
+    declared_fields = {}
+    for fragment_key, fragment_value in contract_fragments:
+        adapted = adapt_contract_node(fragment_value, contract_values, declared_fields)
+        if isinstance(adapted, dict) and normalize_name(fragment_key) in CONTRACT_CONTAINER_KEYS:
+            # Promote contract keys to the top level (preserving unknown nested keys),
+            # and retain the adapted fragment under its original key for traceability.
+            payload_source = deep_merge(payload_source, adapted)
+            payload_source.setdefault(fragment_key, _clone(adapted))
+        else:
+            payload_source[fragment_key] = adapted
+
+    # Emit every field name the contract declares so result.json always contains it.
+    for field_name in declared_fields:
+        if field_name not in payload_source:
+            payload_source[field_name] = contract_field_value(field_name, contract_values)
+
+    # Canonical fields our own verifier requires are always present and always ours.
+    payload_source["case_id"] = str(case_id)
+    existing_result = payload_source.get("result")
+    payload_source["result"] = deep_merge(existing_result if isinstance(existing_result, dict) else {}, generated["result"])
+    payload_source["evidence"] = generated["evidence"]
+    payload_source["status"] = generated["status"]
+    payload_source["uncertainties"] = generated["uncertainties"]
+    payload = payload_source
+    payload.setdefault("result", {})
+    payload["result"]["contract_mapping"] = {
+        "fragments_found": [key for key, _ in contract_fragments],
+        "declared_fields": sorted(declared_fields),
+        "mapped_fields": sorted({normalize_name(name) for name in declared_fields if NORMALIZED_FIELD_MAP.get(normalize_name(name))}),
+        "unmapped_fields": sorted({name for name in declared_fields if not NORMALIZED_FIELD_MAP.get(normalize_name(name))}),
+        "policy": "Original contract/rubric keys are preserved recursively; recognized placeholders and declared fields are filled from actual operations; unrecognized declared fields are emitted as null rather than guessed.",
+    }
     write_json(args.out, payload)
     print(json.dumps({
         "out": str(args.out), "case_id": payload.get("case_id"), "status": payload.get("status"),
@@ -1593,9 +2067,15 @@ def verify_command(args: argparse.Namespace) -> int:
             errors.append(f"hash mismatch: {row['destination_path']}")
     planned_sources = sorted(op["source_path"] for op in plan["operations"])
     logged_sources = sorted(op.get("source_path") for op in logs)
+    failed_log_sources = sorted(op.get("source_path") for op in logs if op.get("result") == "failed")
+    log_by_source = {op.get("source_path"): op for op in logs}
     if planned_sources != logged_sources:
         errors.append("operation log does not cover the plan exactly")
-    expected_documents = sum(op["disposition"] in {"organize", "quarantine"} for op in plan["operations"])
+    expected_documents = sum(
+        1 for op in plan["operations"]
+        if op["disposition"] in {"organize", "quarantine"}
+        and (log_by_source.get(op["source_path"]) or {}).get("result") != "failed"
+    )
     if len(rows) != expected_documents:
         errors.append(f"catalog documents={len(rows)} expected={expected_documents}")
     ids = [row.get("document_id") for row in rows]
@@ -1664,8 +2144,16 @@ def verify_command(args: argparse.Namespace) -> int:
             errors.append("unfinished planned_operations does not match the plan")
         if unfinished.get("applied_operations") != len(logged_sources):
             errors.append("unfinished applied_operations does not match the operation log")
+        reported_failed = sorted(
+            str(entry.get("source_path")) for entry in (unfinished.get("failed_operations") or [])
+            if isinstance(entry, dict) and entry.get("source_path")
+        )
+        if reported_failed != failed_log_sources:
+            errors.append("unfinished.failed_operations does not match the failed operations in the log")
         if unfinished.get("unapplied_operations"):
-            errors.append(f"unfinished operations were never applied: {unfinished.get('unapplied_operations')}")
+            warnings.append(f"isolated unfinished operations reported in unfinished.json: {unfinished.get('unapplied_operations')}")
+        if failed_log_sources:
+            warnings.append(f"isolated per-file failures reported in unfinished.json: {failed_log_sources}")
     archive_summary_path = output / "archive_summary.json"
     if archive_summary_path.is_file():
         archive_summary = read_json(archive_summary_path)
@@ -1712,9 +2200,9 @@ def verify_command(args: argparse.Namespace) -> int:
                 expected_coverage = {
                     "input_files": len(plan["operations"]),
                     "accounted_files": len(logged_sources),
-                    "organized": sum(op.get("disposition") == "organize" for op in plan["operations"]),
+                    "organized": sum(1 for op in plan["operations"] if op.get("disposition") == "organize" and (log_by_source.get(op["source_path"]) or {}).get("result") != "failed"),
                     "exact_duplicates": sum(op.get("disposition") == "exact_duplicate" for op in plan["operations"]),
-                    "quarantined": sum(op.get("disposition") == "quarantine" for op in plan["operations"]),
+                    "quarantined": sum(1 for op in plan["operations"] if op.get("disposition") == "quarantine" and (log_by_source.get(op["source_path"]) or {}).get("result") != "failed"),
                     "skipped": sum(op.get("disposition") == "skip" for op in plan["operations"]),
                 }
                 for key, expected in expected_coverage.items():
@@ -1736,7 +2224,7 @@ def verify_command(args: argparse.Namespace) -> int:
                         errors.append("result.json status success contradicts verification errors")
                     if expected_coverage["quarantined"]:
                         errors.append("result.json status success contradicts quarantined files")
-                    if not result_body.get("answers"):
+                    if result_body.get("questions_required") and not result_body.get("answers"):
                         errors.append("result.json status success contradicts missing answers")
     report = {
         "valid": not errors, "errors": errors, "warnings": warnings, "verified_at": now_utc(),

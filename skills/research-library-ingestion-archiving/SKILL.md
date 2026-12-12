@@ -12,12 +12,12 @@ This Skill is self-contained, network-free, and uses only the Python standard li
 ## Hard rules
 
 1. Read `/input/case.json`, `/input/task.md`, `environment/resources.yaml` when present, every referenced material, administrative/version note, alias list and search question, and the actual file tree. Locate `/input` correctly if the nesting differs.
-2. Preserve every original `output_contract` field and `case_id` in `/app/output/result.json`. Never replace the organizer's schema with this Skill's preferred schema. Preserve any `rubric`/`checklist`/`checks` key unchanged in IDs, wording, order, thresholds, and pass/fail semantics.
+2. Preserve every original `output_contract` field and `case_id` in `/app/output/result.json`. Never replace the organizer's schema with this Skill's preferred schema. Preserve any `rubric`/`checklist`/`checks` key unchanged in IDs, wording, order, thresholds, and pass/fail semantics. Map contracts adaptively: find the contract fragment wherever it sits (flat `output_contract`, a nested `spec`/`contract` object, a list of field names, or a rubric/checklist), recursively preserve unknown nested keys, promote dict-shaped contract keys to the top level, fill recognizable placeholders from real operation data, and emit every field name the contract declares. `result` also carries `result.contract_mapping` so the mapping is auditable.
 3. The actual files and supplied notes are authoritative. Scanner candidates are extraction hints, never accepted facts. Do not invent a title, author, year, journal, DOI, project, alias, version kind or version relation from plausibility. Unknown stays `null`/`unknown` and visible.
 4. Never organize in place, overwrite different content, or delete an original. Copy into an output library, verify SHA-256, and record every source file.
 5. A matching filename, title, DOI or work ID is not an exact duplicate. Only identical SHA-256 permits `exact_duplicate` treatment.
 6. Keep preprints, accepted manuscripts, versions of record, revisions, conference versions, theses, supplements, datasets and administrative notes as distinct indexed artifacts unless supplied evidence proves byte identity.
-7. Record every skipped, quarantined, conflicting, failed, permission-limited and unfinished item. Never report a planned operation as complete.
+7. Record every skipped, quarantined, conflicting, failed, permission-limited and unfinished item. Never report a planned operation as complete. Isolate a per-file copy failure: the batch continues, the failure is written to `unfinished.json` as a machine-readable record, and the honest status stays `partial`.
 8. Save an honest partial `/app/output/result.json` early, then assemble the final one from actual operations and verification, not from memory.
 
 ## Runtime paths
@@ -33,6 +33,8 @@ Create the work/output directories first. Keep input and output roots separate.
 ## 1. Read the case and freeze scope
 
 Record: case ID and exact `output_contract` (including any rubric/check list); actual material root(s); administrative/version notes and alias sources; supplied structured metadata and its locators; the expected file count (trust the real tree over any stated number); requested directory dimensions, naming rules, version/alias requirements, and search questions; available permissions and tools.
+
+The case ID may appear as a top-level `case_id`/`challenge_id`, a nested `meta`/`case` value, or only inside the contract. `result` resolves it deterministically (strong top-level key, then nested non-contract key, then weak top-level `id`, then a contract-only id) and always echoes it.
 
 Write an initial `/app/output/result.json` with `status: "partial"`, the known input paths, and a pending-operation uncertainty. Update it after verified execution.
 
@@ -118,7 +120,7 @@ python3 /skills/weekly-skill/scripts/research_library.py apply \
   --output /app/output/library-repair
 ```
 
-`apply` rechecks each source hash before copying, stages then atomically places files, refuses a destination with different bytes, verifies every copied hash, records duplicate/skip actions without pretending a copy occurred, and writes:
+`apply` rechecks each source hash before copying, stages then atomically places files, refuses a destination with different bytes (keeping both with a deterministic content suffix), verifies every copied hash, records duplicate/skip actions without pretending a copy occurred, and writes:
 
 - `catalog.jsonl`, `catalog.csv`, `catalog.sqlite` (searchable handoff indexes);
 - `aliases.json`, `version_graph.json`, `version_chains.json` (ordered chains with concrete pairwise diffs);
@@ -128,7 +130,7 @@ python3 /skills/weekly-skill/scripts/research_library.py apply \
 - `unfinished.json` (unapplied operations, extraction issues, unresolved version relations, rollback availability);
 - `apply_summary.json`.
 
-Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated.
+Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated. A per-file failure (source removed or changed after planning, unreadable destination) is isolated: the remaining files are still copied and indexed, the failure is listed in `unfinished.json.failed_operations` and `refusals`, and the reported status stays honest (`partial`).
 
 ## 7. Build the archive package
 
@@ -153,7 +155,9 @@ python3 /skills/weekly-skill/scripts/research_library.py questions \
   --out /app/work/library-repair/answers.json
 ```
 
-Each answer records the question, its `case.json` locator, the query terms, field, match mode, match count and matched document IDs. A `no_catalog_match` answer is honest and preferrable to an invented one; supplement it with an explicit `query` run when a better term set is needed. You can also run individual receipts:
+Each answer records the question, its `case.json` locator, the query terms, field, match mode, match count and matched document IDs. A `no_catalog_match` answer is honest and preferrable to an invented one; it is carried into `result.json` as an explicit refusal uncertainty instead of a guessed value. When the case supplies no question strings at all, empty answers are complete: `result.json` sets `result.questions_required` to `false` and does not penalize the case for the absence of questions.
+
+Supplement an answer with an explicit `query` run when a better term set is needed:
 
 ```bash
 python3 /skills/weekly-skill/scripts/research_library.py query \
@@ -215,8 +219,10 @@ Rollback removes a file only when its current hash still equals the recovery rec
 - Same name/different hash: keep both with a deterministic conflict suffix; never overwrite.
 - Same DOI/title/different bytes: treat as possible versions/artifacts, never exact duplicates.
 - Missing metadata: keep `null`, use visible fallback naming (`unassigned`, `unknown`, `n.d.`, `unknown-author`, `untitled-<hash8>`).
-- Source changed after planning: stop apply, rescan, rebuild decisions.
-- Interrupted apply: check `unfinished.json` and `apply_failure.json`, resolve the named cause, rerun apply.
+- Source changed/removed after planning: isolated per file, recorded in `unfinished.json.failed_operations`; the remaining files still apply and the result stays `partial`.
+- Interrupted apply: check `unfinished.json`, `unfinished.failed_operations` and `apply_failure.json`, resolve the named cause, rerun apply.
+- Unexpected `output_contract` shape (flat, nested, array, rubric): the adapter preserves it recursively, promotes its keys, fills recognizable placeholders and declared fields; `result.contract_mapping` records what was mapped.
+- Case with no question strings: `result.questions_required` is `false`; empty answers are complete and are not reported as a failure.
 - Missing/contradictory result.json: rerun `result` from plan/operations/verification, then `verify --result`; never mark a verification failure as `success`.
 
 ## Reproducibility

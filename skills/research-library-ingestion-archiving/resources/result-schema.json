@@ -31,6 +31,16 @@
         "archive_summary": {"type": "object"},
         "fingerprints": {"type": "object"},
         "answers": {"type": ["object", "array"]},
+        "questions_required": {"type": "boolean"},
+        "contract_mapping": {
+          "type": "object",
+          "properties": {
+            "fragments_found": {"type": "array"},
+            "declared_fields": {"type": "array"},
+            "mapped_fields": {"type": "array"},
+            "policy": {"type": "string"}
+          }
+        },
         "coverage": {
           "type": "object",
           "required": ["input_files", "accounted_files", "organized", "exact_duplicates", "quarantined", "skipped"],

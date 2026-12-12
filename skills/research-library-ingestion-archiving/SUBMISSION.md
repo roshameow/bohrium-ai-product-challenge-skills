@@ -27,3 +27,15 @@
 这些测试证明了执行链、覆盖保证、内容哈希去重、版本链、对账、幂等、检索问答、归档完整性与恢复机制，但不等于固定案例得分，也不宣称基础 Agent 对照增益。正式案例的元数据、别名、16 项 rubric 与问题答案必须由运行时真实材料决定。扫描 PDF 时若无文本层，只在本地工具可用且允许时执行 OCR；否则诚实隔离并报告。
 
 公开作品链接指向维护中的公共仓库目录；本包是该目录的更新候选，正式提交前必须由维护者先推送并匿名回读，使公开目录内容与本提交包一致。
+
+## 稳健性升级（本轮）
+
+针对隐藏案例形态不可见的问题，本轮把运行时管线按“任意合理案例形态都不崩溃、不编造”加固，并新增 19 例合成形态矩阵（`tests/case_shape_matrix_test.py`，全部通过）：
+
+- **自适应契约映射**：契约片段可位于扁平 `output_contract`、嵌套 `spec`/`contract`、字符串字段列表或 rubric/checklist；未知嵌套键原样保留，字典型契约键提升到顶层，可识别的占位符与声明字段用真实操作数据回填，并在 `result.contract_mapping` 记录映射；
+- **case_id 多位置解析**：顶层强键 > 嵌套非契约键 > 顶层弱 `id` > 仅契约内 id，覆盖 `case_id`/`challenge_id`/`meta.case_id` 等位置；
+- **逐文件失败隔离**：`scan` 对单个坏文件记录 `probe_error` 而不中止全局；`apply` 遇到计划后被删除/改动的源文件时继续处理其余文件，把失败写入 `unfinished.failed_operations` 与 `refusals`，`verify` 保持结构有效并给出 warning，`result.status` 诚实为 `partial`；同名不同内容用确定性哈希后缀共存，绝不覆盖；
+- **无问题案例不再误判**：`case.json` 没有检索问题时 `result.questions_required=false`，空答案即为完整，不再错误标记 `partial`；无法由资料库支持的问题记录 `no_catalog_match` 并写入拒绝不确定性，绝不编造答案；
+- **敌意输入全覆盖**：CJK/空格/括号/`&` 文件名、零字节文件、损坏/无文本层 PDF、断链符号链接、无权限文件、7 层深目录与 >9 份文档均完整跑通。
+
+矩阵实测状态：17 例 `success`，`version_edges`（含隔离件）与 `apply_isolation` 诚实为 `partial`。原有 `self_test`/`ingest_test`/`regression_test` 全部保持通过。

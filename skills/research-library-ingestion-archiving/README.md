@@ -15,6 +15,7 @@ The Skill performs real, reversible library ingest rather than returning classif
 - `tests/self_test.py` — generated nine-file end-to-end test.
 - `tests/ingest_test.py` — ingest/versioning/archive extension test.
 - `tests/regression_test.py` — targeted encoding/OOXML/result-contract/planner/query regressions.
+- `tests/case_shape_matrix_test.py` — 19 synthetic case-shape matrix (contract shapes, case_id places, hostile libraries, version edges, metadata edges, questions, per-file failure isolation).
 - `tests/validate_package.py` — Harbor text/size/frontmatter/credential hygiene checks.
 - `VALIDATION.md` — executed validation record and boundaries.
 - `SUBMISSION.md` — required 好任务 / 好作品 / 好效果 explanation.
@@ -63,6 +64,8 @@ A successful apply creates:
 
 `archive` adds `archive_manifest.json`, `archive.tar` and `archive_summary.json`. The final `/app/output/result.json` is assembled by the `result` command from actual operations and verification. It retains original `output_contract` and rubric/check-list keys while adding case ID, coverage, per-source evidence, answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints, status, and uncertainties. The original input remains untouched.
 
+Contract handling is adaptive: the contract fragment is located wherever it sits (flat `output_contract`, nested `spec`/`contract`, a list of field names, or a rubric/checklist), its unknown nested keys are preserved recursively, dict-shaped contract keys are promoted to the top level, recognizable placeholders and declared field names are filled from real operation data, and `result.contract_mapping` records the mapping. Cases with no question strings set `result.questions_required` to `false` and are not penalized for empty answers.
+
 ## Safety model
 
 - Only equal SHA-256 values qualify as exact duplicates.
@@ -73,6 +76,8 @@ A successful apply creates:
 - Unknown metadata remains null and receives visible fallback naming.
 - Every inventory file needs exactly one decision.
 - Apply rechecks source hashes and verifies copied bytes.
+- A per-file copy failure is isolated; the rest of the batch still applies and the failure is recorded in `unfinished.json` (`failed_operations`, `refusals`) with an honest `partial` status.
+- Same destination name with different bytes keeps both files using a deterministic content suffix.
 - Rollback removes only created files that have not changed.
 - The archive is re-read and every member hash is re-verified.
 
@@ -80,11 +85,12 @@ A successful apply creates:
 
 ```bash
 PYTHONPYCACHEPREFIX=/tmp/library-skill-pycache python3 -m py_compile \
-  scripts/research_library.py tests/self_test.py tests/ingest_test.py tests/regression_test.py tests/validate_package.py
+  scripts/research_library.py tests/self_test.py tests/ingest_test.py tests/regression_test.py tests/case_shape_matrix_test.py tests/validate_package.py
 python3 tests/self_test.py
 python3 tests/ingest_test.py
 python3 tests/regression_test.py
+python3 tests/case_shape_matrix_test.py
 python3 tests/validate_package.py
 ```
 
-The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. See `VALIDATION.md` for observed results.
+The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. `case_shape_matrix_test.py` runs 19 synthetic cases through the full pipeline and asserts contract satisfaction, honest refusals, deterministic duplicate/version handling, and per-file failure isolation. See `VALIDATION.md` for observed results.
