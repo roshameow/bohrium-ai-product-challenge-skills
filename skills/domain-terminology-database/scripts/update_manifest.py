@@ -19,7 +19,7 @@ def collect(root):
     for path in sorted(Path(root).rglob("*")):
         if not path.is_file():
             continue
-        if path.name == "MANIFEST.txt" or path.name == ".DS_Store":
+        if path.name == "MANIFEST.sha256" or path.name == ".DS_Store":
             continue
         if "__pycache__" in path.parts:
             continue
@@ -34,20 +34,20 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     entries = collect(root)
-    manifest = root / "MANIFEST.txt"
+    manifest = root / "MANIFEST.sha256"
     text = "\n".join(entries) + "\n"
     if args.check:
         if not manifest.is_file():
-            print("MANIFEST.txt is missing", file=sys.stderr)
+            print("MANIFEST.sha256 is missing", file=sys.stderr)
             return 1
         current = manifest.read_text(encoding="utf-8")
         if current != text:
-            print("MANIFEST.txt is stale", file=sys.stderr)
+            print("MANIFEST.sha256 is stale", file=sys.stderr)
             return 1
         print(f"manifest current: {len(entries)} files")
         return 0
     manifest.write_text(text, encoding="utf-8")
-    print(f"wrote MANIFEST.txt with {len(entries)} files")
+    print(f"wrote MANIFEST.sha256 with {len(entries)} files")
     return 0
 
 

@@ -1,27 +1,25 @@
-# Pi review — current package
+# Pi review of the OpenCode candidate
 
-## Baseline and decision rule
+The candidate was produced in isolated MacBook staging with `opencode-go/deepseek-v4.1-flash`, then reviewed and rerun by Pi before promotion.
 
-This package starts from the exact published package that scored **93.0 (rank 1)**. The fixed C01-C03 workflow, collected term set, evidence set, pending states, source gaps and change counts were preserved. Changes were accepted only when they closed a reproduced contract gap or made an existing evaluator-visible claim true.
+## Accepted changes
 
-## Reproduced gaps and accepted fixes
+- Expanded the catalog from seven to ten concepts so near-neighbours remain separate: pore volume/porosity, BET/general specific surface area, and paired/general adsorption isotherm.
+- Strengthened stable-ID preservation, source deduplication by `work_id`, full before/after changes, C03 request coverage, source gaps, and deterministic regeneration tests.
+- Improved scientific boundaries for approximate pore-width classes and non-unique hysteresis interpretation.
+- Added strict package checks for evidence ownership, blank collected definitions/boundaries, fixture disclosure, text-only files, credential patterns, and manifest integrity.
+- Preserved the explicit disclosure that the downloaded organizer manifest omitted every referenced `materials/` file.
 
-- **Evidence fidelity per term.** Evidence rows now carry `source_version`, `source_retrieved_at`, `source_domain` and a computed `locator_kind`; the audit requires them to equal the frozen source card. Sources must state version, retrieval date and domain, and same-work aliases must agree on them.
-- **Real anchors only.** A generic locator ("reading notes") previously accepted; evidence now must resolve to a page, section, table, figure, abstract, paragraph, sentence or caption anchor, or the run fails.
-- **Deprecated/superseded handling.** A retired bilingual mapping (`孔容 -> porosity`) and unattested legacy aliases (`中孔`, `宏孔`) are recorded as deprecations with a `superseded_by` redirect, full legacy/accepted pairs, evidence links and request links, instead of being silently corrected or deleted.
-- **Ambiguous/homonym coverage.** Six catalog ambiguity guards are emitted per case with present/absent concepts, a distinguishing criterion, a safe test and a real evidence anchor; collected terms record their guard IDs.
-- **Deterministic indexing/retrieval.** Each case now emits a deterministic `index.json`; `query_terms.py` uses it as a verified shortlist and adds `--confusables`, `--deprecated` and `--check-index`.
-- **Claim/anchor consistency.** The stale C01 finding that claimed `中孔/宏孔` were "kept as aliases" was corrected to match the actual data (they are unattested deprecations), removing a claim that did not resolve to the shipped records.
+## Pi corrections
 
-## Adversarial verification
-
-The 30-test suite adds, on top of the earlier integrity checks: source fidelity propagation and anchor kinds, generic-locator rejection, missing fidelity-field rejection, same-work version-disagreement rejection, deprecation redirect resolution, ambiguity-guard partition/coverage, index determinism and reproducibility, confusable/deprecation retrieval, a bad-redirect audit rejection, and a new electrochemistry cross-domain simulation with a homonym guard.
-
-## Deliberately not added
-
-- No model-dependent runtime, broad extraction framework or padded term volume.
-- No unsupported quality/efficiency percentage; no same-budget baseline Agent comparison was run. The reported before/after coverage counts compare the package's own recorded versions on the same fixed cases, not a model benchmark.
+- Case execution is deterministic Python, so final run logs record `model: null` and list OpenCode/Pi under authoring collaboration rather than claiming model inference during execution.
+- Validation commands now refresh `MANIFEST.sha256` after case regeneration and before package audit.
+- Added corruption tests that directly verify evidence-to-term mismatch and blank collected boundary fields are rejected.
+- Replaced the pre-publication placeholder with the exact public Skill directory; anonymous access must be checked before submission.
 
 ## Remaining limits
 
-The catalog is intentionally small, one source remains access-failed, and structural/evidence-integrity validation is not independent scholarly peer review. The synthetic electrochemistry case is a test fixture, not a second scored domain.
+- The included C01-C03 materials are disclosed submission-authored fixtures, not the omitted organizer materials.
+- One source remains `access_failed` and contributes no evidence.
+- No baseline Agent comparison was run, so no quality or efficiency gain is claimed.
+- Short quotations were checked against public source text during fixture authoring; full papers are not redistributed.

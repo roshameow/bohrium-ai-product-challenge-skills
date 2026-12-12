@@ -37,13 +37,6 @@ If `--spec` is omitted, the script creates an explicit fallback specification. T
 
 `figure.{png,pdf,svg}`, `cleaned_data.csv`, `data_profile.json`, `figure_data.csv`, `statistics.json`, `visual_mapping.json`, `figure_caption.txt`, `source_manifest.json`, `plot_spec.json`, `reproduce.py`, `reproduce_command.txt`, `quality_report.json`, and contract-aware `result.json`.
 
-## Publication and accessibility guarantees
-
-- **Byte-reproducible exports.** PNG, PDF and SVG omit wall-clock timestamps and use a fixed SVG id salt, so an identical rerun produces identical figure bytes that can be hash-verified.
-- **Embedded fonts.** PDF export uses embedded TrueType (`pdf.fonttype 42`); `quality_report.json` records a measured `/FontFile` stream check.
-- **Accessible vector asset.** `figure.svg` carries `role="img"`, `<title>` and `<desc>` for assistive technology.
-- **Colour is redundant, not sole.** Groups use the Okabe–Ito palette *and* marker/position encodings; the quality report records the measured grayscale luminance separation so the risk is explicit rather than assumed.
-
 ## Reproducible package validation
 
 ```bash

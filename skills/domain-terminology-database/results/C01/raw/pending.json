@@ -1,5 +1,4 @@
 {
-  "run_id": "RUN-C1E257609FC6708CE1B2",
   "terms": [
     {
       "term_id": "PENDING-HYST-001",
@@ -26,8 +25,7 @@
       "work_id": "W-JIA-2019",
       "access_status": "access_failed",
       "read_scope": "Landing page was JavaScript-only during collection; no full-text quote used.",
-      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration.",
-      "request_ids": []
+      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration."
     }
   ]
 }

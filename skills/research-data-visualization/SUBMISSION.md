@@ -6,7 +6,7 @@
 
 入口 `SKILL.md` 强制 Agent 先读 `case.json`、`task.md` 和数据字典，再运行 `scripts/viz_pipeline.py inspect` 查看所有真实文件，随后写任务专属 `plot_spec.json`，最后渲染并复核。脚本不依赖 pandas/seaborn，可读取平面表和真实 SQLite 表/只读查询，支持散点、原始点+箱线分组分布、直方图、折线、固定 −1…1 色标的相关矩阵和 z 标准化 PCA。
 
-新增的核验链包括：源文件 SHA-256 与 SQL、逐列缺失/类型/重复/IQR 异常概况、明确的清洗政策、`figure_data.csv` 逐视觉元素台账、`visual_mapping.json`、统计数值、独立图注、可编辑绘图规范、复制后的复现脚本、真实 PNG/PDF/SVG 文件预检，以及保留 `case_id` 和输出契约字段的 `result.json`。分类同时使用色盲友好颜色与形状/位置，不让颜色成为唯一编码。导出同时保证可复核与可访问：PNG/PDF/SVG 去除时间戳并固定 SVG id，重跑得到逐字节一致的图件；PDF 实测 `/FontFile` 字体嵌入；`figure.svg` 带 `role="img"`、`<title>`、`<desc>`；质量报告实测并记录调色板灰度亮度间距，明确颜色不是唯一区分手段。
+新增的核验链包括：源文件 SHA-256 与 SQL、逐列缺失/类型/重复/IQR 异常概况、明确的清洗政策、`figure_data.csv` 逐视觉元素台账、`visual_mapping.json`、统计数值、独立图注、可编辑绘图规范、复制后的复现脚本、真实 PNG/PDF/SVG 文件预检，以及保留 `case_id` 和输出契约字段的 `result.json`。分类同时使用色盲友好颜色与形状/位置，不让颜色成为唯一编码。
 
 # 好效果
 

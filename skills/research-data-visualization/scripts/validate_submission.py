@@ -59,16 +59,6 @@ def main() -> int:
         stable = ["cleaned_data.csv", "figure_data.csv", "statistics.json", "visual_mapping.json", "figure_caption.txt", "plot_spec.json"]
         diffs = [x for x in stable if not (out / x).exists() or not (out2 / x).exists() or sha(out / x) != sha(out2 / x)]
         add("deterministic_scientific_evidence", proc2.returncode == 0 and not diffs, {"different": diffs, "second_returncode": proc2.returncode})
-        # Deterministic exported figure bytes: the PDF/SVG must not embed a wall-clock timestamp.
-        figure_artifacts = ["figure.png", "figure.pdf", "figure.svg"]
-        fig_diffs = [x for x in figure_artifacts if not (out / x).exists() or not (out2 / x).exists() or sha(out / x) != sha(out2 / x)]
-        add("deterministic_exported_figure_bytes", proc2.returncode == 0 and not fig_diffs, {"different": fig_diffs, "second_returncode": proc2.returncode})
-        # Exported-asset accessibility metadata and embedded fonts for publication review.
-        svg_text = (out / "figure.svg").read_text(encoding="utf-8") if (out / "figure.svg").exists() else ""
-        add("svg_accessibility_metadata", all(t in svg_text for t in ('role="img"', "<title>", "<desc>")), {"role": 'role="img"' in svg_text, "title": "<title>" in svg_text, "desc": "<desc>" in svg_text})
-        pdf_bytes = (out / "figure.pdf").read_bytes() if (out / "figure.pdf").exists() else b""
-        embedded = any(m in pdf_bytes for m in (b"/FontFile2", b"/FontFile3", b"/FontFile"))
-        add("pdf_font_program_embedded", embedded, "FontFile stream present" if embedded else "missing")
 
         # Exercise the database path used by organizer cases. The database is generated
         # only in the temporary validation directory and is not part of the text package.

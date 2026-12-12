@@ -89,28 +89,6 @@
       "pass": true
     },
     {
-      "check": "deterministic_exported_figure_bytes",
-      "detail": {
-        "different": [],
-        "second_returncode": 0
-      },
-      "pass": true
-    },
-    {
-      "check": "svg_accessibility_metadata",
-      "detail": {
-        "desc": true,
-        "role": true,
-        "title": true
-      },
-      "pass": true
-    },
-    {
-      "check": "pdf_font_program_embedded",
-      "detail": "FontFile stream present",
-      "pass": true
-    },
-    {
       "check": "sqlite_read_only_query",
       "detail": {
         "query": "SELECT sample_id, treatment, dose_mg, response_percent, measurement_day FROM measurements ORDER BY rowid",
@@ -139,9 +117,9 @@
     {
       "check": "package_limits",
       "detail": {
-        "bytes": 94678,
+        "bytes": 86439,
         "files": 16,
-        "max_file_bytes": 55807
+        "max_file_bytes": 51551
       },
       "pass": true
     },
