@@ -53,6 +53,32 @@ def norm(value):
     return re.sub(r"[\s\-–—_()（）]+", "", str(value).casefold())
 
 
+def has_cjk(value):
+    return any("\u4e00" <= ch <= "\u9fff" for ch in str(value))
+
+
+def locator_kind(locator):
+    """Classify a locator as a real anchor; 'generic' locators are rejected."""
+    text = str(locator or "").casefold()
+    if re.search(r"\b(pp?\.|pages?)\s*\d", text):
+        return "page"
+    if "section" in text or "\u7ae0\u8282" in text or re.search(r"\u00a7\s*\d", text):
+        return "section"
+    if "table" in text or re.search(r"表\s*\d", text):
+        return "table"
+    if "fig" in text or "figure" in text or re.search(r"图\s*\d", text):
+        return "figure"
+    if "abstract" in text or "\u6458\u8981" in text:
+        return "abstract"
+    if "paragraph" in text or "\u6bb5" in text:
+        return "paragraph"
+    if "sentence" in text or "\u53e5" in text:
+        return "sentence"
+    if "caption" in text or "heading" in text or "column" in text:
+        return "caption"
+    return "generic"
+
+
 def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()
 
@@ -60,6 +86,20 @@ def now():
 def excerpt_map(sources):
     return {(s["source_id"], x["excerpt_id"]): (s, x)
             for s in sources["sources"] for x in s.get("excerpts", [])}
+
+
+SOURCE_FIDELITY_FIELDS = ["version", "retrieved_at", "domain"]
+
+
+def validate_source_fidelity(sources):
+    """Every source must carry a version, retrieval date and declared domain."""
+    for source in sources["sources"]:
+        missing = [field for field in SOURCE_FIDELITY_FIELDS if not str(source.get(field, "")).strip()]
+        if missing:
+            raise ValueError(
+                f"source {source.get('source_id')} is missing fidelity fields {missing}; "
+                "record the version, retrieval date and declared domain"
+            )
 
 
 def dedupe_sources(sources):
@@ -79,6 +119,12 @@ def dedupe_sources(sources):
     aliases = []
     works = []
     for work_id, group in grouped.items():
+        fidelity = {(s.get("version"), s.get("retrieved_at"), s.get("domain")) for s in group}
+        if len(fidelity) > 1:
+            raise ValueError(
+                f"same-work sources disagree on version/retrieved_at/domain for {work_id}: "
+                f"{sorted(fidelity)}"
+            )
         chosen = sorted(group, key=rank)[0]
         combined = copy.deepcopy(chosen)
         combined_excerpts = []
@@ -166,6 +212,13 @@ def make_evidence(term, excerpts, canonical_of):
                 f"from non-readable source status {source.get('access_status')}"
             )
         note = ref.get("note", "")
+        kind = locator_kind(excerpt["locator"])
+        if kind == "generic":
+            raise ValueError(
+                f"term {term['term_id']} excerpt {source_id}/{excerpt_id} has a non-specific "
+                f"locator {excerpt['locator']!r}; record a page, section, table, figure, abstract "
+                "or sentence anchor"
+            )
         excerpt_digest = hashlib.sha256(
             (excerpt["quote"] + "\n" + excerpt["locator"]).encode("utf-8")
         ).hexdigest()
@@ -175,10 +228,14 @@ def make_evidence(term, excerpts, canonical_of):
             "source_id": canonical_id,
             "origin_source_id": source_id,
             "source_work_id": source["work_id"],
+            "source_version": source.get("version"),
+            "source_retrieved_at": source.get("retrieved_at"),
+            "source_domain": source.get("domain"),
             "excerpt_id": excerpt_id,
             "excerpt_sha256": excerpt_digest,
             "quote": excerpt["quote"],
             "locator": excerpt["locator"],
+            "locator_kind": kind,
             "support_type": ref["support_type"],
             "concept_note": (
                 f"{note} Read scope: {source.get('read_scope', 'not recorded')}"
@@ -355,7 +412,188 @@ def build_pending(case, cdir, selected_tids, dsrc, mode, request_ids=None):
     return pending
 
 
-def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes):
+def deprecation_register(case, mode, old_rows, mapping, term_by_id, catalog_by_id,
+                         requests, request_ids_fn):
+    """Record retired mappings and unattested legacy aliases instead of dropping them.
+
+    A legacy bilingual pair whose English form belongs to a different canonical
+    concept becomes a `misassigned_mapping` deprecation with a redirect. A legacy
+    alias that no supplied excerpt attests becomes an `unattested_legacy_alias`
+    deprecation, retained for audit rather than silently promoted or deleted.
+    """
+    if mode not in {"audit", "maintain"} or not old_rows:
+        return []
+    en_owner = {}
+    for term in catalog_by_id.values():
+        en_owner.setdefault(norm(term["en"]), term["term_id"])
+    register = []
+    for row in old_rows:
+        old_id = row.get("term_id")
+        tid = mapping.get(old_id)
+        accepted = term_by_id.get(tid) if tid else None
+        if not accepted:
+            continue
+        accepted_forms = {norm(accepted["zh"]), norm(accepted["en"])}
+        accepted_forms |= {norm(v) for v in accepted["aliases"]["zh"]}
+        accepted_forms |= {norm(v) for v in accepted["aliases"]["en"]}
+        legacy_en = str(row.get("en", "")).strip()
+        legacy_zh = str(row.get("zh", "")).strip()
+        if legacy_en and norm(legacy_en) not in accepted_forms and norm(legacy_en) != norm(accepted["en"]):
+            owner = en_owner.get(norm(legacy_en))
+            if owner and owner != tid:
+                register.append({
+                    "deprecation_id": f"DEP-{case['case_id']}-{len(register)+1:03d}",
+                    "kind": "misassigned_mapping",
+                    "lang": "en",
+                    "form": legacy_en,
+                    "legacy_term_id": old_id,
+                    "legacy_pair": {"zh": legacy_zh, "en": legacy_en},
+                    "accepted_term_id": tid,
+                    "accepted_pair": {"zh": accepted["zh"], "en": accepted["en"]},
+                    "superseded_by": owner,
+                    "status": "deprecated",
+                    "reason": (
+                        f"The legacy row paired {legacy_zh} with {legacy_en}, but {legacy_en} is the canonical "
+                        f"expression of {owner}; the corrected mapping is {accepted['zh']} -> {accepted['en']}."
+                    ),
+                    "evidence_ids": list(accepted["evidence_ids"]),
+                    "request_ids": request_ids_fn(tid, mode, requests, catalog_by_id, legacy_id=old_id),
+                })
+                continue
+        legacy_aliases = row.get("aliases") or []
+        if isinstance(legacy_aliases, dict):
+            legacy_aliases = [*legacy_aliases.get("zh", []), *legacy_aliases.get("en", [])]
+        for value in legacy_aliases:
+            value = str(value).strip()
+            if not value or norm(value) in accepted_forms or norm(value) == norm(accepted["zh"]):
+                continue
+            register.append({
+                "deprecation_id": f"DEP-{case['case_id']}-{len(register)+1:03d}",
+                "kind": "unattested_legacy_alias",
+                "lang": "zh" if has_cjk(value) else "en",
+                "form": value,
+                "legacy_term_id": old_id,
+                "legacy_pair": {"zh": legacy_zh, "en": legacy_en},
+                "accepted_term_id": tid,
+                "accepted_pair": {"zh": accepted["zh"], "en": accepted["en"]},
+                "superseded_by": tid,
+                "status": "not_promoted",
+                "reason": (
+                    f"No supplied excerpt uses {value!r} for {accepted['zh']}; the legacy alias is retained "
+                    "as an unattested deprecation rather than promoted on plausibility."
+                ),
+                "evidence_ids": list(accepted["evidence_ids"]),
+                "request_ids": request_ids_fn(tid, mode, requests, catalog_by_id, legacy_id=old_id),
+            })
+        for lang, value, accepted_value in [
+            ("en", legacy_en, accepted["en"]),
+            ("zh", legacy_zh, accepted["zh"]),
+        ]:
+            if not value or norm(value) in accepted_forms or norm(value) == norm(accepted_value):
+                continue
+            register.append({
+                "deprecation_id": f"DEP-{case['case_id']}-{len(register)+1:03d}",
+                "kind": "superseded_expression",
+                "lang": lang,
+                "form": value,
+                "legacy_term_id": old_id,
+                "legacy_pair": {"zh": legacy_zh, "en": legacy_en},
+                "accepted_term_id": tid,
+                "accepted_pair": {"zh": accepted["zh"], "en": accepted["en"]},
+                "superseded_by": tid,
+                "status": "deprecated",
+                "reason": (
+                    f"The legacy {lang} expression {value!r} is not attested by any supplied excerpt for "
+                    f"{accepted['zh']}; the accepted expression is {accepted_value!r}."
+                ),
+                "evidence_ids": list(accepted["evidence_ids"]),
+                "request_ids": request_ids_fn(tid, mode, requests, catalog_by_id, legacy_id=old_id),
+            })
+    return register
+
+
+def ambiguity_register(catalog, selected_tids, evidence):
+    """Emit confusable-concept guards that touch at least one collected term."""
+    out = []
+    for guard in catalog.get("ambiguity_guards", []):
+        present = [tid for tid in guard["concepts"] if tid in selected_tids]
+        if not present:
+            continue
+        absent = [tid for tid in guard["concepts"] if tid not in selected_tids]
+        evidence_ids = []
+        for ref in guard.get("evidence_refs", []):
+            for item in evidence:
+                if item["source_id"] == ref["source_id"] and item["excerpt_id"] == ref["excerpt_id"]:
+                    evidence_ids.append(item["evidence_id"])
+        out.append({
+            "guard_id": guard["guard_id"],
+            "kind": guard["kind"],
+            "concepts": list(guard["concepts"]),
+            "present_term_ids": present,
+            "absent_term_ids": absent,
+            "status": "both_present" if not absent else "single_present",
+            "criterion_zh": guard["criterion_zh"],
+            "criterion_en": guard["criterion_en"],
+            "safe_test": guard["safe_test"],
+            "evidence_ids": sorted(set(evidence_ids)),
+        })
+    return out
+
+
+def build_index(run_id, terms, evidence, deprecations, ambiguities):
+    """Deterministic lookup index over one case result."""
+    def add(mapping, key, value):
+        mapping.setdefault(str(key), [])
+        if value not in mapping[str(key)]:
+            mapping[str(key)].append(value)
+
+    term_id, zh, en, alias_zh, alias_en, topic = {}, {}, {}, {}, {}, {}
+    for term in terms:
+        add(term_id, term["term_id"], term["term_id"])
+        add(zh, term["zh"], term["term_id"])
+        add(en, term["en"], term["term_id"])
+        add(topic, term["topic"], term["term_id"])
+        for value in term["aliases"]["zh"]:
+            add(alias_zh, value, term["term_id"])
+        for value in term["aliases"]["en"]:
+            add(alias_en, value, term["term_id"])
+    evidence_by_term = {}
+    for item in evidence:
+        add(evidence_by_term, item["term_id"], item["evidence_id"])
+    deprecation_by_form = {}
+    redirects = {}
+    for dep in deprecations:
+        add(deprecation_by_form, dep["form"], dep["deprecation_id"])
+        if dep.get("superseded_by") and dep["superseded_by"] != dep["legacy_term_id"]:
+            redirects[dep["legacy_term_id"]] = dep["superseded_by"]
+    ambiguity_by_term = {}
+    for guard in ambiguities:
+        for tid in [*guard["present_term_ids"], *guard["absent_term_ids"]]:
+            add(ambiguity_by_term, tid, guard["guard_id"])
+
+    def sorted_map(mapping):
+        return {key: sorted(values) for key, values in sorted(mapping.items())}
+
+    return {
+        "schema_version": "traceable-terminology-index/v1",
+        "run_id": run_id,
+        "term_id": sorted_map(term_id),
+        "zh": sorted_map(zh),
+        "en": sorted_map(en),
+        "alias_zh": sorted_map(alias_zh),
+        "alias_en": sorted_map(alias_en),
+        "topic": sorted_map(topic),
+        "evidence_by_term": sorted_map(evidence_by_term),
+        "deprecation_by_form": sorted_map(deprecation_by_form),
+        "ambiguity_by_term": sorted_map(ambiguity_by_term),
+        "deprecated_term_redirects": dict(sorted(redirects.items())),
+    }
+
+
+def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes,
+                  deprecations=None, ambiguities=None):
+    deprecations = deprecations or []
+    ambiguities = ambiguities or []
     mode = case["mode"]
     lines = [
         f"# {case['case_id']} {mode} summary",
@@ -364,6 +602,8 @@ def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes):
         f"- Pending terms: **{len(pending)}**",
         f"- Source gaps: **{len(source_gaps)}**",
         f"- Changes: **{len(changes)}**",
+        f"- Deprecations: **{len(deprecations)}**",
+        f"- Ambiguity guards: **{len(ambiguities)}**",
         f"- Unique works after deduplication: **{len(dsrc['sources'])}**",
         "- Network during case run: **no**",
         "",
@@ -405,6 +645,24 @@ def write_summary(out, case, terms, pending, changes, dsrc, source_gaps, notes):
         lines.append("- No source gaps recorded in this case.")
     lines += [
         "",
+        "## Deprecations and ambiguity coverage",
+        "",
+    ]
+    if deprecations:
+        for dep in deprecations:
+            lines.append(
+                f"- `{dep['deprecation_id']}` ({dep['kind']}, {dep['lang']}) {dep['form']!r} "
+                f"-> superseded by `{dep['superseded_by']}`; {dep['reason']}"
+            )
+    else:
+        lines.append("- No deprecated or superseded forms in this case.")
+    for guard in ambiguities:
+        lines.append(
+            f"- `{guard['guard_id']}` ({guard['kind']}) present {guard['present_term_ids']}; "
+            f"absent {guard['absent_term_ids']}; safe test: {guard['safe_test']}"
+        )
+    lines += [
+        "",
         "## Declared target",
         "",
         f"- Target term count: **{case.get('target_term_count', 'not stated')}**",
@@ -437,6 +695,7 @@ def run(case_path, out_override=None):
     catalog_path = (cdir / case["catalog"]).resolve() if case.get("catalog") else CATALOG_PATH
     domain_path = (cdir / case["domain_config"]).resolve() if case.get("domain_config") else DOMAIN_PATH
     sources = load(sources_path)
+    validate_source_fidelity(sources)
     dsrc = dedupe_sources(sources)
     canonical_of = canonical_source_ids(dsrc)
     excerpts = excerpt_map(sources)
@@ -562,6 +821,17 @@ def run(case_path, out_override=None):
 
     pending.extend(build_pending(case, cdir, selected, dsrc, mode))
     source_gaps = source_gaps_for(dsrc, requests)
+
+    deprecations = deprecation_register(
+        case, mode, old_rows, mapping, term_by_id, by_id, requests, request_ids_for_term
+    )
+    ambiguities = ambiguity_register(catalog, set(selected), evidence)
+    guard_by_term = {}
+    for guard in ambiguities:
+        for tid in guard["present_term_ids"]:
+            guard_by_term.setdefault(tid, []).append(guard["guard_id"])
+    for term in terms:
+        term["ambiguity_guard_ids"] = sorted(guard_by_term.get(term["term_id"], []))
 
     changes = []
     if mode in {"audit", "maintain"}:
@@ -717,8 +987,8 @@ def run(case_path, out_override=None):
     if mode == "audit":
         audit_findings = [
             {"finding_id": "A-01", "description": "The legacy table has seven rows but only six canonical concepts.", "resolution": "One duplicate adsorption-desorption word form was merged into PM-GAS-006."},
-            {"finding_id": "A-02", "description": "The legacy 孔容 row was mapped to English porosity.", "resolution": "Corrected to pore volume; porosity is retained separately as PM-GAS-008."},
-            {"finding_id": "A-03", "description": "The legacy pore-class rows used sharp boundaries without the IUPAC 'about' wording.", "resolution": "Added approximate pore-width boundaries and kept 中孔/宏孔 as aliases."},
+            {"finding_id": "A-02", "description": "The legacy 孔容 row was mapped to English porosity.", "resolution": "Corrected to pore volume; the retired 孔容->porosity mapping is recorded as a misassigned_mapping deprecation redirected to PM-GAS-008."},
+            {"finding_id": "A-03", "description": "The legacy pore-class rows used sharp boundaries and carried the aliases 中孔/宏孔 that the supplied excerpts do not use.", "resolution": "Added approximate pore-width boundaries; 中孔/宏孔 are retained as unattested_legacy_alias deprecations rather than silently promoted or deleted."},
             {"finding_id": "A-04", "description": "The legacy BET row did not distinguish BET-specific from general specific surface area.", "resolution": "Kept BET surface area as PM-GAS-005 and added general specific surface area as PM-GAS-010."},
             {"finding_id": "A-05", "description": "The legacy isotherm row did not distinguish the paired curve from the general relation.", "resolution": "Kept adsorption-desorption isotherm as PM-GAS-006 and added general adsorption isotherm as PM-GAS-009."},
             {"finding_id": "A-06", "description": "The legacy evidence records were placeholders and a personal note suggested a hysteresis term.", "resolution": "Legacy placeholders were not reused; the note stayed pending rather than being promoted."},
@@ -759,6 +1029,8 @@ def run(case_path, out_override=None):
         "pending_terms": len(pending),
         "source_gaps": len(source_gaps),
         "changes": len(changes),
+        "deprecations": len(deprecations),
+        "ambiguities": len(ambiguities),
     }
     declared = domain.get("case_targets", {}).get(case["case_id"], {})
     known_limitations = [
@@ -811,9 +1083,10 @@ def run(case_path, out_override=None):
         "known_limitations": known_limitations,
     }
 
+    index = build_index(run_id, terms, evidence, deprecations, ambiguities)
     result_files = {
         "terms.json": {
-            "schema_version": "traceable-terminology-library/v3",
+            "schema_version": "traceable-terminology-library/v4",
             "library_version": catalog.get("catalog_version"),
             "previous_library_version": old_doc.get("library_version"),
             "catalog_version": catalog.get("catalog_version"),
@@ -821,6 +1094,8 @@ def run(case_path, out_override=None):
             "domain": case["domain"],
             "subfield": case["subfield"],
             "id_redirects": id_redirects,
+            "deprecations": deprecations,
+            "ambiguities": ambiguities,
             "terms": terms,
         },
         "pending.json": {"run_id": run_id, "terms": pending, "source_gaps": source_gaps},
@@ -828,10 +1103,12 @@ def run(case_path, out_override=None):
         "evidence.json": {"run_id": run_id, "evidence": evidence},
         "changes.json": {"run_id": run_id, "changes": changes, "request_coverage": request_coverage, "id_redirects": id_redirects},
         "run-log.json": run_log,
+        "index.json": index,
     }
     for name, obj in result_files.items():
         save(out / name, obj)
-    summary = write_summary(out, case, terms, pending, changes, dsrc, source_gaps, known_limitations)
+    summary = write_summary(out, case, terms, pending, changes, dsrc, source_gaps,
+                            known_limitations, deprecations, ambiguities)
     (out / "summary.md").write_text(summary, encoding="utf-8")
 
     raw = out / "raw"

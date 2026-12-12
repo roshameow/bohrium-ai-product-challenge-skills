@@ -1,5 +1,5 @@
 {
-  "run_id": "RUN-83EC4537420A06930F82",
+  "run_id": "RUN-C6EF878244B9914BC9D1",
   "changes": [
     {
       "change_id": "CH-001",
@@ -46,7 +46,10 @@
           "EV-PM-GAS-001-02"
         ],
         "status": "collected",
-        "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded."
+        "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded.",
+        "ambiguity_guard_ids": [
+          "AMB-004"
+        ]
       },
       "reason": "Recorded the approximate IUPAC pore-width boundary and removed non-equivalent material-class and pore-shape aliases.",
       "evidence_ids": [
@@ -105,7 +108,12 @@
           "EV-PM-GAS-002-02"
         ],
         "status": "collected",
-        "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded."
+        "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded.",
+        "ambiguity_guard_ids": [
+          "AMB-004",
+          "AMB-005",
+          "AMB-006"
+        ]
       },
       "reason": "Recorded the approximate 2–50 nm pore-width boundary and removed unsupported or non-standard aliases.",
       "evidence_ids": [
@@ -164,7 +172,10 @@
           "EV-PM-GAS-003-02"
         ],
         "status": "collected",
-        "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded."
+        "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded.",
+        "ambiguity_guard_ids": [
+          "AMB-005"
+        ]
       },
       "reason": "Recorded the approximate >50 nm pore-width boundary and removed unsupported porous-solid aliases.",
       "evidence_ids": [
@@ -224,7 +235,10 @@
           "EV-PM-GAS-004-04"
         ],
         "status": "collected",
-        "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary."
+        "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary.",
+        "ambiguity_guard_ids": [
+          "AMB-001"
+        ]
       },
       "reason": "Corrected the bilingual mapping: 孔容 is pore volume (a volume quantity), not porosity (a dimensionless ratio).",
       "evidence_ids": [
@@ -283,7 +297,10 @@
           "EV-PM-GAS-005-03"
         ],
         "status": "collected",
-        "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010)."
+        "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010).",
+        "ambiguity_guard_ids": [
+          "AMB-002"
+        ]
       },
       "reason": "Kept BET surface area as a model-specific narrower term instead of treating it as an alias of general specific surface area.",
       "evidence_ids": [
@@ -345,7 +362,10 @@
           "EV-PM-GAS-006-03"
         ],
         "status": "collected",
-        "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept."
+        "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept.",
+        "ambiguity_guard_ids": [
+          "AMB-003"
+        ]
       },
       "reason": "Removed adsorption isotherm from the alias list; the paired term now explicitly contrasts with PM-GAS-009.",
       "evidence_ids": [
@@ -425,7 +445,10 @@
           "EV-PM-GAS-007-03"
         ],
         "status": "collected",
-        "status_reason": "Chinese usage plus an IUPAC statement on capillary condensation support the term; the boundary explicitly rejects unique pore-geometry diagnosis."
+        "status_reason": "Chinese usage plus an IUPAC statement on capillary condensation support the term; the boundary explicitly rejects unique pore-geometry diagnosis.",
+        "ambiguity_guard_ids": [
+          "AMB-006"
+        ]
       },
       "reason": "Change request satisfied with Chinese usage plus IUPAC definition evidence.",
       "evidence_ids": [

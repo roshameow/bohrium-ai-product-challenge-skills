@@ -1,5 +1,5 @@
 {
-  "run_id": "RUN-294DDD93A9181D106F09",
+  "run_id": "RUN-85C149A7CE61829FA1B6",
   "sources": [
     {
       "source_id": "SRC-CN-LIU-2015",
@@ -10,6 +10,9 @@
         "贾玉华"
       ],
       "year": 2015,
+      "version": "2015 journal article, 燃料化学学报 39(3):379-384",
+      "retrieved_at": "2026-12-01",
+      "domain": "材料科学",
       "language": "zh-en",
       "identifier": {
         "doi": "10.19906/j.cnki.JFCT.2015.03.004"
@@ -64,6 +67,9 @@
         "鲍晓军"
       ],
       "year": 2011,
+      "version": "2011 journal article, 中国科学:化学 41(6):813-820",
+      "retrieved_at": "2026-12-01",
+      "domain": "材料科学",
       "language": "zh-en",
       "identifier": {
         "doi": "10.1360/032010-656"
@@ -107,6 +113,9 @@
         "Kenneth S. W. Sing"
       ],
       "year": 2015,
+      "version": "IUPAC Technical Report, Pure Appl. Chem. 2015;87(9-10):1051-1069",
+      "retrieved_at": "2026-12-01",
+      "domain": "材料科学",
       "language": "en",
       "identifier": {
         "doi": "10.1515/pac-2014-1117"
@@ -160,6 +169,9 @@
         "陈竹林"
       ],
       "year": 2019,
+      "version": "2019 journal article, 中国无机分析化学 40(3)",
+      "retrieved_at": "2026-12-01",
+      "domain": "材料科学",
       "language": "zh-en",
       "identifier": {
         "doi": "10.16495/j.1006-3757.2019.03.001"

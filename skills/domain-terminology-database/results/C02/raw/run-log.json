@@ -1,6 +1,6 @@
 {
   "schema_version": "traceable-terminology-run/v3",
-  "run_id": "RUN-294DDD93A9181D106F09",
+  "run_id": "RUN-85C149A7CE61829FA1B6",
   "case_id": "C02",
   "mode": "build",
   "model": null,
@@ -9,8 +9,8 @@
     "OpenCode opencode-go/deepseek-v4.1-flash in isolated staging",
     "Pi coding-agent review; Pi model identifier not asserted in package"
   ],
-  "started_at": "2026-12-11T17:30:51+00:00",
-  "ended_at": "2026-12-11T17:30:51+00:00",
+  "started_at": "2026-12-12T22:01:16+00:00",
+  "ended_at": "2026-12-12T22:01:16+00:00",
   "execution_engine": "Python standard library deterministic pipeline; no model inference during case execution",
   "tools": [
     "python3",
@@ -30,17 +30,17 @@
     },
     {
       "path": "public-cases/C02/materials/sources.json",
-      "sha256": "d5a76d49c2a5cd53bffb1895e7c516b826e7dfdc8e5a1c9cbafd5a3162722a07",
+      "sha256": "bac27075e65498021c3118b11daa27d4bc0b15a42dfdc13a68d9d947b438f218",
       "role": "source index"
     },
     {
       "path": "config/term-catalog.json",
-      "sha256": "928bef6292f529e9eeaea1175037cc027091eed0953f390955fc73449fa07f55",
+      "sha256": "3770498128ab7162d82cfab2514672bb91e0c4c91ac3dc2d776620295a434875",
       "role": "term catalog"
     },
     {
       "path": "config/domain.json",
-      "sha256": "f1d78b3e87067d63f94a45102093bf84112fe9ec99ee4f9ae412289044066c22",
+      "sha256": "51c990f38c281b56de4f30c44d0fcdb8d690651dbc608507199425864ec9f36b",
       "role": "domain configuration"
     },
     {
@@ -49,21 +49,25 @@
       "role": "build brief"
     }
   ],
-  "catalog_version": "2.1.0",
-  "catalog_sha256": "928bef6292f529e9eeaea1175037cc027091eed0953f390955fc73449fa07f55",
-  "domain_config_sha256": "f1d78b3e87067d63f94a45102093bf84112fe9ec99ee4f9ae412289044066c22",
+  "catalog_version": "2.2.0",
+  "catalog_sha256": "3770498128ab7162d82cfab2514672bb91e0c4c91ac3dc2d776620295a434875",
+  "domain_config_sha256": "51c990f38c281b56de4f30c44d0fcdb8d690651dbc608507199425864ec9f36b",
   "legacy_evidence_summary": {},
   "declared_counts": {
     "collected": 6,
     "pending_terms": 0,
     "source_gaps": 1,
-    "changes": 0
+    "changes": 0,
+    "deprecations": 0,
+    "ambiguities": 6
   },
   "actual_counts": {
     "collected": 6,
     "pending_terms": 0,
     "source_gaps": 1,
-    "changes": 0
+    "changes": 0,
+    "deprecations": 0,
+    "ambiguities": 6
   },
   "audit_findings": [],
   "build_scope": {

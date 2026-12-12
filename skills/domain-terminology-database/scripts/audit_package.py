@@ -18,14 +18,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ["C01", "C02", "C03"]
-CASE_FILES = ["terms.json", "pending.json", "sources.json", "evidence.json", "changes.json", "run-log.json", "summary.md"]
+CASE_FILES = ["terms.json", "pending.json", "sources.json", "evidence.json", "changes.json", "run-log.json", "summary.md", "index.json"]
 REQUIRED_TOP = [
     "SKILL.md",
     "SUBMISSION.md",
     "README.md",
     "LICENSE",
     "GITHUB_URL.txt",
-    "MANIFEST.sha256",
+    "MANIFEST.txt",
     "config/domain.json",
     "config/term-catalog.json",
     "scripts/terminology_pipeline.py",
@@ -45,6 +45,10 @@ ALLOWED_SUFFIX = {
 ACTIONS = {"modify", "merge", "add", "merge_source", "record_access_limit", "to_pending"}
 SUPPORT_TYPES = {"term_usage", "definition", "bilingual_mapping", "concept_boundary"}
 ACCESS_STATUSES = {"read", "metadata_only", "access_failed", "missing", "unread"}
+LOCATOR_KINDS = {"page", "section", "table", "figure", "abstract", "paragraph", "sentence", "caption"}
+DEPRECATION_KINDS = {"misassigned_mapping", "unattested_legacy_alias", "superseded_expression"}
+AMBIGUITY_KINDS = {"false_synonym", "hypernym_confusion", "boundary_approximation", "interpretation_limit"}
+FIDELITY_FIELDS = ["source_version", "source_retrieved_at", "source_domain"]
 
 
 def load(path):
@@ -135,7 +139,32 @@ def audit(root=ROOT):
             if key in catalog_alias_owner and catalog_alias_owner[key] != term["term_id"]:
                 fail(f"catalog alias {value!r} is shared by {catalog_alias_owner[key]} and {term['term_id']}")
             catalog_alias_owner[key] = term["term_id"]
-    ok("catalog has unique IDs, resolvable relations and no alias collisions")
+    guard_ids = set()
+    for guard in catalog.get("ambiguity_guards", []):
+        gid = guard.get("guard_id")
+        if not gid or gid in guard_ids:
+            fail(f"catalog ambiguity guard has missing or duplicate guard_id {gid}")
+        guard_ids.add(gid)
+        if guard.get("kind") not in AMBIGUITY_KINDS:
+            fail(f"catalog guard {gid} has unsupported kind {guard.get('kind')}")
+        concepts = guard.get("concepts") or []
+        if len(concepts) < 1:
+            fail(f"catalog guard {gid} has no concepts")
+        for cid in concepts:
+            if cid not in catalog_by_id:
+                fail(f"catalog guard {gid} points to missing concept {cid}")
+        if len(concepts) >= 2:
+            first = catalog_by_id.get(concepts[0], {}).get("en", "")
+            for cid in concepts[1:]:
+                other = catalog_by_id.get(cid, {})
+                if norm(first) in {norm(other.get("en", "")), *[norm(v) for v in other.get("aliases", {}).get("en", [])]}:
+                    fail(f"catalog guard {gid} treats alias-equivalent concepts as confusable")
+        for key in ["criterion_zh", "criterion_en", "safe_test"]:
+            if not str(guard.get(key, "")).strip():
+                fail(f"catalog guard {gid} missing {key}")
+    if not catalog.get("ambiguity_guards"):
+        fail("catalog has no ambiguity_guards")
+    ok("catalog has unique IDs, resolvable relations, ambiguity guards and no alias collisions")
 
     for case in CASES:
         case_dir = root / "results" / case
@@ -149,6 +178,8 @@ def audit(root=ROOT):
 
         terms_doc = load(case_dir / "terms.json")
         terms = terms_doc["terms"]
+        deprecations = terms_doc.get("deprecations", [])
+        ambiguities = terms_doc.get("ambiguities", [])
         pending_doc = load(case_dir / "pending.json")
         pending = pending_doc["terms"]
         source_gaps = pending_doc.get("source_gaps", [])
@@ -159,14 +190,20 @@ def audit(root=ROOT):
         changes_doc = load(case_dir / "changes.json")
         changes = changes_doc["changes"]
         run_log = load(case_dir / "run-log.json")
+        index_doc = load(case_dir / "index.json")
         summary = (case_dir / "summary.md").read_text(encoding="utf-8")
 
         run_ids = {
             terms_doc.get("run_id"), pending_doc.get("run_id"), evidence_doc.get("run_id"),
             sources_doc.get("run_id"), changes_doc.get("run_id"), run_log.get("run_id"),
+            index_doc.get("run_id"),
         }
         if None in run_ids or len(run_ids) != 1:
             fail(f"{case}: result files do not share one deterministic run_id")
+        if terms_doc.get("schema_version") != "traceable-terminology-library/v4":
+            fail(f"{case}: terms.json is not the v4 schema")
+        if index_doc.get("schema_version") != "traceable-terminology-index/v1":
+            fail(f"{case}: index.json is not the v1 schema")
         if terms_doc.get("catalog_version") != catalog.get("catalog_version"):
             fail(f"{case}: terms catalog_version differs from package catalog")
         redirects = terms_doc.get("id_redirects", [])
@@ -185,6 +222,8 @@ def audit(root=ROOT):
                 "pending_terms": len(pending),
                 "source_gaps": len(source_gaps),
                 "changes": len(changes),
+                "deprecations": len(deprecations),
+                "ambiguities": len(ambiguities),
             }
             if actual != expected:
                 fail(f"{case}: declared counts {expected} do not match actual {actual}")
@@ -227,6 +266,94 @@ def audit(root=ROOT):
             else:
                 fail(f"{case}: {tid} has unexpected status {term.get('status')}")
 
+        collected_ids = {term["term_id"] for term in terms}
+        catalog_ids = set(catalog_by_id)
+        collected_forms = {}
+        for term in terms:
+            for value in [term["zh"], term["en"], *term["aliases"]["zh"], *term["aliases"]["en"]]:
+                collected_forms.setdefault(norm(value), term["term_id"])
+        dep_ids = set()
+        for dep in deprecations:
+            did = dep.get("deprecation_id")
+            if not did or did in dep_ids:
+                fail(f"{case}: deprecation has missing or duplicate id {did}")
+            dep_ids.add(did)
+            if dep.get("kind") not in DEPRECATION_KINDS:
+                fail(f"{case}: deprecation {did} has unsupported kind {dep.get('kind')}")
+            if dep.get("accepted_term_id") not in collected_ids:
+                fail(f"{case}: deprecation {did} accepted_term_id is not collected")
+            if dep.get("superseded_by") not in catalog_ids:
+                fail(f"{case}: deprecation {did} superseded_by is not a catalog term")
+            if not str(dep.get("form", "")).strip() or not str(dep.get("reason", "")).strip():
+                fail(f"{case}: deprecation {did} lacks form or reason")
+            if dep.get("kind") == "misassigned_mapping" and dep.get("superseded_by") == dep.get("accepted_term_id"):
+                fail(f"{case}: deprecation {did} mapping redirects to the same accepted term")
+            accepted = next((term for term in terms if term["term_id"] == dep.get("accepted_term_id")), None)
+            if accepted is not None:
+                accepted_forms = {norm(accepted["zh"]), norm(accepted["en"])}
+                accepted_forms |= {norm(v) for v in accepted["aliases"]["zh"]}
+                accepted_forms |= {norm(v) for v in accepted["aliases"]["en"]}
+                if norm(dep.get("form", "")) in accepted_forms:
+                    fail(f"{case}: deprecation {did} form is an accepted expression of {dep['accepted_term_id']}")
+        guard_ids_seen = set()
+        for guard in ambiguities:
+            gid = guard.get("guard_id")
+            if not gid or gid in guard_ids_seen:
+                fail(f"{case}: ambiguity guard has missing or duplicate guard_id {gid}")
+            guard_ids_seen.add(gid)
+            if guard.get("kind") not in AMBIGUITY_KINDS:
+                fail(f"{case}: ambiguity {gid} has unsupported kind {guard.get('kind')}")
+            present = guard.get("present_term_ids", [])
+            absent = guard.get("absent_term_ids", [])
+            if set(present) & set(absent) or set(present) | set(absent) != set(guard.get("concepts", [])):
+                fail(f"{case}: ambiguity {gid} present/absent partition does not match its concepts")
+            for tid in present:
+                if tid not in collected_ids:
+                    fail(f"{case}: ambiguity {gid} present term {tid} is not collected")
+            for tid in absent:
+                if tid in collected_ids:
+                    fail(f"{case}: ambiguity {gid} lists collected term {tid} as absent")
+            for key in ["criterion_zh", "criterion_en", "safe_test"]:
+                if not str(guard.get(key, "")).strip():
+                    fail(f"{case}: ambiguity {gid} missing {key}")
+            for eid in guard.get("evidence_ids", []):
+                if eid not in set(item["evidence_id"] for item in evidence):
+                    fail(f"{case}: ambiguity {gid} references missing evidence {eid}")
+        for tid in collected_ids:
+            catalog_guards = {g["guard_id"] for g in catalog.get("ambiguity_guards", [])
+                              if tid in g.get("concepts", [])}
+            emitted = {g["guard_id"] for g in ambiguities if tid in g.get("concepts", [])}
+            if catalog_guards != emitted:
+                fail(f"{case}: ambiguity guard coverage for {tid} is incomplete")
+            term = next(term for term in terms if term["term_id"] == tid)
+            if sorted(term.get("ambiguity_guard_ids", [])) != sorted(catalog_guards):
+                fail(f"{case}: {tid} ambiguity_guard_ids do not match the emitted guards")
+
+        # Deterministic index consistency.
+        def add_index(mapping, key, value):
+            mapping.setdefault(str(key), [])
+            if value not in mapping[str(key)]:
+                mapping[str(key)].append(value)
+        expected_index = {"term_id": {}, "zh": {}, "en": {}, "alias_zh": {}, "alias_en": {}, "topic": {}}
+        for term in terms:
+            add_index(expected_index["term_id"], term["term_id"], term["term_id"])
+            add_index(expected_index["zh"], term["zh"], term["term_id"])
+            add_index(expected_index["en"], term["en"], term["term_id"])
+            add_index(expected_index["topic"], term["topic"], term["term_id"])
+            for value in term["aliases"]["zh"]:
+                add_index(expected_index["alias_zh"], value, term["term_id"])
+            for value in term["aliases"]["en"]:
+                add_index(expected_index["alias_en"], value, term["term_id"])
+        for key, mapping in expected_index.items():
+            normalized = {k: sorted(v) for k, v in sorted(mapping.items())}
+            if index_doc.get(key) != normalized:
+                fail(f"{case}: index.json {key} lookup does not match the collected terms")
+        if index_doc.get("deprecated_term_redirects") != dict(sorted(
+                (dep["legacy_term_id"], dep["superseded_by"]) for dep in deprecations
+                if dep.get("superseded_by") and dep["superseded_by"] != dep["legacy_term_id"])):
+            fail(f"{case}: index.json deprecated_term_redirects do not match the deprecations")
+        ok(f"{case}: deprecations, ambiguity guards and lookup index are internally consistent")
+
         source_ids = {source["source_id"] for source in sources}
         source_by_id = {source["source_id"]: source for source in sources}
         excerpt_by_id = {
@@ -253,6 +380,13 @@ def audit(root=ROOT):
                     fail(f"{case}: evidence {item.get('evidence_id')} excerpt_sha256 mismatch")
                 if item.get("source_work_id") != source_by_id[item.get("source_id")].get("work_id"):
                     fail(f"{case}: evidence {item.get('evidence_id')} source_work_id mismatch")
+                for field in FIDELITY_FIELDS:
+                    if item.get(field) != source_by_id[item.get("source_id")].get(field.removeprefix("source_")):
+                        fail(f"{case}: evidence {item.get('evidence_id')} {field} does not match its source card")
+                if not str(item.get("source_version", "")).strip() or not str(item.get("source_retrieved_at", "")).strip() or not str(item.get("source_domain", "")).strip():
+                    fail(f"{case}: evidence {item.get('evidence_id')} lacks source version/retrieval/domain fidelity fields")
+                if item.get("locator_kind") not in LOCATOR_KINDS:
+                    fail(f"{case}: evidence {item.get('evidence_id')} has a non-specific locator ({item.get('locator_kind')})")
                 if item.get("origin_source_id") != excerpt.get("origin_source_id"):
                     fail(f"{case}: evidence {item.get('evidence_id')} origin_source_id mismatch")
                 if source_by_id[item.get("source_id")].get("access_status") != "read":
@@ -272,6 +406,9 @@ def audit(root=ROOT):
         for source in sources:
             if source.get("access_status") not in ACCESS_STATUSES:
                 fail(f"{case}: source {source.get('source_id')} has invalid access_status")
+            for field in ["version", "retrieved_at", "domain"]:
+                if not str(source.get(field, "")).strip():
+                    fail(f"{case}: source {source.get('source_id')} lacks fidelity field {field}")
             if source.get("access_status") == "read" and not source.get("excerpts"):
                 fail(f"{case}: read source {source.get('source_id')} has no excerpts")
             seen_excerpts = set()
@@ -339,6 +476,8 @@ def audit(root=ROOT):
             "pending_terms": len(pending),
             "source_gaps": len(source_gaps),
             "changes": len(changes),
+            "deprecations": len(deprecations),
+            "ambiguities": len(ambiguities),
         }:
             fail(f"{case}: run-log actual_counts do not match result files")
         if "not" not in run_log.get("fixture_disclosure", "").lower():
@@ -349,6 +488,8 @@ def audit(root=ROOT):
             "Pending terms": parse_summary_count(summary, "Pending terms"),
             "Source gaps": parse_summary_count(summary, "Source gaps"),
             "Changes": parse_summary_count(summary, "Changes"),
+            "Deprecations": parse_summary_count(summary, "Deprecations"),
+            "Ambiguity guards": parse_summary_count(summary, "Ambiguity guards"),
             "Unique works after deduplication": parse_summary_count(summary, "Unique works after deduplication"),
         }
         expected_summary = {
@@ -356,6 +497,8 @@ def audit(root=ROOT):
             "Pending terms": len(pending),
             "Source gaps": len(source_gaps),
             "Changes": len(changes),
+            "Deprecations": len(deprecations),
+            "Ambiguity guards": len(ambiguities),
             "Unique works after deduplication": len(sources),
         }
         if summary_counts != expected_summary:
@@ -380,6 +523,8 @@ def audit(root=ROOT):
             "sources": len(sources),
             "works": len(works),
             "changes": len(changes),
+            "deprecations": len(deprecations),
+            "ambiguities": len(ambiguities),
         }
 
         if case == "C01":
@@ -391,7 +536,14 @@ def audit(root=ROOT):
                     fail(f"C01: legacy term {row['term_id']} disappeared without a merge record")
             if not any(change.get("term_id") == "PM-GAS-004" and change.get("after", {}).get("en") == "pore volume" for change in changes):
                 fail("C01: pore-volume/porosity correction was not recorded")
-            ok("C01 preserves legacy IDs or records their merge destination")
+            if not any(dep.get("kind") == "misassigned_mapping" and dep.get("form") == "porosity"
+                       and dep.get("superseded_by") == "PM-GAS-008" for dep in deprecations):
+                fail("C01: the retired 孔容->porosity mapping is not recorded as a deprecation")
+            if not any(dep.get("kind") == "unattested_legacy_alias" and dep.get("form") == "中孔" for dep in deprecations):
+                fail("C01: the unattested 中孔 legacy alias is not recorded as a deprecation")
+            if len(ambiguities) != 6:
+                fail(f"C01: expected 6 ambiguity guards, got {len(ambiguities)}")
+            ok("C01 preserves legacy IDs or records their merge destination, deprecations and ambiguity guards")
 
         if case == "C03":
             requests = load(root / "public-cases/C03/materials/change-requests.json")["requests"]
@@ -413,7 +565,12 @@ def audit(root=ROOT):
                 fail("C03: access-limit record is missing")
             if not any(change.get("term_id") == "PM-GAS-004" and change.get("after", {}).get("en") == "pore volume" for change in changes):
                 fail("C03: pore-volume/porosity correction was not recorded")
-            ok("C03 covers CR-01 through CR-06 with explicit change or source-gap records")
+            if not any(dep.get("kind") == "misassigned_mapping" and dep.get("form") == "porosity"
+                       and "CR-01" in dep.get("request_ids", []) for dep in deprecations):
+                fail("C03: the 孔容->porosity deprecation is not linked to CR-01")
+            if len(ambiguities) != 6:
+                fail(f"C03: expected 6 ambiguity guards, got {len(ambiguities)}")
+            ok("C03 covers CR-01 through CR-06 with explicit change or source-gap records, deprecations and ambiguity guards")
 
     # Scientific boundary checks, evaluated on the catalog and on the C03 maintained table.
     def term_boundary(tid, terms):
@@ -468,14 +625,14 @@ def audit(root=ROOT):
         if re.search(r"\bsk-[A-Za-z0-9]{20,}", text):
             fail(f"possible API key: {path.relative_to(root)}")
 
-    manifest_path = root / "MANIFEST.sha256"
+    manifest_path = root / "MANIFEST.txt"
     if manifest_path.is_file():
         listed = {}
         for line in manifest_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             if "  " not in line:
-                fail("MANIFEST.sha256 has a malformed line")
+                fail("MANIFEST.txt has a malformed line")
                 continue
             digest, relative = line.split("  ", 1)
             listed[relative] = digest
@@ -483,15 +640,15 @@ def audit(root=ROOT):
         missing = expected_files - set(listed)
         extra = set(listed) - expected_files
         if missing:
-            fail(f"MANIFEST.sha256 is missing {len(missing)} package files")
+            fail(f"MANIFEST.txt is missing {len(missing)} package files")
         if extra:
-            fail(f"MANIFEST.sha256 lists {len(extra)} files that are not present")
+            fail(f"MANIFEST.txt lists {len(extra)} files that are not present")
         for relative, digest in listed.items():
             path = root / relative
             if path.is_file() and sha256(path) != digest:
-                fail(f"MANIFEST.sha256 hash mismatch: {relative}")
+                fail(f"MANIFEST.txt hash mismatch: {relative}")
         if not missing and not extra:
-            ok("MANIFEST.sha256 covers every package file with matching hashes")
+            ok("MANIFEST.txt covers every package file with matching hashes")
 
     if not errors:
         checks.append("package audit passed")

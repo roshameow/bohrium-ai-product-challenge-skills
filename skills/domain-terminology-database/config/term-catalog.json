@@ -1,6 +1,6 @@
 {
   "schema_version": "traceable-terminology-catalog/v3",
-  "catalog_version": "2.1.0",
+  "catalog_version": "2.2.0",
   "domain": "材料科学",
   "subfield": "多孔材料的气体吸附与孔结构表征",
   "scope": [
@@ -16,6 +16,122 @@
     "Hysteresis-loop shape is a structural clue, not a unique pore-geometry classifier."
   ],
   "source_policy": "Only short attributed quotations and locators are stored. Full papers, figures and paywalled attachments are not redistributed. Case runs are offline.",
+  "ambiguity_guards": [
+    {
+      "guard_id": "AMB-001",
+      "kind": "false_synonym",
+      "concepts": [
+        "PM-GAS-004",
+        "PM-GAS-008"
+      ],
+      "criterion_zh": "孔容是体积量（如 cm3/g），孔隙率是总孔体积与颗粒或聚集体体积之比的无量纲比值；数值和单位都会暴露混用。",
+      "criterion_en": "Pore volume is a volume quantity (e.g. cm3/g); porosity is the dimensionless ratio of total pore volume to particle or agglomerate volume.",
+      "safe_test": "Check the reported unit and the volume basis: a volume/mass unit is pore volume, a ratio or percentage is porosity.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-POROSITY",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines porosity as a ratio, which separates it from a volume quantity."
+        }
+      ]
+    },
+    {
+      "guard_id": "AMB-002",
+      "kind": "hypernym_confusion",
+      "concepts": [
+        "PM-GAS-005",
+        "PM-GAS-010"
+      ],
+      "criterion_zh": "比表面积是一般量；BET 比表面积只是按 BET 模型由等温线算出的一个模型限定值。",
+      "criterion_en": "Specific surface area is the general quantity; BET surface area is one model-specific value computed from the isotherm with the BET model.",
+      "safe_test": "Ask which model and pressure range produced the number; if none is stated, it is not a defined BET value.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-AREA",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines the general specific surface area per unit mass."
+        }
+      ]
+    },
+    {
+      "guard_id": "AMB-003",
+      "kind": "hypernym_confusion",
+      "concepts": [
+        "PM-GAS-006",
+        "PM-GAS-009"
+      ],
+      "criterion_zh": "吸附等温线是恒温下吸附量与平衡压力的关系，可只含吸附支；只有资料同时给出吸附支与脱附支时才用吸附-脱附等温线。",
+      "criterion_en": "Adsorption isotherm is the constant-temperature relation between amount adsorbed and equilibrium pressure and may describe the adsorption branch alone; use adsorption-desorption isotherm only when both branches are shown.",
+      "safe_test": "Count the branches in the data: one branch -> general term; two plotted branches -> paired term.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-ISOTHERM",
+          "support_type": "concept_boundary",
+          "note": "IUPAC defines the general relation, which is broader than the paired curve."
+        }
+      ]
+    },
+    {
+      "guard_id": "AMB-004",
+      "kind": "boundary_approximation",
+      "concepts": [
+        "PM-GAS-001",
+        "PM-GAS-002"
+      ],
+      "criterion_zh": "微孔与介孔的界是约 2 nm 的孔宽约定，不是仪器给出的精确截断；不同文献可能写 <2 nm 或约 2 nm。",
+      "criterion_en": "The micropore/mesopore limit is an approximate about-2-nm pore-width convention, not a sharp instrumental cut-off; sources may write <2 nm or about 2 nm.",
+      "safe_test": "Report the boundary wording and the pore-width basis instead of a single sharp number.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-PORE-CLASSES",
+          "support_type": "definition",
+          "note": "IUPAC uses 'about 2 nm' and pore width."
+        }
+      ]
+    },
+    {
+      "guard_id": "AMB-005",
+      "kind": "boundary_approximation",
+      "concepts": [
+        "PM-GAS-002",
+        "PM-GAS-003"
+      ],
+      "criterion_zh": "介孔与大孔的界是约 50 nm 的孔宽约定；粒间空隙或压汞法结果不能未经模型核对就归为大孔。",
+      "criterion_en": "The mesopore/macropore limit is an approximate about-50-nm pore-width convention; inter-particle voids or mercury-intrusion results are not automatically macropores without model checking.",
+      "safe_test": "State the measurement method and the approximate boundary before assigning the class.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-PORE-CLASSES",
+          "support_type": "definition",
+          "note": "IUPAC uses 'about 50 nm' and pore width."
+        }
+      ]
+    },
+    {
+      "guard_id": "AMB-006",
+      "kind": "interpretation_limit",
+      "concepts": [
+        "PM-GAS-007",
+        "PM-GAS-002"
+      ],
+      "criterion_zh": "滞后环的形状是结构线索，不是孔形、孔径或孔连通性的唯一判据；低压滞后还可能有其他原因。",
+      "criterion_en": "Hysteresis-loop shape is a structural clue, not a unique classifier of pore geometry, size or connectivity; low-pressure hysteresis can have other causes.",
+      "safe_test": "Treat the loop as one piece of evidence alongside isotherm type, pore-size distribution and material context.",
+      "evidence_refs": [
+        {
+          "source_id": "SRC-EN-IUPAC-2015",
+          "excerpt_id": "X-IUPAC-HYST",
+          "support_type": "definition",
+          "note": "IUPAC associates hysteresis with capillary condensation without making it a unique shape classifier."
+        }
+      ]
+    }
+  ],
   "terms": [
     {
       "term_id": "PM-GAS-001",

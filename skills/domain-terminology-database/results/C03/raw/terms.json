@@ -1,9 +1,9 @@
 {
-  "schema_version": "traceable-terminology-library/v3",
-  "library_version": "2.1.0",
+  "schema_version": "traceable-terminology-library/v4",
+  "library_version": "2.2.0",
   "previous_library_version": "0.9.0-simulated",
-  "catalog_version": "2.1.0",
-  "run_id": "RUN-83EC4537420A06930F82",
+  "catalog_version": "2.2.0",
+  "run_id": "RUN-C6EF878244B9914BC9D1",
   "domain": "材料科学",
   "subfield": "多孔材料的气体吸附与孔结构表征",
   "id_redirects": [
@@ -11,6 +11,217 @@
       "legacy_term_id": "PM-GAS-006-DUP",
       "canonical_term_id": "PM-GAS-006",
       "reason": "canonicalized_or_merged"
+    }
+  ],
+  "deprecations": [
+    {
+      "deprecation_id": "DEP-C03-001",
+      "kind": "unattested_legacy_alias",
+      "lang": "zh",
+      "form": "中孔",
+      "legacy_term_id": "PM-GAS-002",
+      "legacy_pair": {
+        "zh": "介孔",
+        "en": "mesopore"
+      },
+      "accepted_term_id": "PM-GAS-002",
+      "accepted_pair": {
+        "zh": "介孔",
+        "en": "mesopore"
+      },
+      "superseded_by": "PM-GAS-002",
+      "status": "not_promoted",
+      "reason": "No supplied excerpt uses '中孔' for 介孔; the legacy alias is retained as an unattested deprecation rather than promoted on plausibility.",
+      "evidence_ids": [
+        "EV-PM-GAS-002-01",
+        "EV-PM-GAS-002-02"
+      ],
+      "request_ids": [
+        "CR-04"
+      ]
+    },
+    {
+      "deprecation_id": "DEP-C03-002",
+      "kind": "unattested_legacy_alias",
+      "lang": "zh",
+      "form": "宏孔",
+      "legacy_term_id": "PM-GAS-003",
+      "legacy_pair": {
+        "zh": "大孔",
+        "en": "macropore"
+      },
+      "accepted_term_id": "PM-GAS-003",
+      "accepted_pair": {
+        "zh": "大孔",
+        "en": "macropore"
+      },
+      "superseded_by": "PM-GAS-003",
+      "status": "not_promoted",
+      "reason": "No supplied excerpt uses '宏孔' for 大孔; the legacy alias is retained as an unattested deprecation rather than promoted on plausibility.",
+      "evidence_ids": [
+        "EV-PM-GAS-003-01",
+        "EV-PM-GAS-003-02"
+      ],
+      "request_ids": [
+        "CR-04"
+      ]
+    },
+    {
+      "deprecation_id": "DEP-C03-003",
+      "kind": "misassigned_mapping",
+      "lang": "en",
+      "form": "porosity",
+      "legacy_term_id": "PM-GAS-004",
+      "legacy_pair": {
+        "zh": "孔容",
+        "en": "porosity"
+      },
+      "accepted_term_id": "PM-GAS-004",
+      "accepted_pair": {
+        "zh": "孔容",
+        "en": "pore volume"
+      },
+      "superseded_by": "PM-GAS-008",
+      "status": "deprecated",
+      "reason": "The legacy row paired 孔容 with porosity, but porosity is the canonical expression of PM-GAS-008; the corrected mapping is 孔容 -> pore volume.",
+      "evidence_ids": [
+        "EV-PM-GAS-004-01",
+        "EV-PM-GAS-004-02",
+        "EV-PM-GAS-004-03",
+        "EV-PM-GAS-004-04"
+      ],
+      "request_ids": [
+        "CR-01"
+      ]
+    }
+  ],
+  "ambiguities": [
+    {
+      "guard_id": "AMB-001",
+      "kind": "false_synonym",
+      "concepts": [
+        "PM-GAS-004",
+        "PM-GAS-008"
+      ],
+      "present_term_ids": [
+        "PM-GAS-004"
+      ],
+      "absent_term_ids": [
+        "PM-GAS-008"
+      ],
+      "status": "single_present",
+      "criterion_zh": "孔容是体积量（如 cm3/g），孔隙率是总孔体积与颗粒或聚集体体积之比的无量纲比值；数值和单位都会暴露混用。",
+      "criterion_en": "Pore volume is a volume quantity (e.g. cm3/g); porosity is the dimensionless ratio of total pore volume to particle or agglomerate volume.",
+      "safe_test": "Check the reported unit and the volume basis: a volume/mass unit is pore volume, a ratio or percentage is porosity.",
+      "evidence_ids": [
+        "EV-PM-GAS-004-04"
+      ]
+    },
+    {
+      "guard_id": "AMB-002",
+      "kind": "hypernym_confusion",
+      "concepts": [
+        "PM-GAS-005",
+        "PM-GAS-010"
+      ],
+      "present_term_ids": [
+        "PM-GAS-005"
+      ],
+      "absent_term_ids": [
+        "PM-GAS-010"
+      ],
+      "status": "single_present",
+      "criterion_zh": "比表面积是一般量；BET 比表面积只是按 BET 模型由等温线算出的一个模型限定值。",
+      "criterion_en": "Specific surface area is the general quantity; BET surface area is one model-specific value computed from the isotherm with the BET model.",
+      "safe_test": "Ask which model and pressure range produced the number; if none is stated, it is not a defined BET value.",
+      "evidence_ids": [
+        "EV-PM-GAS-005-03"
+      ]
+    },
+    {
+      "guard_id": "AMB-003",
+      "kind": "hypernym_confusion",
+      "concepts": [
+        "PM-GAS-006",
+        "PM-GAS-009"
+      ],
+      "present_term_ids": [
+        "PM-GAS-006"
+      ],
+      "absent_term_ids": [
+        "PM-GAS-009"
+      ],
+      "status": "single_present",
+      "criterion_zh": "吸附等温线是恒温下吸附量与平衡压力的关系，可只含吸附支；只有资料同时给出吸附支与脱附支时才用吸附-脱附等温线。",
+      "criterion_en": "Adsorption isotherm is the constant-temperature relation between amount adsorbed and equilibrium pressure and may describe the adsorption branch alone; use adsorption-desorption isotherm only when both branches are shown.",
+      "safe_test": "Count the branches in the data: one branch -> general term; two plotted branches -> paired term.",
+      "evidence_ids": [
+        "EV-PM-GAS-006-03"
+      ]
+    },
+    {
+      "guard_id": "AMB-004",
+      "kind": "boundary_approximation",
+      "concepts": [
+        "PM-GAS-001",
+        "PM-GAS-002"
+      ],
+      "present_term_ids": [
+        "PM-GAS-001",
+        "PM-GAS-002"
+      ],
+      "absent_term_ids": [],
+      "status": "both_present",
+      "criterion_zh": "微孔与介孔的界是约 2 nm 的孔宽约定，不是仪器给出的精确截断；不同文献可能写 <2 nm 或约 2 nm。",
+      "criterion_en": "The micropore/mesopore limit is an approximate about-2-nm pore-width convention, not a sharp instrumental cut-off; sources may write <2 nm or about 2 nm.",
+      "safe_test": "Report the boundary wording and the pore-width basis instead of a single sharp number.",
+      "evidence_ids": [
+        "EV-PM-GAS-001-02",
+        "EV-PM-GAS-002-02",
+        "EV-PM-GAS-003-02"
+      ]
+    },
+    {
+      "guard_id": "AMB-005",
+      "kind": "boundary_approximation",
+      "concepts": [
+        "PM-GAS-002",
+        "PM-GAS-003"
+      ],
+      "present_term_ids": [
+        "PM-GAS-002",
+        "PM-GAS-003"
+      ],
+      "absent_term_ids": [],
+      "status": "both_present",
+      "criterion_zh": "介孔与大孔的界是约 50 nm 的孔宽约定；粒间空隙或压汞法结果不能未经模型核对就归为大孔。",
+      "criterion_en": "The mesopore/macropore limit is an approximate about-50-nm pore-width convention; inter-particle voids or mercury-intrusion results are not automatically macropores without model checking.",
+      "safe_test": "State the measurement method and the approximate boundary before assigning the class.",
+      "evidence_ids": [
+        "EV-PM-GAS-001-02",
+        "EV-PM-GAS-002-02",
+        "EV-PM-GAS-003-02"
+      ]
+    },
+    {
+      "guard_id": "AMB-006",
+      "kind": "interpretation_limit",
+      "concepts": [
+        "PM-GAS-007",
+        "PM-GAS-002"
+      ],
+      "present_term_ids": [
+        "PM-GAS-007",
+        "PM-GAS-002"
+      ],
+      "absent_term_ids": [],
+      "status": "both_present",
+      "criterion_zh": "滞后环的形状是结构线索，不是孔形、孔径或孔连通性的唯一判据；低压滞后还可能有其他原因。",
+      "criterion_en": "Hysteresis-loop shape is a structural clue, not a unique classifier of pore geometry, size or connectivity; low-pressure hysteresis can have other causes.",
+      "safe_test": "Treat the loop as one piece of evidence alongside isotherm type, pore-size distribution and material context.",
+      "evidence_ids": [
+        "EV-PM-GAS-007-03"
+      ]
     }
   ],
   "terms": [
@@ -41,7 +252,10 @@
         "EV-PM-GAS-001-02"
       ],
       "status": "collected",
-      "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded."
+      "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded.",
+      "ambiguity_guard_ids": [
+        "AMB-004"
+      ]
     },
     {
       "term_id": "PM-GAS-002",
@@ -70,7 +284,12 @@
         "EV-PM-GAS-002-02"
       ],
       "status": "collected",
-      "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded."
+      "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded.",
+      "ambiguity_guard_ids": [
+        "AMB-004",
+        "AMB-005",
+        "AMB-006"
+      ]
     },
     {
       "term_id": "PM-GAS-003",
@@ -99,7 +318,10 @@
         "EV-PM-GAS-003-02"
       ],
       "status": "collected",
-      "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded."
+      "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded.",
+      "ambiguity_guard_ids": [
+        "AMB-005"
+      ]
     },
     {
       "term_id": "PM-GAS-004",
@@ -129,7 +351,10 @@
         "EV-PM-GAS-004-04"
       ],
       "status": "collected",
-      "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary."
+      "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary.",
+      "ambiguity_guard_ids": [
+        "AMB-001"
+      ]
     },
     {
       "term_id": "PM-GAS-005",
@@ -158,7 +383,10 @@
         "EV-PM-GAS-005-03"
       ],
       "status": "collected",
-      "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010)."
+      "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010).",
+      "ambiguity_guard_ids": [
+        "AMB-002"
+      ]
     },
     {
       "term_id": "PM-GAS-006",
@@ -193,7 +421,10 @@
         "EV-PM-GAS-006-03"
       ],
       "status": "collected",
-      "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept."
+      "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept.",
+      "ambiguity_guard_ids": [
+        "AMB-003"
+      ]
     },
     {
       "term_id": "PM-GAS-007",
@@ -225,7 +456,10 @@
         "EV-PM-GAS-007-03"
       ],
       "status": "collected",
-      "status_reason": "Chinese usage plus an IUPAC statement on capillary condensation support the term; the boundary explicitly rejects unique pore-geometry diagnosis."
+      "status_reason": "Chinese usage plus an IUPAC statement on capillary condensation support the term; the boundary explicitly rejects unique pore-geometry diagnosis.",
+      "ambiguity_guard_ids": [
+        "AMB-006"
+      ]
     }
   ]
 }
