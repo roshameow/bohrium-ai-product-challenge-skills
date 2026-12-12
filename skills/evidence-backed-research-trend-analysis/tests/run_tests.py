@@ -28,6 +28,7 @@ TREND = os.path.join(SCRIPTS, "trend.py")
 
 sys.path.insert(0, SCRIPTS)
 import trend  # noqa: E402
+import case_shape_matrix  # noqa: E402
 
 CHECKS = []
 VERBOSE = "-v" in sys.argv or "--verbose" in sys.argv
@@ -346,6 +347,112 @@ def test_representative_coverage():
           reps["coverage"])
 
 
+def test_contract_forms_and_case_id():
+    ok_forms = {
+        trend.contract_form({"case_id": "string", "status": "string"}): "flat_mapping",
+        trend.contract_form({"fields": {"case_id": "string"}}): "fields_dict",
+        trend.contract_form({"type": "object", "properties": {"a": {}}}): "json_schema",
+        trend.contract_form({"type": "array", "items": {"properties": {"a": {}}}}): "array_schema",
+        trend.contract_form({"fields": ["a", "b"]}): "field_list",
+        trend.contract_form(["a long prose requirement " * 4]): "checklist_prose",
+        trend.contract_form(["case_id", "status"]): "checklist_fields",
+        trend.contract_form(None): "absent",
+    }
+    check("contract-forms-classified",
+          "every supported contract form is classified",
+          all(k == v for k, v in ok_forms.items()), ok_forms)
+    array_fields = trend.contract_fields({"type": "array", "items": {
+        "properties": {"case_id": {}, "status": {}}}})
+    check("contract-array-fields",
+          "an array-schema contract exposes its item properties",
+          set(array_fields) == {"case_id", "status"}, array_fields)
+    list_fields = trend.contract_fields([{"field": "case_id"}, {"name": "status"}])
+    check("contract-checklist-fields",
+          "a checklist of field entries exposes names",
+          set(list_fields) == {"case_id", "status"}, list_fields)
+    nested_id, pointer = trend.find_case_id({"meta": {"case_id": "X9"}})
+    check("case-id-search-nested",
+          "a nested case_id is found with its pointer",
+          nested_id == "X9" and pointer == "/meta/case_id", (nested_id, pointer))
+    deep_id, _ = trend.find_case_id({"records": [{"id": "R1"}, {"id": "R2"}],
+                                     "sample_id": "S7"})
+    check("case-id-skips-record-ids",
+          "record ids inside a corpus are not mistaken for the case id",
+          deep_id == "S7", deep_id)
+
+
+def test_date_ambiguity_and_merge_candidates():
+    kinds = {}
+    for raw in ("2019/2020", "Spring 2020", "circa 2021", "03/04/2020"):
+        found = trend.detect_ambiguous_year_fields({"year": raw})
+        kinds[raw] = found[0]["kind"] if found else None
+    check("ambiguous-date-kinds",
+          "multiple years, fuzzy periods and day/month order are all detected",
+          set(kinds.values()) == {"multiple_years_in_field", "fuzzy_period",
+                                 "day_month_order_ambiguous"}, kinds)
+    timeline = [{"topic": "solid electrolyte", "total": 3},
+                {"topic": "solid-electrolyte", "total": 2},
+                {"topic": "SE", "total": 1},
+                {"topic": "dendrite growth", "total": 2}]
+    candidates = trend.detect_merge_candidates(timeline, [])
+    reasons = {tuple(sorted(c["topics"])): c["reason"] for c in candidates}
+    check("merge-candidates",
+          "substring/token-overlap/abbreviation synonyms are surfaced, not merged",
+          any(r == "token_overlap" for r in reasons.values())
+          and any(r == "possible_abbreviation" for r in reasons.values()),
+          reasons)
+
+
+def test_trend_support_and_refusals():
+    policy = trend.DEFAULT_POLICY
+    check("trend-support-one-year",
+          "a single year cannot support a trend",
+          trend.trend_support({2020: 9}, policy)[0] is False)
+    check("trend-support-two-years",
+          "two adjacent years cannot support a trend",
+          trend.trend_support({2020: 3, 2021: 4}, policy)[0] is False)
+    check("trend-support-three-years",
+          "three years with enough records can support a trend",
+          trend.trend_support({2019: 3, 2020: 4, 2021: 5}, policy)[0] is True)
+    substantive = {
+        "case_id": "c1", "status": {"state": "complete", "reasons": []},
+        "scope": {"statement": "bounded"},
+        "time_trend": {"annual_counts": [], "inflections": []},
+        "topic_evolution": {"topics": [], "phases": [], "events": []},
+        "representative_works": {"by_phase": []},
+        "research_gaps": {"gaps": []},
+        "evidence_matrix": [], "sources": [], "uncertainty": {},
+        "refusals": [{"code": "NO_DEFENSIBLE_GAP", "scope": "x", "reason": "y"}],
+    }
+    result, _ = trend.build_result(substantive, None, None)
+    check("default-shape-has-refusals",
+          "the default shape exposes machine-readable refusals",
+          result.get("refusals") and result["refusals"][0]["code"] == "NO_DEFENSIBLE_GAP",
+          result.get("refusals"))
+
+
+def test_duplicate_detection():
+    records = [{"record_id": "R1", "title": "Same", "year": 2020,
+                "source_path": "materials/corpus.jsonl"},
+               {"record_id": "R2", "title": "same", "year": 2020,
+                "source_path": "materials/corpus.jsonl"},
+               {"record_id": "R3", "title": "Other", "year": 2021,
+                "source_path": "materials/corpus.jsonl"}]
+    groups = trend.detect_duplicate_records(records)
+    check("duplicate-detection",
+          "same title/year is grouped and reported without dropping records",
+          groups and sorted(groups[0]["record_ids"]) == ["R1", "R2"], groups)
+    check("duplicate-not-by-source-path",
+          "distinct records sharing one corpus file are not called duplicates",
+          all(sorted(g["record_ids"]) != ["R1", "R2", "R3"] for g in groups),
+          groups)
+    check("citations-negative-ignored",
+          "a negative or non-numeric citation count is never used",
+          trend.get_citations({"citations": -3}) is None
+          and trend.get_citations({"citations": "x"}) is None
+          and trend.get_citations({"citations": 4}) == 4)
+
+
 # ---------------------------------------------------------------------------
 # End-to-end checks
 # ---------------------------------------------------------------------------
@@ -472,10 +579,18 @@ def main():
     test_contract_adaptation()
     test_topic_relation_evidence_gate()
     test_representative_coverage()
+    test_contract_forms_and_case_id()
+    test_date_ambiguity_and_merge_candidates()
+    test_trend_support_and_refusals()
+    test_duplicate_detection()
     test_basis_strict_and_binary_honesty()
     test_end_to_end_example()
     test_contract_recompute_and_negative()
     test_empty_and_malformed()
+    # The case-shape matrix runs the same engine against 29 synthetic
+    # contract/corpus shapes and reports each as its own check.
+    for item in case_shape_matrix.run():
+        check(item["id"], item["description"], item["ok"], item["detail"])
     failed = [c for c in CHECKS if not c["ok"]]
     print("checks: %d  passed: %d  failed: %d"
           % (len(CHECKS), len(CHECKS) - len(failed), len(failed)))

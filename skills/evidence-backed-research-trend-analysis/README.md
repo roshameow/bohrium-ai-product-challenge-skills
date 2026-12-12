@@ -57,9 +57,20 @@ sample output.
 ## Self-check
 
 ```bash
-python3 tests/run_tests.py         # 45 deterministic checks
+python3 tests/run_tests.py         # 88 deterministic checks (unit + e2e + 29-case matrix)
 python3 tests/validate_package.py  # limits, hygiene, frontmatter, secrets
 ```
+
+## Case-shape coverage
+
+`tests/case_shape_matrix.py` runs 29 synthetic contract/corpus shapes — flat,
+fields-dict, field-list, array-schema, rubric/checklist contracts; case ids in
+several positions; tiny and 120-record corpora; one-year and two-year corpora; a
+single-year spike; missing years; ambiguous dates; duplicates; CJK titles;
+evidenced and unevidenced topic merges; no defensible gap; supplied-only
+citation leaders; nested unmappable required fields; enum status fields; an
+empty corpus; a malformed `case.json`; and pointer evidence. See
+`references/case-shape-matrix.md`.
 
 ## Design boundaries
 
@@ -74,6 +85,11 @@ python3 tests/validate_package.py  # limits, hygiene, frontmatter, secrets
 |---|---|---|
 | `validate` fails on evidence | excerpt not found in the cited file | re-read the source and paste the exact passage or mark the material binary |
 | `status: partial` with `_unmapped_required` | contract field has no substantive source | map it explicitly in a follow-up or report the limitation; do not invent a value |
+| `TREND_NOT_SUPPORTED` refusal | fewer than 3 distinct years (or too few records) | report the descriptive snapshot; do not lower the threshold to manufacture a trend |
+| `AMBIGUOUS_DATES` refusal | a date field carries several years or a fuzzy period | keep the declared basis and disclose the ambiguity; do not silently pick one |
+| `DUPLICATE_RECORDS` refusal | two supplied rows look like the same item | keep both (one row per source) and report; do not drop one silently |
+| `REJECTED_TOPIC_ALIASES` refusal | synonym/abbreviation merge without exact evidence | supply the excerpt or keep the labels separate; see `merge_candidates` |
+| `NO_DEFENSIBLE_GAP` refusal | no gap claim is defensible | that is the honest answer; the run stays `complete` |
 | no inflections reported | flat or short series | report the descriptive trend; do not lower thresholds to manufacture a trend |
 | topic merge rejected | authored relation lacked evidence | supply the exact excerpt or keep the topics separate |
 | `case.json` malformed | bad input | the run fails closed with a message and keeps a partial result |

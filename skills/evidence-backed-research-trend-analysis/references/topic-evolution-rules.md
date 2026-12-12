@@ -14,6 +14,27 @@ under one label are a `term_drift` observation, not a merge.
 
 Both are labelled `calculation` and cite the contributing records.
 
+## Canonical topic aliases (synonyms and abbreviations)
+
+The engine never merges two surface forms on its own. It surfaces candidate
+pairs under `merge_candidates` (substring, token overlap, or a plausible
+acronym such as `SE` for `solid electrolyte`) and records a
+`MERGE_CANDIDATES_PENDING` refusal. To actually merge, the author declares
+`topic_aliases`:
+
+```json
+{"canonical": "solid electrolyte",
+ "variants": ["\u56fa\u4f53\u7535\u89e3\u8d28", "solid-electrolyte"],
+ "evidence": [{"path": "materials/notes.md", "locator": "p2",
+               "excerpt": "...equating the two names..."}]}
+```
+
+A variant is canonicalised only when the alias carries an evidence entry that
+resolves exactly to supplied text; otherwise the alias is listed under
+`rejected_or_incomplete_aliases`, a `REJECTED_TOPIC_ALIASES` refusal is emitted,
+and the run becomes `partial`. Accepted aliases are recorded in
+`topic_merge_map` so every merged count can be re-derived.
+
 ## Authored (evidence required)
 
 `merge`, `split` and `term_drift` are accepted only when the relation has a

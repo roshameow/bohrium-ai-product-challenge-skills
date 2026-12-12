@@ -12,9 +12,12 @@ Pick, in order:
 3. every multi-topic bridging record;
 4. the top supplied citation counts **only when citation data actually exists**.
 
-Report coverage: which observed topics have no representative, which source
-types are covered. State the rule in the output so a reviewer can re-derive the
-list.
+The output records `citation_policy` stating that a missing citation count is
+omitted, never imputed, and each phase's representative list is capped by
+`max_representatives_per_phase` (default 40) with coverage-first priority, so a
+wide corpus cannot explode the list. Report coverage: which observed topics have
+no representative, which source types are covered. State the rule in the output
+so a reviewer can re-derive the list.
 
 ## Research gaps
 
@@ -37,6 +40,13 @@ Wording template:
 
 > Within [checked scope], no supplied source [resolves X]; this is a
 > retrieval-scope gap and does not establish universal absence.
+
+When no gap claim is asserted at all, the result says so honestly:
+`research_gaps.no_defensible_gap` is `true`, `refusal_reason` is populated, and a
+`NO_DEFENSIBLE_GAP` refusal is emitted. That is a refusal, not a failure: the run
+stays `complete`. Only an *authored* claim that fails its gates (missing scope,
+criteria or exact evidence) moves the run to `partial` and is listed under
+`rejected_or_incomplete`.
 
 ## Conflicts
 

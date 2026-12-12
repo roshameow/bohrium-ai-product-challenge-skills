@@ -63,7 +63,12 @@ python3 /skills/weekly-skill/scripts/trend.py inspect \
   --input /input --out /app/work/inspect.json
 
 # 2. prepare: inventory sources, normalise any structured records, and write
-#    an editable authoring scaffold plus an honest partial result.json
+#    an editable authoring scaffold plus an honest partial result.json.
+#    When the case already supplies structured records (inside case.json or a
+#    JSON/JSONL material), the scaffold pre-fills a *resolvable* evidence entry
+#    (a JSON pointer or a file path with the exact title) for each row, so the
+#    Agent verifies and extends real evidence instead of guessing. A pre-filled
+#    entry is kept only when it actually resolves.
 python3 /skills/weekly-skill/scripts/trend.py prepare \
   --input /input --work /app/work --output /app/output
 
@@ -109,7 +114,33 @@ python3 /skills/weekly-skill/scripts/trend.py validate \
    required `checked_scope`, explicit inclusion/exclusion criteria and an
    `absence_statement`. A "repeatedly raised" gap needs at least three records
    spanning two years or two phases; a gap with a resolving record is rejected;
-   every accepted gap carries `not_global_absence: true`.
+   every accepted gap carries `not_global_absence: true`. When no gap is
+   defensible the result says so with `no_defensible_gap: true`, a
+   `refusal_reason` and a `NO_DEFENSIBLE_GAP` refusal — an honest refusal, not a
+   failure.
+
+## Machine-readable refusals and honest limits
+
+Every limitation the run cannot resolve is emitted as a `refusals[]` entry
+`{code, scope, reason, detail?}`: `NO_RECORDS`, `NO_DATED_RECORDS`,
+`TREND_NOT_SUPPORTED`, `NO_DEFENSIBLE_GAP`, `REJECTED_GAP_CLAIMS`,
+`REJECTED_TOPIC_RELATIONS`, `REJECTED_TOPIC_ALIASES`, `UNRESOLVED_EVIDENCE`,
+`UNDATED_RECORDS`, `AMBIGUOUS_DATES`, `DUPLICATE_RECORDS`,
+`LOCATOR_ONLY_EVIDENCE`, `MERGE_CANDIDATES_PENDING`. `partial` is reserved for
+genuinely unresolved work (a failed excerpt, a rejected authored claim, an
+unmappable required field); a fully executed run that is merely descriptively
+inconclusive stays `complete`.
+
+## Contract and case-id robustness
+
+The engine finds the contract wherever it is declared (`output_contract`,
+`output_schema`, `result_contract`, `result_format`, `rubric`, `checklist`,
+`deliverables`, nested equivalents) and classifies its form: flat mapping,
+fields dict, field list, JSON schema, array schema, checklist(fields) or
+checklist(prose). A prose rubric has no field names, so the documented default
+shape is emitted. The exact `case_id` is searched for at the top level and,
+failing that, depth-bounded under `caseId`/`id`/`task_id`/`sample_id`/`item_id`;
+the pointer is recorded in `contract_mapping.json`.
 
 ## Non-negotiable invariants
 
@@ -128,7 +159,12 @@ python3 /skills/weekly-skill/scripts/trend.py validate \
 6. **Separate fact, calculation, inference, proposal and unknown.**
 7. **Finite-snapshot wording.** Say "the N supplied sources", not "the field".
 8. **Honest partials.** An inaccessible source or an unmapped required field
-   yields `partial` with a reason, never a fabricated value.
+   yields `partial` with a reason, never a fabricated value. Every honest limit
+   is also emitted as a machine-readable `refusals[]` entry.
+9. **Synonyms need evidence.** Surface forms are never merged automatically;
+   `merge_candidates` are listed and a `topic_aliases` entry merges them only
+   with an exact evidence excerpt. Duplicate-looking records are retained and
+   reported, never silently dropped.
 
 ## Failure policy (short form)
 
@@ -137,6 +173,11 @@ python3 /skills/weekly-skill/scripts/trend.py validate \
 | No dated records | descriptive trend, `undated` list, no trend claim |
 | Missing year for some records | excluded from the distribution, counted and reported |
 | Single-year spike | reported as fluctuation, not as a trend |
+| One-year or two-year corpus | `trend_supported: false`, descriptive snapshot, `TREND_NOT_SUPPORTED` |
+| Ambiguous / fuzzy date field | declared basis used; disclosed in `uncertainty.ambiguous_dates`; `AMBIGUOUS_DATES` |
+| Duplicate-looking records | retained and grouped; `DUPLICATE_RECORDS` |
+| No defensible gap | `no_defensible_gap: true` + `NO_DEFENSIBLE_GAP`; run stays `complete` |
+| Synonym / abbreviation topics | surfaced in `merge_candidates`; merged only via an evidenced `topic_aliases` |
 | Ambiguous topic term | kept as separate labels unless merge evidence is supplied |
 | Topic merge without evidence | listed in `rejected_or_incomplete_relations` |
 | Huge corpus | `policy` caps phases and per-topic representatives; batch by source |
@@ -153,8 +194,16 @@ Full rules: `references/time-window-rules.md`,
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py         # deterministic behaviour suite
+python3 /skills/weekly-skill/tests/run_tests.py         # 88 checks incl. 29-case matrix
 python3 /skills/weekly-skill/tests/validate_package.py  # packaging limits and hygiene
 ```
+
+The case-shape matrix (`tests/case_shape_matrix.py`, summarised in
+`references/case-shape-matrix.md`) exercises flat/nested/array/rubric/checklist
+contracts, `case_id` in several positions, tiny and 120-record corpora,
+one/two-year corpora, a single-year spike, missing/ambiguous dates, duplicates,
+CJK titles, evidenced and unevidenced topic merges, no defensible gap,
+supplied-only citation leaders, unmappable nested required fields and enum status
+fields.
 
 `VALIDATION.md` records what those checks cover and what remains unverified.

@@ -32,6 +32,24 @@ event year is elevated/depressed by at least the configured ratio for the
 persistence length. Otherwise a one-year spike is a fluctuation. This prevents
 the single most common false trend claim ("output doubled in year X").
 
+## Trend eligibility
+
+A *trend* is claimed only when there are at least `min_records_for_trend` dated
+records (default 3) **and** at least `min_years_for_trend` distinct years
+(default 3). A one-year corpus is a snapshot; two adjacent years are below the
+threshold. In both cases the distribution is still reported, but
+`time_trend.trend_supported` is `false`, the summary says "descriptive only",
+and a `TREND_NOT_SUPPORTED` refusal is emitted. Slope and catch-up figures are
+never labelled a trend below the threshold.
+
+## Ambiguous dates
+
+A single date field can carry several plausible years (`"2019/2020"`), a fuzzy
+period (`"Spring 2020"`, `"circa 2021"`, `"in press"`) or an order-ambiguous
+day/month string. The declared basis year is still used, but every such field is
+listed in `uncertainty.ambiguous_dates` with its `kind`, and an `AMBIGUOUS_DATES`
+refusal is emitted. The engine never silently picks one and hides the other.
+
 ## Wording
 
 - "the N supplied records show ..." not "the field produced ...".

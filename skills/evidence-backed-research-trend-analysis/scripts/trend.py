@@ -38,7 +38,7 @@ import os
 import re
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_POLICY = {
     "min_total_records_for_inflection": 8,
     "min_local_level": 1.0,
@@ -47,8 +47,10 @@ DEFAULT_POLICY = {
     "min_persistence_years": 2,
     "min_topic_records_for_appearance": 2,
     "min_records_for_trend": 3,
+    "min_years_for_trend": 3,
     "max_phase_count": 6,
     "representative_max_per_topic": 3,
+    "max_representatives_per_phase": 40,
 }
 
 ALLOWED_SOURCE_TYPES = {
@@ -65,6 +67,24 @@ EVIDENCE_LEVELS = {"full_text", "structured", "abstract", "title_metadata",
                    "opinion_or_label", "missing"}
 
 _WS = re.compile(r"\s+")
+
+# Cached text reads: evidence resolution must not re-read the same material once
+# per evidence entry. Keyed by (realpath, size, mtime); the cache is process
+# local and never persists, so determinism is preserved.
+_TEXT_CACHE = {}
+
+
+def read_text_cached(path):
+    try:
+        stat = os.stat(path)
+        key = (os.path.realpath(path), stat.st_size, stat.st_mtime_ns)
+    except OSError:
+        key = (os.path.realpath(path), None, None)
+    if key in _TEXT_CACHE:
+        return _TEXT_CACHE[key]
+    result = read_text_lenient(path)
+    _TEXT_CACHE[key] = result
+    return result
 
 
 def normalize_ws(value):
@@ -135,20 +155,40 @@ def load_case(input_dir):
 _CONTRACT_NAMES = {
     "outputcontract", "outputschema", "resultschema", "resultcontract",
     "expectedoutput", "expectedoutputs", "outputrequirements", "contract",
-    "outputspec",
+    "outputspec", "resultformat", "outputformat", "responseformat",
+    "resultshape", "outputshape", "answerformat", "expectedfields",
+    "outputfields", "requiredfields", "rubric", "checklist", "checks",
+    "deliverables", "answercontract",
 }
+_CONTRACT_WRAPPER_KEYS = {"required", "additionalproperties", "type", "description",
+                          "title", "examples", "items", "schema", "requiredfields",
+                          "$schema", "enums", "enum", "format", "default", "nullable"}
 
 
 def norm_key(value):
     return re.sub(r"[^a-z0-9]", "", str(value).lower())
 
 
+_CONTRACT_PRIORITY = {"outputcontract", "outputschema", "resultschema",
+                      "resultcontract", "contract", "outputspec",
+                      "expectedoutput", "outputrequirements"}
+
+
 def find_contract(case):
-    """Locate the real output contract: (contract_dict, json_path)."""
+    """Locate the real output contract: (contract_dict_or_list, json_path).
+
+    A specific `output_contract`/`output_schema`/... wins over a generic
+    `rubric`/`checklist`/`deliverables` key when a case carries more than one.
+    """
     if not isinstance(case, dict):
         return None, None
-    for key, value in case.items():
-        if norm_key(key) in _CONTRACT_NAMES and isinstance(value, dict):
+    for wanted in (True, False):
+        for key, value in case.items():
+            nk = norm_key(key)
+            if nk not in _CONTRACT_NAMES or not isinstance(value, (dict, list)):
+                continue
+            if (nk in _CONTRACT_PRIORITY) != wanted:
+                continue
             return value, "/" + str(key)
     found = {"path": None, "value": None}
 
@@ -156,11 +196,18 @@ def find_contract(case):
         if found["value"] is not None:
             return
         if isinstance(value, dict):
-            for k, v in value.items():
-                if norm_key(k) in _CONTRACT_NAMES and isinstance(v, dict):
+            for preferred in (True, False):
+                for k, v in value.items():
+                    nk = norm_key(k)
+                    if nk not in _CONTRACT_NAMES or not isinstance(v, (dict, list)):
+                        continue
+                    if (nk in _CONTRACT_PRIORITY) != preferred:
+                        continue
                     found["value"], found["path"] = v, pointer + "/" + str(k)
                     return
             for k, v in value.items():
+                if norm_key(k) in _CONTRACT_NAMES:
+                    continue
                 walk(v, pointer + "/" + str(k))
         elif isinstance(value, list):
             for i, v in enumerate(value):
@@ -170,32 +217,140 @@ def find_contract(case):
     return found["value"], found["path"]
 
 
+def contract_form(contract):
+    """Classify the declared contract so adaptation is documented."""
+    if contract is None:
+        return "absent"
+    if isinstance(contract, list):
+        if any(isinstance(e, str) and len(e.strip()) > 60 for e in contract):
+            return "checklist_prose"
+        return "checklist_fields"
+    if isinstance(contract, dict):
+        if isinstance(contract.get("fields"), list):
+            return "field_list"
+        if isinstance(contract.get("fields"), dict):
+            return "fields_dict"
+        if isinstance(contract.get("properties"), dict):
+            return "json_schema"
+        if str(contract.get("type", "")).lower() in ("array", "list"):
+            return "array_schema"
+        return "flat_mapping"
+    return "unknown"
+
+
 def contract_fields(contract):
-    """Return {field: declared_type} preserving order."""
+    """Return {field: declared_type_or_schema} preserving declaration order."""
     if not contract:
         return {}
-    if isinstance(contract.get("fields"), dict):
-        return dict(contract["fields"])
-    props = contract.get("properties")
-    if isinstance(props, dict):
-        return dict(props)
-    # A bare mapping of field -> type.
-    out = {}
-    for key, value in contract.items():
-        if key in {"required", "additionalProperties", "type", "description",
-                   "title", "examples"}:
-            continue
-        out[key] = value
-    return out
+    if isinstance(contract, dict):
+        if isinstance(contract.get("fields"), dict):
+            return dict(contract["fields"])
+        props = contract.get("properties")
+        if isinstance(props, dict):
+            return dict(props)
+        if isinstance(contract.get("fields"), list):
+            return {str(name): "string" for name in contract["fields"]}
+        if str(contract.get("type", "")).lower() in ("array", "list"):
+            items = contract.get("items")
+            if isinstance(items, dict):
+                if isinstance(items.get("properties"), dict):
+                    return dict(items["properties"])
+                if isinstance(items.get("fields"), dict):
+                    return dict(items["fields"])
+        out = {}
+        for key, value in contract.items():
+            if norm_key(key) in _CONTRACT_WRAPPER_KEYS:
+                continue
+            if isinstance(value, (dict, list, str)) and not isinstance(value, bool):
+                out[key] = value
+        return out
+    if isinstance(contract, list):
+        out = {}
+        for entry in contract:
+            if isinstance(entry, dict):
+                name = entry.get("field") or entry.get("key")
+                if not name and entry.get("name") and not any(
+                        k in entry for k in ("format", "path", "file",
+                                             "deliverable", "description")):
+                    name = entry.get("name")
+                if name:
+                    out[str(name)] = entry.get("type") or entry.get("schema") or "string"
+            elif isinstance(entry, str):
+                token = entry.strip()
+                if re.match(r"^[A-Za-z_][A-Za-z0-9_]{0,40}$", token):
+                    out[token] = "string"
+        return out
+    return {}
 
 
 def contract_required(contract):
+    """Return the declared required field names across the supported forms."""
     if not contract:
         return []
-    required = contract.get("required")
-    if isinstance(required, list):
-        return [str(x) for x in required]
+    if isinstance(contract, dict):
+        for key in ("required", "required_fields", "requiredFields"):
+            value = contract.get(key)
+            if isinstance(value, list):
+                return [str(x) for x in value]
+        if isinstance(contract.get("fields"), list):
+            return [str(x) for x in contract["fields"]]
+        return []
+    if isinstance(contract, list):
+        names = []
+        for entry in contract:
+            if isinstance(entry, dict):
+                name = entry.get("field") or entry.get("key")
+                if not name and entry.get("name") and not any(
+                        k in entry for k in ("format", "path", "file",
+                                             "deliverable", "description")):
+                    name = entry.get("name")
+                if name:
+                    names.append(str(name))
+        return names
     return []
+
+
+_CASE_ID_KEYS = {"caseid", "id", "taskid", "sampleid", "itemid", "casename",
+                 "casekey", "problemid"}
+
+
+def find_case_id(case, max_depth=3):
+    """Find the case identifier wherever the case declares it.
+
+    Returns (value, json_pointer). Top-level `case_id` wins; otherwise a
+    depth-bounded search accepts caseId/id/task_id/sample_id/item_id. Record
+    ids inside a corpus array are excluded by preferring shallow keys and by
+    never descending into a `records`/`materials` list beyond one item.
+    """
+    if not isinstance(case, dict):
+        return None, None
+    for key in ("case_id", "caseId", "caseID", "CaseId"):
+        if key in case and isinstance(case[key], (str, int)) and str(case[key]).strip():
+            return case[key], "/" + key
+    found = {"value": None, "path": None}
+
+    def acceptable(value):
+        return isinstance(value, (str, int)) and not isinstance(value, bool) \
+            and 0 < len(str(value).strip()) <= 200
+
+    def walk(node, pointer, depth):
+        if found["value"] is not None or depth > max_depth:
+            return
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if norm_key(k) in _CASE_ID_KEYS and acceptable(v):
+                    found["value"], found["path"] = v, pointer + "/" + str(k)
+                    return
+            for k, v in node.items():
+                if norm_key(k) in _CONTRACT_NAMES or norm_key(k) in _CASE_ID_KEYS:
+                    continue
+                walk(v, pointer + "/" + str(k), depth + 1)
+        elif isinstance(node, list):
+            for i, v in enumerate(node[:2]):
+                walk(v, pointer + "/" + str(i), depth + 1)
+
+    walk(case, "", 0)
+    return found["value"], found["path"]
 
 
 # ---------------------------------------------------------------------------
@@ -381,6 +536,47 @@ def effective_year(record, basis):
     return None, None
 
 
+_AMBIGUOUS_DATE_FIELDS = (
+    "year", "publication_year", "pub_year", "published_year", "date",
+    "publication_date", "pubdate", "published", "online_year", "preprint_year",
+    "online_first", "first_posted",
+)
+_FUZZY_DATE_RE = re.compile(
+    r"(?i)\b(spring|summer|fall|autumn|winter|early|late|mid|circa|ca\.?|approx"
+    r"|forthcoming|in\s+press|in\s+review|to\s+appear)\b")
+_DMY_RE = re.compile(r"^\s*\d{1,2}\s*[/-]\s*\d{1,2}\s*[/-]\s*\d{2,4}\s*$")
+
+
+def detect_ambiguous_year_fields(record):
+    """Report date fields whose year is ambiguous or needs an ordering rule.
+
+    This never changes the chosen year; it only discloses that one date field
+    carries several plausible years, a fuzzy period, or an order-ambiguous
+    day/month string, so a trend built on it is qualified rather than hidden.
+    """
+    out = []
+    if not isinstance(record, dict):
+        return out
+    for field in _AMBIGUOUS_DATE_FIELDS:
+        raw = record.get(field)
+        if raw is None or isinstance(raw, bool):
+            continue
+        if field == "year" and isinstance(raw, int):
+            continue
+        text = normalize_ws(raw)
+        years = sorted({int(m) for m in _YEAR_RE.findall(text)})
+        kind = None
+        if len(years) > 1:
+            kind = "multiple_years_in_field"
+        elif _DMY_RE.match(text):
+            kind = "day_month_order_ambiguous"
+        elif _FUZZY_DATE_RE.search(text):
+            kind = "fuzzy_period"
+        if kind:
+            out.append({"field": field, "raw": text, "years": years, "kind": kind})
+    return out
+
+
 def normalize_topic(value):
     return normalize_ws(value).lower()
 
@@ -412,9 +608,11 @@ def get_citations(record):
             if isinstance(value, bool):
                 continue
             try:
-                return int(value)
+                number = int(value)
             except (TypeError, ValueError):
                 continue
+            if number >= 0:
+                return number
     return None
 
 
@@ -670,6 +868,133 @@ def topic_cooccurrence(records):
             for (a, b), c in sorted(pairs.items())]
 
 
+def apply_topic_aliases(records, aliases, input_dir, case_doc):
+    """Canonicalise topics only through an author-declared, evidenced alias.
+
+    Returns (records_with_canonical_topics, accepted, rejected). A variant is
+    merged only when the alias carries an evidence entry that resolves exactly
+    to supplied text; a bare synonym list is reported as rejected, never
+    silently applied.
+    """
+    accepted = []
+    rejected = []
+    alias_map = {}
+    for i, alias in enumerate(aliases or [], 1):
+        canonical = normalize_topic((alias or {}).get("canonical"))
+        variants = [normalize_topic(v) for v in ((alias or {}).get("variants") or [])
+                    if normalize_topic(v)]
+        problems = []
+        if not canonical:
+            problems.append("missing canonical topic")
+        if not variants:
+            problems.append("missing variants")
+        evidence = (alias or {}).get("evidence") or []
+        if not evidence:
+            problems.append("topic alias needs a resolvable evidence excerpt")
+        elif input_dir is not None:
+            verdicts = [resolve_evidence(input_dir, case_doc, ev) for ev in evidence]
+            if not any(v.get("verified") and v.get("exact") for v in verdicts):
+                problems.append("topic alias evidence does not resolve exactly "
+                                "to supplied text")
+        if problems:
+            rejected.append({"canonical": canonical, "variants": variants,
+                             "problems": problems})
+            continue
+        for variant in variants:
+            if variant != canonical:
+                alias_map[variant] = canonical
+        accepted.append({"canonical": canonical, "variants": variants,
+                         "evidence": evidence})
+    out = []
+    for record in records:
+        rec = dict(record)
+        raw_topics = get_topics(rec)
+        canonical_topics = sorted({alias_map.get(t, t) for t in raw_topics})
+        if canonical_topics != raw_topics:
+            rec["_raw_topics"] = raw_topics
+        rec["topics"] = canonical_topics
+        out.append(rec)
+    return out, accepted, rejected, alias_map
+
+
+def detect_merge_candidates(timeline, cooccurrence=None):
+    """Surface possible synonym/abbreviation merges for author confirmation.
+
+    This never merges anything: it only lists pairs whose surface form suggests
+    one topic (substring, token overlap, or a plausible acronym) so the author
+    can decide with evidence. Deterministic and bounded.
+    """
+    topics = [t["topic"] for t in timeline]
+    by_topic = {t["topic"]: t for t in timeline}
+    cooc_lookup = {}
+    for pair in cooccurrence or []:
+        cooc_lookup[(pair["a"], pair["b"])] = pair["count"]
+        cooc_lookup[(pair["b"], pair["a"])] = pair["count"]
+    candidates = []
+
+    def tokens(text):
+        return [tok for tok in re.split(r"[^0-9a-z\u4e00-\u9fff]+", text.lower()) if tok]
+
+    for i in range(len(topics)):
+        for j in range(i + 1, len(topics)):
+            a, b = topics[i], topics[j]
+            if a == b:
+                continue
+            reason = None
+            ta, tb = tokens(a), tokens(b)
+            if len(a) >= 3 and len(b) >= 3 and (a in b or b in a):
+                reason = "substring"
+            elif ta and tb:
+                sa, sb = set(ta), set(tb)
+                jaccard = len(sa & sb) / float(len(sa | sb) or 1)
+                if jaccard >= 0.5 and len(sa & sb) >= 1:
+                    reason = "token_overlap"
+                else:
+                    def _acronym_of(short, long):
+                        return (len(short) == 1 and len(long) >= 2
+                                and 2 <= len(short[0]) <= 6
+                                and short[0] == "".join(w[0] for w in long if w))
+                    if _acronym_of(ta, tb) or _acronym_of(tb, ta):
+                        reason = "possible_abbreviation"
+            if reason:
+                candidates.append({
+                    "topics": [a, b],
+                    "reason": reason,
+                    "cooccurrence": cooc_lookup.get((a, b), 0),
+                    "counts": [by_topic[a]["total"], by_topic[b]["total"]],
+                    "requires": "an author-declared topic_alias with exact evidence",
+                })
+    return candidates
+
+
+def detect_duplicate_records(records):
+    """Group records that look like the same supplied item, without dropping any.
+
+    Grouping is by normalised title+year (or title alone when the year is
+    missing). A shared source file is deliberately NOT used as a key, because a
+    single JSONL corpus file legitimately holds many distinct records.
+    """
+    groups = {}
+    for record in records:
+        rid = record.get("record_id")
+        if not rid:
+            continue
+        title = normalize_ws(record.get("title")).lower()
+        if not title:
+            continue
+        year = record.get("year")
+        key = ("title_year", title, str(year)) if year is not None \
+            else ("title", title, "")
+        groups.setdefault(key, []).append(rid)
+    out = []
+    for key in sorted(groups):
+        ids = sorted(groups[key])
+        if len(ids) > 1:
+            out.append({"key": key[0], "value": "/".join(str(x) for x in key[1:]),
+                        "record_ids": ids})
+    return out
+
+
 def derive_phases(records, basis, inflections, declared_phases, policy):
     """Return phases with explicit boundary basis, or None when unsupported."""
     if declared_phases:
@@ -819,7 +1144,8 @@ def select_representatives(records, basis, phases, policy):
             entry["roles"] = sorted(set(entry["roles"]))
             entry["_priority"] = min(priority.get(r, 9) for r in entry["roles"])
             ordered_entries.append(entry)
-        cap = max(policy["representative_max_per_topic"], 1) * max(len(by_topic), 1)
+        per_topic_cap = max(policy["representative_max_per_topic"], 1) * max(len(by_topic), 1)
+        cap = min(per_topic_cap, max(policy["max_representatives_per_phase"], 1))
         ordered_entries.sort(key=lambda e: (e["_priority"], e["record_id"]))
         selected = ordered_entries[:cap]
         for entry in selected:
@@ -844,6 +1170,10 @@ def select_representatives(records, basis, phases, policy):
             "citation leaders when a citation count is actually supplied. "
             "Never a single global citation ranking."
         ),
+        "citation_policy": ("citation leaders are considered only when a citation "
+                            "count is supplied with the source; a missing count is "
+                            "omitted, never imputed"),
+        "max_representatives_per_phase": policy["max_representatives_per_phase"],
         "by_phase": by_phase,
         "coverage": {
             "topics_observed": sorted(all_topics),
@@ -926,8 +1256,23 @@ def assemble_gaps(gap_claims, conflict_claims, records, phases, basis,
             "confidence": claim.get("confidence", "low"),
             "evidence": claim.get("evidence", []),
         })
+    total_claims = len(list(gap_claims) + list(conflict_claims))
+    if gaps:
+        refusal_reason = None
+    elif total_claims:
+        refusal_reason = ("all %d authored gap/conflict claims were rejected as "
+                          "unsupported by supplied evidence" % total_claims)
+    else:
+        refusal_reason = ("no defensible gap was asserted: the supplied records "
+                          "neither repeatedly raise an unresolved question nor "
+                          "show a documented method boundary with exact evidence")
     return {"gaps": gaps, "rejected_or_incomplete": unresolved,
-            "types_covered": sorted({g["type"] for g in gaps})}
+            "types_covered": sorted({g["type"] for g in gaps}),
+            "n_claims": total_claims, "n_accepted": len(gaps),
+            "n_rejected": len(unresolved),
+            "no_defensible_gap": not gaps,
+            "refusal_reason": refusal_reason,
+            "not_global_absence": True}
 
 
 # ---------------------------------------------------------------------------
@@ -994,7 +1339,7 @@ def resolve_evidence(input_dir, case_doc, evidence):
     if not os.path.isfile(target):
         return {"verified": False, "exact": False, "level": "missing",
                 "reason": "referenced file is not present"}
-    text, _enc, readable = read_text_lenient(target)
+    text, _enc, readable = read_text_cached(target)
     if not readable:
         return {"verified": True, "exact": False, "level": "locator_only",
                 "where": "%s%s" % (path, (" (" + locator + ")") if locator else ""),
@@ -1078,15 +1423,35 @@ def validate_analysis(analysis, input_dir, case_doc):
 # Substantive result assembly
 # ---------------------------------------------------------------------------
 
-def summarize_trend(counts, inflections, policy):
+def trend_support(counts, policy):
+    """Return (supported, reason). A trend claim needs enough records and years."""
     years = sorted(counts)
     total = sum(counts.values())
-    if total < policy["min_records_for_trend"] or len(years) < 2:
-        return "Insufficient dated records (%d across %d years) for a trend claim." % (total, len(years))
+    if total < policy["min_records_for_trend"]:
+        return False, ("only %d dated record(s); %d are required before a trend "
+                       "is claimed" % (total, policy["min_records_for_trend"]))
+    if len(years) < policy["min_years_for_trend"]:
+        return False, ("only %d distinct year(s) (%s); %d are required before a "
+                       "trend is claimed, so this is a within-year snapshot"
+                       % (len(years), ", ".join(str(y) for y in years),
+                          policy["min_years_for_trend"]))
+    return True, None
+
+
+def summarize_trend(counts, inflections, policy, supported=True,
+                    unsupported_reason=None):
+    years = sorted(counts)
+    total = sum(counts.values())
+    if not years:
+        return "No record carries a usable year; no time trend can be computed."
+    span = "%d-%d" % (years[0], years[-1])
+    if not supported:
+        return ("Descriptive only: %d dated records over %s; %s. No trend is "
+                "claimed." % (total, span, unsupported_reason or "insufficient basis"))
     slope = linear_slope(counts)
     direction = "increasing" if slope > 0.05 else ("decreasing" if slope < -0.05 else "flat")
-    parts = ["%d dated records over %d-%d; slope %.3f records/year (%s)."
-             % (total, years[0], years[-1], slope, direction)]
+    parts = ["%d dated records over %s; slope %.3f records/year (%s)."
+             % (total, span, slope, direction)]
     if inflections:
         for inf in inflections:
             parts.append("Sustained %s shift at %d (%.1f -> %.1f, ratio %.2f)."
@@ -1098,11 +1463,30 @@ def summarize_trend(counts, inflections, policy):
     return " ".join(parts)
 
 
+def _refusal(code, scope, reason, detail=None):
+    entry = {"code": code, "scope": scope, "reason": reason}
+    if detail is not None:
+        entry["detail"] = detail
+    return entry
+
+
 def build_substantive(analysis, input_dir, case_doc, contract, materials):
     analysis_errors, analysis_warnings = validate_analysis(analysis, input_dir, case_doc)
     policy = dict(DEFAULT_POLICY)
     policy.update(analysis.get("policy") or {})
-    records = analysis.get("records", [])
+    raw_records = [dict(r) for r in (analysis.get("records") or []) if isinstance(r, dict)]
+    # Data-quality observations are taken from the authored rows before any
+    # canonicalisation, so a merge cannot hide a duplicate or an ambiguous date.
+    duplicate_groups = detect_duplicate_records(raw_records)
+    ambiguous_dates = []
+    for record in raw_records:
+        for item in detect_ambiguous_year_fields(record):
+            item = dict(item)
+            item["record_id"] = record.get("record_id")
+            ambiguous_dates.append(item)
+    aliases_authored = analysis.get("topic_aliases") or []
+    records, aliases_accepted, aliases_rejected, alias_map = apply_topic_aliases(
+        raw_records, aliases_authored, input_dir, case_doc)
     basis = analysis.get("year_basis") or "printed"
     all_bases = sorted({b for r in records for b in record_candidate_years(r)})
     if basis not in all_bases:
@@ -1122,6 +1506,7 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
     phases, phase_notes = derive_phases(records, basis, inflections, declared_phases, policy)
     timeline = topic_timeline(records, basis)
     cooc = topic_cooccurrence(records)
+    merge_candidates = detect_merge_candidates(timeline, cooc)
     events = derive_topic_events(timeline, cooc, policy)
     authored_rel = analysis.get("topic_relations", []) or []
     accepted_rel = []
@@ -1173,9 +1558,19 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
     ledger, failures = resolve_all_evidence(
         input_dir, case_doc, records,
         [("topic_relations", accepted_rel), ("gaps", gaps["gaps"])])
+    case_id_value = analysis.get("case_id")
+    case_id_pointer = None
+    if case_id_value in (None, "") and isinstance(case_doc, dict):
+        case_id_value, case_id_pointer = find_case_id(case_doc)
+    # `case.json`/`task.md`/`config.json` are the harness inputs, not corpus
+    # sources; counting them would overstate the supplied corpus.
+    _non_source = {"case.json", "task.md", "config.json"}
+    n_source_files = sum(1 for m in materials
+                         if str(m.get("path")) not in _non_source)
     coverage = {
         "corpus_mode": analysis.get("corpus_mode", "closed_supplied"),
-        "n_sources_supplied": len(materials),
+        "n_sources_supplied": n_source_files,
+        "n_input_files_scanned": len(materials),
         "n_records_analyzed": len(records),
         "n_dated": len(records) - len(undated),
         "n_undated": len(undated),
@@ -1185,11 +1580,87 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
         "statement": ("This analysis covers only the %d supplied materials and the "
                       "%d extracted records. Absence here is a retrieval-scope gap, "
                       "not evidence of global absence."
-                      % (len(materials), len(records))),
+                      % (n_source_files, len(records))),
     }
-    trend_summary = summarize_trend(counts, inflections, policy)
+    trend_supported, trend_support_reason = trend_support(counts, policy)
+    trend_summary = summarize_trend(counts, inflections, policy,
+                                    supported=trend_supported,
+                                    unsupported_reason=trend_support_reason)
+    locator_only_rows = [row for row in ledger
+                         if row["verdict"].get("level") == "locator_only"]
+    refusals = []
+    if not raw_records:
+        refusals.append(_refusal(
+            "NO_RECORDS", "corpus",
+            "no supplied record could be authored; no trend, evolution, "
+            "representative or gap product is claimed"))
+    if raw_records and not counts:
+        refusals.append(_refusal(
+            "NO_DATED_RECORDS", "time_trend",
+            "no record carries a usable year under basis %r; the time trend is "
+            "not claimed" % basis))
+    if counts and not trend_supported:
+        refusals.append(_refusal(
+            "TREND_NOT_SUPPORTED", "time_trend",
+            trend_support_reason))
+    if gaps["no_defensible_gap"]:
+        refusals.append(_refusal(
+            "NO_DEFENSIBLE_GAP", "research_gaps", gaps["refusal_reason"]))
+    if gaps["rejected_or_incomplete"]:
+        refusals.append(_refusal(
+            "REJECTED_GAP_CLAIMS", "research_gaps",
+            "%d authored gap/conflict claim(s) lacked scope, criteria or "
+            "exact evidence and were not published"
+            % len(gaps["rejected_or_incomplete"]),
+            [r["gap_id"] for r in gaps["rejected_or_incomplete"]]))
+    if rejected_rel:
+        refusals.append(_refusal(
+            "REJECTED_TOPIC_RELATIONS", "topic_evolution",
+            "%d authored merge/split/drift relation(s) lacked exact evidence "
+            "and were not published" % len(rejected_rel)))
+    if aliases_rejected:
+        refusals.append(_refusal(
+            "REJECTED_TOPIC_ALIASES", "topic_evolution",
+            "%d authored topic alias(es) lacked exact evidence and were not "
+            "applied" % len(aliases_rejected)))
+    if failures:
+        refusals.append(_refusal(
+            "UNRESOLVED_EVIDENCE", "evidence",
+            "%d evidence entr(ies) failed to resolve to supplied text"
+            % len(failures),
+            [f["owner"] for f in failures][:50]))
+    if undated:
+        refusals.append(_refusal(
+            "UNDATED_RECORDS", "time_trend",
+            "%d record(s) have no usable year under basis %r and are excluded "
+            "from the distribution" % (len(undated), basis),
+            sorted(x for x in undated if x)))
+    if ambiguous_dates:
+        refusals.append(_refusal(
+            "AMBIGUOUS_DATES", "time_trend",
+            "%d date field(s) carry several plausible years or a fuzzy period; "
+            "the declared basis was used and the ambiguity is disclosed"
+            % len(ambiguous_dates),
+            sorted({d["record_id"] for d in ambiguous_dates if d.get("record_id")})))
+    if duplicate_groups:
+        refusals.append(_refusal(
+            "DUPLICATE_RECORDS", "scope",
+            "%d duplicate-looking record group(s) retained and disclosed, not "
+            "silently merged or dropped" % len(duplicate_groups)))
+    if locator_only_rows:
+        refusals.append(_refusal(
+            "LOCATOR_ONLY_EVIDENCE", "evidence",
+            "%d evidence entr(ies) come from binary/non-text material; the "
+            "locator is kept but the excerpt is not machine-verified"
+            % len(locator_only_rows)))
+    if merge_candidates:
+        refusals.append(_refusal(
+            "MERGE_CANDIDATES_PENDING", "topic_evolution",
+            "%d topic pair(s) look like synonyms/abbreviations; they are "
+            "merged only with an author-declared evidenced alias"
+            % len(merge_candidates)))
     substantive = {
-        "case_id": analysis.get("case_id") or (case_doc or {}).get("case_id"),
+        "case_id": case_id_value,
         "research_question": analysis.get("research_question"),
         "scope": coverage,
         "time_trend": {
@@ -1201,6 +1672,9 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
             "yoy_growth": yoy_growth(counts),
             "cagr": cagr(counts),
             "slope_per_year": round(linear_slope(counts), 4),
+            "trend_supported": trend_supported,
+            "trend_support_reason": trend_support_reason,
+            "min_years_for_trend": policy["min_years_for_trend"],
             "inflections": inflections,
             "fluctuations": fluctuations,
             "trend_summary": trend_summary,
@@ -1214,26 +1688,33 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
             "phase_notes": phase_notes,
             "events": events,
             "rejected_or_incomplete_relations": rejected_rel,
+            "topic_aliases_accepted": aliases_accepted,
+            "rejected_or_incomplete_aliases": aliases_rejected,
+            "topic_merge_map": dict(sorted(alias_map.items())),
+            "merge_candidates": merge_candidates,
         },
         "representative_works": reps,
         "research_gaps": gaps,
         "evidence_matrix": ledger,
         "sources": analysis.get("sources", []),
+        "refusals": refusals,
+        "refusal_count": len(refusals),
         "uncertainty": {
             "conflicts": analysis.get("conflicts", []),
             "biases": analysis.get("biases", []),
             "unknowns": [f["evidence"] for f in failures][:50],
             "missing_metadata": sorted(x for x in undated if x),
+            "ambiguous_dates": ambiguous_dates,
+            "duplicate_records": duplicate_groups,
             "evidence_failures": len(failures),
-            "locator_only_evidence": [row["evidence"] for row in ledger
-                                      if row["verdict"].get("level") == "locator_only"][:50],
-            "locator_only_count": sum(1 for row in ledger
-                                      if row["verdict"].get("level") == "locator_only"),
+            "locator_only_evidence": [row["evidence"] for row in locator_only_rows][:50],
+            "locator_only_count": len(locator_only_rows),
             "machine_verified_count": sum(1 for row in ledger
                                           if row["verdict"].get("exact")),
         },
         "run_manifest": {
             "engine_version": VERSION,
+            "case_id_pointer": case_id_pointer,
             "policy": policy,
             "input_digest": sha256_bytes(
                 json.dumps([m["path"] for m in materials], sort_keys=True).encode("utf-8")),
@@ -1242,32 +1723,31 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
     status = {"state": "complete", "reasons": []}
     if failures:
         status["reasons"].append("%d evidence entries failed resolution" % len(failures))
-    if not inflections and len(counts) >= 2:
+    if not inflections and len(counts) >= 2 and trend_supported:
         status["reasons"].append("no sustained level shift met the changepoint "
                                  "threshold; the trend section is descriptive")
-    if not counts:
-        status["reasons"].append("no record carries a usable year")
+    if not trend_supported:
+        status["reasons"].append("no trend is claimed: %s" % trend_support_reason)
     if gaps["rejected_or_incomplete"]:
         status["reasons"].append("%d gap claims were rejected as unsupported"
                                  % len(gaps["rejected_or_incomplete"]))
     if rejected_rel:
         status["reasons"].append("%d authored topic relations were rejected as "
                                  "unevidenced or unresolvable" % len(rejected_rel))
-    locator_only = sum(1 for row in ledger
-                       if row["verdict"].get("level") == "locator_only")
-    if locator_only:
+    if aliases_rejected:
+        status["reasons"].append("%d authored topic aliases were rejected as "
+                                 "unevidenced or unresolvable" % len(aliases_rejected))
+    if locator_only_rows:
         status["reasons"].append("%d evidence entries come from binary/non-text "
                                  "material and are locator-only (excerpt not "
-                                 "machine-verified)" % locator_only)
+                                 "machine-verified)" % len(locator_only_rows))
     if undated:
         status["reasons"].append("%d records have no usable year and are excluded "
                                  "from the year distribution" % len(undated))
-    # A fully executed but descriptively inconclusive run is still `complete`.
-    # Only unresolved evidence, rejected claims or an unmappable contract make
-    # the run partial.
     for error in analysis_errors:
         status["reasons"].append("analysis error: %s" % error)
-    if failures or gaps["rejected_or_incomplete"] or analysis_errors:
+    if failures or gaps["rejected_or_incomplete"] or analysis_errors \
+            or rejected_rel or aliases_rejected:
         status["state"] = "partial"
     substantive["status"] = status
     substantive["analysis_warnings"] = analysis_warnings
@@ -1298,8 +1778,24 @@ def _audit_required(schema, value, path=""):
 
 
 def _status_fields(result, fields):
-    return [f for f in result if norm_key(f) in ("status", "state", "runstatus")
+    return [f for f in result if norm_key(f) in ("status", "state", "runstatus",
+                                                 "resultstatus", "outcomestatus")
             and f in fields]
+
+
+def _enum_audit(result, fields):
+    """Return fields whose value violates a declared enum."""
+    bad = []
+    for field, declared in fields.items():
+        if not isinstance(declared, dict):
+            continue
+        enum = declared.get("enum")
+        if not isinstance(enum, list) or not enum:
+            continue
+        value = result.get(field)
+        if value not in (None, "", [], {}) and value not in enum:
+            bad.append("/" + field)
+    return sorted(set(bad))
 
 
 def build_result(substantive, contract, contract_ptr):
@@ -1307,6 +1803,11 @@ def build_result(substantive, contract, contract_ptr):
     required = contract_required(contract)
     mapping = {}
     case_id = substantive.get("case_id")
+    if not fields and isinstance(contract, (dict, list)) and contract:
+        mapping["_contract_form"] = contract_form(contract)
+        mapping["_contract_note"] = ("the declared contract exposes no machine "
+                                      "field names; the documented default shape "
+                                      "was emitted")
     if fields:
         result = {}
         for field, declared in fields.items():
@@ -1316,7 +1817,7 @@ def build_result(substantive, contract, contract_ptr):
         if "case_id" not in result and case_id is not None:
             result["case_id"] = case_id
             mapping["case_id"] = "runtime-required case_id"
-        if contract and contract.get("additionalProperties") is False:
+        if isinstance(contract, dict) and contract.get("additionalProperties") is False:
             allowed = set(fields) | {"case_id"}
             for key in list(result):
                 if key not in allowed:
@@ -1329,12 +1830,20 @@ def build_result(substantive, contract, contract_ptr):
         for field, declared in fields.items():
             missing.extend(_audit_required(declared, result.get(field), "/" + field))
         missing = sorted(set(missing))
-        if missing:
-            mapping["_unmapped_required"] = missing
+        bad_enum = _enum_audit(result, fields)
+        if bad_enum:
+            mapping["_enum_violations"] = bad_enum
+        if missing or bad_enum:
+            if missing:
+                mapping["_unmapped_required"] = missing
+            problems = []
+            if missing:
+                problems.append("required contract fields could not be mapped: %s" % missing)
+            if bad_enum:
+                problems.append("declared enum could not be satisfied for: %s" % bad_enum)
             substantive["status"] = {
                 "state": "partial",
-                "reasons": list(substantive["status"]["reasons"])
-                + ["required contract fields could not be mapped: %s" % missing],
+                "reasons": list(substantive["status"]["reasons"]) + problems,
             }
             # Re-map status/state fields so result.json cannot say `complete`
             # while the run is actually partial.
@@ -1348,6 +1857,7 @@ def build_result(substantive, contract, contract_ptr):
             "topic_evolution": substantive["topic_evolution"],
             "representative_works": substantive["representative_works"],
             "research_gaps": substantive["research_gaps"],
+            "refusals": substantive["refusals"],
             "scope": substantive["scope"],
             "evidence": substantive["evidence_matrix"],
             "uncertainty": substantive["uncertainty"],
@@ -1358,34 +1868,51 @@ def build_result(substantive, contract, contract_ptr):
         result["case_id"] = case_id
     mapping_out = dict(mapping)
     mapping_out["_contract_pointer"] = contract_ptr
+    mapping_out["_contract_form"] = contract_form(contract)
     mapping_out["_contract_fields"] = list(fields)
     mapping_out["_required"] = required
+    mapping_out["_case_id_pointer"] = (substantive.get("run_manifest") or {}).get(
+        "case_id_pointer")
     return result, mapping_out
 
 
 _FIELD_SYNONYMS = [
     (("caseid",), ("case_id",)),
-    (("status", "state", "runstatus"), ("status",)),
+    (("status", "state", "runstatus", "resultstatus", "outcomestatus"), ("status",)),
     (("summary", "summarytext", "answer", "mainresult", "result", "conclusion",
-      "overall"), ("_summary",)),
+      "overall", "abstract", "executivesummary"), ("_summary",)),
     (("timetrend", "trend", "trends", "temporal", "temporaltrend", "timeseries",
-      "frontier", "frontiertrend", "yeartrend", "publicationtrend"), ("time_trend",)),
+      "frontier", "frontiertrend", "yeartrend", "publicationtrend",
+      "trendanalysis", "frontieranalysis", "timeline"), ("time_trend",)),
     (("topic", "topics", "topicevolution", "evolution", "themes", "theme",
-      "topictrends"), ("topic_evolution",)),
-    (("phase", "phases", "stages", "periods"), ("topic_evolution", "phases")),
-    (("representative", "representatives", "representativeworks", "keyworks",
-      "keypapers", "landmarks"), ("representative_works",)),
-    (("gap", "gaps", "researchgaps", "blank", "blankspots", "openquestions",
-      "unresolved"), ("research_gaps",)),
-    (("evidence", "evidencematrix", "citations", "support", "sources_evidence"),
-     ("evidence_matrix",)),
-    (("source", "sources", "references", "bibliography", "corpus"),
-     ("sources",)),
-    (("uncertainty", "uncertainties", "limitations", "caveats"), ("uncertainty",)),
-    (("coverage", "scope", "corpussummary"), ("scope",)),
-    (("claim", "claims", "findings"), ("_claims",)),
+      "topictrends", "themeevolution", "topicevolutionanalysis"), ("topic_evolution",)),
+    (("phase", "phases", "stages", "periods", "stagesummary"), ("topic_evolution", "phases")),
+    (("representative", "representatives", "representativeworks",
+      "representativepapers", "keyworks", "keypapers", "landmarks",
+      "seminalworks"), ("representative_works",)),
+    (("gap", "gaps", "researchgaps", "researchgap", "blank", "blankspots",
+      "openquestions", "unresolved", "knowledgegaps"), ("research_gaps",)),
+    (("evidence", "evidencematrix", "citations", "support", "sources_evidence",
+      "evidencebacklinks", "evidenceclaims"), ("evidence_matrix",)),
+    (("source", "sources", "references", "bibliography", "corpus",
+      "sourcelist"), ("sources",)),
+    (("uncertainty", "uncertainties", "limitations", "caveats",
+      "limitationsanduncertainty"), ("uncertainty",)),
+    (("coverage", "scope", "corpussummary", "corpuscoverage"), ("scope",)),
+    (("claim", "claims", "findings", "keyfindings"), ("_claims",)),
     (("confidence", "overallconfidence"), ("_confidence",)),
+    (("refusal", "refusals", "refused", "notclaimed", "unsupported"),
+     ("refusals",)),
 ]
+
+_STATUS_ENUM_ALIASES = {
+    "complete": {"complete", "completed", "success", "succeeded", "ok", "done",
+                 "finished", "passed", "pass", "ready", "valid", "full"},
+    "partial": {"partial", "incomplete", "limited", "degraded", "warn", "warning",
+                "provisional", "bounded", "draft"},
+    "failed": {"failed", "failure", "error", "none", "unavailable", "aborted",
+               "invalid", "empty"},
+}
 
 
 def _flatten_claims(substantive):
@@ -1420,11 +1947,65 @@ def _summary_text(substantive):
     topics_obj = substantive.get("topic_evolution") or {}
     n_topics = len(topics_obj.get("topics") or [])
     scope = (substantive.get("scope") or {}).get("statement") or ""
-    return ("%s Topics observed: %d. Bounded gaps recorded: %d. %s"
-            % (trend, n_topics, n_gaps, scope))
+    refusals = substantive.get("refusals") or []
+    refusal_note = (" Refusals recorded: %d (%s)."
+                    % (len(refusals), ", ".join(r["code"] for r in refusals)))
+    if not refusals:
+        refusal_note = " No refusal was necessary."
+    return ("%s Topics observed: %d. Bounded gaps recorded: %d.%s %s"
+            % (trend, n_topics, n_gaps, refusal_note, scope))
+
+
+def _nearest_enum(value, enum):
+    values = [str(x) for x in enum]
+    if str(value) in values:
+        return str(value)
+    lowered = {v.lower(): v for v in values}
+    if isinstance(value, str) and value.lower() in lowered:
+        return lowered[value.lower()]
+    wanted = None
+    normalized = norm_key(value)
+    for canonical, aliases in _STATUS_ENUM_ALIASES.items():
+        if normalized in aliases:
+            wanted = aliases
+            break
+    if wanted:
+        for value_candidate in values:
+            if norm_key(value_candidate) in wanted:
+                return value_candidate
+    # last resort: token containment
+    if isinstance(value, str):
+        for value_candidate in values:
+            if value.lower() in value_candidate.lower() \
+                    or value_candidate.lower() in value.lower():
+                return value_candidate
+    return None
+
+
+def _apply_enum(value, declared):
+    """Map a value onto a declared enum when one is declared. Returns (value, ok)."""
+    if not isinstance(declared, dict):
+        return value, True
+    enum = declared.get("enum")
+    if not isinstance(enum, list) or not enum:
+        return value, True
+    if value in enum:
+        return value, True
+    mapped = _nearest_enum(value, enum)
+    if mapped is None:
+        return value, False
+    return mapped, True
 
 
 def map_field(field, substantive, declared):
+    value, note = _map_field_raw(field, substantive, declared)
+    mapped, ok = _apply_enum(value, declared)
+    if not ok:
+        note = (note or "") + " | declared enum not satisfiable"
+    return mapped, note
+
+
+def _map_field_raw(field, substantive, declared):
     key = norm_key(field)
     for names, target in _FIELD_SYNONYMS:
         if key in names:
@@ -1534,6 +2115,14 @@ def render_report(substantive):
         for reason in substantive["status"]["reasons"]:
             lines.append("- %s" % reason)
     lines.append("")
+    refusals = substantive.get("refusals") or []
+    if refusals:
+        lines.append("**Refusals / caveats (machine-readable).**")
+        for refusal in refusals:
+            detail = refusal.get("detail")
+            suffix = (" (%s)" % ", ".join(str(x) for x in detail[:6])) if detail else ""
+            lines.append("- `%s` — %s%s" % (refusal["code"], refusal["reason"], suffix))
+        lines.append("")
     lines.append("**Scope.** %s" % substantive["scope"]["statement"])
     lines.append("")
     lines.append("## 1. Time trend (%s basis)" % substantive["time_trend"]["year_basis"])
@@ -1624,20 +2213,43 @@ def scaffold_analysis(case, case_path, materials, input_dir):
         for i, row in enumerate(group["records"]):
             if not isinstance(row, dict):
                 continue
-            records.append({
+            record = {
                 "record_id": "R%02d" % (len(records) + 1),
                 "source_path": group["where"],
                 "title": row.get("title") or row.get("name"),
                 "authors": row.get("authors") or row.get("author"),
-                "year": coerce_year(row.get("year") or row.get("publication_year")),
+                "year": coerce_year(row.get("year") or row.get("publication_year")
+                                    or row.get("published") or row.get("date")),
                 "source_type": row.get("source_type") or row.get("type") or "unknown",
                 "access": "full_text",
                 "topics": get_topics(row) or [],
+                "citations": row.get("citations") if isinstance(row.get("citations"), int) else None,
                 "evidence": [],
                 "_auto_from": group["where"],
-            })
+            }
+            # Pre-fill a resolvable evidence entry from the supplied structured
+            # row so the scaffold is honest by construction and the Agent only
+            # has to verify/extend it. It is kept only when it really resolves.
+            title = record.get("title")
+            if isinstance(title, str) and title.strip():
+                if str(group["where"]).startswith("/"):
+                    candidate = {"pointer": "%s/%d" % (group["where"], i),
+                                 "locator": "structured record row %d" % i,
+                                 "excerpt": normalize_ws(title)}
+                else:
+                    candidate = {"path": group["where"],
+                                 "locator": "record row %d" % i,
+                                 "excerpt": normalize_ws(title)}
+                if resolve_evidence(input_dir, case, candidate).get("verified"):
+                    record["evidence"].append(candidate)
+                    record["_auto_evidence"] = True
+            records.append(record)
+    case_id_value = None
+    case_id_pointer = None
+    if isinstance(case, dict):
+        case_id_value, case_id_pointer = find_case_id(case)
     return {
-        "case_id": (case or {}).get("case_id"),
+        "case_id": case_id_value,
         "research_question": question,
         "year_basis": "printed",
         "year_basis_note": ("Declare how the year was taken from each source "
@@ -1646,6 +2258,7 @@ def scaffold_analysis(case, case_path, materials, input_dir):
         "policy": {},
         "records": records,
         "topic_relations": [],
+        "topic_aliases": [],
         "gap_claims": [],
         "conflict_claims": [],
         "conflicts": [],
@@ -1653,12 +2266,13 @@ def scaffold_analysis(case, case_path, materials, input_dir):
         "sources": [{"source_id": "S%02d" % (i + 1), "path": m["path"],
                      "sha256": m["sha256"], "format": m["format"]}
                     for i, m in enumerate(materials)],
+        "_case_id_pointer": case_id_pointer,
         "_authoring_note": (
             "Fill one record per supplied source. year must come from the source "
             "text; every record needs at least one evidence entry with a real "
             "path/pointer, locator and exact excerpt. Add topic_relations / "
-            "gap_claims / conflict_claims only when the cited source text supports "
-            "them. Do not fill fields you cannot source."),
+            "topic_aliases / gap_claims / conflict_claims only when the cited "
+            "source text supports them. Do not fill fields you cannot source."),
     }
 
 
@@ -1667,13 +2281,16 @@ def cmd_inspect(args):
     case, case_state = load_case(input_dir)
     materials = inventory_input(input_dir)
     contract, ptr = find_contract(case)
+    case_id_value, case_id_pointer = find_case_id(case) if isinstance(case, dict) else (None, None)
     out = {
         "case_state": case_state,
         "engine_version": VERSION,
         "input_dir": input_dir,
-        "case_id": (case or {}).get("case_id"),
+        "case_id": case_id_value,
+        "case_id_pointer": case_id_pointer,
         "case_keys": sorted(case.keys()) if isinstance(case, dict) else [],
         "contract_pointer": ptr,
+        "contract_form": contract_form(contract),
         "contract_fields": contract_fields(contract),
         "contract_required": contract_required(contract),
         "material_count": len(materials),
@@ -1688,6 +2305,8 @@ def cmd_inspect(args):
     write_json(args.out, out)
     print(json.dumps({"status": "inspected", "materials": len(materials),
                       "contract_fields": list(contract_fields(contract)),
+                      "contract_form": contract_form(contract),
+                      "case_id_pointer": case_id_pointer,
                       "case_state": case_state, "out": args.out},
                      ensure_ascii=False))
     return 0 if case_state.get("error") is None else 2
@@ -1705,18 +2324,21 @@ def cmd_prepare(args):
     inventory = {"materials": [{k: v for k, v in m.items()
                                 if k not in ("full",) and not k.startswith("_")}
                                for m in materials],
-                 "case_id": (case or {}).get("case_id")}
+                 "case_id": analysis.get("case_id")}
     write_json(os.path.join(args.work, "materials.json"), inventory)
     # honest early scaffold so a crash still leaves a valid partial result
     if not os.path.isfile(os.path.join(args.output, "result.json")):
         contract, ptr = find_contract(case)
         write_json(os.path.join(args.output, "result.json"),
-                   {"case_id": (case or {}).get("case_id"),
+                   {"case_id": analysis.get("case_id"),
                     "status": "partial",
                     "scope": {"corpus_mode": "closed_supplied",
                               "n_sources_supplied": len(materials)},
                     "uncertainty": {"unknowns": ["analysis not yet authored"],
                                     "gaps": [], "conflicts": [], "biases": []},
+                    "refusals": [{"code": "ANALYSIS_NOT_AUTHORED",
+                                  "scope": "all",
+                                  "reason": "the authoring step has not run yet"}],
                     "_scaffold": True,
                     "_contract_pointer": ptr})
     print(json.dumps({"status": "prepared",
@@ -1736,9 +2358,12 @@ def cmd_finalize(args):
     contract, ptr = find_contract(case)
     if load_error:
         os.makedirs(args.output, exist_ok=True)
+        case_id_value, _case_id_pointer = find_case_id(case) if isinstance(case, dict) else (None, None)
         write_json(os.path.join(args.output, "result.json"),
-                   {"case_id": (case or {}).get("case_id"), "status": "partial",
+                   {"case_id": case_id_value, "status": "partial",
                     "uncertainty": {"unknowns": [load_error]},
+                    "refusals": [{"code": "ANALYSIS_NOT_LOADABLE",
+                                  "scope": "all", "reason": load_error}],
                     "_load_error": load_error})
         print(json.dumps({"status": "finalized", "state": "partial",
                           "error": load_error}, ensure_ascii=False))
@@ -1786,19 +2411,27 @@ def _validate_result_shape(result, contract, case_doc):
             errors.append("required contract field %r is missing" % field)
         elif result[field] in (None, "", [], {}):
             errors.append("required contract field %r is empty" % field)
-    actual_case = (case_doc or {}).get("case_id")
+    actual_case, _ptr = find_case_id(case_doc) if isinstance(case_doc, dict) else (None, None)
     if actual_case is not None:
         if result.get("case_id") != actual_case:
             errors.append("result.case_id %r != case.case_id %r"
                           % (result.get("case_id"), actual_case))
     elif "case_id" not in result:
         warnings.append("result has no case_id")
-    if contract and contract.get("additionalProperties") is False:
+    if isinstance(contract, dict) and contract.get("additionalProperties") is False:
         allowed = set(fields) | {"case_id"}
         extra = sorted(set(result) - allowed)
         if extra:
             errors.append("result has fields not allowed by additionalProperties=false: %s"
                           % extra)
+    for field, declared in fields.items():
+        if not isinstance(declared, dict):
+            continue
+        enum = declared.get("enum")
+        if isinstance(enum, list) and enum and result.get(field) not in (None, "") \
+                and result.get(field) not in enum:
+            errors.append("field %r value %r is not in the declared enum"
+                          % (field, result.get(field)))
     return errors, warnings
 
 

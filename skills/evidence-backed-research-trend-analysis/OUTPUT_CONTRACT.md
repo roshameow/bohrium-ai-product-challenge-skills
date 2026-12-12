@@ -21,6 +21,10 @@ sources.
   "records": [ { "...": "see below" } ],
   "phases": [ { "phase_id": "P1", "label": "...", "start": 2016, "end": 2019,
                 "basis": "why", "evidence": [ {"path": "...", "excerpt": "..."} ] } ],
+  "topic_aliases": [ { "canonical": "solid electrolyte",
+                       "variants": ["solid-electrolyte"],
+                       "evidence": [ {"path": "...", "locator": "...",
+                                      "excerpt": "exact text"} ] } ],
   "topic_relations": [ { "type": "merge|split|term_drift",
                          "topics": ["a","b"], "at_year": 2019,
                          "statement": "...", "confidence": "moderate",
@@ -115,16 +119,47 @@ and maps declared fields to substantive fields by normalised name:
 | `evidence` / `evidence_matrix` | `evidence_matrix` |
 | `sources` / `references` | `sources` |
 | `uncertainty` / `limitations` | `uncertainty` |
+| `refusals` / `not_claimed` / `unsupported` | `refusals` (machine-readable codes) |
 | `coverage` / `scope` | `scope` |
 | `claims` / `findings` | flattened deterministic claim list |
 | `confidence` | derived from status |
 
 Type coercion is explicit: `string` serialises structured values as compact
 JSON; `array` wraps a non-list; `object` wraps a non-dict; numbers parse or null.
+A declared `enum` is mapped to its nearest honest member; an unsatisfiable enum
+is reported under `_enum_violations` and forces `partial`.
 When `additionalProperties` is `false`, only declared fields (plus `case_id`)
 are emitted. A required field that cannot be mapped is recorded under
 `_unmapped_required`, left null, and forces `status = partial` — the run never
 invents a value to satisfy a contract.
+
+### Contract forms and case id
+
+The engine classifies the declared contract as `flat_mapping`, `fields_dict`,
+`field_list`, `json_schema`, `array_schema`, `checklist_fields`,
+`checklist_prose` or `absent`, and records it in `contract_mapping.json` under
+`_contract_form`. A prose rubric/checklist has no machine field names, so the
+documented default shape is emitted. The exact `case_id` is searched for at the
+top level and, failing that, depth-bounded under `caseId`/`id`/`task_id`/
+`sample_id`/`item_id`; the pointer used is recorded under `_case_id_pointer`.
+
+### topic_aliases
+
+Each entry has a `canonical` topic, one or more `variants`, and `evidence`. A
+variant is canonicalised only when the alias evidence resolves exactly to
+supplied text; the merge is recorded in `topic_evolution.topic_merge_map`. An
+unevidenced alias is listed under `rejected_or_incomplete_aliases` and forces
+`partial`. Candidate pairs are surfaced under `merge_candidates` and are never
+auto-merged.
+
+### refusals
+
+`refusals[]` entries are `{"code", "scope", "reason", "detail?"}`. They make
+every honest limitation machine-readable: `NO_RECORDS`, `NO_DATED_RECORDS`,
+`TREND_NOT_SUPPORTED`, `NO_DEFENSIBLE_GAP`, `REJECTED_GAP_CLAIMS`,
+`REJECTED_TOPIC_RELATIONS`, `REJECTED_TOPIC_ALIASES`, `UNRESOLVED_EVIDENCE`,
+`UNDATED_RECORDS`, `AMBIGUOUS_DATES`, `DUPLICATE_RECORDS`,
+`LOCATOR_ONLY_EVIDENCE`, `MERGE_CANDIDATES_PENDING`.
 
 ## 4. Status semantics
 

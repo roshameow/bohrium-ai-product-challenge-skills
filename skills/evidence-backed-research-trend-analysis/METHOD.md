@@ -68,6 +68,23 @@ the mean of its immediate neighbours is reported under `fluctuations` with
 `reason = single-year deviation without persistence`. Fluctuations are never
 promoted to trends.
 
+### Trend eligibility gate
+
+A *trend* is claimed only when there are at least `min_records_for_trend` dated
+records (default 3) **and** at least `min_years_for_trend` distinct years
+(default 3). A one-year corpus is a snapshot and two adjacent years are below
+the threshold; in both cases the distribution is still reported with
+`trend_supported: false` and a `TREND_NOT_SUPPORTED` refusal, and the summary
+is explicitly "descriptive only".
+
+### Ambiguous dates
+
+`detect_ambiguous_year_fields` inspects each date field for several plausible
+years (`"2019/2020"`), a fuzzy period (`"Spring 2020"`, `"circa 2021"`,
+`"in press"`) or an order-ambiguous day/month string. The declared basis year is
+used, every such field is listed in `uncertainty.ambiguous_dates`, and an
+`AMBIGUOUS_DATES` refusal is emitted — nothing is silently coerced.
+
 ### Year-basis sensitivity
 
 `year_basis_sensitivity` recomputes the full distribution and the changepoints
@@ -91,6 +108,12 @@ This is the required "数据口径对结论的影响" statement.
   only when `type` is valid **and** the relation carries evidence that resolves.
   Otherwise the relation is listed under `rejected_or_incomplete_relations`.
   Accepted relations are labelled `bounded_inference`, never `source_fact`.
+- **Canonical topic aliases** (synonyms/abbreviations) are never merged by the
+  engine. It surfaces candidate pairs under `merge_candidates` (substring,
+  token overlap, plausible acronym) with a `MERGE_CANDIDATES_PENDING` refusal.
+  A merge happens only through an author-declared `topic_aliases` entry whose
+  evidence resolves exactly; accepted aliases are recorded in `topic_merge_map`
+  and rejected ones in `rejected_or_incomplete_aliases`.
 
 ### Phase division
 
@@ -108,11 +131,14 @@ Selection is per phase, never a single global ranking:
    latest record (activity);
 2. every record that co-occurs across two or more topics (bridging work);
 3. the top two supplied citation counts **only when the corpus actually supplies
-   citation counts** for that phase.
+   citation counts** for that phase. The output carries `citation_policy`
+   stating that a missing count is omitted, never imputed.
 
 `coverage` lists observed topics, topics covered by representatives, topics
-with no representative, and source types covered. If a topic is uncovered the
-report says so instead of silently padding the list.
+with no representative, and source types covered. Each phase's list is capped
+by `max_representatives_per_phase` (default 40) with coverage-first priority, so
+a wide corpus cannot explode the list. If a topic is uncovered the report says
+so instead of silently padding the list.
 
 ## 5. Research gaps
 
@@ -130,7 +156,27 @@ Every gap must carry:
 
 `repeatedly_raised_unresolved` additionally needs its records to span at least
 two years or two phases. Rejected or incomplete gap claims are reported, not
-silently dropped.
+silently dropped. When **no** gap claim is asserted, the result records
+`no_defensible_gap: true` with a `refusal_reason` and a `NO_DEFENSIBLE_GAP`
+refusal; that is honest refusal, not failure, and the run stays `complete`.
+
+## 5b. Machine-readable refusals
+
+Every honest limitation is emitted as a `refusals[]` entry with
+`{code, scope, reason, detail?}`. Codes include `NO_RECORDS`,
+`NO_DATED_RECORDS`, `TREND_NOT_SUPPORTED`, `NO_DEFENSIBLE_GAP`,
+`REJECTED_GAP_CLAIMS`, `REJECTED_TOPIC_RELATIONS`, `REJECTED_TOPIC_ALIASES`,
+`UNRESOLVED_EVIDENCE`, `UNDATED_RECORDS`, `AMBIGUOUS_DATES`,
+`DUPLICATE_RECORDS`, `LOCATOR_ONLY_EVIDENCE` and `MERGE_CANDIDATES_PENDING`.
+The default result shape exposes `refusals`; a declared contract exposes it
+when the contract or field synonyms name it.
+
+## 5c. Duplicate records
+
+`detect_duplicate_records` groups records that share a normalised title/year or
+source path. Duplicates are **retained** (one row per supplied source), listed
+in `uncertainty.duplicate_records`, and reported with a `DUPLICATE_RECORDS`
+refusal — they are never silently dropped or double-counted.
 
 ## 6. Evidence resolution
 
@@ -151,3 +197,17 @@ then input order). JSON is written with `ensure_ascii=False`, fixed key order
 and no floating-point formatting beyond 4 decimals. Identical input, analysis
 and policy yield byte-identical core artifacts. `policy` overrides are recorded
 in `substantive_result.json.run_manifest.policy` so a result can be replayed.
+Material text is read through a process-local cache keyed by path and mtime, so
+a large corpus with many evidence entries does not re-read the same file once
+per entry; the cache never persists and cannot change a verdict.
+
+## 8. Case-shape matrix
+
+`tests/case_shape_matrix.py` exercises 29 synthetic contract/corpus shapes
+(flat/nested/array/rubric/checklist contracts, case ids in several positions,
+tiny and 120-record corpora, one-year and two-year corpora, a single-year
+spike, missing years, ambiguous dates, duplicates, CJK titles, evidenced and
+unevidenced topic merges, absent defensible gaps, supplied-only citation
+leaders, unmappable nested required fields, enum status fields, an empty corpus,
+a malformed `case.json` and pointer evidence). The matrix is documented in
+`references/case-shape-matrix.md`.

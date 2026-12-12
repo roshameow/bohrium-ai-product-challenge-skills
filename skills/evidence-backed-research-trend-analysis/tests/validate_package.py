@@ -55,6 +55,7 @@ REQUIRED_FILES = [
     "examples/synthetic-frontier/analysis.json",
     "tests/run_tests.py",
     "tests/validate_package.py",
+    "tests/case_shape_matrix.py",
 ]
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache"}
 
