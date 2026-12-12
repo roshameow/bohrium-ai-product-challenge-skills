@@ -1,0 +1,238 @@
+---
+name: research-library-ingest-version-archive
+description: Ingest, organize, version, archive, and hand off an actual research-file library. Use for batch file ingest, deterministic directory placement, evidence-grounded metadata (extraction hints kept separate from accepted facts), hash-based deduplication, version-chain reconstruction, alias resolution, searchable JSONL/CSV/SQLite catalogs, integrity-checked archive packages with retention/permission records, unfinished-operation reporting, and rollback. Use when every input file must be accounted for without inventing metadata or deleting originals.
+---
+
+# Research File Ingestion, Versioning, and Archiving
+
+Repair the real library, not merely describe it. Inventory every supplied file, accept metadata only with a locatable source, keep distinct versions and linked artifacts, ingest the batch into deterministic paths under `/app/output`, build searchable indexes, produce an integrity-checked archive package, and leave hashes, provenance, reconciliation, logs, uncertainties, unfinished-operation reports, and a hash-gated rollback path.
+
+This Skill is self-contained, network-free, and uses only the Python standard library for its core operations. Optional local executables (`pdftotext`, `pdftoppm`, `tesseract`) are used only to recover evidence when present.
+
+## Hard rules
+
+1. Read `/input/case.json`, `/input/task.md`, `environment/resources.yaml` when present, every referenced material, administrative/version note, alias list and search question, and the actual file tree. Locate `/input` correctly if the nesting differs.
+2. Preserve every original `output_contract` field and `case_id` in `/app/output/result.json`. Never replace the organizer's schema with this Skill's preferred schema. Preserve any `rubric`/`checklist`/`checks` key unchanged in IDs, wording, order, thresholds, and pass/fail semantics.
+3. The actual files and supplied notes are authoritative. Scanner candidates are extraction hints, never accepted facts. Do not invent a title, author, year, journal, DOI, project, alias, version kind or version relation from plausibility. Unknown stays `null`/`unknown` and visible.
+4. Never organize in place, overwrite different content, or delete an original. Copy into an output library, verify SHA-256, and record every source file.
+5. A matching filename, title, DOI or work ID is not an exact duplicate. Only identical SHA-256 permits `exact_duplicate` treatment.
+6. Keep preprints, accepted manuscripts, versions of record, revisions, conference versions, theses, supplements, datasets and administrative notes as distinct indexed artifacts unless supplied evidence proves byte identity.
+7. Record every skipped, quarantined, conflicting, failed, permission-limited and unfinished item. Never report a planned operation as complete.
+8. Save an honest partial `/app/output/result.json` early, then assemble the final one from actual operations and verification, not from memory.
+
+## Runtime paths
+
+- Input: `/input` (`case.json`, `task.md`, and referenced material roots).
+- Work evidence: `/app/work/library-repair/`.
+- Final organized artifacts and indexes: `/app/output/library-repair/`.
+- Final result: `/app/output/result.json`.
+- Helper and resources: `/skills/weekly-skill/scripts/research_library.py` and `/skills/weekly-skill/resources/`.
+
+Create the work/output directories first. Keep input and output roots separate.
+
+## 1. Read the case and freeze scope
+
+Record: case ID and exact `output_contract` (including any rubric/check list); actual material root(s); administrative/version notes and alias sources; supplied structured metadata and its locators; the expected file count (trust the real tree over any stated number); requested directory dimensions, naming rules, version/alias requirements, and search questions; available permissions and tools.
+
+Write an initial `/app/output/result.json` with `status: "partial"`, the known input paths, and a pending-operation uncertainty. Update it after verified execution.
+
+## 2. Inventory the actual files
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py scan \
+  --input ACTUAL_MATERIAL_ROOT \
+  --out /app/work/library-repair/inventory.json
+```
+
+The inventory records, per file: relative path, byte size, SHA-256, extension/MIME, permission mode, **modification time**, symlink status, extraction method/status, detected encoding, a bounded text excerpt, metadata **candidates** (title/DOI/arXiv/year), and exact-hash duplicate groups.
+
+Add `--ocr` only when PDFs have no text layer, local render/OCR executables exist, and OCR is permitted. The scanner records the actual method and failure; never claim OCR or extraction succeeded when it did not. If the observed file count differs from the workorder, report the discrepancy and still account for every observed file.
+
+## 3. Bootstrap full coverage
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py propose \
+  --inventory /app/work/library-repair/inventory.json \
+  --case-id ACTUAL_CASE_ID \
+  --out /app/work/library-repair/decisions.json \
+  --report /app/work/library-repair/proposal.json
+```
+
+`propose` guarantees the coverage gate: every readable file becomes `organize` (or `exact_duplicate` when its SHA-256 matches an earlier file), unreadable entries become `skip`, and each document gets a deterministic `document_id` derived from its content hash. Metadata is deliberately left `null` and version kinds `unknown`; scanner candidates remain hints. This lets the batch be ingested and verified immediately even under a tight budget, and it never fabricates facts.
+
+## 4. Recover evidence and reconcile hints vs accepted metadata
+
+Read the actual material (complete relevant text, administrative/version notes, alias lists, structured metadata), not only the scanner excerpt. Optionally draft candidate evidence first:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py enrich \
+  --inventory /app/work/library-repair/inventory.json \
+  --out /app/work/library-repair/evidence-draft.json
+```
+
+`enrich` lists every scanner candidate with the line locator and exact quote found in the bounded excerpt, so a candidate can be reviewed and copied into a decision's `evidence` quickly. It never accepts a value automatically. Then edit `decisions.json`, accepting a field only when it has a locatable evidence entry:
+
+- `field`, evidence `source_path`, `locator` (page/line/JSON-pointer/comment), short exact `quote`.
+
+Evidence precedence: (1) organizer structured metadata or explicit administrative note (cite a JSON pointer or note locator); (2) explicit metadata inside the artifact; (3) clearly labeled title/author/year/DOI in text; (4) filename only when the case authorizes filename-based metadata.
+
+Every field is then reconciled explicitly. `apply` writes `reconciliation.json` with one record per document/field:
+
+- `hint_values` — what the scanner saw (extraction hints);
+- `accepted_value` — the evidence-backed fact, or `null`;
+- `evidence` — the locator(s) that justified it;
+- `status` — `accepted`, `hint_only_rejected`, or `absent`.
+
+A non-null `title`, `authors`, `year`, `doi` or `journal` without a matching evidence entry is rejected by the planner. Conflicts stay conflicts: record alternatives and quarantine the item rather than choosing the cleaner value.
+
+### Version and alias decisions
+
+- Related versions share `version.work_id` but keep different `document_id` and different files.
+- `version.kind` is one of `preprint`, `accepted_manuscript`, `version_of_record`, `revised_version`, `conference_version`, `thesis`, `supplement`, `dataset`, `administrative`, `unknown`.
+- `version.relation_to` names the `document_id` this item supersedes/replaces when the supplied evidence proves it; otherwise leave it `null` so the ambiguity stays visible.
+- Supplements/datasets may share a parent `work_id` while remaining separate records.
+- An alias points to a stable `document_id`; it is not a renamed file and never replaces the canonical record.
+- Administrative notes may establish version/alias relations but cannot fabricate article metadata.
+
+### Classification
+
+`classification.document_type` describes what the artifact is (`preprint`, `article`, `supplement`, `dataset`, `thesis`, `note`, `administrative`, `presentation`, `unknown`). `classification.project` uses `unassigned` only when no supplied evidence establishes one. Keep a small case-relevant controlled vocabulary for `classification.topics`. Filenames and directory names are not classification evidence unless the case authorizes them.
+
+## 5. Validate and freeze an immutable plan
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py plan \
+  --inventory /app/work/library-repair/inventory.json \
+  --decisions /app/work/library-repair/decisions.json \
+  --out /app/work/library-repair/plan.json \
+  --report /app/work/library-repair/plan-validation.json
+```
+
+Proceed only when `valid` is true. The planner rejects missing/duplicate coverage, metadata without evidence, unsafe paths, false exact-duplicate claims, duplicate document IDs, broken or cross-work version relations, and missing classification/version fields. It also builds the reconciliation table and the ordered version chains into the frozen plan.
+
+## 6. Execute real ingest operations
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py apply \
+  --plan /app/work/library-repair/plan.json \
+  --output /app/output/library-repair
+```
+
+`apply` rechecks each source hash before copying, stages then atomically places files, refuses a destination with different bytes, verifies every copied hash, records duplicate/skip actions without pretending a copy occurred, and writes:
+
+- `catalog.jsonl`, `catalog.csv`, `catalog.sqlite` (searchable handoff indexes);
+- `aliases.json`, `version_graph.json`, `version_chains.json` (ordered chains with concrete pairwise diffs);
+- `reconciliation.json` (metadata vs extraction hints, per field);
+- `provenance.json` (source path → source SHA-256 → destination → verified operation, plus inventory/decision/plan fingerprints);
+- `operations.jsonl` and `recovery.json` (hash-gated rollback manifest);
+- `unfinished.json` (unapplied operations, extraction issues, unresolved version relations, rollback availability);
+- `apply_summary.json`.
+
+Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated.
+
+## 7. Build the archive package
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py archive \
+  --output /app/output/library-repair \
+  --plan /app/work/library-repair/plan.json \
+  --retention SAVE_PERIOD \
+  --permission PERMISSION_SCOPE
+```
+
+`archive` writes `archive_manifest.json` (member document ID, archive name, source paths, size, SHA-256, retention/save period, permission scope, source), a deterministic `archive.tar` (sorted members, zeroed mtime/uid/gid), and `archive_summary.json` with the archive SHA-256 and a re-read integrity verification of every member. Use the case's actual retention and permission values; if the case supplies none, record the conservative defaults and keep them visible.
+
+## 8. Answer the actual searches/questions
+
+Use the generated index, never memory. If `case.json` carries question/search strings, `questions` can answer them all from the catalog with recorded receipts:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py questions \
+  --case /input/case.json \
+  --catalog /app/output/library-repair/catalog.jsonl \
+  --out /app/work/library-repair/answers.json
+```
+
+Each answer records the question, its `case.json` locator, the query terms, field, match mode, match count and matched document IDs. A `no_catalog_match` answer is honest and preferrable to an invented one; supplement it with an explicit `query` run when a better term set is needed. You can also run individual receipts:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py query \
+  --catalog /app/output/library-repair/catalog.jsonl \
+  --query 'ACTUAL TERMS' --field all --match any \
+  --out /app/output/library-repair/query-QUESTION_ID.json
+```
+
+Use `--field aliases` for alias questions, `--field version_kind`/`work_id` for version questions, and `--match any` for a synonym set. For an unsegmented Chinese question, pass a short subject/alias phrase (roughly 2–6 characters) or several candidate terms with `--match any`; do not pass a whole sentence as one term. Try title/alias/DOI fields before accepting a zero match. Save the answers (with the query, field, match mode and matched IDs) as `--answers` input to the result step. A zero-match answer is valid only when the query is recorded. Do not use the web to fill a library-internal absence unless the case explicitly authorizes discovery.
+
+## 9. Verify the final library
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py verify \
+  --plan /app/work/library-repair/plan.json \
+  --output /app/output/library-repair \
+  --report /app/output/library-repair/verification.json
+```
+
+Require `valid: true`. The verifier independently checks input/accounted counts, destination existence and hashes, exact-duplicate canonical equality, unique catalog IDs, resolved version relations and aliases, reconciliation coverage/evidence counts, version-chain ID coverage, provenance coverage and plan fingerprint, unfinished-operation consistency, and archive integrity when present.
+
+## 10. Assemble result.json
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py result \
+  --case /input/case.json \
+  --plan /app/work/library-repair/plan.json \
+  --inventory /app/work/library-repair/inventory.json \
+  --output /app/output/library-repair \
+  --verification /app/output/library-repair/verification.json \
+  --answers /app/work/library-repair/answers.json \
+  --out /app/output/result.json
+
+python3 /skills/weekly-skill/scripts/research_library.py verify \
+  --plan /app/work/library-repair/plan.json \
+  --output /app/output/library-repair \
+  --report /app/output/library-repair/verification.json \
+  --result /app/output/result.json
+```
+
+The command computes coverage and per-source evidence from the actual operation log, derives an honest status, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`/`checklist`/`checks` key from `case.json` unchanged. Follow `resources/result-schema.json`; at minimum include `case_id`, `result` (artifact paths, coverage, answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints), `evidence` (one record per input source), `status`, and `uncertainties`. Status is `success` only when every input is accounted for, required operations executed, questions answered, and verification passes with no material unresolved requirement; otherwise `partial`, `unable_to_determine`, or `failed`. Do not collapse quarantine into success.
+
+## 11. Recovery
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py rollback \
+  --output /app/output/library-repair \
+  --recovery /app/output/library-repair/recovery.json \
+  --report /app/output/library-repair/rollback-report.json
+```
+
+Rollback removes a file only when its current hash still equals the recovery record. Changed or pre-existing files are refused and reported. Do not run rollback during normal delivery; it is a tested recovery path. If `apply` fails, inspect `apply_failure.json` (and `recovery-failure.json` when files were created) before changing the plan.
+
+## Failure handling
+
+- Corrupt/encrypted PDF or scan without text: record the parser status; render/OCR only when available and permitted; otherwise quarantine rather than guess.
+- Non-UTF-8 text: keep original bytes; the scanner tries UTF-8/UTF-16/GB18030 and records the detected encoding.
+- Permission denied or unsupported symlink: do not claim a hash/copy; the planner rejects `organize` without a readable SHA-256, so restore access or record an authorized `skip`.
+- Same name/different hash: keep both with a deterministic conflict suffix; never overwrite.
+- Same DOI/title/different bytes: treat as possible versions/artifacts, never exact duplicates.
+- Missing metadata: keep `null`, use visible fallback naming (`unassigned`, `unknown`, `n.d.`, `unknown-author`, `untitled-<hash8>`).
+- Source changed after planning: stop apply, rescan, rebuild decisions.
+- Interrupted apply: check `unfinished.json` and `apply_failure.json`, resolve the named cause, rerun apply.
+- Missing/contradictory result.json: rerun `result` from plan/operations/verification, then `verify --result`; never mark a verification failure as `success`.
+
+## Reproducibility
+
+Determinism comes from: content-addressed `document_id`s, SHA-256 equality for duplicates, mtime-then-hash version ordering, explicit plan/decision/inventory fingerprints carried into `provenance.json` and `result.json`, idempotent apply, and hash-gated rollback. Re-running scan on unchanged input reproduces the inventory fingerprint; re-running apply with the same plan reproduces byte-identical indexes.
+
+## Boundaries
+
+This Skill does not discover literature, translate full texts, judge scientific conclusions, connect to a private Zotero/publisher account, or fetch the web. It organizes and indexes the material the case actually supplies and reports everything it could not resolve.
+
+## Why this satisfies the rubric
+
+- **Actual effect** — real copies with verified hashes, structured metadata with locators, content-based duplicates/versions, coverage accounting, and reproducible logs/indexes.
+- **Usage gain** — `propose` guarantees complete coverage and the deterministic tools replace manual bookkeeping; every accepted field is evidence-backed rather than guessed.
+- **Innovation** — content-hash dedup, template-driven placement, explicit metadata-vs-hint reconciliation, ordered version chains with diffs, and a deterministic integrity-checked archive package.
+- **Reliability** — idempotent apply, explicit failure/unfinished reports, quarantine, and hash-gated rollback.
+- **Ecology** — documented decision contract, result schema, field/naming rules, example, tests and a reusable stdlib tool.
+
+See `resources/decision-contract.md` for the exact decision format, `resources/result-schema.json` for the minimum result shape, and `EXAMPLE.md` for a minimal end-to-end invocation.

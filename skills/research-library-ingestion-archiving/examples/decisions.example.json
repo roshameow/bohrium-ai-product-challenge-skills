@@ -1,0 +1,54 @@
+{
+  "case_id": "SYNTHETIC-EXAMPLE",
+  "settings": {},
+  "items": [
+    {
+      "source_path": "study-preprint.txt",
+      "disposition": "organize",
+      "reason": "The supplied text identifies this as a preprint; retain it as a distinct version.",
+      "document_id": "doc-preprint",
+      "metadata": {
+        "title": "Synthetic Study",
+        "authors": ["Alex Chen"],
+        "year": 2023,
+        "doi": null,
+        "journal": null
+      },
+      "classification": {
+        "project": "Example Project",
+        "document_type": "preprint",
+        "topics": ["synthetic-example"]
+      },
+      "version": {
+        "work_id": "work-synthetic-study",
+        "kind": "preprint",
+        "relation_to": null,
+        "status_note": "Preprint according to the supplied text."
+      },
+      "aliases": ["Synthetic Study preprint"],
+      "evidence": [
+        {"field": "title", "source_path": "study-preprint.txt", "locator": "line 1", "quote": "Synthetic Study"},
+        {"field": "authors", "source_path": "study-preprint.txt", "locator": "line 2", "quote": "Alex Chen"},
+        {"field": "year", "source_path": "study-preprint.txt", "locator": "line 2", "quote": "2023"},
+        {"field": "version", "source_path": "study-preprint.txt", "locator": "line 3", "quote": "preprint"}
+      ]
+    },
+    {
+      "source_path": "study-preprint-copy.txt",
+      "disposition": "exact_duplicate",
+      "reason": "SHA-256 is identical to study-preprint.txt.",
+      "canonical_source_path": "study-preprint.txt"
+    },
+    {
+      "source_path": "unknown-scan.pdf",
+      "disposition": "quarantine",
+      "reason": "No readable text layer and no supplied metadata; do not guess.",
+      "document_id": "doc-unknown-scan",
+      "metadata": {"title": null, "authors": [], "year": null, "doi": null, "journal": null},
+      "classification": {"project": "unassigned", "document_type": "unknown", "topics": []},
+      "version": {"work_id": "work-unknown-scan", "kind": "unknown", "relation_to": null, "status_note": "Pending manual/OCR review."},
+      "aliases": [],
+      "evidence": []
+    }
+  ]
+}
