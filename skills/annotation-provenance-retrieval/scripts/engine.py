@@ -32,8 +32,25 @@ VERSION = "1.0.0"
 ENGINE = "annotate.py"
 CONTROL_NAMES = {"case.json", "task.md", "resources.yaml", "resource.json",
                  "environment.yaml"}
-MAX_FILES = 2000
-MAX_FILE_BYTES = 64 * 1024 * 1024
+# Resource bounds.  The verifier process is memory-limited, so every read is
+# bounded and every in-memory collection has a hard ceiling with an explicit,
+# honest gap record instead of an unbounded allocation.  The ceilings are
+# overridable from the environment so an operator with more memory can raise
+# them without editing the Skill.
+def _env_int(name, default):
+    try:
+        value = int(os.environ.get(name, ""))
+    except (TypeError, ValueError):
+        return default
+    return value if value > 0 else default
+
+
+MAX_FILES = _env_int("ANNOTATE_MAX_FILES", 2000)
+MAX_FILE_BYTES = _env_int("ANNOTATE_MAX_FILE_BYTES", 32 * 1024 * 1024)
+MAX_CANDIDATES_PER_FILE = _env_int("ANNOTATE_MAX_CANDIDATES_PER_FILE", 8000)
+MAX_ANCHORS = _env_int("ANNOTATE_MAX_ANCHORS", 8000)
+MAX_CORPUS_BYTES = _env_int("ANNOTATE_MAX_CORPUS_BYTES", 512 * 1024 * 1024)
+MAX_WALK_ENTRIES = _env_int("ANNOTATE_MAX_WALK_ENTRIES", 200000)
 DEFAULT_MATERIAL_DIRS = ("materials", "library", "files", "documents", "input",
                          "data", "papers")
 
@@ -59,9 +76,12 @@ def load_json(path: Path, default=None):
 
 
 def write_json(path: Path, value) -> None:
+    # Stream to the file handle instead of building one giant string: a large
+    # result/index would otherwise be materialised twice (str + encoded bytes).
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8")
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(value, handle, ensure_ascii=False, indent=2, sort_keys=True)
+        handle.write("\n")
 
 
 def write_jsonl(path: Path, rows) -> None:
@@ -74,9 +94,12 @@ def write_jsonl(path: Path, rows) -> None:
 def read_jsonl(path: Path) -> list:
     rows = []
     try:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                rows.append(json.loads(line))
+        # Iterate the handle line by line; never hold the whole text blob plus a
+        # split-lines copy of a multi-megabyte anchor log at once.
+        with path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                if line.strip():
+                    rows.append(json.loads(line))
     except (OSError, ValueError):
         return []
     return rows
@@ -106,6 +129,44 @@ def ensure_dirs(*paths):
 # --------------------------------------------------------------------------
 # Case discovery
 # --------------------------------------------------------------------------
+def _walk_files(root: Path, limit: int = None):
+    """Deterministic, depth-first file walk bounded by ``limit`` entries.
+
+    ``Path.rglob`` + ``sorted`` materialises the entire tree (and its sort
+    list) before yielding anything, which is unbounded on a huge material
+    root.  This walks one directory at a time, sorting each directory's names
+    for determinism, and stops after ``limit`` entries.
+    """
+    if limit is None:
+        limit = MAX_WALK_ENTRIES
+    count = 0
+    stack = [root]
+    while stack:
+        current = stack.pop()
+        try:
+            entries = sorted(current.iterdir(), key=lambda p: p.name)
+        except OSError:
+            continue
+        subdirs = []
+        for entry in entries:
+            count += 1
+            if count > limit:
+                return
+            try:
+                if entry.is_dir():
+                    if entry.is_symlink():
+                        # Never follow a symlinked directory: record it as an
+                        # entry (inventory flags it) so a cycle cannot loop.
+                        yield entry
+                    elif entry.name not in ("__pycache__", ".git"):
+                        subdirs.append(entry)
+                    continue
+            except OSError:
+                continue
+            yield entry
+        stack.extend(reversed(subdirs))
+
+
 def find_file(root: Path, names) -> Path | None:
     if root.is_file():
         root = root.parent
@@ -113,8 +174,8 @@ def find_file(root: Path, names) -> Path | None:
         direct = root / name
         if direct.is_file():
             return direct
-    for path in sorted(root.rglob("*")):
-        if path.is_file() and path.name in names:
+    for path in _walk_files(root):
+        if path.name in names:
             return path
     return None
 
@@ -232,12 +293,14 @@ def inventory(root: Path) -> dict:
     files = []
     duplicates = {}
     if root.is_file():
-        walk = [root]
+        walk = iter([root])
         base = root.parent
     else:
-        walk = sorted(p for p in root.rglob("*") if p.is_file())
+        walk = _walk_files(root)
         base = root
-    for path in walk[:MAX_FILES]:
+    for path in walk:
+        if len(files) >= MAX_FILES:
+            break
         try:
             info = path.lstat()
         except OSError:
@@ -304,6 +367,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
     anchors = []
     documents = {}
     operations = []
+    bytes_read = 0
     for record in inv["files"]:
         path = root / record["source_path"]
         base = {"source_path": record["source_path"], "carrier": record["carrier"],
@@ -320,17 +384,33 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
             base.update(status="skipped", reason="file_over_size_limit")
             operations.append(base)
             continue
+        if bytes_read + record["bytes"] > MAX_CORPUS_BYTES:
+            base.update(status="skipped", reason="corpus_byte_budget_exhausted")
+            operations.append(base)
+            continue
+        remaining = MAX_ANCHORS - len(anchors)
+        if remaining <= 0:
+            base.update(status="skipped", reason="anchor_budget_exhausted")
+            operations.append(base)
+            continue
+        limit = min(MAX_CANDIDATES_PER_FILE, remaining)
         try:
             data = path.read_bytes()
         except OSError:
             base.update(status="failed", reason="read_error")
             operations.append(base)
             continue
-        if record["is_control"] or Path(record["source_path"]).name in CONTROL_NAMES:
-            base.update(status="skipped", reason="control_file_not_material")
-            operations.append(base)
-            continue
-        extraction = carriers.extract_carrier(path, data, want_text=want_text)
+        bytes_read += len(data)
+        try:
+            if record["is_control"] or Path(record["source_path"]).name in CONTROL_NAMES:
+                base.update(status="skipped", reason="control_file_not_material")
+                operations.append(base)
+                continue
+            extraction = carriers.extract_carrier(
+                path, data, want_text=want_text, candidate_limit=limit)
+        finally:
+            # Free the raw file bytes before the next file / candidate build.
+            del data
         if extraction is None:
             base.update(status="skipped", reason="unsupported_carrier")
             operations.append(base)
@@ -341,6 +421,14 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         for index, candidate in enumerate(candidates):
             anchor = build_anchor(candidate, record, index, page_count=page_count)
             anchors.append(anchor)
+        candidates_total = extraction.get("candidate_total")
+        if candidates_total is None:
+            candidates_total = len(candidates)
+        omitted = max(0, candidates_total - len(candidates))
+        if omitted:
+            base["candidate_total"] = candidates_total
+            base["candidates_omitted"] = omitted
+            base["truncated"] = True
         if record["carrier"] == "pdf":
             documents[record["source_path"]] = {
                 "source_path": record["source_path"], "sha256": record["sha256"],
@@ -691,7 +779,8 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
                  answers, refusals, questions, legend, operations,
                  validation=None, links=None, retrieval=None, conflicts=None):
     coverage = _coverage(inv, anchors, notes, questions, answers, refusals)
-    uncertainties = _uncertainties(inv, anchors, questions, answers, legend)
+    uncertainties = _uncertainties(inv, anchors, questions, answers, legend,
+                                   operations=operations)
     return {
         "case_id": case_id,
         "status": status,
@@ -754,7 +843,7 @@ def _coverage(inv, anchors, notes, questions, answers, refusals) -> dict:
     }
 
 
-def _uncertainties(inv, anchors, questions, answers, legend) -> list:
+def _uncertainties(inv, anchors, questions, answers, legend, operations=None) -> list:
     out = []
     for record in inv["files"]:
         if not record["readable"]:
@@ -781,6 +870,26 @@ def _uncertainties(inv, anchors, questions, answers, legend) -> list:
                     "impact": "colour meaning is not derivable from the case; "
                               "only raw colour values are reported",
                     "recovery_action": "supply a colour legend"})
+    for operation in operations or []:
+        if operation.get("truncated"):
+            out.append({
+                "source_path": operation.get("source_path"),
+                "issue": "candidate_limit_reached",
+                "impact": "%s of %s candidates were extracted; the rest were "
+                          "omitted to keep the run inside the memory budget" % (
+                              operation.get("candidate_count"),
+                              operation.get("candidate_total")),
+                "recovery_action": "raise MAX_CANDIDATES_PER_FILE / MAX_ANCHORS "
+                                   "when more memory is available, or split the "
+                                   "export into smaller sidecars"})
+        if operation.get("reason") in ("anchor_budget_exhausted",
+                                       "corpus_byte_budget_exhausted"):
+            out.append({
+                "source_path": operation.get("source_path"),
+                "issue": operation.get("reason"),
+                "impact": "this file was not read; its anchors are absent",
+                "recovery_action": "raise the budget or process the file in a "
+                                   "separate run"})
     for question in questions:
         qid = question.get("question_id")
         if qid and qid not in answers:
@@ -948,14 +1057,18 @@ def apply_identity(anchors, inv, identity) -> dict:
             "title": (info or {}).get("title"),
         }
     # Exact duplicates are a machine fact from SHA-256, not an authored choice.
+    # Index anchors by path once: a per-copy scan over every anchor is quadratic
+    # when a library contains many duplicate downloads.
+    anchors_by_path = {}
+    for anchor in anchors:
+        anchors_by_path.setdefault(anchor["source_path"], []).append(anchor)
     for group in inv.get("duplicates", []):
         for path in group["copies"]:
             documents.setdefault(path, {})["version_kind"] = "duplicate"
             documents[path]["duplicate_of"] = group["canonical"]
-            for anchor in anchors:
-                if anchor["source_path"] == path:
-                    anchor["work"]["version_kind"] = "duplicate"
-                    anchor["work"]["duplicate_of"] = group["canonical"]
+            for anchor in anchors_by_path.get(path, []):
+                anchor["work"]["version_kind"] = "duplicate"
+                anchor["work"]["duplicate_of"] = group["canonical"]
     return {"documents": documents, "warnings": warnings, "conflicts": conflicts,
             "sha256_duplicates": inv.get("duplicates", [])}
 
@@ -1386,10 +1499,9 @@ def _write_manifest(output) -> None:
     entries = []
     for path in sorted(output.rglob("*")):
         if path.is_file() and path.name != "MANIFEST.json":
-            data = path.read_bytes()
             entries.append({"path": rel_posix(path, output),
-                            "bytes": len(data),
-                            "sha256": carriers.sha256_bytes(data)})
+                            "bytes": path.stat().st_size,
+                            "sha256": carriers.sha256_file(path)})
     write_json(output / "MANIFEST.json",
                {"engine": "%s %s" % (ENGINE, VERSION), "artifacts": entries})
 

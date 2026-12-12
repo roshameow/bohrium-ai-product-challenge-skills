@@ -197,19 +197,39 @@ def _annotation_lists(document) -> list:
     return found
 
 
-def _json_annotation_candidates(document, source_path, base_pointer=""):
+def _json_annotation_candidates(document, source_path, base_pointer="", limit=None,
+                                keep_raw=False):
+    """Return sidecar candidates, bounded by ``limit`` when supplied.
+
+    ``keep_raw`` defaults to False for the bulk sidecar path: the full source
+    record is not needed downstream (the JSON pointer locator keeps provenance)
+    and retaining it doubles the resident size of a large export.  The count of
+    all matching records is returned to the caller via ``candidate_total`` in
+    :func:`extract_carrier`; here we only materialise up to ``limit``.
+    """
     candidates = []
     for path, rows in _annotation_lists(document):
         for index, record in enumerate(rows):
             if not isinstance(record, dict):
                 continue
+            if limit is not None and len(candidates) >= limit:
+                return candidates
             pointer = "/".join([base_pointer.lstrip("/")] + [str(p) for p in path] +
                                [str(index)]).strip("/")
-            candidates.append(_candidate_from_record(record, source_path, pointer))
+            candidates.append(_candidate_from_record(record, source_path, pointer,
+                                                     keep_raw=keep_raw))
     return candidates
 
 
-def _candidate_from_record(record: dict, source_path: str, pointer: str) -> dict:
+def _count_json_annotation_records(document) -> int:
+    total = 0
+    for _path, rows in _annotation_lists(document):
+        total += sum(1 for item in rows if isinstance(item, dict))
+    return total
+
+
+def _candidate_from_record(record: dict, source_path: str, pointer: str,
+                           keep_raw: bool = False) -> dict:
     uncertainty = []
     page_key, page_value = _first(record, _PAGE_KEYS)
     page = None
@@ -258,7 +278,7 @@ def _candidate_from_record(record: dict, source_path: str, pointer: str) -> dict
         "text_span": (str(text_value) if text_value is not None else None),
         "span_method": "sidecar_field" if text_value is not None else "none",
         "span_confidence": "high" if text_value is not None else "none",
-        "raw": record,
+        "raw": record if keep_raw else None,
         "uncertainty": uncertainty,
     }
 
@@ -292,7 +312,7 @@ _MD_BULLET = re.compile(r"^\s*[-*+]\s+(.*)$")
 _ATTR = re.compile(r"([a-zA-Z_:][\w:.-]*)\s*=\s*\"([^\"]*)\"")
 
 
-def extract_markdown_anchors(text: str, source_path: str) -> list:
+def extract_markdown_anchors(text: str, source_path: str, limit=None) -> list:
     lines = text.splitlines()
     candidates = []
 
@@ -321,6 +341,8 @@ def extract_markdown_anchors(text: str, source_path: str) -> list:
             label = page_match.group(0).strip()
         candidates.append(_text_candidate("markdown_quote", source_path,
                                           start + 1, quote, page, label))
+        if limit is not None and len(candidates) >= limit:
+            return candidates
 
     # inline quote::comment bullets
     for number, line in enumerate(lines, 1):
@@ -338,6 +360,8 @@ def extract_markdown_anchors(text: str, source_path: str) -> list:
                                     page_match.group(0).strip() if page_match else None)
         candidate["contents"] = comment.strip() or None
         candidates.append(candidate)
+        if limit is not None and len(candidates) >= limit:
+            return candidates
     return candidates
 
 
@@ -413,7 +437,7 @@ class _ClippingParser(html.parser.HTMLParser):
             self.current["text"].append(data)
 
 
-def extract_html_anchors(text: str, source_path: str) -> list:
+def extract_html_anchors(text: str, source_path: str, limit=None) -> list:
     parser = _ClippingParser()
     try:
         parser.feed(text)
@@ -421,6 +445,8 @@ def extract_html_anchors(text: str, source_path: str) -> list:
         return []
     candidates = []
     for item in parser.candidates:
+        if limit is not None and len(candidates) >= limit:
+            break
         quote = " ".join("".join(item["text"]).split())
         page = None
         page_basis = None
@@ -648,10 +674,13 @@ class _BytesReader:
 # --------------------------------------------------------------------------
 # PDF carrier
 # --------------------------------------------------------------------------
-def extract_pdf(data: bytes, source_path: str, want_text: bool = True) -> dict:
+def extract_pdf(data: bytes, source_path: str, want_text: bool = True,
+                candidate_limit=None) -> dict:
     result = pdfkit.read_pdf(data, want_text=want_text)
     candidates = []
-    for record in result["annotations"]:
+    total_annotations = len(result["annotations"])
+    limit = candidate_limit if candidate_limit is not None else total_annotations
+    for record in result["annotations"][:limit]:
         page_index = record.get("page_index")
         page_text = ""
         if want_text and page_index is not None and page_index < len(result["page_text"]):
@@ -711,6 +740,7 @@ def extract_pdf(data: bytes, source_path: str, want_text: bool = True) -> dict:
         "status": "extracted",
         "method": "stdlib_pdf_scanner",
         "candidates": candidates,
+        "candidate_total": total_annotations,
         "document": {
             "page_count": result["page_count"],
             "page_text": result["page_text"],
@@ -732,12 +762,48 @@ def _runs_for_page(result: dict, page: dict) -> list:  # pragma: no cover - comp
 # --------------------------------------------------------------------------
 # dispatcher
 # --------------------------------------------------------------------------
-def extract_carrier(path: Path, data: bytes, want_text: bool = True):
-    """Return an extraction dict, or ``None`` when the suffix is unsupported."""
+def _jsonl_annotation_candidates(text: str, source_path: str, limit=None):
+    """Stream a JSONL export line by line.
+
+    The whole file text is already decoded once, but we deliberately avoid a
+    ``splitlines()`` materialisation of a 50k-line export: each line is parsed,
+    counted, and discarded unless it is one of the first ``limit`` annotation
+    records.  Returns ``(candidates, total_records)`` so the caller can report
+    how many records were seen versus kept.
+    """
+    import io
+    records = []
+    total = 0
+    for number, line in enumerate(io.StringIO(text), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and _looks_like_annotation(row):
+            total += 1
+            if limit is None or len(records) < limit:
+                records.append(_candidate_from_record(row, source_path,
+                                                      "line%d" % number,
+                                                      keep_raw=False))
+    return records, total
+
+
+def extract_carrier(path: Path, data: bytes, want_text: bool = True,
+                    candidate_limit=None):
+    """Return an extraction dict, or ``None`` when the suffix is unsupported.
+
+    ``candidate_limit`` bounds how many annotation candidates are materialised;
+    the true record count is still reported as ``candidate_total`` so a capped
+    extraction stays honest instead of silently losing evidence.
+    """
     suffix = path.suffix.lower()
     name = path.name.lower()
     if suffix == ".pdf":
-        return extract_pdf(data, str(path), want_text=want_text)
+        result = extract_pdf(data, str(path), want_text=want_text,
+                             candidate_limit=candidate_limit)
+        return result
     if suffix in OFFICE_SUFFIXES:
         if suffix == ".docx":
             candidates = extract_docx(data, str(path))
@@ -749,44 +815,56 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True):
             return {"status": "failed", "method": "ooxml",
                     "candidates": [], "document": {},
                     "notes": ["OOXML container could not be read"]}
+        candidates, total = _cap_candidates(candidates, candidate_limit)
         return {"status": "extracted", "method": "ooxml",
-                "candidates": candidates, "document": {}, "notes": []}
+                "candidates": candidates, "candidate_total": total,
+                "document": {}, "notes": []}
     if suffix in (".json", ".jsonl"):
         text, _encoding = decode_text(data)
-        records = []
         if suffix == ".json":
             try:
-                records = _json_annotation_candidates(json.loads(text), str(path))
+                document = json.loads(text)
             except ValueError:
                 return {"status": "failed", "method": "json",
                         "candidates": [], "document": {},
                         "notes": ["JSON parse error"]}
+            records = _json_annotation_candidates(
+                document, str(path), limit=candidate_limit, keep_raw=False)
+            total = _count_json_annotation_records(document)
         else:
-            for number, line in enumerate(text.splitlines(), 1):
-                if not line.strip():
-                    continue
-                try:
-                    row = json.loads(line)
-                except ValueError:
-                    continue
-                if isinstance(row, dict) and _looks_like_annotation(row):
-                    records.append(_candidate_from_record(row, str(path), "line%d" % number))
+            records, total = _jsonl_annotation_candidates(
+                text, str(path), limit=candidate_limit)
         return {"status": "extracted" if records else "skipped",
                 "method": "json_sidecar", "candidates": records,
-                "document": {}, "notes": []}
+                "candidate_total": total, "document": {}, "notes": []}
     if suffix in (".html", ".htm"):
         text, _encoding = decode_text(data)
+        candidates, total = _cap_candidates(
+            extract_html_anchors(text, str(path), limit=candidate_limit), candidate_limit)
         return {"status": "extracted", "method": "html",
-                "candidates": extract_html_anchors(text, str(path)),
+                "candidates": candidates, "candidate_total": total,
                 "document": {}, "notes": []}
     if suffix in (".md", ".markdown"):
         text, _encoding = decode_text(data)
+        candidates, total = _cap_candidates(
+            extract_markdown_anchors(text, str(path), limit=candidate_limit), candidate_limit)
         return {"status": "extracted", "method": "markdown",
-                "candidates": extract_markdown_anchors(text, str(path)),
+                "candidates": candidates, "candidate_total": total,
                 "document": {}, "notes": []}
     if suffix in TEXT_SUFFIXES:
         text, encoding = decode_text(data)
+        candidates, total = _cap_candidates(
+            extract_markdown_anchors(text, str(path), limit=candidate_limit), candidate_limit)
         return {"status": "extracted", "method": "text_" + encoding,
-                "candidates": extract_markdown_anchors(text, str(path)),
+                "candidates": candidates, "candidate_total": total,
                 "document": {}, "notes": []}
     return None
+
+
+def _cap_candidates(candidates, limit):
+    if candidates is None:
+        return [], 0
+    total = len(candidates)
+    if limit is not None and total > limit:
+        return candidates[:limit], total
+    return candidates, total

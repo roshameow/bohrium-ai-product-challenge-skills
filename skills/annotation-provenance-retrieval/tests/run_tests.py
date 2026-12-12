@@ -623,6 +623,31 @@ def _():
     shutil.rmtree(tmp)
 
 
+@check("inventory: a symlinked directory is recorded, not followed")
+def _():
+    tmp = new_tmp()
+    lib = tmp / "lib"
+    lib.mkdir(parents=True)
+    (lib / "a.txt").write_text("hello", encoding="utf-8")
+    os.symlink(str(lib), str(lib / "loop"))
+    inv = engine.inventory(lib)
+    names = {record["source_path"] for record in inv["files"]}
+    assert "a.txt" in names, names
+    assert any(record["symlink"] for record in inv["files"]), inv["files"]
+    shutil.rmtree(tmp)
+
+
+@check("resource guard: full pipeline stays under 512 MB on a large corpus")
+def _():
+    if os.environ.get("ANNOTATE_SKIP_RESOURCE_GUARD") == "1":
+        return
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import resource_guard
+    ok, _peak, detail = resource_guard.run_guard(verbose=False)
+    assert ok, detail
+
+
 def main() -> int:
     passed = sum(1 for _n, ok, _e in RESULTS if ok)
     for name, ok, error in RESULTS:

@@ -16,6 +16,10 @@ from __future__ import annotations
 import os
 import sys
 
+# Never write ``__pycache__`` into the installed Skill directory: it would add
+# non-text resources to the package and fail on a read-only mount.
+sys.dont_write_bytecode = True
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from engine import main  # noqa: E402

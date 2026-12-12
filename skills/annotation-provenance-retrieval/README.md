@@ -16,6 +16,9 @@ reviewable, retrievable knowledge base with intact provenance.
   distinct versions stay distinct and are linked only with evidence.
 - **Retrieval with receipts.** A deterministic index plus a CLI that records
   the exact terms, field, match mode and a recall caveat.
+- **Memory-bounded.** Every read and in-memory collection has a hard ceiling, so
+  a huge sidecar export or PDF cannot OOM the evaluator; a capped run records
+  the omitted count instead of losing it silently (see `SKILL.md`).
 
 ## Quick start
 
@@ -38,7 +41,7 @@ python3 scripts/annotate.py retrieve --index /app/output/index.json --query "dry
 | `scripts/pdfkit.py` | standard-library PDF annotation reader |
 | `references/` | anchor model, type/colour, versions, retrieval, contract, failures |
 | `examples/synthetic-annotations/` | a text-only worked example (marked as example) |
-| `tests/` | behaviour suite and package validator |
+| `tests/` | behaviour suite, 512 MB resource guard and package validator |
 
 Dependency-free; Python 3.9+. No network. See `SKILL.md` for the full protocol
 and `OUTPUT_CONTRACT.md` for the schemas.

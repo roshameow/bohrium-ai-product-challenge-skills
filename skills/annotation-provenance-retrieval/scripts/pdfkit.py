@@ -25,6 +25,9 @@ import zlib
 
 MAX_OBJECTS = 200000
 MAX_STREAM_BYTES = 64 * 1024 * 1024
+# A compressed stream can expand without bound (zip bomb); cap the inflated
+# output so a small input PDF cannot allocate a huge buffer.
+MAX_DECODED_STREAM_BYTES = 16 * 1024 * 1024
 MAX_PAGES = 5000
 
 _WS = b"\x00\t\n\x0c\r "
@@ -322,13 +325,9 @@ def decode_stream(objects: dict, value, stream) -> bytes | None:
     for filt in filters:
         name = str(resolve(objects, filt) or "")
         if name in ("FlateDecode", "Fl"):
-            try:
-                data = zlib.decompress(data)
-            except zlib.error:
-                try:
-                    data = zlib.decompressobj().decompress(data)
-                except zlib.error:
-                    return None
+            data = _inflate_bounded(data)
+            if data is None:
+                return None
         elif name in ("ASCIIHexDecode", "AHx"):
             hexd = re.sub(rb"[^0-9A-Fa-f]", b"", data.split(b">")[0])
             if len(hexd) % 2:
@@ -342,6 +341,20 @@ def decode_stream(objects: dict, value, stream) -> bytes | None:
             # and the caller records an honest extraction limitation.
             return None
     return data
+
+
+def _inflate_bounded(data: bytes):
+    """Inflate ``data``, refusing an expansion beyond ``MAX_DECODED_STREAM_BYTES``."""
+    obj = zlib.decompressobj()
+    try:
+        out = obj.decompress(data, MAX_DECODED_STREAM_BYTES)
+    except zlib.error:
+        return None
+    # A non-empty unconsumed tail means the output cap was reached before the
+    # stream ended; refuse it instead of materialising an unbounded buffer.
+    if obj.unconsumed_tail:
+        return None
+    return out
 
 
 def load_object_streams(objects: dict) -> int:
@@ -614,11 +627,12 @@ def extract_annotations(objects: dict) -> tuple:
     """Return ``(page_infos, annotations, orphan_count)``."""
     pages = build_pages(objects)
     page_count = len(pages)
+    page_boxes = [_media_box(objects, page) for page in pages]
     annotations = []
     referenced = set()
 
     for index, page in enumerate(pages):
-        media_box = _media_box(objects, page)
+        media_box = page_boxes[index]
         annots = resolve(objects, page["dict"].get("Annots")) or []
         if not isinstance(annots, list):
             continue
@@ -651,8 +665,7 @@ def extract_annotations(objects: dict) -> tuple:
         if len(rect) == 4:
             cx = (rect[0] + rect[2]) / 2.0
             cy = (rect[1] + rect[3]) / 2.0
-            for index, page in enumerate(pages):
-                box = _media_box(objects, page)
+            for index, box in enumerate(page_boxes):
                 if box[0] <= cx <= box[2] and box[1] <= cy <= box[3]:
                     page_index = index
                     media_box = box
@@ -811,10 +824,18 @@ def read_pdf(data: bytes, want_text: bool = True) -> dict:
     page_text = []
     page_runs = []
     if want_text:
-        for page in pages:
+        # Only decode positioned text runs for pages that actually carry an
+        # annotation; an unannotated page's runs are never consumed and for a
+        # many-page PDF they would otherwise all be resident at once.
+        annotated_pages = {record.get("page_index") for record in annotations
+                           if record.get("page_index") is not None}
+        for page_index, page in enumerate(pages):
             text, method, runs = extract_page_text(objects, page)
             page_text.append({"text": text, "method": method, "run_count": runs})
-            page_runs.append(_positional_runs(objects, page))
+            if page_index in annotated_pages:
+                page_runs.append(_positional_runs(objects, page))
+            else:
+                page_runs.append([])
     return {
         "objects": len(objects),
         "packed_objects": packed,

@@ -31,7 +31,9 @@ MAX_FILES = 50
 MAX_FILE_BYTES = 500 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
 ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".py", ".yaml", ".yml",
-                    ".csv", ".tsv", ".sha256", ".html", ".pdf"}
+                    ".csv", ".tsv", ".html", ".pdf"}
+# The platform rejects ``*.sha256`` as a Skill resource type; package manifests
+# must be plain ``.txt`` (see MANIFEST.txt).
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",

@@ -50,6 +50,33 @@ clippings (`<mark>`, `<blockquote>`, `data-page`); DOCX/PPTX/XLSX comments and
 highlight runs; Markdown/plain reading notes that quote a passage. See
 `references/annotation-types.md`.
 
+## Resource bounds (memory-safe by construction)
+
+The evaluator runs the Skill in a memory-limited process, so every read is
+bounded and every in-memory collection has a hard ceiling. When a ceiling is
+reached the run still completes and records an explicit gap instead of being
+OOM-killed:
+
+| Bound | Default | Env override |
+|---|---|---|
+| Files considered | 2000 | `ANNOTATE_MAX_FILES` |
+| Bytes read per file | 32 MB | `ANNOTATE_MAX_FILE_BYTES` |
+| Candidates kept per file | 8000 | `ANNOTATE_MAX_CANDIDATES_PER_FILE` |
+| Anchors kept in memory | 8000 | `ANNOTATE_MAX_ANCHORS` |
+| Total bytes read | 512 MB | `ANNOTATE_MAX_CORPUS_BYTES` |
+| Directory-walk entries | 200000 | `ANNOTATE_MAX_WALK_ENTRIES` |
+
+JSONL exports are streamed line by line (never `splitlines()`-materialised),
+the whole source record is not retained for bulk sidecars, positioned PDF text
+runs are decoded only for annotated pages, JSON is streamed to disk instead of
+being built as one giant string, and file hashes are streamed. A capped
+extraction is honest: `operations.json` carries `candidate_total`,
+`candidates_omitted` and `truncated`, and `result.json` records
+`candidate_limit_reached` / `anchor_budget_exhausted` uncertainties. Raise the
+env overrides when more memory is available; the guard test
+`tests/resource_guard.py` proves the defaults complete a 9-file corpus with an
+8 MB PDF and a 50k-line sidecar under a 512 MB ceiling.
+
 ## Protocol (inspect -> prepare -> author -> finalize -> validate -> retrieve)
 
 ```bash
@@ -132,6 +159,7 @@ question genuinely lies outside the supplied anchors.
 | Conflicting identity | reported conflict; claim stays unsupported |
 | Fabricated excerpt | validation error; `status = partial`; `validate` exits non-zero |
 | Empty or malformed input | fails closed without a traceback; honest `partial` |
+| Huge sidecar / PDF over the memory budget | extraction stops at the cap; run completes; `candidate_limit_reached` records the omitted count |
 
 Full rules: `references/anchor-model.md`, `references/annotation-types.md`,
 `references/version-and-alias.md`, `references/retrieval-rules.md`,
@@ -140,7 +168,8 @@ Full rules: `references/anchor-model.md`, `references/annotation-types.md`,
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py          # deterministic behaviour suite
+python3 /skills/weekly-skill/tests/run_tests.py          # behaviour suite + 512 MB resource guard
+python3 /skills/weekly-skill/tests/resource_guard.py     # the memory-cap guard on its own
 python3 /skills/weekly-skill/tests/validate_package.py   # packaging limits and hygiene
 ```
 
