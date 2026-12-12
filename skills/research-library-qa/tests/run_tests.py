@@ -164,13 +164,69 @@ def test_case_3_contract_and_adversarial_validation(tmp: Path):
     run("validate", "--output", out)
 
 
+def test_case_4_metadata_and_frontmatter_versions(tmp: Path):
+    case = {
+        "case_id": "sim-frontmatter-metadata",
+        "documents": [
+            {"path": "papers/article-v2.md", "title": "Catalytic transfer hydrogenation", "document_type": "article", "year": 2025},
+            {"path": "papers/preprint-v1.md", "title": "Catalytic transfer hydrogenation (preprint)", "document_type": "preprint", "year": 2024}
+        ],
+        "questions": [{"id": "Q1", "question": "Which yield should current planning use?"}],
+        "output_contract": {"inventory": None, "metadata": None, "versions": None, "duplicates": None, "answers": None, "status": None}
+    }
+    inp, work, out = setup(tmp, case, "Answer using the current version and keep metadata/version evidence.")
+    article = '---\ntitle: "Catalytic transfer hydrogenation of levulinate esters"\nauthors: "A. Researcher"\nyear: 2025\nversion_state: current\nsupersedes: papers/preprint-v1.md\n---\n\nThe current article reports a 68% yield for planning.\n'
+    preprint = '---\ntitle: "Catalytic transfer hydrogenation of levulinate esters (preprint)"\nyear: 2024\nversion_state: superseded\n---\n\nThe preliminary yield was 72%.\n'
+    write(inp / "papers" / "article-v2.md", article)
+    write(inp / "papers" / "preprint-v1.md", preprint)
+    write(inp / "papers" / "article-v2-copy.md", article)
+    run("prepare", "--input", inp, "--work", work, "--output", out)
+    index = json.loads((work / "index.json").read_text())
+    states = {x["path"]: x["state"] for x in index["versions"]["items"]}
+    # Version precedence comes from explicit frontmatter rather than filename labels alone.
+    assert states["papers/article-v2.md"] == "current"
+    assert states["papers/preprint-v1.md"] == "superseded"
+    assert any(r["newer"] == "papers/article-v2.md" and r["older"] == "papers/preprint-v1.md" for r in index["versions"]["relations"])
+    # A byte-identical current copy must not remain an unexplained unknown version.
+    assert states["papers/article-v2-copy.md"] == "current"
+    meta = {m["path"]: m for m in index["metadata"]}
+    assert meta["papers/article-v2.md"]["fields"]["version_state"] == "current"
+    assert str(meta["papers/preprint-v1.md"]["fields"]["year"]) == "2024"
+    pointers = [ev["locator"] for m in index["metadata"] for ev in m["evidence"] if ev["source"] == "case.json"]
+    assert pointers and all(p.startswith("#/documents/") for p in pointers)
+    a = anchor(index, "68% yield for planning", "papers/article-v2.md")
+    answers = {"answers": [{"question_id": "Q1", "status": "answered", "answer": "Use 68% for current planning.", "claims": [{"text": "The current article reports 68%.", "anchor_ids": [a]}]}]}
+    write(work / "answers.json", json.dumps(answers))
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "answers.json")
+    run("validate", "--output", out)
+    result = json.loads((out / "result.json").read_text())
+    assert result["status"]["state"] == "success"
+    row = next(m for m in result["result"]["library_qa"]["metadata"] if m["path"] == "papers/article-v2.md")
+    assert row["fields"]["version_state"] == "current"
+    assert row["evidence"][0]["locator"].startswith("frontmatter line ")
+
+
+def test_case_5_administrative_precedence_over_frontmatter(tmp: Path):
+    case = {"case_id": "sim-admin-precedence", "questions": [{"id": "Q1", "question": "Which document is current?"}], "output_contract": {"versions": None, "answers": None}}
+    inp, work, out = setup(tmp, case, "Answer using the authoritative administrative note.")
+    write(inp / "papers" / "study.md", "---\ntitle: Study\nversion_state: historical\n---\n\nStudy body text.\n")
+    write(inp / "admin" / "notes.md", "papers/study.md: status = current\n")
+    run("prepare", "--input", inp, "--work", work, "--output", out)
+    index = json.loads((work / "index.json").read_text())
+    states = {x["path"]: x["state"] for x in index["versions"]["items"]}
+    # An administrative note is authoritative and must win over a document's own frontmatter label.
+    assert states["papers/study.md"] == "current"
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix="lean-rlqa-test-") as td:
         base = Path(td)
         test_case_1_version_duplicate_multifile(base / "case1")
         test_case_2_absence_and_blocked_gap(base / "case2")
         test_case_3_contract_and_adversarial_validation(base / "case3")
-    print("PASS: 3 realistic cases + fabricated-anchor adversarial check")
+        test_case_4_metadata_and_frontmatter_versions(base / "case4")
+        test_case_5_administrative_precedence_over_frontmatter(base / "case5")
+    print("PASS: 5 realistic cases + fabricated-anchor adversarial check")
 
 
 if __name__ == "__main__":
