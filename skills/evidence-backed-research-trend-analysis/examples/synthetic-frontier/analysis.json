@@ -1,0 +1,422 @@
+{
+  "case_id": "synthetic-frontier-001",
+  "research_question": "How has research on Li | sulfide-electrolyte interface stability evolved, and what remains unresolved?",
+  "year_basis": "printed",
+  "year_basis_note": "Year is taken from the Year line of each synthetic source card (printed-year analogue).",
+  "corpus_mode": "closed_supplied",
+  "records": [
+    {
+      "record_id": "R01",
+      "source_path": "materials/src-01.md",
+      "title": "Solid-state sulfide interfaces: a baseline study",
+      "year": 2016,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "interface stability",
+        "sulfide electrolyte"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-01.md",
+          "locator": "abstract, sentence 2",
+          "excerpt": "The interfacial resistance rises over 200 h, which we attribute to interphase growth.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R02",
+      "source_path": "materials/src-02.md",
+      "title": "Dendrite nucleation at buried sulfide interfaces",
+      "year": 2017,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "dendrite growth",
+        "sulfide electrolyte"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-02.md",
+          "locator": "results, sentence 2",
+          "excerpt": "Dendrite nucleation is observed only when the cell is cycled above 0.5 mA/cm2.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R03",
+      "source_path": "materials/src-03.md",
+      "title": "Stack pressure controls interfacial contact loss",
+      "year": 2018,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "stack pressure",
+        "interface stability"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-03.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "Increasing stack pressure from 1 to 7 MPa suppresses contact loss and lowers interfacial resistance.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R04",
+      "source_path": "materials/src-04.md",
+      "title": "Operando imaging of sulfide electrolyte cells",
+      "year": 2018,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "operando characterization",
+        "sulfide electrolyte"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-04.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "We introduce operando optical imaging of a sulfide-electrolyte symmetric cell.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R05",
+      "source_path": "materials/src-05.md",
+      "title": "Coupling stack pressure and interface stability",
+      "year": 2019,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "stack pressure",
+        "interface stability"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-05.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "Stack pressure and interfacial stability are coupled: contact loss accelerates interphase growth.",
+          "level": "full_text"
+        }
+      ],
+      "citations": 42
+    },
+    {
+      "record_id": "R06",
+      "source_path": "materials/src-06.md",
+      "title": "Operando tracking of filament growth",
+      "year": 2020,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "operando characterization",
+        "dendrite growth"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-06.md",
+          "locator": "abstract, sentence 2",
+          "excerpt": "Filament growth correlates with local current density, not with stack pressure.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R07",
+      "source_path": "materials/src-07.md",
+      "title": "Interphase composition and interface stability",
+      "year": 2021,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "interface stability",
+        "operando characterization"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-07.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "Interphase composition changes with cycling and controls interfacial stability.",
+          "level": "full_text"
+        }
+      ],
+      "citations": 63
+    },
+    {
+      "record_id": "R08",
+      "source_path": "materials/src-08.md",
+      "title": "A coupled stack-pressure and interphase model",
+      "year": 2022,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "stack pressure",
+        "interface stability"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-08.md",
+          "locator": "abstract, sentence 2",
+          "excerpt": "The model predicts contact loss below 2 MPa.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R09",
+      "source_path": "materials/src-09.md",
+      "title": "Dendrite growth under high stack pressure",
+      "year": 2023,
+      "source_type": "journal_article",
+      "access": "full_text",
+      "topics": [
+        "dendrite growth",
+        "stack pressure"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-09.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "dendrite growth persists at 7 MPa when the current density exceeds 1 mA/cm2",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "record_id": "R10",
+      "source_path": "materials/src-10.md",
+      "title": "Operando methods for interface stability: a review",
+      "year": 2024,
+      "source_type": "review",
+      "access": "full_text",
+      "topics": [
+        "operando characterization",
+        "interface stability"
+      ],
+      "evidence": [
+        {
+          "path": "materials/src-10.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "no supplied study has established a quantitative link between interphase composition and dendrite growth",
+          "level": "full_text"
+        }
+      ]
+    }
+  ],
+  "topic_relations": [
+    {
+      "event_id": "EV-merge-interface",
+      "type": "merge",
+      "topics": [
+        "stack pressure",
+        "interface stability"
+      ],
+      "at_year": 2019,
+      "statement": "Stack pressure and interface stability become co-reported after 2019, indicating the two topics merged into a coupled research line.",
+      "epistemic_class": "bounded_inference",
+      "confidence": "moderate",
+      "evidence": [
+        {
+          "path": "materials/src-05.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "Stack pressure and interfacial stability are coupled: contact loss accelerates interphase growth.",
+          "level": "full_text"
+        }
+      ]
+    }
+  ],
+  "gap_claims": [
+    {
+      "gap_id": "GAP1",
+      "type": "repeatedly_raised_unresolved",
+      "statement": "A quantitative link between interphase composition and dendrite growth is repeatedly called for but not established in the supplied corpus.",
+      "raised_by": [
+        "R07",
+        "R09",
+        "R10"
+      ],
+      "resolved_by": [],
+      "checked_scope": {
+        "corpus": "all 10 supplied sources",
+        "years": "2016-2024",
+        "documented": "full text of each source card"
+      },
+      "inclusion_criteria": [
+        "source discusses interphase and dendrite growth"
+      ],
+      "exclusion_criteria": [
+        "source reports no interface or dendrite content"
+      ],
+      "absence_statement": "No supplied source reports a measured interphase-composition-to-dendrite-growth relation; this is a retrieval-scope gap, not proof of global absence.",
+      "evidence": [
+        {
+          "path": "materials/src-10.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "no supplied study has established a quantitative link between interphase composition and dendrite growth",
+          "level": "full_text"
+        }
+      ],
+      "epistemic_class": "bounded_inference",
+      "confidence": "moderate"
+    }
+  ],
+  "conflict_claims": [
+    {
+      "gap_id": "GAP2",
+      "type": "unresolved_conflict",
+      "statement": "Whether dendrite growth is suppressed by high stack pressure is contested: one strand explains failures by contact loss while another reports dendrites at 7 MPa.",
+      "raised_by": [
+        "R05",
+        "R09"
+      ],
+      "resolved_by": [],
+      "checked_scope": {
+        "corpus": "all 10 supplied sources",
+        "years": "2016-2024"
+      },
+      "inclusion_criteria": [
+        "source reports dendrite or contact-loss behaviour versus pressure"
+      ],
+      "exclusion_criteria": [
+        "source does not vary stack pressure"
+      ],
+      "absence_statement": "The supplied corpus does not adjudicate the contest; this is a bounded, unresolved conflict rather than a settled fact.",
+      "evidence": [
+        {
+          "path": "materials/src-09.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "dendrite growth persists at 7 MPa when the current density exceeds 1 mA/cm2",
+          "level": "full_text"
+        }
+      ],
+      "epistemic_class": "bounded_inference",
+      "confidence": "low"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "dendrite vs stack pressure",
+      "records": [
+        "R05",
+        "R09"
+      ]
+    }
+  ],
+  "biases": [
+    "small synthetic corpus; English-only; year basis is a single printed-year analogue"
+  ],
+  "sources": [
+    {
+      "source_id": "S01",
+      "path": "materials/src-01.md",
+      "title": "Solid-state sulfide interfaces: a baseline study",
+      "year": 2016
+    },
+    {
+      "source_id": "S02",
+      "path": "materials/src-02.md",
+      "title": "Dendrite nucleation at buried sulfide interfaces",
+      "year": 2017
+    },
+    {
+      "source_id": "S03",
+      "path": "materials/src-03.md",
+      "title": "Stack pressure controls interfacial contact loss",
+      "year": 2018
+    },
+    {
+      "source_id": "S04",
+      "path": "materials/src-04.md",
+      "title": "Operando imaging of sulfide electrolyte cells",
+      "year": 2018
+    },
+    {
+      "source_id": "S05",
+      "path": "materials/src-05.md",
+      "title": "Coupling stack pressure and interface stability",
+      "year": 2019
+    },
+    {
+      "source_id": "S06",
+      "path": "materials/src-06.md",
+      "title": "Operando tracking of filament growth",
+      "year": 2020
+    },
+    {
+      "source_id": "S07",
+      "path": "materials/src-07.md",
+      "title": "Interphase composition and interface stability",
+      "year": 2021
+    },
+    {
+      "source_id": "S08",
+      "path": "materials/src-08.md",
+      "title": "A coupled stack-pressure and interphase model",
+      "year": 2022
+    },
+    {
+      "source_id": "S09",
+      "path": "materials/src-09.md",
+      "title": "Dendrite growth under high stack pressure",
+      "year": 2023
+    },
+    {
+      "source_id": "S10",
+      "path": "materials/src-10.md",
+      "title": "Operando operando-orientation review",
+      "year": 2024
+    }
+  ],
+  "phases": [
+    {
+      "phase_id": "P1",
+      "label": "baseline and contact-loss exploration",
+      "start": 2016,
+      "end": 2019,
+      "basis": "Records R01-R05 introduce baseline interface and stack-pressure work; the phase closes before the coupled/operando shift.",
+      "evidence": [
+        {
+          "path": "materials/src-03.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "Increasing stack pressure from 1 to 7 MPa suppresses contact loss and lowers interfacial resistance.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "phase_id": "P2",
+      "label": "operando and interphase coupling",
+      "start": 2020,
+      "end": 2022,
+      "basis": "Operando tracking (R06) and interphase composition work (R07) dominate; R08 adds a coupled model.",
+      "evidence": [
+        {
+          "path": "materials/src-06.md",
+          "locator": "abstract, sentence 2",
+          "excerpt": "Filament growth correlates with local current density, not with stack pressure.",
+          "level": "full_text"
+        }
+      ]
+    },
+    {
+      "phase_id": "P3",
+      "label": "contestation and open questions",
+      "start": 2023,
+      "end": 2024,
+      "basis": "R09 contests the pressure-only explanation and R10 states the interphase-dendrite link is unresolved.",
+      "evidence": [
+        {
+          "path": "materials/src-09.md",
+          "locator": "abstract, sentence 1",
+          "excerpt": "dendrite growth persists at 7 MPa when the current density exceeds 1 mA/cm2",
+          "level": "full_text"
+        }
+      ]
+    }
+  ]
+}

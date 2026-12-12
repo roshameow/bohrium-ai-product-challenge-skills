@@ -1,0 +1,38 @@
+{
+  "case_id": "synthetic-frontier-001",
+  "_synthetic": true,
+  "_note": "Explicitly synthetic example. Records, authors, venues and identifiers are fictional; this is not an official case and not a benchmark result.",
+  "research_question": "How has research on Li | sulfide-electrolyte interface stability evolved, and what remains unresolved?",
+  "output_contract": {
+    "fields": {
+      "case_id": "string",
+      "status": "string",
+      "summary": "string",
+      "time_trend": "object",
+      "topic_evolution": "object",
+      "representative_works": "object",
+      "research_gaps": "object",
+      "evidence": "array",
+      "uncertainty": "object"
+    },
+    "required": [
+      "case_id",
+      "status",
+      "time_trend",
+      "research_gaps"
+    ],
+    "additionalProperties": false
+  },
+  "materials": [
+    "src-01.md",
+    "src-02.md",
+    "src-03.md",
+    "src-04.md",
+    "src-05.md",
+    "src-06.md",
+    "src-07.md",
+    "src-08.md",
+    "src-09.md",
+    "src-10.md"
+  ]
+}

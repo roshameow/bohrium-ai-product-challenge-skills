@@ -1,0 +1,136 @@
+# Output contract and authoring schema
+
+The actual case's `output_contract` has precedence over everything here.
+`result.json` must contain the exact `case_id` and every declared field with the
+declared type. Add other keys only when the contract permits or the runtime
+requires it.
+
+## 1. What the Agent authors: `/app/work/analysis.json`
+
+Produced as a scaffold by `trend.py prepare` and then filled from the **actual**
+sources.
+
+```json
+{
+  "case_id": "exact case id",
+  "research_question": "the question actually asked",
+  "year_basis": "printed | online | preprint",
+  "year_basis_note": "how the year was read from each source",
+  "corpus_mode": "closed_supplied",
+  "policy": {},
+  "records": [ { "...": "see below" } ],
+  "phases": [ { "phase_id": "P1", "label": "...", "start": 2016, "end": 2019,
+                "basis": "why", "evidence": [ {"path": "...", "excerpt": "..."} ] } ],
+  "topic_relations": [ { "type": "merge|split|term_drift",
+                         "topics": ["a","b"], "at_year": 2019,
+                         "statement": "...", "confidence": "moderate",
+                         "evidence": [ {"path": "...", "locator": "...",
+                                        "excerpt": "exact text"} ] } ],
+  "gap_claims": [ { "...": "see gaps" } ],
+  "conflict_claims": [ { "...": "see gaps" } ],
+  "conflicts": [], "biases": [], "sources": []
+}
+```
+
+### Record row
+
+```json
+{
+  "record_id": "R01",
+  "source_path": "materials/paper-01.pdf",
+  "title": "...",
+  "authors": "...",
+  "year": 2019,
+  "online_year": 2018,
+  "preprint_year": 2017,
+  "source_type": "journal_article | review | preprint | conference_paper | protocol | dataset | book_chapter | thesis | report | editorial | commentary | abstract | other | unknown",
+  "access": "full_text | partial_text | abstract | metadata_only | unreadable | missing",
+  "topics": ["interface stability", "stack pressure"],
+  "citations": 42,
+  "evidence": [
+    {"path": "materials/paper-01.pdf", "locator": "printed p.3, abstract",
+     "excerpt": "short exact passage from that source", "level": "full_text"}
+  ]
+}
+```
+
+Rules:
+
+- one row per **supplied source**, including excluded/unreadable items;
+- `year` (and any alternative year) must come from the source text;
+- `topics` are the author's controlled labels, normalised to lower case;
+- `citations` may be supplied only when the source or metadata really contains
+  it — a missing count is omitted, never guessed;
+- every row needs at least one `evidence` entry with a real path/pointer, a
+  locator and an exact excerpt (or an honest `locator_only` for binary files).
+
+### Gap / conflict claim
+
+```json
+{
+  "gap_id": "GAP1",
+  "type": "repeatedly_raised_unresolved | method_boundary | unresolved_conflict | evidence_limitation | bounded_proposal",
+  "statement": "bounded claim",
+  "raised_by": ["R07", "R09", "R10"],
+  "resolved_by": [],
+  "checked_scope": {"corpus": "all supplied sources", "years": "2016-2024"},
+  "inclusion_criteria": ["..."],
+  "exclusion_criteria": ["..."],
+  "absence_statement": "no supplied source resolves this within the scope above; this is a retrieval-scope gap, not proof of global absence",
+  "evidence": [{"path": "...", "locator": "...", "excerpt": "..."}],
+  "confidence": "low | moderate | high"
+}
+```
+
+## 2. What the engine writes: `/app/output`
+
+| File | Meaning |
+|---|---|
+| `result.json` | contract-adapted result: exact `case_id`, every declared field |
+| `substantive_result.json` | full substantive result before contract adaptation |
+| `trend_table.json` | the annual distribution, growth, changepoints and sensitivity |
+| `topic_evolution.json` | topics, co-occurrence, phases and events |
+| `research_gaps.json` | accepted gaps plus rejected/incomplete claims |
+| `coverage.json` | finite-snapshot scope statement and counts |
+| `evidence_matrix.jsonl` | one row per record/claim evidence entry with its verdict |
+| `contract_mapping.json` | field-by-field adaptation decisions |
+| `REPORT.md` | human-readable report derived from the artifacts |
+
+## 3. Contract adaptation rules
+
+`scripts/trend.py` discovers the contract wherever it appears
+(`output_contract`, `output_schema`, `result_contract`, `expected_output`, …)
+and maps declared fields to substantive fields by normalised name:
+
+| Declared field (normalised) | Source |
+|---|---|
+| `case_id` | exact `case_id` |
+| `status` / `state` | `status` object, or `status.state` when a string is declared |
+| `summary` / `answer` / `conclusion` / `result` | generated bounded summary |
+| `time_trend` / `trend` / `frontier` / `temporal_trend` | `time_trend` |
+| `topic` / `evolution` / `themes` | `topic_evolution` |
+| `phase` / `phases` / `stages` | `topic_evolution.phases` |
+| `representative_works` / `key_works` / `landmarks` | `representative_works` |
+| `gaps` / `research_gaps` / `open_questions` | `research_gaps` |
+| `evidence` / `evidence_matrix` | `evidence_matrix` |
+| `sources` / `references` | `sources` |
+| `uncertainty` / `limitations` | `uncertainty` |
+| `coverage` / `scope` | `scope` |
+| `claims` / `findings` | flattened deterministic claim list |
+| `confidence` | derived from status |
+
+Type coercion is explicit: `string` serialises structured values as compact
+JSON; `array` wraps a non-list; `object` wraps a non-dict; numbers parse or null.
+When `additionalProperties` is `false`, only declared fields (plus `case_id`)
+are emitted. A required field that cannot be mapped is recorded under
+`_unmapped_required`, left null, and forces `status = partial` — the run never
+invents a value to satisfy a contract.
+
+## 4. Status semantics
+
+- `complete`: all four products were derived from the supplied corpus with
+  resolving evidence, even if the result is descriptively inconclusive.
+- `partial`: at least one evidence entry failed, a claim was rejected as
+  unsupported, a required contract field could not be mapped, or there are no
+  usable records.
+- `failed`: no decision-useful result can be produced.
