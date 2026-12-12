@@ -1,0 +1,23 @@
+{
+  "case_id": "synthetic-annotations-demo",
+  "answers": [
+    {"question_id": "Q1", "status": "answered",
+     "answer": "The 92% capacity retention after 500 cycles is recorded as a key-result highlight on page 3, in both the preprint and version-of-record exports.",
+     "note_ids": ["N01"], "anchor_ids": ["A-04469987e5d3", "A-d58214d03783"],
+     "claims": [{"text": "Page 3 highlight states 92% capacity after 500 cycles.",
+                 "anchor_ids": ["A-04469987e5d3"], "confidence": "high"},
+                {"text": "The same result is re-highlighted in the version of record.",
+                 "anchor_ids": ["A-d58214d03783"], "confidence": "high"}],
+     "limitations": []},
+    {"question_id": "Q2", "status": "answered",
+     "answer": "A limitation annotation on page 4 flags that the drying time is shorter than the standard protocol; it should be repeated under the published schedule.",
+     "note_ids": ["N03"], "anchor_ids": ["A-bc94cd5d0564", "A-a6b023b8503d"],
+     "claims": [{"text": "A note annotation flags the shorter drying time.",
+                 "anchor_ids": ["A-bc94cd5d0564"], "confidence": "high"}],
+     "limitations": []},
+    {"question_id": "Q3", "status": "refused",
+     "reason": "absent_in_anchors",
+     "checked_scope": ["all extracted anchors from all six files"],
+     "recovery_action": "supply the mechanical-properties table or a PDF with that annotation"}
+  ]
+}

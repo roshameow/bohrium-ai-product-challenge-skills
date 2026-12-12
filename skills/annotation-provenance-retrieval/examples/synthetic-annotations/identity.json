@@ -1,0 +1,22 @@
+{
+  "case_id": "synthetic-annotations-demo",
+  "works": [
+    {"work_id": "W1",
+     "title": "Stabilised separator interface study",
+     "aliases": ["separator study"],
+     "documents": [
+       {"source_path": "papers/paper-v1.annotations.json",
+        "version_kind": "preprint", "relation_to": null,
+        "evidence": [{"source_path": "admin/version-notes.md", "locator": "line 3",
+                      "quote": "paper-v1.annotations.json is the preprint annotation export"}]},
+       {"source_path": "papers/paper-v2.annotations.json",
+        "version_kind": "version_of_record", "relation_to": "W1/preprint",
+        "evidence": [{"source_path": "admin/version-notes.md", "locator": "line 4",
+                      "quote": "paper-v2.annotations.json is the version-of-record annotation export"}]},
+       {"source_path": "papers/paper-v2-copy.annotations.json",
+        "version_kind": "duplicate", "relation_to": "papers/paper-v2.annotations.json",
+        "evidence": [{"source_path": "admin/version-notes.md", "locator": "line 6",
+                      "quote": "byte-identical"}]}
+     ]}
+  ]
+}

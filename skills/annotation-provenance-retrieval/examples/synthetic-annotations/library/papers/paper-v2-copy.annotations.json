@@ -1,0 +1,10 @@
+{
+  "annotations": [
+    {"id": "z1", "type": "highlight", "page": 3, "rect": [72, 120, 420, 140],
+     "color": "#ffd400", "text": "The stabilised interface retains 92% capacity after 500 cycles.",
+     "comment": "key result (version of record)", "author": "A. Researcher", "date": "2024-03-01"},
+    {"id": "z4", "type": "underline", "page": 5, "rect": [72, 420, 300, 432],
+     "color": "#a0e7a0", "text": "Cell assembly followed the 2032 coin-cell procedure.",
+     "comment": "reusable protocol", "author": "A. Researcher", "date": "2024-03-01"}
+  ]
+}

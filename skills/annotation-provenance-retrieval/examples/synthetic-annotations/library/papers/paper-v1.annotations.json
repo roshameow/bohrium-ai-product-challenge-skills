@@ -1,0 +1,13 @@
+{
+  "annotations": [
+    {"id": "z1", "type": "highlight", "page": 3, "rect": [72, 120, 420, 140],
+     "color": "#ffd400", "text": "The stabilised interface retains 92% capacity after 500 cycles.",
+     "comment": "key result", "author": "A. Researcher", "date": "2024-02-01"},
+    {"id": "z2", "type": "highlight", "page": 4, "rect": [72, 300, 460, 320],
+     "color": "#a0e7a0", "text": "Films were dried at 60 C for 12 h under vacuum.",
+     "comment": "method step", "author": "A. Researcher", "date": "2024-02-01"},
+    {"id": "z3", "type": "note", "page": 4, "rect": [30, 300, 45, 315],
+     "color": "#ff9999", "text": "Drying time is shorter than the standard protocol.",
+     "comment": "compare with Chen 2021", "author": "A. Researcher", "date": "2024-02-02"}
+  ]
+}

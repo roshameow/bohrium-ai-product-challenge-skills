@@ -1,0 +1,29 @@
+{
+  "case_id": "synthetic-annotations-demo",
+  "title": "Synthetic annotation-retrieval case (example only, not an official case)",
+  "material_root": "library",
+  "color_legend": {
+    "#ffd400": "key result",
+    "#a0e7a0": "method",
+    "#ff9999": "limitation"
+  },
+  "questions": [
+    {"id": "Q1", "question": "Which highlighted passage records the capacity-retention result, and on which page?"},
+    {"id": "Q2", "question": "What did the review annotation flag about the drying protocol?"},
+    {"id": "Q3", "question": "What measured Young's modulus is reported for the coated separator?"}
+  ],
+  "output_contract": {
+    "case_id": {"type": "string", "required": true},
+    "status": {"type": "string", "required": true},
+    "inventory": {"type": "object", "required": true},
+    "annotations": {"type": "array", "required": true},
+    "notes": {"type": "array", "required": true},
+    "relations": {"type": "array", "required": true},
+    "answers": {"type": "object", "required": true},
+    "refusals": {"type": "array", "required": true},
+    "coverage": {"type": "object", "required": true},
+    "evidence": {"type": "array", "required": true},
+    "uncertainties": {"type": "array", "required": true},
+    "operations": {"type": "array", "required": true}
+  }
+}
