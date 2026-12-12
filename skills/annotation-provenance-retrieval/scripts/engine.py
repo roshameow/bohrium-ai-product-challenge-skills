@@ -46,10 +46,16 @@ def _env_int(name, default):
 
 
 MAX_FILES = _env_int("ANNOTATE_MAX_FILES", 2000)
-MAX_FILE_BYTES = _env_int("ANNOTATE_MAX_FILE_BYTES", 32 * 1024 * 1024)
-MAX_CANDIDATES_PER_FILE = _env_int("ANNOTATE_MAX_CANDIDATES_PER_FILE", 8000)
-MAX_ANCHORS = _env_int("ANNOTATE_MAX_ANCHORS", 8000)
-MAX_CORPUS_BYTES = _env_int("ANNOTATE_MAX_CORPUS_BYTES", 512 * 1024 * 1024)
+# A single material file is read (for extraction) up to 4 MB; a larger file is
+# read partially and the truncation is recorded honestly, never silently.
+MAX_FILE_BYTES = _env_int("ANNOTATE_MAX_FILE_BYTES", 4 * 1024 * 1024)
+# Hashing streams the whole file in 1 MB chunks, so it stays memory-bounded and
+# can cover files larger than the 4 MB extraction read; a file above this bound
+# is reported unhashed rather than half-hashed.
+MAX_HASH_BYTES = _env_int("ANNOTATE_MAX_HASH_BYTES", 64 * 1024 * 1024)
+MAX_CANDIDATES_PER_FILE = _env_int("ANNOTATE_MAX_CANDIDATES_PER_FILE", 2000)
+MAX_ANCHORS = _env_int("ANNOTATE_MAX_ANCHORS", 2000)
+MAX_CORPUS_BYTES = _env_int("ANNOTATE_MAX_CORPUS_BYTES", 64 * 1024 * 1024)
 MAX_WALK_ENTRIES = _env_int("ANNOTATE_MAX_WALK_ENTRIES", 200000)
 DEFAULT_MATERIAL_DIRS = ("materials", "library", "files", "documents", "input",
                          "data", "papers")
@@ -319,7 +325,7 @@ def inventory(root: Path) -> dict:
             "sha256": None,
             "carrier": _carrier_hint(path),
         }
-        if readable and not is_link and info.st_size <= MAX_FILE_BYTES:
+        if readable and not is_link and info.st_size <= MAX_HASH_BYTES:
             try:
                 record["sha256"] = carriers.sha256_file(path)
             except OSError:
@@ -380,27 +386,33 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
             base.update(status="failed", reason="unreadable_or_unhashed")
             operations.append(base)
             continue
-        if record["bytes"] > MAX_FILE_BYTES:
-            base.update(status="skipped", reason="file_over_size_limit")
-            operations.append(base)
-            continue
-        if bytes_read + record["bytes"] > MAX_CORPUS_BYTES:
-            base.update(status="skipped", reason="corpus_byte_budget_exhausted")
-            operations.append(base)
-            continue
         remaining = MAX_ANCHORS - len(anchors)
         if remaining <= 0:
             base.update(status="skipped", reason="anchor_budget_exhausted")
             operations.append(base)
             continue
-        limit = min(MAX_CANDIDATES_PER_FILE, remaining)
+        # Read at most MAX_FILE_BYTES from the file.  A larger file is read
+        # partially: the truncation is recorded (never hidden) and the
+        # extractor works on the bytes it really received.
+        read_limit = min(record["bytes"], MAX_FILE_BYTES)
+        if bytes_read + read_limit > MAX_CORPUS_BYTES:
+            base.update(status="skipped", reason="corpus_byte_budget_exhausted")
+            operations.append(base)
+            continue
         try:
-            data = path.read_bytes()
+            with path.open("rb") as handle:
+                data = handle.read(read_limit)
         except OSError:
             base.update(status="failed", reason="read_error")
             operations.append(base)
             continue
         bytes_read += len(data)
+        truncated = record["bytes"] > read_limit
+        if truncated:
+            base["read_truncated"] = True
+            base["bytes_read"] = len(data)
+            base["bytes_total"] = record["bytes"]
+        limit = min(MAX_CANDIDATES_PER_FILE, remaining)
         try:
             if record["is_control"] or Path(record["source_path"]).name in CONTROL_NAMES:
                 base.update(status="skipped", reason="control_file_not_material")
@@ -448,6 +460,9 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
                     method=extraction.get("method"),
                     notes=extraction.get("notes") or [])
         operations.append(base)
+        # Drop every per-file object before the next file so peak retention is
+        # one file's worth of bytes/candidates, never the whole corpus.
+        del extraction, candidates, document
     anchors.sort(key=_anchor_sort_key)
     return anchors, documents, operations
 
@@ -871,6 +886,16 @@ def _uncertainties(inv, anchors, questions, answers, legend, operations=None) ->
                               "only raw colour values are reported",
                     "recovery_action": "supply a colour legend"})
     for operation in operations or []:
+        if operation.get("read_truncated"):
+            out.append({
+                "source_path": operation.get("source_path"),
+                "issue": "file_read_truncated",
+                "impact": "only the first %s of %s bytes were read; anchors "
+                          "after the cut are absent from this run" % (
+                              operation.get("bytes_read"),
+                              operation.get("bytes_total")),
+                "recovery_action": "raise ANNOTATE_MAX_FILE_BYTES or split the "
+                                   "file so it fits the read budget"})
         if operation.get("truncated"):
             out.append({
                 "source_path": operation.get("source_path"),
@@ -1598,97 +1623,169 @@ def cmd_validate(args) -> int:
     case_id = case.get("case_id") or case.get("id") or _case_id_from_folder(input_dir)
     contract, _key = discover_contract(case)
     inv = load_json(work / "inventory.json")
-    anchors = read_jsonl(work / "anchors.jsonl")
-    notes = read_jsonl(output / "notes.jsonl") or read_jsonl(work / "notes.jsonl")
-    result = load_json(output / "result.json")
     problems = []
     warnings = []
 
     if inv is None:
         problems.append("inventory.json missing; run prepare")
-    if not anchors:
-        problems.append("no anchors extracted")
-    anchor_by_id = {anchor["anchor_id"]: anchor for anchor in anchors}
 
-    # 1. Every anchor must resolve to a real file hash and consistent geometry.
+    # Read result.json first, keep only the small slices validation needs, and
+    # drop the (large) parsed result before the anchor pass so the two are never
+    # resident at the same time on a memory-limited verifier.
+    result = load_json(output / "result.json")
+    result_keys = set(result) if isinstance(result, dict) else set()
+    result_answers = result.get("answers") if isinstance(result, dict) else None
+    if not isinstance(result_answers, dict):
+        result_answers = {}
+    result_unmapped = (result.get("_unmapped_required")
+                       if isinstance(result, dict) else None)
+    result_case_id = result.get("case_id") if isinstance(result, dict) else None
+    del result
+
+    # Stream anchors.jsonl and keep only the text dict needed to verify note
+    # excerpts (plus counters); the full anchor records are not retained.
+    anchor_text_by_id = {}
+    anchor_count = 0
     file_hashes = {record["source_path"]: record["sha256"]
                    for record in (inv or {}).get("files", [])}
-    for anchor in anchors:
-        path = anchor["source_path"]
+    for anchor in _iter_jsonl(work / "anchors.jsonl"):
+        anchor_count += 1
+        anchor_id = anchor.get("anchor_id")
+        if anchor_id is not None:
+            anchor_text_by_id[anchor_id] = anchor.get("text") or {}
+        path = anchor.get("source_path")
         if path not in file_hashes:
             problems.append("anchor %s cites unknown source_path %s"
-                            % (anchor["anchor_id"], path))
+                            % (anchor_id, path))
         elif file_hashes[path] and anchor.get("sha256") != file_hashes[path]:
-            problems.append("anchor %s sha256 does not match the inventory" %
-                            anchor["anchor_id"])
-        page = anchor["page"].get("index")
-        count = (anchor["page"].get("count")
+            problems.append("anchor %s sha256 does not match the inventory" % anchor_id)
+        page = (anchor.get("page") or {}).get("index")
+        count = ((anchor.get("page") or {}).get("count")
                  or (anchor.get("document") or {}).get("page_count"))
         if page is not None and page < 0:
-            problems.append("anchor %s has a negative page index %d"
-                            % (anchor["anchor_id"], page))
+            problems.append("anchor %s has a negative page index %d" % (anchor_id, page))
         if page is not None and isinstance(count, int) and page >= count:
             problems.append("anchor %s page %d is outside the %d-page document"
-                            % (anchor["anchor_id"], page, count))
-        coords = anchor["coordinates"]
+                            % (anchor_id, page, count))
+        coords = anchor.get("coordinates") or {}
         normalized = coords.get("normalized")
         if normalized and not all(0.0 <= float(v) <= 1.0
                                   for v in normalized.values()):
             problems.append("anchor %s has normalised coordinates outside [0,1]"
-                            % anchor["anchor_id"])
+                            % anchor_id)
         if coords.get("rect") and not normalized:
             warnings.append("anchor %s has a rect but no page-normalised copy"
-                            % anchor["anchor_id"])
-        if anchor["carrier"] == "pdf_annotation" and page is None:
-            warnings.append("anchor %s could not be tied to a page" % anchor["anchor_id"])
+                            % anchor_id)
+        if anchor.get("carrier") == "pdf_annotation" and page is None:
+            warnings.append("anchor %s could not be tied to a page" % anchor_id)
+    if not anchor_count:
+        problems.append("no anchors extracted")
 
-    # 2. Every note claim must resolve to a real anchor; excerpts must verify.
-    for note in notes:
+    # Stream notes and resolve each note claim against the anchor text above.
+    notes_path = output / "notes.jsonl"
+    if not notes_path.exists() or notes_path.stat().st_size == 0:
+        notes_path = work / "notes.jsonl"
+    note_count = 0
+    for note in _iter_jsonl(notes_path):
+        note_count += 1
         for anchor_id in note.get("anchor_ids") or []:
-            if anchor_id not in anchor_by_id:
+            if anchor_id not in anchor_text_by_id:
                 problems.append("note %s cites unknown anchor %s"
                                 % (note.get("note_id"), anchor_id))
         if note.get("excerpt"):
-            verified, reason = verify_excerpt(anchor_by_id, note.get("anchor_ids") or [],
-                                              note["excerpt"],
-                                              note.get("excerpt_kind") or "annotation_contents")
+            verified, reason = _verify_excerpt_text(
+                anchor_text_by_id, note.get("anchor_ids") or [], note["excerpt"],
+                note.get("excerpt_kind") or "annotation_contents")
             if not verified:
                 problems.append("note %s excerpt unverified (%s)"
                                 % (note.get("note_id"), reason))
 
     # 3. Contract preservation.
-    if result is None:
+    if not result_keys and result_case_id is None:
         problems.append("result.json missing")
     else:
-        if str(result.get("case_id")) != str(case_id):
+        if str(result_case_id) != str(case_id):
             problems.append("result.json case_id %r does not match %r"
-                            % (result.get("case_id"), case_id))
-        missing_fields = declared_contract_fields(contract, result)
-        for field in missing_fields:
-            problems.append("result.json dropped declared contract field %r" % field)
-        if result.get("_unmapped_required"):
+                            % (result_case_id, case_id))
+        fields = contract_field_names(contract)
+        if fields is not None:
+            for name in fields:
+                if name not in result_keys and name != "case_id":
+                    problems.append("result.json dropped declared contract field %r" % name)
+        if result_unmapped:
             problems.append("unmapped required contract fields: %s"
-                            % ", ".join(result["_unmapped_required"]))
+                            % ", ".join(result_unmapped))
 
     # 4. Refusals must be complete; unanswered questions are honest but visible.
-    for qid, answer in (result or {}).get("answers", {}).items() \
-            if isinstance((result or {}).get("answers"), dict) else []:
+    for qid, answer in result_answers.items():
         if answer.get("status") == "refused":
             for field in ("reason", "checked_scope", "recovery_action"):
                 if not answer.get(field):
                     problems.append("refusal %s missing %s" % (qid, field))
 
     report = {
-        "case_id": case_id, "anchors": len(anchors), "notes": len(notes),
+        "case_id": case_id, "anchors": anchor_count, "notes": note_count,
         "problems": problems, "warnings": warnings,
         "valid": not problems,
     }
     write_json(output / "evidence" / "validation.json", report)
     print(json.dumps({"command": "validate", "case_id": case_id,
-                      "valid": report["valid"], "anchors": len(anchors),
-                      "notes": len(notes), "problems": problems,
+                      "valid": report["valid"], "anchors": anchor_count,
+                      "notes": note_count, "problems": problems,
                       "warnings": warnings}, ensure_ascii=False, indent=2))
     return 0 if not problems else 1
+
+
+def _verify_excerpt_text(anchor_text_by_id, anchor_ids, excerpt, excerpt_kind) -> tuple:
+    """Like :func:`verify_excerpt` but reads a slim ``{id: text_dict}`` map."""
+    if excerpt_kind in ("span", "highlight", "quote"):
+        keys = ("span",)
+    elif excerpt_kind in ("page_text", "page"):
+        keys = ("page_text",)
+    elif excerpt_kind in ("annotation_contents", "comment", "note"):
+        keys = ("annotation_contents", "span")
+    else:
+        keys = ("annotation_contents", "span", "page_text")
+    targets = []
+    keys_seen = set()
+    for anchor_id in anchor_ids:
+        text = anchor_text_by_id.get(anchor_id)
+        if not text:
+            continue
+        for key in keys:
+            value = text.get(key)
+            if value:
+                targets.append(str(value))
+                keys_seen.add(key)
+    if not targets:
+        return False, "no extracted text available to verify against"
+    needle = text_norm(excerpt)
+    if not needle:
+        return False, "empty excerpt"
+    needle_squashed = needle.replace(" ", "")
+    for value in targets:
+        haystack = text_norm(value)
+        if needle in haystack:
+            return True, "substring_match"
+        if needle_squashed and needle_squashed in haystack.replace(" ", ""):
+            return True, "substring_match_ignoring_whitespace"
+    return False, "not found in %s" % ", ".join(sorted(keys_seen))
+
+
+def _iter_jsonl(path: Path):
+    """Yield parsed JSON objects from a JSONL file one line at a time."""
+    try:
+        with path.open("r", encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    yield json.loads(line)
+                except ValueError:
+                    continue
+    except OSError:
+        return
 
 
 # --------------------------------------------------------------------------

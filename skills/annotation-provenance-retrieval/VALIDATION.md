@@ -2,7 +2,7 @@
 
 ## What is machine-verified here
 
-`tests/run_tests.py` (36 checks) proves the mechanics on synthetic fixtures that
+`tests/run_tests.py` (37 checks) proves the mechanics on synthetic fixtures that
 are built at run time in a temporary directory, so no binary fixture ships:
 
 | Area | Checks |
@@ -18,7 +18,7 @@ are built at run time in a temporary directory, so no binary fixture ships:
 | End to end | the shipped example prepare/finalize/validate passes with the exact contract keys; finalize is byte-identical on a re-run; a real PDF flows through as an anchored carrier; auto notes keep every annotation visible |
 | Negative | a fabricated excerpt makes validate exit 1 and the run `partial`; a malformed `case.json` and an empty corpus fail closed without a traceback |
 | Retrieval | hits are ranked; the receipt records the zero-hit meaning |
-| Resource guard | the full prepare/finalize/validate/retrieve pipeline completes a 10-file corpus with an 8 MB PDF and a 50k-line JSONL sidecar under a 512 MB ceiling (`tests/resource_guard.py`) |
+| Resource guard | the full prepare/finalize/validate/retrieve pipeline completes a 10-file corpus with an 8 MB PDF and a 50k-line JSONL sidecar in one process under a 96 MB peak-RSS ceiling and a 128 MB `RLIMIT_AS`, in under 8 s (`tests/resource_guard.py`) |
 
 `tests/validate_package.py` independently enforces the packaging limits
 (<= 50 UTF-8 text files, <= 500 KB each, <= 2 MB total, no symlinks, no
@@ -52,7 +52,7 @@ submission.
 ## Reproducing the checks
 
 ```bash
-python3 tests/run_tests.py            # 36 checks incl. the 512 MB resource guard
+python3 tests/run_tests.py            # 37 checks incl. the 96 MB / 8 s resource guard
 python3 tests/resource_guard.py       # the memory-cap guard on its own
 python3 tests/validate_package.py
 ```

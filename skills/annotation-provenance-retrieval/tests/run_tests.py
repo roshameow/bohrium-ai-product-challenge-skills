@@ -637,7 +637,29 @@ def _():
     shutil.rmtree(tmp)
 
 
-@check("resource guard: full pipeline stays under 512 MB on a large corpus")
+@check("bounds: an over-cap file is read partially and records an honest truncation")
+def _():
+    tmp = new_tmp()
+    lib = tmp / "lib"
+    lib.mkdir(parents=True)
+    payload = ("line of reading notes\n" * 40).encode("utf-8")  # ~800 bytes
+    (lib / "big.md").write_text(payload.decode("utf-8"), encoding="utf-8")
+    inv = engine.inventory(lib)
+    saved = engine.MAX_FILE_BYTES
+    engine.MAX_FILE_BYTES = 64
+    try:
+        _anchors, _docs, operations = engine.extract_anchors(inv, lib)
+    finally:
+        engine.MAX_FILE_BYTES = saved
+    op = next(o for o in operations if o["source_path"] == "big.md")
+    assert op.get("read_truncated") is True, op
+    assert op.get("bytes_read") == 64, op
+    assert op.get("bytes_total") == len(payload), op
+    assert op.get("status") == "extracted", op
+    shutil.rmtree(tmp)
+
+
+@check("resource guard: full pipeline < 96 MB RSS and < 8 s under 128 MB RLIMIT_AS")
 def _():
     if os.environ.get("ANNOTATE_SKIP_RESOURCE_GUARD") == "1":
         return

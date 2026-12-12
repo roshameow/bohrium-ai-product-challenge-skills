@@ -42,8 +42,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 SCRIPTS = PKG / "scripts"
-CAP_MB = 512
-CAP_BYTES = CAP_MB * 1024 * 1024
+# The verifier may run under a low RLIMIT_AS (address-space) cap.  The guard
+# sets a real 128 MB RLIMIT_AS in the child on Linux and, on every platform,
+# watches the peak RSS (ru_maxrss) against a 96 MB ceiling.  It also bounds
+# wall time so a memory fix cannot trade correctness for an unbounded run.
+AS_CAP_MB = 128
+AS_CAP_BYTES = AS_CAP_MB * 1024 * 1024
+RSS_CAP_MB = 96
+RSS_CAP_BYTES = RSS_CAP_MB * 1024 * 1024
+WALL_CAP_SECONDS = 8.0
+CAP_MB = AS_CAP_MB  # backwards-compatible alias for callers
+CAP_BYTES = AS_CAP_BYTES
 JSONL_LINES = 50000
 PDF_TARGET_BYTES = 8_000_000
 
@@ -176,15 +185,15 @@ def build_corpus(root: Path) -> dict:
 # --------------------------------------------------------------------------
 def _child(input_dir: Path, work: Path, out: Path) -> int:
     try:
-        resource.setrlimit(resource.RLIMIT_AS, (CAP_BYTES, CAP_BYTES))
+        resource.setrlimit(resource.RLIMIT_AS, (AS_CAP_BYTES, AS_CAP_BYTES))
     except (ValueError, OSError):
         pass  # macOS refuses a finite RLIMIT_AS; the watchdog still applies.
     stop = threading.Event()
 
     def watch() -> None:
         while not stop.is_set():
-            if _rss_bytes() > CAP_BYTES:
-                sys.stderr.write("resource-guard: peak RSS exceeded %d MB\n" % CAP_MB)
+            if _rss_bytes() > RSS_CAP_BYTES:
+                sys.stderr.write("resource-guard: peak RSS exceeded %d MB\n" % RSS_CAP_MB)
                 os._exit(3)
             stop.wait(0.05)
 
@@ -201,14 +210,17 @@ def _child(input_dir: Path, work: Path, out: Path) -> int:
         ["retrieve", "--index", str(out / "index.json"),
          "--query", "capacity retention"],
     ]
+    started = time.time()
     for step in steps:
         rc = engine.main(step)
         if rc != 0:
             sys.stderr.write("resource-guard: step %s exited %s\n" % (step[0], rc))
             stop.set()
             return rc
+    wall = time.time() - started
     stop.set()
     print("child_peak_bytes=%d" % _rss_bytes())
+    print("child_wall_seconds=%.3f" % wall)
     return 0
 
 
@@ -226,12 +238,18 @@ def run_guard(verbose: bool = True) -> tuple:
             capture_output=True, text=True, timeout=600, env=dict(os.environ,
                                                                   PYTHONDONTWRITEBYTECODE="1"))
         peak = 0
+        wall = 0.0
         for line in (proc.stdout or "").splitlines():
             if line.startswith("child_peak_bytes="):
                 peak = int(line.split("=", 1)[1])
-        detail = "files=%d bytes=%d rc=%d peak=%.1f MB (cap %d MB)" % (
-            stats["files"], stats["bytes"], proc.returncode, peak / 1048576.0, CAP_MB)
-        ok = proc.returncode == 0 and 0 < peak <= CAP_BYTES
+            elif line.startswith("child_wall_seconds="):
+                wall = float(line.split("=", 1)[1])
+        detail = ("files=%d bytes=%d rc=%d peak=%.1f MB (rss cap %d MB, AS cap %d MB) "
+                  "wall=%.2fs (cap %.1fs)" % (
+                      stats["files"], stats["bytes"], proc.returncode,
+                      peak / 1048576.0, RSS_CAP_MB, AS_CAP_MB, wall, WALL_CAP_SECONDS))
+        ok = (proc.returncode == 0 and 0 < peak <= RSS_CAP_BYTES
+              and 0 < wall <= WALL_CAP_SECONDS)
         if verbose and not ok:
             sys.stderr.write(detail + "\n")
             sys.stderr.write((proc.stderr or "")[-1500:])

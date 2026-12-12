@@ -762,20 +762,39 @@ def _runs_for_page(result: dict, page: dict) -> list:  # pragma: no cover - comp
 # --------------------------------------------------------------------------
 # dispatcher
 # --------------------------------------------------------------------------
-def _jsonl_annotation_candidates(text: str, source_path: str, limit=None):
-    """Stream a JSONL export line by line.
+def _iter_byte_lines(data: bytes):
+    """Yield ``data`` line by line without materialising a list of lines.
 
-    The whole file text is already decoded once, but we deliberately avoid a
-    ``splitlines()`` materialisation of a 50k-line export: each line is parsed,
-    counted, and discarded unless it is one of the first ``limit`` annotation
-    records.  Returns ``(candidates, total_records)`` so the caller can report
-    how many records were seen versus kept.
+    ``bytes.splitlines()`` (and ``io.BytesIO`` iteration) would build a copy of
+    the whole export as a list of line objects.  A sidecar export can be large,
+    so this walks the byte buffer once and yields one line at a time; each line
+    is released after it is parsed.
     """
-    import io
+    start = 0
+    n = len(data)
+    while start < n:
+        end = data.find(b"\n", start)
+        if end < 0:
+            end = n
+        yield data[start:end]
+        start = end + 1
+
+
+def _jsonl_annotation_candidates(data: bytes, source_path: str, limit=None):
+    """Stream a JSONL export line by line from its raw bytes.
+
+    The bytes are already bounded by the caller (<= the per-file read cap), so
+    the whole-file text is never decoded into a second resident copy and no
+    list of all records is built: each line is parsed, counted, and discarded
+    unless it is one of the first ``limit`` annotation records.  Returns
+    ``(candidates, total_records)`` so the caller can report how many records
+    were seen versus kept.
+    """
     records = []
     total = 0
-    for number, line in enumerate(io.StringIO(text), 1):
-        if not line.strip():
+    for number, raw in enumerate(_iter_byte_lines(data), 1):
+        line = raw.strip()
+        if not line:
             continue
         try:
             row = json.loads(line)
@@ -820,8 +839,8 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
                 "candidates": candidates, "candidate_total": total,
                 "document": {}, "notes": []}
     if suffix in (".json", ".jsonl"):
-        text, _encoding = decode_text(data)
         if suffix == ".json":
+            text, _encoding = decode_text(data)
             try:
                 document = json.loads(text)
             except ValueError:
@@ -831,9 +850,10 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
             records = _json_annotation_candidates(
                 document, str(path), limit=candidate_limit, keep_raw=False)
             total = _count_json_annotation_records(document)
+            del document, text
         else:
             records, total = _jsonl_annotation_candidates(
-                text, str(path), limit=candidate_limit)
+                data, str(path), limit=candidate_limit)
         return {"status": "extracted" if records else "skipped",
                 "method": "json_sidecar", "candidates": records,
                 "candidate_total": total, "document": {}, "notes": []}

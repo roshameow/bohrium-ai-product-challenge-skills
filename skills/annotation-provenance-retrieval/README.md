@@ -41,7 +41,7 @@ python3 scripts/annotate.py retrieve --index /app/output/index.json --query "dry
 | `scripts/pdfkit.py` | standard-library PDF annotation reader |
 | `references/` | anchor model, type/colour, versions, retrieval, contract, failures |
 | `examples/synthetic-annotations/` | a text-only worked example (marked as example) |
-| `tests/` | behaviour suite, 512 MB resource guard and package validator |
+| `tests/` | behaviour suite, 96 MB / 128 MB `RLIMIT_AS` resource guard and package validator |
 
 Dependency-free; Python 3.9+. No network. See `SKILL.md` for the full protocol
 and `OUTPUT_CONTRACT.md` for the schemas.

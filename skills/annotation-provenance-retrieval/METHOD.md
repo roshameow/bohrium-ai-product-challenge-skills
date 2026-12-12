@@ -42,16 +42,21 @@ Each carrier returns an uncertainty list; the anchor keeps it.
 
 The evaluator runs in a memory-limited process, so no step is allowed to grow
 without limit. The inventory walk is a bounded, deterministic per-directory
-traversal (not `sorted(rglob)`); each file is capped at `MAX_FILE_BYTES` and the
-run at `MAX_CORPUS_BYTES`; JSONL sidecars are parsed line by line without a
-`splitlines()` copy; bulk sidecar candidates do not retain the full source
-record; positioned PDF text runs are decoded only for annotated pages; JSON is
-streamed to disk rather than built as one string; hashes are streamed. The
-number of candidates per file and the total anchors are capped, and a truncated
-extraction writes `candidate_total` / `candidates_omitted` / `truncated` on the
-operation plus a `candidate_limit_reached` uncertainty, so a bounded run is an
-honest partial rather than a silent loss. All ceilings are overridable with
-`ANNOTATE_*` environment variables (see `SKILL.md`).
+traversal (not `sorted(rglob)`); each file is read up to `MAX_FILE_BYTES`
+(4 MB) and the run is bounded by `MAX_CORPUS_BYTES` (64 MB); hashing streams
+the whole file in 1 MB chunks up to `MAX_HASH_BYTES` so an over-cap file is
+still identified by a real full-file SHA-256. JSONL sidecars are parsed line
+by line from their raw bytes (no `splitlines()` copy, no second decoded text
+copy); bulk sidecar candidates do not retain the full source record; positioned
+PDF text runs are decoded only for annotated pages; JSON is streamed to disk
+rather than built as one string. The number of candidates per file and the
+total anchors are capped, and a truncated extraction writes `candidate_total`
+/ `candidates_omitted` / `truncated` on the operation plus a
+`candidate_limit_reached` uncertainty; a file larger than the read cap writes
+`read_truncated` / `bytes_read` / `bytes_total` plus a `file_read_truncated`
+uncertainty. A bounded run is therefore an honest partial rather than silent
+loss. All ceilings are overridable with `ANNOTATE_*` environment variables (see
+`SKILL.md`).
 
 ## 3. Identity and legend
 

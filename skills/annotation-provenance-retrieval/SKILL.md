@@ -60,22 +60,26 @@ OOM-killed:
 | Bound | Default | Env override |
 |---|---|---|
 | Files considered | 2000 | `ANNOTATE_MAX_FILES` |
-| Bytes read per file | 32 MB | `ANNOTATE_MAX_FILE_BYTES` |
-| Candidates kept per file | 8000 | `ANNOTATE_MAX_CANDIDATES_PER_FILE` |
-| Anchors kept in memory | 8000 | `ANNOTATE_MAX_ANCHORS` |
-| Total bytes read | 512 MB | `ANNOTATE_MAX_CORPUS_BYTES` |
+| Bytes read per file | 4 MB | `ANNOTATE_MAX_FILE_BYTES` |
+| Bytes hashed per file | 64 MB | `ANNOTATE_MAX_HASH_BYTES` |
+| Candidates kept per file | 2000 | `ANNOTATE_MAX_CANDIDATES_PER_FILE` |
+| Anchors kept in memory | 2000 | `ANNOTATE_MAX_ANCHORS` |
+| Total bytes read | 64 MB | `ANNOTATE_MAX_CORPUS_BYTES` |
 | Directory-walk entries | 200000 | `ANNOTATE_MAX_WALK_ENTRIES` |
 
-JSONL exports are streamed line by line (never `splitlines()`-materialised),
-the whole source record is not retained for bulk sidecars, positioned PDF text
-runs are decoded only for annotated pages, JSON is streamed to disk instead of
-being built as one giant string, and file hashes are streamed. A capped
-extraction is honest: `operations.json` carries `candidate_total`,
-`candidates_omitted` and `truncated`, and `result.json` records
-`candidate_limit_reached` / `anchor_budget_exhausted` uncertainties. Raise the
-env overrides when more memory is available; the guard test
-`tests/resource_guard.py` proves the defaults complete a 9-file corpus with an
-8 MB PDF and a 50k-line sidecar under a 512 MB ceiling.
+JSONL exports are streamed line by line from their raw bytes (never decoded
+into a second resident copy and never `splitlines()`-materialised), the whole
+source record is not retained for bulk sidecars, positioned PDF text runs are
+decoded only for annotated pages, JSON is streamed to disk instead of being
+built as one giant string, and file hashes are streamed. A capped extraction is
+honest: `operations.json` carries `candidate_total`, `candidates_omitted` and
+`truncated`, a file larger than the read cap carries `read_truncated` /
+`bytes_read` / `bytes_total`, and `result.json` records
+`candidate_limit_reached` / `file_read_truncated` / `anchor_budget_exhausted`
+uncertainties. Raise the env overrides when more memory is available; the guard
+test `tests/resource_guard.py` proves the defaults complete a 10-file corpus
+with an 8 MB PDF and a 50k-line sidecar under a 96 MB RSS ceiling (128 MB
+`RLIMIT_AS`, < 8 s) in one process.
 
 ## Protocol (inspect -> prepare -> author -> finalize -> validate -> retrieve)
 
@@ -168,7 +172,7 @@ Full rules: `references/anchor-model.md`, `references/annotation-types.md`,
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py          # behaviour suite + 512 MB resource guard
+python3 /skills/weekly-skill/tests/run_tests.py          # behaviour suite + 96 MB/8 s resource guard
 python3 /skills/weekly-skill/tests/resource_guard.py     # the memory-cap guard on its own
 python3 /skills/weekly-skill/tests/validate_package.py   # packaging limits and hygiene
 ```
