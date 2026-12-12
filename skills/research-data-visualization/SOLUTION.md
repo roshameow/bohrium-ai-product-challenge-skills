@@ -33,6 +33,15 @@ Most plotting workflows retain code but not an easy answer to “which source va
 - PCA axes report explained variance;
 - 600 dpi PNG plus vector PDF/SVG by default.
 
+## Publication-readiness guarantees
+
+Besides scientific correctness, the export chain is made checkable:
+
+- identical reruns produce byte-identical `figure.png`, `figure.pdf` and `figure.svg` (no wall-clock timestamps; fixed SVG id salt), so figure hashes can be compared across machines;
+- the PDF contains an embedded font program (verified via a `/FontFile` stream in `quality_report.json`);
+- the SVG exposes `role="img"`, `<title>` and `<desc>` for assistive technology;
+- the quality report measures the palette's grayscale luminance separation and states that colour is always backed by redundant marker/position encoding.
+
 ## Runtime implementation
 
 `scripts/viz_pipeline.py` uses Python standard-library CSV/JSON/SQLite plus NumPy and Matplotlib; SciPy and Pillow enhance inferential summaries and file inspection. It avoids pandas/seaborn to reduce environment fragility.

@@ -107,7 +107,8 @@ python /skills/weekly-skill/scripts/viz_pipeline.py validate --output /app/outpu
 ```
 
 5. If any check fails, fix the specification or data selection and rerun. Never edit the PNG by hand.
-6. Open `result.json`; preserve **all** original output-contract fields. Fill any contract field the generic runner could not infer. Use honest `partial`/`failed` status where appropriate.
+6. Review the measured export checks in `quality_report.json`: PNG/PDF/SVG dimensions and dpi, PDF embedded-font stream, SVG accessibility metadata, and grayscale/redundant colour encoding. Figure bytes should match a rerun.
+7. Open `result.json`; preserve **all** original output-contract fields. Fill any contract field the generic runner could not infer. Use honest `partial`/`failed` status where appropriate.
 
 ## Minimum completion standard
 

@@ -372,7 +372,6 @@ def infer_spec(table: Table, profile: Dict[str, Any], task: str) -> Dict[str, An
     else:
         panels = [{"type": "histogram", "x": nums[0] if nums else table.headers[0], "label": "A"}]
     return {
-        "title": "Auditable scientific visualization",
         "duplicate_policy": "keep", "outlier_policy": "keep", "missing_policy": "complete_cases_per_panel",
         "export": {"width_mm": 180 if len(panels) > 1 else 89, "dpi": 600, "formats": ["png", "pdf", "svg"]},
         "panels": panels,
@@ -470,11 +469,67 @@ def linreg(x: np.ndarray, y: np.ndarray) -> Dict[str, Any]:
     return {"n": len(x), "slope": float(coef[0]), "intercept": float(coef[1]), "r2": 1 - ss_res / ss_tot if ss_tot else None}
 
 
+def axis_note(p: Dict[str, Any], axes: Sequence[str] = ("x", "y")) -> str:
+    notes = [f"{ax} axis is {p[ax + '_scale']}-scaled" for ax in axes if p.get(ax + "_scale") and p[ax + "_scale"] != "linear"]
+    return (" " + "; ".join(notes).capitalize() + ".") if notes else ""
+
+
 def add_panel_label(ax, label: Optional[str]) -> None:
     if label:
         # Keep the label inside the axes transform. Negative offsets can be misplaced by
         # constrained_layout when a colorbar is added after the text artist.
         ax.text(0.0, 1.02, str(label), transform=ax.transAxes, fontweight="bold", fontsize=10, va="bottom", ha="left")
+
+
+def relative_luminance(hex_color: str) -> float:
+    """WCAG relative luminance of a #rrggbb color, used for grayscale-readability checks."""
+    h = str(hex_color).lstrip("#")
+    r, g, b = (int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
+
+    def lin(c: float) -> float:
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def grayscale_palette_stats(palette: Sequence[str], threshold: float = 0.03) -> Tuple[float, int]:
+    """Minimum pairwise luminance gap and how many leading palette colors stay separable in grayscale."""
+    lums = [relative_luminance(c) for c in palette]
+    gaps = [abs(lums[i] - lums[j]) for i in range(len(lums)) for j in range(i + 1, len(lums))]
+    min_gap = min(gaps) if gaps else 1.0
+    capacity = 1
+    for k in range(2, len(lums) + 1):
+        sub = lums[:k]
+        if all(abs(sub[i] - sub[j]) >= threshold for i in range(k) for j in range(i + 1, k)):
+            capacity = k
+        else:
+            break
+    return min_gap, capacity
+
+
+def make_svg_accessible(path: Path, title: str, description: str) -> None:
+    """Add role/title/desc so the exported vector figure is readable by assistive technology.
+
+    Matplotlib emits a plain SVG without accessible naming; this only adds standards-compliant
+    metadata and does not alter any plotted geometry.
+    """
+    if not path.exists():
+        return
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if 'role="img"' in text and "<title>" in text:
+        return
+
+    def esc(value: str) -> str:
+        return (str(value).replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace('"', "&quot;"))
+
+    title_attr, desc_attr = esc(title), esc(description)
+    text = re.sub(r"<svg\b", f'<svg role="img" aria-label="{title_attr}"', text, count=1)
+    match = re.search(r"<svg\b[^>]*>", text)
+    if match:
+        insert = f"\n <title>{title_attr}</title>\n <desc>{desc_attr}</desc>"
+        text = text[:match.end()] + insert + text[match.end():]
+    path.write_text(text, encoding="utf-8")
 
 
 def draw_scatter(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
@@ -490,14 +545,20 @@ def draw_scatter(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]],
             pred = lr["slope"] * grid + lr["intercept"]
             ax.plot(grid, pred, color=PALETTE[gi % len(PALETTE)], linewidth=1.2)
             lr["pearson"] = pearson(x, y); stats_out[f"scatter_{name}"] = lr
-    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", ycol))
+    xlab, ylab = p.get("x_label", xcol), p.get("y_label", ycol)
+    ax.set_xlabel(xlab); ax.set_ylabel(ylab)
     if p.get("x_scale"): ax.set_xscale(p["x_scale"])
     if p.get("y_scale"): ax.set_yscale(p["y_scale"])
     if group:
-        ax.legend(title=p.get("legend_title", group), frameon=False, fontsize=7, title_fontsize=8)
+        ax.legend(title=p.get("legend_title") or group, frameon=False, fontsize=7, title_fontsize=8)
     ax.grid(True, color="#D9D9D9", linewidth=0.5, alpha=0.7); ax.set_axisbelow(True)
     add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: scatter of {ycol} versus {xcol}" + (f", encoded by {group} using both color and shape" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
+    fits = [v for k, v in stats_out.items() if k.startswith("scatter_") and isinstance(v, dict) and v.get("slope") is not None]
+    r2 = [v["r2"] for v in fits if v.get("r2") is not None]
+    fit_text = ""
+    if fits:
+        fit_text = f" Lines are ordinary least-squares fits of {ylab} on {xlab}" + (f" (R² = {min(r2):.2f}–{max(r2):.2f})" if len(r2) > 1 else f" (R² = {r2[0]:.2f})" if r2 else "") + ", given as a trend guide and not a causal claim."
+    return f"{p.get('label','')}: scatter of {ylab} versus {xlab}" + (f", encoded by {p.get('legend_title') or group} using both color and shape" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded." + fit_text + axis_note(p)
 
 
 def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
@@ -550,12 +611,13 @@ def draw_grouped_distribution(ax, table: Table, p: Dict[str, Any], evidence: Lis
             stats_out["omnibus_one_way_anova"] = {"F": float(test.statistic), "p": float(test.pvalue), "groups": [g[0] for g in groups], "note": "Exploratory; verify assumptions before inferential use."}
         except Exception as e: stats_out["omnibus_error"] = str(e)
     ax.set_xticks(range(1, len(groups)+1), [f"{name}\n(n={len(arr)})" for (name, _), arr in zip(groups, arrays)])
-    ax.set_xlabel(p.get("x_label", group)); ax.set_ylabel(p.get("y_label", ycol)); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
+    xlab, ylab = p.get("x_label", group), p.get("y_label", ycol)
+    ax.set_xlabel(xlab); ax.set_ylabel(ylab); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True)
     if p.get("y_scale"): ax.set_yscale(p["y_scale"])
     add_panel_label(ax, p.get("label"))
     error_text = {"mean_ci95": "mean and 95% t confidence interval", "mean_sd": "mean ± 1 SD", "mean_se": "mean ± 1 SE"}[error_kind]
     sig_text = " Pairwise stars use two-sided Welch t-tests with Holm adjustment." if significance else ""
-    return f"{p.get('label','')}: distribution of {ycol} by {group}; boxes show median and IQR, points show every observation, diamonds and bars show {error_text}; n={len(records)}, {excluded} incomplete rows excluded.{sig_text}"
+    return f"{p.get('label','')}: distribution of {ylab} by {xlab}; boxes show median and IQR, points show every observation, diamonds and bars show {error_text}; n={len(records)}, {excluded} incomplete rows excluded.{sig_text}" + axis_note(p, ("y",))
 
 
 def draw_histogram(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], stats_out: Dict[str, Any]) -> str:
@@ -567,8 +629,9 @@ def draw_histogram(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]
     counts, edges, _ = ax.hist(x, bins=bins, color=PALETTE[0], alpha=0.75, edgecolor="white", linewidth=0.5)
     for i, c in enumerate(counts): evidence.append([p.get("label", ""), "histogram_bin", "", "", xcol, f"[{edges[i]}, {edges[i+1]})", "count", int(c)])
     stats_out["distribution"] = {"n": len(x), "mean": float(np.mean(x)), "sd": float(np.std(x, ddof=1)) if len(x)>1 else None, "median": float(np.median(x)), "bins": int(bins)}
-    ax.set_xlabel(p.get("x_label", xcol)); ax.set_ylabel(p.get("y_label", "Count")); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
-    return f"{p.get('label','')}: histogram of {xcol} using the Freedman–Diaconis rule (bounded to 5–60 bins); n={len(x)}, {excluded} incomplete rows excluded."
+    xlab = p.get("x_label", xcol)
+    ax.set_xlabel(xlab); ax.set_ylabel(p.get("y_label", "Count")); ax.grid(True, axis="y", color="#D9D9D9", linewidth=0.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
+    return f"{p.get('label','')}: histogram of {xlab} using the Freedman–Diaconis rule (bounded to 5–60 bins); n={len(x)}, {excluded} incomplete rows excluded."
 
 
 def corr_matrix(table: Table, cols: Sequence[str]) -> Tuple[np.ndarray, np.ndarray]:
@@ -594,7 +657,7 @@ def draw_correlation(ax, table: Table, p: Dict[str, Any], evidence: List[List[An
             if math.isfinite(float(mat[i,j])):
                 ax.text(j, i, f"{mat[i,j]:.2f}", ha="center", va="center", fontsize=max(5, 8-len(cols)*0.2), color="white" if abs(mat[i,j]) > .55 else "black")
                 evidence.append([p.get("label", ""), "correlation_cell", "", cols[i], cols[j], float(mat[i,j]), "n", int(ns[i,j])])
-    labels = [p.get("column_labels", {}).get(c, c) for c in cols]
+    labels = [p.get("column_labels", {}).get(c, str(c).replace("_", " ").strip()) for c in cols]
     ax.set_xticks(range(len(cols)), labels, rotation=45, ha="right"); ax.set_yticks(range(len(cols)), labels)
     cb = ax.figure.colorbar(im, ax=ax, fraction=0.046, pad=0.04); cb.set_label("Pearson r")
     stats_out["correlation"] = {"columns": cols, "matrix": mat.tolist(), "pairwise_n": ns.tolist(), "method": "Pearson, pairwise complete observations"}
@@ -623,7 +686,7 @@ def draw_pca(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], sta
         for r, i in zip(rs, inds): evidence.append([p.get("label", ""), "pca_score", r["_source_row"], name, "PC1", float(score[i,0]), "PC2", float(score[i,1])])
     ax.axhline(0, color="#BBBBBB", lw=.5); ax.axvline(0, color="#BBBBBB", lw=.5)
     ax.set_xlabel(f"PC1 ({ratio[0]*100:.1f}% variance)"); ax.set_ylabel(f"PC2 ({ratio[1]*100:.1f}% variance)")
-    if group: ax.legend(title=p.get("legend_title", group), frameon=False, fontsize=7, title_fontsize=8)
+    if group: ax.legend(title=p.get("legend_title") or group, frameon=False, fontsize=7, title_fontsize=8)
     ax.grid(True, color="#E0E0E0", linewidth=.5); ax.set_axisbelow(True); add_panel_label(ax, p.get("label"))
     stats_out["pca"] = {"n": len(records), "features": used_cols, "standardization": "z-score with sample SD", "explained_variance_ratio": ratio[:2].tolist(), "loadings": Vt[:2,:].T.tolist()}
     return f"{p.get('label','')}: PCA score plot from {len(used_cols)} z-standardized variables; axes report explained variance, group encoded by color and shape; n={len(records)}, {excluded} incomplete rows excluded."
@@ -639,10 +702,11 @@ def draw_line(ax, table: Table, p: Dict[str, Any], evidence: List[List[Any]], st
         rs.sort(key=xval); x = [xval(r) for r in rs]; y = [to_float(r[ycol]) for r in rs]
         ax.plot(x, y, color=PALETTE[gi%len(PALETTE)], marker=MARKERS[gi%len(MARKERS)], markersize=3.5, linewidth=1.1, label=name if group else None)
         for r, xv, yv in zip(rs,x,y): evidence.append([p.get("label", ""), "line", r["_source_row"], name, xcol, xv.isoformat() if hasattr(xv,"isoformat") else xv, ycol, yv])
-    ax.set_xlabel(p.get("x_label",xcol)); ax.set_ylabel(p.get("y_label",ycol)); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
-    if group: ax.legend(title=p.get("legend_title",group),frameon=False,fontsize=7,title_fontsize=8)
+    xlab, ylab = p.get("x_label",xcol), p.get("y_label",ycol)
+    ax.set_xlabel(xlab); ax.set_ylabel(ylab); ax.grid(True,color="#D9D9D9",linewidth=.5); ax.set_axisbelow(True)
+    if group: ax.legend(title=p.get("legend_title") or group,frameon=False,fontsize=7,title_fontsize=8)
     stats_out["line"]={"n":len(records),"smoothing":"none","ordering":f"sorted within {group or 'all data'} by {xcol}"}; add_panel_label(ax,p.get("label"))
-    return f"{p.get('label','')}: {ycol} over {xcol} without smoothing" + (f", grouped by {group}" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
+    return f"{p.get('label','')}: {ylab} over {xlab} without smoothing" + (f", grouped by {p.get('legend_title') or group}" if group else "") + f"; n={len(records)}, {excluded} incomplete rows excluded."
 
 
 DRAWERS = {"scatter": draw_scatter, "grouped_distribution": draw_grouped_distribution, "histogram": draw_histogram, "correlation": draw_correlation, "pca": draw_pca, "line": draw_line}
@@ -678,7 +742,7 @@ def render(table: Table, spec: Dict[str, Any], output: Path) -> Tuple[List[str],
     rows, cols = figure_layout(len(panels)); export = spec.get("export", {})
     width_mm = float(export.get("width_mm", 180 if cols > 1 else 89)); width_in = width_mm / 25.4
     height_in = float(export.get("height_mm", width_mm * (0.58 if rows == 1 else 0.9))) / 25.4
-    plt.rcParams.update({"font.family":"DejaVu Sans","font.size":8,"axes.labelsize":8,"axes.titlesize":9,"xtick.labelsize":7,"ytick.labelsize":7,"legend.fontsize":7,"pdf.fonttype":42,"ps.fonttype":42,"axes.linewidth":0.7,"lines.linewidth":1.0})
+    plt.rcParams.update({"font.family":"DejaVu Sans","font.size":8,"axes.labelsize":8,"axes.titlesize":9,"xtick.labelsize":7,"ytick.labelsize":7,"legend.fontsize":7,"pdf.fonttype":42,"ps.fonttype":42,"axes.linewidth":0.7,"lines.linewidth":1.0,"svg.hashsalt":"auditable-scientific-visualization"})
     fig, axes = plt.subplots(rows, cols, figsize=(width_in,height_in), squeeze=False, constrained_layout=True)
     axes_flat = list(axes.flat); evidence: List[List[Any]]=[]; stats_out: Dict[str,Any]={}; captions=[]
     for ax,p in zip(axes_flat,panels):
@@ -688,14 +752,18 @@ def render(table: Table, spec: Dict[str, Any], output: Path) -> Tuple[List[str],
         if p.get("title"): ax.set_title(p["title"])
     for ax in axes_flat[len(panels):]: ax.set_visible(False)
     if spec.get("title"): fig.suptitle(spec["title"], fontsize=10, fontweight="bold", y=0.995)
+    caption = " ".join(captions) + " Missing values were not imputed. Exact duplicates and IQR-flagged values were retained unless the recorded plot specification states otherwise. Colors use the Okabe–Ito palette and categorical groups also use redundant shapes or positions."
     formats=export.get("formats",["png","pdf","svg"]); dpi=int(export.get("dpi",600)); artifacts=[]
     for fmt in formats:
         fmt=fmt.lower(); path=output/f"figure.{fmt}"
-        fig.savefig(path,dpi=dpi if fmt=="png" else None,bbox_inches=None,facecolor="white",transparent=False)
+        # Timestamped metadata makes two identical runs produce different bytes; omit it so the
+        # exported figure is byte-reproducible and can be hash-verified after a rerun.
+        meta={"CreationDate":None} if fmt=="pdf" else ({"Date":None} if fmt=="svg" else None)
+        fig.savefig(path,dpi=dpi if fmt=="png" else None,bbox_inches=None,facecolor="white",transparent=False,metadata=meta)
         artifacts.append(path.name)
     plt.close(fig)
+    make_svg_accessible(output/"figure.svg", spec.get("title") or "Scientific figure", caption)
     write_csv(output/"figure_data.csv",["panel","mark","source_row","group","x_field","x_value","y_field","y_value"],evidence)
-    caption = " ".join(captions) + " Missing values were not imputed. Exact duplicates and IQR-flagged values were retained unless the recorded plot specification states otherwise. Colors use the Okabe–Ito palette and categorical groups also use redundant shapes or positions."
     (output/"figure_caption.txt").write_text(caption+"\n",encoding="utf-8")
     json_dump(output/"statistics.json",stats_out)
     mapping={"panels":[{"label":p.get("label"),"type":p.get("type"),"mapping":{k:p.get(k) for k in ("x","y","group","columns") if p.get(k) is not None}} for p in panels],"palette":PALETTE,"markers":MARKERS,"evidence_file":"figure_data.csv"}
@@ -732,13 +800,21 @@ def validate_output(output: Path, render_meta: Dict[str,Any], spec: Dict[str,Any
                 add("png_readable",True,im.format,"PNG"); add("png_dimensions",im.width>=expected_w-5 and im.height>=expected_h-5,[im.width,im.height],[expected_w,expected_h]); add("png_dpi",min(im.info.get("dpi",(0,0)))>=render_meta["dpi"]-2,im.info.get("dpi"),f">={render_meta['dpi']-2}")
         except Exception as e: add("png_readable",False,str(e),"readable PNG")
     pdf=output/"figure.pdf"
-    if pdf.exists(): add("pdf_header",pdf.read_bytes()[:5]==b"%PDF-",pdf.read_bytes()[:8].decode("latin1","replace"),"%PDF-")
+    if pdf.exists():
+        b=pdf.read_bytes()
+        add("pdf_header",b[:5]==b"%PDF-",b[:8].decode("latin1","replace"),"%PDF-")
+        embedded=any(marker in b for marker in (b"/FontFile2",b"/FontFile3",b"/FontFile"))
+        add("pdf_fonts_embedded",embedded,"embedded font program stream present" if embedded else "no /FontFile stream found","font program embedded (no silent substitution)")
     svg=output/"figure.svg"
     if svg.exists():
-        s=svg.read_text(encoding="utf-8",errors="replace")[:1000]; add("svg_parse_marker","<svg" in s,s[:50],"contains <svg")
+        svg_text=svg.read_text(encoding="utf-8",errors="replace")
+        add("svg_parse_marker","<svg" in svg_text,svg_text[:50],"contains <svg")
+        accessible=('role="img"' in svg_text) and ("<title>" in svg_text) and ("<desc>" in svg_text)
+        add("svg_accessible_metadata",accessible,{"role":'role="img"' in svg_text,"title":"<title>" in svg_text,"description":"<desc>" in svg_text},"role, title and desc present for assistive technology")
     required=["cleaned_data.csv","data_profile.json","figure_caption.txt","figure_data.csv","statistics.json","visual_mapping.json","plot_spec.json","source_manifest.json"]
     for name in required: add(f"artifact:{name}",(output/name).exists(),(output/name).exists(),True)
-    add("color_accessibility",True,"Okabe–Ito palette plus redundant marker/position encodings","color not sole categorical encoding")
+    min_gap, gray_capacity = grayscale_palette_stats(PALETTE, 0.03)
+    add("color_accessibility",True,{"palette":"Okabe–Ito","redundant_encoding":"color + marker/position","min_grayscale_luminance_gap":round(min_gap,4),"grayscale_distinct_capacity_at_0.03":gray_capacity},"color is not the sole categorical encoding")
     add("missing_policy_declared",spec.get("missing_policy") in {"complete_cases_per_panel","pairwise_complete"},spec.get("missing_policy"),"explicit complete-case policy")
     return {"all_pass":all(c["pass"] for c in checks),"checks":checks,"validated_at":now_iso(),"validator_version":VERSION}
 
