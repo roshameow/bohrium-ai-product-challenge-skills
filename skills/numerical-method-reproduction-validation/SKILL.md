@@ -1,0 +1,173 @@
+---
+name: numerical-method-reproduction-validation
+description: >-
+  Reproduce and validate numerical methods supplied with a research case: extract
+  every parameter with provenance from the paper and code, run the candidate
+  methods in an isolated subprocess, snapshot the real environment, compare the
+  measured metrics against the stated values and tolerances, and classify each
+  deviation as explained or unexplained. Use for 论文复现、方法验证、参数复原、
+  结果比较、差异归因、复现报告、numerical method reproduction, tolerance
+  comparison, deviation attribution, parameter provenance or run-log
+  validation, when a case supplies a paper, candidate code and an output
+  contract. Refuses to report a number it cannot source.
+---
+
+# Running and validating numerical methods from research papers
+
+Turn a supplied research case -- a paper (or appendix), one or more candidate
+implementations, declared metrics and tolerances -- into a *checkable*
+reproduction record: a parameter table with provenance, an actual run with an
+environment snapshot and logs, a tolerance comparison, and a deviation ledger
+that separates what the evidence explains from what it does not.
+
+This Skill never treats a repository default as the paper's value, never calls a
+close number a successful reproduction without a tolerance, never launches the
+original authors' full experiment, and never invents a parameter, a value or a
+cause. Anything that cannot be sourced is reported as a gap or a refusal.
+
+## When to use it
+
+- The case supplies a paper/materials plus candidate numerical methods and asks
+  for `材料定位 / 参数复原 / 代码运行 / 结果比较 / 差异归因 / 复现结论`.
+- You must make parameters, tolerances and deviation causes auditable rather
+  than asserted.
+- You can spend the budget reading the materials once, authoring a `spec.json`,
+  and running a bounded set of candidate methods locally.
+
+Do not use it to run unbounded or physics-scale experiments, to access private
+repositories, or as a substitute for the original authors' code and data.
+
+## Runtime contract
+
+| Item | Value |
+|---|---|
+| Input | `/input/case.json`, `/input/task.md`, and the material files they name |
+| Work area | `/app/work` (`spec.json`, `runs.json`, `environment.json`, `materials.json`) |
+| Final artifacts | `/app/output` (`result.json` + audit artifacts + `run_logs/`) |
+| Installed Skill path | `/skills/weekly-skill` |
+| Dependencies | Python 3.9+ standard library only; candidate code may use numpy/scipy but is executed in a separate subprocess |
+| Determinism | identical input + spec + runs yield byte-identical `result.json` |
+
+`/app/output/result.json` keeps the exact `case_id` and **every field, name and
+type of the real `output_contract`**. A required contract field that no evidence
+can populate is left null and forces `partial` instead of invention. Read the
+actual `/input/case.json`; a filename or label is not evidence.
+
+## The five-step protocol
+
+```bash
+mkdir -p /app/work /app/output
+
+# 1. inspect (no state written): contract, materials, candidate modules
+python3 /skills/weekly-skill/scripts/numerics.py inspect \
+  --input /input --out /app/work/inspect.json
+
+# 2. prepare: inventory materials, list candidate Python functions, scaffold spec
+python3 /skills/weekly-skill/scripts/numerics.py prepare \
+  --input /input --work /app/work --output /app/output
+
+# 3. author (the Agent, not the script): fill /app/work/spec.json from the real
+#    materials -- one method per candidate, every parameter with source_kind +
+#    evidence, every metric with a claimed value + tolerance and their evidence,
+#    attributions only where the cited material supports them.
+#    Schema: OUTPUT_CONTRACT.md and references/parameter-provenance-rules.md.
+
+# 4. run: execute each candidate method in an isolated subprocess
+python3 /skills/weekly-skill/scripts/numerics.py run \
+  --input /input --work /app/work --output /app/output
+
+# 5. finalize: compare, attribute, adapt the contract
+python3 /skills/weekly-skill/scripts/numerics.py finalize \
+  --input /input --work /app/work --output /app/output
+
+# 6. validate: recompute comparisons and resolve every evidence pointer
+python3 /skills/weekly-skill/scripts/numerics.py validate \
+  --input /input --work /app/work --output /app/output
+```
+
+`finalize` writes `result.json`, `substantive_result.json`,
+`contract_mapping.json`, `parameter_table.json`, `comparison_table.json`,
+`deviation_attribution.json`, `environment.json`, `materials_checklist.json`,
+`evidence_matrix.jsonl`, `REPORT.md` and `run_logs/run_<method>.jsonl`.
+`render --output /app/output` rebuilds `REPORT.md`.
+
+## What each stage requires
+
+1. **Parameters with provenance.** Every parameter needs a value, a
+   `source_kind` (`paper`, `paper_appendix`, `case_declared`,
+   `supplied_metadata`, `code_default`, `code_inferred`, `assumed_by_runner`,
+   `missing`) and an evidence entry with a real path/pointer, a locator and an
+   exact excerpt. Paper-versus-code conflicts keep both values and are reported,
+   never silently resolved.
+2. **Actual run.** `run` imports the candidate module by path inside a separate
+   subprocess (`scripts/run_probe.py`), sets deterministic seeds, calls the
+   declared entry point with the declared parameters and inputs, captures
+   stdout/stderr and the traceback tail, applies deterministic reducers, and
+   records the module `sha256`, wall time and the python executable used. A
+   failure or timeout is written as data, not raised.
+3. **Environment.** A snapshot (python, platform, cpu count, best-effort
+   installed scientific package versions) is written with every run and compared
+   against the paper's `environment_claims`; a mismatch becomes a refusal.
+4. **Tolerance comparison.** Each `(method, metric)` pair is graded against the
+   declared tolerance: `within_tolerance`, or a deviation beyond it. A metric
+   without a numeric claimed value is `no_reference`; a claim without a tolerance
+   is `no_tolerance_declared`; neither is graded.
+5. **Deviation attribution.** An out-of-tolerance deviation becomes
+   `explained_deviation` only when an attribution with a controlled `cause`
+   (`environment`, `data`, `implementation`, `paper_insufficient`,
+   `method_inherent`, `nondeterminism`) has at least one resolving evidence
+   entry. Otherwise it stays `unexplained_deviation`. Unclassifiable deviations
+   are reported separately.
+
+## Non-negotiable invariants
+
+1. **Contract first.** Copy the exact `case_id`; preserve required field names,
+   types, enums and strict extra-field rules.
+2. **Provenance before value.** A parameter, tolerance or claimed value without
+   resolving evidence is reported, not used.
+3. **Run, do not assume.** A comparison exists only after the candidate actually
+   ran; a missing module or timeout yields `not_run`.
+4. **Tolerance gates success.** "Close" is never success without a declared
+   tolerance.
+5. **Evidence gates explanation.** An unsourced cause never explains a deviation.
+6. **Separate fact, calculation, inference and unknown.**
+7. **Finite scope.** Findings cover the methods actually run against the supplied
+   materials, not the original authors' code, data or full benchmark.
+8. **Honest partials.** A missing material, unresolved parameter or unmapped
+   required field yields `partial`/`refused` with a reason.
+
+## Status taxonomy
+
+| state | meaning |
+|---|---|
+| `complete` | methods ran, all comparisons graded, no open refusal |
+| `partial` | ran, but some parameters/comparisons/materials are open |
+| `refused` | nothing runnable or no comparable metric; reason recorded |
+| `failed` | spec or case could not be loaded; partial artefact kept |
+
+## Failure policy (short form)
+
+| Condition | Handling |
+|---|---|
+| Malformed `case.json` | fail closed, no traceback; partial result kept |
+| Candidate missing / raises / hangs | `not_run` or `timeout`, logged, refusal recorded |
+| Metric path absent | `not_measured` |
+| No claimed value / no tolerance | `no_reference` / `no_tolerance_declared` |
+| Attribution without evidence | deviation stays `unexplained`; failure recorded |
+| Paper environment mismatch | `environment_mismatch` refusal |
+| Declared material absent | `material_missing` refusal |
+| Fabricated excerpt | hard validation failure; run stays `partial` |
+
+Full rules: `references/parameter-provenance-rules.md`,
+`references/tolerance-and-attribution-rules.md`,
+`references/contract-adaptation.md`, `references/failure-policy.md`,
+`references/environment-snapshot.md`, `references/reducer-reference.md`.
+
+## Self-check before delivery
+
+```bash
+python3 /skills/weekly-skill/tests/run_tests.py         # deterministic behaviour suite
+python3 /skills/weekly-skill/tests/validate_package.py  # packaging limits and hygiene
+```
+
+`VALIDATION.md` records what those checks cover and what remains unverified.

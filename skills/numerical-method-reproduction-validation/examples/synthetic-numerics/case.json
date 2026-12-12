@@ -1,0 +1,46 @@
+{
+  "case_id": "case-synthetic-numerics-001",
+  "title": "Fourth-order Runge-Kutta study of the logistic equation",
+  "task": "Run the two candidate numerical methods supplied with this case, check every parameter against its source, compare the measured metrics with the values and tolerances declared here, and attribute any deviation that exceeds tolerance.",
+  "methods": [
+    {"name": "Runge-Kutta 4", "source_path": "materials/methods/rk4.py", "callable": "solve"},
+    {"name": "Heun 2", "source_path": "materials/methods/heun.py", "callable": "solve"}
+  ],
+  "metrics": [
+    {"name": "final_value", "value": 0.9428256},
+    {"name": "runtime_seconds", "value": 0.12},
+    {"name": "step_count", "value": 1000}
+  ],
+  "tolerances": {
+    "final_value": {"kind": "relative", "value": 0.0000001},
+    "runtime_seconds": {"kind": "relative", "value": 0.5},
+    "step_count": {"kind": "absolute", "value": 0}
+  },
+  "materials": [
+    {"name": "materials/paper.md", "status": "located"},
+    {"name": "materials/methods/rk4.py", "status": "located"},
+    {"name": "materials/methods/heun.py", "status": "located"},
+    {"name": "materials/reference_dataset.csv", "status": "missing"}
+  ],
+  "output_contract": {
+    "title": "Numerical-method validation result",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["case_id", "status", "parameters", "comparisons", "deviations", "environment", "refusals"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "summary": {"type": "string"},
+      "methods": {"type": "array"},
+      "parameters": {"type": "array"},
+      "comparisons": {"type": "array"},
+      "tolerances": {"type": "array"},
+      "deviations": {"type": "object"},
+      "environment": {"type": "object"},
+      "materials": {"type": "array"},
+      "refusals": {"type": "array"},
+      "evidence": {"type": "array"},
+      "uncertainty": {"type": "object"}
+    }
+  }
+}

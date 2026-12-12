@@ -1,0 +1,78 @@
+# numerical-method-reproduction-validation
+
+A standalone, standard-library-only Skill for **running and validating numerical
+methods from research papers**. Given a case that supplies a paper (or
+materials), one or more candidate implementations, declared metrics and
+tolerances, it produces a checkable reproduction record:
+
+- a **parameter table with provenance** (paper / appendix / case / code default /
+  inferred / assumed / missing, each with a resolving evidence excerpt);
+- an **actual run** of each candidate method in an isolated subprocess, with the
+  module hash, seeds, wall time, captured stdout/stderr and captured errors;
+- an **environment snapshot** (python, platform, cpu count, best-effort
+  scientific package versions) compared with the paper's own claims;
+- a **tolerance comparison** that grades each `(method, metric)` pair;
+- a **deviation ledger** separating `explained_deviation` from
+  `unexplained_deviation`, with the evidence that supports each explanation;
+- the case's **exact output contract** in `result.json`, with honest `partial` /
+  `refused` status and explicit refusals when evidence is missing.
+
+It never fabricates a parameter, value, environment fact or cause, and never
+calls a number "reproduced" without a declared tolerance.
+
+## Install
+
+Copy this directory to `/skills/weekly-skill` (the platform path) or run it in
+place. No installation, no network, no third-party dependency is required; the
+candidate code is invoked in a separate subprocess so a heavy or broken candidate
+cannot affect the report.
+
+## Quick start
+
+```bash
+python3 scripts/numerics.py inspect  --input examples/synthetic-numerics --out /tmp/inspect.json
+python3 scripts/numerics.py prepare  --input examples/synthetic-numerics --work /tmp/work --output /tmp/out
+cp examples/synthetic-numerics/spec.json /tmp/work/spec.json   # authored (or edit the scaffold)
+python3 scripts/numerics.py run      --input examples/synthetic-numerics --work /tmp/work --output /tmp/out
+python3 scripts/numerics.py finalize --input examples/synthetic-numerics --work /tmp/work --output /tmp/out
+python3 scripts/numerics.py validate --input examples/synthetic-numerics --work /tmp/work --output /tmp/out
+```
+
+See `examples/minimal-example.md` and `examples/synthetic-numerics/EXAMPLE.md`.
+
+## Layout
+
+```
+SKILL.md                       Agent-facing instructions and runtime contract
+README.md                      this file
+METHOD.md                      method, provenance and attribution approach
+OUTPUT_CONTRACT.md             spec.json schema and contract field synonyms
+VALIDATION.md                  what is tested and what remains unverified
+SUBMISSION.md                  good-task / good-work / good-effect summary
+GITHUB_URL.txt                 public link + in-package path
+scripts/numerics.py            engine + CLI (stdlib only)
+scripts/run_probe.py           isolated candidate runner (stdlib only)
+tests/run_tests.py             deterministic behaviour suite
+tests/validate_package.py      packaging limits and hygiene checks
+references/                    provenance, tolerance, contract, failure, env, reducers
+examples/                      clearly-labelled synthetic example
+```
+
+## Tests
+
+```bash
+python3 tests/run_tests.py
+python3 tests/validate_package.py
+```
+
+## Scope and limits
+
+- The Skill reproduces and validates the **candidate methods supplied with a
+  case**. It does not run the original authors' full pipeline, access private
+  repositories, or reproduce a full public benchmark.
+- PDFs and other binary materials are recorded by locator; their excerpts are
+  not machine-verified and the run is reported as `locator_only`.
+- Environment snapshots rely on `importlib.metadata`; a package that is present
+  but not metadata-visible is reported `null`, never guessed.
+- Attribution quality depends on the evidence the materials contain; an
+  unsourced cause is never accepted as an explanation.

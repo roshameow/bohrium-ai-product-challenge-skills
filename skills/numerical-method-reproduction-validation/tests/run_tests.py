@@ -1,0 +1,598 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Deterministic behaviour suite for the numerics Skill.
+
+Runs entirely offline, writes only inside a temporary directory, and prints
+``self_test: PASS`` on success. Exits non-zero on the first failed check.
+
+    python3 tests/run_tests.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PKG = os.path.dirname(HERE)
+SCRIPTS = os.path.join(PKG, "scripts")
+sys.path.insert(0, SCRIPTS)
+
+import numerics  # noqa: E402
+import run_probe  # noqa: E402
+
+PASS = 0
+FAIL = 0
+FAILURES = []
+
+
+def check(condition, label):
+    global PASS, FAIL
+    if condition:
+        PASS += 1
+    else:
+        FAIL += 1
+        FAILURES.append(label)
+        print("FAIL: %s" % label)
+
+
+def eq(actual, expected, label):
+    check(actual == expected, "%s (got %r, want %r)" % (label, actual, expected))
+
+
+def run_cli(args, timeout=120):
+    proc = subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "numerics.py")]
+                          + args, capture_output=True, text=True, timeout=timeout)
+    return proc
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def write_json(path, obj):
+    write(path, json.dumps(obj, ensure_ascii=False, indent=2))
+
+
+def probe(job):
+    proc = subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "run_probe.py"),
+                           "--job", "-"], input=json.dumps(job),
+                          capture_output=True, text=True, timeout=60)
+    return json.loads(proc.stdout.strip().splitlines()[-1])
+
+
+# ---------------------------------------------------------------------------
+# 1. Contract discovery and coercion
+# ---------------------------------------------------------------------------
+
+def test_contract():
+    eq(numerics.norm_key("Output Contract"), "outputcontract", "norm_key")
+    eq(numerics.norm_key("case_id"), "caseid", "norm_key underscore")
+    case = {"case_id": "c1", "nested": {"output_contract": {"x": {"type": "string"}}}}
+    contract, ptr = numerics.find_contract(case)
+    eq(contract, {"x": {"type": "string"}}, "find_contract nested")
+    eq(ptr, "/nested/output_contract", "find_contract pointer")
+    contract2, ptr2 = numerics.find_contract({"output_schema": {"required": ["a"]}})
+    eq(contract2, {"required": ["a"]}, "find_contract output_schema")
+    eq(numerics.contract_fields({"properties": {"a": {"type": "string"}},
+                                 "required": ["a"]}), {"a": {"type": "string"}},
+       "contract_fields properties")
+    eq(numerics.contract_required({"required": ["a", "b"]}), ["a", "b"],
+       "contract_required")
+    eq(numerics._coerce(5, "string"), "5", "coerce int to string")
+    eq(numerics._coerce(None, "array"), None, "coerce none array")
+    eq(numerics._coerce("x", "array"), ["x"], "coerce scalar to array")
+    eq(numerics._coerce("1.5", "number"), 1.5, "coerce numeric string")
+    eq(numerics._coerce("bad", "number"), None, "coerce bad number")
+    adapted = numerics._adapt_object({"case_id": "c", "junk": 1},
+                                     {"properties": {"caseId": {"type": "string"}}})
+    eq(adapted, {"caseId": "c"}, "adapt_object by normalised name")
+
+
+def test_evidence(tmp):
+    write(os.path.join(tmp, "a.md"), "The step count is N = 1000.\n")
+    verdict = numerics.resolve_evidence(tmp, {}, {
+        "path": "a.md", "locator": "p1", "excerpt": "step count is N = 1000"})
+    check(verdict["verified"] and verdict["exact"], "evidence exact match")
+    verdict = numerics.resolve_evidence(tmp, {}, {"path": "a.md", "excerpt": "absent text"})
+    check(not verdict["verified"], "evidence missing excerpt fails")
+    verdict = numerics.resolve_evidence(tmp, {}, {"path": "../a.md", "excerpt": "x"})
+    eq(verdict["level"], "invalid", "evidence path escape rejected")
+    verdict = numerics.resolve_evidence(tmp, {}, {"path": "nope.md", "excerpt": "x"})
+    eq(verdict["level"], "missing", "evidence missing file")
+    verdict = numerics.resolve_evidence(tmp, {"tolerances": {"final": {"kind": "relative"}}},
+                                        {"pointer": "/tolerances/final", "excerpt": "relative"})
+    check(verdict["verified"], "evidence pointer resolves")
+    verdict = numerics.resolve_evidence(tmp, {}, {"pointer": "/nope", "excerpt": "x"})
+    eq(verdict["level"], "missing", "evidence bad pointer")
+
+
+# ---------------------------------------------------------------------------
+# 2. Probe reducers
+# ---------------------------------------------------------------------------
+
+def test_reducers(tmp):
+    write(os.path.join(tmp, "m.py"),
+          "def f():\n"
+          "    return {'series': [1.0, 2.0, 4.0], 'errors': [0.5, -0.25, 0.1],\n"
+          "            'ref': [0.0, 0.0, 0.0], 'scalars': [4.0, 8.0]}\n")
+    job = {"method_id": "M", "module_path": os.path.join(tmp, "m.py"), "callable": "f",
+           "params": {}, "inputs": [], "outputs": [
+               {"metric_id": "id", "path": "/errors/0", "reduce": "identity"},
+               {"metric_id": "maxabs", "path": "/errors", "reduce": "abs_max"},
+               {"metric_id": "l2", "path": "/errors", "reduce": "l2"},
+               {"metric_id": "cnt", "path": "/series", "reduce": "count"},
+               {"metric_id": "last", "path": "/series", "reduce": "last"},
+               {"metric_id": "slope", "path": "/scalars", "reduce": "loglog_slope"},
+               {"metric_id": "diff", "path": "/series", "reduce": "diff_max_abs",
+                "reference_path": "/ref"}]}
+    out = probe(job)
+    eq(out["status"], "ok", "probe ok")
+    eq(out["metrics"]["id"], 0.5, "probe identity pointer")
+    eq(out["metrics"]["maxabs"], 0.5, "probe abs_max")
+    check(abs(out["metrics"]["l2"] - (0.25 + 0.0625 + 0.01) ** 0.5) < 1e-12, "probe l2")
+    eq(out["metrics"]["cnt"], 3, "probe count")
+    eq(out["metrics"]["last"], 4.0, "probe last")
+    eq(out["metrics"]["diff"], 4.0, "probe diff_max_abs")
+    check(out["metrics"]["slope"] is not None, "probe loglog_slope")
+    # failure is data, not a crash
+    write(os.path.join(tmp, "bad.py"), "def f():\n    raise ValueError('boom')\n")
+    out = probe({"method_id": "M", "module_path": os.path.join(tmp, "bad.py"),
+                 "callable": "f", "params": {}, "inputs": [],
+                 "outputs": [{"metric_id": "x", "path": "/x", "reduce": "identity"}]})
+    eq(out["status"], "error", "probe catches exception")
+    check("boom" in out["error"], "probe reports the error text")
+    eq(out["metrics"]["x"], None, "probe null metric on error")
+    out = probe({"method_id": "M", "module_path": os.path.join(tmp, "missing.py"),
+                 "callable": "f", "params": {}, "inputs": [], "outputs": []})
+    eq(out["exit"], "missing_module", "probe missing module")
+
+
+# ---------------------------------------------------------------------------
+# 3. Comparison and attribution logic
+# ---------------------------------------------------------------------------
+
+def make_case(tmp, name, case_obj, spec_obj, methods):
+    root = os.path.join(tmp, name)
+    write_json(os.path.join(root, "case.json"), case_obj)
+    write_json(os.path.join(root, "spec.json"), spec_obj)
+    for rel, text in methods.items():
+        write(os.path.join(root, rel), text)
+    return root
+
+
+HEALTHY = ("def solve(N=1000):\n    return {'final': 0.5, 'points': [1.0, 2.0, 4.0],\n"
+           "            'steps': N}\n")
+
+
+def test_comparison_logic(tmp):
+    case = {"case_id": "c", "tolerances": {"m1": {"kind": "relative", "value": 0.1}}}
+    spec = {
+        "case_id": "c",
+        "methods": [
+            {"method_id": "M1", "invoke": {"mode": "direct", "module": "m.py", "callable": "solve"},
+             "params": [{"name": "N", "value": 1000, "source_kind": "paper",
+                         "evidence": [{"path": "m.py", "excerpt": "def solve"}]}],
+             "outputs": [{"metric_id": "m1", "path": "/final", "reduce": "identity"},
+                         {"metric_id": "m2", "path": "/points", "reduce": "max"},
+                         {"metric_id": "bad", "path": "/nope", "reduce": "identity"}]},
+            {"method_id": "M2", "invoke": {"mode": "direct", "module": "gone.py", "callable": "solve"},
+             "params": [], "outputs": [{"metric_id": "m1", "path": "/final", "reduce": "identity"}]},
+        ],
+        "metrics": [
+            {"metric_id": "m1", "name": "m1", "claimed_value": 0.5,
+             "claimed_evidence": [{"path": "m.py", "excerpt": "return {'final': 0.5"}],
+             "tolerance": {"kind": "relative", "value": 0.1,
+                           "evidence": [{"pointer": "/tolerances/m1", "excerpt": "relative"}]}},
+            {"metric_id": "m2", "name": "m2", "claimed_value": 4.0,
+             "claimed_evidence": [{"path": "m.py", "excerpt": "points"}]},
+            {"metric_id": "m3", "name": "m3", "claimed_value": 1.0, "claimed_evidence": []},
+        ],
+        "attributions": [],
+        "materials_checklist": [], "environment_claims": [],
+        "policy": {"timeout_seconds": 30},
+    }
+    root = make_case(tmp, "cmp", case, spec, {"m.py": HEALTHY})
+    proc = run_cli(["run", "--input", root, "--spec", root + "/spec.json",
+                     "--work", root + "/work", "--output", root + "/out"])
+    check(proc.returncode == 0, "run exits 0 when one method works")
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    substantive, failures, attr_failures = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    verdicts = {(c["method_id"], c["metric_id"]): c["verdict"]
+                for c in substantive["comparisons"]}
+    eq(verdicts[("M1", "m1")], "within_tolerance", "comparison within tolerance")
+    eq(verdicts[("M1", "m2")], "no_tolerance_declared", "comparison missing tolerance")
+    eq(verdicts[("M1", "bad")], "not_measured", "comparison metric unresolved")
+    eq(verdicts[("M2", "m1")], "not_run", "comparison method missing module")
+    eq(verdicts[(None, "m3")], "not_measured", "declared metric with no producer")
+    check(any(r["kind"] == "not_run" for r in substantive["refusals"]),
+          "missing method recorded as refusal")
+    eq(substantive["status"]["state"], "partial", "partial status with failures")
+
+
+def test_explained_and_unexplained(tmp):
+    case = {"case_id": "c", "tolerances": {"m1": {"kind": "relative", "value": 0.001},
+                                           "m2": {"kind": "relative", "value": 0.001}}}
+    code = "def solve():\n    return {'a': 0.5, 'b': 0.5}\n"
+    base_methods = [
+        {"method_id": "M1", "invoke": {"mode": "direct", "module": "m.py", "callable": "solve"},
+         "params": [], "outputs": [{"metric_id": "m1", "path": "/a", "reduce": "identity"},
+                                   {"metric_id": "m2", "path": "/b", "reduce": "identity"}]},
+    ]
+    metrics = [
+        {"metric_id": "m1", "name": "m1", "claimed_value": 1.0,
+         "claimed_evidence": [{"path": "m.py", "excerpt": "0.5"}],
+         "tolerance": {"kind": "relative", "value": 0.001,
+                       "evidence": [{"pointer": "/tolerances/m1", "excerpt": "relative"}]}},
+        {"metric_id": "m2", "name": "m2", "claimed_value": 1.0,
+         "claimed_evidence": [{"path": "m.py", "excerpt": "0.5"}],
+         "tolerance": {"kind": "relative", "value": 0.001,
+                       "evidence": [{"pointer": "/tolerances/m2", "excerpt": "relative"}]}},
+    ]
+    spec = {"case_id": "c", "methods": base_methods, "metrics": metrics,
+            "attributions": [{"method_id": "M1", "metric_id": "m1",
+                              "cause": "implementation",
+                              "explanation": "candidate returns the half value",
+                              "evidence": [{"path": "m.py", "excerpt": "return {'a': 0.5"}]}],
+            "materials_checklist": [], "environment_claims": [],
+            "policy": {"timeout_seconds": 30}}
+    root = make_case(tmp, "attr", case, spec, {"m.py": code})
+    run_cli(["run", "--input", root, "--spec", root + "/spec.json",
+                     "--work", root + "/work", "--output", root + "/out"])
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    substantive, _f, _a = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    v = {c["metric_id"]: c["verdict"] for c in substantive["comparisons"]}
+    eq(v["m1"], "explained_deviation", "sourced attribution explains deviation")
+    eq(v["m2"], "unexplained_deviation", "deviation without attribution stays unexplained")
+    # an attribution whose evidence does not resolve must NOT explain anything
+    spec2 = json.loads(json.dumps(spec))
+    spec2["attributions"][0]["evidence"] = [{"path": "m.py", "excerpt": "NOT PRESENT"}]
+    substantive2, _f, attr_failures = numerics.build_substantive(
+        spec2, runs, root, case, numerics.inventory_input(root))
+    v2 = {c["metric_id"]: c["verdict"] for c in substantive2["comparisons"]}
+    eq(v2["m1"], "unexplained_deviation", "unresolved attribution does not explain")
+    check(len(attr_failures) >= 1, "unresolved attribution evidence recorded")
+    # an attribution that matches no comparison is an orphan refusal
+    spec3 = json.loads(json.dumps(spec))
+    spec3["attributions"].append({"method_id": "M99", "metric_id": "MISSING",
+                                  "cause": "data", "explanation": "x",
+                                  "evidence": [{"path": "m.py", "excerpt": "0.5"}]})
+    substantive3, _f, _a = numerics.build_substantive(
+        spec3, runs, root, case, numerics.inventory_input(root))
+    check(any(r["kind"] == "attribution_orphan" for r in substantive3["refusals"]),
+          "orphan attribution is refused, not silently kept")
+
+
+def test_no_reference(tmp):
+    case = {"case_id": "c"}
+    spec = {"case_id": "c",
+            "methods": [{"method_id": "M1",
+                         "invoke": {"mode": "direct", "module": "m.py", "callable": "solve"},
+                         "params": [], "outputs": [{"metric_id": "m1", "path": "/a",
+                                                    "reduce": "identity"}]}],
+            "metrics": [{"metric_id": "m1", "name": "m1", "claimed_value": None,
+                         "claimed_evidence": []}],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = make_case(tmp, "noref", case, spec, {"m.py": "def solve():\n    return {'a': 1.0}\n"})
+    run_cli(["run", "--input", root, "--spec", root + "/spec.json",
+                     "--work", root + "/work", "--output", root + "/out"])
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    substantive, _f, _a = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    eq(substantive["comparisons"][0]["verdict"], "no_reference", "no claimed value")
+
+
+def test_timeout(tmp):
+    case = {"case_id": "c"}
+    spec = {"case_id": "c",
+            "methods": [{"method_id": "M1",
+                         "invoke": {"mode": "direct", "module": "m.py", "callable": "solve",
+                                    "timeout_seconds": 1},
+                         "params": [], "outputs": [{"metric_id": "m1", "path": "/a",
+                                                    "reduce": "identity"}]}],
+            "metrics": [{"metric_id": "m1", "name": "m1", "claimed_value": 1.0,
+                         "claimed_evidence": [{"path": "m.py", "excerpt": "a"}],
+                         "tolerance": {"kind": "absolute", "value": 0.1,
+                                       "evidence": [{"path": "m.py", "excerpt": "a"}]}}],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    code = ("import time\n"
+            "def solve():\n    time.sleep(5)\n    return {'a': 1.0}\n")
+    root = make_case(tmp, "timeout", case, spec, {"m.py": code})
+    proc = run_cli(["run", "--input", root, "--spec", root + "/spec.json",
+                     "--work", root + "/work", "--output", root + "/out"])
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    eq(runs["M1"]["status"], "timeout", "slow candidate times out as data")
+    eq(proc.returncode, 1, "run exits 1 when nothing succeeds")
+    substantive, _f, _a = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    eq(substantive["comparisons"][0]["verdict"], "not_run", "timeout gives not_run")
+
+
+# ---------------------------------------------------------------------------
+# 4. End-to-end on the bundled synthetic example
+# ---------------------------------------------------------------------------
+
+def test_example_e2e(tmp):
+    example = os.path.join(PKG, "examples", "synthetic-numerics")
+    work = os.path.join(tmp, "ex_work")
+    out = os.path.join(tmp, "ex_out")
+    p = run_cli(["inspect", "--input", example, "--out", os.path.join(work, "inspect.json")])
+    eq(p.returncode, 0, "example inspect exit 0")
+    p = run_cli(["prepare", "--input", example, "--work", work, "--output", out])
+    eq(p.returncode, 0, "example prepare exit 0")
+    shutil.copy(os.path.join(example, "spec.json"), os.path.join(work, "spec.json"))
+    p = run_cli(["run", "--input", example, "--work", work, "--output", out])
+    eq(p.returncode, 0, "example run exit 0")
+    p = run_cli(["finalize", "--input", example, "--work", work, "--output", out])
+    eq(p.returncode, 0, "example finalize exit 0")
+    p = run_cli(["validate", "--input", example, "--work", work, "--output", out])
+    eq(p.returncode, 0, "example validate exit 0")
+    result = json.load(open(os.path.join(out, "result.json")))
+    eq(result["case_id"], "case-synthetic-numerics-001", "example case_id preserved")
+    contract = json.load(open(os.path.join(example, "case.json")))["output_contract"]
+    for field in contract["required"]:
+        check(field in result and result[field] not in (None, "", [], {}),
+              "example contract required field %r populated" % field)
+    extra = set(result) - set(contract["properties"]) - {"case_id"}
+    eq(extra, set(), "additionalProperties=false respected")
+    verdicts = {(c["method_id"], c["metric_id"]): c["verdict"]
+                for c in result["comparisons"]}
+    eq(verdicts[("M01", "MET01")], "within_tolerance", "example RK4 within tolerance")
+    eq(verdicts[("M02", "MET01")], "explained_deviation", "example Heun explained")
+    eq(verdicts[("M01", "MET02")], "unexplained_deviation", "example runtime unexplained")
+    eq(verdicts[("M01", "MET03")], "within_tolerance", "example step count within")
+    eq(len(result["deviations"]["explained"]), 1, "example explained count")
+    eq(len(result["deviations"]["unexplained"]), 2, "example unexplained count")
+    check(any(r["kind"] == "material_missing" for r in result["refusals"]),
+          "example missing material recorded")
+    check(any(r["kind"] == "environment_mismatch" for r in result["refusals"]),
+          "example environment mismatch recorded")
+    text = open(os.path.join(out, "result.json"), encoding="utf-8").read()
+    check("NaN" not in text and "Infinity" not in text, "example result has no NaN/Infinity")
+    # deterministic re-finalize
+    p = run_cli(["finalize", "--input", example, "--work", work, "--output", out])
+    again = open(os.path.join(out, "result.json"), encoding="utf-8").read()
+    eq(again, text, "example finalize is deterministic")
+
+
+# ---------------------------------------------------------------------------
+# 5. Contract adaptation edge cases
+# ---------------------------------------------------------------------------
+
+def test_contract_adaptation(tmp):
+    case = {"case_id": "c9",
+            "output_contract": {
+                "type": "object", "additionalProperties": False,
+                "required": ["case_id", "status", "nested"],
+                "properties": {
+                    "case_id": {"type": "string"},
+                    "status": {"type": "string"},
+                    "nested": {"type": "object", "required": ["left"],
+                               "properties": {"left": {"type": "string"},
+                                              "right": {"type": "number"}}},
+                }}}
+    spec = {"case_id": "c9", "methods": [], "metrics": [],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = make_case(tmp, "con", case, spec, {})
+    runs = {}
+    substantive, _f, _a = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    eq(substantive["status"]["state"], "refused", "empty pipeline refuses")
+    result, mapping = numerics.build_result(substantive, case["output_contract"], "/output_contract")
+    eq(result["case_id"], "c9", "adaptation case_id")
+    check(set(result) <= {"case_id", "status", "nested"},
+          "adaptation emits only declared fields")
+    eq(result["status"], "partial",
+       "unmapped required field forces partial in the emitted contract")
+    check("_unmapped_required" in mapping, "unmapped nested required recorded")
+    check(any("nested/left" in m for m in mapping["_unmapped_required"]),
+          "nested required path reported")
+    # default shape when no contract
+    result2, mapping2 = numerics.build_result(substantive, None, None)
+    check("_default" in mapping2, "default shape used without contract")
+    check("comparisons" in result2, "default shape has comparisons")
+
+
+# ---------------------------------------------------------------------------
+# 6. Failure policy
+# ---------------------------------------------------------------------------
+
+def test_failures(tmp):
+    # malformed case.json: inspect exits 2, finalize still writes a partial result
+    root = os.path.join(tmp, "malformed")
+    write(os.path.join(root, "case.json"), "{not valid json")
+    p = run_cli(["inspect", "--input", root, "--out", os.path.join(root, "i.json")])
+    eq(p.returncode, 2, "malformed case exits 2")
+    p = run_cli(["finalize", "--input", root, "--work", root + "/work",
+                 "--output", root + "/out"])
+    eq(p.returncode, 2, "finalize without spec exits 2")
+    result = json.load(open(os.path.join(root, "out", "result.json")))
+    check(result.get("status") == "partial", "malformed case leaves partial result")
+    # missing case.json entirely
+    root2 = os.path.join(tmp, "nocase")
+    os.makedirs(root2, exist_ok=True)
+    p = run_cli(["inspect", "--input", root2, "--out", os.path.join(root2, "i.json")])
+    eq(p.returncode, 0, "missing case.json is tolerated by inspect")
+    # no methods -> refused
+    root3 = make_case(tmp, "nomethods",
+                      {"case_id": "z"},
+                      {"case_id": "z", "methods": [], "metrics": [],
+                       "materials_checklist": [], "environment_claims": [],
+                       "attributions": [], "policy": {}}, {})
+    p = run_cli(["run", "--input", root3, "--spec", root3 + "/spec.json",
+                     "--work", root3 + "/work", "--output", root3 + "/out"])
+    eq(p.returncode, 0, "run with no methods is a no-op")
+    p = run_cli(["finalize", "--input", root3, "--spec", root3 + "/spec.json",
+                 "--work", root3 + "/work", "--output", root3 + "/out"])
+    result = json.load(open(os.path.join(root3, "out", "result.json")))
+    eq(result["status"], "refused", "no comparable metric refuses")
+
+
+def test_spec_validation(tmp):
+    spec = {"methods": [{"method_id": "M1", "invoke": {}, "params": [
+        {"name": "x", "value": 1, "source_kind": "bogus"}]}],
+        "metrics": [{"metric_id": "m1"}],
+        "attributions": [{"cause": "made_up", "method_id": "M1", "metric_id": "m1"}]}
+    errors, warnings = numerics.validate_spec(spec, tmp, {})
+    check(any("invoke.module" in e for e in errors), "spec validation flags missing module")
+    check(any("bogus" in w for w in warnings), "spec validation warns on bad source_kind")
+    check(any("made_up" in w for w in warnings), "spec validation warns on bad cause")
+    errors, warnings = numerics.validate_spec({"methods": []}, tmp, {})
+    check(any("non-empty" in e for e in errors), "spec validation requires methods")
+
+
+def test_material_discovery(tmp):
+    root = os.path.join(tmp, "disc")
+    write(os.path.join(root, "methods", "a.py"),
+          '"""Doc."""\nimport math\n\ndef solve(N=1):\n    return N\n\nclass Helper:\n    pass\n')
+    write(os.path.join(root, "paper.md"), "# Title\n")
+    materials = numerics.inventory_input(root)
+    modules = numerics.discover_python_modules(materials)
+    eq(len(modules), 1, "one python module discovered")
+    eq(modules[0]["functions"][0]["name"], "solve", "function discovered")
+    eq(modules[0]["classes"], ["Helper"], "class discovered")
+    check("math" in modules[0]["imports"], "import discovered")
+    eq(modules[0]["docstring"], "Doc.", "docstring discovered")
+
+
+def test_edge_cases(tmp):
+    # adapter mode can import a supplied module from the input dir
+    root = os.path.join(tmp, "adapter")
+    write(os.path.join(root, "materials", "wrapped.py"),
+          "def raw(x):\n    return {'errs': [abs(v - 1.0) for v in x]}\n")
+    write_json(os.path.join(root, "materials", "x.json"), [3, 1, 1])
+    write(os.path.join(root, "work", "adapter.py"),
+          "from wrapped import raw\n\ndef run(params=None, data=None):\n    return raw(data)\n")
+    write_json(os.path.join(root, "case.json"), {"case_id": "edge"})
+    write_json(os.path.join(root, "work", "spec.json"), {
+        "case_id": "edge",
+        "methods": [{"method_id": "M1",
+                     "invoke": {"mode": "adapter", "module": "adapter.py",
+                                "callable": "run",
+                                "inputs": [{"name": "data",
+                                            "path": "materials/x.json",
+                                            "loader": "json"}]},
+                     "params": [],
+                     "outputs": [{"metric_id": "ME1", "path": "/errs",
+                                  "reduce": "max"}]}],
+        "metrics": [{"metric_id": "ME1", "name": "maxerr", "claimed_value": 2.0,
+                     "claimed_evidence": [{"path": "materials/x.json", "excerpt": "3"}],
+                     "tolerance": {"kind": "absolute", "value": 0.0,
+                                   "evidence": [{"path": "materials/x.json", "excerpt": "3"}]}}],
+        "materials_checklist": [], "environment_claims": [], "attributions": [],
+        "policy": {}})
+    proc = run_cli(["run", "--input", root, "--work", root + "/work",
+                    "--output", root + "/out"])
+    eq(proc.returncode, 0, "adapter mode runs when it can import supplied code")
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    eq(runs["M1"]["metrics"]["ME1"], 2.0, "adapter metric measured")
+
+    # no runs.json -> every comparison is not_run, state refused
+    root2 = os.path.join(tmp, "noruns")
+    write_json(os.path.join(root2, "case.json"), {"case_id": "nr"})
+    write_json(os.path.join(root2, "work", "spec.json"), {
+        "case_id": "nr",
+        "methods": [{"method_id": "M1",
+                     "invoke": {"mode": "direct", "module": "m.py", "callable": "solve"},
+                     "params": [],
+                     "outputs": [{"metric_id": "ME1", "path": "/a", "reduce": "identity"}]}],
+        "metrics": [{"metric_id": "ME1", "name": "a", "claimed_value": 1.0,
+                     "claimed_evidence": [{"path": "m.py", "excerpt": "a"}],
+                     "tolerance": {"kind": "absolute", "value": 0.1,
+                                   "evidence": [{"path": "m.py", "excerpt": "a"}]}}],
+        "materials_checklist": [], "environment_claims": [], "attributions": [],
+        "policy": {}})
+    write(os.path.join(root2, "m.py"), "def solve():\n    return {'a': 1.0}\n")
+    run_cli(["finalize", "--input", root2, "--work", root2 + "/work",
+             "--output", root2 + "/out"])
+    result = json.load(open(os.path.join(root2, "out", "result.json")))
+    eq(result["comparisons"][0]["verdict"], "not_run", "no runs.json yields not_run")
+    eq(result["status"], "refused", "no runs.json refuses")
+
+    # binary material -> locator_only, never a false exact match
+    root3 = os.path.join(tmp, "binary")
+    os.makedirs(os.path.join(root3, "materials"), exist_ok=True)
+    with open(os.path.join(root3, "materials", "p.pdf"), "wb") as handle:
+        handle.write(b"%PDF-1.4\n" + b"\x00\x01\x02\x03" * 50)
+    verdict = numerics.resolve_evidence(root3, {}, {
+        "path": "materials/p.pdf", "locator": "p3", "excerpt": "anything"})
+    eq(verdict["level"], "locator_only", "binary material is locator_only")
+    check(verdict["verified"], "binary material is retained, not rejected")
+    modules = numerics.discover_python_modules(numerics.inventory_input(root3))
+    eq(modules, [], "binary material is not parsed as python")
+
+    # module path escaping the input/work dirs is refused
+    root4 = os.path.join(tmp, "escape")
+    write(os.path.join(root4, "case.json"), "{\"case_id\": \"esc\"}\n")
+    write(os.path.join(tmp, "outside.py"), "def solve():\n    return {'a': 1.0}\n")
+    write_json(os.path.join(root4, "work", "spec.json"), {
+        "case_id": "esc",
+        "methods": [{"method_id": "M1",
+                     "invoke": {"mode": "direct", "module": "../outside.py",
+                                "callable": "solve"},
+                     "params": [],
+                     "outputs": [{"metric_id": "ME1", "path": "/a", "reduce": "identity"}]}],
+        "metrics": [], "materials_checklist": [], "environment_claims": [],
+        "attributions": [], "policy": {}})
+    run_cli(["run", "--input", root4, "--work", root4 + "/work", "--output", root4 + "/out"])
+    runs = json.load(open(os.path.join(root4, "work", "runs.json")))
+    eq(runs["M1"]["status"], "missing_module", "module path escaping input is refused")
+
+    # unknown tolerance kind is warned about, not silently mis-applied
+    errors, warnings = numerics.validate_spec({
+        "methods": [{"method_id": "M",
+                     "invoke": {"mode": "direct", "module": "m.py", "callable": "f"},
+                     "params": [], "outputs": []}],
+        "metrics": [{"metric_id": "X",
+                     "tolerance": {"kind": "percent", "value": 5}}]}, tmp, {})
+    check(any("percent" in w for w in warnings), "unknown tolerance kind is warned")
+
+
+# ---------------------------------------------------------------------------
+# Runner
+# ---------------------------------------------------------------------------
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="numerics_tests_")
+    started = time.time()
+    try:
+        test_contract()
+        test_evidence(tmp)
+        test_reducers(tmp)
+        test_comparison_logic(tmp)
+        test_explained_and_unexplained(tmp)
+        test_no_reference(tmp)
+        test_timeout(tmp)
+        test_example_e2e(tmp)
+        test_contract_adaptation(tmp)
+        test_failures(tmp)
+        test_spec_validation(tmp)
+        test_material_discovery(tmp)
+        test_edge_cases(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    elapsed = time.time() - started
+    print("checks: %d passed, %d failed (%.1fs)" % (PASS, FAIL, elapsed))
+    if FAIL:
+        for failure in FAILURES:
+            print("  - %s" % failure)
+        print("self_test: FAIL")
+        return 1
+    print("self_test: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,81 @@
+{
+  "case_id": "case-synthetic-numerics-001",
+  "task_summary": "Run the two candidate integrators (RK4, Heun), check every parameter against the paper, and compare measured metrics with the declared values and tolerances.",
+  "methods": [
+    {
+      "method_id": "M01",
+      "name": "Runge-Kutta 4",
+      "candidate_kind": "candidate_package",
+      "invoke": {"mode": "direct", "module": "materials/methods/rk4.py", "callable": "solve", "inputs": [], "seed": 0, "timeout_seconds": 60},
+      "params": [
+        {"name": "N", "value": 1000, "unit": "steps", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]}
+      ],
+      "outputs": [
+        {"metric_id": "MET01", "path": "/final", "reduce": "identity"},
+        {"metric_id": "MET02", "path": "/runtime_seconds", "reduce": "identity"},
+        {"metric_id": "MET03", "path": "/steps", "reduce": "identity"}
+      ],
+      "evidence": [{"path": "materials/methods/rk4.py", "locator": "module docstring", "excerpt": "explicit fourth-order Runge-Kutta integrator"}]
+    },
+    {
+      "method_id": "M02",
+      "name": "Heun 2",
+      "candidate_kind": "candidate_package",
+      "invoke": {"mode": "direct", "module": "materials/methods/heun.py", "callable": "solve", "inputs": [], "seed": 0, "timeout_seconds": 60},
+      "params": [
+        {"name": "N", "value": 1000, "unit": "steps", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]}
+      ],
+      "outputs": [
+        {"metric_id": "MET01", "path": "/final", "reduce": "identity"},
+        {"metric_id": "MET02", "path": "/runtime_seconds", "reduce": "identity"},
+        {"metric_id": "MET03", "path": "/steps", "reduce": "identity"}
+      ],
+      "evidence": [{"path": "materials/methods/heun.py", "locator": "module docstring", "excerpt": "Second-order Heun integrator"}]
+    }
+  ],
+  "metrics": [
+    {"metric_id": "MET01", "name": "final_value", "unit": "1",
+     "claimed_value": 0.9428256,
+     "claimed_evidence": [{"path": "materials/paper.md", "locator": "Reported result", "excerpt": "y(5) = 0.9428256"}],
+     "tolerance": {"kind": "relative", "value": 0.0000001, "source_kind": "case_declared",
+                   "evidence": [{"pointer": "/tolerances/final_value", "excerpt": "relative"}]}},
+    {"metric_id": "MET02", "name": "runtime_seconds", "unit": "s",
+     "claimed_value": 0.12,
+     "claimed_evidence": [{"path": "materials/paper.md", "locator": "Reported result", "excerpt": "The reference runtime is 0.12 s"}],
+     "tolerance": {"kind": "relative", "value": 0.5, "source_kind": "case_declared",
+                   "evidence": [{"pointer": "/tolerances/runtime_seconds", "excerpt": "relative"}]}},
+    {"metric_id": "MET03", "name": "step_count", "unit": "steps",
+     "claimed_value": 1000,
+     "claimed_evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}],
+     "tolerance": {"kind": "absolute", "value": 0, "source_kind": "case_declared",
+                   "evidence": [{"pointer": "/tolerances/step_count", "excerpt": "absolute"}]}}
+  ],
+  "parameters_policy": {"conflict_rule": "paper_over_code_default"},
+  "materials_checklist": [
+    {"item": "paper.md", "kind": "document", "status": "located",
+     "evidence": [{"path": "materials/paper.md", "locator": "title", "excerpt": "A fourth-order Runge-Kutta study"}]},
+    {"item": "materials/methods/rk4.py", "kind": "code", "status": "located",
+     "evidence": [{"path": "materials/methods/rk4.py", "locator": "docstring", "excerpt": "Candidate A"}]},
+    {"item": "materials/methods/heun.py", "kind": "code", "status": "located",
+     "evidence": [{"path": "materials/methods/heun.py", "locator": "docstring", "excerpt": "Candidate B"}]},
+    {"item": "reference_dataset.csv", "kind": "data", "status": "missing",
+     "note": "declared by the paper but not present in the case materials",
+     "evidence": [{"path": "materials/paper.md", "locator": "closing note", "excerpt": "reference_dataset.csv accompanies this note"}]}
+  ],
+  "environment_claims": [
+    {"field": "python", "claimed_value": "3.9",
+     "evidence": [{"path": "materials/paper.md", "locator": "closing note", "excerpt": "produced with Python 3.9"}]}
+  ],
+  "attributions": [
+    {"method_id": "M02", "metric_id": "MET01", "cause": "method_inherent",
+     "explanation": "Heun is a second-order scheme, so it cannot reach the fourth-order reference value inside a 1e-6 relative tolerance at this step size.",
+     "confidence": "moderate",
+     "evidence": [
+       {"path": "materials/methods/heun.py", "locator": "module docstring", "excerpt": "Second-order Heun integrator"},
+       {"path": "materials/paper.md", "locator": "Reported result", "excerpt": "Lower-order schemes were not considered in this study."}
+     ]}
+  ],
+  "policy": {"determinism_repeats": 1, "timeout_seconds": 60, "default_tolerance": null}
+}
