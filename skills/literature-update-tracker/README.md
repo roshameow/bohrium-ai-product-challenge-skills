@@ -50,8 +50,10 @@ Each batch resumes exactly after the committed watermark.
 
 ## Try the examples
 
-The package ships one explicit synthetic example and three synthetic fixtures.
-Nothing in them is real literature or an official case.
+The package ships one explicit synthetic example. Nothing in it is real
+literature or an official case. The behaviour suite generates its own
+synthetic multi-window material in a throwaway directory, so no fixture
+files ship.
 
 ```bash
 python3 /skills/weekly-skill/scripts/tracker.py run \
@@ -132,8 +134,8 @@ A mismatch is a real defect, not a warning to ignore.
   checksum, locator, raw hash, normalization, identity, event, alert and
   delivery references.
 
-Details: `METHOD.md`, `references/dedup-and-identity.md`,
-`references/source-profiles.md`.
+Details: `METHOD.md` (algorithm and every rule, with the normalization and
+source-profile reference tables in sections 16-17).
 
 ## Honest limits
 
@@ -168,16 +170,16 @@ SKILL.md  README.md  METHOD.md  OUTPUT_CONTRACT.md  SUBMISSION.md
 VALIDATION.md  GITHUB_URL.txt
 scripts/      tracker.py engine.py identity.py snapshot.py normalize.py
               state.py contract.py replay.py serial.py
-references/   dedup-and-identity.md source-profiles.md
 examples/     minimal-example.md synthetic-two-windows/
-tests/        run_tests.py validate_package.py fixtures/
+tests/        run_tests.py validate_package.py resource_guard.py
 ```
 
 ## Self-validation
 
 ```bash
-python3 tests/run_tests.py
-python3 tests/validate_package.py
+python3 tests/run_tests.py         # deterministic behaviour suite (68 checks)
+python3 tests/validate_package.py  # packaging limits and hygiene
+python3 tests/resource_guard.py    # 10-file corpus under a 150 MB / time cap
 ```
 
 Both are deterministic, bounded and write only to temporary directories.

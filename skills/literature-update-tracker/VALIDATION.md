@@ -1,69 +1,82 @@
 # Validation record
 
-Validation date: 2026-12-10 (UTC). Environment: Python 3.12.7 on macOS,
+Validation date: 2026-12-13 (local, +08:00). Environment: Python 3.12 on macOS;
 standard library only. No network access was used.
 
-Scope: local synthetic behavior and package integrity only. No official fixed
-case, baseline result, hidden-case score, global coverage, or live “latest
-literature” claim is made.
+Scope: local synthetic behaviour, resource ceilings and package integrity only.
+No official fixed case, baseline result, hidden-case score, global coverage, or
+live "latest literature" claim is made.
 
 ## Commands
 
 From the package root:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -B tests/run_tests.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B tests/validate_package.py
-PYTHONDONTWRITEBYTECODE=1 python3 -B scripts/tracker.py --help
+PYTHONDONTWRITEBYTECODE=1 python3 -B tests/run_tests.py        # behaviour suite
+PYTHONDONTWRITEBYTECODE=1 python3 -B tests/validate_package.py # limits + hygiene
+PYTHONDONTWRITEBYTECODE=1 python3 -B tests/resource_guard.py   # memory/time ceiling
 ```
 
-## Behavior suite
+## Behaviour suite
 
 Observed final result:
 
 ```text
-checks: 150 passed, 0 failed, 150 total
-groups: C=7, D=2, E=2, F=5, I=10, K=11, L=7, M=68, N=19, R=7, S=3, T=9
-self_test: PASS (contract, windows, identity, chains, backfill, alerts, ledger, replay, idempotency, determinism)
+checks: 68 passed, 0 failed, 68 total
+self_test: PASS
 ```
 
-Coverage by group:
+Coverage:
 
-| Group | Checks | Coverage |
-|---|---:|---|
-| M | 68 | Five realistic windows; half-open boundary; cross-source duplicate; DOI normalization; malformed row retention; late indexing; preprint→published→correction→retraction; failed source plus explicit retry recovery; empty window; alerts/digest; ledger links; per-window query plans; replay; no-op rerun; recompute without duplicate delivery; no-change sentinel excluded from contract changes; aggregate chain retains later nodes |
-| D | 2 | Byte determinism for identical input/policy/`--run-at`; stable unique event IDs |
-| C | 7 | Cooldown suppression and retained evidence |
-| R | 7 | Conflicting identifiers remain separate/manual review |
-| L | 7 | Lookback overlap and display timezone without UTC membership drift |
-| F | 5 | Honest derived-window fallback when no boundary is supplied |
-| E | 2 | Embedded `sources` maps retain source names and deduplicate corroborating rows |
-| N | 19 | DOI/arXiv/PMID/PMCID/date/title/type normalization |
-| I | 10 | Conservative identity, explicit correction relation, UID stability, preprint DOI→journal DOI family, conflict blocking, and prevention of false retry labels on future normal rows |
-| K | 11 | Plain/fields/JSON-Schema contracts, enum status mapping, strict extra keys, nested item requirements, aliases such as `caseId`/`run_status`, and fail-closed unsupported schema composition |
-| T | 9 | Two-phase stage/promote, token mismatch, stale-stage recovery, and exactly one lifecycle `create` entry |
-| S | 3 | No network clients and no bytecode/cache artifacts |
+| Area | What is checked |
+|---|---|
+| Shipped example | two windows, three real changes, preprint then journal version in one family, exact `case_id`, strict contract, `validate` valid, `replay` id-identical, re-run is a no-op |
+| Rich multi-window (generated) | `new_work`, `preprint_to_published`, `correction`, `retraction`, `late_index_backfill`, explicit failed-source `partial`, labelled `retry_backfill` that clears the matching debt, half-open window boundary, every event resolves to a ledger row, contract still validates |
+| Determinism | `result.json`, `change_events.jsonl`, `windows.json`, `evidence_ledger.jsonl` byte-identical across two runs with the same input and `--run-at` |
+| Fallback + lifecycle | derived-window labelling, `status`, `pause`/`resume` audit |
+| Normalization units | DOI/arXiv/PMID/PMCID/instant/date-parts/title-key/version-rank/type classification |
+| Identity units | shared-key auto-merge, conflict blocking, conservative title review, correction relation, uid stability, preprint↔journal family, no false retry label |
+| Contract units | JSON-Schema/fields/aliases, enum mapping, strict extra keys, unmappable required field reported not fabricated, unsupported composition fails closed |
+| Static guarantees | no network client imported, no bytecode/cache, valid frontmatter, no `*.sha256` in the package |
+
+## Resource guard
+
+A 10-file corpus is generated in a throwaway directory (a Crossref response with
+300 items, a 120-row CSV, a 200-record JSON export, single-row preprint /
+Europe PMC / publisher / retry materials, a methods note and a text excerpt),
+then the real pipeline `run -> validate -> replay` runs in a child process under
+a hard 150 MB ceiling with a watchdog and deadline.
+
+```text
+resource-guard: PASS — files=10 bytes=748502 rc=0 peak=104.8 MB (cap 150 MB) 1.2s
+```
+
+Memory scales approximately linearly with supplied record count (~0.15 MB per
+record in the live structures). The per-material record cap was lowered to 2000
+so a single oversized source response cannot inflate peak memory; the
+organizer's fixed cases (nine documents) are far below that. Reaching the cap is
+reported as a material warning and forces an honest `partial` status.
 
 ## Package validator
 
-Observed final result before handoff:
+Observed result:
 
 ```text
-files: 41 / 50
-bytes: 477977 / 2097152
-largest: scripts/tracker.py = 99461 bytes
+files: 22 / 50
+bytes: 430223 / 2097152 (largest scripts/tracker.py = 99461 bytes)
 package_valid: PASS
 ```
 
 The validator checks:
 
 - at most 50 UTF-8 text files, 500 KB per file, 2 MB total;
+- only platform-accepted text suffixes; `.jsonl`, `.ndjson`, `.sha256` and
+  binary document suffixes are rejected outright (the exact cause of two earlier
+  precheck failures of this package);
 - no symlinks, `__pycache__`, `.pyc`, or `.pyo`;
-- valid Skill frontmatter and required runtime paths;
-- required docs, scripts, references, examples, fixtures, and tests;
-- JSON/JSONL integrity, with one explicitly intentional malformed fixture line;
-- in-memory Python compilation;
-- the full behavior suite in a bounded subprocess;
+- valid `SKILL.md` frontmatter and the required runtime paths;
+- every JSON file parses; every Python source compiles in memory;
+- the full behaviour suite passes without writing inside the package;
 - common credential-shaped strings and private-key blocks.
 
 The validator prints live byte values, so rerun it after any edit instead of
@@ -72,40 +85,38 @@ relying on the snapshot above.
 ## Additional smoke checks
 
 ```bash
-python3 -B scripts/tracker.py inspect \
-  --input-dir tests/fixtures/multiwindow --out /tmp/lut-inspection.json
-python3 -B scripts/tracker.py run \
-  --input-dir examples/synthetic-two-windows \
-  --work-dir /tmp/lut-demo/work --out-dir /tmp/lut-demo/out \
-  --run-at 2026-05-18T01:00:00Z
-python3 -B scripts/tracker.py validate \
-  --input-dir examples/synthetic-two-windows \
-  --result /tmp/lut-demo/out/result.json
-python3 -B scripts/tracker.py replay --out-dir /tmp/lut-demo/out
+python3 -B scripts/tracker.py inspect --input-dir examples/synthetic-two-windows --out /tmp/ii.json
+python3 -B scripts/tracker.py run --input-dir examples/synthetic-two-windows \
+  --work-dir /tmp/lut/work --out-dir /tmp/lut/out --run-at 2026-05-18T01:00:00Z
+python3 -B scripts/tracker.py validate --result /tmp/lut/out/result.json \
+  --input-dir examples/synthetic-two-windows
+python3 -B scripts/tracker.py replay --out-dir /tmp/lut/out
 ```
 
-Expected from the packaged synthetic example: two committed windows, three real
-changes, two deliveries, valid contract output, and replay with no differences.
+Expected: two committed windows, three real changes, two deliveries,
+`"valid": true`, and `{"ok": true, "windows": 2, "replayable": true,
+"differences": []}`.
 
 ## Verified boundaries
 
 Verified locally:
 
-- stateful snapshots, monotonic global and per-source watermarks;
-- stable UTC half-open windows and explicit display timezone;
+- stateful snapshots with monotonic global and per-source watermarks;
+- stable UTC half-open windows and an explicit display timezone;
 - conservative identity plus visible version/correction/retraction chains;
-- late-index and explicit retry-backfill labeling;
-- retry recovery clears only the matching failed range;
+- late-index and explicit retry-backfill labelling, clearing only the matching
+  failed range;
 - deterministic alert suppression/digest and delivery idempotency;
-- material→record→normalization→identity→event→alert→delivery ledger;
-- frozen-window replay through resulting state digest;
-- strict common output-contract shapes and honest partial/failure behavior.
+- material → record → normalization → identity → event → alert → delivery ledger;
+- frozen-window replay through the resulting state digest;
+- strict common output-contract shapes and honest partial/failure behaviour;
+- bounded memory and time on a generated multi-source corpus.
 
 Not verified or claimed:
 
 - the three official cases or an official score;
 - baseline-Agent or whiteboard gain;
-- live database behavior or global recall;
+- live database behaviour or global recall;
 - PDF/OCR/XML/RIS/BibTeX extraction beyond checksum inventory;
 - real email/chat delivery (the package writes a digest and delivery ledger);
 - public accessibility of `GITHUB_URL.txt` before a future release.
@@ -119,5 +130,7 @@ Not verified or claimed:
 - Year/month-only publication dates cannot support a newly-published claim.
 - Unsupported advanced JSON Schema constructs such as `$ref`/`oneOf` fail
   closed and require manual contract mapping.
+- Peak memory grows with record count; the 2000-record per-material cap bounds
+  the worst case and is reported when reached.
 - Scheduling and external notification transports are deliberately outside this
   offline Skill; lifecycle and delivery records are implemented locally.

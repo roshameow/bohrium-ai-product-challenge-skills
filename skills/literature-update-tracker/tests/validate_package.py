@@ -7,16 +7,15 @@
 Checks enforced here (not in prose):
 
 * at most 50 UTF-8 text files, 500 KB each, 2 MB in total;
-* every file decodes as UTF-8 and uses an allowed text suffix;
-* no symbolic links and no bytecode/`__pycache__` artifacts;
-* required package files exist and JSON/JSONL files parse;
-* `SKILL.md` has valid YAML frontmatter with a usable name and description;
+* every shipped file decodes as UTF-8 and uses a platform-accepted text
+  suffix (the platform precheck rejects ``.jsonl``/``.ndjson`` and ``.sha256``
+  as unsupported Skill resources, so their presence is an error here too);
+* no symbolic links and no bytecode/``__pycache__`` artifacts;
+* required package files exist and every JSON file parses;
+* ``SKILL.md`` has valid YAML frontmatter with a usable name and description;
 * every Python source compiles in memory;
 * the behaviour suite passes without writing inside the package;
 * no credential-shaped string is present.
-
-The validator is read-only with respect to the package except for running the
-test suite, which it verifies leaves the file set unchanged.
 """
 
 from __future__ import annotations
@@ -33,8 +32,13 @@ PKG = os.path.dirname(HERE)
 MAX_FILES = 50
 MAX_FILE_BYTES = 500 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
-ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".py", ".yaml", ".yml",
-                    ".csv", ".tsv"}
+# Suffixes the Playground precheck has accepted for Skill resources. ``.jsonl``
+# and ``.ndjson`` are deliberately absent: the platform rejects them, which is
+# exactly what invalidated two earlier attempts of this package.
+ALLOWED_SUFFIXES = {".md", ".txt", ".json", ".py", ".yaml", ".yml", ".csv",
+                    ".tsv"}
+FORBIDDEN_SUFFIXES = {".jsonl", ".ndjson", ".sha256", ".pdf", ".docx", ".pptx",
+                      ".zip", ".png", ".jpg", ".jpeg", ".gif", ".pyc", ".pyo"}
 REQUIRED_FILES = [
     "SKILL.md",
     "README.md",
@@ -54,7 +58,9 @@ REQUIRED_FILES = [
     "scripts/serial.py",
     "tests/run_tests.py",
     "tests/validate_package.py",
+    "tests/resource_guard.py",
     "examples/minimal-example.md",
+    "examples/synthetic-two-windows/case.json",
 ]
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache"}
 
@@ -92,7 +98,6 @@ def size_of(path):
 
 def check_limits(files):
     errors = []
-    warnings = []
     total = sum(size_of(full) for _rel, full in files)
     if len(files) > MAX_FILES:
         errors.append("file count %d exceeds %d" % (len(files), MAX_FILES))
@@ -109,7 +114,7 @@ def check_limits(files):
             "limits": {"max_files": MAX_FILES,
                        "max_file_bytes": MAX_FILE_BYTES,
                        "max_total_bytes": MAX_TOTAL_BYTES},
-            "largest": largest[:5]}, errors, warnings
+            "largest": largest[:5]}, errors
 
 
 def check_files(files):
@@ -121,6 +126,10 @@ def check_files(files):
             errors.append("symlink not allowed: %s" % rel)
             continue
         suffix = os.path.splitext(rel)[1].lower()
+        if suffix in FORBIDDEN_SUFFIXES:
+            errors.append("%s has a platform-rejected suffix %r "
+                          "(unsupported Skill resource)" % (rel, suffix))
+            continue
         if suffix not in ALLOWED_SUFFIXES:
             errors.append("%s has a non-text suffix %r" % (rel, suffix))
             continue
@@ -143,32 +152,13 @@ def check_files(files):
                 json.loads(text)
             except ValueError as exc:
                 errors.append("%s is not valid JSON: %s" % (rel, exc))
-        elif suffix == ".jsonl":
-            for number, line in enumerate(text.splitlines(), 1):
-                if not line.strip():
-                    continue
-                try:
-                    json.loads(line)
-                except ValueError as exc:
-                    if rel.startswith("tests/fixtures/"):
-                        # Fixtures deliberately ship broken lines so the suite
-                        # can prove malformed rows are retained, not dropped.
-                        warnings.append(
-                            "%s line %d is intentionally malformed fixture "
-                            "data (%s)" % (rel, number, exc.__class__.__name__))
-                    else:
-                        errors.append("%s line %d is not valid JSON: %s"
-                                      % (rel, number, exc))
     return texts, errors, warnings
 
 
-def check_required(files, texts):
+def check_required(files):
     rels = {rel for rel, _full in files}
-    errors = []
-    for rel in REQUIRED_FILES:
-        if rel not in rels:
-            errors.append("required file missing: %s" % rel)
-    return errors
+    return ["required file missing: %s" % rel for rel in REQUIRED_FILES
+            if rel not in rels]
 
 
 def parse_frontmatter(text):
@@ -192,10 +182,8 @@ def parse_frontmatter(text):
             key, _, value = line.partition(":")
             key = key.strip()
             value = value.strip()
-            if value in (">", ">-", "|", "|-", ""):
-                data[key] = ""
-            else:
-                data[key] = value.strip("\"'")
+            data[key] = "" if value in (">", ">-", "|", "|-", "") \
+                else value.strip("\"'")
         elif key and line.startswith((" ", "\t")):
             data[key] = (data.get(key, "") + " " + line.strip()).strip()
     return data, None
@@ -209,8 +197,7 @@ def check_skill(texts):
         return ["SKILL.md is missing"], []
     data, problem = parse_frontmatter(text)
     if problem:
-        errors.append(problem)
-        return errors, warnings
+        return [problem], []
     name = data.get("name", "")
     description = data.get("description", "")
     if not re.match(r"^[a-z0-9][a-z0-9-]{1,62}$", name):
@@ -246,16 +233,24 @@ def check_secrets(texts):
     errors = []
     for rel, text in sorted(texts.items()):
         for pattern, label in SECRET_PATTERNS:
-            match = pattern.search(text)
-            if match:
+            if pattern.search(text):
                 errors.append("%s contains a %s-shaped string" % (rel, label))
     return errors
 
 
+def _snapshot():
+    snapshot = set()
+    for dirpath, dirnames, filenames in os.walk(PKG):
+        dirnames[:] = [name for name in dirnames if name != ".git"]
+        for name in filenames:
+            snapshot.add(os.path.relpath(os.path.join(dirpath, name),
+                                         PKG).replace(os.sep, "/"))
+    return snapshot
+
+
 def run_suite():
     errors = []
-    env = dict(os.environ)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
     before = _snapshot()
     try:
         proc = subprocess.run(
@@ -271,35 +266,19 @@ def run_suite():
     elif "self_test: PASS" not in proc.stdout:
         errors.append("behaviour suite did not report self_test: PASS")
     if before != after:
-        added = sorted(after - before)
-        removed = sorted(before - after)
-        errors.append("test run modified the package file set "
-                      "(added=%s removed=%s)" % (added[:5], removed[:5]))
+        errors.append("test run modified the package file set (added=%s removed=%s)"
+                      % (sorted(after - before)[:5], sorted(before - after)[:5]))
     return errors, (proc.stdout or "").strip()
-
-
-def _snapshot():
-    snapshot = set()
-    for dirpath, dirnames, filenames in os.walk(PKG):
-        dirnames[:] = [name for name in dirnames if name != ".git"]
-        for name in filenames:
-            snapshot.add(os.path.relpath(os.path.join(dirpath, name),
-                                         PKG).replace(os.sep, "/"))
-    return snapshot
 
 
 def main():
     json_only = "--json" in sys.argv
     files, dir_problems = walk_package()
-    limits, limit_errors, warnings = check_limits(files)
-    texts, file_errors, more_warnings = check_files(files)
-    warnings.extend(more_warnings)
+    limits, limit_errors = check_limits(files)
+    texts, file_errors, warnings = check_files(files)
 
-    errors = []
-    errors.extend(dir_problems)
-    errors.extend(limit_errors)
-    errors.extend(file_errors)
-    errors.extend(check_required(files, texts))
+    errors = list(dir_problems) + limit_errors + file_errors
+    errors.extend(check_required(files))
     skill_errors, skill_warnings = check_skill(texts)
     errors.extend(skill_errors)
     warnings.extend(skill_warnings)
@@ -309,7 +288,6 @@ def main():
     suite_errors, suite_output = run_suite()
     errors.extend(suite_errors)
 
-    # Re-scan after the suite so a bytecode or temp artifact is caught.
     files_after, dir_after = walk_package()
     errors.extend(dir_after)
     stale = [rel for rel, _full in files_after
@@ -321,20 +299,13 @@ def main():
                       % (len(files), len(files_after)))
 
     report = {
-        "valid": not errors,
-        "errors": errors,
-        "warnings": warnings,
-        "files": len(files_after),
-        "bytes": limits["bytes"],
+        "valid": not errors, "errors": errors, "warnings": warnings,
+        "files": len(files_after), "bytes": limits["bytes"],
         "limits": limits["limits"],
         "largest_files": [{"path": rel, "bytes": size}
                           for size, rel in limits["largest"]],
-        "required_files": len(REQUIRED_FILES),
-        "behaviour_suite": (suite_output.splitlines()[-1]
-                            if suite_output else None),
-        "skill_frontmatter": "parsed",
+        "behaviour_suite": (suite_output.splitlines()[-1] if suite_output else None),
     }
-
     if json_only:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
@@ -345,20 +316,11 @@ def main():
                  limits["largest"][0][1] if limits["largest"] else "-",
                  limits["largest"][0][0] if limits["largest"] else 0))
         print("behaviour suite: %s" % (report["behaviour_suite"] or "not run"))
-        if warnings:
-            print("warnings:")
-            for warning in warnings:
-                print("  - %s" % warning)
-        if errors:
-            print("errors:")
-            for error in errors:
-                print("  - %s" % error)
-            print("package_valid: FAIL")
-        else:
-            print("package_valid: PASS")
-        print(json.dumps({"valid": report["valid"], "files": report["files"],
-                          "bytes": report["bytes"],
-                          "limits": report["limits"]}, ensure_ascii=False))
+        for warning in warnings:
+            print("  warning: %s" % warning)
+        for error in errors:
+            print("  error: %s" % error)
+        print("package_valid: %s" % ("PASS" if report["valid"] else "FAIL"))
     return 0 if report["valid"] else 1
 
 

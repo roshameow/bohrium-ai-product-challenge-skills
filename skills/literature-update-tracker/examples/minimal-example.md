@@ -36,7 +36,7 @@ windows and a `fields`-style output contract:
 
 Materials:
 
-- `materials/day-01/arxiv.jsonl` — one preprint row indexed `2026-05-06T06:00:00Z`.
+- `materials/day-01/arxiv.json` — one preprint row indexed `2026-05-06T06:00:00Z`.
 - `materials/day-02/crossref.json` — a two-item Crossref response declaring
   window `2026-05-11 → 2026-05-18`: the journal version of that same work and an
   unrelated new article.

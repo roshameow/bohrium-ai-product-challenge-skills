@@ -195,6 +195,7 @@ second delivery), `--ignore-pause`, `--run-at ISO`.
 ```bash
 python3 /skills/weekly-skill/tests/run_tests.py        # deterministic behaviour suite
 python3 /skills/weekly-skill/tests/validate_package.py # packaging limits and hygiene
+python3 /skills/weekly-skill/tests/resource_guard.py    # memory/time ceiling on a 10-file corpus
 ```
 
 `VALIDATION.md` records what those checks cover and what remains unverified.
@@ -204,8 +205,6 @@ python3 /skills/weekly-skill/tests/validate_package.py # packaging limits and hy
 - `README.md` — install, usage, artifact map, troubleshooting.
 - `METHOD.md` — the algorithm and every decision rule.
 - `OUTPUT_CONTRACT.md` — input schema, output artifacts, contract adaptation.
-- `references/dedup-and-identity.md` — normalization and identity rules.
-- `references/source-profiles.md` — per-source date semantics and query fields.
+- `METHOD.md` sections 16-17 — normalization/identity and source date semantics.
 - `examples/` — a small explicitly synthetic, runnable two-window example.
-- `tests/fixtures/` — synthetic multi-window, cooldown and review-conflict cases.
-- `tests/run_tests.py`, `tests/validate_package.py` — behaviour and package checks.
+- `tests/run_tests.py`, `tests/validate_package.py`, `tests/resource_guard.py` — behaviour, packaging and resource-limit checks.

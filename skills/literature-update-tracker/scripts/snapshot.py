@@ -41,7 +41,7 @@ from normalize import (
 )
 
 MAX_MATERIAL_BYTES = 8 * 1024 * 1024
-MAX_RECORDS_PER_MATERIAL = 5000
+MAX_RECORDS_PER_MATERIAL = 2000
 RAW_SNIPPET_LIMIT = 400
 
 TEXT_SUFFIXES = {".json", ".jsonl", ".ndjson", ".csv", ".tsv", ".txt", ".md"}
