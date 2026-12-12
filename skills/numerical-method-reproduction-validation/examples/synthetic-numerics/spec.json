@@ -1,20 +1,32 @@
 {
   "case_id": "case-synthetic-numerics-001",
-  "task_summary": "Run the two candidate integrators (RK4, Heun), check every parameter against the paper, and compare measured metrics with the declared values and tolerances.",
+  "task_summary": "Run the two candidate integrators (RK4, Heun), check every parameter against the paper, compare measured metrics with the declared values and tolerances, cross-check the two implementations and study the step-refinement convergence order.",
   "methods": [
     {
       "method_id": "M01",
       "name": "Runge-Kutta 4",
       "candidate_kind": "candidate_package",
+      "justification": "The paper states that the fourth-order Runge-Kutta scheme is used throughout, so M01 is the primary reproduction candidate.",
       "invoke": {"mode": "direct", "module": "materials/methods/rk4.py", "callable": "solve", "inputs": [], "seed": 0, "timeout_seconds": 60},
       "params": [
         {"name": "N", "value": 1000, "unit": "steps", "source_kind": "paper",
-         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]}
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]},
+        {"name": "t_end", "value": 5.0, "unit": "t", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "t in [0, 5]"}]},
+        {"name": "y0", "value": 0.1, "unit": "1", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "y(0) = 0.1"}]}
       ],
       "outputs": [
         {"metric_id": "MET01", "path": "/final", "reduce": "identity"},
         {"metric_id": "MET02", "path": "/runtime_seconds", "reduce": "identity"},
         {"metric_id": "MET03", "path": "/steps", "reduce": "identity"}
+      ],
+      "sweeps": [
+        {"sweep_id": "SW01", "param": "N", "values": [100, 200, 400, 800],
+         "metric_id": "MET01", "reference": 0.9428256185740149,
+         "expected_order": 4,
+         "note": "Step-refinement study: the RK4 error against the closed-form solution should fall as the fourth power of the step size.",
+         "evidence": [{"path": "materials/paper.md", "locator": "Reported result", "excerpt": "y(5) = 0.9428256185740149"}]}
       ],
       "evidence": [{"path": "materials/methods/rk4.py", "locator": "module docstring", "excerpt": "explicit fourth-order Runge-Kutta integrator"}]
     },
@@ -22,15 +34,27 @@
       "method_id": "M02",
       "name": "Heun 2",
       "candidate_kind": "candidate_package",
+      "justification": "The paper says lower-order schemes were not considered, but Heun is present in the case as a second plausible implementation, so it is run and compared rather than ignored.",
       "invoke": {"mode": "direct", "module": "materials/methods/heun.py", "callable": "solve", "inputs": [], "seed": 0, "timeout_seconds": 60},
       "params": [
         {"name": "N", "value": 1000, "unit": "steps", "source_kind": "paper",
-         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]}
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}]},
+        {"name": "t_end", "value": 5.0, "unit": "t", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "t in [0, 5]"}]},
+        {"name": "y0", "value": 0.1, "unit": "1", "source_kind": "paper",
+         "evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "y(0) = 0.1"}]}
       ],
       "outputs": [
         {"metric_id": "MET01", "path": "/final", "reduce": "identity"},
         {"metric_id": "MET02", "path": "/runtime_seconds", "reduce": "identity"},
         {"metric_id": "MET03", "path": "/steps", "reduce": "identity"}
+      ],
+      "sweeps": [
+        {"sweep_id": "SW02", "param": "N", "values": [100, 200, 400, 800],
+         "metric_id": "MET01", "reference": 0.9428256185740149,
+         "expected_order": 2,
+         "note": "Step-refinement study: the Heun error against the closed-form solution should fall as the second power of the step size.",
+         "evidence": [{"path": "materials/paper.md", "locator": "Reported result", "excerpt": "y(5) = 0.9428256185740149"}]}
       ],
       "evidence": [{"path": "materials/methods/heun.py", "locator": "module docstring", "excerpt": "Second-order Heun integrator"}]
     }
@@ -51,6 +75,13 @@
      "claimed_evidence": [{"path": "materials/paper.md", "locator": "Problem and discretisation", "excerpt": "The step count is N = 1000"}],
      "tolerance": {"kind": "absolute", "value": 0, "source_kind": "case_declared",
                    "evidence": [{"pointer": "/tolerances/step_count", "excerpt": "absolute"}]}}
+  ],
+  "cross_checks": [
+    {"check_id": "X01", "metric_id": "MET01", "method_id_a": "M01", "method_id_b": "M02",
+     "tolerance": {"kind": "relative", "value": 0.0001, "source_kind": "case_declared",
+                   "evidence": [{"pointer": "/tolerances/final_value", "excerpt": "relative"}]},
+     "note": "At the paper's step count the fourth-order and second-order implementations differ by far less than the declared cross-method tolerance.",
+     "evidence": [{"path": "materials/paper.md", "locator": "Reported result", "excerpt": "Lower-order schemes were not considered in this study."}]}
   ],
   "parameters_policy": {"conflict_rule": "paper_over_code_default"},
   "materials_checklist": [
@@ -77,5 +108,7 @@
        {"path": "materials/paper.md", "locator": "Reported result", "excerpt": "Lower-order schemes were not considered in this study."}
      ]}
   ],
-  "policy": {"determinism_repeats": 1, "timeout_seconds": 60, "default_tolerance": null}
+  "policy": {"determinism_repeats": 1, "timeout_seconds": 60, "default_tolerance": null,
+             "tolerance_factors": [0.01, 0.1, 0.5, 1.0, 2.0, 10.0, 100.0],
+             "max_sweep_points": 12}
 }

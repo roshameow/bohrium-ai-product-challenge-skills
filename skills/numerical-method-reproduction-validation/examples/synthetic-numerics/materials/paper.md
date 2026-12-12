@@ -13,6 +13,9 @@ fourth-order Runge-Kutta scheme throughout.
 
 The fourth-order Runge-Kutta solution gives y(5) = 0.9428256.
 
+The closed-form solution of the logistic equation at t = 5 is
+y(5) = 0.9428256185740149; the seven-digit value quoted above is rounded.
+
 The reference runtime is 0.12 s on the authors' workstation for the full
 N = 1000 integration.
 

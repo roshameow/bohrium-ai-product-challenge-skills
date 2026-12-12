@@ -26,6 +26,8 @@ and from the actual runs.
       "params": [
         {"name": "N", "value": 1000, "unit": "steps", "source_kind": "paper",
          "conflict_with": null,
+         "reported_value": 1000, "reported_unit": "steps",
+         "conversion": null,
          "evidence": [{"path": "materials/paper.md", "locator": "§2",
                        "excerpt": "The step count is N = 1000"}]}
       ],
@@ -34,6 +36,13 @@ and from the actual runs.
         {"metric_id": "MET02", "path": "/errors", "reduce": "l2",
          "reference_path": "/reference"}
       ],
+      "sweeps": [
+        {"sweep_id": "SW01", "param": "N", "values": [100, 200, 400, 800],
+         "metric_id": "MET02", "reference": 0.0, "expected_order": 4,
+         "note": "step-refinement study",
+         "evidence": [{"path": "materials/paper.md", "excerpt": "fourth order"}]}
+      ],
+      "justification": "The paper states this scheme is used throughout.",
       "evidence": [{"path": "materials/methods/rk4.py", "excerpt": "fourth-order"}]
     }
   ],
@@ -59,7 +68,17 @@ and from the actual runs.
      "explanation": "…", "confidence": "moderate",
      "evidence": [{"path": "materials/methods/heun.py", "excerpt": "Second-order Heun"}]}
   ],
-  "policy": {"determinism_repeats": 1, "timeout_seconds": 120, "default_tolerance": null}
+  "cross_checks": [
+    {"check_id": "X01", "metric_id": "MET01",
+     "method_id_a": "M01", "method_id_b": "M02",
+     "tolerance": {"kind": "relative", "value": 1e-3,
+                   "source_kind": "case_declared", "evidence": []},
+     "note": "two plausible implementations of the same quantity"}
+  ],
+  "policy": {"determinism_repeats": 1, "timeout_seconds": 120,
+             "default_tolerance": null,
+             "tolerance_factors": [0.01, 0.1, 0.5, 1.0, 2.0, 10.0, 100.0],
+             "max_sweep_points": 12}
 }
 ```
 
@@ -83,6 +102,10 @@ The first matching synonym wins.
 | `comparisons` | `comparisons`, `metrics`, `measurements`, `indicators`, `results`, `validation`, `claims`, `findings` |
 | `tolerances` (derived) | `tolerances`, `tolerance_table`, `acceptance_criteria` |
 | `deviations` | `deviations`, `attribution`, `attributions`, `differences`, `gap_analysis`, `deviation_analysis` |
+| `tolerance_sensitivity` (derived) | `tolerance_sensitivity`, `sensitivity`, `tolerance_analysis`, `tolerance_margin`, `margin` |
+| `cross_checks` (derived) | `cross_checks`, `method_comparison`, `cross_method`, `cross_method_comparison`, `inter_method_comparison`, `agreement` |
+| `convergence` (derived) | `convergence`, `convergence_study`, `order_study`, `step_size_convergence`, `orders` |
+| `replay` (derived) | `replay`, `reproducibility`, `reproduce`, `replay_commands`, `commands`, `reproduction`, `rerun` |
 | `environment` | `environment`, `env`, `versions`, `runtime`, `runtime_snapshot` |
 | `environment_findings` | `environment_findings`, `versions_match` |
 | `materials_checklist` | `materials`, `checklist`, `inventory`, `location_checklist` |

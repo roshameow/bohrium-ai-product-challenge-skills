@@ -40,6 +40,10 @@
       "materials": {"type": "array"},
       "refusals": {"type": "array"},
       "evidence": {"type": "array"},
+      "cross_checks": {"type": "array"},
+      "convergence": {"type": "array"},
+      "tolerance_sensitivity": {"type": "array"},
+      "replay": {"type": "object"},
       "uncertainty": {"type": "object"}
     }
   }

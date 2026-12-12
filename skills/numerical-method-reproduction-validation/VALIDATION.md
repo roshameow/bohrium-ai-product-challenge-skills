@@ -2,7 +2,7 @@
 
 ## What is verified
 
-`tests/run_tests.py` (94 checks, runs offline, writes only in a temp dir):
+`tests/run_tests.py` (132 checks, runs offline, writes only in a temp dir):
 
 - **Contract discovery / coercion**: top-level and nested contract keys, required
   extraction, type coercion (`string`/`array`/`object`/`number`), nested object
@@ -32,10 +32,28 @@
   result; a missing `case.json` is tolerated; a case with no comparable metric
   refuses.
 - **Spec validation**: flags a missing `invoke.module`, warns on an unknown
-  `source_kind` and an unknown attribution `cause`, and requires a non-empty
-  method list.
+  `source_kind` and an unknown attribution `cause`, a unit change without a
+  conversion note, an unknown tolerance kind, an empty sweep grid, an unknown
+  cross-check target and a malformed tolerance-factor grid, and requires a
+  non-empty method list.
+- **Rigor extensions**: `tolerance_margin` (`limit / graded deviation`, including
+  the zero-deviation and exact cases) and the sensitivity grid (factor 1.0
+  reproduces the verdict; the first passing factor is reported); the cross-method
+  check (`within_tolerance`, `method_deviation`, `not_computable`); the log-log
+  slope; convergence order match and convention selection; and the replay record
+  (engine version, commands, module hashes, repeats).
 - **Material discovery**: `ast`-based discovery of candidate functions, classes,
   imports and docstrings.
+
+`tests/case_shape_matrix.py` (20 synthetic shapes, offline, temp dir only)
+exercises the case *shapes* rather than the logic: missing parameters,
+contradictory paper/code values, unit conversions and missing conversion notes,
+tolerance edges (`claimed == 0`, `absolute_or_relative`), raising/missing/timing-
+out candidates, two valid implementations, cross-method disagreement, materials
+with no runnable code, convergence order mismatch, short and truncated sweeps,
+the default shape without a contract, a strict contract with an unmappable
+required field, malformed `case.json`, binary materials, and deterministic
+re-finalize with sweeps. See `references/case-shape-matrix.md`.
 
 `tests/validate_package.py` additionally enforces, on the shipped package:
 
@@ -45,7 +63,8 @@
 - `SKILL.md` has valid YAML frontmatter with a usable name and description and
   documents the required commands and paths;
 - every Python source compiles;
-- the behaviour suite passes without modifying the package file set;
+- the behaviour suite and the case-shape matrix pass without modifying the
+  package file set;
 - no credential-shaped string or personal absolute path is present.
 
 ## What remains unverified

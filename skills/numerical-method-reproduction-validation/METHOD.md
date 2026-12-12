@@ -19,10 +19,12 @@ successful reproduction. This Skill closes both with two gates:
 ```
 inspect   contract + materials + candidate Python functions (ast) + environment
 prepare   scaffold spec.json, list what needs authoring, write an honest partial
-author    (Agent) parameters/metrics/attributions with evidence
-run       subprocess per method -> metrics, logs, module sha256, environment
-finalize  tolerance grading, attribution gating, contract adaptation, REPORT.md
-validate  recompute comparisons, resolve every evidence pointer, check the shape
+author    (Agent) parameters/metrics/attributions, cross-checks and sweeps with evidence
+run       subprocess per method -> metrics, logs, module sha256, environment; sweeps over a declared grid
+finalize  tolerance grading, margin + sensitivity, attribution gating, cross-method
+          checks, convergence orders, contract adaptation, replay record, REPORT.md
+validate  recompute comparisons, re-grade the factor-1.0 sensitivity row, resolve
+          every evidence pointer, check the shape
 ```
 
 ## Provenance model
@@ -51,6 +53,20 @@ that an attribution explains a deviation **only** when its cause is controlled
 and its evidence resolves. This is what separates an honest "explained by a
 second-order scheme" from a hand-wave.
 
+Every graded comparison also carries:
+
+- a `tolerance_margin` (`limit / graded deviation`), so "inside tolerance" has a
+distance attached (`references/tolerance-sensitivity.md`);
+- a deterministic re-grading on a multiplicative tolerance grid, whose factor
+  `1.0` row must reproduce the declared verdict (checked by `validate`);
+- a `classification` and a one-line `classification_basis` citing the tolerance,
+margin or resolving attribution.
+
+When a case supplies more than one plausible implementation,
+`references/multiple-methods-and-convergence.md` defines the cross-method check
+(direct agreement between implementations) and the convergence study (observed
+order from the log-log slope of the error over a parameter grid).
+
 ## Contract adaptation
 
 `references/contract-adaptation.md` and `OUTPUT_CONTRACT.md` describe how the
@@ -62,8 +78,14 @@ be sourced.
 ## What is new relative to a base Agent
 
 - a provenance gate that makes "which value is the paper's?" auditable per
-  parameter, instead of a prose choice;
-- a tolerance gate that makes "did it reproduce?" a graded verdict;
-- an evidence-gated deviation ledger that refuses unsourced explanations;
-- an environment snapshot tied to each run and compared with the paper's claims;
+  parameter, including unit conversions, instead of a prose choice;
+- a tolerance gate that makes "did it reproduce?" a graded verdict, with a
+  margin and a sensitivity study rather than a bare pass/fail;
+- an evidence-gated deviation ledger that refuses unsourced explanations and
+  states the basis of each classification;
+- a cross-method check that runs a second plausible implementation and grades
+  the two against each other, not only against the paper;
+- a convergence study that measures the observed order instead of repeating the
+  paper's order as a fact;
+- an environment snapshot and a machine-readable replay record tied to each run;
 - exact output-contract adaptation with honest `partial`/`refused` status.

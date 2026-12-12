@@ -38,7 +38,12 @@ import subprocess
 import sys
 import time
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+
+# Default grid of multiplicative tolerance factors used by the deterministic
+# tolerance-sensitivity study. The factor 1.0 reproduces the declared verdict.
+DEFAULT_TOLERANCE_FACTORS = [0.01, 0.1, 0.5, 1.0, 2.0, 10.0, 100.0]
+DEFAULT_MAX_SWEEP_POINTS = 12
 
 # ---------------------------------------------------------------------------
 # Enumerations (controlled vocabularies, reported not invented)
@@ -73,6 +78,13 @@ VERDICTS = [
     "no_tolerance_declared", # a claim exists but no tolerance
     "not_measured",          # the method ran but the metric did not resolve
     "not_run",               # the method did not run
+]
+CLASSIFICATIONS = [
+    "within",          # inside the declared tolerance
+    "explained",       # outside tolerance, sourced cause
+    "unexplained",     # outside tolerance, no sourced cause
+    "unclassifiable",  # no reference or no tolerance
+    "not_run",         # method did not run / metric did not resolve
 ]
 TOLERANCE_KINDS = ["relative", "absolute", "absolute_or_relative"]
 
@@ -667,6 +679,7 @@ def validate_spec(spec, input_dir, case_doc):
             errors.append("%s: invoke.mode must be direct or adapter" % mid)
         if not method.get("outputs"):
             warnings.append("%s: no outputs declared; nothing to measure" % mid)
+        output_ids = {o.get("metric_id") for o in (method.get("outputs") or [])}
         for param in method.get("params") or []:
             kind = param.get("source_kind")
             if kind and kind not in PARAM_SOURCE_KINDS:
@@ -675,6 +688,30 @@ def validate_spec(spec, input_dir, case_doc):
             if param.get("value") is None and kind != "missing":
                 warnings.append("%s: parameter %r has no value and is not missing"
                                 % (mid, param.get("name")))
+            reported_unit = param.get("reported_unit")
+            if reported_unit and param.get("unit") \
+                    and str(reported_unit) != str(param.get("unit")) \
+                    and not param.get("conversion"):
+                warnings.append("%s: parameter %r changes unit %r -> %r without a "
+                                "conversion note" % (mid, param.get("name"),
+                                                     reported_unit, param.get("unit")))
+        for j, sweep in enumerate(method.get("sweeps") or []):
+            if not isinstance(sweep, dict):
+                errors.append("%s: sweeps[%d] is not an object" % (mid, j))
+                continue
+            if not sweep.get("param"):
+                errors.append("%s: sweeps[%d] has no param" % (mid, j))
+            values = sweep.get("values")
+            if not isinstance(values, list) or not values:
+                errors.append("%s: sweeps[%d] values must be a non-empty list" % (mid, j))
+            if sweep.get("metric_id") and sweep["metric_id"] not in output_ids:
+                warnings.append("%s: sweep %r measures metric %r which the method "
+                                "does not declare as an output"
+                                % (mid, sweep.get("sweep_id") or j, sweep.get("metric_id")))
+            expected = sweep.get("expected_order")
+            if expected is not None and not isinstance(expected, (int, float)):
+                warnings.append("%s: sweep %r expected_order is not numeric"
+                                % (mid, sweep.get("sweep_id") or j))
     seen_metrics = set()
     for i, metric in enumerate(spec.get("metrics") or []):
         if not isinstance(metric, dict):
@@ -691,6 +728,43 @@ def validate_spec(spec, input_dir, case_doc):
                 and tol["kind"] not in TOLERANCE_KINDS:
             warnings.append("metric %s: tolerance kind %r not controlled; "
                             "treated as absolute" % (mkey, tol["kind"]))
+        if isinstance(tol, dict) and tol.get("value") is not None \
+                and _numeric_limit(tol) is None:
+            warnings.append("metric %s: tolerance value %r is not numeric; the "
+                            "comparison is reported as no_tolerance_declared"
+                            % (mkey, tol.get("value")))
+        if metric.get("claimed_unit") and metric.get("unit") \
+                and str(metric.get("claimed_unit")) != str(metric.get("unit")) \
+                and not metric.get("unit_conversion"):
+            warnings.append("metric %s: claimed unit %r -> measured unit %r without "
+                            "a conversion note" % (mkey, metric.get("claimed_unit"),
+                                                   metric.get("unit")))
+    seen_metric_ids = set(seen_metrics)
+    seen_method_ids = set(seen_methods)
+    for i, chk in enumerate(spec.get("cross_checks") or []):
+        if not isinstance(chk, dict):
+            errors.append("cross_checks[%d] is not an object" % i)
+            continue
+        if chk.get("metric_id") and chk["metric_id"] not in seen_metric_ids:
+            warnings.append("cross_checks[%d]: metric_id %r is not declared"
+                            % (i, chk.get("metric_id")))
+        for side in ("method_id_a", "method_id_b"):
+            if chk.get(side) and chk[side] not in seen_method_ids:
+                warnings.append("cross_checks[%d]: %s %r is not declared"
+                                % (i, side, chk.get(side)))
+        if chk.get("method_id_a") and chk.get("method_id_a") == chk.get("method_id_b"):
+            warnings.append("cross_checks[%d]: compares a method with itself" % i)
+        ctol = chk.get("tolerance")
+        if isinstance(ctol, dict) and ctol.get("kind") \
+                and ctol["kind"] not in TOLERANCE_KINDS:
+            warnings.append("cross_checks[%d]: tolerance kind %r not controlled"
+                            % (i, ctol["kind"]))
+    factors = (spec.get("policy") or {}).get("tolerance_factors")
+    if factors is not None:
+        if not isinstance(factors, list) or not factors \
+                or not all(isinstance(f, (int, float)) and f > 0 for f in factors):
+            warnings.append("policy.tolerance_factors must be a non-empty list of "
+                            "positive numbers; the default grid is used")
     for i, attr in enumerate(spec.get("attributions") or []):
         if not isinstance(attr, dict):
             errors.append("attributions[%d] is not an object" % i)
@@ -740,6 +814,11 @@ def run_methods(spec, input_dir, work_dir, output_dir, run_overrides=None):
     logs_dir = os.path.join(output_dir, "run_logs")
     os.makedirs(logs_dir, exist_ok=True)
     runs = {}
+    max_sweep_runs = policy.get("max_sweep_runs", 60)
+    try:
+        sweep_budget = {"remaining": max(0, int(max_sweep_runs))}
+    except (TypeError, ValueError):
+        sweep_budget = {"remaining": 60}
     for method in spec.get("methods") or []:
         mid = method.get("method_id")
         invoke = dict(method.get("invoke") or {})
@@ -815,6 +894,14 @@ def run_methods(spec, input_dir, work_dir, output_dir, run_overrides=None):
                                           for a in entry["attempts"]), 6)
         deterministic = _determinism(metric_values)
         entry["deterministic"] = deterministic
+        max_points = policy.get("max_sweep_points", DEFAULT_MAX_SWEEP_POINTS)
+        try:
+            max_points = max(2, int(max_points))
+        except (TypeError, ValueError):
+            max_points = DEFAULT_MAX_SWEEP_POINTS
+        if method.get("sweeps"):
+            entry["sweeps"] = _run_sweeps(method, job, timeout, spec, max_points,
+                                           input_dir, work_dir, sweep_budget)
         # per-method log
         with open(os.path.join(logs_dir, "run_%s.jsonl" % mid), "w",
                   encoding="utf-8") as handle:
@@ -830,6 +917,72 @@ def run_methods(spec, input_dir, work_dir, output_dir, run_overrides=None):
         entry["log"] = "run_logs/run_%s.jsonl" % mid
         runs[mid] = entry
     return runs
+
+
+def _sweep_reference(sweep, spec):
+    """Resolve the convergence reference: an explicit number or a metric claim."""
+    ref = sweep.get("reference")
+    if ref is None and sweep.get("reference_metric"):
+        ref = (metric_index(spec).get(sweep["reference_metric"]) or {}).get("claimed_value")
+    return ref
+
+
+def _run_sweeps(method, job, timeout, spec, max_points, input_dir, work_dir,
+                sweep_budget=None):
+    """Rerun a method over a declared parameter grid for a convergence study.
+
+    Each point records the measured metric and, when a reference is declared,
+    the absolute error against it. Runs are bounded by ``max_points`` and a
+    failure at one grid point is recorded as data (``run_status``), never raised.
+    """
+    out = {}
+    mid = method.get("method_id")
+    for i, sweep in enumerate(method.get("sweeps") or []):
+        if not isinstance(sweep, dict):
+            continue
+        sid = sweep.get("sweep_id") or "%s-SW%02d" % (mid, i + 1)
+        param = sweep.get("param")
+        mkey = sweep.get("metric_id")
+        values = list(sweep.get("values") or [])
+        truncated = len(values) > max_points
+        values = values[:max_points]
+        reference = _sweep_reference(sweep, spec)
+        points = []
+        budget_exhausted = False
+        for value in values:
+            if sweep_budget is not None and sweep_budget.get("remaining", 0) <= 0:
+                budget_exhausted = True
+                truncated = True
+                points.append({"value": value, "measured": None, "error": None,
+                               "run_status": "budget_exhausted"})
+                continue
+            if sweep_budget is not None:
+                sweep_budget["remaining"] = sweep_budget.get("remaining", 0) - 1
+            sjob = json.loads(json.dumps(job))
+            sjob["params"] = dict(job.get("params") or {})
+            if param:
+                sjob["params"][param] = value
+            outcome = _run_one(sjob, timeout)
+            measured = (outcome.get("metrics") or {}).get(mkey)
+            if isinstance(measured, list):
+                measured = measured[0] if measured else None
+            error = None
+            if isinstance(measured, (int, float)) and not isinstance(measured, bool) \
+                    and isinstance(reference, (int, float)) \
+                    and not isinstance(reference, bool):
+                error = abs(measured - reference)
+            points.append({"value": value, "measured": measured, "error": error,
+                           "run_status": outcome.get("status")})
+        out[sid] = {
+            "sweep_id": sid, "method_id": mid, "param": param,
+            "metric_id": mkey, "reference": reference,
+            "values": values, "truncated": truncated,
+            "budget_exhausted": budget_exhausted,
+            "max_points": max_points,
+            "points": points, "expected_order": sweep.get("expected_order"),
+            "note": sweep.get("note"),
+        }
+    return out
 
 
 def _determinism(metric_values):
@@ -896,9 +1049,24 @@ def _tolerance_for(spec, metric):
     return None
 
 
+def _numeric_limit(tolerance):
+    """The numeric tolerance value, or None if it is absent or not a number."""
+    if not isinstance(tolerance, dict):
+        return None
+    value = tolerance.get("value")
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return value
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _within(deviation_abs, deviation_rel, claimed, tolerance):
     kind = (tolerance or {}).get("kind", "absolute")
-    limit = tolerance.get("value")
+    limit = _numeric_limit(tolerance)
     if limit is None:
         return None, None
     if kind == "relative":
@@ -915,6 +1083,253 @@ def _within(deviation_abs, deviation_rel, claimed, tolerance):
 
 def used_kind(candidates, limit):
     return "absolute_or_relative"
+
+
+def _effective_deviation(dev_abs, dev_rel, tolerance):
+    """The single deviation figure the declared tolerance kind grades."""
+    kind = (tolerance or {}).get("kind", "absolute")
+    if kind == "relative":
+        return dev_rel if dev_rel is not None else dev_abs
+    if kind == "absolute_or_relative":
+        candidates = [c for c in (dev_abs, dev_rel) if c is not None]
+        return min(candidates) if candidates else None
+    return dev_abs
+
+
+def tolerance_margin(dev_abs, dev_rel, tolerance):
+    """limit / graded-deviation: how many times the deviation fits in tolerance.
+
+    >= 1 means inside the declared tolerance; the value is the multiplicative
+    factor by which the declared tolerance could shrink and still pass, so it is
+    a continuous, tolerance-kind-aware measure of how close the verdict is to
+    flipping. ``None`` when the comparison cannot be graded.
+    """
+    if not isinstance(tolerance, dict) or tolerance.get("value") is None:
+        return None
+    limit = _numeric_limit(tolerance)
+    if limit is None:
+        return None
+    used = _effective_deviation(dev_abs, dev_rel, tolerance)
+    if used is None:
+        return None
+    if not isinstance(used, (int, float)) or isinstance(used, bool):
+        return None
+    if used == 0:
+        return None if limit == 0 else float("inf")
+    return limit / used
+
+
+def tolerance_sensitivity(spec, comparison, factors=None):
+    """Deterministic sensitivity of a verdict to the declared tolerance.
+
+    Re-grades the same measured/claimed pair on a multiplicative grid of the
+    declared tolerance and reports the smallest factor at which it passes. The
+    factor 1.0 row always reproduces the declared verdict, so the study can
+    never contradict the main comparison.
+    """
+    if factors is None:
+        factors = (spec.get("policy") or {}).get("tolerance_factors")
+    if not isinstance(factors, list) or not factors:
+        factors = DEFAULT_TOLERANCE_FACTORS
+    factors = sorted({float(f) for f in factors
+                      if isinstance(f, (int, float)) and not isinstance(f, bool) and f > 0})
+    row = {
+        "method_id": comparison.get("method_id"),
+        "metric_id": comparison.get("metric_id"),
+        "verdict": comparison.get("verdict"),
+        "tolerance": comparison.get("tolerance"),
+        "tolerance_margin": comparison.get("tolerance_margin"),
+        "graded": False,
+        "sensitivity": None,
+        "first_passing_factor": None,
+        "verdict_by_factor": [],
+    }
+    tol = comparison.get("tolerance")
+    measured = comparison.get("measured_value")
+    claimed = comparison.get("claimed_value")
+    if not isinstance(tol, dict) or _numeric_limit(tol) is None:
+        return row
+    if not isinstance(measured, (int, float)) or isinstance(measured, bool) \
+            or not isinstance(claimed, (int, float)) or isinstance(claimed, bool):
+        return row
+    dev_abs = comparison.get("deviation_absolute")
+    dev_rel = comparison.get("deviation_relative")
+    if dev_abs is None:
+        dev_abs = abs(measured - claimed)
+    if dev_rel is None and claimed != 0:
+        dev_rel = dev_abs / abs(claimed)
+    row["graded"] = True
+    margin = tolerance_margin(dev_abs, dev_rel, tol)
+    row["tolerance_margin"] = margin
+    limit = _numeric_limit(tol)
+    for factor in factors:
+        scaled = {"kind": tol.get("kind", "absolute"), "value": limit * factor}
+        within, _kind = _within(dev_abs, dev_rel, claimed, scaled)
+        row["verdict_by_factor"].append({
+            "factor": factor, "limit": limit * factor, "within": within})
+    passing = [x for x in row["verdict_by_factor"] if x["within"]]
+    row["first_passing_factor"] = passing[0]["factor"] if passing else None
+    if margin is None:
+        row["sensitivity"] = "unknown"
+    elif margin == float("inf"):
+        row["sensitivity"] = "exact"
+    elif margin >= 10:
+        row["sensitivity"] = "robust"
+    elif margin >= 1:
+        row["sensitivity"] = "marginal"
+    else:
+        row["sensitivity"] = "out_of_tolerance"
+    return row
+
+
+def cross_method_checks(spec, comparisons):
+    """Compare two candidate implementations of the same quantity directly.
+
+    A cross-check grades the disagreement between the measured values of two
+    methods for the same metric against its own tolerance (or the metric's). It
+    is what lets a report say *the two plausible implementations agree to X*
+    independently of the paper's claimed value.
+    """
+    measured = {(c.get("method_id"), c.get("metric_id")): c.get("measured_value")
+                for c in comparisons}
+    metrics = metric_index(spec)
+    rows = []
+    for i, chk in enumerate(spec.get("cross_checks") or []):
+        if not isinstance(chk, dict):
+            continue
+        cid = chk.get("check_id") or "X%02d" % (i + 1)
+        mkey = chk.get("metric_id")
+        mid_a = chk.get("method_id_a")
+        mid_b = chk.get("method_id_b")
+        va = measured.get((mid_a, mkey))
+        vb = measured.get((mid_b, mkey))
+        tol = chk.get("tolerance") or _tolerance_for(spec, metrics.get(mkey) or {})
+        row = {
+            "check_id": cid, "metric_id": mkey,
+            "method_id_a": mid_a, "method_id_b": mid_b,
+            "measured_a": va, "measured_b": vb,
+            "tolerance": tol, "deviation_absolute": None,
+            "deviation_relative": None, "verdict": None,
+            "note": chk.get("note"),
+        }
+        if not isinstance(va, (int, float)) or isinstance(va, bool) \
+                or not isinstance(vb, (int, float)) or isinstance(vb, bool):
+            row["verdict"] = "not_computable"
+            row["reason"] = "one or both methods did not measure the metric"
+            rows.append(row)
+            continue
+        d_abs = abs(va - vb)
+        denom = max(abs(va), abs(vb))
+        d_rel = (d_abs / denom) if denom else None
+        row["deviation_absolute"] = d_abs
+        row["deviation_relative"] = d_rel
+        if not isinstance(tol, dict) or _numeric_limit(tol) is None:
+            row["verdict"] = "no_tolerance_declared"
+            row["reason"] = "no tolerance declared for the cross-method check"
+        else:
+            within, _kind = _within(d_abs, d_rel, denom or 1.0, tol)
+            row["verdict"] = "within_tolerance" if within else "method_deviation"
+            row["reason"] = ("candidate implementations agree inside the declared "
+                              "cross-method tolerance" if within else
+                              "candidate implementations disagree beyond the "
+                              "declared cross-method tolerance")
+        rows.append(row)
+    return rows
+
+
+def _loglog_slope(xs, ys):
+    """Least-squares slope of log(y) vs log(x); None if undefined."""
+    pts = []
+    for x, y in zip(xs, ys):
+        if isinstance(x, (int, float)) and isinstance(y, (int, float)) \
+                and not isinstance(x, bool) and not isinstance(y, bool) \
+                and x > 0 and y > 0:
+            pts.append((math.log(x), math.log(y)))
+    if len(pts) < 2:
+        return None
+    n = len(pts)
+    sx = sum(p[0] for p in pts)
+    sy = sum(p[1] for p in pts)
+    sxx = sum(p[0] * p[0] for p in pts)
+    sxy = sum(p[0] * p[1] for p in pts)
+    denom = n * sxx - sx * sx
+    if denom == 0:
+        return None
+    return (n * sxy - sx * sy) / denom
+
+
+def convergence_studies(spec, runs):
+    """Summarise declared step-size/parameter sweeps into observed orders.
+
+    The observed order is the magnitude of the log-log slope of the error
+    against the swept parameter; both the parameter and its inverse are tried
+    because a paper may refine by step count (error ~ N^-p) or by step size
+    (error ~ h^p). The convention that matches a declared ``expected_order`` is
+    recorded explicitly rather than assumed.
+    """
+    rows = []
+    for method in spec.get("methods") or []:
+        mid = method.get("method_id")
+        run = runs.get(mid) or {}
+        sweeps = run.get("sweeps") or {}
+        for sweep in method.get("sweeps") or []:
+            if not isinstance(sweep, dict):
+                continue
+            sid = sweep.get("sweep_id") or None
+            entry = None
+            if sid and sid in sweeps:
+                entry = sweeps[sid]
+            else:
+                for candidate in sweeps.values():
+                    if candidate.get("param") == sweep.get("param") \
+                            and candidate.get("metric_id") == sweep.get("metric_id"):
+                        entry = candidate
+                        break
+            entry = entry or {}
+            points = entry.get("points") or []
+            xs = [p.get("value") for p in points]
+            ys = [p.get("error") for p in points]
+            order_param = _loglog_slope(xs, ys)
+            inv = [1.0 / x for x in xs
+                   if isinstance(x, (int, float)) and not isinstance(x, bool) and x]
+            inv = inv if len(inv) == len(xs) else []
+            order_inv = _loglog_slope(inv, ys) if inv else None
+            expected = sweep.get("expected_order")
+            match = None
+            convention = None
+            if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+                band = max(0.5, 0.25 * abs(expected))
+                candidates = []
+                if order_inv is not None:
+                    candidates.append(("inverse_param", abs(order_inv)))
+                if order_param is not None:
+                    candidates.append(("param", abs(order_param)))
+                for name, magnitude in candidates:
+                    if abs(magnitude - expected) <= band:
+                        match = True
+                        convention = name
+                        break
+                else:
+                    match = False
+            rows.append({
+                "sweep_id": entry.get("sweep_id") or sid,
+                "method_id": mid,
+                "param": entry.get("param") or sweep.get("param"),
+                "metric_id": entry.get("metric_id") or sweep.get("metric_id"),
+                "reference": entry.get("reference"),
+                "points": points,
+                "n_points": len(points),
+                "observed_order_vs_param": order_param,
+                "observed_order_vs_inverse_param": order_inv,
+                "expected_order": expected,
+                "matched_convention": convention,
+                "order_match": match,
+                "truncated": entry.get("truncated", False),
+                "budget_exhausted": entry.get("budget_exhausted", False),
+                "max_points": entry.get("max_points"),
+                "note": sweep.get("note"),
+            })
+    return rows
 
 
 def compare_all(spec, runs):
@@ -954,6 +1369,8 @@ def compare_one(mid, method, metric, measured, run):
         "metric_id": mkey,
         "metric_name": metric.get("name"),
         "unit": metric.get("unit"),
+        "claimed_unit": metric.get("claimed_unit"),
+        "unit_conversion": metric.get("unit_conversion"),
         "measured_value": measured,
         "claimed_value": metric.get("claimed_value"),
         "claimed_evidence": metric.get("claimed_evidence"),
@@ -1001,7 +1418,7 @@ def finalize_comparison(spec, comparison):
     dev_rel = dev_abs / abs(claimed) if claimed != 0 else None
     comparison["deviation_absolute"] = dev_abs
     comparison["deviation_relative"] = dev_rel
-    if tol is None or tol.get("value") is None:
+    if tol is None or _numeric_limit(tol) is None:
         comparison["verdict"] = "no_tolerance_declared"
         comparison["reason"] = "a claimed value exists but no tolerance was declared"
         return comparison
@@ -1060,12 +1477,130 @@ def _status(state, reasons):
     return {"state": state, "reasons": list(dict.fromkeys(reasons))}
 
 
+def _classification(comparison):
+    return {
+        "within_tolerance": "within",
+        "explained_deviation": "explained",
+        "unexplained_deviation": "unexplained",
+        "no_reference": "unclassifiable",
+        "no_tolerance_declared": "unclassifiable",
+        "not_measured": "not_run",
+        "not_run": "not_run",
+    }.get(comparison.get("verdict"), "not_run")
+
+
+def _classification_basis(comparison):
+    """One-line, evidence-referenced justification for the classification."""
+    verdict = comparison.get("verdict")
+    tol = comparison.get("tolerance") or {}
+    margin = comparison.get("tolerance_margin")
+    if verdict == "within_tolerance":
+        return ("graded deviation inside the declared %s tolerance %s; tolerance "
+                "margin %s" % (tol.get("kind", "absolute"), tol.get("value"), margin))
+    if verdict == "explained_deviation":
+        causes = sorted({a.get("cause") for a in comparison.get("attribution") or []
+                         if a.get("evidence_ok") and a.get("cause")})
+        return ("graded deviation outside the declared tolerance; classified from "
+                "resolving attribution(s) with controlled cause(s): %s"
+                % ", ".join(causes) if causes else
+                "graded deviation outside tolerance; attributed with resolving evidence")
+    if verdict == "unexplained_deviation":
+        return ("graded deviation = %s (relative) outside the declared tolerance "
+                "%s; no attribution with resolving evidence"
+                % (comparison.get("deviation_relative"), tol.get("value")))
+    if verdict == "no_reference":
+        return "no numeric claimed value with provenance; nothing to compare against"
+    if verdict == "no_tolerance_declared":
+        return ("a claimed value exists but no tolerance was declared; the deviation "
+                "%s is reported ungraded, never as success"
+                % comparison.get("deviation_relative"))
+    if verdict == "not_measured":
+        return "the method ran but the declared metric did not resolve from its output"
+    if verdict == "not_run":
+        return "the candidate method did not produce a result (%s)" \
+            % (comparison.get("run_status") or "never run")
+    return "unclassified verdict %r" % verdict
+
+
+def _cause_summary(comparisons):
+    summary = {}
+    for c in comparisons:
+        if c.get("verdict") != "explained_deviation":
+            continue
+        for attr in c.get("attribution") or []:
+            if attr.get("evidence_ok") and attr.get("cause"):
+                summary[attr["cause"]] = summary.get(attr["cause"], 0) + 1
+    return summary
+
+
+def build_replay(spec, runs, materials, input_dir, output_dir):
+    """Machine-readable replay record: exact commands, hashes, seeds, versions."""
+    policy = spec.get("policy") or {}
+    commands = [
+        "python3 /skills/weekly-skill/scripts/numerics.py inspect --input /input "
+        "--out /app/work/inspect.json",
+        "python3 /skills/weekly-skill/scripts/numerics.py prepare --input /input "
+        "--work /app/work --output /app/output",
+        "# the Agent authors /app/work/spec.json (provenance-gated) here",
+        "python3 /skills/weekly-skill/scripts/numerics.py run --input /input "
+        "--work /app/work --output /app/output",
+        "python3 /skills/weekly-skill/scripts/numerics.py finalize --input /input "
+        "--work /app/work --output /app/output",
+        "python3 /skills/weekly-skill/scripts/numerics.py validate --input /input "
+        "--work /app/work --output /app/output",
+    ]
+    methods = []
+    for method in spec.get("methods") or []:
+        mid = method.get("method_id")
+        run = runs.get(mid) or {}
+        invoke = method.get("invoke") or {}
+        methods.append({
+            "method_id": mid,
+            "callable": invoke.get("callable"),
+            "module": invoke.get("module"),
+            "module_sha256": run.get("module_sha256"),
+            "seed": invoke.get("seed"),
+            "timeout_seconds": run.get("timeout_seconds"),
+            "status": run.get("status"),
+            "repeats": run.get("repeats"),
+        })
+    return {
+        "engine_version": VERSION,
+        "python": sys.executable,
+        "python_version": platform.python_version(),
+        "platform": platform.platform(),
+        "commands": commands,
+        "inputs": [{"path": m.get("path"), "sha256": m.get("sha256"),
+                    "format": m.get("format")} for m in materials],
+        "methods": methods,
+        "determinism_repeats": policy.get("determinism_repeats", 1),
+        "tolerance_factors": policy.get("tolerance_factors")
+        or DEFAULT_TOLERANCE_FACTORS,
+        "determinism": ("identical /input + /app/work/spec.json + runs.json yield "
+                        "byte-identical /app/output/result.json"),
+        "notes": [
+            "candidate code executes in a fresh subprocess; module sha256 ties each "
+            "run to the exact code",
+            "advisory seeds are passed to the candidate; determinism_repeats > 1 "
+            "records repeatability",
+            "wall-clock values are recorded but are not used to grade any metric",
+        ],
+    }
+
+
 def build_substantive(spec, runs, input_dir, case_doc, materials):
     errors, warnings = validate_spec(spec, input_dir, case_doc)
     env = environment_snapshot()
     comparisons = [finalize_comparison(spec, c) for c in compare_all(spec, runs)]
     attr_ledger, attr_failures = attach_attributions(
         spec, comparisons, input_dir, case_doc)
+    for comparison in comparisons:
+        comparison["tolerance_margin"] = tolerance_margin(
+            comparison.get("deviation_absolute"),
+            comparison.get("deviation_relative"),
+            comparison.get("tolerance"))
+        comparison["classification"] = _classification(comparison)
+        comparison["classification_basis"] = _classification_basis(comparison)
 
     # Evidence ledger for params, metrics, environment claims, materials
     ledger, failures = [], []
@@ -1122,8 +1657,12 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
                 "name": param.get("name"),
                 "value": param.get("value"),
                 "unit": param.get("unit"),
+                "reported_value": param.get("reported_value"),
+                "reported_unit": param.get("reported_unit"),
+                "conversion": param.get("conversion"),
                 "source_kind": kind,
-                "resolved": kind in STRONG_PARAM_SOURCES,
+                "resolved": kind in STRONG_PARAM_SOURCES
+                and not param.get("conflict_with"),
                 "conflict_with": param.get("conflict_with"),
                 "note": note,
                 "evidence": param.get("evidence") or [],
@@ -1201,6 +1740,31 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
                       ("no_reference", "no_tolerance_declared")]
     not_run = [c for c in comparisons if c["verdict"] in ("not_run", "not_measured")]
 
+    # Tolerance sensitivity, cross-method agreement, convergence and replay
+    sensitivity = [tolerance_sensitivity(spec, c) for c in comparisons]
+    cross_checks = cross_method_checks(spec, comparisons)
+    convergence = convergence_studies(spec, runs)
+    replay = build_replay(spec, runs, materials, input_dir, None)
+    by_cause = _cause_summary(comparisons)
+    cross_disagreements = [x for x in cross_checks
+                           if x.get("verdict") == "method_deviation"]
+    order_mismatches = [x for x in convergence if x.get("order_match") is False]
+    short_sweeps = [x for x in convergence if (x.get("n_points") or 0) < 2]
+    budget_sweeps = [x for x in convergence if x.get("budget_exhausted")]
+    for x in cross_disagreements:
+        refusals.append({"kind": "cross_method_disagreement",
+                         "detail": "%s/%s" % (x.get("method_id_a"), x.get("method_id_b")),
+                         "reason": x.get("reason"),
+                         "can_human_take_over": True})
+    for x in order_mismatches:
+        refusals.append({"kind": "convergence_order_mismatch",
+                         "detail": x.get("sweep_id"),
+                         "reason": ("observed order %s does not match the declared "
+                                    "expected_order %s"
+                                    % (x.get("observed_order_vs_inverse_param"),
+                                       x.get("expected_order"))),
+                         "can_human_take_over": True})
+
     # status
     reasons = []
     ran = any((r or {}).get("status") == "ok" for r in runs.values()) if runs else False
@@ -1231,6 +1795,18 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
     if orphan_attributions:
         reasons.append("%d attribution(s) match no graded comparison"
                        % len(orphan_attributions))
+    if cross_disagreements:
+        reasons.append("%d cross-method check(s) disagree beyond tolerance"
+                       % len(cross_disagreements))
+    if order_mismatches:
+        reasons.append("%d convergence study(ies) do not match the declared order"
+                       % len(order_mismatches))
+    if short_sweeps:
+        reasons.append("%d convergence study(ies) have fewer than two usable points"
+                       % len(short_sweeps))
+    if budget_sweeps:
+        reasons.append("%d convergence study(ies) exhausted the sweep-run budget"
+                       % len(budget_sweeps))
     if not comparisons:
         state = "refused"
         reasons.append("no comparable metric was declared or produced")
@@ -1253,7 +1829,12 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
             "unexplained": unexplained,
             "unclassifiable": unclassifiable,
             "not_run": not_run,
+            "by_cause": by_cause,
         },
+        "tolerance_sensitivity": sensitivity,
+        "cross_checks": cross_checks,
+        "convergence": convergence,
+        "replay": replay,
         "environment": env,
         "environment_findings": env_findings,
         "materials_checklist": checklist,
@@ -1263,6 +1844,14 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
             "unknowns": [r["reason"] for r in refusals],
             "evidence_failures": len(failures),
             "unresolved_parameters": len(unresolved_params),
+            "tolerance_sensitivity": (
+                "the verdict is rated robust when the declared tolerance could shrink "
+                "by 10x and still pass, marginal between 1x and 10x"),
+            "attribution_basis": ("a deviation is unexplained unless an attribution "
+                                  "has a controlled cause and resolving evidence"),
+            "numeric_precision": ("comparisons use IEEE-754 double arithmetic; a "
+                                  "paper value quoted to few significant digits floors "
+                                  "the measurable deviation"),
             "scope_statement": ("Findings apply only to the methods actually run "
                                 "against the supplied materials, not to the "
                                 "original authors' code, data or full benchmark."),
@@ -1307,6 +1896,7 @@ def _methods_view(spec, runs):
             "method_id": mid,
             "name": method.get("name"),
             "candidate_kind": method.get("candidate_kind"),
+            "justification": method.get("justification"),
             "invoke": method.get("invoke"),
             "params": method.get("params") or [],
             "outputs": method.get("outputs") or [],
@@ -1355,12 +1945,17 @@ def _summary_text(substantive):
     dev = substantive.get("deviations") or {}
     methods = substantive.get("methods") or []
     ran = sum(1 for m in methods if (m.get("run") or {}).get("status") == "ok")
+    cross = substantive.get("cross_checks") or []
+    conv = substantive.get("convergence") or []
+    cross_agree = sum(1 for x in cross if x.get("verdict") == "within_tolerance")
     return ("Ran %d/%d candidate method(s); %d comparison(s): %d within tolerance, "
-            "%d explained deviation(s), %d unexplained, %d unclassifiable. State: %s."
+            "%d explained deviation(s), %d unexplained, %d unclassifiable; "
+            "%d/%d cross-method check(s) agree; %d convergence study(ies). State: %s."
             % (ran, len(methods), len(comps),
                sum(1 for c in comps if c["verdict"] == "within_tolerance"),
                len(dev.get("explained") or []), len(dev.get("unexplained") or []),
                len(dev.get("unclassifiable") or []),
+               cross_agree, len(cross), len(conv),
                substantive["status"]["state"]))
 
 
@@ -1396,6 +1991,17 @@ _FIELD_SYNONYMS = [
     (("claims", "findings"), ("comparisons",)),
     (("confidence", "overallconfidence"), ("_confidence",)),
     (("scope", "covereage", "coverage", "summary_scope"), ("_summary",)),
+    (("crosschecks", "crosscheck", "methodcomparison", "crossmethod",
+      "crossmethodcomparison", "intermethodcomparison", "agreement"),
+     ("cross_checks",)),
+    (("convergence", "convergencestudy", "convergencestudies", "orderstudy",
+      "stepsize study", "stepsizeStudy", "stepsizeconvergence", "orders"),
+     ("convergence",)),
+    (("tolerancesensitivity", "tolerancesensitivitystudy", "sensitivity",
+      "toleranceanalysis", "tolerancemargin", "margin"),
+     ("tolerance_sensitivity",)),
+    (("replay", "reproducibility", "reproduce", "replaycommands", "commands",
+      "reproduction", "rerun"), ("replay",)),
 ]
 
 
@@ -1538,6 +2144,10 @@ def build_result(substantive, contract, contract_ptr):
             "parameters": substantive["parameters"],
             "comparisons": substantive["comparisons"],
             "deviations": substantive["deviations"],
+            "tolerance_sensitivity": substantive["tolerance_sensitivity"],
+            "cross_checks": substantive["cross_checks"],
+            "convergence": substantive["convergence"],
+            "replay": substantive["replay"],
             "environment": substantive["environment"],
             "environment_findings": substantive["environment_findings"],
             "materials_checklist": substantive["materials_checklist"],
@@ -1592,24 +2202,88 @@ def render_report(substantive):
     lines.append("")
     lines.append("## Parameters with provenance")
     lines.append("")
-    lines.append("| method | parameter | value | source | resolved |")
-    lines.append("|---|---|---|---|---|")
+    lines.append("| method | parameter | value | unit | as-reported | source | resolved |")
+    lines.append("|---|---|---|---|---|---|---|")
     for param in substantive.get("parameters") or []:
-        lines.append("| %s | %s | %s | %s | %s |"
+        reported = param.get("reported_value")
+        if reported is not None or param.get("reported_unit"):
+            reported = "%s %s" % (reported, param.get("reported_unit") or "")
+            if param.get("conversion"):
+                reported += " (=%s)" % param.get("conversion")
+        else:
+            reported = ""
+        lines.append("| %s | %s | %s | %s | %s | %s | %s |"
                      % (param["method_id"], param["name"], param["value"],
+                        param.get("unit") or "", reported,
                         param["source_kind"], param["resolved"]))
     lines.append("")
     lines.append("## Metric comparison")
     lines.append("")
-    lines.append("| method | metric | measured | claimed | tolerance | deviation | verdict |")
-    lines.append("|---|---|---|---|---|---|---|")
+    lines.append("| method | metric | measured | claimed | tolerance | deviation | margin | classification | verdict |")
+    lines.append("|---|---|---|---|---|---|---|---|---|")
     for comp in substantive.get("comparisons") or []:
         tol = comp.get("tolerance") or {}
-        lines.append("| %s | %s | %s | %s | %s %s | %s | %s |"
+        lines.append("| %s | %s | %s | %s | %s %s | %s | %s | %s | %s |"
                      % (comp.get("method_id"), comp.get("metric_name") or comp.get("metric_id"),
                         comp.get("measured_value"), comp.get("claimed_value"),
                         tol.get("value"), tol.get("kind", ""),
-                        comp.get("deviation_relative"), comp["verdict"]))
+                        comp.get("deviation_relative"), comp.get("tolerance_margin"),
+                        comp.get("classification"), comp["verdict"]))
+    lines.append("")
+    lines.append("## Tolerance sensitivity")
+    lines.append("")
+    sensitivity = substantive.get("tolerance_sensitivity") or []
+    if sensitivity:
+        lines.append("| method | metric | verdict | margin | sensitivity | first passing factor |")
+        lines.append("|---|---|---|---|---|---|")
+        for row in sensitivity:
+            lines.append("| %s | %s | %s | %s | %s | %s |"
+                         % (row.get("method_id"), row.get("metric_id"),
+                            row.get("verdict"), row.get("tolerance_margin"),
+                            row.get("sensitivity"), row.get("first_passing_factor")))
+    else:
+        lines.append("(no graded comparison)")
+    lines.append("")
+    lines.append("## Cross-method agreement")
+    lines.append("")
+    cross = substantive.get("cross_checks") or []
+    if cross:
+        for row in cross:
+            lines.append("- %s %s vs %s on %s: %s (rel dev %s, tol %s)"
+                         % (row.get("check_id"), row.get("method_id_a"),
+                            row.get("method_id_b"), row.get("metric_id"),
+                            row.get("verdict"), row.get("deviation_relative"),
+                            (row.get("tolerance") or {}).get("value")))
+    else:
+        lines.append("(no cross-method check declared)")
+    lines.append("")
+    lines.append("## Convergence studies")
+    lines.append("")
+    convergence = substantive.get("convergence") or []
+    if convergence:
+        for row in convergence:
+            lines.append("- %s (%s over %s -> %s): observed order (inverse-param) %s, "
+                         "(param) %s, expected %s, match %s"
+                         % (row.get("sweep_id"), row.get("method_id"), row.get("param"),
+                            row.get("metric_id"),
+                            row.get("observed_order_vs_inverse_param"),
+                            row.get("observed_order_vs_param"),
+                            row.get("expected_order"), row.get("order_match")))
+    else:
+        lines.append("(no convergence study declared)")
+    lines.append("")
+    lines.append("## Reproducibility")
+    lines.append("")
+    replay = substantive.get("replay") or {}
+    lines.append("- engine `%s` on python %s (%s)"
+                 % (replay.get("engine_version"), replay.get("python_version"),
+                    replay.get("platform")))
+    for method in replay.get("methods") or []:
+        lines.append("- `%s` module sha256 `%s`, seed %s, timeout %ss"
+                     % (method.get("method_id"), (method.get("module_sha256") or "")[:16],
+                        method.get("seed"), method.get("timeout_seconds")))
+    for command in replay.get("commands") or []:
+        lines.append("  - `%s`" % command)
     lines.append("")
     lines.append("## Deviations")
     lines.append("")
@@ -1769,6 +2443,14 @@ def cmd_finalize(args):
                substantive["comparisons"])
     write_json(os.path.join(args.output, "deviation_attribution.json"),
                substantive["deviations"])
+    write_json(os.path.join(args.output, "tolerance_sensitivity.json"),
+               substantive["tolerance_sensitivity"])
+    write_json(os.path.join(args.output, "cross_method_comparison.json"),
+               substantive["cross_checks"])
+    write_json(os.path.join(args.output, "convergence.json"),
+               substantive["convergence"])
+    write_json(os.path.join(args.output, "replay.json"),
+               substantive["replay"])
     write_json(os.path.join(args.output, "environment.json"),
                substantive["environment"])
     write_json(os.path.join(args.output, "materials_checklist.json"),
@@ -1786,6 +2468,10 @@ def cmd_finalize(args):
         "comparisons": len(substantive["comparisons"]),
         "explained": len(substantive["deviations"]["explained"]),
         "unexplained": len(substantive["deviations"]["unexplained"]),
+        "cross_checks": len(substantive["cross_checks"]),
+        "cross_agreements": sum(1 for x in substantive["cross_checks"]
+                                if x.get("verdict") == "within_tolerance"),
+        "convergence_studies": len(substantive["convergence"]),
         "evidence_failures": len(failures),
         "attribution_failures": len(attr_failures),
         "contract_fields": list(contract_fields(contract)),
@@ -1850,6 +2536,19 @@ def cmd_validate(args):
         if param["resolved"] and not param["evidence"]:
             errors.append("parameter %s/%s is marked resolved without evidence"
                           % (param["method_id"], param["name"]))
+    # the factor-1.0 sensitivity row must reproduce the declared verdict
+    sensitivity_bad = []
+    for row in substantive["tolerance_sensitivity"]:
+        if not row.get("graded"):
+            continue
+        at_one = [x for x in row.get("verdict_by_factor") or []
+                  if x.get("factor") == 1.0]
+        expected_within = row.get("verdict") == "within_tolerance"
+        if not at_one or bool(at_one[0].get("within")) != expected_within:
+            sensitivity_bad.append("%s/%s" % (row.get("method_id"), row.get("metric_id")))
+    if sensitivity_bad:
+        errors.append("tolerance-sensitivity factor 1.0 does not reproduce the "
+                      "verdict for: %s" % sensitivity_bad)
     report = {
         "valid": not (errors or r_errors or failures or attr_failures),
         "spec_errors": errors,
@@ -1863,6 +2562,7 @@ def cmd_validate(args):
             {"owner": f["owner"], "reason": f["verdict"].get("reason")}
             for f in attr_failures],
         "recompute_ok": recompute_ok,
+        "sensitivity_factor_one_ok": not sensitivity_bad,
         "state": substantive["status"]["state"],
     }
     if args.out:

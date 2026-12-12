@@ -49,10 +49,15 @@ REQUIRED_FILES = [
     "references/failure-policy.md",
     "references/environment-snapshot.md",
     "references/reducer-reference.md",
+    "references/multiple-methods-and-convergence.md",
+    "references/tolerance-sensitivity.md",
+    "references/reproducibility-and-replay.md",
+    "references/case-shape-matrix.md",
     "examples/minimal-example.md",
     "examples/synthetic-numerics/case.json",
     "examples/synthetic-numerics/spec.json",
     "tests/run_tests.py",
+    "tests/case_shape_matrix.py",
     "tests/validate_package.py",
 ]
 SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache"}
@@ -262,6 +267,30 @@ def run_suite():
     return errors, (proc.stdout or "").strip()
 
 
+def run_matrix():
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    before = _snapshot()
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-B", os.path.join(HERE, "case_shape_matrix.py")],
+            capture_output=True, text=True, timeout=900, cwd=PKG, env=env)
+    except subprocess.TimeoutExpired:
+        return ["case-shape matrix timed out after 900s"], ""
+    after = _snapshot()
+    errors = []
+    if proc.returncode != 0:
+        errors.append("case-shape matrix failed with exit %d" % proc.returncode)
+        tail = (proc.stdout or "")[-1500:] + (proc.stderr or "")[-1500:]
+        errors.append("matrix output tail: " + " ".join(tail.split()))
+    elif "case_shape_matrix:" not in proc.stdout:
+        errors.append("case-shape matrix did not report a summary")
+    if before != after:
+        errors.append("matrix modified the package file set")
+    last = (proc.stdout or "").strip().splitlines()[-1] if proc.stdout else ""
+    return errors, last
+
+
 def main():
     json_only = "--json" in sys.argv
     files, dir_problems = walk_package()
@@ -280,6 +309,8 @@ def main():
     errors.extend(check_secrets(texts))
     suite_errors, suite_output = run_suite()
     errors.extend(suite_errors)
+    matrix_errors, matrix_output = run_matrix()
+    errors.extend(matrix_errors)
 
     files_after, dir_after = walk_package()
     errors.extend(dir_after)
@@ -303,6 +334,7 @@ def main():
         "required_files": len(REQUIRED_FILES),
         "behaviour_suite": (suite_output.splitlines()[-1]
                             if suite_output else None),
+        "case_shape_matrix": matrix_output or None,
         "skill_frontmatter": "parsed",
     }
     if json_only:
@@ -315,6 +347,7 @@ def main():
                  limits["largest"][0][1] if limits["largest"] else "-",
                  limits["largest"][0][0] if limits["largest"] else 0))
         print("behaviour suite: %s" % (report["behaviour_suite"] or "not run"))
+        print("case-shape matrix: %s" % (report["case_shape_matrix"] or "not run"))
         for warning in warnings:
             print("warning: %s" % warning)
         if errors:

@@ -4,12 +4,16 @@ description: >-
   Reproduce and validate numerical methods supplied with a research case: extract
   every parameter with provenance from the paper and code, run the candidate
   methods in an isolated subprocess, snapshot the real environment, compare the
-  measured metrics against the stated values and tolerances, and classify each
-  deviation as explained or unexplained. Use for 论文复现、方法验证、参数复原、
-  结果比较、差异归因、复现报告、numerical method reproduction, tolerance
-  comparison, deviation attribution, parameter provenance or run-log
-  validation, when a case supplies a paper, candidate code and an output
-  contract. Refuses to report a number it cannot source.
+  measured metrics against the stated values and tolerances, cross-check any
+  second plausible implementation, run a step-size convergence study, grade the
+  sensitivity of each verdict to the declared tolerance, and classify each
+  deviation as explained or unexplained with a replayable record. Use for
+  论文复现、方法验证、参数复原、结果比较、容差分析、收敛阶、差异归因、复现报告、
+  numerical method reproduction, tolerance comparison, tolerance sensitivity,
+  convergence-order study, cross-method agreement, deviation attribution,
+  parameter provenance or run-log validation, when a case supplies a paper,
+  candidate code and an output contract. Refuses to report a number it cannot
+  source.
 ---
 
 # Running and validating numerical methods from research papers
@@ -17,7 +21,8 @@ description: >-
 Turn a supplied research case -- a paper (or appendix), one or more candidate
 implementations, declared metrics and tolerances -- into a *checkable*
 reproduction record: a parameter table with provenance, an actual run with an
-environment snapshot and logs, a tolerance comparison, and a deviation ledger
+environment snapshot and logs, a tolerance comparison with a sensitivity study,
+a convergence-order study, a cross-implementation check, and a deviation ledger
 that separates what the evidence explains from what it does not.
 
 This Skill never treats a repository default as the paper's value, never calls a
@@ -68,8 +73,10 @@ python3 /skills/weekly-skill/scripts/numerics.py prepare \
 
 # 3. author (the Agent, not the script): fill /app/work/spec.json from the real
 #    materials -- one method per candidate, every parameter with source_kind +
-#    evidence, every metric with a claimed value + tolerance and their evidence,
-#    attributions only where the cited material supports them.
+#    evidence (value, unit, and any reported_value/reported_unit/conversion),
+#    every metric with a claimed value + tolerance and their evidence,
+#    attributions only where the cited material supports them, optional
+#    cross_checks (compare two implementations) and sweeps (convergence study).
 #    Schema: OUTPUT_CONTRACT.md and references/parameter-provenance-rules.md.
 
 # 4. run: execute each candidate method in an isolated subprocess
@@ -87,8 +94,10 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 
 `finalize` writes `result.json`, `substantive_result.json`,
 `contract_mapping.json`, `parameter_table.json`, `comparison_table.json`,
-`deviation_attribution.json`, `environment.json`, `materials_checklist.json`,
-`evidence_matrix.jsonl`, `REPORT.md` and `run_logs/run_<method>.jsonl`.
+`deviation_attribution.json`, `tolerance_sensitivity.json`,
+`cross_method_comparison.json`, `convergence.json`, `replay.json`,
+`environment.json`, `materials_checklist.json`, `evidence_matrix.jsonl`,
+`REPORT.md` and `run_logs/run_<method>.jsonl`.
 `render --output /app/output` rebuilds `REPORT.md`.
 
 ## What each stage requires
@@ -97,8 +106,10 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
    `source_kind` (`paper`, `paper_appendix`, `case_declared`,
    `supplied_metadata`, `code_default`, `code_inferred`, `assumed_by_runner`,
    `missing`) and an evidence entry with a real path/pointer, a locator and an
-   exact excerpt. Paper-versus-code conflicts keep both values and are reported,
-   never silently resolved.
+   exact excerpt. A value reported in another unit carries `reported_value`,
+   `reported_unit` and a `conversion` note so the unit change is visible.
+   Paper-versus-code conflicts keep both values, set `conflict_with`, and are
+   counted unresolved, never silently resolved.
 2. **Actual run.** `run` imports the candidate module by path inside a separate
    subprocess (`scripts/run_probe.py`), sets deterministic seeds, calls the
    declared entry point with the declared parameters and inputs, captures
@@ -117,7 +128,24 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
    (`environment`, `data`, `implementation`, `paper_insufficient`,
    `method_inherent`, `nondeterminism`) has at least one resolving evidence
    entry. Otherwise it stays `unexplained_deviation`. Unclassifiable deviations
-   are reported separately.
+   are reported separately. Every comparison also carries a `classification`
+   and a one-line `classification_basis` citing the tolerance, margin or
+   resolving attribution.
+6. **Tolerance sensitivity and margin.** Each graded comparison gets a
+   `tolerance_margin` (limit / graded deviation) and a deterministic
+   re-grading on a multiplicative grid of the declared tolerance, so a reader
+   sees how fragile a pass is. See `references/tolerance-sensitivity.md`.
+7. **Cross-implementation checks.** When the case supplies a second plausible
+   implementation, declare a `cross_check` so the report can state whether the
+   two agree inside a declared tolerance, independently of the paper's value.
+   See `references/multiple-methods-and-convergence.md`.
+8. **Convergence study.** Declare a `sweep` over a step-size/step-count
+   parameter to measure the observed order from the log-log slope of the error;
+   the convention that matches the paper's order is recorded, not assumed.
+9. **Replay.** `replay.json` records the engine version, interpreter, exact
+   commands, material hashes, per-method module hashes, seeds and timeouts so a
+   third party can rerun the analysis. See
+   `references/reproducibility-and-replay.md`.
 
 ## Non-negotiable invariants
 
@@ -160,14 +188,19 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 
 Full rules: `references/parameter-provenance-rules.md`,
 `references/tolerance-and-attribution-rules.md`,
+`references/tolerance-sensitivity.md`,
+`references/multiple-methods-and-convergence.md`,
+`references/reproducibility-and-replay.md`,
 `references/contract-adaptation.md`, `references/failure-policy.md`,
-`references/environment-snapshot.md`, `references/reducer-reference.md`.
+`references/environment-snapshot.md`, `references/reducer-reference.md`,
+`references/case-shape-matrix.md`.
 
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py         # deterministic behaviour suite
-python3 /skills/weekly-skill/tests/validate_package.py  # packaging limits and hygiene
+python3 /skills/weekly-skill/tests/run_tests.py          # deterministic behaviour suite
+python3 /skills/weekly-skill/tests/case_shape_matrix.py  # 20 synthetic case shapes
+python3 /skills/weekly-skill/tests/validate_package.py   # packaging limits and hygiene
 ```
 
 `VALIDATION.md` records what those checks cover and what remains unverified.

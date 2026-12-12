@@ -20,12 +20,29 @@ short, exact span copied from the source. The engine normalises whitespace and
 matches case-insensitively; a fabricated excerpt fails validation and forces
 `partial`.
 
+## Units and conversions
+
+A parameter may be stated in the paper in a different unit from the one the
+candidate code expects. Record the run value in `value`/`unit`, and the paper's
+figures in `reported_value`/`reported_unit`, with a `conversion` note:
+
+```json
+{"name": "h", "value": 0.005, "unit": "s",
+ "reported_value": 5.0, "reported_unit": "ms",
+ "conversion": "5.0 ms = 0.005 s", "source_kind": "paper", "evidence": [...]}
+```
+
+A unit change without a `conversion` note is a `validate_spec` warning, so a
+silent unit error cannot hide behind a correct-looking number. The parameter
+table and the report show the reported value, its unit and the conversion next
+to the value that was actually run.
+
 ## Conflicts
 
 When the paper and a candidate default disagree, keep **both** values in the
 parameter's record and set `conflict_with` to the disagreeing source. Do not
-silently choose one. A conflicted parameter is counted as unresolved, appears in
-`refusals`, and forces `partial`.
+silently choose one. A conflicted parameter is marked `resolved: false`, appears
+in `refusals`, is counted as unresolved, and forces `partial`.
 
 ## Derived parameters
 

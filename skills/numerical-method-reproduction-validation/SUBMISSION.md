@@ -16,19 +16,24 @@
 `inspect -> prepare -> author -> run -> finalize -> validate` 运行：
 
 - `scripts/numerics.py`：主引擎与 CLI。负责合同发现、材料盘点、`ast` 解析候选
-  Python 函数、参数/容差/归因的证据解析、容差比较、合同适配与报告生成。
+  Python 函数、参数/容差/归因的证据解析、容差比较与裕度、容差敏感性重判、
+  跨实现对照、收敛阶拟合、合同适配与报告生成。
 - `scripts/run_probe.py`：在独立子进程中按路径导入候选代码、设置随机种子、调用
   声明的入口、用确定性 reducer 归约返回值、捕获 stdout/stderr 与异常，并输出
   JSON。候选代码需要 numpy/scipy 时可用；引擎自身不依赖它们。
 - `/app/work/spec.json`：由 Agent 依据真实材料填写——每个参数带
-  `source_kind` + 证据（path/pointer + locator + 原文摘录），每个指标带声明值、
-  容差与证据，归因只在材料支持时填写。
+  `source_kind` + 证据（path/pointer + locator + 原文摘录），单位不同时记录
+  `reported_value/reported_unit/conversion`；每个指标带声明值、容差与证据；
+  归因只在材料支持时填写；可选 `cross_checks`（跨实现对照）与 `sweeps`
+  （步长收敛研究）。
 - `/app/output/result.json`：严格保留题目 `output_contract` 的字段、类型与
   `case_id`；缺失的必填字段置空并强制 `partial`，绝不编造。
 
 **关键规则**：证据不解析的摘录 → 校验失败；候选没跑成 → `not_run`；没有声明值
 → `no_reference`；有声明值没容差 → `no_tolerance_declared`；超出容差且没有带
-证据的归因 → `unexplained_deviation`，绝不写成“已解释”。
+证据的归因 → `unexplained_deviation`，绝不写成“已解释”；单位变化没有换算说明
+→ 告警；跨实现不一致 → `cross_method_disagreement`；观测收敛阶与论文声明不符
+→ `convergence_order_mismatch`。
 
 适用场景：题包给出论文/材料 + 候选数值方法 + 声明的指标与容差，要求核对参数来源、
 实际环境与指标差异。不适用：运行原作者全量流水线、访问私有仓库或复现完整公开
@@ -46,13 +51,18 @@
 3. **归因证据**：基础做法常给出看似合理的解释；本作品的归因只有“受控原因 + 证据
    可解析”才成立，否则保留为 `unexplained_deviation`。
 
-包内自证（`tests/run_tests.py`，94 项检查全部通过）：端到端合成案例（RK4 与 Heun
-两个候选积分器）复现出三种判决——RK4 在 1e-7 相对容差内
-（`within_tolerance`）、Heun 超出但被“二阶方法”证据解释（`explained_deviation`）、
-运行耗时不匹配且无归因证据（`unexplained_deviation`）；同时复现出
+包内自证（`tests/run_tests.py`，**132 项检查全部通过**；
+`tests/case_shape_matrix.py`，**20 个案例形态全部通过**）：端到端合成案例（RK4 与
+Heun 两个候选积分器）复现出多种判决——RK4 在 1e-7 相对容差内
+（`within_tolerance`，裕度约 5.1）、Heun 超出但被“二阶方法”证据解释
+（`explained_deviation`）、运行耗时不匹配且无归因证据
+（`unexplained_deviation`）；跨实现对照在 1e-4 相对容差内一致
+（`within_tolerance`）；步长收敛研究测得观测阶 4.00（RK4，声明 4）与 2.00
+（Heun，声明 2），`matched_convention=inverse_param`。同时覆盖
 `no_reference`、`no_tolerance_declared`、`not_measured`、`not_run`、超时、
-路径逃逸拒绝、必填字段缺失强制 `partial` 等分支。合成案例明确标注为示例，不是
-正式案例结果，也不冒充原作者代码或真实实验。
+路径逃逸拒绝、单位换算缺失告警、跨实现不一致、收敛阶不符、单点/超长扫描、
+必填字段缺失强制 `partial` 等分支。合成案例明确标注为示例，不是正式案例结果，
+也不冒充原作者代码或真实实验。
 
 本作品不宣称已知分数或排名；模型、运行时与官方对照由平台记录。作品本体、来源
 规则、容差与归因规则、环境快照、reducer 参考与测试均可被他人复用与复跑。

@@ -6,14 +6,23 @@ materials), one or more candidate implementations, declared metrics and
 tolerances, it produces a checkable reproduction record:
 
 - a **parameter table with provenance** (paper / appendix / case / code default /
-  inferred / assumed / missing, each with a resolving evidence excerpt);
+  inferred / assumed / missing, each with a resolving evidence excerpt, unit and
+  any stated-to-run unit conversion);
 - an **actual run** of each candidate method in an isolated subprocess, with the
   module hash, seeds, wall time, captured stdout/stderr and captured errors;
 - an **environment snapshot** (python, platform, cpu count, best-effort
-  scientific package versions) compared with the paper's own claims;
-- a **tolerance comparison** that grades each `(method, metric)` pair;
+  scientific package versions) compared with the paper's own claims, plus a
+  machine-readable **replay record** (engine version, exact commands, material
+  and module hashes, seeds, timeouts);
+- a **tolerance comparison** that grades each `(method, metric)` pair, with a
+  **margin** and a deterministic **sensitivity study** of how fragile the
+  verdict is;
+- a **cross-method check** that grades two plausible implementations against each
+  other, and a **convergence study** that measures the observed order over a
+  step-size/step-count grid;
 - a **deviation ledger** separating `explained_deviation` from
-  `unexplained_deviation`, with the evidence that supports each explanation;
+  `unexplained_deviation`, with the evidence that supports each explanation and
+  the basis of each classification;
 - the case's **exact output contract** in `result.json`, with honest `partial` /
   `refused` status and explicit refusals when evidence is missing.
 
@@ -52,9 +61,11 @@ SUBMISSION.md                  good-task / good-work / good-effect summary
 GITHUB_URL.txt                 public link + in-package path
 scripts/numerics.py            engine + CLI (stdlib only)
 scripts/run_probe.py           isolated candidate runner (stdlib only)
-tests/run_tests.py             deterministic behaviour suite
+tests/run_tests.py             deterministic behaviour suite (132 checks)
+tests/case_shape_matrix.py     20 synthetic case shapes
 tests/validate_package.py      packaging limits and hygiene checks
-references/                    provenance, tolerance, contract, failure, env, reducers
+references/                    provenance, tolerance, sensitivity, methods,
+                               convergence, replay, contract, failure, env, reducers
 examples/                      clearly-labelled synthetic example
 ```
 
@@ -62,6 +73,7 @@ examples/                      clearly-labelled synthetic example
 
 ```bash
 python3 tests/run_tests.py
+python3 tests/case_shape_matrix.py
 python3 tests/validate_package.py
 ```
 

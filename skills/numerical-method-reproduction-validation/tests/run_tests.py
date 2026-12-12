@@ -564,6 +564,146 @@ def test_edge_cases(tmp):
 # Runner
 # ---------------------------------------------------------------------------
 
+def test_rigor_extensions(tmp):
+    # tolerance margin and the deterministic sensitivity study
+    tol = {"kind": "relative", "value": 0.01}
+    comp = {"method_id": "M1", "metric_id": "m", "verdict": "within_tolerance",
+            "tolerance": tol, "measured_value": 1.005, "claimed_value": 1.0,
+            "deviation_absolute": 0.005, "deviation_relative": 0.005,
+            "tolerance_margin": 2.0}
+    row = numerics.tolerance_sensitivity({"policy": {}}, comp)
+    check(row["graded"], "sensitivity row is graded")
+    check(abs(row["tolerance_margin"] - 2.0) < 1e-12, "tolerance margin is limit/dev")
+    at_one = [x for x in row["verdict_by_factor"] if x["factor"] == 1.0]
+    check(at_one and at_one[0]["within"] is True, "factor 1.0 reproduces the pass")
+    check(row["first_passing_factor"] == 0.5, "first passing factor is 0.5")
+    check(numerics.tolerance_margin(0.0, 0.0, {"kind": "absolute", "value": 0}) is None,
+          "margin is undefined for a zero deviation with a zero limit")
+    check(numerics.tolerance_margin(0.001, 0.001, tol) == 10.0,
+          "margin is 10 when the deviation is a tenth of tolerance")
+    # an out-of-tolerance comparison is not 'within' at factor 1.0
+    comp2 = dict(comp, verdict="unexplained_deviation", measured_value=1.05,
+                 deviation_absolute=0.05, deviation_relative=0.05,
+                 tolerance_margin=0.2)
+    row2 = numerics.tolerance_sensitivity({"policy": {}}, comp2)
+    at_one2 = [x for x in row2["verdict_by_factor"] if x["factor"] == 1.0]
+    check(at_one2 and at_one2[0]["within"] is False, "factor 1.0 reproduces a failure")
+    check(row2["sensitivity"] == "out_of_tolerance", "out-of-tolerance label")
+
+    # cross-method checks
+    spec = {"metrics": [{"metric_id": "m", "tolerance": tol}],
+            "cross_checks": [
+                {"check_id": "X1", "metric_id": "m", "method_id_a": "M1",
+                 "method_id_b": "M2", "tolerance": tol},
+                {"check_id": "X2", "metric_id": "m", "method_id_a": "M1",
+                 "method_id_b": "M3", "tolerance": tol}]}
+    comps = [{"method_id": "M1", "metric_id": "m", "measured_value": 1.0},
+             {"method_id": "M2", "metric_id": "m", "measured_value": 1.0001},
+             {"method_id": "M3", "metric_id": "m", "measured_value": 2.0}]
+    cross = numerics.cross_method_checks(spec, comps)
+    eq(cross[0]["verdict"], "within_tolerance", "cross-check agrees")
+    eq(cross[1]["verdict"], "method_deviation", "cross-check disagrees")
+    cross2 = numerics.cross_method_checks(
+        {"metrics": [], "cross_checks": [{"check_id": "X", "metric_id": "m",
+                                            "method_id_a": "M1", "method_id_b": "M9"}]},
+        comps)
+    eq(cross2[0]["verdict"], "not_computable", "cross-check without both values")
+
+    # log-log slope and convergence
+    check(abs(numerics._loglog_slope([1, 2, 4, 8], [1, 0.25, 0.0625, 0.015625])
+              + 2.0) < 1e-12, "log-log slope recovers an exact power law")
+    check(numerics._loglog_slope([1], [1]) is None, "log-log slope needs two points")
+    runs = {"M1": {"status": "ok", "sweeps": {"SW": {
+        "sweep_id": "SW", "param": "N", "metric_id": "m", "reference": 0.0,
+        "points": [{"value": 10, "measured": (0.1 ** 4), "error": 0.1 ** 4},
+                   {"value": 20, "measured": (0.05 ** 4), "error": 0.05 ** 4},
+                   {"value": 40, "measured": (0.025 ** 4), "error": 0.025 ** 4}],
+        "truncated": False, "max_points": 12}}}}
+    conv = numerics.convergence_studies(
+        {"methods": [{"method_id": "M1", "sweeps": [
+            {"sweep_id": "SW", "param": "N", "metric_id": "m", "expected_order": 4}]}]},
+        runs)
+    eq(conv[0]["order_match"], True, "convergence matches a fourth-order sweep")
+    eq(conv[0]["matched_convention"], "inverse_param", "inverse-param convention used")
+    conv_bad = numerics.convergence_studies(
+        {"methods": [{"method_id": "M1", "sweeps": [
+            {"sweep_id": "SW", "param": "N", "metric_id": "m", "expected_order": 2}]}]},
+        runs)
+    eq(conv_bad[0]["order_match"], False, "convergence rejects a wrong declared order")
+
+    # replay record
+    replay = numerics.build_replay(
+        {"methods": [{"method_id": "M1", "invoke": {"module": "m.py", "callable": "solve",
+                                                       "seed": 0}},
+                      {"method_id": "M2", "invoke": {"module": "m2.py", "callable": "solve"}}],
+         "policy": {"determinism_repeats": 2}},
+        {"M1": {"module_sha256": "abc", "status": "ok", "repeats": 2,
+                 "timeout_seconds": 30}},
+        [{"path": "paper.md", "sha256": "def", "format": "text"}], tmp, None)
+    eq(replay["engine_version"], numerics.VERSION, "replay records the engine version")
+    check(len(replay["commands"]) >= 6, "replay records the exact commands")
+    check(replay["methods"][0]["module_sha256"] == "abc", "replay ties modules to hashes")
+    check(replay["determinism_repeats"] == 2, "replay records determinism repeats")
+
+    # spec validation covers the new sections
+    _e, warnings = numerics.validate_spec({
+        "methods": [{"method_id": "M1", "invoke": {"module": "m.py"},
+                     "params": [], "outputs": [],
+                     "sweeps": [{"sweep_id": "SW", "param": "N", "values": []}]}],
+        "metrics": [], "cross_checks": [
+            {"check_id": "X", "metric_id": "nope", "method_id_a": "M9"}],
+        "policy": {"tolerance_factors": ["bad"]}}, tmp, {})
+    check(any("non-empty list" in w for w in warnings), "empty sweep grid warned")
+    check(any("is not declared" in w for w in warnings), "unknown cross-check target warned")
+    check(any("tolerance_factors" in w for w in warnings), "bad factor grid warned")
+
+    # the sweep-run budget bounds total extra executions across all sweeps
+    write(os.path.join(tmp, "sw.py"), "def solve(N=10):\n    return {'e': 1.0/N}\n")
+    spec_budget = {
+        "case_id": "b",
+        "methods": [{"method_id": "M1",
+                     "invoke": {"mode": "direct", "module": "sw.py",
+                                "callable": "solve", "timeout_seconds": 20},
+                     "params": [],
+                     "outputs": [{"metric_id": "m", "path": "/e",
+                                  "reduce": "identity"}],
+                     "sweeps": [{"sweep_id": "A", "param": "N",
+                                  "values": [10, 20], "metric_id": "m",
+                                  "reference": 0.0},
+                                 {"sweep_id": "B", "param": "N",
+                                  "values": [40, 80], "metric_id": "m",
+                                  "reference": 0.0}]}],
+        "metrics": [{"metric_id": "m", "claimed_value": None}],
+        "materials_checklist": [], "environment_claims": [], "attributions": [],
+        "policy": {"max_sweep_runs": 2}}
+    runs_b = numerics.run_methods(spec_budget, tmp, os.path.join(tmp, "bw"),
+                                  os.path.join(tmp, "bo"))
+    sweeps = runs_b["M1"]["sweeps"]
+    check(sweeps["B"]["budget_exhausted"] is True,
+          "the sweep-run budget stops further extra runs")
+    check(sum(1 for s in sweeps.values() for p in s["points"]
+              if p["run_status"] == "ok") == 2,
+          "exactly the budgeted sweep runs executed")
+
+    # a non-numeric tolerance must fail closed, never crash or grade
+    spec_bad_tol = {"methods": [{"method_id": "M", "invoke": {"module": "m.py"},
+                                "params": [], "outputs": []}],
+                    "metrics": [{"metric_id": "x",
+                                 "tolerance": {"kind": "relative", "value": "abc"}}]}
+    _e, w = numerics.validate_spec(spec_bad_tol, tmp, {})
+    check(any("not numeric" in x for x in w), "non-numeric tolerance value warned")
+    check(numerics._within(0.1, 0.1, 1.0, {"kind": "relative", "value": "abc"})[0]
+          is None, "non-numeric tolerance does not crash _within")
+    metric_bad = {"metric_id": "x", "name": "x", "claimed_value": 1.0,
+                  "tolerance": {"kind": "relative", "value": "abc"}}
+    cmp_bad = numerics.compare_one("M", {"method_id": "M"}, metric_bad, 1.0,
+                                   {"status": "ok", "metrics": {"x": 1.0}})
+    out_bad = numerics.finalize_comparison({"metrics": [], "methods": [], "policy": {}},
+                                           cmp_bad)
+    eq(out_bad["verdict"], "no_tolerance_declared",
+       "non-numeric tolerance is no_tolerance_declared")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="numerics_tests_")
     started = time.time()
@@ -581,6 +721,7 @@ def main():
         test_spec_validation(tmp)
         test_material_discovery(tmp)
         test_edge_cases(tmp)
+        test_rigor_extensions(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     elapsed = time.time() - started

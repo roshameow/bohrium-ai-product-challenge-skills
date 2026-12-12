@@ -12,24 +12,34 @@ case.json                        case_id, methods, metrics, tolerances, material
 materials/paper.md               synthetic paper excerpt with citable statements
 materials/methods/rk4.py         candidate A: fourth-order Runge-Kutta
 materials/methods/heun.py        candidate B: second-order Heun
-spec.json                        authored: parameters, metrics, attributions with evidence
+spec.json                        authored: parameters, metrics, cross-check, sweeps, attributions
 ```
 
 ## What it exercises
 
 | metric | candidate A (RK4) | candidate B (Heun) |
 |---|---|---|
-| `final_value` (relative tol 1e-7) | `within_tolerance` | `explained_deviation` (second-order scheme, sourced) |
+| `final_value` (relative tol 1e-7) | `within_tolerance` (margin ~5.1) | `explained_deviation` (second-order scheme, sourced; margin ~0.18) |
 | `runtime_seconds` (relative tol 0.5) | `unexplained_deviation` | `unexplained_deviation` (no sourced cause) |
 | `step_count` (absolute tol 0) | `within_tolerance` | `within_tolerance` |
 
 It also exercises:
 
-- parameter `N = 1000` sourced from the paper with an exact excerpt;
+- parameter `N`, `t_end` and `y0` sourced from the paper with exact excerpts;
 - a **missing material** (`reference_dataset.csv`, declared by the paper but not
   supplied) recorded as a refusal, not skipped;
 - an **environment mismatch** (paper claims Python 3.9, the run reports the
   interpreter actually used) recorded as a refusal;
+- a **cross-method check** (`X01`, relative tol 1e-4) between the two
+  implementations: they agree to ~5.9e-7 relative;
+- a **convergence study** per method over `N` in `[100, 200, 400, 800]`, which
+  measures observed orders 4.00 (RK4) and 2.00 (Heun) against the closed-form
+  solution and matches the declared orders; the convention
+  (`inverse_param`) is recorded, not assumed;
+- a **tolerance-sensitivity study** per graded comparison, with the margin and
+  the smallest tolerance factor at which the comparison would pass;
+- a **replay record** (`replay.json`) with the engine version, exact commands,
+  material and module hashes, seeds and timeouts;
 - the case's `output_contract` with `additionalProperties: false`, so
   `result.json` contains only the declared fields plus `case_id`.
 
@@ -45,8 +55,9 @@ python3 scripts/numerics.py validate --input examples/synthetic-numerics --work 
 
 ## Reading the outcome
 
-The final state is `partial`: the methods ran and the comparisons were graded,
-but there remain open items (an unexplained environment-dependent runtime
-deviation, a missing material, and an environment mismatch). That is the honest
-result -- the Skill does not upgrade it to `complete`, and it does not fabricate
-an explanation for the runtime difference.
+The final state is `partial`: the methods ran, the comparisons were graded, the
+two implementations agree, and both convergence orders match, but there remain
+open items (an unexplained environment-dependent runtime deviation, a missing
+material, and an environment mismatch). That is the honest result -- the Skill
+does not upgrade it to `complete`, and it does not fabricate an explanation for
+the runtime difference.
