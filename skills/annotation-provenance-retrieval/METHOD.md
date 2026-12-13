@@ -32,7 +32,16 @@ group with a canonical path. No file is modified.
 - **Markdown/text**: `>` blocks with a page label and `quote :: comment`
   bullets become anchors with a line locator.
 - **HTML**: `<mark>`, `<blockquote>` and highlight-class spans become clipping
-  fragments with element id, `data-page` and `data-url`.
+  fragments with element id, `data-page` and `data-source-url`.
+- **Delimited CSV/TSV**: the header row is matched against the sidecar roles
+  (page/type/text/comment/colour/author/date/id/tag/url) with common synonym
+  aliases; rows become `csv_annotation` anchors with a `csv_row` locator. Only
+  the header line is decoded up front and rows are streamed, so a multi-MB
+  export is never materialised as a second full copy. A table that is not an
+  annotation export is not claimed as one.
+- **Document metadata**: a PDF's trailer `/Info` object and an OOXML package's
+  `docProps/core.xml`/`app.xml` are read into the inventory row when present;
+  nothing is inferred from a filename.
 - **OOXML**: DOCX comments and highlight runs (with the paragraph index),
   PPTX slide highlights and comments, XLSX cell comments.
 
@@ -82,5 +91,6 @@ with the exact terms, match mode and a recall caveat.
 
 `validate` re-reads the anchors, notes and result and checks anchor/source/hash
 consistency, page bounds, note anchor resolution, excerpt verification, refusal
-completeness and contract preservation. Any problem makes the run `partial` and
-exits non-zero.
+completeness, per-claim anchor resolution and contract preservation. A claim
+that cites a non-existent anchor (a fabrication) is a problem, so `status`
+becomes `partial` and `validate` exits non-zero.

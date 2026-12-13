@@ -343,7 +343,13 @@ def inventory(root: Path) -> dict:
     counts = {}
     for record in files:
         counts[record["carrier"]] = counts.get(record["carrier"], 0) + 1
+    directories = set()
+    for record in files:
+        parent = Path(record["source_path"]).parent.as_posix()
+        if parent not in (".", ""):
+            directories.add(parent)
     return {"root": base.as_posix(), "generated_by": "%s %s" % (ENGINE, VERSION),
+            "directories": sorted(directories),
             "files": files, "file_map": file_map, "duplicates": groups,
             "counts": counts, "total_files": len(files),
             "total_bytes": sum(record["bytes"] for record in files)}
@@ -427,6 +433,9 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
             base.update(status="skipped", reason="unsupported_carrier")
             operations.append(base)
             continue
+        metadata = (extraction.get("document") or {}).get("metadata")
+        if metadata:
+            record["metadata"] = metadata
         candidates = extraction.get("candidates", [])
         document = extraction.get("document") or {}
         page_count = document.get("page_count") if record["carrier"] == "pdf" else None
@@ -592,6 +601,8 @@ def _locator_text(locator) -> str:
         return "line %s" % locator.get("line")
     if kind == "html_element":
         return "html <%s id=%s>" % (locator.get("element"), locator.get("element_id"))
+    if kind == "csv_row":
+        return "csv row %s" % locator.get("line")
     return " ".join("%s=%s" % (k, v) for k, v in sorted(locator.items())
                     if k != "source_path")
 
@@ -803,22 +814,12 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
                    "deterministic": True, "network": False},
         "inventory": {"root": inv["root"], "total_files": inv["total_files"],
                       "counts": inv["counts"],
+                      "directories": inv.get("directories", []),
                       "duplicates": inv["duplicates"],
-                      "files": [{"source_path": r["source_path"], "bytes": r["bytes"],
-                                 "sha256": r["sha256"], "carrier": r["carrier"],
-                                 "mode": r["mode"], "readable": r["readable"],
-                                 "writable": r["writable"], "symlink": r["symlink"]}
-                                for r in inv["files"]]},
+                      "files": [_file_view(r) for r in inv["files"]]},
         "documents": documents,
         "anchor_count": len(anchors),
-        "annotation_index": [{"anchor_id": a["anchor_id"],
-                              "source_path": a["source_path"],
-                              "document_id": a["document_id"],
-                              "carrier": a["carrier"], "type": a["type"],
-                              "raw_subtype": a["raw_subtype"],
-                              "page": a["page"], "coordinates": a["coordinates"],
-                              "colour": a["colour"], "text": a["text"],
-                              "location": a["locator"]} for a in anchors],
+        "annotation_index": [_annotation_view(a) for a in anchors],
         "notes": notes,
         "relations": relations,
         "links": links or [],
@@ -834,6 +835,34 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
         "operations": operations,
         "evidence": _evidence_matrix(anchors, notes),
     }
+
+
+def _file_view(record: dict) -> dict:
+    """Inventory row for the result: metadata only when the file really has it."""
+    view = {"source_path": record["source_path"], "bytes": record["bytes"],
+            "sha256": record["sha256"], "carrier": record["carrier"],
+            "mode": record["mode"], "readable": record["readable"],
+            "writable": record["writable"], "symlink": record["symlink"]}
+    if record.get("metadata"):
+        view["metadata"] = record["metadata"]
+    return view
+
+
+def _annotation_view(anchor: dict) -> dict:
+    """Annotation row: keeps the carrier's own source URL/tags when present."""
+    view = {"anchor_id": anchor["anchor_id"],
+            "source_path": anchor["source_path"],
+            "document_id": anchor["document_id"],
+            "carrier": anchor["carrier"], "type": anchor["type"],
+            "raw_subtype": anchor["raw_subtype"],
+            "page": anchor["page"], "coordinates": anchor["coordinates"],
+            "colour": anchor["colour"], "text": anchor["text"],
+            "location": anchor["locator"]}
+    if anchor.get("url"):
+        view["url"] = anchor["url"]
+    if anchor.get("tags"):
+        view["tags"] = anchor["tags"]
+    return view
 
 
 def _coverage(inv, anchors, notes, questions, answers, refusals) -> dict:
@@ -1322,6 +1351,14 @@ def build_answers(authored, questions, notes, anchors) -> tuple:
                 problems.append("answer %s has no anchor, note or claim" % qid)
             if not claims and not used_anchors:
                 problems.append("answer %s has no anchors to support it" % qid)
+            for claim_index, claim in enumerate(claims, 1):
+                if not isinstance(claim, dict):
+                    continue
+                for claim_anchor in (claim.get("anchor_ids") or []):
+                    if str(claim_anchor) not in anchor_ids:
+                        problems.append(
+                            "answer %s claim %d references unknown anchor(s): %s"
+                            % (qid, claim_index, claim_anchor))
             answers[qid] = {
                 "question_id": qid, "status": "answered",
                 "answer": item.get("answer") or "",
@@ -1368,6 +1405,7 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
             "colour_label": (anchor.get("colour") or {}).get("label"),
             "annotation_type": anchor.get("type"),
             "page": (anchor.get("page") or {}).get("index"),
+            "source_url": anchor.get("url"),
             "auto_derived": note.get("auto_derived"),
             "search_text": text,
         })
@@ -1384,6 +1422,7 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
             "colour_label": anchor["colour"].get("label"),
             "annotation_type": anchor["type"],
             "page": anchor["page"].get("index"),
+            "source_url": anchor.get("url"),
             "auto_derived": False,
             "search_text": text_norm(json.dumps({
                 "span": anchor["text"].get("span"),
@@ -1400,6 +1439,8 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
         "sources": sorted({p for row in rows for p in (row.get("source_paths") or [])}),
         "pages": sorted({row.get("page") for row in rows
                          if row.get("page") is not None}),
+        "years": sorted({row.get("year") for row in rows
+                         if row.get("year") is not None}),
     }
     return {"engine": "%s %s" % (ENGINE, VERSION), "rows": rows,
             "row_count": len(rows), "vocabulary": vocabulary,
@@ -1550,11 +1591,13 @@ def cmd_retrieve(args) -> int:
         "topic": ("topics",),
         "tag": ("tags",),
         "entity": ("entities",),
-        "source": ("source_paths",),
+        "source": ("source_paths", "source_url"),
         "type": ("type", "annotation_type"),
         "colour": ("colour_hex", "colour_label"),
         "colour_label": ("colour_label",),
         "page": ("page",),
+        "time": ("year", "created"),
+        "year": ("year",),
     }
     if args.field not in fields:
         print("retrieve: unknown field %r" % args.field, file=sys.stderr)
@@ -1567,7 +1610,8 @@ def cmd_retrieve(args) -> int:
             haystack_parts.append(str(row.get("search_text") or ""))
             haystack_parts.append(str(row.get("text") or ""))
             for key in ("topics", "tags", "entities", "source_paths", "type",
-                        "annotation_type", "colour_hex", "colour_label"):
+                        "annotation_type", "colour_hex", "colour_label", "year",
+                        "source_url"):
                 value = row.get(key)
                 if isinstance(value, list):
                     haystack_parts.extend(str(v) for v in value)
@@ -1580,9 +1624,11 @@ def cmd_retrieve(args) -> int:
                     haystack_parts.extend(str(v) for v in value)
                 elif value is not None:
                     haystack_parts.append(str(value))
+        if args.year is not None and row.get("year") != args.year:
+            continue
         haystack = " ".join(haystack_parts).lower()
         matched = [term for term in terms if term in haystack]
-        if not matched:
+        if terms and not matched:
             continue
         if args.match == "all" and len(matched) < len(terms):
             continue
@@ -1599,6 +1645,7 @@ def cmd_retrieve(args) -> int:
     hits.sort(key=lambda hit: (-hit["score"], str(hit["id"])))
     receipt = {
         "query": query, "terms": terms, "field": args.field, "match": args.match,
+        "year": args.year,
         "index": index_path.as_posix(), "row_count": index.get("row_count"),
         "hit_count": len(hits), "hits": hits[:args.limit],
         "recall_caveat": index.get("recall_note"),
@@ -1722,6 +1769,13 @@ def cmd_validate(args) -> int:
             for field in ("reason", "checked_scope", "recovery_action"):
                 if not answer.get(field):
                     problems.append("refusal %s missing %s" % (qid, field))
+        for claim in (answer.get("claims") or []):
+            if not isinstance(claim, dict):
+                continue
+            for claim_anchor in (claim.get("anchor_ids") or []):
+                if claim_anchor not in anchor_text_by_id:
+                    problems.append("answer %s claim cites unknown anchor %s"
+                                    % (qid, claim_anchor))
 
     report = {
         "case_id": case_id, "anchors": anchor_count, "notes": note_count,
@@ -2041,7 +2095,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--terms", nargs="*")
     p.add_argument("--field", default="all",
                    choices=["all", "text", "topic", "tag", "entity", "source",
-                            "type", "colour", "colour_label", "page"])
+                            "type", "colour", "colour_label", "page", "time",
+                            "year"])
+    p.add_argument("--year", type=int, default=None,
+                   help="restrict hits to annotations/notes whose evidence year "
+                        "matches (derived from the real annotation timestamp)")
     p.add_argument("--match", default="any", choices=["any", "all"])
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--out")

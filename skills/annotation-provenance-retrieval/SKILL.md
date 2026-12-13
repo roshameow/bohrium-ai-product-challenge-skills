@@ -45,8 +45,10 @@ populate stays `null` and forces `partial` instead of invention. Read the actual
 PDF embedded annotations (`Highlight`, `Underline`, `StrikeOut`, `Squiggly`,
 `Text`, `FreeText`, `Ink`, shapes, stamps) with page, rectangle, quad-points,
 colour, author, timestamps and `/NM` id; sidecar JSON/JSONL exports
-(Zotero-style `annotations.json`, `highlights.json`, `notes.json`); HTML
-clippings (`<mark>`, `<blockquote>`, `data-page`); DOCX/PPTX/XLSX comments and
+(Zotero-style `annotations.json`, `highlights.json`, `notes.json`); delimited
+CSV/TSV annotation exports (a Zotero/Mendeley-style header whose columns map to
+page/type/text/comment/colour/author/date/id); HTML clippings (`<mark>`,
+`<blockquote>`, `data-page`, `data-source-url`); DOCX/PPTX/XLSX comments and
 highlight runs; Markdown/plain reading notes that quote a passage. See
 `references/annotation-types.md`.
 
@@ -68,10 +70,11 @@ OOM-killed:
 | Directory-walk entries | 200000 | `ANNOTATE_MAX_WALK_ENTRIES` |
 
 JSONL exports are streamed line by line from their raw bytes (never decoded
-into a second resident copy and never `splitlines()`-materialised), the whole
-source record is not retained for bulk sidecars, positioned PDF text runs are
-decoded only for annotated pages, JSON is streamed to disk instead of being
-built as one giant string, and file hashes are streamed. A capped extraction is
+into a second resident copy and never `splitlines()`-materialised), CSV/TSV
+exports are streamed the same way (only the header line is decoded up front),
+the whole source record is not retained for bulk sidecars, positioned PDF text
+runs are decoded only for annotated pages, JSON is streamed to disk instead of
+being built as one giant string, and file hashes are streamed. A capped extraction is
 honest: `operations.json` carries `candidate_total`, `candidates_omitted` and
 `truncated`, a file larger than the read cap carries `read_truncated` /
 `bytes_read` / `bytes_total`, and `result.json` records
@@ -124,6 +127,8 @@ scaffolds, an `EVIDENCE_BRIEF.md`, and an early `partial` `result.json`.
    Never substitute this Skill's schema for the case's.
 3. Every note must cite at least one real `anchor_id`. A note with no anchor,
    or an excerpt that is not a real substring of the anchor's extracted text,
+   fails validation. Every `anchor_id` inside an answer `claims` entry must
+   resolve too: a claim that cites a non-existent anchor is a fabrication and
    fails validation.
 4. A locator that cannot be resolved stays `null` with an uncertainty record.
    The engine never fabricates a page, a coordinate or a passage.
@@ -164,6 +169,9 @@ question genuinely lies outside the supplied anchors.
 | Fabricated excerpt | validation error; `status = partial`; `validate` exits non-zero |
 | Empty or malformed input | fails closed without a traceback; honest `partial` |
 | Huge sidecar / PDF over the memory budget | extraction stops at the cap; run completes; `candidate_limit_reached` records the omitted count |
+| Delimited data file that is not an annotation export | no annotation header roles detected; falls through to the plain-text carrier (no invented annotations) |
+| Document without an information dictionary | `metadata` is omitted from that inventory row; no title/author is inferred from the filename |
+| Answer claim cites an unknown anchor | validation error; `status = partial`; `validate` exits non-zero |
 
 Full rules: `references/anchor-model.md`, `references/annotation-types.md`,
 `references/version-and-alias.md`, `references/retrieval-rules.md`,

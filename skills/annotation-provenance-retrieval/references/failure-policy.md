@@ -16,7 +16,9 @@
 | Same work, different bytes | separate anchors; version relation only with evidence |
 | Conflicting identity | reported as a conflict; affected claim stays unsupported |
 | Missing colour legend | `legend_absent`; colours raw only, labels null |
-| Missing metadata | values stay `null`/empty; filenames are not used as metadata unless authorised |
+| Missing metadata | the `metadata` key is omitted and nothing is inferred from a filename; a real PDF `/Info` / OOXML core-properties object is copied verbatim |
+| CSV/TSV that is not an annotation export | fewer than two recognised header roles or no passage/comment role: not treated as a carrier, falls through to plain text |
+| Answer claim cites an unknown anchor | validation error; `status = partial`; `validate` exits non-zero |
 | Fabricated / unverifiable excerpt | validation error; `status = partial`; `validate` exits non-zero |
 | Empty corpus | honest empty result; no annotations claimed; `status = partial` |
 | Malformed `case.json` | fails closed with an empty case object, no traceback |

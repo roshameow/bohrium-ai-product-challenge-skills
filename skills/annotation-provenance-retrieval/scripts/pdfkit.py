@@ -816,10 +816,56 @@ def span_for_geometry(runs: list, rect, quad) -> tuple:
     return "".join(run["text"] for run in selected), "quadpoint_overlap", "moderate"
 
 
+# Standard document-information dictionary keys (PDF 32000-1 Table 317).  A
+# /Info dictionary has no /Type, so the key set is the discriminator.
+_INFO_FIELDS = ("Title", "Author", "Subject", "Keywords", "Creator",
+                "Producer", "CreationDate", "ModDate", "Trapped")
+
+
+def extract_document_info(objects: dict) -> dict:
+    """Recover the trailer ``/Info`` dictionary if the file really carries one.
+
+    Returns ``{}`` when no object looks like a document-information dictionary,
+    so nothing is invented.  Values are decoded PDF strings; the source object
+    number is kept so a reader can verify the claim against the file.
+    """
+    best_num = None
+    best = None
+    best_hits = 0
+    for num in sorted(objects):
+        value = objects[num][0]
+        if not isinstance(value, dict) or value.get("Type") is not None:
+            continue
+        hits = sum(1 for key in _INFO_FIELDS if key in value)
+        if hits >= 2 and hits > best_hits:
+            best_num, best, best_hits = num, value, hits
+    if best is None:
+        return {}
+    info = {}
+    for key in _INFO_FIELDS:
+        raw = resolve(objects, best.get(key))
+        if isinstance(raw, bytes):
+            text = decode_pdf_string(raw)
+        elif isinstance(raw, str) and not isinstance(raw, Name):
+            text = str(raw)
+        elif raw is None:
+            continue
+        else:
+            text = str(raw)
+        text = " ".join(text.split())
+        if text:
+            info[key] = text
+    if not info:
+        return {}
+    info["source_object"] = best_num
+    return info
+
+
 def read_pdf(data: bytes, want_text: bool = True) -> dict:
     """High-level entry point used by the carrier layer."""
     objects = scan_objects(data)
     packed = load_object_streams(objects)
+    info = extract_document_info(objects)
     pages, annotations, orphans = extract_annotations(objects)
     page_text = []
     page_runs = []
@@ -845,6 +891,7 @@ def read_pdf(data: bytes, want_text: bool = True) -> dict:
         "orphans": orphans,
         "page_text": page_text,
         "page_runs": page_runs,
+        "info": info,
     }
 
 

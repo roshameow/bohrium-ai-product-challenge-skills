@@ -9,11 +9,13 @@ deterministic and offline; there is no service and no network call.
 One row per note and one per anchor. Searchable fields:
 
 `text`, `excerpt`, `topics`, `tags`, `entities`, `type`, `source_paths`,
-`year`, `page`, `colour_hex`, `colour_label`, `annotation_type`,
-`anchor_ids`, plus a joined `search_text` blob.
+`source_url`, `year`, `page`, `colour_hex`, `colour_label`, `annotation_type`,
+`anchor_ids`, plus a joined `search_text` blob. `year` is derived from the real
+annotation timestamp (`parse_year`), so it is the row's time key.
 
 The index also carries a `vocabulary` block (topics, tags, entities, types,
-colours, sources, pages) so a caller can enumerate what exists before querying.
+colours, sources, pages, years) so a caller can enumerate what exists before
+querying.
 
 ## Query CLI
 
@@ -26,7 +28,10 @@ python3 scripts/annotate.py retrieve \
 ```
 
 - `--field` is one of `all text topic tag entity source type colour
-  colour_label page`.
+  colour_label page time year`. `time`/`year` match the annotation's evidence
+  year; `source` covers both the file path and a web clipping's source URL.
+- `--year N` restricts hits to rows whose evidence year is exactly `N`
+  (combined with `--field time` this gives a time filter with no search term).
 - `--match any` (default) ranks by term coverage; `--match all` requires every
   term.
 - The receipt records the query, exact terms, field, match mode, index path,
