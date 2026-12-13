@@ -1,0 +1,11 @@
+﻿sample_id,station,date,nitrate_mgL,phosphate_mgL,turbidity_NTU,ph,dissolved_oxygen_mgL,remark
+S-001,River-A,2023-01-05,12.5,0.08,15.2,7.8,9.1,
+S-002,River-A,2023/01/06,ND,<0.01,18.0,7.9,8.8,not detected
+S-003,river-b,2023-01-06,10.2 Âµg/mL,,22.4,7.5,9.5,unit written as µg/mL
+S-004,River-B,06/01/2023,-999,0.05,19.9,7.6,9.0,sentinel -999
+S-005,River-C,2023-01-08,15.0,0.11,1.2E2,8.1,8.4,scientific notation
+S-006,River-C,2023-01-09,>50,0.09,25.0,7.7,ND,above quantifiable range
+S-007,River-D,2023-01-10,"14,5",0.10,21.0,7.4,9.2,comma decimal
+S-008,River-D,2023-01-11,16.0,0.12,2000.0,7.3,8.9,turbidity above QC bound
+S-001,River-A,2023-01-05,12.5,0.08,15.2,7.8,9.1,duplicate of first occurrence
+S-003,river-b,2023-01-06,10.2 Âµg/mL,,22.4,7.5,9.5,case/unit near-duplicate

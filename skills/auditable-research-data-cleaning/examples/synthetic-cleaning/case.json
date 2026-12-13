@@ -1,0 +1,153 @@
+{
+  "_note": "Fully synthetic demonstration case. It is NOT a real publication, NOT a graded case, and NOT a prepared answer.",
+  "case_id": "syn-cleaning-nutrients-001",
+  "title": "Nutrient monitoring aggregate-table transcription (synthetic)",
+  "source": {
+    "kind": "synthetic_transcription",
+    "citation": "Synthetic fixture created for this Skill; no real study is represented.",
+    "aggregate": true
+  },
+  "output_contract": {
+    "case_id": "string",
+    "cleaned_table": "array",
+    "field_report": "object",
+    "cleaning_log": "array",
+    "duplicates": "object",
+    "unit_conversions": "array",
+    "issues": "array",
+    "status": "string"
+  },
+  "data_dictionary": {
+    "sample_id": {
+      "type": "text",
+      "role": "primary_key",
+      "description": "Sample identifier assigned by the monitoring programme."
+    },
+    "station": {
+      "type": "text",
+      "description": "Sampling station label; case-insensitive."
+    },
+    "date": {
+      "type": "datetime",
+      "date_format": "%Y-%m-%d",
+      "description": "Sampling date (aggregate table transcription)."
+    },
+    "nitrate_mgL": {
+      "type": "number",
+      "unit": "mg/L",
+      "canonical_unit": "mg/L",
+      "metric": "nitrate",
+      "invalid_sentinels": [
+        -999
+      ],
+      "min_allowed": 0,
+      "description": "Nitrate as N."
+    },
+    "phosphate_mgL": {
+      "type": "number",
+      "unit": "mg/L",
+      "canonical_unit": "mg/L",
+      "metric": "phosphate",
+      "min_allowed": 0,
+      "description": "Phosphate as P."
+    },
+    "turbidity_NTU": {
+      "type": "number",
+      "unit": "NTU",
+      "canonical_unit": "NTU",
+      "metric": "turbidity",
+      "min_allowed": 0,
+      "description": "Turbidity."
+    },
+    "ph": {
+      "type": "number",
+      "canonical_unit": null,
+      "metric": "ph",
+      "min_allowed": 0,
+      "max_allowed": 14,
+      "description": "pH (dimensionless)."
+    },
+    "dissolved_oxygen_mgL": {
+      "type": "number",
+      "unit": "mg/L",
+      "canonical_unit": "mg/L",
+      "metric": "dissolved_oxygen",
+      "min_allowed": 0,
+      "description": "Dissolved oxygen."
+    },
+    "remark": {
+      "type": "text",
+      "description": "Free-text field note; may be empty."
+    }
+  },
+  "unit_rules": [
+    {
+      "metric": "nitrate",
+      "from": "µg/mL",
+      "to": "mg/L",
+      "factor": 1.0,
+      "exact": true
+    },
+    {
+      "metric": "phosphate",
+      "from": "µg/L",
+      "to": "mg/L",
+      "factor": 0.001,
+      "exact": true
+    }
+  ],
+  "qc_rules": {
+    "nitrate": {
+      "min": 0,
+      "max": 50
+    },
+    "phosphate": {
+      "min": 0,
+      "max": 5
+    },
+    "turbidity": {
+      "min": 0,
+      "max": 1000
+    },
+    "ph": {
+      "min": 0,
+      "max": 14
+    },
+    "dissolved_oxygen": {
+      "min": 0,
+      "max": 20
+    }
+  },
+  "cleaning_workorder": [
+    "1. Repair storage/encoding faults (BOM, mojibake, delimiter, whitespace) without changing scientific values.",
+    "2. Coerce every field to its declared type using the data dictionary.",
+    "3. Convert all nutrient concentrations to the canonical units mg/L and record the factor used.",
+    "4. Mark missing, below-LOD and not-detected values; do not impute them and keep them distinct from a true zero.",
+    "5. Flag values outside the per-metric QC bounds; keep them unless the workorder explicitly says cap or exclude.",
+    "6. Remove duplicate records by sample_id, keeping the first occurrence, and report conflicting fields.",
+    "7. Produce a field-level quality report whose counts match the cleaned table."
+  ],
+  "files": [
+    "data/station_nutrients.csv"
+  ],
+  "records": [
+    {
+      "sample_id": "Q-01",
+      "qc_metric": "blank",
+      "value": "",
+      "note": "field blank"
+    },
+    {
+      "sample_id": "Q-02",
+      "qc_metric": "blank",
+      "value": "",
+      "note": "field blank"
+    },
+    {
+      "sample_id": "Q-03",
+      "qc_metric": "spike",
+      "value": "102%",
+      "note": "recovery"
+    }
+  ]
+}
