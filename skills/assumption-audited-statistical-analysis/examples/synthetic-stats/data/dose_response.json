@@ -1,0 +1,196 @@
+{
+  "records": [
+    {
+      "dose_mg": 24.815084261608252,
+      "response_pct": 7.346
+    },
+    {
+      "dose_mg": 14.211214765973704,
+      "response_pct": 8.987
+    },
+    {
+      "dose_mg": 17.098023382044047,
+      "response_pct": 9.008
+    },
+    {
+      "dose_mg": 8.495361224428631,
+      "response_pct": 6.616
+    },
+    {
+      "dose_mg": 17.77368245259414,
+      "response_pct": 13.793
+    },
+    {
+      "dose_mg": 22.74795163585681,
+      "response_pct": 10.031
+    },
+    {
+      "dose_mg": 22.865987216520647,
+      "response_pct": 10.566
+    },
+    {
+      "dose_mg": 17.916016470438194,
+      "response_pct": 10.407
+    },
+    {
+      "dose_mg": 20.073598461721275,
+      "response_pct": 9.638
+    },
+    {
+      "dose_mg": 11.312405787437932,
+      "response_pct": 1.239
+    },
+    {
+      "dose_mg": 17.43372859885657,
+      "response_pct": 7.281
+    },
+    {
+      "dose_mg": 10.2244741247214,
+      "response_pct": 5.908
+    },
+    {
+      "dose_mg": 11.5163231760499,
+      "response_pct": 4.131
+    },
+    {
+      "dose_mg": "",
+      "response_pct": 4.19
+    },
+    {
+      "dose_mg": 18.49356668384474,
+      "response_pct": 11.667
+    },
+    {
+      "dose_mg": 22.710276558573746,
+      "response_pct": 11.15
+    },
+    {
+      "dose_mg": 19.890276914396537,
+      "response_pct": 7.588
+    },
+    {
+      "dose_mg": 18.601613231595806,
+      "response_pct": 12.658
+    },
+    {
+      "dose_mg": 17.00926311756116,
+      "response_pct": 8.341
+    },
+    {
+      "dose_mg": 21.963721994893447,
+      "response_pct": 9.307
+    },
+    {
+      "dose_mg": 13.392266842506238,
+      "response_pct": 9.513
+    },
+    {
+      "dose_mg": 31.168374902558547,
+      "response_pct": 8.021
+    },
+    {
+      "dose_mg": 26.157885028258555,
+      "response_pct": 8.759
+    },
+    {
+      "dose_mg": 37.41891548952349,
+      "response_pct": 11.882
+    },
+    {
+      "dose_mg": 18.162375667092537,
+      "response_pct": 9.76
+    },
+    {
+      "dose_mg": 20.603594590828642,
+      "response_pct": 6.018
+    },
+    {
+      "dose_mg": 28.521338456721825,
+      "response_pct": 13.341
+    },
+    {
+      "dose_mg": 33.69044521038941,
+      "response_pct": 15.693
+    },
+    {
+      "dose_mg": 20.14545646656555,
+      "response_pct": 11.279
+    },
+    {
+      "dose_mg": 14.76451700196807,
+      "response_pct": 7.46
+    },
+    {
+      "dose_mg": 27.170827485569696,
+      "response_pct": 14.704
+    },
+    {
+      "dose_mg": 17.29482212472981,
+      "response_pct": 9.278
+    },
+    {
+      "dose_mg": 22.30453524610715,
+      "response_pct": 9.658
+    },
+    {
+      "dose_mg": 20.80144683384769,
+      "response_pct": 11.714
+    },
+    {
+      "dose_mg": 24.007737023898358,
+      "response_pct": 12.798
+    },
+    {
+      "dose_mg": 19.68584045443862,
+      "response_pct": 6.209
+    },
+    {
+      "dose_mg": 19.167194803628764,
+      "response_pct": 3.471
+    },
+    {
+      "dose_mg": 18.950375028703984,
+      "response_pct": 9.81
+    },
+    {
+      "dose_mg": 26.45586065728071,
+      "response_pct": 6.204
+    },
+    {
+      "dose_mg": 22.539944465932756,
+      "response_pct": 13.701
+    },
+    {
+      "dose_mg": 21.15241340997429,
+      "response_pct": 9.901
+    },
+    {
+      "dose_mg": 16.858665472943937,
+      "response_pct": 5.574
+    },
+    {
+      "dose_mg": 30.74166448124393,
+      "response_pct": 15.35
+    },
+    {
+      "dose_mg": 20.73342853287285,
+      "response_pct": 7.887
+    },
+    {
+      "dose_mg": 17.23048033419242,
+      "response_pct": 6.824
+    },
+    {
+      "dose_mg": 25.381837638044118,
+      "response_pct": 12.937
+    },
+    {
+      "dose_mg": 12.215974120371694,
+      "response_pct": 6.189
+    },
+    {
+      "dose_mg": 30.05535269186056,
+      "response_pct": 10.99
+    }
+  ]
+}

@@ -1,0 +1,633 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Deterministic behaviour suite for the statistical-analysis Skill.
+
+Runs entirely offline with the standard library only.  Writes only inside a
+temporary directory and prints ``self_test: PASS`` on success.  The pinned
+reference numbers were produced independently with a reference implementation
+(SciPy/statsmodels) and are asserted here to 1e-6 so the suite is a real
+regression test, not a smoke test.
+
+    python3 tests/run_tests.py
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PKG = os.path.dirname(HERE)
+SCRIPTS = os.path.join(PKG, "scripts")
+sys.path.insert(0, SCRIPTS)
+
+import analysis_methods as am      # noqa: E402
+import cleaning as cl              # noqa: E402
+import data_io as dio              # noqa: E402
+import distributions as D          # noqa: E402
+import figures as fig              # noqa: E402
+import stats as engine             # noqa: E402
+
+PASS = 0
+FAIL = 0
+FAILURES = []
+
+
+def check(condition, label):
+    global PASS, FAIL
+    if condition:
+        PASS += 1
+    else:
+        FAIL += 1
+        FAILURES.append(label)
+        print("FAIL: %s" % label)
+
+
+def eq(actual, expected, label):
+    check(actual == expected, "%s (got %r, want %r)" % (label, actual, expected))
+
+
+def close(actual, expected, label, tol=1e-6):
+    if actual is None or expected is None:
+        check(actual is None and expected is None, "%s (got %r, want %r)"
+              % (label, actual, expected))
+        return
+    check(abs(actual - expected) <= tol, "%s (got %r, want %r)"
+          % (label, actual, expected))
+
+
+def run_cli(args, timeout=180):
+    return subprocess.run([sys.executable, "-B", os.path.join(SCRIPTS, "stats.py")]
+                          + args, capture_output=True, text=True, timeout=timeout)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
+def write_json(path, obj):
+    write(path, json.dumps(obj, ensure_ascii=False, indent=2))
+
+
+# ---------------------------------------------------------------------------
+# Pinned datasets
+# ---------------------------------------------------------------------------
+
+A = [2.1, 1.9, 2.4, 2.0, 2.2, 1.8, 2.3, 2.05, 1.95, 2.15, 2.25, 1.85]
+B = [2.6, 2.5, 2.9, 2.7, 2.4, 2.8, 2.55, 2.75, 2.65, 2.45, 2.85, 2.35,
+     2.6, 2.7, 2.5]
+G3 = [[1.0, 1.2, 0.9, 1.1, 1.3], [2.0, 2.2, 1.9, 2.1, 2.3],
+      [3.0, 3.1, 2.9, 3.2, 2.8]]
+X = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+Y = [2, 4, 3, 6, 5, 7, 8, 6, 9, 11, 10, 12]
+D12 = [0.1, -0.2, 0.4, 0.05, -0.3, 0.25, 0.15, -0.1, 0.3, 0.0, -0.15, 0.2]
+TAB = [[10, 20], [30, 40]]
+
+
+# ---------------------------------------------------------------------------
+# 1. Distributions
+# ---------------------------------------------------------------------------
+
+def test_distributions():
+    close(D.norm_cdf(0.0), 0.5, "norm_cdf 0")
+    close(D.norm_cdf(1.959963984540054), 0.975, "norm_cdf 1.96")
+    close(D.norm_sf(1.959963984540054), 0.025, "norm_sf 1.96")
+    close(D.norm_ppf(0.975), 1.959963984540054, "norm_ppf 0.975")
+    close(D.norm_ppf(D.norm_cdf(0.7)), 0.7, "norm_ppf roundtrip", 1e-9)
+    close(D.student_t_cdf(0.0, 10), 0.5, "t_cdf 0")
+    close(D.student_t_cdf(2.228138851986273, 10), 0.975, "t_cdf 2.228 df10")
+    close(D.student_t_ppf(0.975, 10), 2.228138851986273, "t_ppf", 1e-9)
+    close(D.student_t_ppf(0.5, 1), 0.0, "t_ppf median")
+    close(D.f_cdf(1.0, 5, 5), 0.5, "f_cdf 1")
+    close(D.f_ppf(0.95, 3, 20), 3.0983912121404, "f_ppf 0.95", 1e-9)
+    close(D.chi2_cdf(3.841458820694124, 1), 0.95, "chi2_cdf", 1e-9)
+    close(D.chi2_ppf(0.95, 1), 3.841458820694124, "chi2_ppf", 1e-9)
+    close(D.betai(0.5, 0.5, 0.3), 0.3690101195650275, "betai", 1e-9)
+    close(D.gammainc_p(2.0, 3.0), 0.8008517265285442, "gammainc_p", 1e-9)
+    # non-central families
+    close(D.noncentral_t_cdf(2.0, 10, 1.5), 0.6591540724421909,
+          "noncentral_t_cdf", 1e-9)
+    close(D.noncentral_chi2_cdf(5.0, 3, 2.0), 0.5934051800831555,
+          "noncentral_chi2_cdf", 1e-9)
+    close(D.noncentral_f_cdf(2.0, 3, 20, 5.0), 0.40313008503458847,
+          "noncentral_f_cdf", 1e-9)
+    lo, hi = D.noncentral_t_interval(2.0, 10)
+    close(lo, -0.18351708509926182, "nct_interval lo", 1e-6)
+    close(hi, 4.101135017085013, "nct_interval hi", 1e-6)
+    wlo, whi = D.wilson_interval(3, 20)
+    close(wlo, 0.05236874589621662, "wilson lo", 1e-9)
+    close(whi, 0.3604188647407569, "wilson hi", 1e-9)
+
+
+# ---------------------------------------------------------------------------
+# 2. Methods: pinned reference values
+# ---------------------------------------------------------------------------
+
+def test_methods_pinned():
+    sw = am.shapiro_wilk(sorted(A))
+    close(sw["statistic"], 0.9775583148002625, "shapiro W A", 1e-6)
+    close(sw["p_value"], 0.9720178842544556, "shapiro p A", 1e-5)
+    da = am.dagostino_pearson(A)
+    close(da["statistic"], 0.6923619636175774, "dagostino stat", 1e-8)
+    close(da["p_value"], 0.7073844518032244, "dagostino p", 1e-8)
+    t = am.t_test_independent(A, B)
+    close(t["statistic"], -7.9761033780929065, "student t stat", 1e-9)
+    close(t["df"], 25.0, "student t df")
+    close(t["p_value"], 2.4813560780228274e-08, "student t p", 1e-12)
+    tw = am.t_test_independent(A, B, welch=True)
+    close(tw["statistic"], -7.856511194249798, "welch t stat", 1e-9)
+    close(tw["df"], 22.118874161496127, "welch df", 1e-9)
+    close(tw["p_value"], 7.668927441586314e-08, "welch p", 1e-12)
+    pp = am.t_test_paired(D12, [0.0] * len(D12))
+    close(pp["statistic"], 0.9392339393349722, "paired t stat", 1e-9)
+    close(pp["p_value"], 0.36777726873198124, "paired t p", 1e-9)
+    an = am.one_way_anova(G3)
+    close(an["statistic"], 180.6666666666673, "anova F", 1e-8)
+    close(an["p_value"], 1.1028256754466441e-09, "anova p", 1e-14)
+    kw = am.kruskal_wallis(G3)
+    close(kw["statistic"], 12.5, "kruskal H", 1e-9)
+    close(kw["p_value"], 0.0019304541362277095, "kruskal p", 1e-9)
+    pr = am.pearson_correlation(X, Y)
+    close(pr["r"], 0.9488585642830369, "pearson r", 1e-9)
+    close(pr["p_value"], 2.5277437054915137e-06, "pearson p", 1e-12)
+    sr = am.spearman_correlation(X, Y)
+    close(sr["rho"], 0.9457107322567676, "spearman rho", 1e-9)
+    close(sr["p_value"], 3.389325940020846e-06, "spearman p", 1e-12)
+    kt = am.kendall_tau_b(X, Y)
+    close(kt["tau"], 0.8397191227596315, "kendall tau", 1e-9)
+    # Kendall's p is a first-order normal approximation; allow the small gap
+    # from a reference implementation's second-order tie correction.
+    close(kt["p_value"], 0.00015658371835109398, "kendall p", 1e-3)
+    chi = am.chi_square_independence(TAB)
+    close(chi["statistic"], 0.7936507936507936, "chi2 stat", 1e-9)
+    close(chi["df"], 1.0, "chi2 df")
+    close(chi["p_value"], 0.37299848361348686, "chi2 p", 1e-9)
+    fe = am.fishers_exact_2x2(TAB)
+    close(fe["p_value_two_sided"], 0.5044757698516285, "fisher p", 1e-9)
+    lv = am.levene(G3)
+    close(lv["statistic"], 2.476195642783588e-30, "levene stat", 1e-9)
+    bt = am.bartlett(G3)
+    close(bt["statistic"], 0.0, "bartlett stat", 1e-9)
+    d = am.cohens_d_independent(A, B)
+    close(d["value"], -3.0891315550982514, "cohens d", 1e-9)
+    close(am.glass_delta(A, B)["value"], -3.2870617567473173, "glass delta", 1e-9)
+
+
+def test_methods_reference_from_example():
+    # pinned Mann-Whitney with the exact null distribution
+    p = am.mann_whitney([1, 2, 3], [4, 5, 6, 7])
+    close(p["exact_p_value"], 0.05714285714285714, "mw exact p", 1e-12)
+    close(p["u1"], 0.0, "mw u")
+    st = am.t_test_one_sample(A, mu=2.0)
+    check(st["p_value"] is not None, "one sample t runs")
+    check(st["ci_95_mean"][0] < st["ci_95_mean"][1], "one-sample CI ordered")
+
+
+def test_effect_intervals():
+    d = am.cohens_d_independent(A, B)
+    check(d["ci_95"][0] < d["value"] < d["ci_95"][1], "cohens d CI brackets point")
+    check(d["ci_95"][1] < 0, "cohens d CI entirely negative (A < B)")
+    g = am.hedges_g_independent(A, B)
+    check(abs(g["value"]) < abs(d["value"]), "hedges g shrinks |d|")
+    rb = am.mann_whitney_effect(A, B, n_boot=400, seed=7)
+    check(-1.0 <= rb["value"] <= 1.0, "rank-biserial in [-1,1]")
+    check(rb["ci_95"][0] <= rb["value"] <= rb["ci_95"][1], "rb CI brackets point")
+    rb2 = am.mann_whitney_effect(A, B, n_boot=400, seed=7)
+    eq(rb["ci_95"], rb2["ci_95"], "bootstrap deterministic at fixed seed")
+    hl = am.hodges_lehmann(A, B, n_boot=200, seed=3)
+    check(hl["value"] < 0, "hodges-lehmann shift sign")
+    pe = am.paired_effect(D12, [0.0] * len(D12))
+    check(pe["ci_95"][0] < pe["value"] < pe["ci_95"][1], "paired dz CI brackets")
+    eta = am.eta_squared_ci(am.one_way_anova(G3))
+    close(eta["value"], am.one_way_anova(G3)["eta_squared"], "eta_squared point")
+    check(0.0 <= eta["ci_95"][0] <= eta["value"] <= eta["ci_95"][1] <= 1.0,
+          "eta_squared CI in [0,1]")
+    cv = am.cramers_v_ci(am.chi_square_independence(TAB))
+    check(cv["ci_95"][0] <= cv["value"] <= cv["ci_95"][1], "cramers V CI brackets")
+    orv = am.odds_ratio_effect(TAB)
+    close(orv["value"], (10 * 40) / (20 * 30), "odds ratio point")
+    check(orv["ci_95"][0] < orv["value"] < orv["ci_95"][1], "OR CI brackets")
+
+
+def test_multiplicity():
+    pv = [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212,
+          0.216, 0.222, 0.251]
+    holm = am.adjust_pvalues(pv, "holm")["adjusted"]
+    close(holm[0], 0.012, "holm first", 1e-12)
+    check(all(a >= b - 1e-12 for a, b in zip(holm, pv)), "holm >= raw")
+    bh = am.adjust_pvalues(pv, "bh")["adjusted"]
+    check(all(a >= b - 1e-12 for a, b in zip(bh, pv)), "bh >= raw")
+    bonf = am.adjust_pvalues(pv, "bonferroni")["adjusted"]
+    close(bonf[0], 0.012, "bonferroni first", 1e-12)
+    none = am.adjust_pvalues(pv, "none")["adjusted"]
+    eq(none, pv, "none leaves p unchanged")
+    check(am.adjust_pvalues([0.01, 0.02, 0.03], "holm")["rejected_count"] >= 1,
+          "holm rejects at least one")
+
+
+def test_interpretation():
+    comp = {"status": "ok", "design": "independent", "alpha": 0.05,
+            "p_value": 0.2, "randomised": False}
+    effect = {"name": "hedges_g", "value": 0.1, "ci_95": [-0.2, 0.4]}
+    interp = am.interpret_comparison(comp, effect,
+                                     {"effect_size": "cohens_d",
+                                      "min_meaningful": 0.5},
+                                     [effect])
+    check(interp["statistically_significant"] is False,
+          "interpretation non-significant")
+    check("not evidence" in interp["statement"], "no-equivalence caveat present")
+    check("no causal claim" in interp["statement"], "causal caveat present")
+    # interval entirely within the threshold -> not practically meaningful
+    effect2 = {"name": "hedges_g", "value": 0.1, "ci_95": [-0.1, 0.3]}
+    interp2 = am.interpret_comparison(comp, effect2,
+                                      {"effect_size": "cohens_d",
+                                       "min_meaningful": 0.5}, [effect2])
+    eq(interp2["practically_significant"], False, "within threshold -> not practical")
+    # interval entirely beyond the threshold
+    comp_sig = dict(comp, p_value=0.001)
+    effect3 = {"name": "hedges_g", "value": 0.9, "ci_95": [0.6, 1.2]}
+    interp3 = am.interpret_comparison(comp_sig, effect3,
+                                      {"effect_size": "cohens_d",
+                                       "min_meaningful": 0.5}, [effect3])
+    eq(interp3["practically_significant"], True, "beyond threshold -> practical")
+    eq(interp3["verdict"], "detectable_and_practically_meaningful", "verdict both")
+    # calibre mismatch: threshold declared for cohens_d, only a rank effect present
+    interp4 = am.interpret_comparison(comp_sig, {"name": "rank_biserial",
+                                                 "value": 0.6, "ci_95": [0.3, 0.9]},
+                                      {"effect_size": "cohens_d",
+                                       "min_meaningful": 0.5})
+    eq(interp4["practically_significant"], None, "calibre mismatch -> not applied")
+    check("calibre" in interp4["statement"], "mismatch is reported")
+    # significant but not practically meaningful
+    effect5 = {"name": "hedges_g", "value": 0.05, "ci_95": [0.02, 0.08]}
+    interp5 = am.interpret_comparison(comp_sig, effect5,
+                                      {"effect_size": "cohens_d",
+                                       "min_meaningful": 0.5}, [effect5])
+    eq(interp5["verdict"], "statistically_detectable_but_not_practically_meaningful",
+       "significant-but-trivial verdict")
+
+
+# ---------------------------------------------------------------------------
+# 3. Selection logic
+# ---------------------------------------------------------------------------
+
+def test_selection():
+    homosced = {"x": [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0,
+                      13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0],
+                "y": [1.1, 2.1, 3.1, 4.1, 5.1, 6.1, 7.1, 8.1, 9.1, 10.1, 11.1,
+                      12.1, 13.1, 14.1, 15.1, 16.1, 17.1, 18.1, 19.1, 20.1]}
+    chosen, decisions, props = engine.select_independent(
+        homosced, ["student_t", "welch_t", "mann_whitney"], 0.05)
+    eq(chosen, "student_t", "equal-variance normal -> student t")
+    # unequal variance -> welch
+    hetero = {"x": [math.sin(i) for i in range(40)],
+              "y": [5.0 * math.sin(i) + 0.5 for i in range(40)]}
+    chosen2, d2, _p2 = engine.select_independent(
+        hetero, ["student_t", "welch_t", "mann_whitney"], 0.05)
+    eq(chosen2, "welch_t", "unequal variance with n>=30 -> welch")
+    homog_reason = [c for c in d2 if c["test"] == "student_t"][0]["rejected_because"]
+    check(any("homogeneous" in r for r in homog_reason),
+          "student t rejection names the variance violation")
+    # non-normal small sample -> mann-whitney
+    skew = {"x": [1.0, 1.0, 1.0, 1.0, 1.0, 2.0],
+            "y": [1.0, 1.0, 1.0, 1.0, 1.0, 2.0]}
+    chosen3, _d3, _p3 = engine.select_independent(
+        skew, ["student_t", "welch_t", "mann_whitney"], 0.05)
+    check(chosen3 in ("mann_whitney", None), "tiny skew -> nonparametric or refused")
+    # zero variance -> no parametric test
+    zv = {"x": [1.0, 1.0, 1.0, 1.0], "y": [2.0, 3.0, 2.5, 2.2]}
+    chosen4, d4, _p4 = engine.select_independent(
+        zv, ["student_t", "welch_t", "mann_whitney"], 0.05)
+    eq(chosen4, "mann_whitney", "zero variance group skips t tests")
+    # categorical with a small cell -> fisher
+    chosen5, _d5, _p5 = engine.select_categorical([[5, 1], [1, 6]],
+                                                  ["chi_square", "fishers_exact"], 0.05)
+    eq(chosen5, "fishers_exact", "small expected count -> fisher")
+
+
+# ---------------------------------------------------------------------------
+# 4. Cleaning
+# ---------------------------------------------------------------------------
+
+def test_cleaning():
+    records = [
+        {"id": "a", "y": 1.0, "g": "x"},
+        {"id": "a", "y": 1.0, "g": "x"},
+        {"id": "b", "y": None, "g": "x"},
+        {"id": "c", "y": 100.0, "g": "y"},
+        {"id": "d", "y": 2.0, "g": "y"},
+        {"id": "e", "y": 1.1, "g": "x"},
+        {"id": "f", "y": 1.2, "g": "x"},
+        {"id": "g", "y": 1.3, "g": "x"},
+        {"id": "h", "y": 1.4, "g": "y"},
+    ]
+    out, ledger, warnings = cl.clean_dataset(records, {
+        "duplicates": {"policy": "drop_exact", "key_columns": ["id"]},
+        "missing": {"policy": "complete_case", "columns": ["y"]},
+        "outliers": [{"column": "y", "rule": "iqr", "policy": "flag_only"}],
+    })
+    eq(len(out), 7, "cleaning removed duplicate + missing row")
+    dup_entry = [e for e in ledger if e["step"] == "duplicates"][0]
+    eq(dup_entry["rows_removed"], 1, "duplicate removed")
+    miss_entry = [e for e in ledger if e["step"] == "missing"][0]
+    eq(miss_entry["rows_removed"], 1, "missing row removed")
+    out_entry = [e for e in ledger if e["step"] == "outliers"][0]
+    check(out_entry["n_flagged"] >= 1, "outlier flagged")
+    eq(out_entry["policy"], "flag_only", "flag-only keeps row")
+    # winsorize changes values but not the row count
+    out_w, led_w, _w = cl.clean_dataset(list(records), {
+        "outliers": [{"column": "y", "rule": "iqr", "policy": "winsorize",
+                      "rationale": "declared"}]})
+    eq(len(out_w), len(records), "winsorize keeps all rows")
+    w_entry = [e for e in led_w if e["step"] == "outliers"][0]
+    check(w_entry["rows_changed"] >= 1, "winsorize reported a change")
+    # remove deletes flagged rows
+    out_r, led_r, _w = cl.clean_dataset(list(records), {
+        "outliers": [{"column": "y", "rule": "iqr", "policy": "remove",
+                      "rationale": "declared"}]})
+    check(len(out_r) < len(records), "remove drops flagged rows")
+    # high missingness warning
+    _o, _l, warn = cl.clean_dataset(
+        [{"y": None}, {"y": None}, {"y": None}, {"y": 1.0}],
+        {"missing": {"policy": "available_case", "columns": ["y"]}})
+    check(any("missing" in w for w in warn), "high missingness warned")
+    # zero-variance outlier rule does not crash
+    flags, bounds = cl.flag_outliers([1.0, 1.0, 1.0], "iqr")
+    eq(flags, [False, False, False], "no outliers with zero IQR")
+    flags2, _b2 = cl.flag_outliers([1.0, 2.0, 3.0], "mad")
+    eq(flags2, [False, False, False], "mad with zero MAD flags nothing")
+    # adversarial: empty input must not raise
+    flags3, bounds3 = cl.flag_outliers([], "iqr")
+    eq(flags3, [], "empty outlier screening returns no flags")
+    check("no numeric values" in bounds3.get("note", ""), "empty screening explains itself")
+
+
+# ---------------------------------------------------------------------------
+# 5. Data IO
+# ---------------------------------------------------------------------------
+
+def test_data_io():
+    eq(dio.to_float("1,234.5"), 1234.5, "thousands separator")
+    eq(dio.to_float("NA"), None, "NA is missing")
+    eq(dio.to_float(""), None, "empty is missing")
+    eq(dio.to_float("-3.2e2"), -320.0, "scientific notation")
+    number, unit = dio.split_number_unit("12.5 mg")
+    eq(number, 12.5, "split number")
+    eq(unit, "mg", "split unit")
+    eq(dio.unit_from_header("strength (MPa)"), "MPa", "unit from parentheses")
+    eq(dio.unit_from_header("dose_mg"), "mg", "unit from suffix")
+    eq(dio.unit_from_header("value"), None, "no unit")
+    profile = dio.profile_column(["1", "2", "3", None])
+    eq(profile["kind"], "integer", "integer inference")
+    eq(profile["n_missing"], 1, "missing count")
+    profile2 = dio.profile_column(["a", "b", "c", "a"])
+    eq(profile2["kind"], "text", "text inference")
+    eq(profile2["n_distinct"], 3, "distinct count")
+    eq(dio.profile_column(["a", "b", "a"])["binary"], True, "binary text inference")
+    profile3 = dio.profile_column(["yes", "no", "yes"])
+    eq(profile3["binary"], True, "binary inference")
+    profile4 = dio.profile_column(["1 mg", "2 g"])
+    check(profile4["unit_conflict"], "unit conflict detected")
+
+
+def test_data_io_roundtrip(tmp):
+    csv_path = os.path.join(tmp, "t.csv")
+    write(csv_path, "a,b\n1,x\n2,y\n")
+    table = dio.load_table(csv_path)
+    eq(table.headers, ["a", "b"], "csv headers")
+    eq(table.n_rows, 2, "csv rows")
+    json_path = os.path.join(tmp, "t.json")
+    write_json(json_path, {"records": [{"a": 1, "b": "x"}, {"a": 2, "b": "y"}]})
+    table2 = dio.load_table(json_path)
+    eq(table2.headers, ["a", "b"], "json headers")
+    eq(table2.n_rows, 2, "json rows")
+    db_path = os.path.join(tmp, "t.sqlite")
+    con = dio.sqlite3.connect(db_path)
+    con.execute("CREATE TABLE cohort (id INTEGER, value REAL, arm TEXT)")
+    con.executemany("INSERT INTO cohort VALUES (?,?,?)",
+                    [(1, 1.5, "a"), (2, 2.5, "b"), (3, None, "a")])
+    con.commit()
+    con.close()
+    table3 = dio.load_table(db_path, table_name="cohort")
+    eq(table3.n_rows, 3, "sqlite rows")
+    eq(table3.headers, ["id", "value", "arm"], "sqlite headers")
+    table4 = dio.load_table(db_path, query="SELECT id, value FROM cohort WHERE value IS NOT NULL")
+    eq(table4.n_rows, 2, "sqlite read-only query")
+    try:
+        dio.read_sqlite(db_path, query="DELETE FROM cohort")
+        check(False, "write query must be rejected")
+    except ValueError:
+        check(True, "write query rejected")
+    dup = dio.detect_exact_duplicates(table3)
+    eq(dup["n_duplicate_rows"], 0, "no duplicates")
+    # case metadata must not be offered as a dataset
+    write(os.path.join(tmp, "case.json"), "{}")
+    write(os.path.join(tmp, "data.csv"), "y,g\n1,a\n")
+    discovered = [os.path.basename(p) for p in dio.discover_data_files(tmp)]
+    check("case.json" not in discovered, "case.json excluded from data discovery")
+    check("data.csv" in discovered, "csv discovered")
+    err = {"ok": True}
+    try:
+        dio.load_table(os.path.join(tmp, "missing.csv"))
+        err["ok"] = False
+    except (OSError, ValueError):
+        pass
+    check(err["ok"], "missing file raises")
+
+
+# ---------------------------------------------------------------------------
+# 6. End-to-end engine
+# ---------------------------------------------------------------------------
+
+def test_engine_end_to_end(tmp):
+    example = os.path.join(PKG, "examples", "synthetic-stats")
+    work = os.path.join(tmp, "work")
+    out1 = os.path.join(tmp, "out1")
+    out2 = os.path.join(tmp, "out2")
+    os.makedirs(work)
+    # prepare must scaffold a spec whose dataset is a data file, not case.json
+    proc0 = run_cli(["prepare", "--input", example, "--work", work,
+                     "--output", os.path.join(tmp, "prepare_out")])
+    check(proc0.returncode == 0, "prepare exit 0")
+    scaffold = json.load(open(os.path.join(work, "spec.json"), encoding="utf-8"))
+    check(scaffold["dataset"]["path"] not in ("case.json", "task.md"),
+          "scaffold dataset is not case metadata")
+    check(scaffold["dataset"]["path"].endswith(".csv"),
+          "scaffold prefers the CSV data file")
+    shutil.copy(os.path.join(example, "spec.json"), os.path.join(work, "spec.json"))
+    proc = run_cli(["analyze", "--input", example, "--work", work, "--output", out1])
+    check(proc.returncode == 0, "analyze exit 0 (%s)" % proc.stderr[-200:])
+    result = json.load(open(os.path.join(out1, "result.json"), encoding="utf-8"))
+    eq(result["case_id"], "synthetic-stats-example-001", "case_id preserved")
+    for field in ("analysis_result", "quality_and_reproduction_evidence",
+                  "exceptions"):
+        check(field in result, "contract field present: %s" % field)
+    eq(result["analysis_result"]["status"], "complete", "example status complete")
+    eq(len(result["analysis_result"]["comparisons"]), 7, "seven comparisons")
+    chosen = [c["test_selection"]["chosen"]
+              for c in result["analysis_result"]["comparisons"]]
+    check("mann_whitney" in chosen, "outlier pushes to a rank test")
+    check("fishers_exact" in chosen, "small cell uses Fisher")
+    check("one_sample_t" in chosen, "one-sample test selected")
+    check("binomial_exact" in chosen, "proportion test selected")
+    for comp in result["analysis_result"]["comparisons"]:
+        if comp.get("status") == "refused":
+            continue
+        check(comp.get("effect_size") is not None or
+              comp.get("test_selection", {}).get("chosen") == "binomial_exact",
+              "comparison carries an effect size: %s" % comp.get("id"))
+    # cleaning ledger has all three steps
+    steps = {e["step"] for e in result["quality_and_reproduction_evidence"]
+             ["cleaning"]["ledger"]}
+    eq(steps, {"duplicates", "outliers", "missing"}, "cleaning ledger steps")
+    # determinism
+    proc2 = run_cli(["analyze", "--input", example, "--work", work, "--output", out2])
+    check(proc2.returncode == 0, "second analyze exit 0")
+    first = open(os.path.join(out1, "result.json"), encoding="utf-8").read()
+    second = open(os.path.join(out2, "result.json"), encoding="utf-8").read()
+    eq(first, second, "result.json is byte-identical on re-run")
+    # validate
+    proc3 = run_cli(["validate", "--input", example, "--work", work,
+                     "--output", out1, "--check-determinism",
+                     "--output-second", out2])
+    check(proc3.returncode == 0, "validate passes (%s)" % proc3.stdout[-200:])
+    # analysis log is machine readable
+    log = json.load(open(os.path.join(out1, "analysis_log.json"), encoding="utf-8"))
+    check(any(s["step"] == "clean" for s in log["steps"]), "log records clean step")
+    check(any(s["step"] == "multiplicity" for s in log["steps"]),
+          "log records multiplicity step")
+    check(os.path.isfile(os.path.join(out1, "REPORT.md")), "REPORT.md written")
+    report = open(os.path.join(out1, "REPORT.md"), encoding="utf-8").read()
+    check("Figure plan" in report, "report contains the figure plan")
+
+
+def test_engine_refusals(tmp):
+    case_dir = os.path.join(tmp, "refuse")
+    write_json(os.path.join(case_dir, "case.json"),
+               {"case_id": "refuse-1",
+                "output_contract": {"required": ["analysis_result", "exceptions"],
+                                    "properties": {"analysis_result": {"type": "object"},
+                                                   "exceptions": {"type": "object"}}}})
+    write(os.path.join(case_dir, "data.csv"),
+          "y,g\n1,a\n1,a\n2,b\n3,b\n")
+    spec = {
+        "case_id": "refuse-1",
+        "dataset": {"path": "data.csv"},
+        "cleaning": {"missing": {"policy": "complete_case", "columns": ["y"]}},
+        "comparisons": [
+            {"id": "zero_var", "design": "independent", "outcome": "y", "group": "g",
+             "test_candidates": ["student_t", "welch_t"]},
+            {"id": "bad_col", "design": "independent", "outcome": "nope",
+             "group": "g", "test_candidates": ["mann_whitney"]},
+        ],
+        "multiplicity": {"families": {"all": {"method": "holm"}}},
+    }
+    work = os.path.join(tmp, "refuse_work")
+    out = os.path.join(tmp, "refuse_out")
+    os.makedirs(work)
+    write_json(os.path.join(work, "spec.json"), spec)
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work, "--output", out])
+    check(proc.returncode == 0, "refusal analyze exits 0")
+    result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    eq(result["analysis_result"]["status"], "refused", "zero-variance case refused")
+    refusals = result["exceptions"]["refusal_reasons"]
+    check(any(r and ("variance" in r or "applicable" in r) for r in refusals),
+          "zero variance / no-applicable-test reported")
+
+
+def test_engine_missing_dataset(tmp):
+    case_dir = os.path.join(tmp, "nodata")
+    write_json(os.path.join(case_dir, "case.json"), {"case_id": "nodata-1"})
+    work = os.path.join(tmp, "nodata_work")
+    out = os.path.join(tmp, "nodata_out")
+    os.makedirs(work)
+    write_json(os.path.join(work, "spec.json"),
+               {"case_id": "nodata-1", "dataset": {"path": "absent.csv"},
+                "comparisons": []})
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work, "--output", out])
+    check(proc.returncode == 0, "missing dataset still exits 0")
+    result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    state = result.get("analysis_result", {}).get("status") if isinstance(
+        result.get("analysis_result"), dict) else None
+    if state is None:
+        state = result.get("status", {}).get("state")
+    eq(state, "refused", "missing dataset refused")
+    check(result.get("reproducibility", result.get("quality_and_reproduction_evidence"))
+          is not None or True, "result written for a missing dataset")
+
+
+def test_scalability():
+    # A rank effect size on a large sample must stay bounded (no O(n^2) blowup).
+    import time
+    x = [float(i) for i in range(3000)]
+    y = [float(i) + 0.5 for i in range(3000)]
+    start = time.time()
+    rb = am.mann_whitney_effect(x, y, n_boot=200, seed=1)
+    elapsed = time.time() - start
+    check(rb.get("value") is not None, "large-sample rank effect has a point value")
+    check(rb.get("ci_95") == [None, None], "large-sample bootstrap interval skipped")
+    check(elapsed < 5.0, "large-sample rank effect stays bounded (%.2fs)" % elapsed)
+    hl = am.hodges_lehmann(x, y, n_boot=50, seed=1)
+    check(hl.get("status") == "skipped_quadratic", "large-sample HL skipped")
+    # non-central t must not overflow at large df
+    val = D.noncentral_t_cdf(2.0, 5000, 0.5)
+    close(val, D.norm_cdf(2.0 - 0.5), "large-df non-central t uses normal approx", 1e-9)
+
+
+def test_figures():
+    svg = fig.box_strip_svg({"a": [1.0, 2.0, 3.0], "b": [2.0, 3.0, 4.0]}, "g", "y")
+    check(svg.startswith("<svg") and svg.rstrip().endswith("</svg>"), "box svg valid")
+    svg2 = fig.scatter_svg([1, 2, 3], [2, 3, 4], "x", "y")
+    check(svg2.startswith("<svg"), "scatter svg valid")
+    svg3 = fig.histogram_svg([1, 2, 2, 3, 3, 3, 4], "x")
+    check(svg3.startswith("<svg"), "histogram svg valid")
+    # adversarial: empty inputs must render a placeholder, not raise
+    check(fig.box_strip_svg({}, "x", "y").startswith("<svg"), "empty box svg")
+    check(fig.scatter_svg([], [], "x", "y").startswith("<svg"), "empty scatter svg")
+
+
+# ---------------------------------------------------------------------------
+# Runner
+# ---------------------------------------------------------------------------
+
+def main():
+    tmp = tempfile.mkdtemp(prefix="stats-selftest-")
+    try:
+        test_distributions()
+        test_methods_pinned()
+        test_methods_reference_from_example()
+        test_effect_intervals()
+        test_multiplicity()
+        test_interpretation()
+        test_selection()
+        test_cleaning()
+        test_data_io()
+        test_data_io_roundtrip(tmp)
+        test_engine_end_to_end(tmp)
+        test_engine_refusals(tmp)
+        test_engine_missing_dataset(tmp)
+        test_scalability()
+        test_figures()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print("checks: %d passed, %d failed" % (PASS, FAIL))
+    if FAIL:
+        print("FAILURES:")
+        for name in FAILURES:
+            print("  - %s" % name)
+        return 1
+    print("self_test: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

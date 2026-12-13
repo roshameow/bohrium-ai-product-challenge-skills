@@ -1,0 +1,139 @@
+{
+  "spec_version": "1.0",
+  "case_id": "synthetic-stats-example-001",
+  "dataset": {
+    "path": "data/measurements.csv",
+    "table": null,
+    "query": null,
+    "delimiter": null
+  },
+  "field_roles": {
+    "subject_id": "identifier",
+    "arm": "group",
+    "site": "group",
+    "sex": "group",
+    "biomarker_ng_mL": "outcome",
+    "dose_mg": "predictor",
+    "response_pct": "outcome",
+    "followup_ng_mL": "paired_outcome",
+    "responder": "binary_outcome"
+  },
+  "units": {
+    "biomarker_ng_mL": "ng/mL",
+    "followup_ng_mL": "ng/mL",
+    "dose_mg": "mg",
+    "response_pct": "%"
+  },
+  "cleaning": {
+    "missing": {
+      "policy": "complete_case",
+      "columns": ["biomarker_ng_mL", "dose_mg", "response_pct", "followup_ng_mL"],
+      "rationale": "the fixture task says not to replace missing values; complete-case is the declared rule"
+    },
+    "duplicates": {
+      "policy": "drop_exact",
+      "key_columns": ["subject_id"],
+      "rationale": "subject_id is the record key, so a repeated row is an exact duplicate to drop"
+    },
+    "outliers": [
+      {
+        "column": "biomarker_ng_mL",
+        "rule": "iqr",
+        "k": 1.5,
+        "policy": "flag_only",
+        "rationale": "an extreme measurement is reported and kept; the task forbids silent deletion"
+      }
+    ]
+  },
+  "descriptives": [
+    {"id": "d1", "column": "biomarker_ng_mL", "by": "arm"},
+    {"id": "d2", "column": "response_pct", "by": "site"}
+  ],
+  "comparisons": [
+    {
+      "id": "c1_arm_biomarker",
+      "design": "independent",
+      "outcome": "biomarker_ng_mL",
+      "group": "arm",
+      "levels": ["control", "treatment"],
+      "claim": "the treatment arm has a lower biomarker than control",
+      "unit": "ng/mL",
+      "test_candidates": ["student_t", "welch_t", "mann_whitney"],
+      "alpha": 0.05,
+      "alternative": "two-sided",
+      "hedges": true,
+      "practical_threshold": {
+        "effect_size": "cohens_d",
+        "min_meaningful": 0.5,
+        "rationale": "the fixture declares 0.5 SD as the smallest clinically relevant difference"
+      },
+      "multiplicity_family": "primary",
+      "randomised": false
+    },
+    {
+      "id": "c2_site_response",
+      "design": "multi_group",
+      "outcome": "response_pct",
+      "group": "site",
+      "claim": "response differs across sites",
+      "test_candidates": ["one_way_anova", "kruskal_wallis"],
+      "posthoc": true,
+      "multiplicity_family": "primary"
+    },
+    {
+      "id": "c3_dose_response",
+      "design": "association",
+      "x": "dose_mg",
+      "y": "response_pct",
+      "claim": "dose and response are positively associated",
+      "test_candidates": ["pearson_r", "spearman_rho"],
+      "multiplicity_family": "primary"
+    },
+    {
+      "id": "c4_responder_sex",
+      "design": "categorical",
+      "rows": "responder",
+      "cols": "sex",
+      "claim": "responder status is independent of sex",
+      "test_candidates": ["chi_square", "fishers_exact"],
+      "multiplicity_family": "secondary"
+    },
+    {
+      "id": "c5_followup_vs_baseline",
+      "design": "paired",
+      "left": "followup_ng_mL",
+      "right": "biomarker_ng_mL",
+      "claim": "follow-up differs from baseline within a subject",
+      "test_candidates": ["paired_t", "wilcoxon_signed_rank"],
+      "multiplicity_family": "secondary"
+    },
+    {
+      "id": "c6_dose_one_sample",
+      "design": "one_sample",
+      "outcome": "dose_mg",
+      "null_value": 20.0,
+      "claim": "the mean dose differs from the protocol target of 20 mg",
+      "test_candidates": ["one_sample_t", "wilcoxon_one_sample"],
+      "multiplicity_family": "secondary"
+    },
+    {
+      "id": "c7_responder_rate",
+      "design": "proportion",
+      "outcome": "responder",
+      "success_value": "yes",
+      "null_p": 0.5,
+      "claim": "the responder rate differs from one half",
+      "multiplicity_family": "secondary"
+    }
+  ],
+  "multiplicity": {
+    "families": {
+      "primary": {"method": "holm", "alpha": 0.05},
+      "secondary": {"method": "bh", "alpha": 0.05}
+    }
+  },
+  "alpha": 0.05,
+  "seed": 20261213,
+  "bootstrap": 2000,
+  "figure_plan": true
+}

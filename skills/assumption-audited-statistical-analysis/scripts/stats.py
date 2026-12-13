@@ -1,0 +1,1799 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""stats -- an assumption-audited statistical analysis engine (stdlib only).
+
+Subcommands::
+
+    inspect   describe the case, its output contract and every data file
+    prepare   write an inspection report and a spec.json scaffold
+    analyze   clean the data, select tests from measured properties, run them,
+              and write result.json + analysis_log.json + REPORT.md
+    validate  re-check contract compliance, determinism and refusals
+    render    rebuild REPORT.md from the written artifacts
+
+The engine never treats a missing value as zero, never runs a parametric test
+whose assumptions it has not measured, never reports a p value without an effect
+size and interval, and never writes a "significant" verdict that ignores the
+declared practical threshold.  When the data cannot support an inference it says
+so and records the reason.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import sys
+
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+
+import analysis_methods as am          # noqa: E402
+import cleaning as cl                  # noqa: E402
+import data_io as dio                  # noqa: E402
+import figures as fig                  # noqa: E402
+from distributions import norm_sf      # noqa: E402
+
+VERSION = "1.0.0"
+ENGINE = "stats.py"
+
+CONTRACT_NAMES = {
+    "outputcontract", "outputschema", "resultcontract", "resultsschema",
+    "resultcontractspointer", "contract", "expectedoutput", "outputformat",
+    "responseschema", "resultformat", "output", "requiredoutput",
+}
+
+DEFAULT_ALPHA = 0.05
+DEFAULT_SEED = 20261213
+DEFAULT_BOOTSTRAP = 2000
+DEFAULT_MAX_MISSING = 0.5
+DEFAULT_MIN_GROUP_N = 2
+PARAMETRIC_MIN_N = 30  # for the CLT route when normality is not detected
+
+
+# ---------------------------------------------------------------------------
+# JSON / text utilities
+# ---------------------------------------------------------------------------
+
+
+def json_safe(value, depth=0):
+    if depth > 40:
+        return None
+    if isinstance(value, dict):
+        return {str(k): json_safe(v, depth + 1) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(v, depth + 1) for v in value]
+    if isinstance(value, float):
+        if math.isnan(value):
+            return None
+        if math.isinf(value):
+            return "inf" if value > 0 else "-inf"
+        return value
+    if isinstance(value, (str, int, bool)) or value is None:
+        return value
+    return str(value)
+
+
+def write_json(path, obj):
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(json_safe(obj), ensure_ascii=False, indent=2,
+                                sort_keys=True) + "\n")
+
+
+def read_json(path):
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def norm_key(value):
+    return re.sub(r"[^a-z0-9]", "", str(value).lower())
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sha256_bytes(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Case + contract
+# ---------------------------------------------------------------------------
+
+
+def load_case(input_dir):
+    path = os.path.join(input_dir, "case.json")
+    state = {"path": path, "present": os.path.isfile(path), "error": None}
+    if not state["present"]:
+        return {}, state
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            case = json.load(handle)
+    except (OSError, ValueError) as exc:
+        state["error"] = "case.json unreadable: %s" % exc
+        return {}, state
+    if not isinstance(case, dict):
+        state["error"] = "case.json is not an object"
+        return {}, state
+    return case, state
+
+
+def find_contract(case):
+    if not isinstance(case, dict):
+        return None, None
+    for key, value in case.items():
+        if norm_key(key) in CONTRACT_NAMES and isinstance(value, dict):
+            return value, "/" + str(key)
+    found = {"value": None, "path": None}
+
+    def walk(value, pointer):
+        if found["value"] is not None:
+            return
+        if isinstance(value, dict):
+            for k, v in value.items():
+                if norm_key(k) in CONTRACT_NAMES and isinstance(v, dict):
+                    found["value"], found["path"] = v, pointer + "/" + str(k)
+                    return
+            for k, v in value.items():
+                walk(v, pointer + "/" + str(k))
+        elif isinstance(value, list):
+            for i, v in enumerate(value):
+                walk(v, pointer + "/" + str(i))
+
+    walk(case, "")
+    return found["value"], found["path"]
+
+
+def contract_fields(contract):
+    if not contract:
+        return {}
+    if isinstance(contract.get("fields"), dict):
+        return dict(contract["fields"])
+    props = contract.get("properties")
+    if isinstance(props, dict):
+        return dict(props)
+    out = {}
+    for key, value in contract.items():
+        if key in {"required", "additionalProperties", "type", "description",
+                   "title", "examples"}:
+            continue
+        out[key] = value
+    return out
+
+
+def contract_required(contract):
+    if not contract:
+        return []
+    required = contract.get("required")
+    if isinstance(required, list):
+        return [str(x) for x in required]
+    return []
+
+
+def case_id_of(case):
+    for key, value in (case or {}).items():
+        if norm_key(key) == "caseid" and isinstance(value, (str, int)):
+            return str(value)
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Dataset loading
+# ---------------------------------------------------------------------------
+
+
+def resolve_path(input_dir, relative):
+    candidate = os.path.join(input_dir, relative)
+    if os.path.isfile(candidate):
+        return candidate
+    # tolerate a path given from the case root
+    base = os.path.basename(relative)
+    for dirpath, _dirs, files in os.walk(input_dir):
+        if base in files:
+            return os.path.join(dirpath, base)
+    return None
+
+
+def load_dataset(spec, input_dir):
+    dataset = spec.get("dataset") or {}
+    rel = dataset.get("path")
+    meta = {"requested_path": rel, "resolved_path": None, "table": None,
+            "query": None, "sha256": None, "bytes": None, "n_rows": None,
+            "n_columns": None, "status": "not_loaded", "error": None}
+    if not rel:
+        meta["status"] = "no_dataset_declared"
+        return None, meta
+    path = resolve_path(input_dir, rel)
+    if not path:
+        meta["status"] = "data_missing"
+        meta["error"] = "dataset path %r not found under the input directory" % rel
+        return None, meta
+    meta["resolved_path"] = os.path.relpath(path, input_dir)
+    try:
+        meta["sha256"] = dio.sha256_file(path)
+        meta["bytes"] = os.path.getsize(path)
+        table = dio.load_table(path, dataset.get("table"), dataset.get("query"),
+                               dataset.get("delimiter"))
+    except Exception as exc:  # noqa: BLE001 - reported, never swallowed
+        meta["status"] = "load_failed"
+        meta["error"] = "%s: %s" % (type(exc).__name__, exc)
+        return None, meta
+    meta["status"] = "loaded"
+    meta["table"] = table.table_name
+    meta["query"] = table.query
+    meta["n_rows"] = table.n_rows
+    meta["n_columns"] = len(table.headers)
+    meta["columns"] = list(table.headers)
+    if table.query:
+        meta["read_only"] = True
+    return table, meta
+
+
+# ---------------------------------------------------------------------------
+# Units / roles
+# ---------------------------------------------------------------------------
+
+
+def unit_for(spec, column, profiles):
+    units = spec.get("units") or {}
+    if column in units and units[column]:
+        return {"unit": units[column], "source": "spec.units"}
+    profile = profiles.get(column) or {}
+    if profile.get("units_seen"):
+        return {"unit": profile["units_seen"][0],
+                "source": "parsed from values",
+                "conflict": profile.get("unit_conflict", False),
+                "units_seen": profile["units_seen"]}
+    if profile.get("unit_from_header"):
+        return {"unit": profile["unit_from_header"], "source": "parsed from header"}
+    return {"unit": None, "source": "unknown",
+            "note": "the case does not state a unit for this field"}
+
+
+def values_of(records, column, numeric=True):
+    out = []
+    for record in records:
+        value = record.get(column)
+        if numeric:
+            number = dio.to_float(value)
+            if number is None and not dio.is_missing(value):
+                number = dio.split_number_unit(value)[0]
+            out.append(number)
+        else:
+            out.append(None if dio.is_missing(value) else value)
+    return out
+
+
+def paired_values(records, left, right):
+    xs, ys = [], []
+    for record in records:
+        a = dio.to_float(record.get(left))
+        b = dio.to_float(record.get(right))
+        if a is None or b is None:
+            a2 = dio.split_number_unit(record.get(left))[0]
+            b2 = dio.split_number_unit(record.get(right))[0]
+            a = a if a is not None else a2
+            b = b if b is not None else b2
+        if a is not None and b is not None:
+            xs.append(a)
+            ys.append(b)
+    return xs, ys
+
+
+def grouped_values(records, outcome, group, levels=None):
+    groups = {}
+    for record in records:
+        label = record.get(group)
+        if dio.is_missing(label):
+            continue
+        label = str(label).strip()
+        if levels is not None and label not in levels:
+            continue
+        value = dio.to_float(record.get(outcome))
+        if value is None:
+            value = dio.split_number_unit(record.get(outcome))[0]
+        groups.setdefault(label, []).append(value)
+    return {label: [v for v in vals if v is not None] for label, vals in groups.items()}
+
+
+# ---------------------------------------------------------------------------
+# Test selection
+# ---------------------------------------------------------------------------
+
+
+def _normality_summary(normality, group_name):
+    return {"group": group_name, "n": normality.get("n"),
+            "test": normality.get("primary_test"),
+            "p_value": normality.get("p_value"),
+            "verdict": normality.get("verdict"),
+            "assumption_met": normality.get("assumption_met")}
+
+
+def _independent_properties(groups, alpha):
+    props = {"counts": {k: len(v) for k, v in groups.items()},
+             "zero_variance": {k: (am._variance(v, 1) == 0 if len(v) > 1 else None)
+                               for k, v in groups.items()},
+             "normality": {k: am.normality_check(v, alpha) for k, v in groups.items()},
+             "levene": am.levene(list(groups.values())),
+             "variance_ratio": am.variance_ratio(list(groups.values()))}
+    return props
+
+
+def select_independent(groups, candidates, alpha):
+    labels = list(groups)
+    x, y = groups[labels[0]], groups[labels[1]]
+    props = _independent_properties(groups, alpha)
+    n1, n2 = len(x), len(y)
+    norm_ok = all(p.get("assumption_met") for p in props["normality"].values())
+    norm_known = all(p.get("assumption_met") is not None
+                     for p in props["normality"].values())
+    levene_p = (props["levene"] or {}).get("p_value")
+    homo = (levene_p is None) or (levene_p >= alpha)
+    large_n = min(n1, n2) >= PARAMETRIC_MIN_N
+    zero_var = any(props["zero_variance"][k] for k in labels)
+
+    decisions = []
+    chosen = None
+    for name in candidates:
+        ok, reasons = False, []
+        if name == "student_t":
+            if zero_var:
+                reasons.append("a group has zero variance")
+            if n1 < 2 or n2 < 2:
+                reasons.append("fewer than two observations in a group")
+            if not norm_known:
+                reasons.append("normality could not be tested")
+            elif not norm_ok and not large_n:
+                reasons.append("normality not supported and n < %d" % PARAMETRIC_MIN_N)
+            if levene_p is not None and levene_p < alpha:
+                reasons.append("Levene p=%.4g < %.3g: variances are not homogeneous"
+                               % (levene_p, alpha))
+            ok = not reasons
+        elif name == "welch_t":
+            if zero_var:
+                reasons.append("a group has zero variance")
+            if n1 < 2 or n2 < 2:
+                reasons.append("fewer than two observations in a group")
+            if not norm_known:
+                reasons.append("normality could not be tested")
+            elif not norm_ok and not large_n:
+                reasons.append("normality not supported and n < %d" % PARAMETRIC_MIN_N)
+            ok = not reasons
+        elif name == "mann_whitney":
+            if n1 < 1 or n2 < 1:
+                reasons.append("an empty group")
+            distinct = len(set(x + y))
+            if distinct < 2:
+                reasons.append("all observations are identical")
+            ok = not reasons
+        else:
+            reasons.append("unknown candidate test %r" % name)
+        decisions.append({"test": name, "applicable": ok,
+                          "rejected_because": reasons})
+        if ok and chosen is None:
+            chosen = name
+    return chosen, decisions, props
+
+
+def select_paired(differences, candidates, alpha):
+    n = len(differences)
+    normality = am.normality_check(differences, alpha)
+    nonzero = [d for d in differences if d != 0]
+    decisions = []
+    chosen = None
+    large_n = n >= PARAMETRIC_MIN_N
+    zero_var = am._variance(differences, 1) == 0 if n > 1 else True
+    for name in candidates:
+        ok, reasons = False, []
+        if name in ("paired_t", "one_sample_t"):
+            if n < 2:
+                reasons.append("fewer than two pairs")
+            if zero_var:
+                reasons.append("all paired differences are identical")
+            if normality.get("assumption_met") is None:
+                reasons.append("normality of the differences could not be tested")
+            elif not normality.get("assumption_met") and not large_n:
+                reasons.append("difference normality not supported and n < %d"
+                               % PARAMETRIC_MIN_N)
+            ok = not reasons
+        elif name in ("wilcoxon_signed_rank", "wilcoxon_one_sample"):
+            if len(nonzero) < 1:
+                reasons.append("all paired differences are zero")
+            ok = not reasons
+        else:
+            reasons.append("unknown candidate test %r" % name)
+        decisions.append({"test": name, "applicable": ok, "rejected_because": reasons})
+        if ok and chosen is None:
+            chosen = name
+    props = {"normality": normality, "n_pairs": n, "n_nonzero": len(nonzero),
+             "zero_variance": zero_var}
+    return chosen, decisions, props
+
+
+def select_multi(groups, candidates, alpha):
+    labels = list(groups)
+    props = _independent_properties(groups, alpha)
+    n_total = sum(len(v) for v in groups.values())
+    norm_ok = all(p.get("assumption_met") for p in props["normality"].values())
+    norm_known = all(p.get("assumption_met") is not None
+                     for p in props["normality"].values())
+    levene_p = (props["levene"] or {}).get("p_value")
+    homo = (levene_p is None) or (levene_p >= alpha)
+    large_n = all(len(v) >= PARAMETRIC_MIN_N for v in groups.values())
+    zero_var = any(am._variance(v, 1) == 0 for v in groups.values() if len(v) > 1)
+    decisions = []
+    chosen = None
+    for name in candidates:
+        ok, reasons = False, []
+        if name == "one_way_anova":
+            if len(labels) < 2:
+                reasons.append("fewer than two groups")
+            if any(len(v) < 2 for v in groups.values()):
+                reasons.append("a group has fewer than two observations")
+            if zero_var:
+                reasons.append("a group has zero variance")
+            if not norm_known:
+                reasons.append("normality could not be tested for every group")
+            elif not norm_ok and not large_n:
+                reasons.append("normality not supported for every group and not "
+                               "all groups reach n=%d" % PARAMETRIC_MIN_N)
+            if not homo:
+                reasons.append("Levene p=%.4g < %.3g: variances are not homogeneous"
+                               % (levene_p, alpha))
+            ok = not reasons
+        elif name == "kruskal_wallis":
+            if len(labels) < 2:
+                reasons.append("fewer than two groups")
+            if n_total < 3:
+                reasons.append("fewer than three observations")
+            ok = not reasons
+        else:
+            reasons.append("unknown candidate test %r" % name)
+        decisions.append({"test": name, "applicable": ok, "rejected_because": reasons})
+        if ok and chosen is None:
+            chosen = name
+    return chosen, decisions, props
+
+
+def select_association(x, y, candidates, alpha):
+    n = len(x)
+    nx = am.normality_check(x, alpha)
+    ny = am.normality_check(y, alpha)
+    decisions = []
+    chosen = None
+    norm_ok = nx.get("assumption_met") and ny.get("assumption_met")
+    norm_known = nx.get("assumption_met") is not None and ny.get("assumption_met") is not None
+    for name in candidates:
+        ok, reasons = False, []
+        if name == "pearson_r":
+            if n < 3:
+                reasons.append("fewer than three pairs")
+            if am._variance(x, 1) == 0 or am._variance(y, 1) == 0:
+                reasons.append("a variable has zero variance")
+            if not norm_known:
+                reasons.append("normality could not be tested")
+            elif not norm_ok:
+                reasons.append("normality not supported for at least one variable")
+            ok = not reasons
+        elif name in ("spearman_rho", "kendall_tau_b"):
+            if n < 3:
+                reasons.append("fewer than three pairs")
+            ok = not reasons
+        else:
+            reasons.append("unknown candidate test %r" % name)
+        decisions.append({"test": name, "applicable": ok, "rejected_because": reasons})
+        if ok and chosen is None:
+            chosen = name
+    return chosen, decisions, {"normality_x": nx, "normality_y": ny}
+
+
+def select_categorical(table, candidates, alpha):
+    rows = len(table)
+    cols = len(table[0]) if rows else 0
+    chi2 = am.chi_square_independence(table)
+    decisions = []
+    chosen = None
+    tiny = chi2.get("min_expected") is not None and chi2["min_expected"] < 5
+    for name in candidates:
+        ok, reasons = False, []
+        if name == "chi_square":
+            if rows < 2 or cols < 2:
+                reasons.append("a contingency table needs at least 2x2 cells")
+            if tiny and rows == 2 and cols == 2:
+                reasons.append("a 2x2 cell has expected count %.3g < 5; Fisher's "
+                               "exact test is the declared fallback"
+                               % chi2["min_expected"])
+            elif tiny:
+                reasons.append("a cell has expected count %.3g < 5; the "
+                               "chi-square approximation is unreliable"
+                               % chi2["min_expected"])
+            ok = not reasons
+        elif name == "fishers_exact":
+            if not (rows == 2 and cols == 2):
+                reasons.append("Fisher's exact test is implemented for 2x2 only")
+            ok = not reasons
+        else:
+            reasons.append("unknown candidate test %r" % name)
+        decisions.append({"test": name, "applicable": ok, "rejected_because": reasons})
+        if ok and chosen is None:
+            chosen = name
+    return chosen, decisions, {"chi_square": chi2,
+                               "min_expected_below_5": bool(tiny)}
+
+
+# ---------------------------------------------------------------------------
+# Comparison execution
+# ---------------------------------------------------------------------------
+
+
+def run_comparison(records, spec, comp, log):
+    alpha = comp.get("alpha", spec.get("alpha", DEFAULT_ALPHA))
+    design = comp.get("design", "independent")
+    seed = comp.get("seed", spec.get("seed", DEFAULT_SEED))
+    n_boot = comp.get("bootstrap", spec.get("bootstrap", DEFAULT_BOOTSTRAP))
+    result = {
+        "id": comp.get("id"),
+        "design": design,
+        "claim": comp.get("claim"),
+        "alpha": alpha,
+        "randomised": bool(comp.get("randomised", False)),
+        "unit": comp.get("unit"),
+        "multiplicity_family": comp.get("multiplicity_family"),
+        "practical_threshold": comp.get("practical_threshold"),
+        "status": "ok",
+    }
+    assumptions = {}
+    effect = None
+    raw = {}
+    warnings = []
+
+    if design == "independent":
+        outcome, group = comp.get("outcome"), comp.get("group")
+        levels = comp.get("levels")
+        groups = grouped_values(records, outcome, group, levels)
+        if len(groups) != 2:
+            result["status"] = "refused"
+            result["refusal_reason"] = ("expected exactly two groups for an "
+                                        "independent comparison; found %d"
+                                        % len(groups))
+            result["groups_found"] = {k: len(v) for k, v in groups.items()}
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        labels = list(groups)
+        result["group_labels"] = labels
+        candidates = comp.get("test_candidates") or \
+            ["student_t", "welch_t", "mann_whitney"]
+        chosen, decisions, props = select_independent(groups, candidates, alpha)
+        assumptions = {"normality": {k: _normality_summary(v, k)
+                                     for k, v in props["normality"].items()},
+                       "levene": props["levene"],
+                       "variance_ratio": props["variance_ratio"],
+                       "group_sizes": props["counts"],
+                       "zero_variance": props["zero_variance"]}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate in the "
+                                            "declared order"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = ("no declared test is applicable to these "
+                                        "data: %s" % decisions)
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        x, y = groups[labels[0]], groups[labels[1]]
+        if chosen == "student_t":
+            raw = am.t_test_independent(x, y, welch=False,
+                                        alternative=comp.get("alternative", "two-sided"))
+            parametric = am.hedges_g_independent(x, y, welch=False)
+            rank_effect = am.mann_whitney_effect(x, y, n_boot=n_boot, seed=seed)
+            shift = am.hodges_lehmann(x, y, n_boot=n_boot, seed=seed)
+            effect = parametric
+            effect_alt = rank_effect
+        elif chosen == "welch_t":
+            raw = am.t_test_independent(x, y, welch=True,
+                                        alternative=comp.get("alternative", "two-sided"))
+            parametric = am.hedges_g_independent(x, y, welch=True)
+            rank_effect = am.mann_whitney_effect(x, y, n_boot=n_boot, seed=seed)
+            shift = am.hodges_lehmann(x, y, n_boot=n_boot, seed=seed)
+            effect = parametric
+            effect_alt = rank_effect
+        else:
+            raw = am.mann_whitney(x, y,
+                                  alternative=comp.get("alternative", "two-sided"))
+            parametric = am.hedges_g_independent(x, y, welch=True)
+            rank_effect = am.mann_whitney_effect(x, y, n_boot=n_boot, seed=seed)
+            shift = am.hodges_lehmann(x, y, n_boot=n_boot, seed=seed)
+            effect = rank_effect
+            effect_alt = shift
+        result["descriptives"] = {label: am.describe(groups[label]) for label in labels}
+        result["primary_effect"] = effect
+        result["secondary_effect"] = effect_alt
+        result["effect_sizes_all"] = [e for e in (parametric, rank_effect, shift) if e]
+
+    elif design == "paired":
+        left, right = comp.get("left"), comp.get("right")
+        x, y = paired_values(records, left, right)
+        if len(x) < 2:
+            result["status"] = "refused"
+            result["refusal_reason"] = "fewer than two complete pairs"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        differences = [a - b for a, b in zip(x, y)]
+        candidates = comp.get("test_candidates") or \
+            ["paired_t", "wilcoxon_signed_rank"]
+        chosen, decisions, props = select_paired(differences, candidates, alpha)
+        assumptions = {"difference_normality": props["normality"],
+                       "n_pairs": props["n_pairs"],
+                       "n_nonzero_differences": props["n_nonzero"]}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate in the "
+                                            "declared order"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = "no declared paired test is applicable"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        if chosen == "paired_t":
+            raw = am.t_test_paired(x, y, alternative=comp.get("alternative", "two-sided"))
+        else:
+            raw = am.wilcoxon_signed_rank(differences,
+                                          alternative=comp.get("alternative", "two-sided"))
+        effect = am.paired_effect(x, y)
+        result["descriptives"] = {"left": am.describe(x), "right": am.describe(y),
+                                  "differences": am.describe(differences)}
+
+    elif design == "one_sample":
+        column = comp.get("outcome")
+        values = [v for v in values_of(records, column) if v is not None]
+        mu = comp.get("null_value", 0.0)
+        if len(values) < 2:
+            result["status"] = "refused"
+            result["refusal_reason"] = "fewer than two observations"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        differences = [v - mu for v in values]
+        candidates = comp.get("test_candidates") or \
+            ["one_sample_t", "wilcoxon_one_sample"]
+        chosen, decisions, props = select_paired(differences, candidates, alpha)
+        assumptions = {"normality": props["normality"], "n": len(values)}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = "no declared one-sample test is applicable"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        if chosen == "one_sample_t":
+            raw = am.t_test_one_sample(values, mu,
+                                       alternative=comp.get("alternative", "two-sided"))
+        else:
+            raw = am.wilcoxon_one_sample(values, mu,
+                                         alternative=comp.get("alternative", "two-sided"))
+        sd = am._sd(values, 1)
+        if sd and sd > 0:
+            effect = {"name": "cohens_d_one_sample",
+                      "value": (am._mean(values) - mu) / sd,
+                      "calibre": "one-sample standardised mean"}
+        result["descriptives"] = {"values": am.describe(values)}
+
+    elif design == "multi_group":
+        outcome, group = comp.get("outcome"), comp.get("group")
+        levels = comp.get("levels")
+        groups = grouped_values(records, outcome, group, levels)
+        if len(groups) < 2:
+            result["status"] = "refused"
+            result["refusal_reason"] = "fewer than two groups"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        labels = list(groups)
+        result["group_labels"] = labels
+        candidates = comp.get("test_candidates") or \
+            ["one_way_anova", "kruskal_wallis"]
+        chosen, decisions, props = select_multi(groups, candidates, alpha)
+        assumptions = {"normality": {k: _normality_summary(v, k)
+                                     for k, v in props["normality"].items()},
+                       "levene": props["levene"],
+                       "variance_ratio": props["variance_ratio"],
+                       "group_sizes": props["counts"]}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = "no declared multi-group test is applicable"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        if chosen == "one_way_anova":
+            raw = am.one_way_anova(list(groups.values()))
+            if "statistic" in raw:
+                effect = am.eta_squared_ci(raw)
+                effect = {"name": "eta_squared", **(effect or {}),
+                          "omega_squared": raw.get("omega_squared")}
+        else:
+            raw = am.kruskal_wallis(list(groups.values()))
+            if "statistic" in raw:
+                n_total = raw.get("n_total")
+                epsilon2 = raw["statistic"] / (n_total - 1) if n_total > 1 else None
+                effect = {"name": "rank_epsilon_squared", "value": epsilon2,
+                          "calibre": "epsilon-squared for Kruskal-Wallis "
+                                     "(H/(N-1))"}
+        if comp.get("posthoc", True) and "statistic" in raw:
+            result["posthoc"] = am and posthoc_pairs(groups, alpha, chosen)
+        result["descriptives"] = {label: am.describe(groups[label]) for label in labels}
+
+    elif design == "association":
+        xcol, ycol = comp.get("x"), comp.get("y")
+        xs = values_of(records, xcol)
+        ys = values_of(records, ycol)
+        pairs = [(a, b) for a, b in zip(xs, ys) if a is not None and b is not None]
+        if len(pairs) < 3:
+            result["status"] = "refused"
+            result["refusal_reason"] = "fewer than three complete pairs"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        x = [p[0] for p in pairs]
+        y = [p[1] for p in pairs]
+        candidates = comp.get("test_candidates") or ["pearson_r", "spearman_rho"]
+        chosen, decisions, props = select_association(x, y, candidates, alpha)
+        assumptions = {"normality_x": props["normality_x"],
+                       "normality_y": props["normality_y"]}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = "no declared association test is applicable"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        if chosen == "pearson_r":
+            raw = am.pearson_correlation(x, y)
+            if "r" in raw:
+                effect = {"name": "pearson_r", "value": raw["r"],
+                          "ci_95": raw.get("ci_95_r"), "r_squared": raw.get("r_squared"),
+                          "calibre": "Pearson r; interval via Fisher z"}
+        elif chosen == "spearman_rho":
+            raw = am.spearman_correlation(x, y)
+            if "rho" in raw:
+                effect = {"name": "spearman_rho", "value": raw["rho"],
+                          "ci_95": raw.get("ci_95_r"),
+                          "calibre": "Spearman rho; interval via Fisher z on rho"}
+        else:
+            raw = am.kendall_tau_b(x, y)
+            if "tau" in raw:
+                effect = {"name": "kendall_tau_b", "value": raw["tau"],
+                          "calibre": "Kendall tau-b"}
+        result["n_pairs"] = len(pairs)
+        result["x"], result["y"] = xcol, ycol
+
+    elif design == "categorical":
+        rows, cols = comp.get("rows"), comp.get("cols")
+        table = contingency(records, rows, cols)
+        if len(table) < 2 or any(len(r) < 2 for r in table):
+            result["status"] = "refused"
+            result["refusal_reason"] = "contingency table is smaller than 2x2"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        candidates = comp.get("test_candidates") or ["chi_square", "fishers_exact"]
+        chosen, decisions, props = select_categorical(table, candidates, alpha)
+        assumptions = {"min_expected_count": props["chi_square"].get("min_expected"),
+                       "n_expected_below_5": props["chi_square"].get("n_expected_below_5")}
+        result["test_selection"] = {"chosen": chosen, "candidates": decisions,
+                                    "rule": "first applicable candidate"}
+        if chosen is None:
+            result["status"] = "refused"
+            result["refusal_reason"] = "no declared categorical test is applicable"
+            log.append({"step": "comparison", "id": result["id"],
+                        "action": "refused", "reason": result["refusal_reason"]})
+            return result, effect, assumptions, warnings
+        if chosen == "chi_square":
+            raw = props["chi_square"]
+            effect = am.cramers_v_ci(raw) or {}
+            effect = {"name": "cramers_v", **effect,
+                      "cramers_v_corrected": raw.get("cramers_v_corrected")}
+        else:
+            raw = am.fishers_exact_2x2(table)
+            raw["p_value"] = raw.get("p_value_two_sided")
+            effect = am.odds_ratio_effect(table)
+        result["contingency_table"] = table
+        result["rows"], result["cols"] = rows, cols
+
+    elif design == "proportion":
+        successes = comp.get("successes")
+        trials = comp.get("trials")
+        if successes is None or trials is None:
+            column = comp.get("outcome")
+            success_value = comp.get("success_value")
+            vals = values_of(records, column, numeric=False)
+            trials = len([v for v in vals if v is not None])
+            successes = len([v for v in vals if v is not None
+                             and str(v).strip() == str(success_value).strip()])
+        raw = am.binomial_test(successes, trials, comp.get("null_p", 0.5))
+        effect = am.wilson_effect(successes, trials)
+        result["test_selection"] = {
+            "chosen": "binomial_exact",
+            "candidates": [{"test": "binomial_exact", "applicable": True,
+                            "rejected_because": []}],
+            "rule": "exact binomial test on the declared success definition"}
+
+    else:
+        result["status"] = "refused"
+        result["refusal_reason"] = "unknown design %r" % design
+        log.append({"step": "comparison", "id": result["id"],
+                    "action": "refused", "reason": result["refusal_reason"]})
+        return result, effect, assumptions, warnings
+
+    # ---- attach the measured test output ----
+    result["effect_sizes_all"] = result.get("effect_sizes_all") or [
+        e for e in (effect, result.get("secondary_effect")) if e]
+    result["test"] = {k: v for k, v in raw.items() if k != "expected"}
+    result["p_value"] = raw.get("p_value")
+    result["test_statistic"] = raw.get("statistic", raw.get("u1"))
+    result["df"] = raw.get("df", raw.get("df1"))
+    result["assumptions"] = assumptions
+    result["effect_size"] = effect
+    return result, effect, assumptions, warnings
+
+
+def contingency(records, rows, cols):
+    row_levels, col_levels = [], []
+    for record in records:
+        r = record.get(rows)
+        c = record.get(cols)
+        if dio.is_missing(r) or dio.is_missing(c):
+            continue
+        r, c = str(r).strip(), str(c).strip()
+        if r not in row_levels:
+            row_levels.append(r)
+        if c not in col_levels:
+            col_levels.append(c)
+    table = []
+    for r in row_levels:
+        row = []
+        for c in col_levels:
+            row.append(sum(1 for record in records
+                           if not dio.is_missing(record.get(rows))
+                           and not dio.is_missing(record.get(cols))
+                           and str(record.get(rows)).strip() == r
+                           and str(record.get(cols)).strip() == c))
+        table.append(row)
+    return table
+
+
+def posthoc_pairs(groups, alpha, chosen):
+    labels = list(groups)
+    pairs = []
+    pvals = []
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            a, b = groups[labels[i]], groups[labels[j]]
+            if len(a) < 2 or len(b) < 2:
+                pairs.append({"pair": [labels[i], labels[j]],
+                              "status": "insufficient_observations"})
+                pvals.append(None)
+                continue
+            if chosen == "one_way_anova":
+                raw = am.t_test_independent(a, b, welch=True)
+                test = "welch_t"
+            else:
+                raw = am.mann_whitney(a, b)
+                test = "mann_whitney_u"
+            entry = {"pair": [labels[i], labels[j]], "test": test,
+                     "p_value": raw.get("p_value"),
+                     "mean_difference": raw.get("mean_difference")}
+            pairs.append(entry)
+            pvals.append(raw.get("p_value"))
+    valid = [p for p in pvals if p is not None]
+    adjusted = am.adjust_pvalues(valid, "holm", alpha)["adjusted"] if valid else []
+    it = iter(adjusted)
+    for entry in pairs:
+        if entry.get("p_value") is not None:
+            entry["holm_adjusted_p"] = next(it)
+    return {"method": "Holm correction over all pairwise comparisons",
+            "note": "pairwise post hoc is not Tukey HSD; it is a declared, "
+                    "corrected pairwise procedure",
+            "comparisons": pairs}
+
+
+# ---------------------------------------------------------------------------
+# Descriptives pass
+# ---------------------------------------------------------------------------
+
+
+def run_descriptives(records, spec, profiles, log):
+    out = []
+    for item in (spec.get("descriptives") or []):
+        column = item.get("column")
+        if column not in profiles:
+            out.append({"id": item.get("id"), "column": column,
+                        "status": "column_not_found"})
+            continue
+        unit = unit_for(spec, column, profiles)
+        values = [v for v in values_of(records, column) if v is not None]
+        entry = {"id": item.get("id"), "column": column,
+                 "label": item.get("label"), "unit": unit,
+                 "calibre": "complete-case over the analysis rows",
+                 "overall": am.describe(values, unit.get("unit"))}
+        by = item.get("by")
+        if by:
+            groups = grouped_values(records, column, by, item.get("levels"))
+            entry["by"] = by
+            entry["groups"] = {label: am.describe(vals, unit.get("unit"))
+                               for label, vals in groups.items()}
+        out.append(entry)
+    log.append({"step": "descriptives", "action": "computed",
+                "n_entries": len(out)})
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Contract mapping
+# ---------------------------------------------------------------------------
+
+_FIELD_SYNONYMS = [
+    (("analysisresult", "analysisresults", "results", "findings", "analyses",
+      "analysis", "mainresult", "conclusions", "result", "statisticalresults"),
+     ("analysis_result",)),
+    (("descriptivestatistics", "descriptives", "summarystatistics",
+      "descriptive", "summary"), ("descriptive_statistics",)),
+    (("inferentialstatistics", "inference", "comparisons", "hypothesistests",
+      "tests", "statisticaltests", "groups"), ("comparisons",)),
+    (("effectsize", "effectsizes", "effects", "effect"), ("effect_sizes",)),
+    (("confidenceintervals", "ci", "intervals", "confidenceinterval"),
+     ("confidence_intervals",)),
+    (("assumptions", "assumptionchecks", "assumption", "diagnostics"),
+     ("assumption_checks",)),
+    (("multiplicity", "multiplicitycontrol", "multiplecomparisons",
+      "adjustment", "correction"), ("multiplicity",)),
+    (("cleaning", "cleaningsummary", "dataquality", "qualitychecks",
+      "cleaninglog", "dataqualitychecks"), ("cleaning",)),
+    (("missingvalues", "missing"), ("missing_values",)),
+    (("outliers", "outlier"), ("outliers",)),
+    (("duplicates", "duplicaterecords"), ("duplicates",)),
+    (("datasource", "dataset", "data", "input", "source"), ("dataset",)),
+    (("fieldunderstanding", "fielddictionary", "units", "datadictionary",
+      "fieldsemantics"), ("field_dictionary",)),
+    (("figureplan", "figures", "visualization", "visualizations", "charts",
+      "chart", "plottingspec"), ("figure_plan",)),
+    (("reproducibility", "reproduce", "evidence", "provenance", "reproduction",
+      "codereproduction", "runlog", "commands", "logs"), ("reproducibility",)),
+    (("uncertainty", "limitations", "caveats", "residualuncertainty"),
+     ("uncertainty",)),
+    (("exceptions", "warnings", "anomalies", "issues", "problems",
+      "refusals", "errors"), ("exceptions",)),
+    (("interpretation", "interpretations", "plain-language",
+      "plainlanguage", "report", "narrative"), ("interpretation",)),
+    (("qualityandreproductionevidence", "qualityevidence", "reproductionevidence",
+      "qualityandreproduction", "qualityandreporting", "qualityandreproductionrecords"),
+     ("_quality",)),
+    (("status", "state"), ("status",)),
+    (("summarytext", "_summary"), ("_summary",)),
+    (("code", "commands_run", "analysiscode"), ("code",)),
+    (("environment", "software", "versions", "runtime"), ("environment",)),
+    (("caseid", "casename"), ("case_id",)),
+]
+
+
+def map_field(field, substantive, declared):
+    key = norm_key(field)
+    for names, target in _FIELD_SYNONYMS:
+        if key not in names:
+            continue
+        if target == ("status",):
+            dtype = ""
+            if isinstance(declared, str):
+                dtype = declared.lower()
+            elif isinstance(declared, dict):
+                dtype = str(declared.get("type", "")).lower()
+            if dtype in ("object", "dict", "map"):
+                return substantive["status"], "status object"
+            return substantive["status"]["state"], "status state string"
+        if target == ("_summary",):
+            return substantive["summary"], "synthesized bounded summary"
+        if target == ("_quality",):
+            return {
+                "cleaning": substantive.get("cleaning"),
+                "assumption_checks": substantive.get("assumption_checks"),
+                "multiplicity": substantive.get("multiplicity"),
+                "reproducibility": substantive.get("reproducibility"),
+                "field_dictionary": substantive.get("field_dictionary"),
+                "figure_plan": substantive.get("figure_plan"),
+            }, "synthesized quality + reproduction evidence block"
+        value = substantive.get(target[0])
+        if value is None and target[0] == "case_id":
+            value = substantive.get("case_id")
+        if value is None:
+            return None, "unmapped: no substantive field for %r" % field
+        return _coerce(value, declared), "mapped to %s" % target[0]
+    if key in substantive:
+        return _coerce(substantive[key], declared), "exact substantive key"
+    return None, "unmapped: no substantive field for %r" % field
+
+
+def _coerce(value, declared):
+    dtype = None
+    if isinstance(declared, str):
+        dtype = declared.lower()
+    elif isinstance(declared, dict):
+        dtype = str(declared.get("type", "")).lower()
+    if value is None or not dtype:
+        return value
+    if dtype in ("string", "str", "text"):
+        return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if dtype in ("array", "list"):
+        if isinstance(value, list):
+            return value
+        return [] if value is None else [value]
+    if dtype in ("object", "dict", "map"):
+        if isinstance(value, dict):
+            return value
+        return {"value": value}
+    if dtype in ("number", "integer", "float", "int"):
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, (int, float)):
+            return value
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+    if dtype == "boolean":
+        return bool(value)
+    return value
+
+
+def build_result(substantive, contract, contract_ptr):
+    fields = contract_fields(contract)
+    required = contract_required(contract)
+    mapping = {}
+    case_id = substantive.get("case_id")
+    if fields:
+        result = {}
+        for field, declared in fields.items():
+            value, note = map_field(field, substantive, declared)
+            result[field] = value
+            mapping[field] = note
+        if "case_id" not in result and case_id is not None:
+            result["case_id"] = case_id
+            mapping["case_id"] = "runtime-required case_id"
+        missing = []
+        for field in required:
+            if field not in result or result.get(field) in (None, "", [], {}):
+                missing.append("/" + field)
+        if missing:
+            mapping["_unmapped_required"] = missing
+            substantive["status"]["reasons"].append(
+                "required contract fields could not be mapped: %s" % missing)
+            substantive["status"]["state"] = "partial"
+    else:
+        result = {
+            "case_id": case_id,
+            "status": substantive["status"],
+            "summary": substantive["summary"],
+            "descriptive_statistics": substantive["descriptive_statistics"],
+            "comparisons": substantive["comparisons"],
+            "effect_sizes": substantive["effect_sizes"],
+            "confidence_intervals": substantive["confidence_intervals"],
+            "assumption_checks": substantive["assumption_checks"],
+            "multiplicity": substantive["multiplicity"],
+            "cleaning": substantive["cleaning"],
+            "field_dictionary": substantive["field_dictionary"],
+            "dataset": substantive["dataset"],
+            "figure_plan": substantive["figure_plan"],
+            "reproducibility": substantive["reproducibility"],
+            "interpretation": substantive["interpretation"],
+            "uncertainty": substantive["uncertainty"],
+            "exceptions": substantive["exceptions"],
+            "code": substantive["code"],
+            "environment": substantive["environment"],
+        }
+        mapping["_default"] = "no explicit output_contract; used the documented default"
+    if isinstance(result, dict) and result.get("case_id") in (None, ""):
+        result["case_id"] = case_id
+    mapping["_contract_pointer"] = contract_ptr
+    mapping["_contract_fields"] = list(fields)
+    mapping["_required"] = required
+    return json_safe(result), mapping
+
+
+# ---------------------------------------------------------------------------
+# Figure plan
+# ---------------------------------------------------------------------------
+
+
+def build_figure_plan(records, spec, profiles, comparisons):
+    plan = []
+    for item in (spec.get("descriptives") or []):
+        column = item.get("column")
+        by = item.get("by")
+        if column not in profiles:
+            continue
+        profile = profiles[column]
+        if profile["kind"] in ("number", "integer", "number_with_unit"):
+            if by:
+                plan.append({
+                    "id": "fig_%s_by_%s" % (column, by),
+                    "chart": "box_strip",
+                    "rationale": "a continuous outcome across unordered groups is "
+                                 "shown as a box with the raw observations, not a "
+                                 "mean-only bar; this keeps the spread and n visible",
+                    "x": by, "y": column,
+                    "encoding": {"box": "median and quartiles",
+                                 "points": "one point per observation",
+                                 "error_bar": "not used on a box plot"},
+                    "units": (unit_for(spec, column, profiles) or {}).get("unit"),
+                })
+            else:
+                plan.append({
+                    "id": "fig_%s_distribution" % column,
+                    "chart": "histogram",
+                    "rationale": "a single continuous distribution is shown with a "
+                                 "data-driven bin count; the mean is marked but "
+                                 "never alone",
+                    "x": column,
+                    "encoding": {"bins": "Freedman-Diaconis rule, at least 5"},
+                })
+    for comp in comparisons:
+        if comp.get("design") == "association":
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "scatter",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "two continuous variables are shown as a "
+                                      "scatter; no regression line is drawn unless "
+                                      "the task asks for one",
+                         "x": comp.get("x"), "y": comp.get("y")})
+        if comp.get("design") == "categorical":
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "grouped_bar",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "categorical association is shown as grouped "
+                                      "counts with the table printed alongside",
+                         "rows": comp.get("rows"), "cols": comp.get("cols")})
+    return {"charts": plan,
+            "rules": [
+                "never a pie chart for an unordered comparison",
+                "never a truncated bar baseline for a group difference",
+                "raw observations stay visible for small samples",
+                "units stay in the axis labels",
+                "no dual axes",
+            ]}
+
+
+# ---------------------------------------------------------------------------
+# Assembly
+# ---------------------------------------------------------------------------
+
+
+def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
+                      warnings, descriptives, comparisons, effects,
+                      assumptions_all, multiplicity, dataset_meta, log,
+                      figure_plan, refusals):
+    reasons = []
+    case_cid = case_id_of(case)
+    spec_cid = spec.get("case_id")
+    if spec_cid and case_cid and str(spec_cid) != str(case_cid):
+        reasons.append("spec case_id %r disagrees with the case.json case_id %r"
+                       % (spec_cid, case_cid))
+    refused = [c for c in comparisons if c.get("status") == "refused"]
+    all_refusal_reasons = [c.get("refusal_reason") for c in refused]
+    all_refusal_reasons.extend(refusals)
+    if refusals:
+        reasons.extend(refusals)
+    if refused:
+        reasons.append("%d comparison(s) were refused" % len(refused))
+    if warnings:
+        reasons.append("%d warning(s) were recorded" % len(warnings))
+    if not comparisons:
+        reasons.append("no comparisons were declared")
+    if dataset_meta.get("status") != "loaded":
+        reasons.append("dataset not loaded: %s" % dataset_meta.get("status"))
+    if reasons:
+        if (not comparisons or dataset_meta.get("status") != "loaded"
+                or (refused and len(refused) == len(comparisons))):
+            state = "refused"
+        else:
+            state = "partial"
+    else:
+        state = "complete"
+    status = {"state": state, "reasons": reasons,
+              "engine": ENGINE, "engine_version": VERSION}
+    interpretations = []
+    for comp in comparisons:
+        if comp.get("status") == "refused":
+            interpretations.append({"id": comp.get("id"),
+                                    "verdict": "no_inference_possible",
+                                    "statement": comp.get("refusal_reason")})
+            continue
+        effect = comp.get("effect_size")
+        interp = am.interpret_comparison(comp, effect,
+                                         comp.get("practical_threshold"),
+                                         comp.get("effect_sizes_all"))
+        interpretations.append({"id": comp.get("id"), **interp})
+        comp["interpretation"] = interp
+    summary = _summary_text(comparisons, descriptives, dataset_meta)
+    substantive = {
+        "case_id": case_id_of(case) or spec.get("case_id"),
+        "status": status,
+        "summary": summary,
+        "field_dictionary": {name: profiles[name] for name in profiles},
+        "cleaning": {"ledger": cleaning_ledger, "warnings": warnings,
+                     "n_rows_before": dataset_meta.get("n_rows"),
+                     "n_rows_after": len(records)},
+        "descriptive_statistics": descriptives,
+        "comparisons": comparisons,
+        "effect_sizes": [c.get("effect_size") for c in comparisons
+                         if c.get("effect_size")],
+        "confidence_intervals": [
+            {"id": c.get("id"),
+             "effect": (c.get("effect_size") or {}).get("name"),
+             "ci_95": (c.get("effect_size") or {}).get("ci_95"),
+             "mean_difference_ci_95": (c.get("test") or {}).get("ci_95_mean_difference")
+             or (c.get("test") or {}).get("ci_95_mean")}
+            for c in comparisons],
+        "assumption_checks": assumptions_all,
+        "multiplicity": multiplicity,
+        "figure_plan": figure_plan,
+        "interpretation": interpretations,
+        "uncertainty": _uncertainty(comparisons),
+        "exceptions": {"warnings": warnings, "refusals": refused,
+                       "refusal_reasons": all_refusal_reasons},
+        "reproducibility": _reproducibility(spec, dataset_meta, records, log),
+        "code": {"entrypoint": ENGINE + " analyze",
+                 "call": "python3 scripts/stats.py analyze --input /input "
+                         "--work /app/work --output /app/output",
+                 "version": VERSION},
+        "environment": {"python": sys.version.split()[0],
+                        "dependencies": "standard library only",
+                        "seed": spec.get("seed", DEFAULT_SEED),
+                        "bootstrap": spec.get("bootstrap", DEFAULT_BOOTSTRAP)},
+    }
+    substantive["dataset"] = dataset_meta
+    substantive["analysis_result"] = {
+        "summary": summary,
+        "status": status["state"],
+        "descriptive_statistics": descriptives,
+        "comparisons": comparisons,
+        "effect_sizes": substantive["effect_sizes"],
+        "confidence_intervals": substantive["confidence_intervals"],
+        "assumption_checks": assumptions_all,
+        "multiplicity": multiplicity,
+        "interpretation": interpretations,
+        "units": {name: (profiles[name].get("unit_from_header")
+                         or (unit_for(spec, name, profiles) or {}).get("unit"))
+                  for name in profiles},
+    }
+    return substantive
+
+
+def _summary_text(comparisons, descriptives, dataset_meta):
+    parts = []
+    if dataset_meta.get("status") == "loaded":
+        parts.append("Analysed %s rows x %s columns from %s."
+                     % (dataset_meta.get("n_rows"), dataset_meta.get("n_columns"),
+                        dataset_meta.get("resolved_path")))
+    ok = [c for c in comparisons if c.get("status") != "refused"]
+    parts.append("%d descriptive block(s) and %d comparison(s); %d comparison(s) "
+                 "produced an inference."
+                 % (len(descriptives), len(comparisons), len(ok)))
+    for comp in ok:
+        interp = comp.get("interpretation") or {}
+        if interp.get("statement"):
+            parts.append("[%s] %s" % (comp.get("id"), interp["statement"]))
+    return " ".join(parts)
+
+
+def _uncertainty(comparisons):
+    out = []
+    for comp in comparisons:
+        effect = comp.get("effect_size") or {}
+        out.append({"id": comp.get("id"),
+                    "effect": effect.get("name"),
+                    "point": effect.get("value"),
+                    "ci_95": effect.get("ci_95"),
+                    "calibre": effect.get("calibre"),
+                    "assumption_checks": list((comp.get("assumptions") or {}).keys())})
+    return out
+
+
+def _reproducibility(spec, dataset_meta, records, log):
+    return {
+        "dataset_hash": dataset_meta.get("sha256"),
+        "dataset_path": dataset_meta.get("resolved_path"),
+        "sql_query": dataset_meta.get("query"),
+        "n_analysis_rows": len(records),
+        "spec_sha256": sha256_text(json.dumps(json_safe(spec), sort_keys=True,
+                                              ensure_ascii=False)),
+        "seed": spec.get("seed", DEFAULT_SEED),
+        "bootstrap": spec.get("bootstrap", DEFAULT_BOOTSTRAP),
+        "analysis_log_path": "analysis_log.json",
+        "steps": [entry.get("step") for entry in log],
+        "determinism": "identical input + spec yields byte-identical result.json",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Report
+# ---------------------------------------------------------------------------
+
+
+def render_report(substantive):
+    lines = []
+    status = substantive["status"]
+    lines.append("# Statistical analysis report")
+    lines.append("")
+    lines.append("**Status:** `%s`  " % status["state"])
+    lines.append("**Case:** `%s`" % substantive.get("case_id"))
+    lines.append("")
+    lines.append("## Summary")
+    lines.append("")
+    lines.append(substantive["summary"] or "(no summary)")
+    lines.append("")
+    if status["reasons"]:
+        lines.append("### Status reasons")
+        for reason in status["reasons"]:
+            lines.append("- %s" % reason)
+        lines.append("")
+    ds = substantive["dataset"]
+    lines.append("## Data")
+    lines.append("")
+    lines.append("- path: `%s`" % ds.get("resolved_path"))
+    lines.append("- rows x columns: %s x %s" % (ds.get("n_rows"), ds.get("n_columns")))
+    lines.append("- sha256: `%s`" % ds.get("sha256"))
+    if ds.get("query"):
+        lines.append("- read-only query: `%s`" % ds["query"])
+    lines.append("- rows used after cleaning: %s" % substantive["cleaning"]["n_rows_after"])
+    lines.append("")
+    lines.append("## Cleaning ledger")
+    lines.append("")
+    for entry in substantive["cleaning"]["ledger"]:
+        lines.append("- **%s** policy=`%s` %s" % (
+            entry.get("step"), entry.get("policy"),
+            ", ".join("%s=%s" % (k, entry[k]) for k in
+                      ("n_rows_before", "n_rows_after", "rows_removed",
+                       "n_duplicate_rows", "n_flagged")
+                      if k in entry)))
+    for warning in substantive["cleaning"]["warnings"]:
+        lines.append("- WARNING: %s" % warning)
+    lines.append("")
+    lines.append("## Descriptive statistics")
+    lines.append("")
+    for entry in substantive["descriptive_statistics"]:
+        unit = (entry.get("unit") or {}).get("unit")
+        lines.append("### `%s`%s" % (entry.get("column"),
+                                     " [unit: %s]" % unit if unit else ""))
+        overall = entry.get("overall") or {}
+        if "n" in overall:
+            lines.append("- n=%s, mean=%s, sd=%s, median=%s, IQR=%s"
+                         % (overall.get("n"), _num(overall.get("mean")),
+                            _num(overall.get("sd")), _num(overall.get("median")),
+                            _num(overall.get("iqr"))))
+            lines.append("- skewness G1=%s, excess kurtosis G2=%s"
+                         % (_num(overall.get("skewness_g1")),
+                            _num(overall.get("kurtosis_g2_excess"))))
+        for label, stats in (entry.get("groups") or {}).items():
+            lines.append("  - `%s`: n=%s, mean=%s, sd=%s, median=%s"
+                         % (label, stats.get("n"), _num(stats.get("mean")),
+                            _num(stats.get("sd")), _num(stats.get("median"))))
+        lines.append("")
+    lines.append("## Comparisons")
+    lines.append("")
+    for comp in substantive["comparisons"]:
+        lines.append("### `%s` (%s)" % (comp.get("id"), comp.get("design")))
+        lines.append("")
+        if comp.get("status") == "refused":
+            lines.append("- **refused:** %s" % comp.get("refusal_reason"))
+            lines.append("")
+            continue
+        sel = comp.get("test_selection") or {}
+        lines.append("- selected test: **%s**" % sel.get("chosen"))
+        for cand in sel.get("candidates", []):
+            mark = "applicable" if cand["applicable"] else \
+                "rejected: " + "; ".join(cand["rejected_because"])
+            lines.append("  - `%s` -> %s" % (cand["test"], mark))
+        lines.append("- statistic=%s, df=%s, p=%s (alpha=%s)"
+                     % (_num(comp.get("test_statistic")), _num(comp.get("df")),
+                        _num(comp.get("p_value")), comp.get("alpha")))
+        if comp.get("adjusted_p_value") is not None:
+            lines.append("- family-adjusted p=%s (%s)"
+                         % (_num(comp.get("adjusted_p_value")),
+                            comp.get("multiplicity_method")))
+        effect = comp.get("effect_size") or {}
+        if effect:
+            lines.append("- effect %s = %s, 95%% CI %s (%s)"
+                         % (effect.get("name"), _num(effect.get("value")),
+                            effect.get("ci_95"), effect.get("calibre")))
+        interp = comp.get("interpretation") or {}
+        if interp.get("statement"):
+            lines.append("- **interpretation:** %s" % interp["statement"])
+        lines.append("")
+    lines.append("## Multiplicity control")
+    lines.append("")
+    for family, info in (substantive["multiplicity"].get("families") or {}).items():
+        lines.append("- family `%s`: method=%s, %s test(s), %s rejected"
+                     % (family, info.get("method"), info.get("n_tests"),
+                        info.get("rejected_count")))
+    lines.append("")
+    lines.append("## Figure plan")
+    lines.append("")
+    for chart in substantive["figure_plan"]["charts"]:
+        lines.append("- `%s` for %s" % (chart["chart"], chart["id"]))
+    lines.append("")
+    lines.append("## Reproducibility")
+    lines.append("")
+    rep = substantive["reproducibility"]
+    lines.append("- dataset sha256 `%s`" % rep.get("dataset_hash"))
+    lines.append("- seed %s, bootstrap %s" % (rep.get("seed"), rep.get("bootstrap")))
+    lines.append("- %s" % rep.get("determinism"))
+    lines.append("")
+    if substantive["exceptions"]["refusals"]:
+        lines.append("## Refusals")
+        lines.append("")
+        for reason in substantive["exceptions"]["refusal_reasons"]:
+            lines.append("- %s" % reason)
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _num(value, digits=6):
+    if value is None:
+        return "NA"
+    if isinstance(value, bool):
+        return str(value)
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        if math.isnan(value):
+            return "NA"
+        if value != 0 and abs(value) < 1e-4:
+            return "%.4g" % value
+        text = ("%%.%dg" % digits) % value
+        return text
+    return str(value)
+
+
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+
+
+def inspect_input(input_dir):
+    files = dio.discover_data_files(input_dir)
+    inspection = {"input_dir": input_dir, "data_files": [], "case": None}
+    for path in files:
+        entry = {"path": os.path.relpath(path, input_dir),
+                 "bytes": os.path.getsize(path),
+                 "sha256": dio.sha256_file(path)}
+        try:
+            table = dio.load_table(path)
+            entry["n_rows"] = table.n_rows
+            entry["columns"] = list(table.headers)
+            entry["profiles"] = {p["name"]: p for p in dio.profile_table(table)}
+            entry["duplicates"] = dio.detect_exact_duplicates(table)
+            if path.lower().endswith((".db", ".sqlite", ".sqlite3")):
+                entry["sqlite_tables"] = dio.sqlite_tables(path)
+        except Exception as exc:  # noqa: BLE001
+            entry["error"] = "%s: %s" % (type(exc).__name__, exc)
+        inspection["data_files"].append(entry)
+    case, state = load_case(input_dir)
+    contract, pointer = find_contract(case)
+    inspection["case"] = {"state": state, "contract_pointer": pointer,
+                          "contract_fields": list(contract_fields(contract)),
+                          "contract_required": contract_required(contract),
+                          "case_id": case_id_of(case)}
+    task_path = os.path.join(input_dir, "task.md")
+    if os.path.isfile(task_path):
+        with open(task_path, "r", encoding="utf-8", errors="replace") as handle:
+            inspection["task_excerpt"] = handle.read()[:4000]
+    return inspection
+
+
+def scaffold_spec(input_dir, inspection):
+    case, _state = load_case(input_dir)
+    contract, pointer = find_contract(case)
+    spec = {
+        "spec_version": "1.0",
+        "case_id": case_id_of(case),
+        "dataset": {},
+        "field_roles": {},
+        "units": {},
+        "cleaning": {"missing": {"policy": "complete_case", "columns": [],
+                                 "rationale": "to be declared from the case task"},
+                     "duplicates": {"policy": "keep", "key_columns": None,
+                                    "rationale": "to be declared from the case task"},
+                     "outliers": []},
+        "descriptives": [],
+        "comparisons": [],
+        "multiplicity": {"families": {}},
+        "alpha": DEFAULT_ALPHA,
+        "seed": DEFAULT_SEED,
+        "bootstrap": DEFAULT_BOOTSTRAP,
+        "figure_plan": True,
+        "output_contract_pointer": None,
+    }
+    if inspection["data_files"]:
+        first = inspection["data_files"][0]
+        spec["dataset"] = {"path": first["path"],
+                           "table": first.get("sqlite_tables") and
+                           first["sqlite_tables"][0]["table"] or None,
+                           "query": None, "delimiter": None}
+        for column, profile in (first.get("profiles") or {}).items():
+            if profile["kind"] in ("number", "integer", "number_with_unit"):
+                spec["field_roles"][column] = "candidate_outcome"
+            elif profile["binary"]:
+                spec["field_roles"][column] = "candidate_group"
+    if contract:
+        spec["output_contract_pointer"] = pointer
+    return spec
+
+
+def cmd_inspect(args):
+    inspection = inspect_input(args.input)
+    write_json(args.out, inspection)
+    print(json.dumps({"data_files": len(inspection["data_files"]),
+                      "out": args.out}, ensure_ascii=False))
+    return 0
+
+
+def cmd_prepare(args):
+    inspection = inspect_input(args.input)
+    write_json(os.path.join(args.work, "inspection.json"), inspection)
+    spec_path = os.path.join(args.work, "spec.json")
+    if not os.path.isfile(spec_path):
+        write_json(spec_path, scaffold_spec(args.input, inspection))
+    print(json.dumps({"inspection": os.path.join(args.work, "inspection.json"),
+                      "spec": spec_path}, ensure_ascii=False))
+    return 0
+
+
+def cmd_analyze(args):
+    input_dir, work, output = args.input, args.work, args.output
+    os.makedirs(work, exist_ok=True)
+    os.makedirs(output, exist_ok=True)
+    log = []
+    spec_path = args.spec or os.path.join(work, "spec.json")
+    case, case_state = load_case(input_dir)
+    log.append({"step": "load_case", "present": case_state["present"],
+                "error": case_state["error"]})
+    if not os.path.isfile(spec_path):
+        raise SystemExit("spec.json not found at %s; run prepare first" % spec_path)
+    spec = read_json(spec_path)
+    if spec.get("case_id") is None:
+        spec["case_id"] = case_id_of(case)
+    contract, contract_ptr = find_contract(case)
+    table, dataset_meta = load_dataset(spec, input_dir)
+    log.append({"step": "load_dataset", "status": dataset_meta["status"],
+                "path": dataset_meta.get("resolved_path"),
+                "error": dataset_meta.get("error")})
+    refusals = []
+    records = []
+    profiles = {}
+    ledger = []
+    warnings = []
+    descriptives = []
+    comparisons = []
+    figure_plan = {"charts": [], "rules": []}
+    if table is not None:
+        profiles = {p["name"]: p for p in dio.profile_table(table)}
+        raw_records = list(table.records())
+        declared_columns = set()
+        for comp in (spec.get("comparisons") or []):
+            for key in ("outcome", "group", "x", "y", "left", "right", "rows",
+                        "cols"):
+                if comp.get(key):
+                    declared_columns.add(comp[key])
+        for item in (spec.get("descriptives") or []):
+            if item.get("column"):
+                declared_columns.add(item["column"])
+        cleaning = spec.get("cleaning") or {}
+        if not cleaning.get("missing"):
+            cleaning["missing"] = {
+                "policy": "complete_case",
+                "columns": sorted(declared_columns),
+                "rationale": "engine default: missing values are never imputed; "
+                             "complete-case over the declared analysis columns",
+            }
+        miss = cleaning.get("missing") or {}
+        if miss.get("columns"):
+            declared_columns |= set(miss["columns"])
+        if "policy" in miss and miss.get("policy") in ("complete_case", "drop_rows") \
+                and not miss.get("columns"):
+            miss["columns"] = sorted(declared_columns)
+        spec["cleaning"] = cleaning
+        records, ledger, warnings = cl.clean_dataset(
+            raw_records, cleaning, outcome_columns=list(declared_columns))
+        log.append({"step": "clean", "n_before": len(raw_records),
+                    "n_after": len(records), "warnings": len(warnings)})
+        for column in declared_columns:
+            if column not in profiles:
+                refusals.append("declared column %r is not present in the dataset"
+                                % column)
+        descriptives = run_descriptives(records, spec, profiles, log)
+    # ---- comparisons ----
+    assumptions_all = []
+    raw_effects = []
+    for comp in (spec.get("comparisons") or []):
+        comp_result, effect, assumptions, comp_warnings = run_comparison(
+            records, spec, comp, log)
+        if comp_result.get("status") == "refused":
+            refusals.append(comp_result.get("refusal_reason"))
+        comparisons.append(comp_result)
+        raw_effects.append((comp, comp_result, effect))
+        warnings.extend(comp_warnings)
+        assumptions_all.append({"id": comp.get("id"), **assumptions})
+    # ---- multiplicity ----
+    multiplicity = apply_multiplicity(spec, comparisons)
+    log.append({"step": "multiplicity", "method": multiplicity.get("method")})
+    # ---- figure plan ----
+    if spec.get("figure_plan", True) and table is not None:
+        figure_plan = build_figure_plan(records, spec, profiles, comparisons)
+    substantive = build_substantive(
+        spec, case, table, profiles, records, ledger, warnings, descriptives,
+        comparisons, [e for _c, _r, e in raw_effects if e], assumptions_all,
+        multiplicity, dataset_meta, log, figure_plan, refusals)
+    result, mapping = build_result(substantive, contract, contract_ptr)
+    write_json(os.path.join(output, "result.json"), result)
+    write_json(os.path.join(output, "analysis_log.json"),
+               {"engine": ENGINE, "version": VERSION, "steps": log,
+                "spec_sha256": substantive["reproducibility"]["spec_sha256"]})
+    write_json(os.path.join(work, "analysis_log.json"),
+               {"engine": ENGINE, "version": VERSION, "steps": log})
+    write_json(os.path.join(work, "contract_mapping.json"), mapping)
+    with open(os.path.join(output, "REPORT.md"), "w", encoding="utf-8") as handle:
+        handle.write(render_report(substantive))
+    if args.write_figures:
+        written = fig.write_all(substantive, records, spec, output)
+        log.append({"step": "figures", "written": written})
+    print(json.dumps({"status": substantive["status"]["state"],
+                      "comparisons": len(comparisons),
+                      "refusals": len(refusals),
+                      "result": os.path.join(output, "result.json")},
+                     ensure_ascii=False))
+    return 0
+
+
+def apply_multiplicity(spec, comparisons):
+    families = (spec.get("multiplicity") or {}).get("families") or {}
+    if not families:
+        families = {"all": {"method": "holm", "alpha": spec.get("alpha", DEFAULT_ALPHA)}}
+    # assign each comparison to a family (explicit or "all")
+    assignment = {}
+    for comp in comparisons:
+        if comp.get("status") == "refused":
+            continue
+        family = comp.get("multiplicity_family") or "all"
+        if family not in families:
+            family = "all"
+        assignment.setdefault(family, []).append(comp)
+    out = {"families": {}, "assignment": {}}
+    for family, comps in assignment.items():
+        method = families.get(family, {}).get("method", "holm")
+        alpha = families.get(family, {}).get("alpha", spec.get("alpha", DEFAULT_ALPHA))
+        pvals = [c.get("p_value") for c in comps]
+        valid_idx = [i for i, p in enumerate(pvals) if p is not None]
+        valid = [pvals[i] for i in valid_idx]
+        adjusted = am.adjust_pvalues(valid, method, alpha) if valid else None
+        if adjusted:
+            for i, idx in enumerate(valid_idx):
+                comps[idx]["adjusted_p_value"] = adjusted["adjusted"][i]
+                comps[idx]["multiplicity_method"] = method
+        out["families"][family] = {"method": method, "alpha": alpha,
+                                   "n_tests": len(comps),
+                                   "n_adjusted": len(valid),
+                                   "rejected_count": adjusted["rejected_count"]
+                                   if adjusted else 0,
+                                   "adjusted_p_values": adjusted["adjusted"]
+                                   if adjusted else []}
+        out["assignment"][family] = [c.get("id") for c in comps]
+    return out
+
+
+def cmd_validate(args):
+    output = args.output
+    result_path = os.path.join(output, "result.json")
+    if not os.path.isfile(result_path):
+        raise SystemExit("result.json not found under %s" % output)
+    result = read_json(result_path)
+    case, _state = load_case(args.input)
+    contract, _ptr = find_contract(case)
+    fields = contract_fields(contract)
+    required = contract_required(contract)
+    problems = []
+    if not isinstance(result, dict):
+        problems.append("result.json is not an object")
+    if result.get("case_id") in (None, ""):
+        problems.append("case_id is missing from result.json")
+    for field in required:
+        if field not in result or result.get(field) in (None, "", [], {}):
+            problems.append("required contract field %r is absent or empty" % field)
+    for field in fields:
+        if field not in result:
+            problems.append("contract field %r is not present" % field)
+    # determinism
+    if args.check_determinism:
+        first_raw = open(result_path, encoding="utf-8").read()
+        import subprocess
+        second_output = args.output_second or output
+        proc = subprocess.run([sys.executable, "-B",
+                               os.path.join(_HERE, "stats.py"), "analyze",
+                               "--input", args.input, "--work", args.work,
+                               "--output", second_output],
+                              capture_output=True, text=True)
+        if proc.returncode != 0:
+            problems.append("determinism re-run failed: %s" % proc.stderr[-400:])
+        else:
+            second_path = os.path.join(second_output, "result.json")
+            if os.path.isfile(second_path):
+                second_raw = open(second_path, encoding="utf-8").read()
+                if first_raw != second_raw:
+                    problems.append("result.json is not byte-identical on re-run")
+    report = {"result": result_path, "contract_fields": list(fields),
+              "required": required, "problems": problems,
+              "valid": not problems}
+    write_json(os.path.join(output, "validation.json"), report)
+    print(json.dumps({"valid": report["valid"], "problems": problems},
+                     ensure_ascii=False))
+    return 0 if not problems else 1
+
+
+def cmd_render(args):
+    result = read_json(os.path.join(args.output, "result.json"))
+    print(json.dumps({"case_id": result.get("case_id"),
+                      "status": result.get("status")}, ensure_ascii=False))
+    return 0
+
+
+def build_parser():
+    parser = argparse.ArgumentParser(prog="stats.py", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("inspect")
+    p.add_argument("--input", required=True)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_inspect)
+
+    p = sub.add_parser("prepare")
+    p.add_argument("--input", required=True)
+    p.add_argument("--work", required=True)
+    p.add_argument("--output", required=True)
+    p.set_defaults(func=cmd_prepare)
+
+    p = sub.add_parser("analyze")
+    p.add_argument("--input", required=True)
+    p.add_argument("--work", required=True)
+    p.add_argument("--output", required=True)
+    p.add_argument("--spec")
+    p.add_argument("--write-figures", action="store_true")
+    p.set_defaults(func=cmd_analyze)
+
+    p = sub.add_parser("validate")
+    p.add_argument("--input", required=True)
+    p.add_argument("--work", required=True)
+    p.add_argument("--output", required=True)
+    p.add_argument("--check-determinism", action="store_true")
+    p.add_argument("--output-second")
+    p.set_defaults(func=cmd_validate)
+
+    p = sub.add_parser("render")
+    p.add_argument("--output", required=True)
+    p.set_defaults(func=cmd_render)
+    return parser
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

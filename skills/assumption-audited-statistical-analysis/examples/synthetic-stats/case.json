@@ -1,0 +1,17 @@
+{
+  "case_id": "synthetic-stats-example-001",
+  "note": "Fully synthetic validation fixture. Not an organizer case and not a formal answer.",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "analysis_result",
+      "quality_and_reproduction_evidence",
+      "exceptions"
+    ],
+    "properties": {
+      "analysis_result": {"type": "object"},
+      "quality_and_reproduction_evidence": {"type": "object"},
+      "exceptions": {"type": "object"}
+    }
+  }
+}

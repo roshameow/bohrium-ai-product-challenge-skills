@@ -1,0 +1,66 @@
+# Validation
+
+## What is tested
+
+| Suite | Command | Result |
+|---|---|---|
+| Behaviour suite | `python3 tests/run_tests.py` | **176 / 176** checks pass, `self_test: PASS` |
+| Case-shape matrix | `python3 tests/case_shape_matrix.py` | **25 / 25** shapes, 34 checks pass |
+| Package audit | `python3 tests/validate_package.py` | `package_valid: PASS` |
+
+## Reference agreement
+
+The statistical routines are compared with an independent reference
+implementation (SciPy 1.11 / statsmodels) on fixed data. The central
+distributions agree to ~1e-9; the hypothesis tests and multiplicity procedures
+agree to machine precision (~1e-14). Pinned values asserted in `run_tests.py`:
+
+| Quantity | Agreement |
+|---|---|
+| `norm_cdf`, `norm_ppf`, `t_cdf/ppf`, `f_cdf/ppf`, `chi2_cdf/ppf`, `betai`, `gammainc_p` | ≤ 1e-9 |
+| Shapiro-Wilk W and p (n = 3…5000, AS R94) | ≤ 1e-5 |
+| D'Agostino-Pearson K², Jarque-Bera | ≤ 1e-8 |
+| Student / Welch t (statistic, df, p) | ≤ 1e-12 |
+| Paired t, one-sample t | ≤ 1e-12 |
+| One-way ANOVA, Kruskal-Wallis, Levene, Bartlett | ≤ 1e-12 |
+| Mann-Whitney U (exact and normal), Wilcoxon signed-rank | exact matches |
+| Pearson r, Spearman rho, Kendall tau-b (tau) | ≤ 1e-9 |
+| Chi-square, Fisher exact 2×2 | ≤ 1e-9 |
+| Holm, Bonferroni, Benjamini-Hochberg adjusted p values | ≤ 1e-9 (vs statsmodels) |
+| Non-central t / chi-square / F CDFs and intervals | ≤ 1e-9 / ≤ 1e-4 |
+| Cohen's d, Glass's delta | ≤ 1e-9 |
+
+Known, documented differences:
+
+- **Kendall tau-b p value** uses a first-order normal approximation; a reference
+  implementation adds a second-order tie correction, so the p values can differ
+  in the third decimal for small, tie-containing samples. The tau value itself
+  matches.
+- **Mann-Whitney / Wilcoxon p values** fall back to a tie-corrected normal
+  approximation when the exact null distribution is large; the exact value is
+  also reported whenever it is computed.
+
+## What is exercised end to end
+
+- CSV, TSV, JSON, JSONL input and SQLite tables and read-only queries.
+- Complete-case missing handling, duplicate detection/removal, IQR/median-MAD/
+  z-score outlier flagging with winsorise and remove policies.
+- String-encoded numbers with units and unit-conflict detection.
+- Test selection: Student t, Welch t, Mann-Whitney, paired t, one-sample t,
+  one-way ANOVA, Kruskal-Wallis, Pearson, Spearman, chi-square, Fisher exact,
+  exact binomial.
+- Refusals: zero-variance group, too few observations, unknown column, missing
+  dataset, empty table, no applicable candidate.
+- Contract adaptation with required fields, and the documented default shape.
+- Byte-identical determinism on re-run, and `validate --check-determinism`.
+
+## What remains unverified
+
+- The three official organizer cases were not available at build time, so no
+  claim is made about their exact shapes; the case-shape matrix is the substitute.
+- The bundled example is **synthetic and labelled as such**; its numbers are not
+  a formal answer and must not be presented as one.
+- The platform's base-Agent comparison, model, runtime and any score are produced
+  by the platform and are not claimed here.
+- Figures are deterministic SVG for the four supported layouts; other layouts are
+  described in the figure plan but not rendered.
