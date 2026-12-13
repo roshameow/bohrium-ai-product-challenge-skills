@@ -17,7 +17,14 @@
    `caseId`, `id`, `task_id`, `sample_id`, `item_id`, depth-bounded) and records
    the pointer it used under `_case_id_pointer`; record ids inside a corpus are
    skipped.
-5. Map by normalised name using the table in `OUTPUT_CONTRACT.md`.
+5. Map by normalised name using the table in `OUTPUT_CONTRACT.md`. Additional
+   synonyms map the additive deliverables too: `coverage_table` /
+   `coverage_breakdown` -> the coverage tables; `screening` /
+   `screening_protocol` / `search_strategy` -> the screening protocol;
+   `statistics` / `trend_statistics` / `significance` ->
+   `time_trend.statistics`; `change_records` / `changelog` ->
+   `run_manifest.change_records`. These are additive: they never replace a
+declared field and never change a value an earlier engine produced.
 6. Coerce explicitly by declared type: `string` -> compact JSON for structured
    values; `array` -> wrap; `object` -> wrap; number -> parse or null. A declared
    `enum` is satisfied with the nearest honest member (for example

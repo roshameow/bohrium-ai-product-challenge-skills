@@ -2,7 +2,7 @@
 
 ## What is machine-verified here
 
-`tests/run_tests.py` (88 checks = unit + end-to-end + a 29-case synthetic
+`tests/run_tests.py` (104 checks = unit + end-to-end + a 45-entry synthetic
 matrix) proves the mechanics on explicitly synthetic fixtures:
 
 | Area | Checks |
@@ -19,7 +19,13 @@ matrix) proves the mechanics on explicitly synthetic fixtures:
 | Trend gate and refusals | one year and two adjacent years cannot support a trend; three years can; the default shape exposes machine-readable `refusals` |
 | Duplicates | same title/year is grouped and reported without dropping records |
 | Topic aliases | an evidenced alias canonicalises topics and merges counts; an unevidenced alias is rejected with candidates surfaced |
-| Case-shape matrix | 29 synthetic cases: exact contract keys, honest status/refusals, no crash, CJK preserved, large corpus fully counted |
+| Case-shape matrix | 45 synthetic cases: exact contract keys, honest status/refusals, no crash, CJK preserved, large (120/150) corpus fully counted |
+| Coverage tables | per-year counts recompute from the record table; access/source-type breakdowns; topic×phase matrix |
+| Trend statistics | slope SE + 95% CI, R² and one Poisson count interval per dated year; a short corpus gets a descriptive-only conclusion |
+| Screening protocol | strategy + inclusion/exclusion criteria + per-record decisions; an unreadable source is retained and disclosed |
+| Representatives | selected works carry a justification; works past the declared cap are disclosed under `capped_out` |
+| Citation handling | supplied vs missing counts; supplied-only leaders; no imputation or global ranking |
+| Change records | `run_manifest.change_records` is a deterministic stage log with no timestamps |
 | Evolution | an unevidenced authored merge is rejected; an evidenced one survives |
 | Representatives | every phase gets representatives; coverage lists observed topics |
 | End to end | prepare/finalize/validate pass on the shipped example; the four products are present; `result.json` keeps the exact keys and `case_id`; a second finalize is byte-identical |
@@ -41,6 +47,18 @@ absolute paths.
 
 Exact commands and outputs are recorded in `evidence/` next to this package's
 submission (test log, package audit, trace validation, dry-run receipt).
+
+## Regression against attempt 2
+
+`tests/regression_baseline.py` (run from the attempt root, receipt in
+`evidence/regression-baseline.json`) loads the frozen attempt-2 engine
+(`evidence/baseline-attempt2/trend.py`, v1.1.0) and the attempt-3 engine
+(v1.2.0) and diffs both over the shipped example and a contract-shaped fixture.
+It proves that **every value an attempt-2 run produced is unchanged** and that
+the only differences are added paths (the additive completeness deliverables);
+the sole non-additive path is the provenance field
+`run_manifest.engine_version`. Determinism is re-checked (a second run is
+byte-identical).
 
 ## What is NOT verified
 

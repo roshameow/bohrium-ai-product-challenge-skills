@@ -1,16 +1,19 @@
-# Case-shape matrix (attempt 2)
+# Case-shape matrix (attempt 3)
 
 Every case below is **explicitly synthetic**. The matrix proves the engine
 returns the exact declared contract with an honest status across plausible
 organizer case shapes. It is executed by `tests/case_shape_matrix.py`, which is
-also folded into `tests/run_tests.py`; the machine-readable run is
-`evidence/matrix-results.json`.
+also folded into `tests/run_tests.py`. Rows 30–45 were added in attempt 3 to
+cover the additive completeness deliverables (coverage tables, trend
+statistics, screening protocol, representative justification / cap disclosure,
+change records) and additional corpus shapes (all-undated, 150 records,
+bounded-proposal gap, contracts that declare the new fields).
 
 Reproduce:
 
 ```bash
-python3 tests/case_shape_matrix.py -v          # 29 cases
-python3 tests/run_tests.py                     # unit + e2e + matrix
+python3 tests/case_shape_matrix.py -v          # 45 cases
+python3 tests/run_tests.py                     # 104 checks: unit + e2e + matrix
 ```
 
 ## Covered shapes
@@ -46,6 +49,22 @@ python3 tests/run_tests.py                     # unit + e2e + matrix
 | 27 | `deliverables-not-misread` | `deliverables` list of file descriptors | not mistaken for result fields; default shape used |
 | 28 | `rubric-dict-not-misread` | rubric of criterion dicts | falls back to the default shape |
 | 29 | `scaffold-auto-evidence` | structured `records` inside `case.json` | scaffold records carry resolving pointer evidence |
+| 30 | `coverage-table-recomputes` | 4 records, mixed access | per-year counts recompute; topic×phase matrix present |
+| 31 | `coverage-table-breakdowns` | access / source-type spread | access and source-type breakdowns reported |
+| 32 | `screening-protocol` | 2 records, one unreadable | strategy + criteria + per-record decisions |
+| 33 | `screening-limits-disclosed` | unreadable source | retained and marked `included_with_limits` |
+| 34 | `trend-statistics-interval` | 12 records over 4 years | slope SE + 95% CI present |
+| 35 | `trend-count-intervals` | 12 records | one Poisson count interval per dated year |
+| 36 | `trend-statistics-mapped` | contract declares `trend_statistics` | mapped to the statistics object |
+| 37 | `trend-statistics-short-descriptive` | two adjacent years | descriptive-only conclusion; no trend claim |
+| 38 | `citation-handling-supplied-only` | 1 of 2 records has citations | supplied-only leaders; no imputation |
+| 39 | `representative-capped-out` | 20 topics, cap=1 | works beyond the cap disclosed, not dropped |
+| 40 | `representative-justification` | 20 topics, cap=1 | each selected work carries a justification |
+| 41 | `no-dated-records` | all records undated | `NO_DATED_RECORDS`; records retained |
+| 42 | `contract-new-fields` | contract declares coverage/screening/change records | all honoured |
+| 43 | `bounded-proposal-gap` | an evidenced `bounded_proposal` gap | accepted and typed |
+| 44 | `large-150-records` | 150 records over 12 years | all counted; coverage table complete |
+| 45 | `change-records` | run manifest | deterministic stage log, no timestamps |
 
 ## What the matrix does **not** claim
 

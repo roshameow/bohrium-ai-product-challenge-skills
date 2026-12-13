@@ -30,7 +30,19 @@ Never silently mix bases in one distribution.
 A year is a sustained inflection only when the level **strictly after** the
 event year is elevated/depressed by at least the configured ratio for the
 persistence length. Otherwise a one-year spike is a fluctuation. This prevents
-the single most common false trend claim ("output doubled in year X").
+the single most common false trend claim ("output doubled in year X"). The
+exact thresholds are published in `time_trend.changepoint_rule`, and the
+per-changepoint `before_mean` / `after_mean` / `ratio` / `span` /
+`evidence_records` make the decision independently checkable.
+
+## Statistics with uncertainty
+
+`time_trend.statistics` reports the OLS slope with its standard error and a 95%
+confidence interval, R², and one Poisson-style count interval per year
+(`count +/- 1.96*sqrt(count)`). The `conclusion` states whether the slope
+interval excludes zero. These quantities are descriptive: they inform the
+trend judgement but never manufacture one, and on a one- or two-year corpus
+they are explicitly marked descriptive-only.
 
 ## Trend eligibility
 

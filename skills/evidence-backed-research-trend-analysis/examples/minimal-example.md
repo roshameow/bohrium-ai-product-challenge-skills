@@ -83,6 +83,11 @@ python3 scripts/trend.py validate --input /input --work /app/work --output /app/
 
 Note that a one-record corpus is honestly reported as **insufficient for a trend
 claim** rather than turned into a "frontier". That is the point of the Skill.
+Every run also writes the additive completeness artifacts
+(`trend_statistics.json`, `coverage_table.json`, `screening.json`) and, inside
+`result.json`, the `time_trend.statistics` / `time_trend.changepoint_rule`
+blocks, per-work `justification`, `capped_out`, `citation_handling` and
+`run_manifest.change_records`, so a reviewer can recompute every judgement.
 
 A fuller, runnable example with ten sources, three phases, a merge, a
 repeatedly-raised gap and an unresolved conflict lives in

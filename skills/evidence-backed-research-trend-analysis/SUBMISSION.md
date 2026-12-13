@@ -17,10 +17,12 @@ Skill 名为 `evidence-backed-research-trend-analysis`，协议四步：
 
 四类产物：
 
-- **时间趋势**：按声明口径（printed/online/preprint）统计年度产出、同比增速、CAGR、最小二乘斜率；用“持续 ≥2 年的水平跃迁”识别拐点，单年尖峰只记为 fluctuation；对所有口径重算并给出 `basis_changes_conclusion`。少于 3 个不同年份时 `trend_supported=false`，只给描述性快照，绝不报趋势。
+- **时间趋势**：按声明口径（printed/online/preprint）统计年度产出、同比增速、CAGR、最小二乘斜率；`statistics` 额外给出斜率标准误与 95% 置信区间、R²、以及逐年 Poisson 计数区间，`changepoint_rule` 列出全部阈值；用“持续 ≥2 年的水平跃迁”识别拐点，单年尖峰只记为 fluctuation；对所有口径重算并给出 `basis_changes_conclusion`。少于 3 个不同年份时 `trend_supported=false`，只给描述性快照，绝不报趋势。
 - **主题演化**：主题首/末年份与逐年计数；appearance/decline 由计数派生；merge/split/term drift 仅在有原文证据时接受，否则列入 rejected；同义词/缩写先作为 `merge_candidates` 候选列出，只有作者提供**可解析原文证据**的 `topic_aliases` 才真正归并，并记录 `topic_merge_map`；阶段由拐点或显式声明（含依据+证据）划分。
-- **代表作**：按阶段、按主题取最早（首创）与最新（活跃）记录，加上跨主题桥接工作；仅在语料真的提供被引数时才使用被引领先项；输出主题/来源类型覆盖缺口。
+- **代表作**：按阶段、按主题取最早（首创）与最新（活跃）记录，加上跨主题桥接工作；仅在语料真的提供被引数时才使用被引领先项；每件入选作品带 `justification`，超出上限的候选列入 `capped_out` 而**不静默丢弃**；`citation_handling` 说明被引口径与缺口。
 - **研究空白**：每条空白必须有 `raised_by`、空的 `resolved_by`、`checked_scope`、纳入/排除条件与 `absence_statement`，并显式标注 `not_global_absence: true`；“反复提出”需 ≥3 条跨 ≥2 年或 ≥2 阶段的记录。
+
+另附独立、可复算的完整性产物：`coverage_table`（逐年/逐阶段/主题×阶段覆盖表）、`screening_protocol`（检索式与纳排协议、逐篇处置）、`run_manifest.change_records`（无时间戳的确定性变更记录）。
 
 输入：`/input/case.json`、`/input/task.md` 与其中列出的真实材料。输出：`/app/output/result.json`（保留契约全部字段与精确 `case_id`）及审计产物（趋势表、主题演化、空白、覆盖声明、证据矩阵、契约映射、报告）。依赖：Python 3.9+ 标准库，无网络、无安装。
 
@@ -32,7 +34,7 @@ Skill 名为 `evidence-backed-research-trend-analysis`，协议四步：
 
 - **对照口径**：同一组固定案例下，基础 Agent 直接回答，通常只能给“前沿清单 + 关键词热度 + 高被引”，无法给出可复算的年度分布、拐点判据、口径敏感性、阶段依据与空白排除证据；加载本 Skill 后，这些都由脚本强制产出并可在 `validate` 中独立复算。
 - **公平性**：脚本不增加检索次数，只做本地确定性统计；同一输入与策略下产物字节级一致，可重复运行对照。
-- **可验证性**：`tests/run_tests.py` 88 项确定性检查（拐点/尖峰/口径/缺失年份/证据真伪/空白门禁/契约适配/契约形态/案例 ID 发现/歧义日期/重复记录/主题别名/端到端/确定性/负例 + 29 个合成案例形态矩阵）与 `tests/validate_package.py` 包体审计全部通过；真实运行的回执见提交目录的 `evidence/`。
+- **可验证性**：`tests/run_tests.py` 104 项确定性检查（拐点/尖峰/口径/缺失年份/证据真伪/空白门禁/契约适配/契约形态/案例 ID 发现/歧义日期/重复记录/主题别名/覆盖表/趋势统计/检索协议/代表作理由与上限/变更记录/端到端/确定性/负例 + 45 项合成案例形态矩阵）与 `tests/validate_package.py` 包体审计全部通过；真实运行的回执见提交目录的 `evidence/`。
 - **效率**：年度统计、口径重算、阶段划分、代表作覆盖与空白门禁全部脚本化，避免“手工补年份 / 重新统计 / 反复核对”。
 
 本说明只描述方法与本仓库可复现的检查，不宣称任何官方分数或全球完备性。

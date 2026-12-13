@@ -38,7 +38,7 @@ import os
 import re
 import sys
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DEFAULT_POLICY = {
     "min_total_records_for_inflection": 8,
     "min_local_level": 1.0,
@@ -1148,11 +1148,17 @@ def select_representatives(records, basis, phases, policy):
         cap = min(per_topic_cap, max(policy["max_representatives_per_phase"], 1))
         ordered_entries.sort(key=lambda e: (e["_priority"], e["record_id"]))
         selected = ordered_entries[:cap]
+        capped = ordered_entries[cap:]
         for entry in selected:
             entry.pop("_priority", None)
+            entry["justification"] = ("; ".join(entry["reasons"]) if entry["reasons"]
+                                      else "covered by the stated selection rule")
         selected.sort(key=lambda e: e["record_id"])
+        phase_covered_topics = set()
+        phase_topics = {t for record in members for t in get_topics(record)}
         for entry in selected:
             covered_topics.update(entry["topics"])
+            phase_covered_topics.update(entry["topics"])
             record = next((r for r in records if r.get("record_id") == entry["record_id"]), None)
             if record and record.get("source_type"):
                 covered_types.add(record["source_type"])
@@ -1160,6 +1166,15 @@ def select_representatives(records, basis, phases, policy):
             "phase_id": phase["phase_id"],
             "phase_label": phase["label"],
             "n_records_in_phase": len(members),
+            "n_topics_in_phase": len(phase_topics),
+            "topics_covered_by_representatives": sorted(phase_covered_topics),
+            "topics_missing_representative": sorted(phase_topics - phase_covered_topics),
+            "n_capped_out": len(capped),
+            "capped_out": [{"record_id": e["record_id"], "roles": e["roles"],
+                            "reason": ("phase representative cap reached (%d); "
+                                       "record retained in the corpus and the "
+                                       "coverage table" % cap)}
+                           for e in capped],
             "representatives": selected,
         })
     all_topics = {t for r in records for t in get_topics(r)}
@@ -1463,6 +1478,283 @@ def summarize_trend(counts, inflections, policy, supported=True,
     return " ".join(parts)
 
 
+def _pstdev(values):
+    if not values:
+        return 0.0
+    mean = sum(values) / len(values)
+    return math.sqrt(sum((v - mean) ** 2 for v in values) / len(values))
+
+
+def trend_statistics(counts, policy, supported=True):
+    """Deterministic trend statistics with an explicit uncertainty statement.
+
+    The confidence quantities are a Poisson-style normal approximation on the
+    yearly counts and an ordinary-least-squares slope standard error. Neither is
+    a domain-tuned model and neither gates a claim: every number is a pure
+    function of the annual distribution, so a reviewer can recompute it.
+    """
+    years = sorted(counts)
+    n = len(years)
+    stats = {
+        "method": ("least-squares slope on annual counts; intervals are a "
+                   "Poisson-style normal approximation (count +/- 1.96*sqrt(count))"
+                   " at a 95% coverage level"),
+        "coverage_level": 0.95,
+        "n_years": n,
+        "mean_count": None,
+        "sd_count": None,
+        "slope_per_year": None,
+        "slope_stderr": None,
+        "slope_ci95": None,
+        "r_squared": None,
+        "count_intervals": [],
+        "conclusion": "",
+    }
+    if n == 0:
+        stats["conclusion"] = "no dated records; no statistic is computed"
+        return stats
+    vals = [counts[y] for y in years]
+    mean = sum(vals) / n
+    slope = linear_slope(counts)
+    stats["mean_count"] = round(mean, 4)
+    stats["sd_count"] = round(_pstdev(vals), 4)
+    stats["slope_per_year"] = round(slope, 4)
+    se = None
+    r2 = None
+    if n >= 3:
+        mean_x = sum(years) / n
+        sxx = sum((x - mean_x) ** 2 for x in years)
+        intercept = mean - slope * mean_x
+        ss_res = sum((counts[x] - (intercept + slope * x)) ** 2 for x in years)
+        ss_tot = sum((counts[x] - mean) ** 2 for x in years)
+        dof = n - 2
+        if sxx > 0 and dof > 0:
+            se = math.sqrt(ss_res / dof / sxx)
+            stats["slope_stderr"] = round(se, 4)
+            stats["slope_ci95"] = [round(slope - 1.96 * se, 4),
+                                   round(slope + 1.96 * se, 4)]
+        if ss_tot > 0:
+            r2 = 1.0 - ss_res / ss_tot
+            stats["r_squared"] = round(r2, 4)
+    for y in years:
+        c = counts[y]
+        margin = 1.96 * math.sqrt(c)
+        stats["count_intervals"].append({
+            "year": y, "count": c,
+            "lo": round(max(0.0, c - margin), 3),
+            "hi": round(c + margin, 3),
+            "method": "poisson_normal_approx_95",
+        })
+    if not supported:
+        stats["conclusion"] = ("insufficient basis for a trend claim; the "
+                               "annual distribution and its intervals are "
+                               "descriptive only")
+    elif se is not None and stats["slope_ci95"] is not None:
+        lo, hi = stats["slope_ci95"]
+        if lo > 0:
+            direction = "a positive slope distinct from zero"
+        elif hi < 0:
+            direction = "a negative slope distinct from zero"
+        else:
+            direction = "a slope whose 95% interval includes zero"
+        r2_txt = "n/a" if r2 is None else "%.2f" % r2
+        stats["conclusion"] = (
+            "across %d years the fitted slope is %.3f +/- %.3f records/year "
+            "(95%% CI [%.3f, %.3f], R^2 %s): %s; count intervals are Poisson "
+            "approximations." % (n, slope, se, lo, hi, r2_txt, direction))
+    else:
+        stats["conclusion"] = ("fewer than three years carry records; the slope "
+                               "has no stable standard error and no trend is claimed")
+    return stats
+
+
+def changepoint_rule(policy):
+    """The exact thresholds and test used to accept a sustained level shift."""
+    return {
+        "test": ("a sustained level shift at year y requires >=2 pre-years and "
+                 "min_persistence_years post-years, every post-year strictly on "
+                 "the new side of the pre-window median, a median post/pre ratio "
+                 ">= inflection_ratio, no zero count in the post window, and "
+                 "min_total_records_for_inflection dated records overall"),
+        "inflection_ratio": policy["inflection_ratio"],
+        "min_persistence_years": policy["min_persistence_years"],
+        "min_local_level": policy["min_local_level"],
+        "min_after_level": policy["min_after_level"],
+        "min_total_records_for_inflection": policy["min_total_records_for_inflection"],
+        "spike_rule": ("a single-year deviation without persistence is reported "
+                       "as a fluctuation, never as a trend"),
+        "consolidation": ("adjacent same-direction shifts are collapsed to one "
+                          "onset year with an observed span"),
+    }
+
+
+def build_coverage_table(records, by_year, phases, reps, timeline, basis):
+    """Deterministic coverage tables: per year, per phase and topic x phase.
+
+    This is the 证据矩阵 comparison surface: it lets a reviewer see, without
+    re-running the analysis, which sources and topics were covered in each
+    window and where a representative is missing.
+    """
+    record_by_id = {r.get("record_id"): r for r in records if r.get("record_id")}
+
+    def _topics(rid):
+        record = record_by_id.get(rid)
+        return get_topics(record) if record else []
+
+    per_year = []
+    for year in sorted(by_year):
+        ids = list(by_year[year])
+        topics = sorted({t for rid in ids for t in _topics(rid)})
+        stypes = sorted({(record_by_id.get(rid) or {}).get("source_type")
+                         for rid in ids
+                         if (record_by_id.get(rid) or {}).get("source_type")})
+        access = {}
+        for rid in ids:
+            value = (record_by_id.get(rid) or {}).get("access") or "full_text"
+            access[value] = access.get(value, 0) + 1
+        per_year.append({
+            "year": year, "n_records": len(ids), "n_topics": len(topics),
+            "n_source_types": len(stypes), "access": dict(sorted(access.items())),
+            "record_ids": ids,
+        })
+    reps_by_phase = {b["phase_id"]: b for b in (reps.get("by_phase") or [])}
+    per_phase = []
+    for phase in phases:
+        pid = phase["phase_id"]
+        ids = list(phase.get("record_ids") or [])
+        topics = sorted({t for rid in ids for t in _topics(rid)})
+        rep_ids = [e["record_id"] for e in
+                   (reps_by_phase.get(pid, {}).get("representatives") or [])]
+        covered = sorted({t for rid in rep_ids for t in _topics(rid)})
+        per_phase.append({
+            "phase_id": pid, "label": phase.get("label"),
+            "start": phase.get("start"), "end": phase.get("end"),
+            "n_records": len(ids), "n_topics": len(topics),
+            "n_representatives": len(rep_ids),
+            "topics_covered_by_representatives": covered,
+            "topics_missing_representative": sorted(set(topics) - set(covered)),
+            "record_ids": ids,
+        })
+    matrix = []
+    for phase in phases:
+        counts = {}
+        for rid in set(phase.get("record_ids") or []):
+            for topic in _topics(rid):
+                counts[topic] = counts.get(topic, 0) + 1
+        for topic in sorted(counts):
+            matrix.append({"topic": topic, "phase_id": phase["phase_id"],
+                           "count": counts[topic]})
+    access_breakdown = {}
+    source_type_breakdown = {}
+    for record in records:
+        value = record.get("access") or "full_text"
+        access_breakdown[value] = access_breakdown.get(value, 0) + 1
+        stype = record.get("source_type") or "unknown"
+        source_type_breakdown[stype] = source_type_breakdown.get(stype, 0) + 1
+    return {
+        "basis": basis,
+        "per_year": per_year,
+        "per_phase": per_phase,
+        "topic_phase_matrix": matrix,
+        "access_breakdown": dict(sorted(access_breakdown.items())),
+        "source_type_breakdown": dict(sorted(source_type_breakdown.items())),
+        "topics_observed": sorted({t for r in records for t in get_topics(r)}),
+        "note": ("counts are a pure function of the authored record table; they "
+                 "recompute from the same rows the annual distribution uses"),
+    }
+
+
+def citation_handling(records):
+    """How citation metadata was (and was not) used."""
+    supplied = [(get_citations(r), r) for r in records]
+    supplied = [(c, r) for c, r in supplied if c is not None]
+    leaders = sorted(({"record_id": r.get("record_id"), "citations": c}
+                      for c, r in supplied),
+                     key=lambda x: (-x["citations"], str(x["record_id"])))
+    return {
+        "n_records": len(records),
+        "n_with_supplied_citation": len(supplied),
+        "n_without_citation": len(records) - len(supplied),
+        "supplied_citation_leaders": leaders[:5],
+        "policy": ("a citation count is used only when the source supplies it; a "
+                   "missing count is omitted, never imputed, and no global "
+                   "citation ranking is used to choose representatives"),
+        "note": ("supplied-citation leaders are a bounded metadata signal, not a "
+                 "frontier ranking"),
+    }
+
+
+def build_screening_protocol(analysis, records, basis):
+    """Deterministic, prospective screening/search protocol for the corpus.
+
+    It never gates a product: an unreadable or undated source is retained in the
+    record table and disclosed here rather than dropped.
+    """
+    authored = analysis.get("screening") or {}
+    included = []
+    limited = []
+    for record in records:
+        rid = record.get("record_id")
+        year, _ = effective_year(record, basis)
+        access = record.get("access") or "full_text"
+        limits = []
+        if access in ("unreadable", "missing"):
+            limits.append("source not readable")
+        if access in ("metadata_only", "abstract"):
+            limits.append("only %s available" % access)
+        if year is None:
+            limits.append("no usable year under basis %r" % basis)
+        entry = {"record_id": rid, "year": year, "access": access,
+                 "decision": "included" if not limits else "included_with_limits",
+                 "limits": limits}
+        if limits:
+            limited.append(entry)
+        else:
+            included.append(entry)
+    inclusion = authored.get("inclusion_criteria") or [
+        "source belongs to the supplied finite corpus",
+        "source carries at least one resolvable evidence entry",
+    ]
+    exclusion = authored.get("exclusion_criteria") or [
+        "no source outside the supplied corpus was searched",
+        "unreadable or undated sources are retained but excluded from the "
+        "affected product",
+    ]
+    return {
+        "corpus_mode": analysis.get("corpus_mode", "closed_supplied"),
+        "search_strategy": authored.get("search_strategy") or (
+            "closed supplied corpus: no live database or web search was run; the "
+            "retrieval scope is exactly the supplied sources"),
+        "databases": authored.get("databases") or [],
+        "inclusion_criteria": inclusion,
+        "exclusion_criteria": exclusion,
+        "n_screened": len(records),
+        "n_included": len(included),
+        "n_with_limits": len(limited),
+        "decisions": included + limited,
+        "record_count_disclosure": (
+            "every supplied source is represented by exactly one record; none is "
+            "silently dropped"),
+        "not_global_absence": True,
+        "note": ("this is a prospective, replayable protocol over a finite "
+                 "corpus, not a claim of global literature recall"),
+    }
+
+
+def build_change_records(records, materials, products, engine_version):
+    """Deterministic change record: what each stage produced (no timestamps)."""
+    return [
+        {"stage": "prepare", "engine_version": engine_version,
+         "action": "inventoried %d supplied material(s) and scaffolded analysis.json"
+                   % len(materials)},
+        {"stage": "author", "engine_version": engine_version,
+         "action": "authored %d record(s) from the supplied sources" % len(records)},
+        {"stage": "finalize", "engine_version": engine_version,
+         "action": "derived %s and adapted the output contract"
+                   % ", ".join(products)},
+    ]
+
+
 def _refusal(code, scope, reason, detail=None):
     entry = {"code": code, "scope": scope, "reason": reason}
     if detail is not None:
@@ -1558,6 +1850,10 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
     ledger, failures = resolve_all_evidence(
         input_dir, case_doc, records,
         [("topic_relations", accepted_rel), ("gaps", gaps["gaps"])])
+    reps["citation_handling"] = citation_handling(records)
+    coverage_table = build_coverage_table(records, by_year, phases, reps,
+                                          timeline, basis)
+    screening_protocol = build_screening_protocol(analysis, records, basis)
     case_id_value = analysis.get("case_id")
     case_id_pointer = None
     if case_id_value in (None, "") and isinstance(case_doc, dict):
@@ -1583,6 +1879,7 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
                       % (n_source_files, len(records))),
     }
     trend_supported, trend_support_reason = trend_support(counts, policy)
+    stats = trend_statistics(counts, policy, supported=trend_supported)
     trend_summary = summarize_trend(counts, inflections, policy,
                                     supported=trend_supported,
                                     unsupported_reason=trend_support_reason)
@@ -1672,6 +1969,8 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
             "yoy_growth": yoy_growth(counts),
             "cagr": cagr(counts),
             "slope_per_year": round(linear_slope(counts), 4),
+            "statistics": stats,
+            "changepoint_rule": changepoint_rule(policy),
             "trend_supported": trend_supported,
             "trend_support_reason": trend_support_reason,
             "min_years_for_trend": policy["min_years_for_trend"],
@@ -1695,6 +1994,8 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
         },
         "representative_works": reps,
         "research_gaps": gaps,
+        "coverage_table": coverage_table,
+        "screening_protocol": screening_protocol,
         "evidence_matrix": ledger,
         "sources": analysis.get("sources", []),
         "refusals": refusals,
@@ -1714,8 +2015,14 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
         },
         "run_manifest": {
             "engine_version": VERSION,
+            "policy_version": "1",
             "case_id_pointer": case_id_pointer,
             "policy": policy,
+            "change_records": build_change_records(
+                records, materials,
+                ["time_trend", "topic_evolution", "representative_works",
+                 "research_gaps", "coverage_table", "screening_protocol"],
+                VERSION),
             "input_digest": sha256_bytes(
                 json.dumps([m["path"] for m in materials], sort_keys=True).encode("utf-8")),
         },
@@ -1857,11 +2164,15 @@ def build_result(substantive, contract, contract_ptr):
             "topic_evolution": substantive["topic_evolution"],
             "representative_works": substantive["representative_works"],
             "research_gaps": substantive["research_gaps"],
+            "coverage_table": substantive.get("coverage_table", {}),
+            "screening": substantive.get("screening_protocol", {}),
             "refusals": substantive["refusals"],
             "scope": substantive["scope"],
             "evidence": substantive["evidence_matrix"],
             "uncertainty": substantive["uncertainty"],
             "sources": substantive["sources"],
+            "change_records": (substantive.get("run_manifest") or {}).get(
+                "change_records", []),
         }
         mapping["_default"] = "no explicit output_contract; used the documented default shape"
     if isinstance(result, dict) and result.get("case_id") in (None, ""):
@@ -1903,6 +2214,17 @@ _FIELD_SYNONYMS = [
     (("confidence", "overallconfidence"), ("_confidence",)),
     (("refusal", "refusals", "refused", "notclaimed", "unsupported"),
      ("refusals",)),
+    (("covertable", "coveragetable", "peryeartable", "perphasetable",
+      "phasecoverage", "coveragebreakdown"), ("coverage_table",)),
+    (("screening", "screeningprotocol", "searchprotocol", "searchstrategy",
+      "screeningcriteria", "inclusionexclusion", "screeningtable"),
+     ("screening_protocol",)),
+    (("statistics", "trendstatistics", "trendstats", "trenduncertainty",
+      "uncertaintystatistics", "significance"), ("time_trend", "statistics")),
+    (("changerecords", "changelog", "changes", "changenote",
+      "runhistory"), ("_change_records",)),
+    (("screeningdecisions", "inclusiondecisions", "screeninglog"),
+     ("screening_protocol", "decisions")),
 ]
 
 _STATUS_ENUM_ALIASES = {
@@ -2021,6 +2343,9 @@ def _map_field_raw(field, substantive, declared):
                 return _coerce(_flatten_claims(substantive), declared), "flattened claims"
             if target == ("_confidence",):
                 return "moderate" if substantive["status"]["state"] == "complete" else "low", "derived from status"
+            if target == ("_change_records",):
+                return _coerce((substantive.get("run_manifest") or {}).get(
+                    "change_records", []), declared), "run-manifest change records"
             if len(target) == 2:
                 return _coerce(substantive[target[0]][target[1]], declared), "mapped to %s.%s" % target
             value = substantive.get(target[0])
@@ -2139,6 +2464,23 @@ def render_report(substantive):
                  "robust up years %s." % (sens["basis_changes_conclusion"],
                                           sens["robust_up_years"]))
     lines.append("")
+    stats = substantive["time_trend"].get("statistics") or {}
+    if stats:
+        lines.append("**Trend statistics with uncertainty.** %s" % stats.get("conclusion", ""))
+        lines.append("")
+        lines.append("| year | count | 95%% interval |")
+        lines.append("|---|---|---|")
+        for row in stats.get("count_intervals", []):
+            lines.append("| %d | %d | [%.1f, %.1f] |"
+                         % (row["year"], row["count"], row["lo"], row["hi"]))
+        lines.append("")
+        rule = substantive["time_trend"].get("changepoint_rule") or {}
+        lines.append("Changepoint rule: ratio >= %.2f, persistence >= %d year(s), "
+                     "min after level %.1f."
+                     % (rule.get("inflection_ratio", 0.0),
+                        rule.get("min_persistence_years", 0),
+                        rule.get("min_after_level", 0.0)))
+        lines.append("")
     lines.append("## 2. Topic evolution")
     lines.append("")
     for phase in substantive["topic_evolution"]["phases"]:
@@ -2160,11 +2502,22 @@ def render_report(substantive):
     lines.append(substantive["representative_works"]["selection_rule"])
     lines.append("")
     for block in substantive["representative_works"]["by_phase"]:
-        lines.append("- **%s** (%s): %d representative(s)"
+        lines.append("- **%s** (%s): %d representative(s), %d/%d topic(s) covered"
                      % (block["phase_id"], block["phase_label"],
-                        len(block["representatives"])))
+                        len(block["representatives"]),
+                        len(block.get("topics_covered_by_representatives", [])),
+                        block.get("n_topics_in_phase", 0)))
         for rep in block["representatives"]:
-            lines.append("  - `%s` roles=%s" % (rep["record_id"], ",".join(rep["roles"])))
+            lines.append("  - `%s` roles=%s — %s"
+                         % (rep["record_id"], ",".join(rep["roles"]),
+                            rep.get("justification", "")))
+    citation = substantive["representative_works"].get("citation_handling") or {}
+    if citation:
+        lines.append("")
+        lines.append("Citation handling: %d/%d record(s) carry a supplied citation "
+                     "count; %s"
+                     % (citation.get("n_with_supplied_citation", 0),
+                        citation.get("n_records", 0), citation.get("policy", "")))
     cov = substantive["representative_works"]["coverage"]
     if cov["topics_missing_representative"]:
         lines.append("")
@@ -2190,6 +2543,28 @@ def render_report(substantive):
     lines.append("- undated records: %s"
                  % (", ".join(substantive["uncertainty"]["missing_metadata"]) or "none"))
     lines.append("")
+    screening = substantive.get("screening_protocol") or {}
+    if screening:
+        lines.append("## 6. Screening / search protocol")
+        lines.append("")
+        lines.append("- search strategy: %s" % screening.get("search_strategy", ""))
+        lines.append("- screened %d; included %d; with limits %d"
+                     % (screening.get("n_screened", 0), screening.get("n_included", 0),
+                        screening.get("n_with_limits", 0)))
+        lines.append("")
+    coverage = substantive.get("coverage_table") or {}
+    if coverage:
+        lines.append("## 7. Coverage table")
+        lines.append("")
+        lines.append("| phase | years | records | topics | representatives | missing topics |")
+        lines.append("|---|---|---|---|---|---|")
+        for row in coverage.get("per_phase", []):
+            lines.append("| %s | %s-%s | %d | %d | %d | %s |"
+                         % (row["phase_id"], row["start"], row["end"],
+                            row["n_records"], row["n_topics"],
+                            row["n_representatives"],
+                            ", ".join(row["topics_missing_representative"]) or "none"))
+        lines.append("")
     return "\n".join(lines) + "\n"
 
 
@@ -2256,6 +2631,7 @@ def scaffold_analysis(case, case_path, materials, input_dir):
                             "(printed issue year, online-first year or preprint year)."),
         "corpus_mode": "closed_supplied",
         "policy": {},
+        "screening": {},
         "records": records,
         "topic_relations": [],
         "topic_aliases": [],
@@ -2272,7 +2648,10 @@ def scaffold_analysis(case, case_path, materials, input_dir):
             "text; every record needs at least one evidence entry with a real "
             "path/pointer, locator and exact excerpt. Add topic_relations / "
             "topic_aliases / gap_claims / conflict_claims only when the cited "
-            "source text supports them. Do not fill fields you cannot source."),
+            "source text supports them. Optionally state screening "
+            "(search_strategy / databases / inclusion_criteria / "
+            "exclusion_criteria) to make the retrieval scope explicit. Do not "
+            "fill fields you cannot source."),
     }
 
 
@@ -2380,6 +2759,12 @@ def cmd_finalize(args):
     write_json(os.path.join(args.output, "research_gaps.json"),
                substantive["research_gaps"])
     write_json(os.path.join(args.output, "coverage.json"), substantive["scope"])
+    write_json(os.path.join(args.output, "coverage_table.json"),
+               substantive["coverage_table"])
+    write_json(os.path.join(args.output, "screening.json"),
+               substantive["screening_protocol"])
+    write_json(os.path.join(args.output, "trend_statistics.json"),
+               substantive["time_trend"]["statistics"])
     with open(os.path.join(args.output, "evidence_matrix.jsonl"), "w",
               encoding="utf-8") as handle:
         for row in substantive["evidence_matrix"]:
@@ -2394,8 +2779,10 @@ def cmd_finalize(args):
                "contract_fields": list(contract_fields(contract)),
                "outputs": sorted(["result.json", "substantive_result.json",
                                   "contract_mapping.json", "trend_table.json",
+                                  "trend_statistics.json",
                                   "topic_evolution.json", "research_gaps.json",
-                                  "coverage.json", "evidence_matrix.jsonl",
+                                  "coverage.json", "coverage_table.json",
+                                  "screening.json", "evidence_matrix.jsonl",
                                   "REPORT.md"])}
     print(json.dumps(summary, ensure_ascii=False))
     return 0 if substantive["status"]["state"] != "failed" else 1
