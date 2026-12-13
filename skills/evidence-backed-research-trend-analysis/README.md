@@ -9,10 +9,8 @@ anchored to an exact source passage.
 - `SKILL.md` — the runtime protocol the Agent follows.
 - `METHOD.md` — every decision rule (changepoints, fluctuations, basis
   sensitivity, merge evidence gate, representative rule, gap gate).
-- `OUTPUT_CONTRACT.md` — the `analysis.json` authoring schema, the
-  contract-adaptation rules for `result.json`, and the additive completeness
-  deliverables (coverage tables, trend statistics, screening protocol,
-  representative justification, citation handling, change records).
+- `OUTPUT_CONTRACT.md` — the `analysis.json` authoring schema and the
+  contract-adaptation rules for `result.json`.
 - `references/` — compact rule sheets.
 - `examples/synthetic-frontier/` — a runnable, explicitly synthetic example.
 - `tests/` — the deterministic behaviour suite and the package validator.
@@ -59,22 +57,20 @@ sample output.
 ## Self-check
 
 ```bash
-python3 tests/run_tests.py         # 104 deterministic checks (unit + e2e + 45-entry matrix)
+python3 tests/run_tests.py         # 88 deterministic checks (unit + e2e + 29-case matrix)
 python3 tests/validate_package.py  # limits, hygiene, frontmatter, secrets
 ```
 
 ## Case-shape coverage
 
-`tests/case_shape_matrix.py` runs 45 synthetic contract/corpus shapes — flat,
+`tests/case_shape_matrix.py` runs 29 synthetic contract/corpus shapes — flat,
 fields-dict, field-list, array-schema, rubric/checklist contracts; case ids in
-several positions; tiny and 120/150-record corpora; one-year and two-year
-corpora; a single-year spike; missing/ambiguous dates; duplicates; CJK titles;
-evidenced and unevidenced topic merges; no defensible gap and bounded-proposal
-gaps; supplied-only citation leaders; nested unmappable required fields; enum
-status fields; an empty and an all-undated corpus; a malformed `case.json`;
-pointer evidence; and the additive deliverables (coverage tables, trend
-statistics, screening protocol, representative justification/cap disclosure,
-change records). See `references/case-shape-matrix.md`.
+several positions; tiny and 120-record corpora; one-year and two-year corpora; a
+single-year spike; missing years; ambiguous dates; duplicates; CJK titles;
+evidenced and unevidenced topic merges; no defensible gap; supplied-only
+citation leaders; nested unmappable required fields; enum status fields; an
+empty corpus; a malformed `case.json`; and pointer evidence. See
+`references/case-shape-matrix.md`.
 
 ## Design boundaries
 
@@ -95,6 +91,5 @@ change records). See `references/case-shape-matrix.md`.
 | `REJECTED_TOPIC_ALIASES` refusal | synonym/abbreviation merge without exact evidence | supply the excerpt or keep the labels separate; see `merge_candidates` |
 | `NO_DEFENSIBLE_GAP` refusal | no gap claim is defensible | that is the honest answer; the run stays `complete` |
 | no inflections reported | flat or short series | report the descriptive trend; do not lower thresholds to manufacture a trend |
-| representative list shorter than the corpus | declared per-phase cap | the omitted works are listed under `capped_out`; read the coverage table before concluding they were missed |
 | topic merge rejected | authored relation lacked evidence | supply the exact excerpt or keep the topics separate |
 | `case.json` malformed | bad input | the run fails closed with a message and keeps a partial result |

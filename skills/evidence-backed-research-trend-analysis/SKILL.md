@@ -87,13 +87,9 @@ python3 /skills/weekly-skill/scripts/trend.py validate \
 ```
 
 `finalize` writes `result.json`, `substantive_result.json`,
-`trend_table.json`, `trend_statistics.json`, `topic_evolution.json`,
-`research_gaps.json`, `coverage.json`, `coverage_table.json`, `screening.json`,
-`evidence_matrix.jsonl`, `contract_mapping.json` and `REPORT.md`. Re-running
-`render --output /app/output` rebuilds `REPORT.md`. The screening protocol
-(`screening_protocol`) records the prospective search/screening scope and each
-record's inclusion decision; `run_manifest.change_records` records what each
-stage produced.
+`trend_table.json`, `topic_evolution.json`, `research_gaps.json`,
+`coverage.json`, `evidence_matrix.jsonl`, `contract_mapping.json` and
+`REPORT.md`. Re-running `render --output /app/output` rebuilds `REPORT.md`.
 
 ## What each product requires
 
@@ -102,11 +98,8 @@ stage produced.
    engine computes annual counts, year-over-year growth, CAGR and a least-squares
    slope, and separates a **sustained level shift** (a changepoint that persists
    for at least two following years) from a **single-year fluctuation** (never
-   called a trend). `time_trend.statistics` adds the slope standard error and
-   95% interval, R² and per-year Poisson count intervals, and
-   `time_trend.changepoint_rule` states the exact thresholds used.
-   `year_basis_sensitivity` recomputes the whole distribution under every
-   declared basis and states whether the conclusion changes.
+   called a trend). `year_basis_sensitivity` recomputes the whole distribution
+   under every declared basis and states whether the conclusion changes.
 2. **Topic evolution** — every topic gets a first year, last year and per-year
    counts. Appearance and decline are derived from counts; **merge, split and
    term drift are honoured only when the author supplies a real excerpt**,
@@ -115,12 +108,8 @@ stage produced.
 3. **Representative works** — a stated selection rule: per phase, per topic the
    earliest record (origin) and the latest record (activity), plus every
    multi-topic bridging work, plus supplied citation leaders *only when a
-   citation count is actually supplied*. Every selected work carries a
-   `justification`; works beyond the declared cap are disclosed under
-   `capped_out`; per-phase topic coverage and `citation_handling` (supplied vs
-   missing counts) are reported. A single global citation ranking is never used.
-   The coverage table (`coverage_table`) tabulates per-year, per-phase and
-   topic×phase counts so the coverage claim is independently checkable.
+   citation count is actually supplied*. Coverage lists topics and source types
+   that no representative covers. A single global citation ranking is never used.
 4. **Research gaps** — every gap is a bounded claim with `raised_by` records, a
    required `checked_scope`, explicit inclusion/exclusion criteria and an
    `absence_statement`. A "repeatedly raised" gap needs at least three records
@@ -205,18 +194,16 @@ Full rules: `references/time-window-rules.md`,
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py         # 104 checks incl. a 45-entry matrix
+python3 /skills/weekly-skill/tests/run_tests.py         # 88 checks incl. 29-case matrix
 python3 /skills/weekly-skill/tests/validate_package.py  # packaging limits and hygiene
 ```
 
 The case-shape matrix (`tests/case_shape_matrix.py`, summarised in
 `references/case-shape-matrix.md`) exercises flat/nested/array/rubric/checklist
-contracts, `case_id` in several positions, tiny and 120/150-record corpora,
+contracts, `case_id` in several positions, tiny and 120-record corpora,
 one/two-year corpora, a single-year spike, missing/ambiguous dates, duplicates,
-CJK titles, evidenced and unevidenced topic merges, no-defensible-gap and
-bounded-proposal cases, supplied-only citation leaders, unmappable nested
-required fields, enum status fields, and the additive deliverables (coverage
-tables, trend statistics, screening protocol, representative justification and
-cap disclosure, change records).
+CJK titles, evidenced and unevidenced topic merges, no defensible gap,
+supplied-only citation leaders, unmappable nested required fields and enum status
+fields.
 
 `VALIDATION.md` records what those checks cover and what remains unverified.

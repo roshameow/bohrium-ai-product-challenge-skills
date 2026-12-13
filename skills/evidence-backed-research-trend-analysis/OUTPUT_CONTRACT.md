@@ -32,8 +32,6 @@ sources.
                                         "excerpt": "exact text"} ] } ],
   "gap_claims": [ { "...": "see gaps" } ],
   "conflict_claims": [ { "...": "see gaps" } ],
-  "screening": { "search_strategy": "...", "databases": [],
-                 "inclusion_criteria": ["..."], "exclusion_criteria": ["..."] },
   "conflicts": [], "biases": [], "sources": []
 }
 ```
@@ -95,12 +93,9 @@ Rules:
 | `result.json` | contract-adapted result: exact `case_id`, every declared field |
 | `substantive_result.json` | full substantive result before contract adaptation |
 | `trend_table.json` | the annual distribution, growth, changepoints and sensitivity |
-| `trend_statistics.json` | slope SE + 95% CI, R², and per-year Poisson count intervals |
 | `topic_evolution.json` | topics, co-occurrence, phases and events |
 | `research_gaps.json` | accepted gaps plus rejected/incomplete claims |
 | `coverage.json` | finite-snapshot scope statement and counts |
-| `coverage_table.json` | per-year, per-phase and topic×phase coverage tables |
-| `screening.json` | prospective search/screening protocol and per-record decisions |
 | `evidence_matrix.jsonl` | one row per record/claim evidence entry with its verdict |
 | `contract_mapping.json` | field-by-field adaptation decisions |
 | `REPORT.md` | human-readable report derived from the artifacts |
@@ -128,10 +123,6 @@ and maps declared fields to substantive fields by normalised name:
 | `coverage` / `scope` | `scope` |
 | `claims` / `findings` | flattened deterministic claim list |
 | `confidence` | derived from status |
-| `coverage_table` / `coverage_breakdown` | `coverage_table` |
-| `screening` / `screening_protocol` / `search_strategy` | `screening_protocol` |
-| `statistics` / `trend_statistics` / `significance` | `time_trend.statistics` |
-| `change_records` / `changelog` | `run_manifest.change_records` |
 
 Type coercion is explicit: `string` serialises structured values as compact
 JSON; `array` wraps a non-list; `object` wraps a non-dict; numbers parse or null.
@@ -170,25 +161,7 @@ every honest limitation machine-readable: `NO_RECORDS`, `NO_DATED_RECORDS`,
 `UNDATED_RECORDS`, `AMBIGUOUS_DATES`, `DUPLICATE_RECORDS`,
 `LOCATOR_ONLY_EVIDENCE`, `MERGE_CANDIDATES_PENDING`.
 
-## 4. Additive completeness deliverables (attempt 3)
-
-These are **additive**: they add fields/artifacts without adding any new hard
-failure gate. Every one is a pure function of the authored record table, so a
-reviewer can recompute it, and none of them changes an attempt-2 value.
-
-| Deliverable | Where | What it contains |
-|---|---|---|
-| Coverage tables | `coverage_table.json`, `coverage_table` | `per_year` (year, records, topics, source types, access, record_ids); `per_phase` (records, topics, representatives, missing topics, record_ids); `topic_phase_matrix`; `access_breakdown`; `source_type_breakdown` |
-| Trend statistics with uncertainty | `time_trend.statistics`, `trend_statistics.json` | OLS `slope_per_year`, `slope_stderr`, `slope_ci95` (95%), `r_squared`, `mean_count`, `sd_count`, per-year Poisson `count_intervals`, and a plain-language `conclusion` |
-| Changepoint evidence | `time_trend.changepoint_rule` + `inflections[]` | the exact ratio/persistence/level thresholds, the spike rule, the consolidation rule, and per-changepoint `before_mean`/`after_mean`/`ratio`/`span`/`evidence_records` |
-| Representative justification | `representative_works.by_phase[].representatives[].justification` | the composition of the selection roles/reasons for each selected work |
-| Representative cap disclosure | `representative_works.by_phase[].capped_out` | works beyond the declared per-phase cap, with the reason; never silently dropped |
-| Phase coverage | `representative_works.by_phase[].topics_covered_by_representatives` / `topics_missing_representative` | per-phase topic coverage |
-| Citation handling | `representative_works.citation_handling` | supplied vs missing counts, supplied-only leaders, explicit no-imputation / no-global-ranking policy |
-| Screening / search protocol | `screening.json`, `screening_protocol` | search strategy, databases, inclusion/exclusion criteria, per-record decisions and limits |
-| Change records | `run_manifest.change_records` | deterministic stage log (prepare/author/finalize) with no timestamps |
-
-## 5. Status semantics
+## 4. Status semantics
 
 - `complete`: all four products were derived from the supplied corpus with
   resolving evidence, even if the result is descriptively inconclusive.

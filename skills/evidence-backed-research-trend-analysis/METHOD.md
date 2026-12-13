@@ -85,18 +85,6 @@ years (`"2019/2020"`), a fuzzy period (`"Spring 2020"`, `"circa 2021"`,
 used, every such field is listed in `uncertainty.ambiguous_dates`, and an
 `AMBIGUOUS_DATES` refusal is emitted — nothing is silently coerced.
 
-### Statistics with uncertainty
-
-`trend_statistics` reports, for the dated distribution: the OLS
-`slope_per_year` with its `slope_stderr` and a 95% `slope_ci95`, `r_squared`,
-`mean_count`, `sd_count`, and one **Poisson-style 95% count interval** per year
-(`count ± 1.96·sqrt(count)`). The `conclusion` states plainly whether the slope
-interval excludes zero or includes it. Nothing here gates a claim: for a one- or
-two-year corpus the numbers are still computed but the conclusion says the
-statistics are descriptive only. `changepoint_rule` publishes the exact
-thresholds (`inflection_ratio`, persistence, level floors) so a reviewer can
-recompute the changepoint decision.
-
 ### Year-basis sensitivity
 
 `year_basis_sensitivity` recomputes the full distribution and the changepoints
@@ -143,26 +131,14 @@ Selection is per phase, never a single global ranking:
    latest record (activity);
 2. every record that co-occurs across two or more topics (bridging work);
 3. the top two supplied citation counts **only when the corpus actually supplies
-   citation counts** for that phase. The output carries `citation_policy` and
-   `citation_handling` stating that a missing count is omitted, never imputed,
-   and that a global citation ranking is never used.
+   citation counts** for that phase. The output carries `citation_policy`
+   stating that a missing count is omitted, never imputed.
 
-Every selected work carries a composed `justification` (its roles and the
-reasons for them). `coverage` lists observed topics, topics covered by
-representatives, topics with no representative, and source types covered; each
-phase also reports its own `topics_covered_by_representatives` /
-`topics_missing_representative`. Each phase's list is capped by
-`max_representatives_per_phase` (default 40) with coverage-first priority; works
-past the cap are disclosed under `capped_out` with the reason, so a wide corpus
-cannot explode the list and nothing is silently dropped.
-
-### Coverage table
-
-`coverage_table` (artifact `coverage_table.json`) is the independent
-comparison surface: `per_year` (records, topics, source types, access,
-`record_ids`), `per_phase` (records, topics, representatives, missing topics,
-`record_ids`), a `topic_phase_matrix`, and access / source-type breakdowns.
-Every count is a pure function of the same rows the annual distribution uses.
+`coverage` lists observed topics, topics covered by representatives, topics
+with no representative, and source types covered. Each phase's list is capped
+by `max_representatives_per_phase` (default 40) with coverage-first priority, so
+a wide corpus cannot explode the list. If a topic is uncovered the report says
+so instead of silently padding the list.
 
 ## 5. Research gaps
 
@@ -197,28 +173,10 @@ when the contract or field synonyms name it.
 
 ## 5c. Duplicate records
 
-`detect_duplicate_records` groups records that share a normalised title/year
-(a shared source path is deliberately **not** a key, because one JSONL corpus
-file legitimately holds many distinct records). Duplicates are **retained** (one
-row per supplied source), listed in `uncertainty.duplicate_records`, and
-reported with a `DUPLICATE_RECORDS` refusal — they are never silently dropped or
-double-counted.
-
-## 5d. Screening protocol
-
-`screening_protocol` (artifact `screening.json`) records the prospective
-retrieval and screening scope: `search_strategy`, `databases`,
-`inclusion_criteria`, `exclusion_criteria`, the per-record `decisions`, and the
-counts `n_screened` / `n_included` / `n_with_limits`. An unreadable, metadata-
-only or undated source is retained in the record table and marked
-`included_with_limits` with the reason; it is never dropped. This is a
-replayable protocol over a finite corpus, not a claim of global recall.
-
-## 5e. Change records
-
-`run_manifest.change_records` logs what each protocol stage produced
-(`prepare` → `author` → `finalize`) with the engine version and no timestamps,
-so the record is deterministic and diff-friendly.
+`detect_duplicate_records` groups records that share a normalised title/year or
+source path. Duplicates are **retained** (one row per supplied source), listed
+in `uncertainty.duplicate_records`, and reported with a `DUPLICATE_RECORDS`
+refusal — they are never silently dropped or double-counted.
 
 ## 6. Evidence resolution
 
@@ -245,13 +203,11 @@ per entry; the cache never persists and cannot change a verdict.
 
 ## 8. Case-shape matrix
 
-`tests/case_shape_matrix.py` exercises 45 synthetic contract/corpus shapes
+`tests/case_shape_matrix.py` exercises 29 synthetic contract/corpus shapes
 (flat/nested/array/rubric/checklist contracts, case ids in several positions,
-tiny and 120/150-record corpora, one-year and two-year corpora, a single-year
+tiny and 120-record corpora, one-year and two-year corpora, a single-year
 spike, missing years, ambiguous dates, duplicates, CJK titles, evidenced and
-unevidenced topic merges, absent defensible gaps, a bounded-proposal gap,
-supplied-only citation leaders, unmappable nested required fields, enum status
-fields, an empty corpus, an all-undated corpus, a malformed `case.json`, pointer
-evidence, and the additive deliverables: coverage tables, trend statistics,
-screening protocol, representative justification/cap disclosure and change
-records). The matrix is documented in `references/case-shape-matrix.md`.
+unevidenced topic merges, absent defensible gaps, supplied-only citation
+leaders, unmappable nested required fields, enum status fields, an empty corpus,
+a malformed `case.json` and pointer evidence). The matrix is documented in
+`references/case-shape-matrix.md`.

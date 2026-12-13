@@ -12,15 +12,12 @@ Pick, in order:
 3. every multi-topic bridging record;
 4. the top supplied citation counts **only when citation data actually exists**.
 
-The output records `citation_policy` and `citation_handling` stating that a
-missing citation count is omitted, never imputed, and each phase's
-representative list is capped by `max_representatives_per_phase` (default 40)
-with coverage-first priority, so a wide corpus cannot explode the list. Works
-past the cap are disclosed under `capped_out` with the reason, and every
-selected work carries a composed `justification`. Report coverage: which
-observed topics have no representative, which source types are covered, and the
-per-phase `topics_missing_representative`. State the rule in the output so a
-reviewer can re-derive the list (see the independent `coverage_table`).
+The output records `citation_policy` stating that a missing citation count is
+omitted, never imputed, and each phase's representative list is capped by
+`max_representatives_per_phase` (default 40) with coverage-first priority, so a
+wide corpus cannot explode the list. Report coverage: which observed topics have
+no representative, which source types are covered. State the rule in the output
+so a reviewer can re-derive the list.
 
 ## Research gaps
 
