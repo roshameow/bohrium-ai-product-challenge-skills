@@ -1,0 +1,266 @@
+---
+name: systematic-literature-review
+description: Run a complete, reproducible systematic literature review over a supplied corpus — PICO/question decomposition, executable Boolean search strings with database/field/date/language limits, versioned inclusion/exclusion criteria, record-level title-abstract and full-text screening with a reason and evidence locator for every record, PRISMA counts that reconcile with no silent skips, an extraction table with provenance, design-aware quality/risk-of-bias appraisal, direction/heterogeneity/conflict synthesis, and honest refusal or partial status when the corpus cannot support a conclusion. Use for 系统性文献综述, 文献筛选与纳排, PRISMA 流程图, 证据表, 质量评价/偏倚风险, 检索式构造, 证据综合 and research-gap analysis when a finite corpus (records, PDFs, markdown/CSV/JSONL exports) is supplied.
+---
+
+# Systematic literature review
+
+This Skill turns a supplied corpus into an auditable review: **protocol → search →
+screening → PRISMA → extraction → quality → synthesis → contract-shaped result**.
+Every judgment it emits is either derived by a stated rule from text that exists
+in the corpus, or explicitly marked `not_reported` / `unknown` / `pending`. It
+never invents records, metadata, effects, full texts, reviewer identities,
+database hits or benchmark numbers.
+
+The authoritative inputs are the actual `/input/case.json`, `task.md` and every
+file they name. Read those files; do not infer content from a case label.
+
+## When to use / when not to
+
+Use when the task supplies a finite set of bibliographic records and/or source
+documents plus a research question, and asks for screening, a review, an
+evidence table, a PRISMA-style flow, quality appraisal, synthesis, gaps, or a
+trend/eligibility assessment over that evidence base.
+
+Do not use it for live database retrieval (the runtime is offline), single-paper
+close reading/translation, manuscript polishing, or fact-checking the original
+papers. It does not replace human adjudication: its screening is rule-based and
+reproducible, not consensus.
+
+## Runtime and entry points
+
+- Read: `/input/case.json`, `/input/task.md`, and the material files they name.
+- Work: `/app/work`; final artifacts: `/app/output`.
+- Engine: `/skills/weekly-skill/scripts/slr.py` (+ `slr_core.py`), Python 3.8+,
+  standard library only, no network.
+- Result: `/app/output/result.json` with **all** original `output_contract`
+  fields and the exact `case_id`.
+
+Quick start (a complete run is three commands):
+
+```bash
+mkdir -p /app/work /app/output
+python3 /skills/weekly-skill/scripts/slr.py inspect \
+  --input /input --out /app/work/case_inspection.json
+python3 /skills/weekly-skill/scripts/slr.py prepare \
+  --input /input --out-dir /app/work/review --run-at <YYYY-MM-DD>
+python3 /skills/weekly-skill/scripts/slr.py finalize \
+  --input /input --out-dir /app/output --run-at <YYYY-MM-DD>
+python3 /skills/weekly-skill/scripts/slr.py validate \
+  --input /input --result /app/output/result.json
+```
+
+`finalize` already screens, extracts, appraises, synthesises and maps the
+contract, so a single `finalize` call is a valid complete run. `prepare` exists
+so a reviewer can inspect the protocol/criteria and adjudicate before the final
+pass. Write `result.json` early: `finalize` writes it before any optional extra
+work, so an interrupted run still leaves an honest artifact.
+
+## What the engine derives (and from what)
+
+### 1. Question and PICO decomposition
+
+Explicit `population`/`intervention`/`comparator`/`outcome` fields win. Otherwise
+the question is segmented on stop-words and punctuation into concept blocks, or
+`search_terms`/`keywords`/`concepts` are used. Each block records its own
+provenance (`case:/population`, `question segmentation`, ...). Blocks are printed
+in `protocol.concept_blocks` so a reader can see exactly what was searched.
+
+### 2. Search strategy
+
+For each block the engine emits a Boolean fragment of declared terms (quoted
+phrases, `OR`-joined) and joins all blocks with `AND`, producing an executable
+`TITLE-ABS-KEY(...)` string plus the plain Boolean string. Databases come from
+the case, else from record provenance fields, else are reported as "none
+supplied". The protocol records the **execution date**, the field set, the
+database list, and the year/language/design limits. Offline, the query is
+evaluated against the supplied corpus snapshot; the protocol says so explicitly
+and the counts are labelled corpus counts, never database hit counts.
+
+### 3. Eligibility criteria (compiled before screening)
+
+Declared `inclusion_criteria`/`exclusion_criteria` are compiled into executable
+criteria and the operationalisation is recorded verbatim: a criterion that names
+a year range becomes a date check, a language becomes a language check, a design
+becomes a design-cue check, otherwise its salient terms become a lexical check.
+When no criteria are declared, defaults are generated from the PICO blocks:
+title/abstract must cover **all** required PICO blocks (population, intervention,
+outcome when declared) — a coverage failure excludes, and a title-only record is
+`pending`, not excluded. Mechanical gates (publication type; full-text
+availability) are always added and labelled as mechanical.
+
+Full-text availability is a hard gate **only when the corpus contains at least
+one full text**. If no record has a full text at all, the engine records the
+deviation "abstract-only corpus", screens/extracts at abstract level and says so
+in `protocol.deviations` and `uncertainty.limitations`.
+
+Criteria are versioned inside the run manifest; screening never silently
+relaxes them, and an authored override is stored as an adjudication with
+reviewer, previous decision and reason (`run_manifest.overrides_applied`).
+
+### 4. Screening, record by record
+
+Every supplied record — malformed, duplicate, off-topic, pending — gets one row
+in `screening_log.json` and one row in the evidence matrix. Each row carries:
+
+- `title_abstract` and (when reached) `full_text` decisions;
+- the criterion that decided it, its cells for every criterion, and the
+  **first failing gate** as `exclusion_code` (plus all other failing gates);
+- an evidence locator: a JSON Pointer into `case.json`, or `{path, line,
+  excerpt}` into a material file. Excerpts are literal substrings.
+
+Derived decision rules: a decisive requirement `mismatch` excludes; a decisive
+`unknown` defers to `pending`; an exclusion criterion must be affirmatively
+matched. Missing metadata is never turned into an exclusion. Duplicates collapse
+only on a shared normalized DOI (or identical normalized title + year) and are
+reported separately from screening.
+
+### 5. PRISMA counts
+
+`prisma_flow.json` records identification, duplicate removal, title/abstract
+screening, full-text assessment, full-text-not-retrieved, full-text exclusions,
+inclusions and pending. Two invariants are enforced and re-checked by
+`validate`:
+
+```
+identified = duplicates_removed + screened
+full_text_assessed = full_text_not_retrieved + excluded_full_text + included + pending
+```
+
+Every stage's excluded set has a code breakdown (`exclusion_code` → record ids),
+so a reader can recount the funnel. `counts.reconciles` is `false` only if the
+arithmetic is impossible, and that is treated as a run failure.
+
+### 6. Extraction with provenance
+
+For each included record: design, sample size, follow-up, effect measures,
+key result sentences, limitations, competing interests, funding and setting.
+Each cell is `reported` (with locator), `not_reported` (with an explicit note)
+or `unknown`. Regexes are conservative (an `n =`/`N participants` form, a
+`12 weeks`/`12-week follow-up` form, `OR|RR|HR|SMD|MD|β|p|%|95% CI`); anything
+absent stays `not_reported` instead of being guessed. `uncertainty.not_reported_fields`
+counts, per field, exactly which records do not report it.
+
+### 7. Quality / risk of bias
+
+A documented, design-aware domain set (`experimental`, `observational`,
+`modeling`, `review`, `other`); see `references/quality-appraisal.md`. Each domain
+is `low` (a feature that lowers risk is reported), `high` (a feature that raises
+risk is stated), or `unclear` (not reported — never silently "low"). Overall:
+`high` if any domain is high; `unclear` if nearly all are unclear; else
+`some_concerns`/`low`. The overall rating maps to a synthesis weight and to an
+explicit statement of how it constrains the conclusion.
+
+### 8. Synthesis, conflicts, gaps
+
+Outcome groups come from the declared outcome blocks. The engine classifies the
+**verb direction** of the key result (`increase`, `decrease`,
+`no_significant_difference`, `mixed`, `not_classified`) — never a clinical
+valence — tallies it per group, and reports `direction_agreement` and a
+qualitative heterogeneity record. Meta-analysis is explicitly **not performed**
+when effect measures are not commensurable, with the reason recorded.
+
+A direction claim is emitted only when ≥2 records are classifiable and agreement
+≥ 0.6; otherwise a bounded "split or sparse" claim is emitted. Opposite
+directions produce a `CONFLICT-*` entry listing both sides. Gap claims are
+grounded in the extraction table ("0 of N records report follow-up"), so they
+state absence of *reporting*, not absence of effect. A boundary claim states the
+finite-corpus scope.
+
+### 9. Bounded proposals
+
+When the case asks for a recommendation, `proposal`/`recommendations`/
+`next_steps` is derived from extraction gaps and recorded conflicts, each with
+`status: "not_tested"` and explicit constraints ("no effect size, feasibility or
+resource estimate is claimed"). Nothing experimental is invented.
+
+### 10. Honest status and refusals
+
+`complete` means every supplied record was processed, the PRISMA counts
+reconcile and the contract was mapped. `partial` is used only for a real run
+limitation, each with a machine-readable reason. Refusal codes:
+
+| code | meaning |
+|---|---|
+| `NO_RECORDS` | the case supplied no records or documents |
+| `NO_INCLUDED_STUDIES` | every record was excluded or left pending |
+| `INSUFFICIENT_EVIDENCE_FOR_SYNTHESIS` | included records are below the declared synthesis minimum |
+| `QUESTION_NOT_SPECIFIED` | no research question could be located (run issue) |
+
+Refusals appear both in `refusals` and (when they block the run) in
+`status.reasons`. A pending record is a legitimate screening output: it is
+counted, listed in `uncertainty.unresolved_records` and does not by itself make
+the run partial.
+
+## Output contract adaptation
+
+1. Find the contract under `output_contract`, `output_schema`, `result_schema`,
+   `expected_output`, `rubric`, `checklist`, `deliverables`, a nested
+   `task.*` equivalent, or the documented default when absent.
+2. Classify its form: `flat_mapping`, `fields_dict`, `field_list`,
+   `json_schema`, `array_schema`, `checklist_fields`, `checklist_prose`,
+   `absent`. `contract_mapping.json` records the form and pointer.
+3. Emit exactly the declared fields; when `additionalProperties` is `false`,
+   emit nothing else except `case_id`. Preserve the exact `case_id` and the
+   pointer it came from.
+4. Map by normalized field name (see `OUTPUT_CONTRACT.md`). Nested object
+   schemas are assembled from their own properties rather than emitted as null.
+5. Coerce by declared type; satisfy declared enums with the nearest honest
+   member (`complete → ok/incomplete`). A field that cannot be sourced is left
+   null, listed under `_unmapped_required`, and forces `partial`.
+6. Always write `result.json` plus `substantive_result.json` (the unmapped
+   source of truth) and `contract_mapping.json`.
+
+If the contract demands a field this Skill genuinely cannot source, do **not**
+fabricate it: keep the audit trail, leave it null, and let the status be
+`partial`. That is the correct, machine-readable answer.
+
+## Artifacts
+
+`/app/output/`: `result.json`, `substantive_result.json`, `prisma_flow.json`,
+`screening_log.json`, `evidence_matrix.json`, `extraction_table.json`,
+`quality_appraisal.json`, `synthesis.json`, `protocol.json`,
+`contract_mapping.json`, `prisma_flow.md`, `review.md`.
+
+`/app/work/review/` (from `prepare`): `protocol.json`, `criteria.json`,
+`records.json`, `screening_workbook.json`, `extraction_workbook.json`.
+
+## Adjudicating before the final pass (optional)
+
+`prepare` writes `screening_workbook.json` with one row per record, a
+pre-filled suggestion and its evidence. Fill `reviewer_decision`,
+`reviewer_reason`, `reviewer` to adjudicate, then:
+
+```bash
+python3 /skills/weekly-skill/scripts/slr.py finalize --input /input \
+  --out-dir /app/output --screening /app/work/review/screening_workbook.json
+```
+
+Overrides are recorded with the previous decision, so the audit shows both the
+rule and the human judgment. Do not edit generated artifacts by hand.
+
+## Failure handling
+
+See `references/failure-policy.md`. Short version: missing `case.json` or
+invalid JSON → empty case, `NO_RECORDS`, `partial`, no traceback; unreadable or
+missing material → reported per record and in `status.reasons`; scanned PDF
+without a text layer → `full_text_not_available` with the parser error; empty
+search result → honest zero-count PRISMA; contradictory eligibility text → the
+conflict is recorded as a deviation, not silently resolved.
+
+## Limits
+
+- No live database access, no inter-library full-text retrieval, no PDF OCR.
+- Screening is lexical and rule-based; it is reproducible but is not a
+  substitute for dual human screening. Disagreement handling is support for
+  adjudication, not consensus.
+- No meta-analysis or pooled effect estimation from summary statistics.
+- Sparse corpora yield `not_classified` directions; the engine then says so
+  instead of asserting a direction.
+
+## Minimal example
+
+`examples/minimal-example.md` contains a synthetic case, the exact commands and
+an excerpt of the marked-as-example output. `examples/synthetic-review/` is the
+executable version used by the test-suite. Both are explicitly synthetic and are
+not organizer cases or benchmark results.
