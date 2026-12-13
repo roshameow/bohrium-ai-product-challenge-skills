@@ -62,7 +62,14 @@ metric and the error against a reference at each point:
   because a paper may refine by step count (`error ~ N^-p`) or by step size
   (`error ~ h^p`). The convention that matches a declared `expected_order` is
   recorded (`matched_convention`); it is never assumed.
-* `order_match` is `true` when either convention lands within
+* The **trend is inspected before the magnitude**: a slope that is positive in
+  the parameter means the error grows as the grid is refined, which is
+  divergence, not order-p convergence. A diverging sweep with a declared order
+  is `order_match: false` and a `convergence_order_mismatch` refusal, even when
+  `|slope|` happens to sit near the expected `p`.
+* A sweep whose error is **exactly zero at every point** has no observable
+  order: `order_match` is `null` and it is neither a match nor a mismatch.
+* Otherwise `order_match` is `true` when either convention lands within
   `max(0.5, 0.25 * |expected_order|)`; a mismatch is an open item and a refusal.
 * Runs are bounded by `policy.max_sweep_points` (default 12) per sweep and
   `policy.max_sweep_runs` (default 60) in total across all sweeps and methods; an

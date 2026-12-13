@@ -17,6 +17,12 @@ produced it.
 | `tolerance_factors` | the sensitivity grid actually used |
 | `determinism` | the precise determinism guarantee |
 
+A companion ordered **`change_records`** log (in `result.json` when a declared
+change-record field exists, otherwise in `substantive_result.json`) lists the
+decisions taken: case loaded, spec authored, each method run, each comparison
+graded, each refusal, validated. Author-supplied `spec.change_records` strings
+are preserved first, marked `declared`.
+
 ## The determinism guarantee
 
 Identical `/input`, an identical authored `/app/work/spec.json`, and an identical

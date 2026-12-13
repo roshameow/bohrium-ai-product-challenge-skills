@@ -199,13 +199,101 @@ def norm_key(value):
     return re.sub(r"[^a-z0-9]", "", str(value).lower())
 
 
+_SCHEMA_META_KEYS = {
+    "required", "additionalProperties", "type", "description", "title",
+    "examples", "properties", "fields", "$schema", "$id", "$ref",
+    "$defs", "definitions", "$comment", "default",
+}
+
+
+def _ref_name(ref):
+    text = str(ref)
+    for marker in ("#/$defs/", "#/definitions/"):
+        if marker in text:
+            return text.split(marker, 1)[1].strip("/")
+    if text.startswith("#/") and "/" not in text[2:]:
+        return text[2:]
+    return None
+
+
+def resolve_contract_ref(contract, root=None, depth=0):
+    """Resolve a JSON-Schema ``$ref`` against ``$defs``/``definitions``.
+
+    Many cases ship their output contract as a real JSON Schema whose fields
+    live behind ``$ref``. The engine must read those fields, not treat
+    ``$ref``/``$defs`` as field names. Resolution is bounded and sibling keys
+    (other than the reference containers) override the referenced base.
+    """
+    if depth > 8 or not isinstance(contract, dict):
+        return contract
+    root = root if isinstance(root, dict) else contract
+    ref = contract.get("$ref")
+    if isinstance(ref, str):
+        name = _ref_name(ref)
+        for container in ("$defs", "definitions"):
+            defs = root.get(container)
+            if isinstance(defs, dict) and name in defs \
+                    and isinstance(defs[name], dict):
+                merged = dict(defs[name])
+                for k, v in contract.items():
+                    if k not in ("$ref", "$defs", "definitions"):
+                        merged[k] = v
+                return resolve_contract_ref(merged, root, depth + 1)
+    return contract
+
+
+def _names_from_list(values):
+    """Field names from a list of strings/ints or of ``{name: ...}`` objects."""
+    names = []
+    for value in values:
+        if isinstance(value, (str, int)):
+            names.append(str(value))
+        elif isinstance(value, dict):
+            name = (value.get("name") or value.get("field")
+                    or value.get("key") or value.get("id"))
+            if name is not None:
+                names.append(str(name))
+    return names
+
+
+def _normalise_contract(value):
+    """Accept the contract shapes a real case may use.
+
+    * a JSON-Schema object (``properties`` / ``fields``);
+    * a schema resolved through ``$ref`` + ``$defs``/``definitions``;
+    * ``{"fields": [...names...]}`` or a bare list of field names, both of
+      which describe the same set of required output keys.
+    """
+    if isinstance(value, list):
+        names = _names_from_list(value)
+        if not names:
+            return None
+        return {"type": "object", "required": names,
+                "properties": {name: {} for name in names}}
+    if isinstance(value, dict):
+        contract = resolve_contract_ref(value)
+        fields = contract.get("fields")
+        if isinstance(fields, list) and not isinstance(contract.get("properties"), dict):
+            names = _names_from_list(fields)
+            if names:
+                merged = dict(contract)
+                merged.pop("fields", None)
+                merged.setdefault("required", names)
+                merged["properties"] = {name: {} for name in names}
+                return merged
+        return contract
+    return None
+
+
 def find_contract(case):
     """Locate the real output contract: (contract_dict, json_path)."""
     if not isinstance(case, dict):
         return None, None
     for key, value in case.items():
-        if norm_key(key) in _CONTRACT_NAMES and isinstance(value, dict):
-            return value, "/" + str(key)
+        if norm_key(key) in _CONTRACT_NAMES:
+            contract = _normalise_contract(value)
+            if contract is not None:
+                return contract, "/" + str(key)
     found = {"path": None, "value": None}
 
     def walk(value, pointer):
@@ -213,9 +301,11 @@ def find_contract(case):
             return
         if isinstance(value, dict):
             for k, v in value.items():
-                if norm_key(k) in _CONTRACT_NAMES and isinstance(v, dict):
-                    found["value"], found["path"] = v, pointer + "/" + str(k)
-                    return
+                if norm_key(k) in _CONTRACT_NAMES:
+                    contract = _normalise_contract(v)
+                    if contract is not None:
+                        found["value"], found["path"] = contract, pointer + "/" + str(k)
+                        return
             for k, v in value.items():
                 walk(v, pointer + "/" + str(k))
         elif isinstance(value, list):
@@ -229,22 +319,36 @@ def find_contract(case):
 def contract_fields(contract):
     if not contract:
         return {}
-    if isinstance(contract.get("fields"), dict):
-        return dict(contract["fields"])
-    props = contract.get("properties")
-    if isinstance(props, dict):
-        return dict(props)
+    if isinstance(contract, dict):
+        contract = resolve_contract_ref(contract)
+    if not isinstance(contract, dict):
+        return {}
+    for key in ("properties", "fields"):
+        block = contract.get(key)
+        if isinstance(block, dict):
+            return dict(block)
+        if isinstance(block, list):
+            names = _names_from_list(block)
+            if names:
+                return {name: {} for name in names}
     out = {}
     for key, value in contract.items():
-        if key in {"required", "additionalProperties", "type", "description",
-                   "title", "examples"}:
+        if key in _SCHEMA_META_KEYS:
             continue
         out[key] = value
+    if not out:
+        # a JSON Schema that declares only `required`: synthesise its fields
+        for name in contract_required(contract):
+            out[name] = {}
     return out
 
 
 def contract_required(contract):
     if not contract:
+        return []
+    if isinstance(contract, dict):
+        contract = resolve_contract_ref(contract)
+    if not isinstance(contract, dict):
         return []
     required = contract.get("required")
     if isinstance(required, list):
@@ -1258,6 +1362,36 @@ def _loglog_slope(xs, ys):
     return (n * sxy - sx * sy) / denom
 
 
+def _convergence_trend(xs, ys):
+    """Classify the sweep as decaying, flat, diverging, exact or unknown.
+
+    An observed order is only meaningful when the error actually falls as the
+    parameter is refined. The magnitude of a log-log slope cannot tell decay
+    from growth, so the sign is inspected first: a positive slope means the
+    error grows with the parameter, which is divergence, not order-p
+    convergence.
+    """
+    pairs = [(float(x), float(y)) for x, y in zip(xs, ys)
+             if isinstance(x, (int, float)) and not isinstance(x, bool) and x > 0
+             and isinstance(y, (int, float)) and not isinstance(y, bool) and y >= 0]
+    if len(pairs) < 2:
+        return "unknown"
+    errs = [y for _x, y in pairs]
+    if all(y == 0 for y in errs):
+        return "exact"
+    positive = [(x, y) for x, y in pairs if y > 0]
+    if len(positive) < 2:
+        return "unknown"
+    slope = _loglog_slope([x for x, _y in positive], [y for _x, y in positive])
+    if slope is None:
+        return "unknown"
+    if slope < -1e-12:
+        return "decaying"
+    if abs(slope) <= 1e-12:
+        return "flat"
+    return "diverging"
+
+
 def convergence_studies(spec, runs):
     """Summarise declared step-size/parameter sweeps into observed orders.
 
@@ -1297,13 +1431,23 @@ def convergence_studies(spec, runs):
             expected = sweep.get("expected_order")
             match = None
             convention = None
-            if isinstance(expected, (int, float)) and not isinstance(expected, bool):
+            trend = _convergence_trend(xs, ys)
+            if trend == "exact":
+                # every point matches the reference exactly: the order is not
+                # observable, so this is neither a match nor a mismatch.
+                match = None
+            elif isinstance(expected, (int, float)) and not isinstance(expected, bool):
                 band = max(0.5, 0.25 * abs(expected))
                 candidates = []
-                if order_inv is not None:
-                    candidates.append(("inverse_param", abs(order_inv)))
-                if order_param is not None:
-                    candidates.append(("param", abs(order_param)))
+                if trend == "diverging":
+                    # an error that grows with the parameter cannot exhibit the
+                    # claimed order, whatever the log-log magnitude looks like.
+                    candidates = []
+                else:
+                    if order_inv is not None:
+                        candidates.append(("inverse_param", abs(order_inv)))
+                    if order_param is not None:
+                        candidates.append(("param", abs(order_param)))
                 for name, magnitude in candidates:
                     if abs(magnitude - expected) <= band:
                         match = True
@@ -1433,9 +1577,31 @@ def finalize_comparison(spec, comparison):
     return comparison
 
 
+def _attribution_matches(attr, comparison_keys, metric_keys, method_keys):
+    """True when an attribution targets at least one graded comparison.
+
+    An attribution may name both method and metric (exact), only a metric (a
+    cause that applies to every method reporting it) or only a method (a cause
+    that applies to every metric it reports). Broadening the match stops a
+    sourced, honest attribution from being misfiled as an orphan just because
+    the author left one side out.
+    """
+    mid = attr.get("method_id")
+    mkey = attr.get("metric_id")
+    if mid is not None and mkey is not None:
+        return (mid, mkey) in comparison_keys
+    if mkey is not None:
+        return mkey in metric_keys
+    if mid is not None:
+        return mid in method_keys
+    return False
+
+
 def attach_attributions(spec, comparisons, input_dir, case_doc):
     """Attach sourced attributions and decide explained vs unexplained."""
     by_key = {}
+    by_metric = {}
+    by_method = {}
     ledger, failures = [], []
     for i, attr in enumerate(spec.get("attributions") or []):
         if not isinstance(attr, dict):
@@ -1451,9 +1617,17 @@ def attach_attributions(spec, comparisons, input_dir, case_doc):
         row["evidence_ok"] = bool(attr.get("evidence")) and not ev_failures
         row["verdicts"] = [e["verdict"] for e in ev_ledger]
         by_key.setdefault(key, []).append(row)
+        if attr.get("metric_id") is not None and attr.get("method_id") is None:
+            by_metric.setdefault(attr["metric_id"], []).append(row)
+        elif attr.get("method_id") is not None and attr.get("metric_id") is None:
+            by_method.setdefault(attr["method_id"], []).append(row)
     for comparison in comparisons:
         key = (comparison.get("method_id"), comparison.get("metric_id"))
-        candidates = by_key.get(key, [])
+        candidates = list(by_key.get(key, []))
+        if not candidates and comparison.get("metric_id") in by_metric:
+            candidates = list(by_metric[comparison["metric_id"]])
+        if not candidates and comparison.get("method_id") in by_method:
+            candidates = list(by_method[comparison["method_id"]])
         valid = [c for c in candidates if c.get("evidence_ok")
                  and c.get("cause") in CAUSES]
         comparison["attribution"] = [
@@ -1586,6 +1760,43 @@ def build_replay(spec, runs, materials, input_dir, output_dir):
             "wall-clock values are recorded but are not used to grade any metric",
         ],
     }
+
+
+def _build_change_records(spec, runs, materials, comparisons, refusals):
+    """An honest, ordered record of what the pipeline did and decided.
+
+    The runtime contract asks for change records alongside status, sources and
+    uncertainty. Each record names one concrete step (case loaded, spec
+    authored, method run, comparison graded, refusal, validated) and the value
+    that step produced, so a reviewer can replay the decisions without reading
+    the whole report. Any ``spec.change_records`` strings the author supplied
+    are preserved first, marked ``declared``.
+    """
+    records = []
+
+    def add(action, detail):
+        records.append({"seq": len(records) + 1, "action": action,
+                        "detail": detail})
+
+    supplied = spec.get("change_records")
+    if isinstance(supplied, list):
+        for item in supplied:
+            add("declared", item if isinstance(item, str) else json_safe(item))
+    add("case_loaded", "%d material(s) inventoried" % len(materials))
+    add("spec_authored", "%d method(s), %d metric(s), %d parameter(s)"
+        % (len(spec.get("methods") or []), len(spec.get("metrics") or []),
+           sum(len(m.get("params") or []) for m in spec.get("methods") or [])))
+    for mid in (spec.get("methods") or []):
+        run = (runs or {}).get(mid.get("method_id")) or {}
+        add("method_run", "%s -> %s" % (mid.get("method_id"), run.get("status")))
+    for comparison in comparisons:
+        add("comparison_graded", "%s/%s -> %s"
+            % (comparison.get("method_id"), comparison.get("metric_id"),
+               comparison.get("verdict")))
+    for refusal in refusals:
+        add("refusal", "%s: %s" % (refusal.get("kind"), refusal.get("detail")))
+    add("validated", "evidence pointers and comparison recomputation recorded")
+    return records
 
 
 def build_substantive(spec, runs, input_dir, case_doc, materials):
@@ -1723,11 +1934,12 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
                                    % (finding["claimed_value"], finding["actual_value"]),
                          "can_human_take_over": True})
     comparison_keys = {(c["method_id"], c["metric_id"]) for c in comparisons}
+    metric_keys = {c["metric_id"] for c in comparisons}
+    method_keys = {c["method_id"] for c in comparisons}
     orphan_attributions = []
     for attr in spec.get("attributions") or []:
-        key = (attr.get("method_id"), attr.get("metric_id"))
-        if key not in comparison_keys:
-            orphan_attributions.append(key)
+        if not _attribution_matches(attr, comparison_keys, metric_keys, method_keys):
+            orphan_attributions.append((attr.get("method_id"), attr.get("metric_id")))
     for key in orphan_attributions:
         refusals.append({"kind": "attribution_orphan",
                          "detail": "%s/%s" % key,
@@ -1745,6 +1957,8 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
     cross_checks = cross_method_checks(spec, comparisons)
     convergence = convergence_studies(spec, runs)
     replay = build_replay(spec, runs, materials, input_dir, None)
+    change_records = _build_change_records(spec, runs, materials, comparisons,
+                                           refusals)
     by_cause = _cause_summary(comparisons)
     cross_disagreements = [x for x in cross_checks
                            if x.get("verdict") == "method_deviation"]
@@ -1835,6 +2049,7 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
         "cross_checks": cross_checks,
         "convergence": convergence,
         "replay": replay,
+        "change_records": change_records,
         "environment": env,
         "environment_findings": env_findings,
         "materials_checklist": checklist,
@@ -2002,6 +2217,9 @@ _FIELD_SYNONYMS = [
      ("tolerance_sensitivity",)),
     (("replay", "reproducibility", "reproduce", "replaycommands", "commands",
       "reproduction", "rerun"), ("replay",)),
+    (("changerecords", "changehistory", "changes", "revisionhistory",
+      "changelog", "decisionrecords", "decisionlog", "modifications"),
+     ("change_records",)),
 ]
 
 
@@ -2101,6 +2319,10 @@ def _coerce(value, declared):
 
 
 def build_result(substantive, contract, contract_ptr):
+    if not isinstance(contract, dict):
+        contract = _normalise_contract(contract)
+    elif isinstance(contract, dict):
+        contract = resolve_contract_ref(contract)
     fields = contract_fields(contract)
     required = contract_required(contract)
     mapping = {}
@@ -2148,6 +2370,7 @@ def build_result(substantive, contract, contract_ptr):
             "cross_checks": substantive["cross_checks"],
             "convergence": substantive["convergence"],
             "replay": substantive["replay"],
+            "change_records": substantive["change_records"],
             "environment": substantive["environment"],
             "environment_findings": substantive["environment_findings"],
             "materials_checklist": substantive["materials_checklist"],

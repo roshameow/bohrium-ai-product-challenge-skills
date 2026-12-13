@@ -466,6 +466,217 @@ def c20_deterministic_refinalize(tmp):
     record(name, ok, "sweeps included, re-finalize is byte-identical and validate passes")
 
 
+def c21_non_convergent_sweep(tmp):
+    name = "non_convergent_sweep"
+    spec = {
+        "case_id": "c21",
+        "methods": [method("M1", outputs=[{"metric_id": "m", "path": "/e",
+                                           "reduce": "identity"}],
+                           sweeps=[{"sweep_id": "SW", "param": "N",
+                                    "values": [10, 20, 40], "metric_id": "m",
+                                    "reference": 0.0, "expected_order": 4}])],
+        "metrics": [metric("m", None)], "materials_checklist": [],
+        "environment_claims": [], "attributions": [], "policy": {}}
+    root = build(os.path.join(tmp, name), {"case_id": "c21"}, spec,
+                 {"m.py": "def solve(N=10):\n    return {'e': (N / 10.0) ** 3}\n"})
+    _runs, sub, _f, _a = run_and_build(root, {"case_id": "c21"}, spec)
+    conv = sub["convergence"][0]
+    ok = (conv["order_match"] is False
+          and any(r["kind"] == "convergence_order_mismatch" for r in sub["refusals"]))
+    record(name, ok, "an error that grows with the parameter is divergence, not an order match")
+
+
+def c22_exact_zero_sweep(tmp):
+    name = "exact_zero_sweep"
+    spec = {
+        "case_id": "c22",
+        "methods": [method("M1", outputs=[{"metric_id": "m", "path": "/e",
+                                           "reduce": "identity"}],
+                           sweeps=[{"sweep_id": "SW", "param": "N",
+                                    "values": [10, 20, 40], "metric_id": "m",
+                                    "reference": 0.0, "expected_order": 4}])],
+        "metrics": [metric("m", None)], "materials_checklist": [],
+        "environment_claims": [], "attributions": [], "policy": {}}
+    root = build(os.path.join(tmp, name), {"case_id": "c22"}, spec,
+                 {"m.py": "def solve(N=10):\n    return {'e': 0.0}\n"})
+    _runs, sub, _f, _a = run_and_build(root, {"case_id": "c22"}, spec)
+    conv = sub["convergence"][0]
+    ok = (conv["order_match"] is None
+          and not any(r["kind"] == "convergence_order_mismatch" for r in sub["refusals"]))
+    record(name, ok, "an exact match to the reference has no observable order and is not a mismatch")
+
+
+def _contract_result(root, case, spec):
+    sub, _f, _a = numerics.build_substantive(spec, {}, root, case,
+                                             numerics.inventory_input(root))
+    return numerics.build_result(sub, case.get("output_contract"), "/output_contract")
+
+
+def c23_contract_fields_list(tmp):
+    name = "contract_fields_list"
+    case = {"case_id": "c23", "output_contract": {
+        "fields": ["case_id", "status", "summary"],
+        "additionalProperties": False}}
+    spec = {"case_id": "c23", "methods": [], "metrics": [],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = build(os.path.join(tmp, name), case, spec, {})
+    result, mapping = _contract_result(root, case, spec)
+    ok = (set(result) == {"case_id", "status", "summary"}
+          and not mapping.get("_unmapped_required"))
+    record(name, ok, "a {fields:[names]} contract emits its declared fields, not a null placeholder")
+
+
+def c24_contract_required_only(tmp):
+    name = "contract_required_only"
+    case = {"case_id": "c24", "output_contract": {
+        "type": "object", "additionalProperties": False,
+        "required": ["case_id", "status", "summary"]}}
+    spec = {"case_id": "c24", "methods": [], "metrics": [],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = build(os.path.join(tmp, name), case, spec, {})
+    result, mapping = _contract_result(root, case, spec)
+    ok = (set(result) == {"case_id", "status", "summary"}
+          and not mapping.get("_unmapped_required"))
+    record(name, ok, "a required-only JSON Schema is respected instead of falling back")
+
+
+def c25_contract_ref_defs(tmp):
+    name = "contract_ref_defs"
+    case = {"case_id": "c25", "output_contract": {
+        "$ref": "#/$defs/Out",
+        "$defs": {"Out": {"additionalProperties": False,
+                            "required": ["case_id", "status"],
+                            "properties": {"case_id": {"type": "string"},
+                                           "status": {"type": "string"}}}}}}
+    spec = {"case_id": "c25", "methods": [], "metrics": [],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = build(os.path.join(tmp, name), case, spec, {})
+    result, _mapping = _contract_result(root, case, spec)
+    ok = set(result) == {"case_id", "status"} and "$ref" not in result
+    record(name, ok, "a $ref/$defs JSON Schema is unwrapped, not treated as field names")
+
+
+def c26_contract_name_list(tmp):
+    name = "contract_name_list"
+    case = {"case_id": "c26", "output_contract": ["case_id", "status", "summary"]}
+    spec = {"case_id": "c26", "methods": [], "metrics": [],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = build(os.path.join(tmp, name), case, spec, {})
+    result, _mapping = _contract_result(root, case, spec)
+    ok = set(result) == {"case_id", "status", "summary"}
+    record(name, ok, "a bare list of contract field names is honoured")
+
+
+def c27_metric_wide_attribution(tmp):
+    name = "metric_wide_attribution"
+    spec = {
+        "case_id": "c27",
+        "methods": [method("M1", outputs=[{"metric_id": "m", "path": "/a",
+                                           "reduce": "identity"}])],
+        "metrics": [metric("m", 1.0, {"kind": "relative", "value": 0.001},
+                           claimed_evidence=[{"path": "m.py", "excerpt": "0.5"}])],
+        "attributions": [{"metric_id": "m", "cause": "implementation",
+                          "explanation": "candidate returns the half value",
+                          "evidence": [{"path": "m.py",
+                                        "excerpt": "return {'a': 0.5"}]}],
+        "materials_checklist": [], "environment_claims": [], "policy": {}}
+    root = build(os.path.join(tmp, name), {"case_id": "c27"}, spec,
+                 {"m.py": "def solve():\n    return {'a': 0.5}\n"})
+    _runs, sub, _f, _a = run_and_build(root, {"case_id": "c27"}, spec)
+    ok = (sub["comparisons"][0]["verdict"] == "explained_deviation"
+          and not any(r["kind"] == "attribution_orphan" for r in sub["refusals"]))
+    record(name, ok, "a metric-wide attribution explains the deviation instead of being an orphan")
+
+
+def c28_huge_material(tmp):
+    name = "huge_material"
+    root = os.path.join(tmp, name)
+    write(os.path.join(root, "case.json"), "{\"case_id\": \"c28\"}\n")
+    os.makedirs(os.path.join(root, "materials"), exist_ok=True)
+    with open(os.path.join(root, "materials", "huge.md"), "w", encoding="utf-8") as handle:
+        handle.write("A" * (9 * 1024 * 1024))
+    verdict = numerics.resolve_evidence(root, {}, {"path": "materials/huge.md",
+                                                   "excerpt": "A"})
+    materials = numerics.inventory_input(root)
+    entry = [m for m in materials if m["path"] == "materials/huge.md"]
+    ok = (verdict["level"] == "locator_only" and verdict["verified"]
+          and entry and entry[0]["readable"] is False
+          and entry[0]["format"] == "binary")
+    record(name, ok, "an over-size material is a retained locator, not a crash or a false match")
+
+
+def c29_empty_material(tmp):
+    name = "empty_material"
+    root = os.path.join(tmp, name)
+    write(os.path.join(root, "case.json"), "{\"case_id\": \"c29\"}\n")
+    write(os.path.join(root, "materials", "empty.md"), "")
+    write(os.path.join(root, "materials", "paper.md"), "The step count is N = 1000.\n")
+    verdict = numerics.resolve_evidence(root, {}, {"path": "materials/empty.md",
+                                                   "excerpt": "N = 1000"})
+    good = numerics.resolve_evidence(root, {}, {"path": "materials/paper.md",
+                                                "excerpt": "step count is N = 1000"})
+    materials = numerics.inventory_input(root)
+    empty = [m for m in materials if m["path"] == "materials/empty.md"]
+    ok = (not verdict["verified"] and good["verified"] and verdict["level"] == "exact"
+          and empty and empty[0]["bytes"] == 0 and empty[0]["line_count"] == 0)
+    record(name, ok, "a zero-byte material is inventoried and cannot satisfy an excerpt")
+
+
+def c30_malformed_json_material(tmp):
+    name = "malformed_json_material"
+    root = os.path.join(tmp, name)
+    write(os.path.join(root, "case.json"), "{\"case_id\": \"c30\"}\n")
+    write(os.path.join(root, "materials", "broken.json"), "{not valid json")
+    materials = numerics.inventory_input(root)
+    entry = [m for m in materials if m["path"] == "materials/broken.json"]
+    verdict = numerics.resolve_evidence(root, {}, {"path": "materials/broken.json",
+                                                   "excerpt": "not valid json"})
+    ok = (entry and entry[0]["format"] == "text" and entry[0]["readable"]
+          and verdict["verified"])
+    record(name, ok, "a malformed JSON material degrades to text and is not parsed as JSON")
+
+
+def c31_metric_unit_mismatch(tmp):
+    name = "metric_unit_mismatch"
+    spec = {
+        "case_id": "c31",
+        "methods": [method("M1", outputs=[{"metric_id": "m", "path": "/a",
+                                           "reduce": "identity"}])],
+        "metrics": [{"metric_id": "m", "name": "m", "claimed_value": 1.0,
+                     "claimed_unit": "s", "unit": "ms",
+                     "claimed_evidence": [], "tolerance": None}],
+        "materials_checklist": [], "environment_claims": [], "attributions": [],
+        "policy": {}}
+    root = build(os.path.join(tmp, name), {"case_id": "c31"}, spec, {})
+    _e, warnings = numerics.validate_spec(spec, root, {"case_id": "c31"})
+    ok = any("without a conversion note" in w for w in warnings)
+    record(name, ok, "a metric unit change without a conversion note is warned about")
+
+
+def c32_change_records_default_shape(tmp):
+    name = "change_records_default_shape"
+    spec = {"case_id": "c32",
+            "methods": [method("M1", outputs=[{"metric_id": "m", "path": "/a",
+                                               "reduce": "identity"}])],
+            "metrics": [metric("m", 1.0, {"kind": "absolute", "value": 0.1})],
+            "change_records": ["scaffold inspected"],
+            "materials_checklist": [], "environment_claims": [], "attributions": [],
+            "policy": {}}
+    root = build(os.path.join(tmp, name), {"case_id": "c32"}, spec,
+                 {"m.py": "def solve():\n    return {'a': 1.0}\n"})
+    _runs, sub, _f, _a = run_and_build(root, {"case_id": "c32"}, spec)
+    result, mapping = numerics.build_result(sub, None, None)
+    records = result.get("change_records") or []
+    ok = ("_default" in mapping and records
+          and records[0]["action"] == "declared"
+          and any(r["action"] == "validated" for r in records))
+    record(name, ok, "the default shape records an ordered change log, declared entries first")
+
+
 CASES = [c01_missing_parameter, c02_contradictory_values, c03_unit_conversion,
          c04_unit_mismatch_no_conversion, c05_tolerance_zero_claim,
          c06_tolerance_absolute_or_relative, c07_candidate_raises,
@@ -473,7 +684,12 @@ CASES = [c01_missing_parameter, c02_contradictory_values, c03_unit_conversion,
          c11_cross_disagreement, c12_no_runnable_code,
          c13_convergence_order_mismatch, c14_sweep_short, c15_sweep_truncated,
          c16_default_shape_without_contract, c17_contract_strict_unmapped,
-         c18_malformed_case, c19_binary_material, c20_deterministic_refinalize]
+         c18_malformed_case, c19_binary_material, c20_deterministic_refinalize,
+         c21_non_convergent_sweep, c22_exact_zero_sweep, c23_contract_fields_list,
+         c24_contract_required_only, c25_contract_ref_defs, c26_contract_name_list,
+         c27_metric_wide_attribution, c28_huge_material, c29_empty_material,
+         c30_malformed_json_material, c31_metric_unit_mismatch,
+         c32_change_records_default_shape]
 
 
 def main():

@@ -42,6 +42,18 @@ least one of its evidence entries resolves. An attribution whose evidence does
 not resolve is kept in the record but explains nothing, and is reported as a
 failure. This prevents "explained by hand-waving".
 
+An attribution targets a comparison by the most specific key it supplies:
+
+| keys present | matches |
+|---|---|
+| `method_id` + `metric_id` | that exact `(method, metric)` comparison |
+| `metric_id` only | every method that reports that metric (a cause shared by the implementations) |
+| `method_id` only | every metric that method reports |
+
+Only an attribution that matches no comparison at all is reported as an
+`attribution_orphan` refusal. This keeps an honest, sourced but succinct
+attribution from being discarded for leaving out the other key.
+
 Deviations that lack a reference or a tolerance are never called explained or
 unexplained; they are reported as `unclassifiable` so a human can supply the
 missing piece.

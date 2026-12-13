@@ -4,6 +4,19 @@
 where domain judgement is recorded; the engine derives everything numeric from it
 and from the actual runs.
 
+## Contract shapes the engine accepts
+
+The case's `output_contract` (or the nested synonym, see below) may be any of:
+
+* a JSON-Schema object with `properties`;
+* a `{"fields": {...}}` object or a `{"fields": [names...]}` hint;
+* a JSON Schema that declares only `required` (the fields are synthesised);
+* a real JSON Schema reached through `$ref` + `$defs` / `definitions`;
+* a bare list of field names, or a list of `{"name": ...}` objects.
+
+The engine reads the declared field names in every shape and never treats
+`$ref`, `$defs` or `fields` as ordinary output keys.
+
 ## spec.json
 
 ```jsonc
@@ -78,7 +91,8 @@ and from the actual runs.
   "policy": {"determinism_repeats": 1, "timeout_seconds": 120,
              "default_tolerance": null,
              "tolerance_factors": [0.01, 0.1, 0.5, 1.0, 2.0, 10.0, 100.0],
-             "max_sweep_points": 12}
+             "max_sweep_points": 12},
+  "change_records": ["read the case and scaffolded the spec"]
 }
 ```
 
@@ -106,6 +120,7 @@ The first matching synonym wins.
 | `cross_checks` (derived) | `cross_checks`, `method_comparison`, `cross_method`, `cross_method_comparison`, `inter_method_comparison`, `agreement` |
 | `convergence` (derived) | `convergence`, `convergence_study`, `order_study`, `step_size_convergence`, `orders` |
 | `replay` (derived) | `replay`, `reproducibility`, `reproduce`, `replay_commands`, `commands`, `reproduction`, `rerun` |
+| `change_records` (derived) | `change_records`, `change_history`, `changes`, `revision_history`, `changelog`, `decision_records`, `decision_log`, `modifications` |
 | `environment` | `environment`, `env`, `versions`, `runtime`, `runtime_snapshot` |
 | `environment_findings` | `environment_findings`, `versions_match` |
 | `materials_checklist` | `materials`, `checklist`, `inventory`, `location_checklist` |
@@ -116,4 +131,11 @@ The first matching synonym wins.
 | `uncertainty` | `uncertainty`, `uncertainties`, `caveats` |
 
 If the case declares no contract, the documented default shape is emitted (all
-substantive fields above, plus `uncertainty` and `sources`).
+substantive fields above, plus `change_records`, `uncertainty` and `sources`).
+
+`convergence` entries report `observed_order_vs_param`,
+`observed_order_vs_inverse_param`, `expected_order`, `matched_convention` and
+`order_match`. `order_match` is `false` when the error *grows* with the swept
+parameter (divergence is not order-p convergence) and `null` when every point
+matches the reference exactly (no order is observable); it is never a false
+match.

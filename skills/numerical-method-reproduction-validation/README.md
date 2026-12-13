@@ -23,8 +23,11 @@ tolerances, it produces a checkable reproduction record:
 - a **deviation ledger** separating `explained_deviation` from
   `unexplained_deviation`, with the evidence that supports each explanation and
   the basis of each classification;
-- the case's **exact output contract** in `result.json`, with honest `partial` /
-  `refused` status and explicit refusals when evidence is missing.
+- the case's **exact output contract** in `result.json` -- whether it declares
+  `properties`, a `fields` list, a required-only JSON Schema, a `$ref`/`$defs`
+  schema or a bare list of field names -- with honest `partial` / `refused`
+  status, explicit refusals when evidence is missing, and an ordered
+  `change_records` decision log.
 
 It never fabricates a parameter, value, environment fact or cause, and never
 calls a number "reproduced" without a declared tolerance.
@@ -61,8 +64,8 @@ SUBMISSION.md                  good-task / good-work / good-effect summary
 GITHUB_URL.txt                 public link + in-package path
 scripts/numerics.py            engine + CLI (stdlib only)
 scripts/run_probe.py           isolated candidate runner (stdlib only)
-tests/run_tests.py             deterministic behaviour suite (132 checks)
-tests/case_shape_matrix.py     20 synthetic case shapes
+tests/run_tests.py             deterministic behaviour suite (151 checks)
+tests/case_shape_matrix.py     32 synthetic case shapes
 tests/validate_package.py      packaging limits and hygiene checks
 references/                    provenance, tolerance, sensitivity, methods,
                                convergence, replay, contract, failure, env, reducers
@@ -72,8 +75,8 @@ examples/                      clearly-labelled synthetic example
 ## Tests
 
 ```bash
-python3 tests/run_tests.py
-python3 tests/case_shape_matrix.py
+python3 tests/run_tests.py          # 151 behaviour checks
+python3 tests/case_shape_matrix.py  # 32 case shapes
 python3 tests/validate_package.py
 ```
 

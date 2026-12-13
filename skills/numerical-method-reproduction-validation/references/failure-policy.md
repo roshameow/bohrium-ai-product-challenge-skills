@@ -17,6 +17,7 @@
 | evidence path escapes `/input` | rejected as invalid |
 | fabricated excerpt | hard failure; run stays `partial` |
 | required contract field unmappable | null + `_unmapped_required`; status `partial` |
+| contract uses `$ref`/`$defs`, `fields`, required-only or a name list | the declared field names are read and emitted; never a `$ref` placeholder |
 | repeated finalize | deterministic; identical inputs yield identical `result.json` |
 
 The engine never upgrades an unresolved, unmeasured or unattributed value into a

@@ -22,7 +22,7 @@ prepare   scaffold spec.json, list what needs authoring, write an honest partial
 author    (Agent) parameters/metrics/attributions, cross-checks and sweeps with evidence
 run       subprocess per method -> metrics, logs, module sha256, environment; sweeps over a declared grid
 finalize  tolerance grading, margin + sensitivity, attribution gating, cross-method
-          checks, convergence orders, contract adaptation, replay record, REPORT.md
+          checks, convergence orders, contract adaptation, replay + change records, REPORT.md
 validate  recompute comparisons, re-grade the factor-1.0 sensitivity row, resolve
           every evidence pointer, check the shape
 ```
@@ -86,6 +86,10 @@ be sourced.
 - a cross-method check that runs a second plausible implementation and grades
   the two against each other, not only against the paper;
 - a convergence study that measures the observed order instead of repeating the
-  paper's order as a fact;
-- an environment snapshot and a machine-readable replay record tied to each run;
-- exact output-contract adaptation with honest `partial`/`refused` status.
+  paper's order as a fact, and refuses to call a growing error an order-p match;
+- exact output-contract adaptation, including real JSON Schemas behind
+  `$ref`/`$defs` and `fields`/required-only/list contract shapes, plus an ordered
+  `change_records` decision log;
+- broadened attribution matching: an exact `method_id` + `metric_id` key, a
+  metric-wide cause or a method-wide cause is attached instead of being misfiled
+  as an orphan. `partial`/`refused` status remains honest.

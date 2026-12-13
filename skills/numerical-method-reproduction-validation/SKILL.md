@@ -6,8 +6,11 @@ description: >-
   methods in an isolated subprocess, snapshot the real environment, compare the
   measured metrics against the stated values and tolerances, cross-check any
   second plausible implementation, run a step-size convergence study, grade the
-  sensitivity of each verdict to the declared tolerance, and classify each
-  deviation as explained or unexplained with a replayable record. Use for
+  sensitivity of each verdict to the declared tolerance, classify each
+  deviation as explained or unexplained with a replayable record, and emit an
+  ordered change log next to an output contract it adapts to whatever field
+  names and schema shape (properties, fields, required-only, $ref/$defs, a list
+  of names) the case actually declares. Use for
   论文复现、方法验证、参数复原、结果比较、容差分析、收敛阶、差异归因、复现报告、
   numerical method reproduction, tolerance comparison, tolerance sensitivity,
   convergence-order study, cross-method agreement, deviation attribution,
@@ -142,9 +145,11 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 8. **Convergence study.** Declare a `sweep` over a step-size/step-count
    parameter to measure the observed order from the log-log slope of the error;
    the convention that matches the paper's order is recorded, not assumed.
-9. **Replay.** `replay.json` records the engine version, interpreter, exact
-   commands, material hashes, per-method module hashes, seeds and timeouts so a
-   third party can rerun the analysis. See
+9. **Replay and change record.** `replay.json` records the engine version,
+   interpreter, exact commands, material hashes, per-method module hashes, seeds
+   and timeouts so a third party can rerun the analysis; `change_records` is an
+   ordered log of the decisions actually taken (case loaded, spec authored,
+   each method run, each comparison graded, each refusal, validated). See
    `references/reproducibility-and-replay.md`.
 
 ## Non-negotiable invariants
@@ -152,7 +157,9 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 1. **Contract first.** Copy the exact `case_id`; preserve required field names,
    types, enums and strict extra-field rules.
 2. **Provenance before value.** A parameter, tolerance or claimed value without
-   resolving evidence is reported, not used.
+   resolving evidence is reported, not used. An attribution may be exact
+   (`method_id` + `metric_id`), metric-wide or method-wide; only a controlled
+   cause with resolving evidence explains a deviation.
 3. **Run, do not assume.** A comparison exists only after the candidate actually
    ran; a missing module or timeout yields `not_run`.
 4. **Tolerance gates success.** "Close" is never success without a declared
@@ -195,11 +202,16 @@ Full rules: `references/parameter-provenance-rules.md`,
 `references/environment-snapshot.md`, `references/reducer-reference.md`,
 `references/case-shape-matrix.md`.
 
+`result.json` also carries an ordered `change_records` log (or a contract field
+with a recognised change-record name) so the decisions are auditable without
+re-reading the whole report. When the contract declares no `change_records`
+field and forbids extra properties, the log stays in `substantive_result.json`.
+
 ## Self-check before delivery
 
 ```bash
 python3 /skills/weekly-skill/tests/run_tests.py          # deterministic behaviour suite
-python3 /skills/weekly-skill/tests/case_shape_matrix.py  # 20 synthetic case shapes
+python3 /skills/weekly-skill/tests/case_shape_matrix.py  # 32 synthetic case shapes
 python3 /skills/weekly-skill/tests/validate_package.py   # packaging limits and hygiene
 ```
 

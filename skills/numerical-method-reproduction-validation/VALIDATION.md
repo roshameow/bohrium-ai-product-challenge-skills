@@ -2,7 +2,7 @@
 
 ## What is verified
 
-`tests/run_tests.py` (132 checks, runs offline, writes only in a temp dir):
+`tests/run_tests.py` (151 checks, runs offline, writes only in a temp dir):
 
 - **Contract discovery / coercion**: top-level and nested contract keys, required
   extraction, type coercion (`string`/`array`/`object`/`number`), nested object
@@ -44,8 +44,23 @@
   (engine version, commands, module hashes, repeats).
 - **Material discovery**: `ast`-based discovery of candidate functions, classes,
   imports and docstrings.
+- **Contract shapes (attempt 3)**: `fields`-as-a-list, required-only JSON Schema,
+  `$ref` + `$defs` unwrapping, a bare list of field names and a list of
+  `{"name": ...}` objects all emit exactly their declared keys; a non-schema
+  contract never raises.
+- **Attribution breadth (attempt 3)**: a metric-wide attribution (no `method_id`)
+  and a method-wide attribution (no `metric_id`) both explain their comparisons
+  and are not misfiled as orphans.
+- **Convergence trend (attempt 3)**: an error that grows with the swept
+  parameter is `order_match: false` (divergence), an exactly-zero error is
+  `order_match: null`, and a decaying error is unchanged.
+- **Change records (attempt 3)**: the default shape carries an ordered
+  `change_records` log with declared entries first and a closing validated step;
+  the `change_records` contract synonym maps.
+- **Material edges (attempt 3)**: zero-byte and malformed-JSON materials are
+  inventoried and degraded to text; an over-size material is `locator_only`.
 
-`tests/case_shape_matrix.py` (20 synthetic shapes, offline, temp dir only)
+`tests/case_shape_matrix.py` (32 synthetic shapes, offline, temp dir only)
 exercises the case *shapes* rather than the logic: missing parameters,
 contradictory paper/code values, unit conversions and missing conversion notes,
 tolerance edges (`claimed == 0`, `absolute_or_relative`), raising/missing/timing-
@@ -53,7 +68,11 @@ out candidates, two valid implementations, cross-method disagreement, materials
 with no runnable code, convergence order mismatch, short and truncated sweeps,
 the default shape without a contract, a strict contract with an unmappable
 required field, malformed `case.json`, binary materials, and deterministic
-re-finalize with sweeps. See `references/case-shape-matrix.md`.
+re-finalize with sweeps. Attempt 3 adds non-convergent and exactly-converged
+sweeps, four more contract shapes (`fields` list, required-only, `$ref`/`$defs`,
+bare name list), metric-wide attribution, over-size / zero-byte / malformed-JSON
+materials, a metric unit mismatch and the change-record log. See
+`references/case-shape-matrix.md`.
 
 `tests/validate_package.py` additionally enforces, on the shipped package:
 

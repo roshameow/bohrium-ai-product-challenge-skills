@@ -704,6 +704,141 @@ def test_rigor_extensions(tmp):
        "non-numeric tolerance is no_tolerance_declared")
 
 
+def test_attempt3_extensions(tmp):
+    import copy
+
+    # --- contract-variant coverage ----------------------------------------
+    sub = {"case_id": "c", "status": {"state": "partial", "reasons": []},
+           "methods": [], "parameters": [], "comparisons": [], "deviations": {},
+           "tolerance_sensitivity": [], "cross_checks": [], "convergence": [],
+           "replay": {}, "change_records": [], "environment": {},
+           "environment_findings": [], "materials_checklist": [], "refusals": [],
+           "evidence_matrix": [], "uncertainty": {}, "sources": [], "warnings": []}
+
+    result, _m = numerics.build_result(
+        copy.deepcopy(sub),
+        {"fields": ["case_id", "status", "summary"],
+         "required": ["case_id", "status", "summary"]}, "/output_contract")
+    eq(set(result), {"case_id", "status", "summary"},
+       "fields-as-a-list contract emits its declared names")
+
+    result, _m = numerics.build_result(
+        copy.deepcopy(sub),
+        {"type": "object", "additionalProperties": False,
+         "required": ["case_id", "status", "summary"]}, "/output_contract")
+    eq(set(result), {"case_id", "status", "summary"},
+       "required-only schema synthesises its fields")
+
+    contract = {"$ref": "#/$defs/Out",
+                "$defs": {"Out": {"additionalProperties": False,
+                                    "required": ["case_id", "status"],
+                                    "properties": {"case_id": {"type": "string"},
+                                                   "status": {"type": "string"}}}}}
+    result, _m = numerics.build_result(copy.deepcopy(sub), contract, "/output_contract")
+    eq(set(result), {"case_id", "status"}, "$ref/$defs contract is unwrapped")
+
+    for contract in (["case_id", "status"],
+                     [{"name": "case_id"}, {"name": "status"}]):
+        result, _m = numerics.build_result(copy.deepcopy(sub), contract, "/output_contract")
+        check(result.get("case_id") == "c" and "status" in result,
+              "list contract emits its named fields: %r" % (contract,))
+
+    found, _ptr = numerics.find_contract({"output_contract": ["case_id", "status"]})
+    check(isinstance(found, dict)
+          and numerics.contract_required(found) == ["case_id", "status"],
+          "find_contract normalises a bare-list contract")
+    try:
+        numerics.build_result(copy.deepcopy(sub), "not-a-schema", "/x")
+        raised = False
+    except Exception:  # noqa: BLE001
+        raised = True
+    check(not raised, "build_result never raises on a non-schema contract")
+
+    # --- attribution matching breadth --------------------------------------
+    case = {"case_id": "att"}
+    spec = {"case_id": "att",
+            "methods": [{"method_id": "M1",
+                         "invoke": {"mode": "direct", "module": "m.py",
+                                    "callable": "solve"},
+                         "params": [],
+                         "outputs": [{"metric_id": "m1", "path": "/a",
+                                      "reduce": "identity"}]}],
+            "metrics": [{"metric_id": "m1", "name": "m1", "claimed_value": 1.0,
+                         "claimed_evidence": [{"path": "m.py", "excerpt": "0.5"}],
+                         "tolerance": {"kind": "relative", "value": 0.001,
+                                       "evidence": [{"path": "m.py", "excerpt": "0.5"}]}}],
+            "attributions": [{"metric_id": "m1", "cause": "implementation",
+                              "explanation": "half",
+                              "evidence": [{"path": "m.py",
+                                            "excerpt": "return {'a': 0.5"}]}],
+            "materials_checklist": [], "environment_claims": [], "policy": {}}
+    root = make_case(tmp, "att_wide", case, spec,
+                     {"m.py": "def solve():\n    return {'a': 0.5}\n"})
+    run_cli(["run", "--input", root, "--spec", root + "/spec.json",
+             "--work", root + "/work", "--output", root + "/out"])
+    runs = json.load(open(os.path.join(root, "work", "runs.json")))
+    substantive, _f, _a = numerics.build_substantive(
+        spec, runs, root, case, numerics.inventory_input(root))
+    eq(substantive["comparisons"][0]["verdict"], "explained_deviation",
+       "a metric-wide attribution explains the deviation")
+    check(not any(r["kind"] == "attribution_orphan" for r in substantive["refusals"]),
+          "a metric-wide attribution is not misfiled as an orphan")
+    spec2 = json.loads(json.dumps(spec))
+    spec2["attributions"][0] = {"method_id": "M1", "cause": "implementation",
+                                "explanation": "half",
+                                "evidence": [{"path": "m.py",
+                                              "excerpt": "return {'a': 0.5"}]}
+    substantive2, _f, _a = numerics.build_substantive(
+        spec2, runs, root, case, numerics.inventory_input(root))
+    eq(substantive2["comparisons"][0]["verdict"], "explained_deviation",
+       "a method-wide attribution explains its metrics")
+
+    # --- convergence trend --------------------------------------------------
+    runs_div = {"M1": {"status": "ok", "sweeps": {"SW": {
+        "sweep_id": "SW", "param": "N", "metric_id": "m", "reference": 0.0,
+        "points": [{"value": 10, "measured": 0.1, "error": 0.1},
+                   {"value": 20, "measured": 1.0, "error": 1.0},
+                   {"value": 40, "measured": 10.0, "error": 10.0}],
+        "truncated": False, "max_points": 12}}}}
+    conv = numerics.convergence_studies({"methods": [{"method_id": "M1", "sweeps": [
+        {"sweep_id": "SW", "param": "N", "metric_id": "m", "expected_order": 4}]}]},
+        runs_div)
+    eq(conv[0]["order_match"], False, "a diverging sweep is not an order-p match")
+    runs_zero = {"M1": {"status": "ok", "sweeps": {"SW": {
+        "sweep_id": "SW", "param": "N", "metric_id": "m", "reference": 0.0,
+        "points": [{"value": 10, "measured": 0.0, "error": 0.0},
+                   {"value": 20, "measured": 0.0, "error": 0.0}],
+        "truncated": False, "max_points": 12}}}}
+    conv_zero = numerics.convergence_studies({"methods": [{"method_id": "M1", "sweeps": [
+        {"sweep_id": "SW", "param": "N", "metric_id": "m", "expected_order": 4}]}]},
+        runs_zero)
+    check(conv_zero[0]["order_match"] is None,
+          "an exact-zero sweep has no observable order and is not a mismatch")
+    eq(numerics._convergence_trend([1, 2, 4], [1.0, 0.25, 0.0625]), "decaying",
+       "decaying trend detected")
+    eq(numerics._convergence_trend([1, 2, 4], [0.1, 1.0, 10.0]), "diverging",
+       "diverging trend detected")
+    eq(numerics._convergence_trend([1, 2], [0.0, 0.0]), "exact", "exact trend detected")
+
+    # --- change records -----------------------------------------------------
+    result2, _m = numerics.build_result(copy.deepcopy(sub), None, None)
+    check("change_records" in result2, "the default shape carries change_records")
+    spec_cr = {"methods": [], "metrics": [], "materials_checklist": [],
+               "environment_claims": [], "attributions": [], "policy": {},
+               "change_records": ["initial scaffold"]}
+    substantive3, _f, _a = numerics.build_substantive(
+        spec_cr, {}, tmp, {"case_id": "cr"}, [])
+    records = substantive3["change_records"]
+    check(records and records[0]["action"] == "declared"
+          and records[0]["detail"] == "initial scaffold",
+          "declared change records are preserved first")
+    check(any(r["action"] == "validated" for r in records),
+          "change records close with a validation step")
+    value, _note = numerics.map_field("change_records", {"change_records": records},
+                                      {"type": "array"})
+    eq(value, records, "the change-records contract synonym maps")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="numerics_tests_")
     started = time.time()
@@ -722,6 +857,7 @@ def main():
         test_material_discovery(tmp)
         test_edge_cases(tmp)
         test_rigor_extensions(tmp)
+        test_attempt3_extensions(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     elapsed = time.time() - started
