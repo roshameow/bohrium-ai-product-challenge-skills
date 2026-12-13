@@ -1,0 +1,40 @@
+{
+  "case_id": "SYNTH-TOPIC-001",
+  "title": "Causal graph models for single-cell perturbation response (synthetic example)",
+  "research_idea": "We propose a causal graph neural network that predicts single-cell perturbation responses by learning a directed gene regulatory graph with a contrastive objective, and we show that the learned structure improves generalisation to unseen perturbations compared with linear baselines.",
+  "claims": [
+    "We propose a causal graph neural network trained with a contrastive objective to predict single-cell perturbation responses.",
+    "We introduce a new benchmark dataset of 1.2 million perturbed cells with directed regulatory labels.",
+    "We show that causal graph structure improves generalisation to unseen perturbations compared with linear baselines."
+  ],
+  "constraints": "We have access to three CRISPR screens (about 400,000 cells) and one A100 GPU for six weeks. Two annotators are available for two months. The held-out donor cohort is not available without a new data-use agreement.",
+  "output_contract": {
+    "research_question": {
+      "type": "object",
+      "required": true,
+      "description": "object, variables, baseline, expected conclusion, falsification"
+    },
+    "prior_art_comparison": {
+      "type": "array",
+      "required": true,
+      "description": "task/method/data/evaluation/conclusion per prior work"
+    },
+    "novelty_assessment": {
+      "type": "object",
+      "required": true
+    },
+    "feasibility_assessment": {
+      "type": "object",
+      "required": true
+    },
+    "evidence": {
+      "type": "array",
+      "required": true
+    },
+    "uncertainty": {
+      "type": "object",
+      "required": true
+    },
+    "status": "string"
+  }
+}

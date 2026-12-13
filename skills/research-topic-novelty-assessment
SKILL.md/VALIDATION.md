@@ -1,0 +1,72 @@
+# Validation
+
+Everything below runs offline with the standard library only.
+
+```bash
+python3 tests/run_tests.py            # 265 behaviour checks
+python3 tests/case_shape_matrix.py    # 22 input shapes, 213 checks
+python3 tests/adversarial_cases.py    # 30 attack-shape checks
+python3 tests/validate_package.py     # platform rules + stdlib/offline audit
+python3 tests/resource_guard.py       # peak RSS and wall time
+```
+
+Measured on the packaged version (macOS arm64, Python 3.13):
+
+| Test | Result |
+|---|---|
+| behaviour suite | `self_test: PASS (265 checks)` |
+| case-shape matrix | `case_shape_matrix: PASS (213 checks across 22 shapes)` |
+| adversarial cases | `adversarial_cases: PASS (30 checks)` |
+| package audit | `package_valid: PASS` |
+| example run | peak 23.1 MB, 0.07 s |
+| 30-source / 1.2 MB corpus | peak 29.7 MB, 0.38 s |
+| determinism | re-run produces byte-identical `result.json` |
+
+## What the behaviour suite covers
+
+| Group | Checks |
+|---|---|
+| text utilities | NFKC, whitespace, sentence splitting (English abbreviations, CJK), tokenisation and stemming, CJK bigrams, BM25 ranking, Jaccard/overlap, clipping |
+| corpus readers | inline documents, Markdown/text/CSV/JSON/HTML, JSON list expansion, DOCX (OOXML), PDF (FlateDecode text layer), malformed JSON, unknown extensions, records and source references, exact passage offsets, quote location, and the rule that the proposal's own claims are never corpus sources |
+| decomposition | idea discovery and pointer, five question components, missing components, derived falsifier, claim extraction and typing, absolute-language detection, premise extraction and categories, search plan and its offline bound, spec overrides |
+| novelty | element matching without false prefix collisions, negated mentions discounted, coverage bounds, verdict enum, nearest prior art, evidence quote offsets, comparison matrix shape and ranks, conflict registration and adjudication, gaps, corpus-relative overall classification, thin/empty corpus behaviour, absolute claims, underspecified claims |
+| feasibility | supported/qualified/confirmed-limitation/declared/assumed/unverifiable statuses, blocking premise, verdict mapping, risks and verification hints |
+| contract | contract discovery at depth, seven declaration shapes, Chinese field names, type coercion, unmapped required → null + partial, status object flattened to a state string, documented default |
+| adversarial | twin source (the claim itself) not substantive, negated-only corpus not covered, off-topic keyword corpus undetermined, absolute claim undetermined, unsourceable number null + partial, proposal claims never sources, one-line document, unicode contract field, element-less claim, text-layer-free PDF refused, 60-level nesting, CRLF markdown, object status preserved, 500-row CSV bounded, empty input refused, mechanism rejected by every source → `rejected_in_corpus` |
+| end to end | required result fields, screening decisions, offline/no-network declaration, report and evidence files, `validate` on a real run, detection of a corrupted offset and of a fabricated quote, empty corpus → refused, thin corpus → undetermined, spec override, mismatched spec ignored, no-contract default, fully specified case → complete |
+
+## What the matrix covers
+
+22 synthetic input shapes, each asserting status/classification/contract
+outcome and running `validate`: mixed-shape contract, inline documents +
+JSON-schema contract, PDF-only corpus, DOCX + HTML, CSV/TSV + structured
+records, JSON document list + list-of-specs contract, Chinese corpus + Chinese
+contract fields, empty input, single source, absolute firstness claim, nested
+schema + status string, free-text contract, spec override, malformed/binary
+files, near-duplicate sources, off-topic-only corpus, no contract, optional
+fields, unmappable required field, and a 12-source long corpus. The full table
+is in `references/case-shape-matrix.md`.
+
+## Package audit
+
+Enforces the platform limits (≤ 50 UTF-8 text files, ≤ 500 KB per file, ≤ 2 MB
+total, no symlinks, no `*.jsonl` / `*.ndjson` / `*.sha256`), checks the
+SKILL.md frontmatter slug and description, compiles every module, rejects
+network-capable or non-stdlib imports, scans for credentials, phone numbers and
+private absolute paths, and verifies `MANIFEST.txt` hashes and
+`GITHUB_URL.txt`.
+
+## Reproducing a single case
+
+```bash
+python3 scripts/assess.py inspect --input <case-dir> --out /tmp/inspection.json
+python3 scripts/assess.py assess  --input <case-dir> --work /tmp/work --output /tmp/out
+python3 scripts/assess.py validate --input <case-dir> --work /tmp/work \
+        --output /tmp/out --check-determinism
+```
+
+`validate` fails if a contract field is missing, a required field is null without
+being declared unmapped, an evidence quote is not an exact substring at its
+recorded offset, an evidence row references an unknown source, an
+absolute-language claim was not bounded, `status` claims `complete` while
+required fields are unmapped, or the deterministic re-run differs by one byte.

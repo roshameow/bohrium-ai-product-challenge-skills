@@ -1,0 +1,101 @@
+# research-topic-novelty-assessment
+
+A standard-library-only Skill that assesses a research idea against a supplied
+corpus: testable question, prior-art comparison, claim-by-claim novelty verdict
+with exact locators, conflict registration, feasibility premises with sourced
+statuses, and honest refusal when the corpus cannot decide.
+
+- **Offline and deterministic** — no network, no third-party packages, identical
+  input yields byte-identical `result.json`.
+- **Auditable** — every judgement points at a quote with a char offset and a
+  line number; `validate` re-reads the source and fails on a fabricated quote.
+- **Bounded** — never claims global novelty, never turns "not found" into "no
+  one has", never accepts a feasibility premise without evidence or an explicit
+  assumption label.
+- **Contract-preserving** — keeps the case's own `output_contract` fields and
+  `case_id`, adapting seven declaration shapes and bilingual field names.
+
+## Install
+
+The evaluator installs the Skill under `/skills/weekly-skill`. To try it
+locally, nothing needs installing:
+
+```bash
+export PYTHONPATH="$PWD/scripts"          # optional; the CLI self-resolves
+python3 scripts/assess.py inspect  --input examples/synthetic-topic
+python3 scripts/assess.py prepare  --input examples/synthetic-topic \
+      --work /tmp/work --output /tmp/out
+python3 scripts/assess.py assess   --input examples/synthetic-topic \
+      --work /tmp/work --output /tmp/out
+python3 scripts/assess.py validate --input examples/synthetic-topic \
+      --work /tmp/work --output /tmp/out --check-determinism
+```
+
+Requires Python 3.9+ (tested on 3.9–3.13). No installation step, no config
+file, no environment variable, no API key.
+
+## Layout
+
+```
+SKILL.md                 trigger, runtime contract, protocol, rules
+README.md                this file
+METHOD.md                thresholds and verdict rules
+OUTPUT_CONTRACT.md       spec.json schema, result.json schema, contract mapping
+VALIDATION.md            how to reproduce the tests and what they cover
+SUBMISSION.md            task / work / effect statement
+GITHUB_URL.txt           public location of this Skill
+MANIFEST.txt             sha256 of every packaged file
+scripts/
+  assess.py              CLI: inspect / prepare / assess / validate
+  textutil.py            normalisation, sentences, bilingual tokens, BM25
+  lexicon.py             bilingual cue lexicon (novelty, method/data/eval, premises)
+  sources.py             corpus loader + md/html/csv/tsv/json/docx/pdf readers
+  decompose.py           question decomposition, claims, premises, search plan
+  novelty.py             retrieval, coverage, verdicts, conflicts, gaps
+  feasibility.py         premise resolution and conditional feasibility
+  contract.py            output_contract discovery, normalisation, mapping
+references/
+  novelty-rubric.md      the incremental/substantive rubric in full
+  evidence-locators.md   locator format, quote rule, validation
+  refusal-policy.md      every refusal and partial status
+  feasibility-premises.md premise categories and statuses
+  conflict-and-gaps.md   counter-evidence and gap policy
+  case-shape-matrix.md   the 22 synthetic shapes the matrix runs
+tests/
+  run_tests.py           265-check behaviour suite
+  adversarial_cases.py   30 attack-shape checks
+  case_shape_matrix.py   22-shape matrix (213 checks)
+  validate_package.py    platform resource rules, stdlib/offline audit
+  resource_guard.py      peak RSS and wall-time budget check
+examples/
+  minimal-example.md     a runnable call and a labelled output excerpt
+  synthetic-topic/       synthetic fixture (proposal + 7 sources + contract)
+```
+
+## Runtime
+
+| Command | Output |
+|---|---|
+| `inspect` | JSON summary of the corpus, contract and derived idea (stdout or `--out`) |
+| `prepare` | `work/inspection.json` + scaffolded `work/spec.json` |
+| `assess` | `output/result.json`, `evidence_matrix.json`, `assessment_log.json`, `REPORT.md` |
+| `validate` | contract compliance, locator integrity, optional determinism check |
+
+Default paths are `/input`, `/app/work`, `/app/output`; all three accept
+overrides, which is what makes local testing and the test suite possible.
+
+## Maintenance
+
+- The lexicon (`scripts/lexicon.py`) is the only place domain words live; add
+  cues there, never inside the verdict logic.
+- Thresholds live in `novelty.DEFAULT_CRITERIA` and are documented in METHOD.md;
+  change them there and re-run the suite and matrix.
+- Every claim in this repository must remain reproducible:
+  `tests/run_tests.py`, `tests/case_shape_matrix.py`,
+  `tests/validate_package.py`, `tests/resource_guard.py`.
+
+## Limits
+
+Offline retrieval recall, the impossibility of proving global firstness, and
+publication bias are structural; they are reported in `uncertainty` rather than
+papered over. See `SKILL.md` and `METHOD.md`.
