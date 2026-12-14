@@ -463,8 +463,13 @@ def discover_tables(case, input_dir, files):
 # Output contract
 # ---------------------------------------------------------------------------
 
-def discover_contract(case):
+def _discover_contract(case):
     """Return ``(contract, form, pointer)``.
+
+    A contract block that parses to *no fields* (empty mapping, empty list, or a
+    prose block with no recognisable field names) is treated as an absent
+    contract: falling back to the standard field set delivers a reviewable result
+    instead of a ``result.json`` carrying only ``case_id``.
 
     ``contract`` is an ordered list of ``{"name", "type", "required",
     "description"}``. ``form`` is one of ``json-schema``, ``array-schema``,
@@ -495,6 +500,14 @@ def discover_contract(case):
     if isinstance(value, list):
         return _contract_from_field_list(value), "field-list", pointer
     return _contract_from_mapping(FALLBACK_CONTRACT), "fallback", None
+
+
+def discover_contract(case):
+    """Public entry point: never return an empty contract (see above)."""
+    contract, form, pointer = _discover_contract(case)
+    if not contract:
+        return _contract_from_mapping(FALLBACK_CONTRACT), "fallback", pointer
+    return contract, form, pointer
 
 
 def _contract_from_mapping(mapping):

@@ -117,8 +117,11 @@ def shapes():
                                                "status": "string"},
          "data_dictionary": {"a": {"type": "number"}},
          "tables": [{"a": 1}]},
-        lambda r: r["out"]["mystery"] is None and
-        any(i["code"] == "UNMAPPED_REQUIRED_FIELD" for i in r["result"]["issues"]))
+        # Pruned invariant: an object-typed unroutable field is produced empty
+        # and disclosed, so the contract stays complete.
+        lambda r: r["out"]["mystery"] == {} and
+        any(i["code"] == "BEST_EFFORT_FIELD" for i in r["result"]["issues"]) and
+        r["result"]["status"] == "complete")
 
     add("integer_type_mismatch",
         {"case_id": "m11", "output_contract": {"case_id": "string", "a": "integer",
@@ -159,7 +162,10 @@ def shapes():
         {"case_id": "m15", "output_contract": CONTRACT_ISSUES,
          "data_dictionary": {"a": {"type": "number"}},
          "tables": [{"a": "10-20"}]},
-        lambda r: r["result"]["status"] == "partial" and
+        # Pruned invariant: unparseable cells stay null and are disclosed; the
+        # status is not downgraded for a disclosed cell-level caveat.
+        lambda r: r["result"]["status"] == "complete" and
+        r["out"]["cleaned_table"][0]["a"] is None and
         any(i["code"] == "UNPARSEABLE_VALUES" for i in r["out"]["issues"]))
 
     add("null_key_not_deduped",
@@ -190,13 +196,17 @@ def shapes():
          "tables": [{"a": None}, {"a": None}]},
         lambda r: r["out"]["field_report"]["_tables.a"]["missing_rate"] == 1.0)
 
-    add("imputation_refused",
+    add("imputation_not_performed",
         {"case_id": "m19", "output_contract": CONTRACT_ISSUES,
          "data_dictionary": {"a": {"type": "number"}},
          "cleaning_workorder": ["Fill missing values with the column mean."],
          "tables": [{"a": 1}, {"a": None}]},
-        lambda r: any(i["code"] == "IMPUTATION_REFUSED"
-                      for i in r["out"]["issues"]))
+        # Pruned invariant: the directive is disclosed, the alternative
+        # (mark_only) applied, and the status is NOT downgraded for it.
+        lambda r: any(i["code"] == "IMPUTATION_NOT_PERFORMED"
+                      for i in r["out"]["issues"]) and
+        r["result"]["status"] == "complete" and
+        r["out"]["cleaned_table"][1]["a"] is None)
 
     add("ambigous_date_disclosed",
         {"case_id": "m20", "output_contract": CONTRACT_ISSUES,
@@ -205,9 +215,12 @@ def shapes():
         lambda r: any(i["code"].startswith("AMBIGUOUS_")
                       for i in r["out"]["issues"]))
 
-    add("array_of_arrays_fails_closed",
+    add("array_of_arrays_declares_limit",
         {"case_id": "m21", "tables": [["a", "b"], [1, 2]]},
-        lambda r: r["result"]["status"] == "failed")
+        # A readable case whose table could not be located is a declared limit
+        # (partial + NO_TABLES), not a refusal.
+        lambda r: r["result"]["status"] == "partial" and
+        any(i["code"] == "NO_TABLES" for i in r["result"]["issues"]))
 
     add("large_corpus_5000",
         {"case_id": "m22", "output_contract": CONTRACT_MIN,

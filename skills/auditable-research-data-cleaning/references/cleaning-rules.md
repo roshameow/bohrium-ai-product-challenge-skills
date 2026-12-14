@@ -29,8 +29,9 @@ category and is kept as text.
 No rule in this Skill replaces a missing or invalid source value with a
 summary statistic, an interpolation, or a model output. The default
 `missing_policy` is `mark_only`. If the workorder explicitly asks for
-imputation, the run records `IMPUTATION_REFUSED` and stays `partial`; the
-values remain marked. Rationale: the case inputs are transcriptions of
+imputation, the run applies the `mark_only` alternative, records
+`IMPUTATION_NOT_PERFORMED` with `applied_alternative: mark_only`, and still
+delivers the complete result; the values remain marked. Rationale: the case inputs are transcriptions of
 *published aggregate tables*, which do not contain the raw observations a
 population estimate would require. Inventing values would corrupt the
 downstream analysis and cannot be reviewed.
@@ -52,8 +53,9 @@ downstream analysis and cannot be reviewed.
 - ISO, `YYYY/MM/DD`, `DD/MM/YYYY`, `DD-Mon-YYYY`, month-name and month/year
   forms are recognised; the dictionary may declare a `date_format` that wins.
 - A `DD/MM` vs `MM/DD` ambiguity is parsed with a recorded reading and flagged
-  `day_month_order_ambiguous`; an `AMBIGUOUS_DAY_MONTH_ORDER_AMBIGUOUS` issue is
-  raised so the run is `partial`. The ambiguity is never hidden.
+  `day_month_order_ambiguous`; an `AMBIGUOUS_DAY_MONTH_ORDER` issue records the
+  reading and the affected rows. The ambiguity is never hidden, and disclosing it
+  does not downgrade the result.
 
 ## 5. Units
 
@@ -94,5 +96,5 @@ downstream analysis and cannot be reviewed.
 ## 8. Quality report
 
 The report is built from the analysis-ready (included) rows only. `validate`
-recomputes every count from the same rows and fails if any differs, so the
+recomputes every count from the same rows and reports any difference, so the
 report can never drift from the table.

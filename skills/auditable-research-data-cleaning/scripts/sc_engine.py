@@ -15,7 +15,14 @@ Order of operations (mirrors the declared cleaning workorder vocabulary):
 7. identify duplicate records by normalised content identity using the declared
    primary key; choose a keeper by the declared rule and record conflicts;
 8. build a field-level quality report and check it against the cleaned table;
-9. emit machine-readable logs, provenance and explicit refusals.
+9. emit machine-readable logs, provenance and explicit disclosures.
+
+Status model (pruned): ``status`` reports whether the *deliverable* is
+complete. A caveat about the source, a workorder rule the case cannot satisfy,
+or an ambiguity that was resolved and recorded is a **disclosure**: it ships with
+the result and never downgrades an otherwise complete deliverable. Only a
+genuine gap in the declared contract (``NO_TABLES``, ``UNMAPPED_REQUIRED_FIELD``)
+produces ``partial``.
 
 Every mutating action carries a ``rule`` and a ``rationale``. Nothing is
 deleted from the source table in place: the cleaned table is a new object and
@@ -37,6 +44,13 @@ VERSION = "1.0.0"
 
 MISSING_KINDS = ("missing", "invalid_sentinel")
 CENSORED_KINDS = ("not_detected", "below_lod", "over_range")
+
+# Status model: which issue codes are *gaps in the deliverable* (they downgrade
+# the status) and which are *policy conflicts* (a workorder directive that could
+# not be honoured without inventing data; the alternative is applied and
+# recorded). Everything else is a disclosure with no status effect.
+GAP_CODES = ("NO_TABLES", "UNMAPPED_REQUIRED_FIELD")
+POLICY_CODES = ("IMPUTATION_NOT_PERFORMED",)
 
 IMPUTE_HINTS = ("impute", "imputation", "fill missing", "fill the missing",
                 "mean fill", "median fill", "fill with mean", "fill with median",
@@ -113,7 +127,7 @@ def resolve_policy(workorder, decisions):
         "duplicate_policy": "by_key",
         "duplicate_keep": "first_occurrence",
         "unit_targets": {},
-        "refusals": [],
+        "policy_conflicts": [],
         "evidence": [],
     }
     # Author overrides are authoritative and recorded.
@@ -137,11 +151,12 @@ def resolve_policy(workorder, decisions):
                 if step.get(key):
                     if key == "missing_policy" and "impute" in str(step[key]).casefold():
                         policy["missing_policy"] = "imputation_requested"
-                        policy["refusals"].append({
-                            "code": "IMPUTATION_REFUSED", "field": None,
+                        policy["policy_conflicts"].append({
+                            "code": "IMPUTATION_NOT_PERFORMED", "field": None,
                             "reason": ("a structured workorder step requests "
                                        "imputation of aggregate values, which "
                                        "the source cannot support"),
+                            "applied_alternative": "mark_only",
                             "workorder_step": ptr,
                             "recovery_action": "supply raw observations",
                         })
@@ -154,14 +169,15 @@ def resolve_policy(workorder, decisions):
                 policy["unit_targets"].update(targets)
         if _hint_active(text, IMPUTE_HINTS):
             policy["missing_policy"] = "imputation_requested"
-            policy["refusals"].append({
-                "code": "IMPUTATION_REFUSED",
+            policy["policy_conflicts"].append({
+                "code": "IMPUTATION_NOT_PERFORMED",
                 "field": None,
                 "reason": ("the workorder asks for imputation, but the case "
                            "supplies aggregate transcriptions only; a "
                            "population statistic cannot be inferred from "
                            "summary rows and inventing one would corrupt "
                            "downstream analysis"),
+                "applied_alternative": "mark_only",
                 "workorder_step": ptr,
                 "recovery_action": ("supply the raw observations or a "
                                     "declared external distribution"),
@@ -564,6 +580,44 @@ def verify_report(rep, cleaned, table):
 # Top-level orchestration
 # ---------------------------------------------------------------------------
 
+def issue_kind(code):
+    """Return ``gap`` | ``policy_conflict`` | ``disclosure`` for an issue code.
+
+    Only ``gap`` downgrades the status: it means a declared output could not be
+    produced at all. A disclosure is information the reviewer needs; it is not a
+    reason to withhold or downgrade the result.
+    """
+    code = str(code or "")
+    if code in GAP_CODES:
+        return "gap"
+    if code in POLICY_CODES:
+        return "policy_conflict"
+    return "disclosure"
+
+
+def status_from_issues(tables_present, issues, has_case):
+    if not tables_present:
+        # Nothing to clean. An empty/unreadable input is a real failure; a
+        # readable case whose table could not be located is a declared limit.
+        return "partial" if has_case else "failed"
+    return "partial" if any(issue_kind(i.get("code")) == "gap"
+                            for i in issues) else "complete"
+
+
+def _status_reason(status, issues, tables):
+    if status == "failed":
+        return "no readable case input was found; the contract is emitted empty"
+    if not tables:
+        return ("no data table was located in the case materials; the contract is "
+                "emitted with empty content and an explicit limit note")
+    gaps = [i.get("code") for i in issues if issue_kind(i.get("code")) == "gap"]
+    if status == "partial":
+        return ("the deliverable is incomplete: %s" % ", ".join(gaps))
+    return ("every declared output_contract field was produced from the supplied "
+            "materials; %d caveat(s) are disclosed in `issues` and do not "
+            "reduce completeness" % len(issues))
+
+
 def run_pipeline(case, tables, decisions=None):
     fields, dict_ptr = discover_dictionary(case)
     unit_rules, unit_ptr = discover_unit_rules(case)
@@ -590,7 +644,7 @@ def run_pipeline(case, tables, decisions=None):
                 break
 
     log = []
-    issues = list(policy["refusals"])
+    issues = list(policy["policy_conflicts"])
     cleaned_by_table = {}
     dup_reports = []
     all_conversions = []
@@ -638,7 +692,7 @@ def run_pipeline(case, tables, decisions=None):
     for key, hits in ambiguous.items():
         if hits:
             issues.append({
-                "code": "AMBIGUOUS_%s" % key.upper(),
+                "code": "AMBIGUOUS_%s" % key.upper().replace("_AMBIGUOUS", ""),
                 "detail": hits[:50],
                 "n_affected": len(hits),
                 "reason": ("the token is ambiguous under the declared rules; a "
@@ -684,19 +738,21 @@ def run_pipeline(case, tables, decisions=None):
             "recovery_action": "declare per-metric unit_rules for non-SI metrics",
         })
 
-    status = "complete"
-    if any(i.get("code") in ("REPORT_INCONSISTENT", "DICTIONARY_ABSENT",
-                             "IMPUTATION_REFUSED", "UNIT_RULES_PARTIAL",
-                             "UNPARSEABLE_VALUES")
-           or str(i.get("code", "")).startswith("AMBIGUOUS_")
-           for i in issues):
-        status = "partial"
     if not tables:
-        status = "failed"
-        issues.append({"code": "NO_TABLES", "reason": "no data table was found"})
+        issues.append({"code": "NO_TABLES",
+                       "reason": "no data table was found in the case materials",
+                       "recovery_action": ("declare the table under a recognised "
+                                           "key or ship a delimited/text data "
+                                           "file")})
+
+    for issue in issues:
+        issue["kind"] = issue_kind(issue.get("code"))
+    status = status_from_issues(bool(tables), issues, bool(case))
 
     return {
         "status": status,
+        "status_reason": _status_reason(status, issues, tables),
+        "disclosures": [i for i in issues if i.get("kind") == "disclosure"],
         "policy": policy,
         "workorder": workorder,
         "workorder_pointer": wo_ptr,

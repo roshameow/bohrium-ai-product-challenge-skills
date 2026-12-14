@@ -8,11 +8,15 @@ analysis-ready table **and** a reviewable rule/evidence bundle.
 - No dependencies, no network, deterministic.
 - Never imputes; marks missing/censored/sentinel values and keeps a true `0`
   distinct.
-- Converts units losslessly with a recorded factor, or refuses.
+- Converts units losslessly with a recorded factor; an unknown/mismatched unit
+  keeps the original value and is flagged, never guessed.
 - Flags out-of-range values against declared QC bounds and keeps them by default.
 - Deduplicates by the declared primary key with normalised content identity.
 - Adapts to the case's own `output_contract` (json-schema, fields-dict,
-  field-list, flat, prose, fallback).
+  field-list, flat, prose, fallback) and emits exactly its keys.
+- Never withholds a usable result: a caveat is a `kind = disclosure` issue, not a
+  downgrade. Only an unfillable declared field (`partial`) or an unreadable input
+  (`failed`) changes the status.
 
 ## Quick start
 
@@ -26,14 +30,14 @@ python3 "$CLEAN" validate --input examples/synthetic-cleaning \
 python3 "$CLEAN" report   --output /tmp/clean-out
 ```
 
-The output directory then contains `result.json` (exact `case_id` and every
-contract field), the cleaned table, the field report, the cleaning log, the
+The output directory then contains `result.json` (exact `case_id` and exactly the
+declared contract fields), the cleaned table, the field report, the cleaning log, the
 duplicate and conversion reports, `issues.json`, `REPORT.md` and `evidence/`.
 
 ## Tests
 
 ```bash
-python3 tests/run_tests.py          # 61 behaviour checks
+python3 tests/run_tests.py          # 73 behaviour checks
 python3 tests/resource_guard.py     # 10-file corpus, ≈65 MB / ≈2 s
 python3 tests/validate_package.py   # packaging limits and hygiene
 ```

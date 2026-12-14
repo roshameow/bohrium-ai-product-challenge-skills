@@ -3,25 +3,33 @@
 """Adapt the cleaning result to the case's declared output contract.
 
 The contract has precedence: ``result.json`` always carries the exact
-``case_id`` and every declared field with the declared type. A field this
-pipeline cannot populate stays ``null`` and forces ``status = partial`` with an
-``UNMAPPED_REQUIRED_FIELD`` issue; the pipeline never substitutes its own schema
-or invents content.
+``case_id`` and exactly the declared fields, with the declared type. A field this
+pipeline cannot route by name is still *produced* from what the run actually
+computed (a factual summary for text fields, the natural empty container for
+array/object fields) and flagged as ``BEST_EFFORT_FIELD`` in ``issues``.
+Only a field whose declared type cannot be derived at all (a number/boolean the
+case never supplies) stays ``null``; that alone yields ``UNMAPPED_REQUIRED_FIELD``
+and ``status = partial``. Extra top-level keys are never emitted.
 """
 
 from __future__ import annotations
 
+import json
 import re
 
 # Ordered semantic routes: each contract name is matched against the patterns.
+# Order matters -- the first route with a matching pattern wins, so specific
+# names come first: `cleaning_log` must not be captured by the broad `clean*`
+# pattern of `cleaned_table` (a base-package defect fixed here; see
+# PI_REVIEW_PRUNE.md §4).
 ROUTES = [
     ("case_id", (r"^case_?id$", r"^case$", r"^id$")),
-    ("cleaned_table", (r"clean", r"^data$", r"^rows$", r"^records$", r"^table",
-                       r"^dataset", r"^output_table", r"^processed")),
+    ("cleaning_log", (r"clean.*log", r"^log$", r"^operations", r"^actions",
+                       r"^changes", r"change.*record", r"^audit")),
     ("field_report", (r"field.*report", r"quality.*report", r"^report",
                       r"^summary", r"^field_?summary", r"quality")),
-    ("cleaning_log", (r"clean.*log", r"^log$", r"^operations", r"^actions",
-                      r"^changes", r"change.*record", r"^audit")),
+    ("cleaned_table", (r"clean", r"^data$", r"^rows$", r"^records$", r"^table",
+                       r"^dataset", r"^output_table", r"^processed")),
     ("duplicates", (r"duplic", r"dedup")),
     ("unit_conversions", (r"unit.*convert", r"convert", r"conversion",
                           r"^conversions", r"^units?$", r"unit.*map")),
@@ -118,13 +126,72 @@ def _payload(route, result, case_id):
     if route == "issues":
         return result["issues"]
     if route == "refusals":
-        return [i for i in result["issues"] if "refus" in str(i).casefold()
-                or i.get("code", "").endswith("REFUSED")]
+        return [i for i in result["issues"]
+                if i.get("kind") == "policy_conflict"]
     if route == "provenance":
         return _provenance(result)
     if route == "status":
         return result["status"]
+    if route == "notes":
+        return _narrative(result)
     return None
+
+
+def _narrative(result, case_id=None):
+    """A factual one-paragraph account of what this run actually produced.
+
+    Every number below is read from the computed result; nothing is invented.
+    """
+    blocks = result.get("tables") or {}
+    n_tables = len(blocks)
+    kept = sum(len(b.get("included") or []) for b in blocks.values())
+    raw = sum(len(b.get("cleaned") or []) for b in blocks.values())
+    cols = sorted({f for b in blocks.values()
+                   for f in (b.get("report") or {})})
+    groups = sum(len((d or {}).get("groups") or [])
+                 for d in (result.get("duplicates") or []))
+    n_conv = len(result.get("unit_conversions") or [])
+    n_qc = len(result.get("qc_flags") or [])
+    issues = result.get("issues") or []
+    codes = sorted({i.get("code") for i in issues if i.get("code")})
+    pol = result.get("policy") or {}
+    parts = [
+        "case %s" % (case_id or result.get("case_id")),
+        "%d table(s) cleaned, %d of %d rows kept" % (n_tables, kept, raw),
+        "%d field(s) reported (%s)" % (len(cols), ", ".join(cols) or "none"),
+        "%d duplicate group(s)" % groups,
+        "%d unit conversion(s) with factor provenance" % n_conv,
+        "%d QC flag(s)" % n_qc,
+        "policy missing=%s / outliers=%s / duplicates=%s(%s)"
+        % (pol.get("missing_policy"), pol.get("outlier_policy"),
+           pol.get("duplicate_policy"), pol.get("duplicate_keep")),
+    ]
+    text = ("; ".join(parts) + ".").replace("None", "n/a")
+    if codes:
+        text += (" Disclosed caveats (no status effect): %s; see issues.json."
+                 % ", ".join(codes))
+    text += (" Evidence: cleaned_table.json, field_report.json, cleaning_log.json,"
+             " duplicates.json, unit_conversions.json, qc_report.json,"
+             " issues.json, evidence/raw_snapshot.json.")
+    return text
+
+
+def _best_effort(name, field, result, case_id):
+    """Produce the best available content for a field with no semantic route.
+
+    Returns ``(value, filled)``. ``filled`` is False only when the declared type
+    cannot be derived from the run at all, which is the sole remaining reason for
+    a ``null`` required field.
+    """
+    declared = str(field.get("type") or "any").casefold()
+    if declared in ("array", "list"):
+        return [], True
+    if declared in ("object", "dict", "map"):
+        return {}, True
+    if declared in ("integer", "int", "number", "float", "numeric", "boolean",
+                    "bool"):
+        return None, False
+    return _narrative(result, case_id), True
 
 
 def _coerce_type(value, declared):
@@ -144,7 +211,14 @@ def _coerce_type(value, declared):
     if declared in ("string", "str"):
         if isinstance(value, str):
             return value, True
-        return None, False
+        # Pruned: a routed payload of the wrong shape is serialised faithfully
+        # rather than dropped to null -- the content is what the reviewer needs,
+        # and a string-typed contract key can carry it losslessly.
+        try:
+            return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                              default=str), True
+        except (TypeError, ValueError):  # pragma: no cover - defensive
+            return str(value), True
     if declared in ("integer", "int"):
         if isinstance(value, bool):
             return None, False
@@ -163,6 +237,7 @@ def adapt(result, contract, form, case_id):
     if case_id is not None:
         out["case_id"] = case_id
     used_routes = set()
+    deferred_status = []
     for field in contract:
         name = field["name"]
         if name == "case_id":
@@ -172,44 +247,68 @@ def adapt(result, contract, form, case_id):
                             "present": case_id is not None})
             continue
         route = _resolve(name, result)
+        if route == "status":
+            # Resolved last: the status field must reflect the status *after*
+            # adaptation has appended any gap disclosures.
+            deferred_status.append(field)
+            used_routes.add(route)
+            continue
         payload = _payload(route, result, case_id) if route else None
+        best_effort = False
+        if payload is None and route is None:
+            payload, best_effort = _best_effort(name, field, result, case_id)
         value, type_ok = _coerce_type(payload, field.get("type"))
         out[name] = value
         mapping.append({
             "field": name, "route": route, "declared_type": field.get("type"),
             "required": field.get("required", True),
             "present": value is not None,
+            "best_effort": best_effort,
             "type_ok": type_ok,
         })
         if route:
             used_routes.add(route)
+        if best_effort and value is not None:
+            result["issues"].append({
+                "code": "BEST_EFFORT_FIELD",
+                "kind": "disclosure",
+                "field": name,
+                "reason": ("the declared output_contract field has no dedicated "
+                           "semantic route; it was filled from what this run "
+                           "actually computed rather than left empty"),
+                "recovery_action": ("name the field after one of the documented "
+                                    "routes to get the richer payload"),
+            })
         if field.get("required", True) and value is None:
             result["issues"].append({
                 "code": "UNMAPPED_REQUIRED_FIELD",
+                "kind": "gap",
                 "field": name,
-                "reason": ("the declared output_contract field could not be "
-                           "populated from the supplied data/rules and was left "
-                           "null rather than fabricated"),
+                "reason": ("the declared output_contract field has no semantic "
+                           "route and its declared type (%s) cannot be derived "
+                           "from the supplied materials; it is left null rather "
+                           "than fabricated" % (field.get("type"),)),
                 "recovery_action": "supply the source that defines this field",
             })
     # Contract fields absent from the contract but in the fallback set are not
-    # added: the contract is authoritative.
-    if any(m["required"] and not m["present"] for m in mapping):
-        if result["status"] == "complete":
-            result["status"] = "partial"
+    # added: the contract is authoritative. The status is recomputed from the
+    # issue kinds so a routed-but-empty field never silently ships as complete.
+    if result.get("status") != "failed":
+        result["status"] = ("partial" if any(i.get("kind") == "gap"
+                                              for i in result["issues"])
+                            else "complete")
+    for field in deferred_status:
+        name = field["name"]
+        value, type_ok = _coerce_type(result["status"], field.get("type"))
+        out[name] = value
+        mapping.append({
+            "field": name, "route": "status",
+            "declared_type": field.get("type"),
+            "required": field.get("required", True),
+            "present": value is not None, "best_effort": False,
+            "type_ok": type_ok,
+        })
     return out, {"form": form, "fields": mapping,
                  "routes_used": sorted(used_routes)}
 
 
-def augment_with_unmapped_std(out, result, contract_names):
-    """Attach the standard machine-readable artifacts under a namespaced key.
-
-    Used only when the contract does not forbid extra keys; the platform's
-    contract is authoritative, so this is opt-in via ``--augment``.
-    """
-    out.setdefault("cleaning", {
-        "version": None,
-        "status": result["status"],
-        "issue_count": len(result["issues"]),
-    })
-    return out

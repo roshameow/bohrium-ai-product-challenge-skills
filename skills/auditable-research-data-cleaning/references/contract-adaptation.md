@@ -33,21 +33,37 @@ supplies its value. First match wins:
 | `duplicates` | groups + conflicts | `duplic`, `dedup` |
 | `unit_conversions` | conversion provenance | `unit*convert`, `convert`, `conversion`, `units`, `unit*map` |
 | `qc_report` | QC flags | `qc`, `quality*control`, `outlier`, `anomal*value` |
-| `issues` | anomalies, refusals, ambiguities | `issue`, `anomal`, `uncertain`, `refus`, `problem`, `warning`, `flag` |
+| `issues` | disclosures, policy conflicts and gaps (each with `kind`) | `issue`, `anomal`, `uncertain`, `refus`, `problem`, `warning`, `flag` |
 | `provenance` | policy + pointers + workorder | `proven`, `evidence`, `sources`, `lineage`, `orig` |
 | `status` | `complete`/`partial`/`failed` | `status`, `state`, `outcome` |
-| `refusals` | issues whose code ends `REFUSED` | `refus`, `unresolved`, `gaps` |
-| `notes` | **not populated** unless a supplied source defines it | `notes`, `narrative`, `comment`, `description`, `explanation`, `answer`, `conclusion` |
+| `refusals` | issues with `kind = policy_conflict` | `refus`, `unresolved`, `gaps` |
+| `notes` | a factual narrative built from the computed counts | `notes`, `narrative`, `comment`, `description`, `explanation`, `answer`, `conclusion` |
 
-A `notes`/`narrative` field is deliberately **not** generated from the model:
-if the contract requires a narrative the Agent must author it from the case
-material. An unpopulated required field becomes `null` and forces `partial`
-with `UNMAPPED_REQUIRED_FIELD`, including the field name and a recovery action.
+A contract block that parses to **no fields** (empty mapping/list, or a prose
+block with no recognisable field names) is treated as an absent contract and the
+standard field set is used, so `result.json` never collapses to `{"case_id": …}`.
+
+Routes are matched **specific-first**: `cleaning_log` is resolved before
+`cleaned_table` so the broad `clean*` pattern cannot steal the log.
+
+A `notes`/`narrative` field receives a one-paragraph account of what the run
+actually produced (tables, rows kept of raw, fields reported, duplicate groups,
+conversions, QC flags, resolved policy, issue codes, evidence files). Every
+number in it is read from the computed result — nothing is invented, and it is
+never a substitute for a scientific value.
+
+A field with no matching route still gets content when its declared type allows
+one: `string` → the narrative, `array` → `[]`, `object` → `{}`, all flagged
+`BEST_EFFORT_FIELD`. Only an underivable `number`/`integer`/`boolean` stays
+`null`, which yields `UNMAPPED_REQUIRED_FIELD` and `status = partial` with the
+field name and a recovery action.
 
 ## Types
 
 `array`/`list`, `object`/`dict`, `string`, `integer`, `number`, `boolean` are
-enforced. A value that does not adapt to the declared type is replaced by
+enforced. A structured payload under a declared `string` key is serialised to
+faithful JSON text (lossless, never `null`). A value that does not adapt to the
+declared type is otherwise replaced by
 `null` and the mapping entry records `type_ok: false`. Extra keys are never
 added to `result.json`; the standard machine-readable artifacts live beside it
 (`field_report.json`, `cleaning_log.json`, `duplicates.json`, `evidence/…`) so

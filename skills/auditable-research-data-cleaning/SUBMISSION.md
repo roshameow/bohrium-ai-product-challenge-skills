@@ -27,9 +27,10 @@ the explicit cleaning workorder, then performs all five required cleanings:
 
 - **missing / censored**: classifies `missing`, `not_detected`, `below_lod`,
   `over_range`, `invalid_sentinel` and a true `0` as distinct kinds; **never
-  imputes**; a workorder that asks for imputation is refused with
-  `IMPUTATION_REFUSED` because an aggregate transcription carries no raw
-  observations a population statistic could use;
+  imputes**; a workorder that asks for imputation is answered with the
+  `mark_only` alternative and disclosed as `IMPUTATION_NOT_PERFORMED`, because an
+  aggregate transcription carries no raw observations a population statistic
+  could use;
 - **outliers / QC**: applies the case's declared bounds, flags violations and
   keeps them by default; caps or excludes only when the workorder explicitly
   says so and a bound exists;
@@ -41,7 +42,7 @@ the explicit cleaning workorder, then performs all five required cleanings:
   bytes, coerces numbers/dates/booleans, and converts units losslessly with the
   original value, factor and rule source (case rules first, built-in SI second);
 - **quality report**: a field-level report whose counts are recomputed from the
-  delivered rows; `validate` fails if they ever disagree.
+  delivered rows; `validate` re-derives them and reports any disagreement.
 
 `result.json` keeps the exact `case_id` and every field of the case's own
 `output_contract` (json-schema, array-schema, fields-dict, field-list, flat or
@@ -64,12 +65,12 @@ the supplied fixture:
 | censoring | `<0.01` read as `0.01` or dropped | `below_lod` kind, threshold logged |
 | sentinel | `-999` read as a real value | `invalid_sentinel`, flagged, kept |
 | duplicates | only byte-identical rows removed | normalised key `S-001`/`S-003` grouped; conflicts listed |
-| units | value copied, unit dropped | `µg/mL → mg/L` factor 1.0 recorded; unknown unit refused |
+| units | value copied, unit dropped | `µg/mL → mg/L` factor 1.0 recorded; unknown unit kept + flagged |
 | QC | silent IQR deletion | declared bounds only; out-of-range flagged + kept |
-| report | prose | 8 counts/field recomputed; `validate` enforces equality |
-| ambiguity | silently guessed | `AMBIGUOUS_*` issue; run stays `partial` |
+| report | prose | 8 counts/field recomputed; `validate` re-derives and reports drift |
+| ambiguity | silently guessed | `AMBIGUOUS_*` disclosure with the applied reading |
 
-Verified locally (see `VALIDATION.md`): 61/61 behaviour checks, resource guard
+Verified locally (see `VALIDATION.md`): 73/73 behaviour checks, resource guard
 completing a 10-file / 25 000-row corpus at ≈65 MB peak RSS in ≈2 s under a
 200 MB / 30 s budget, package validator clean, and a `validate` pass that proves
 report↔table equality, conversion provenance, no imputation and byte-identical

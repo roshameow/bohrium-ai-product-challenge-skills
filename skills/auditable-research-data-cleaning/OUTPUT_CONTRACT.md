@@ -20,7 +20,7 @@ Standard artifacts (always written, regardless of contract):
 | `duplicates.json` | duplicate groups, keeper, conflicting fields |
 | `unit_conversions.json` | each conversion with original value, factor, rule source |
 | `qc_report.json` | QC flags with bound, violation and action |
-| `issues.json` | anomalies, refusals, ambiguities, unmapped fields |
+| `issues.json` | disclosures, policy conflicts and gaps, each with `kind` |
 | `contract_mapping.json` | per-field route/type/presence receipt |
 | `evidence/inventory.json` | tables, columns, storage faults, issue count |
 | `evidence/raw_snapshot.json` | the untouched source rows |
@@ -83,13 +83,37 @@ Operation vocabulary: `unit_convert`, `unit_conversion_refused`, `flag_missing`,
 ```
 
 Only edit values justifiable from the dictionary/workorder. `missing_policy` of
-`imputation_requested` is treated as a refusal, not a licence to impute. The
-file is created with the resolved defaults by `prepare`; `finalize` re-runs with
-the author's values and records each change under `policy.evidence`.
+`imputation_requested` is recorded as `IMPUTATION_NOT_PERFORMED` and the
+`mark_only` alternative is applied — never a licence to impute. The file is
+created with the resolved defaults by `prepare`; `finalize` re-runs with the
+author's values and records each change under `policy.evidence`.
 
-## 3. Status semantics
+## 3. Status semantics (pruned model)
 
-- `complete` — read, coerced, report consistent, validate passes.
-- `partial` — a disagreement, ambiguity, refusal, missing dictionary, or
-  unmapped required contract field.
-- `failed` — no table, or no decision-useful result.
+Only a genuine gap in the declared contract reduces completeness; a caveat that
+was detected, applied and recorded is a *disclosure*.
+
+- `complete` — every declared contract field carries content derived from the
+  supplied materials. Caveats (ambiguity, unparseable cell, missing dictionary,
+  absent `unit_rules`, refused/impossible conversion, unhonourable workorder
+  directive) are listed in `issues` with `kind = disclosure|policy_conflict`.
+- `partial` — a declared field is `null` because its value cannot be derived at
+  all (`UNMAPPED_REQUIRED_FIELD`, `kind = gap`), or a readable case had no
+  locatable table (`NO_TABLES`).
+- `failed` — no readable case input; the contract is emitted empty.
+
+Every issue carries `kind` and `status_reason` in the run record explains the
+outcome in one sentence (`REPORT.md`, `evidence/inventory.json`).
+
+## 4. Contract routing
+
+A contract field name is resolved to a semantic route (ordered, specific-first:
+`case_id`, `cleaning_log`, `field_report`, `cleaned_table`, `duplicates`,
+`unit_conversions`, `qc_report`, `issues`, `provenance`, `status`, `notes`,
+`refusals`/`gaps`). `notes` yields a factual narrative built from the computed
+counts. A name with no route still gets content when its declared type allows
+one (`string` → the narrative, `array` → `[]`, `object` → `{}`) and is flagged
+`BEST_EFFORT_FIELD`; only an underivable `number`/`integer`/`boolean` stays
+`null`. A structured payload under a declared `string` key is serialised to
+faithful JSON text rather than dropped. `contract_mapping.json` records route,
+declared type, presence, `best_effort` and `type_ok` for every field.

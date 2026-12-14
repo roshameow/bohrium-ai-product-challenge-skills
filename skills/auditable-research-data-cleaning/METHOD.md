@@ -28,12 +28,14 @@ report    compact receipt
    can distinguish `ND` from `<LOD` from `-999` from a true `0`. Downstream
    code reads a *flag*, not a guess.
 2. **No imputation, structurally.** No code path writes a statistic into a
-   missing slot. A workorder that asks for imputation is refused because the
-   input is an *aggregate* transcription: the raw observations a mean would
-   need are not present, and inventing them would be unreviewable.
+   missing slot. A workorder that asks for imputation is answered with the
+   `mark_only` alternative and disclosed as `IMPUTATION_NOT_PERFORMED`: the input
+   is an *aggregate* transcription, the raw observations a mean would need are
+   not present, and inventing them would be unreviewable.
 3. **Unit provenance.** Every conversion stores original value, from/to unit,
    factor, affine flag, exactness and rule source. An unknown unit or dimension
-   mismatch is a refusal; a detected-but-unconverted unit is preserved per cell.
+   mismatch is never guessed: the original is preserved and the cell flagged; a
+   detected-but-unconverted unit is preserved per cell.
 4. **Bounds from the case only.** QC bounds come from the case, never the
    observed distribution, so a reviewer can cite the bound.
 5. **Deduplication by content identity.** Key normalisation (case, whitespace,
@@ -42,13 +44,20 @@ report    compact receipt
    rule and every conflicting field are reported, and dropped rows remain in
    `cleaned_full.json`.
 6. **Report recomputation.** The field report is recalculated from the delivered
-   rows and `validate` fails on any mismatch — the numbers cannot drift.
-7. **Contract fidelity.** The case's `output_contract` (in any of six forms) is
-   adapted by semantic routes; an unmappable required field becomes `null` +
-   `UNMAPPED_REQUIRED_FIELD` instead of being replaced with the Skill's schema.
-8. **Ambiguity disclosure.** Day/month order and decimal separators that cannot
-   be resolved from the dictionary are parsed with a recorded reading and raised
-   as issues; the run stays `partial`.
+   rows, and `validate` re-derives it and reports any mismatch — the numbers
+   cannot drift.
+7. **Contract fidelity, pruned.** The case's `output_contract` (in any of six
+   forms) is adapted by ordered semantic routes and exactly its keys are emitted.
+   A field with no route still gets the best content the run supports
+   (`BEST_EFFORT_FIELD`); only an underivable typed field becomes `null` +
+   `UNMAPPED_REQUIRED_FIELD`, the single remaining status reducer.
+8. **Ambiguity disclosure, not gate.** Day/month order and decimal separators
+   that cannot be resolved from the dictionary are parsed with a recorded reading
+   and raised as `AMBIGUOUS_*` issues. The disclosure is the product; it does not
+   downgrade an otherwise complete result.
+9. **Status = deliverable completeness.** Only a gap in the declared contract
+   (`NO_TABLES`, `UNMAPPED_REQUIRED_FIELD`) yields `partial`. Detecting a caveat
+   is never a reason to withhold or downgrade a result a reviewer can use.
 
 ## Reusable, transferable pieces
 

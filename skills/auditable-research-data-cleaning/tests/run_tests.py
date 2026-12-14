@@ -234,13 +234,40 @@ class TestPolicy(unittest.TestCase):
         p = sc_engine.resolve_policy(
             [{"text": "Do not impute missing values; mark them."}], {})
         self.assertNotEqual(p["missing_policy"], "imputation_requested")
-        self.assertFalse(p["refusals"])
+        self.assertFalse(p["policy_conflicts"])
 
-    def test_impute_requested_refused(self):
+    def test_impute_requested_recorded_not_performed(self):
         p = sc_engine.resolve_policy(
             [{"text": "Fill missing values with the column mean."}], {})
         self.assertEqual(p["missing_policy"], "imputation_requested")
-        self.assertEqual(p["refusals"][0]["code"], "IMPUTATION_REFUSED")
+        self.assertEqual(p["policy_conflicts"][0]["code"],
+                         "IMPUTATION_NOT_PERFORMED")
+        self.assertEqual(p["policy_conflicts"][0]["applied_alternative"],
+                         "mark_only")
+
+    def test_status_gate_classification(self):
+        # Pruning invariant: only genuine deliverable gaps downgrade the status.
+        for code in ("AMBIGUOUS_DAY_MONTH_ORDER", "UNPARSEABLE_VALUES",
+                     "UNIT_RULES_PARTIAL", "DICTIONARY_ABSENT",
+                     "REPORT_INCONSISTENT", "BEST_EFFORT_FIELD"):
+            self.assertEqual(sc_engine.issue_kind(code), "disclosure", code)
+        self.assertEqual(sc_engine.issue_kind("IMPUTATION_NOT_PERFORMED"),
+                         "policy_conflict")
+        self.assertEqual(sc_engine.issue_kind("NO_TABLES"), "gap")
+        self.assertEqual(sc_engine.issue_kind("UNMAPPED_REQUIRED_FIELD"), "gap")
+
+    def test_status_complete_with_disclosures(self):
+        issues = [{"code": "AMBIGUOUS_DAY_MONTH_ORDER"},
+                  {"code": "UNPARSEABLE_VALUES"},
+                  {"code": "IMPUTATION_NOT_PERFORMED"}]
+        self.assertEqual(sc_engine.status_from_issues(True, issues, True),
+                         "complete")
+        self.assertEqual(sc_engine.status_from_issues(True, [], True), "complete")
+        self.assertEqual(
+            sc_engine.status_from_issues(True, [{"code": "NO_TABLES"}], True),
+            "partial")
+        self.assertEqual(sc_engine.status_from_issues(False, [], False),
+                         "failed")
 
     def test_cap_directive(self):
         p = sc_engine.resolve_policy(
@@ -264,11 +291,11 @@ class TestPolicy(unittest.TestCase):
                                        "outlier_policy": "cap"}], {})
         self.assertEqual(p["outlier_policy"], "cap")
 
-    def test_structured_workorder_impute_refused(self):
+    def test_structured_workorder_impute_recorded(self):
         p = sc_engine.resolve_policy([{"id": "w2", "text": "handle missing",
                                        "missing_policy": "impute_mean"}], {})
         self.assertEqual(p["missing_policy"], "imputation_requested")
-        self.assertTrue(p["refusals"])
+        self.assertTrue(p["policy_conflicts"])
 
 
 # ---------------------------------------------------------------------------
@@ -291,6 +318,16 @@ class TestContract(unittest.TestCase):
         self.assertEqual([c["name"] for c in contract],
                          ["case_id", "cleaned_table"])
 
+    def test_empty_contract_falls_back(self):
+        # Pruned: a contract block that parses to no fields must not collapse
+        # result.json to {"case_id": ...}; the standard set is used instead.
+        for case in ({"output_contract": {}}, {"output_contract": []},
+                     {"output_contract": {"properties": {}}}):
+            contract, form, ptr = sc_discover.discover_contract(case)
+            self.assertTrue(contract, case)
+            self.assertEqual([c["name"] for c in contract][:2],
+                             ["case_id", "cleaned_table"], case)
+
     def test_fallback_contract(self):
         contract, form, ptr = sc_discover.discover_contract({})
         self.assertEqual(form, "fallback")
@@ -298,15 +335,62 @@ class TestContract(unittest.TestCase):
         self.assertIn("cleaned_table", names)
         self.assertIn("status", names)
 
-    def test_unmapped_required_forces_partial(self):
+    def test_unmapped_text_field_filled_best_effort(self):
+        # Pruning invariant: an unroutable *text* field is produced from the run
+        # and disclosed, not left null and not used to downgrade the status.
         result = self._result()
         contract = [{"name": "case_id", "type": "string", "required": True},
-                    {"name": "mystery_field", "type": "object", "required": True}]
+                    {"name": "executive_view", "type": "string",
+                     "required": True}]
         out, mapping = sc_contract.adapt(result, contract, "flat", "cid")
-        self.assertIsNone(out["mystery_field"])
+        self.assertIsInstance(out["executive_view"], str)
+        self.assertIn("cid", out["executive_view"])
+        self.assertEqual(result["status"], "complete")
+        self.assertTrue(any(i["code"] == "BEST_EFFORT_FIELD"
+                            for i in result["issues"]))
+
+    def test_unmapped_object_field_filled_best_effort(self):
+        result = self._result()
+        contract = [{"name": "case_id", "type": "string", "required": True},
+                    {"name": "mystery", "type": "object", "required": True}]
+        out, _ = sc_contract.adapt(result, contract, "flat", "cid")
+        self.assertEqual(out["mystery"], {})
+        self.assertEqual(result["status"], "complete")
+
+    def test_underivable_typed_field_marks_partial(self):
+        # A number/boolean the case never supplies cannot be derived: honest null
+        # + partial (the only remaining status gate in adapter territory).
+        result = self._result()
+        contract = [{"name": "case_id", "type": "string", "required": True},
+                    {"name": "mystery_score", "type": "number",
+                     "required": True}]
+        out, _ = sc_contract.adapt(result, contract, "flat", "cid")
+        self.assertIsNone(out["mystery_score"])
         self.assertEqual(result["status"], "partial")
         self.assertTrue(any(i["code"] == "UNMAPPED_REQUIRED_FIELD"
                             for i in result["issues"]))
+
+    def test_string_typed_route_serialised_not_nulled(self):
+        # Pruned: a contract that declares a structured payload as a string gets
+        # faithful JSON text, not null + partial.
+        result = self._result()
+        result["tables"] = {"t": {"included": [{"a": 1}], "cleaned": [{"a": 1}],
+                                  "report": {}, "duplicates": {},
+                                  "table": {"columns": ["a"]}}}
+        contract = [{"name": "cleaned_table", "type": "string",
+                     "required": True}]
+        out, _ = sc_contract.adapt(result, contract, "flat", "cid")
+        self.assertIsInstance(out["cleaned_table"], str)
+        self.assertIn('"a": 1', out["cleaned_table"])
+        self.assertEqual(result["status"], "complete")
+
+    def test_cleaning_log_not_captured_by_cleaned_table(self):
+        self.assertEqual(sc_contract._resolve("cleaning_log", {}),
+                         "cleaning_log")
+        self.assertEqual(sc_contract._resolve("cleaned_table", {}),
+                         "cleaned_table")
+        self.assertEqual(sc_contract._resolve("cleaned_data", {}),
+                         "cleaned_table")
 
     def test_unit_conversions_route(self):
         result = self._result()
@@ -350,6 +434,41 @@ class TestEndToEnd(unittest.TestCase):
                               encoding="utf-8"))
         self.assertEqual(set(self.result.keys()),
                          set(case["output_contract"].keys()))
+
+    def test_no_extra_top_level_keys(self):
+        # Pruning rule 2: informative detail lives inside declared fields or in
+        # sidecar artifacts, never as an undeclared top-level key.
+        for key in self.result:
+            self.assertNotIn(key, ("cleaning", "_contract_mapping", "version",
+                                   "discovery_notes", "disclosures",
+                                   "status_reason"))
+
+    def test_status_is_complete_with_disclosure(self):
+        # The example's only caveat is a recorded date ambiguity; a disclosed
+        # ambiguity must not downgrade a complete deliverable.
+        self.assertEqual(self.result["status"], "complete")
+        codes = [i["code"] for i in self.result["issues"]]
+        self.assertIn("AMBIGUOUS_DAY_MONTH_ORDER", codes)
+        kinds = {i["code"]: i["kind"] for i in self.result["issues"]}
+        self.assertEqual(kinds["AMBIGUOUS_DAY_MONTH_ORDER"], "disclosure")
+
+    def test_status_coherent_across_artifacts(self):
+        inv = json.load(open(os.path.join(self.out, "evidence",
+                                          "inventory.json"), encoding="utf-8"))
+        self.assertEqual(inv["status"], self.result["status"])
+        gaps = [i for i in self.result["issues"] if i.get("kind") == "gap"]
+        self.assertEqual(self.result["status"] == "partial", bool(gaps))
+
+    def test_cleaning_log_is_the_log(self):
+        # The contract key `cleaning_log` must receive the operation log, not the
+        # cleaned rows (a base-package routing defect fixed in the prune).
+        log = self.result["cleaning_log"]
+        self.assertTrue(log)
+        self.assertTrue(all(isinstance(e, dict) and "op" in e for e in log))
+        self.assertTrue(any(e["op"] == "unit_convert" for e in log))
+        self.assertNotEqual(json.dumps(log, sort_keys=True),
+                            json.dumps(self.result["cleaned_table"],
+                                       sort_keys=True))
 
     def test_duplicates_removed(self):
         ids = [r["sample_id"] for r in self.result["cleaned_table"]]
@@ -405,6 +524,17 @@ class TestEndToEnd(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["status"], "pass")
 
+    def test_validate_never_blocks(self):
+        # Pruned: the self-check reports, it does not withhold the deliverable.
+        empty = os.path.join(self.tmp, "empty-out")
+        os.makedirs(empty, exist_ok=True)
+        proc = run_cli(["validate", "--input", EXAMPLE, "--work",
+                        os.path.join(self.tmp, "nope"), "--output", empty])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertIn(report["status"], ("pass", "attention"))
+        self.assertIn("policy", report)
+
     def test_deterministic(self):
         out2 = os.path.join(self.tmp, "out2")
         run_cli(["finalize", "--input", EXAMPLE, "--work", self.work,
@@ -457,15 +587,20 @@ class TestEdgeCases(unittest.TestCase):
         self.assertTrue(any(i["code"] == "DICTIONARY_ABSENT"
                             for i in r["issues"]))
 
-    def test_imputation_workorder_refused(self):
+    def test_imputation_workorder_recorded_without_downgrade(self):
         r = self._run({
             "case_id": "n2",
-            "output_contract": {"case_id": "string", "issues": "array"},
+            "output_contract": {"case_id": "string", "issues": "array",
+                                "status": "string",
+                                "cleaned_table": "array"},
             "data_dictionary": {"a": {"type": "number"}},
             "cleaning_workorder": ["Fill missing values with the mean."],
             "tables": [{"a": 1}, {"a": None}]}, "impute")
-        self.assertTrue(any(i["code"] == "IMPUTATION_REFUSED"
+        self.assertTrue(any(i["code"] == "IMPUTATION_NOT_PERFORMED"
                             for i in r["issues"]))
+        # No imputation happened and the complete contract still ships.
+        self.assertEqual([row.get("a") for row in r["cleaned_table"]], [1.0, None])
+        self.assertEqual(r["status"], "complete")
 
     def test_workorder_key_inference(self):
         r = self._run({

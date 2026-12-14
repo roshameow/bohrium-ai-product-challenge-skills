@@ -22,7 +22,8 @@ mojibake, mixed units, censored and missing values, near-duplicate rows — into
 an **analysis-ready table plus a rule/evidence bundle** that a reviewer can
 replay field by field. The pipeline never imputes and never silently resolves an
 ambiguity; where the dictionary or workorder cannot support a decision it
-refuses machine-readably.
+records the alternative it applied, in machine-readable form, and still delivers
+the complete result.
 
 The engine is standard-library-only, offline and deterministic: identical input
 and decisions produce a byte-identical `result.json`.
@@ -39,10 +40,13 @@ and decisions produce a byte-identical `result.json`.
 | Dependencies | Python 3.9+ standard library only; no network, no third-party packages |
 | Determinism | byte-identical `result.json` for identical input + decisions |
 
-`/app/output/result.json` keeps the exact `case_id` and **every field of the
-case's own `output_contract`**. A declared field that no supplied source can
-populate stays `null` and forces `status = partial`; the Skill never substitutes
-its own schema and never fabricates a value.
+`/app/output/result.json` keeps the exact `case_id` and **exactly the fields of
+the case's own `output_contract`** — no extra top-level keys. A declared field is
+always produced when its value can be derived from the run (a text field gets a
+factual narrative, an array/object gets its natural container) and is flagged
+`BEST_EFFORT_FIELD`. Only a field whose declared type cannot be derived at all
+stays `null`; that is the one remaining `status = partial` in the adapter. The
+Skill never substitutes its own schema and never fabricates a value.
 
 ## The five cleaning concerns (all explicit)
 
@@ -64,7 +68,7 @@ its own schema and never fabricates a value.
    table second) with the original value, from/to unit, factor and exactness.
 5. **Quality report** — a field-level report (present/missing/sentinel/censored/
    unparseable/out-of-range/converted counts, missing rate) is recomputed from
-   the cleaned table and `validate` fails if the two disagree.
+   the cleaned table, and `validate` re-derives it and reports any disagreement.
 
 ## Protocol (inspect → prepare → [author] → finalize → validate → report)
 
@@ -85,7 +89,7 @@ python3 "$CLEAN" prepare --input /input --work /app/work/cleaning --output /app/
 # 3. regenerate with the author decisions and adapt to the exact contract
 python3 "$CLEAN" finalize --input /input --work /app/work/cleaning --output /app/output
 
-# 4. re-check consistency, provenance, no-imputation and determinism (fail closed)
+# 4. re-check consistency, provenance, no-imputation and determinism (advisory)
 python3 "$CLEAN" validate --input /input --work /app/work/cleaning --output /app/output
 
 # 5. print a compact receipt
@@ -125,18 +129,21 @@ Embedded record arrays and `.csv`/`.tsv` files are both supported; referenced
 2. Preserve the exact `case_id` and every declared `output_contract` field.
 3. **Never impute.** Aggregate transcriptions do not carry the raw observations
    a population statistic would need. A workorder that asks for imputation is
-   refused with `IMPUTATION_REFUSED`.
+   answered with the `mark_only` alternative and disclosed as
+   `IMPUTATION_NOT_PERFORMED` (`kind = policy_conflict`); the values are marked,
+   never invented, and the result is still delivered.
 4. Keep `missing`, `not_detected`, `below_lod`, `over_range`, `invalid_sentinel`
    and a true `0` as distinct kinds; a true zero is never treated as missing.
 5. A unit conversion must cite a rule (case rule or built-in SI) and keep the
-   original value and factor. An unknown unit or a dimension mismatch is refused
-   (`unit_conversion_unsupported`), not guessed.
+   original value and factor. An unknown unit or a dimension mismatch is not
+   guessed: the original value is preserved and the cell is flagged
+   `unit_conversion_unsupported`.
 6. Deduplicate only by a declared or workorder-named primary key; normalise
    case/whitespace/units/dates before comparing. Never invent a key.
 7. Only cap or exclude an out-of-range value when the workorder explicitly says
    so *and* a bound exists; otherwise flag and keep it.
-8. The quality report is recomputed from the cleaned table; `validate` fails
-   closed on any disagreement.
+8. The quality report is recomputed from the cleaned table; `validate` re-derives
+   it and reports any disagreement as a defect (it never discards the result).
 9. Ambiguous tokens (day/month order, decimal separator) are disclosed as
    issues, never silently resolved.
 10. Never modify or delete an input file. The raw snapshot is preserved and all
@@ -144,13 +151,23 @@ Embedded record arrays and `.csv`/`.tsv` files are both supported; referenced
 
 ## Status policy
 
-- `complete` — tables found, values coerced, report consistent, `validate` passes.
-- `partial` — a disagreement, an ambiguous token, a refused conversion, a
-  missing dictionary, an unmapped required contract field, or an open refusal.
-- `failed` — no data table could be read or no decision-useful result is possible.
+Only a genuine hole in the declared contract reduces completeness. A caveat that
+was detected, applied and recorded is a **disclosure** and ships inside a
+complete result.
 
-A refusal is not a failure: a well-scoped `IMPUTATION_REFUSED` or
-`unit_conversion_unsupported` is an honest outcome.
+- `complete` — every declared contract field carries content derived from the
+  supplied materials. Ambiguities, unparseable cells, a missing dictionary, an
+  absent `unit_rules` block, an impossible conversion and an unhonourable
+  workorder directive are listed in `issues` with `kind` (`disclosure` /
+  `policy_conflict`).
+- `partial` — a declared field is `null` because its value cannot be derived at
+  all (`UNMAPPED_REQUIRED_FIELD`), or a readable case had no locatable table
+  (`NO_TABLES`).
+- `failed` — no readable case input (empty directory, unparseable `case.json`);
+  the contract is emitted empty with an explicit limit note.
+
+`issues[].kind` and the `status_reason` in `REPORT.md` /
+`evidence/inventory.json` say exactly which of these applies.
 
 ## Resource bounds
 
@@ -172,15 +189,17 @@ python3 /skills/weekly-skill/tests/validate_package.py   # packaging limits and 
 
 | Condition | Handling |
 |---|---|
-| Empty input / no table | `status = failed`, `NO_TABLES`, no traceback |
-| Malformed `case.json` | read what is readable; `case_json_invalid` note; fail closed |
-| No dictionary | coercion limited to auto-detected types; `DICTIONARY_ABSENT` |
-| Workorder asks to impute | `IMPUTATION_REFUSED`; values marked, not invented |
+| Empty input / no table | empty contract + `NO_TABLES`; `failed` if nothing was readable, else `partial` |
+| Malformed `case.json` | read what is readable; `case_json_invalid` note |
+| No dictionary | coercion limited to auto-detected types; `DICTIONARY_ABSENT` (disclosure) |
+| Workorder asks to impute | `IMPUTATION_NOT_PERFORMED`; `mark_only` applied; not downgraded |
 | Unknown unit / dimension mismatch | `unit_conversion_unsupported`; original kept |
 | No declared primary key | only exact-content duplicates reported; `duplicate_key_absent` |
 | All-null column | reported with `missing_rate = 1.0`; not dropped silently |
-| Ambiguous date / decimal | disclosed as an `AMBIGUOUS_*` issue |
-| Contract field with no source | `null` + `UNMAPPED_REQUIRED_FIELD`; `status = partial` |
+| Ambiguous date / decimal | disclosed as an `AMBIGUOUS_*` issue; reading recorded |
+| Contract field with a routable-ish type | filled from the run + `BEST_EFFORT_FIELD` |
+| Contract field whose type cannot be derived | `null` + `UNMAPPED_REQUIRED_FIELD`; `partial` |
+| Empty/unparsable `output_contract` block | standard field set used; `result.json` never collapses to `case_id` alone |
 
 Full rules: `references/cleaning-rules.md`, `references/fault-catalog.md`,
 `references/unit-and-qc.md`, `references/contract-adaptation.md`,

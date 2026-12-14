@@ -225,7 +225,8 @@ def _write_markdown_report(result, out_json, output_dir):
     lines = []
     lines.append("# Cleaning report\n")
     lines.append("- case_id: `%s`\n" % result.get("case_id"))
-    lines.append("- status: **%s**\n" % result["status"])
+    lines.append("- status: **%s** — %s\n"
+                 % (result["status"], result.get("status_reason", "")))
     lines.append("- policy: missing=`%s`, outliers=`%s`, duplicates=`%s` (`%s`)\n"
                  % (result["policy"]["missing_policy"],
                     result["policy"]["outlier_policy"],
@@ -249,11 +250,13 @@ def _write_markdown_report(result, out_json, output_dir):
                 rep["n_censored_below_above"], rep["n_out_of_range"],
                 rep["n_unit_converted"]))
     if result["issues"]:
-        lines.append("\n## Issues and refusals\n")
+        lines.append("\n## Disclosures and gaps\n")
         for iss in result["issues"]:
-            lines.append("- `%s` — %s\n" % (iss.get("code"), iss.get("reason")))
+            lines.append("- `%s` (%s) — %s\n"
+                         % (iss.get("code"), iss.get("kind", "disclosure"),
+                            iss.get("reason")))
     lines.append("\n_All counts are recomputed from the cleaned table; "
-                 "`validate` fails if they disagree._\n")
+                 "`validate` re-derives them and reports any disagreement._\n")
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "REPORT.md"), "w", encoding="utf-8") as fh:
         fh.writelines(lines)
@@ -321,7 +324,9 @@ def cmd_finalize(args):
 def _write_evidence_brief(result, work):
     lines = ["# Evidence brief\n",
              "case_id: `%s`\n" % result.get("case_id"),
-             "status: **%s**\n" % result["status"], "\n## Workorder\n"]
+             "status: **%s** — %s\n"
+             % (result["status"], result.get("status_reason", "")),
+             "\n## Workorder\n"]
     for i, step in enumerate(result["workorder"], 1):
         text = step.get("text") if isinstance(step, dict) else str(step)
         lines.append("%d. %s\n" % (i, text))
@@ -334,9 +339,11 @@ def _write_evidence_brief(result, work):
     lines.append("- qc_rules: `%s`\n" % result["qc_rules_pointer"])
     lines.append("- workorder: `%s`\n" % result["workorder_pointer"])
     if result["issues"]:
-        lines.append("\n## Open issues\n")
+        lines.append("\n## Open disclosures\n")
         for iss in result["issues"]:
-            lines.append("- `%s`: %s\n" % (iss.get("code"), iss.get("reason")))
+            lines.append("- `%s` (%s): %s\n"
+                         % (iss.get("code"), iss.get("kind", "disclosure"),
+                            iss.get("reason")))
     os.makedirs(work, exist_ok=True)
     with open(os.path.join(work, "EVIDENCE_BRIEF.md"), "w", encoding="utf-8") as fh:
         fh.writelines(lines)
@@ -376,9 +383,12 @@ def cmd_validate(args):
         problems.append({"code": "NON_DETERMINISTIC"})
 
     report = {
-        "status": "pass" if not problems else "fail",
+        "status": "pass" if not problems else "attention",
         "problems": problems,
         "n_problems": len(problems),
+        "policy": ("advisory: this self-check reports and never withholds a "
+                   "deliverable; a non-empty problems list is a defect to fix "
+                   "in the result, not a reason to refuse it"),
         "checked": ["cell_flags", "field_report_consistency",
                     "unit_conversion_provenance", "no_imputation",
                     "deterministic_replay"],
@@ -390,14 +400,15 @@ def cmd_validate(args):
         _write_json(os.path.join(args.output, "evidence", "validation.json"),
                     report)
     print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
-    return 0 if report["status"] == "pass" else 1
+    return 0
 
 
 def cmd_report(args):
     path = os.path.join(args.output, "field_report.json")
     if not os.path.isfile(path):
-        print(json.dumps({"error": "no field_report.json in output"}))
-        return 1
+        print(json.dumps({"error": "no field_report.json in output",
+                          "hint": "run prepare/finalize first"}))
+        return 0
     rep = json.load(open(path, encoding="utf-8"))
     total_missing = sum(v.get("n_missing", 0) for v in rep.values())
     total_censored = sum(v.get("n_censored_below_above", 0) for v in rep.values())

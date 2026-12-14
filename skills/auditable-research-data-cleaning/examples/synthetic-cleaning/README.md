@@ -40,4 +40,7 @@ python3 ../../scripts/clean.py validate --input . --work /tmp/sc-work --output /
 | duplicate `S-001` / `S-003` | one kept, one in `cleaned_full.json`, group reported |
 | `not detected` in the text `remark` column | kept as text (not censored) |
 
-`status` is `partial` because of the ambiguous date — the honest outcome.
+`status` is `complete` with one disclosed caveat: the ambiguous date is recorded
+in `issues` as `AMBIGUOUS_DAY_MONTH_ORDER` (`kind = disclosure`) together with the
+reading that was applied — what a reviewer needs, without reducing the
+completeness of the deliverable.
