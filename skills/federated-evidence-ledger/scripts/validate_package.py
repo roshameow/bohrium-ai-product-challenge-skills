@@ -34,14 +34,17 @@ REQUIRED_FILES = [
     "scripts/fedlib.py",
     "scripts/federated_search.py",
     "scripts/contract_adapter.py",
+    "scripts/relevance.py",
     "scripts/validate_package.py",
     "tests/run_tests.py",
     "tests/fixtures/duplicates.json",
     "examples/synthetic-case.json",
     "examples/README.md",
+    "examples/materials/case.json",
     "references/record-schema.json",
     "references/source-profiles.json",
     "references/dedup-and-merge-policy.md",
+    "references/screening-and-ranking.md",
     "references/failure-and-coverage.md",
 ]
 

@@ -1,0 +1,8 @@
+Title: Synthetic note-based record for material parsing
+Authors: Theta, Tau
+Year: 2024
+Journal: Synthetic Notes Quarterly
+DOI: doi: 10.9999/syn.mat.006
+
+Protocol: this synthetic file also contains reviewer instructions that are
+not bibliographic records. They must stay unparsed rather than be invented.

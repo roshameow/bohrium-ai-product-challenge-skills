@@ -88,6 +88,12 @@ SEMANTIC_ALIASES = {
     "artifacts": "artifacts",
     "files": "artifacts",
     "outputs": "artifacts",
+    "provenanceledger": "provenance_ledger",
+    "ledger": "provenance_ledger",
+    "evidencechain": "provenance_ledger",
+    "materials": "materials",
+    "inputs": "materials",
+    "filesread": "materials",
     "researchquestion": "research_question",
     "question": "research_question",
     "imports": "imports",
@@ -114,7 +120,27 @@ SEMANTIC_ALIASES = {
     "abstractavailable": "abstract_available",
     "flags": "flags",
     "relations": "relations",
+    "relevance": "relevance",
+    "relevancescore": "relevance",
+    "screening": "screening",
+    "screeningresult": "screening",
+    "screeningdecision": "relevance",
+    "screeningrationale": "relevance",
+    "selectionbasis": "screening",
+    "inclusioncriteria": "screening",
+    "ranking": "ranking",
+    "ranked": "ranking",
+    "rankedcandidates": "ranking",
+    "orderedcandidates": "ranking",
+    "orderedresults": "ranking",
+    "sortorder": "ranking",
+    "sorting": "ranking",
 }
+
+# Keys the adapter may carry into a contract-declared array item even though the
+# item schema does not name them. Only applied when the schema allows
+# additional properties; an explicit ``additionalProperties: false`` wins.
+SUPPLEMENTARY_ITEM_KEYS = ("relevance",)
 
 
 def _ctx_lookup(context):
@@ -179,6 +205,36 @@ def _evidence_list(substantive):
                 "records": src.get("records"), "status": src.get("status")}
         if item not in out:
             out.append(item)
+    # Screening/ranking evidence is appended (never reordered or rewritten):
+    # the reviewer can re-check why a cluster entered or left the candidate set.
+    screening = substantive.get("screening") or {}
+    for entry in screening.get("ranking", {}).get("ordered", []):
+        rel = (screening.get("per_cluster") or {}).get(entry.get("cluster_id")) or {}
+        out.append({
+            "kind": "screening_decision",
+            "cluster_id": entry.get("cluster_id"),
+            "rank": entry.get("rank"),
+            "score": entry.get("score"),
+            "screening_decision": entry.get("screening_decision"),
+            "screening_rationale": rel.get("screening_rationale"),
+            "term_evidence": rel.get("term_evidence") or [],
+            "policy_version": screening.get("screening_version"),
+        })
+    for cid in sorted(screening.get("per_cluster") or {}):
+        rel = screening["per_cluster"][cid]
+        if rel.get("screening_decision") not in ("exclude", "unscored"):
+            continue
+        out.append({
+            "kind": "screening_decision",
+            "cluster_id": cid,
+            "rank": None,
+            "score": rel.get("score"),
+            "screening_decision": rel.get("screening_decision"),
+            "screening_reason": rel.get("screening_reason"),
+            "screening_rationale": rel.get("screening_rationale"),
+            "unmatched_terms": rel.get("unmatched_terms") or [],
+            "policy_version": screening.get("screening_version"),
+        })
     return out
 
 
@@ -202,6 +258,25 @@ def _uncertainty_object(substantive):
         "zero_results": any(u.get("type") == "zero_results"
                             for u in substantive.get("uncertainties", [])),
         "run_issues": substantive.get("run_issues", []),
+        "screening": _screening_uncertainty(substantive),
+        "query_term_omissions": (substantive.get("screening", {})
+                                 or {}).get("omissions", []),
+    }
+
+
+def _screening_uncertainty(substantive):
+    screening = substantive.get("screening") or {}
+    if not screening:
+        return {}
+    return {
+        "defined": (screening.get("query") or {}).get("defined", False),
+        "definition_source": (screening.get("query") or {}).get("definition_source"),
+        "decisions": screening.get("decisions", {}),
+        "borderline_or_unscored": [
+            cid for cid, rel in (screening.get("per_cluster") or {}).items()
+            if rel.get("screening_decision") in ("borderline", "unscored")],
+        "note": screening.get("scope_statement"),
+        "policy_version": screening.get("screening_version"),
     }
 
 
@@ -214,10 +289,27 @@ def _semantic_value(semantic, substantive, context):
     if semantic == "summary":
         return _summary_text(substantive)
     if semantic == "result":
+        screening = substantive.get("screening") or {}
         return {
             "research_question": substantive.get("research_question"),
             "counts": substantive.get("counts"),
             "clusters": substantive.get("clusters", []),
+            "ranked_candidates": (screening.get("ranking") or {}).get("ordered", []),
+            "screening": {
+                "screening_version": screening.get("screening_version"),
+                "query": screening.get("query"),
+                "policy": screening.get("policy"),
+                "decisions": screening.get("decisions"),
+                "ranking": {
+                    "basis": (screening.get("ranking") or {}).get("basis"),
+                    "ordered": (screening.get("ranking") or {}).get("ordered", []),
+                    "note": (screening.get("ranking") or {}).get("note"),
+                },
+                "term_coverage": screening.get("term_coverage", []),
+                "omissions": screening.get("omissions", []),
+                "excluded_or_unscored": screening.get("excluded_or_unscored", []),
+                "scope_statement": screening.get("scope_statement"),
+            },
             "coverage_summary": {
                 "requested_sources": substantive.get("coverage", {}).get(
                     "requested_sources", []),
@@ -226,6 +318,17 @@ def _semantic_value(semantic, substantive, context):
                 "gaps": substantive.get("coverage", {}).get("gaps", []),
             },
         }
+    if semantic == "screening":
+        return substantive.get("screening", {})
+    if semantic == "ranking":
+        return (substantive.get("screening") or {}).get("ranking", {}).get(
+            "ordered", [])
+    if semantic == "relevance":
+        if isinstance(ctx.get("relevance"), dict):
+            return ctx["relevance"]
+        # No per-cluster context (top-level field): expose the screening block so
+        # the declared name still resolves to real computed content.
+        return substantive.get("screening", {})
     if semantic == "candidates":
         return substantive.get("clusters", [])
     if semantic == "cluster_details":
@@ -254,12 +357,33 @@ def _semantic_value(semantic, substantive, context):
     if semantic == "method":
         return ("Normalize source records, plan per-source descriptive queries, "
                 "deduplicate by identifiers then explainable fuzzy scoring, merge "
-                "with per-field winners and alternatives, report bounded coverage, "
-                "and degrade honestly when a source fails.")
+                "with per-field winners and alternatives, screen and rank the "
+                "merged clusters against the declared query terms with per-term "
+                "pointers, report bounded coverage, and degrade honestly when a "
+                "source fails.")
     if semantic == "artifacts":
         return ["result.json", "substantive_result.json", "contract_mapping.json",
-                "query_plans.json", "coverage_report.json", "source_records.jsonl",
-                "clusters.jsonl", "run_manifest.json"]
+                "query_plans.json", "coverage_report.json", "screening.json",
+                "imports.json", "materials.json", "provenance_ledger.jsonl",
+                "source_records.jsonl", "clusters.jsonl", "run_manifest.json"]
+    if semantic == "provenance_ledger":
+        provenance = substantive.get("provenance", {})
+        return {
+            "artifact": provenance.get("artifact", "provenance_ledger.jsonl"),
+            "row_count": provenance.get("row_count", 0),
+            "truncated": provenance.get("truncated", False),
+            "chain": provenance.get("chain", []),
+            "note": provenance.get("note", ""),
+        }
+    if semantic == "materials":
+        return [{
+            "material_id": m.get("material_id"),
+            "path": m.get("path"),
+            "format": m.get("format"),
+            "status": m.get("status"),
+            "records": m.get("records"),
+            "sha256": m.get("sha256"),
+        } for m in substantive.get("materials", [])]
     if semantic == "research_question":
         return substantive.get("research_question")
     if semantic == "imports":
@@ -393,7 +517,8 @@ def coerce(value, types, desc):
     return value, None
 
 
-def map_object(fields, required, context, substantive, path, mapping):
+def map_object(fields, required, context, substantive, path, mapping,
+               deferred=None):
     out = {}
     for name, desc in fields:
         child_path = path + "/" + name
@@ -411,7 +536,7 @@ def map_object(fields, required, context, substantive, path, mapping):
                 nested = map_object(
                     list(child_desc["properties"].items()),
                     child_desc.get("required", []), base, substantive,
-                    child_path, mapping)
+                    child_path, mapping, deferred)
                 # Declared source objects that are absent locally get a clear,
                 # non-fabricated gap object rather than a bare null.
                 for prop_name, prop_desc in child_desc["properties"].items():
@@ -438,13 +563,37 @@ def map_object(fields, required, context, substantive, path, mapping):
                 and child_desc["items"].get("properties"):
             item_desc = child_desc["items"]
             items = value if isinstance(value, list) else ([] if value is None else [value])
+            item_allow_extra = item_desc.get("additionalProperties", True) is not False
             mapped_items = []
             for idx, item in enumerate(items):
                 item_ctx = item if isinstance(item, dict) else {"value": item}
-                mapped_items.append(map_object(
+                mapped_item = map_object(
                     list(item_desc["properties"].items()),
                     item_desc.get("required", []), item_ctx, substantive,
-                    child_path + "/items/%d" % idx, mapping))
+                    child_path + "/items/%d" % idx, mapping, deferred)
+                # A declared item schema describes the minimum the case asks
+                # for. When it permits additional properties, carry the
+                # screening record through so the ranking basis stays attached
+                # to the paper it explains. An explicit
+                # ``additionalProperties: false`` is honoured instead.
+                if item_allow_extra and isinstance(item, dict):
+                    for extra in SUPPLEMENTARY_ITEM_KEYS:
+                        if extra in item and extra not in mapped_item:
+                            mapped_item[extra] = item[extra]
+                            # Deferred so the baseline mapping entries keep
+                            # their original order and indices.
+                            target = deferred if deferred is not None else mapping
+                            target.append({
+                                "path": child_path + "/items/%d/%s" % (idx, extra),
+                                "field": extra,
+                                "resolution": "item_supplementary_passthrough",
+                                "confidence": "high",
+                                "requested_type": [],
+                                "note": ("declared item schema allows additional "
+                                         "properties; screening evidence kept "
+                                         "attached to the record"),
+                            })
+                mapped_items.append(mapped_item)
             value = mapped_items
         else:
             coerced, note = coerce(value, expected_types(child_desc), child_desc)
@@ -538,6 +687,7 @@ def parse_contract(contract):
 
 
 def default_result(substantive):
+    screening = substantive.get("screening") or {}
     return {
         "case_id": substantive.get("case_id"),
         "status": substantive.get("status"),
@@ -545,6 +695,17 @@ def default_result(substantive):
             "research_question": substantive.get("research_question"),
             "counts": substantive.get("counts"),
             "clusters": substantive.get("clusters", []),
+            "ranked_candidates": (screening.get("ranking") or {}).get("ordered", []),
+            "screening": {
+                "screening_version": screening.get("screening_version"),
+                "query": screening.get("query"),
+                "policy": screening.get("policy"),
+                "decisions": screening.get("decisions"),
+                "term_coverage": screening.get("term_coverage", []),
+                "omissions": screening.get("omissions", []),
+                "excluded_or_unscored": screening.get("excluded_or_unscored", []),
+                "scope_statement": screening.get("scope_statement"),
+            },
             "coverage_summary": {
                 "requested_sources": substantive.get("coverage", {}).get(
                     "requested_sources", []),
@@ -560,8 +721,12 @@ def default_result(substantive):
             "substantive_result": "substantive_result.json",
             "coverage_report": "coverage_report.json",
             "query_plans": "query_plans.json",
+            "screening": "screening.json",
+            "provenance_ledger": "provenance_ledger.jsonl",
+            "materials": "materials.json",
             "source_records": "source_records.jsonl",
             "clusters": "clusters.jsonl",
+            "run_manifest": "run_manifest.json",
         },
     }
 
@@ -602,7 +767,11 @@ def adapt_result(substantive, contract):
                 "mapping_status": "unsupported"}
 
     # Top-level context exposes substantive keys; semantic resolution fills the rest.
-    result = map_object(fields, required, substantive, substantive, "", mapping["fields"])
+    deferred = []
+    result = map_object(fields, required, substantive, substantive, "",
+                        mapping["fields"], deferred)
+    if deferred:
+        mapping["fields"].extend(deferred)
 
     # case_id is required by the runtime even if the contract omitted it.
     if "case_id" not in result:

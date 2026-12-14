@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "message": {
+    "total-results": 2,
+    "next-cursor": "synthetic-next-page-cursor",
+    "items": [
+      {
+        "DOI": "https://doi.org/10.9999/SYN.MAT.001. ",
+        "title": ["Synthetic multi-database reconciliation of evidence ledgers"],
+        "author": [
+          {"family": "Alpha", "given": "Ada"},
+          {"family": "Beta", "given": "Bo"}
+        ],
+        "issued": {"date-parts": [[2021, 4, 1]]},
+        "container-title": ["Journal of Synthetic Reconciliation"],
+        "type": "journal-article",
+        "URL": "https://doi.org/10.9999/syn.mat.001",
+        "page": 1
+      },
+      {
+        "DOI": "10.9999/syn.mat.002",
+        "title": ["Synthetic provenance ledger for local snapshots"],
+        "author": [{"family": "Gamma", "given": "Gia"}],
+        "issued": {"date-parts": [[2022]]},
+        "container-title": ["Synthetic Ledger Reports"],
+        "type": "journal-article",
+        "abstract": "Synthetic abstract retained only in the Crossref fixture."
+      }
+    ]
+  }
+}

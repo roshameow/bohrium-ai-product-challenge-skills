@@ -1,0 +1,44 @@
+{
+  "status": "ok",
+  "mode": "reference",
+  "data": {
+    "records": [
+      {
+        "title": "Synthetic cited-by node adjacent to the ledger question",
+        "authors": [
+          {
+            "family": "Zeta",
+            "given": "Zoe"
+          }
+        ],
+        "year": 2022,
+        "venue": "Synthetic Graph Conference",
+        "relation": "cited_by_seed"
+      },
+      {
+        "title": "Synthetic retracted graph node kept visible",
+        "authors": [
+          {
+            "family": "Eta",
+            "given": "Eve"
+          }
+        ],
+        "year": 2019,
+        "publication_type": "retraction",
+        "relation": "references_seed"
+      },
+      {
+        "doi": "10.9999/syn.mat.002",
+        "title": "Synthetic provenance ledger for local snapshots",
+        "authors": [
+          {
+            "family": "Gamma",
+            "given": "Gia"
+          }
+        ],
+        "year": 2022,
+        "relation": "references_seed"
+      }
+    ]
+  }
+}

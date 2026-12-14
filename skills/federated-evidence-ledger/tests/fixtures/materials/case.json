@@ -1,0 +1,60 @@
+{
+  "_synthetic": true,
+  "_note": "Entirely synthetic file-based material fixture. DOIs use the reserved 10.9999 prefix; every title, author, venue and response is invented for interface testing only. Files beside this case.json are real material files, not a pre-extracted answer.",
+  "case_id": "synthetic-materials-001",
+  "research_question": "Which synthetic studies reconcile federated evidence ledgers from local snapshots?",
+  "search_terms": ["federated evidence ledger", "local snapshot"],
+  "year_from": 2019,
+  "year_to": 2024,
+  "requested_sources": ["crossref", "europe_pmc", "publisher", "reference_graph", "pubmed", "datacite_denied", "scopus"],
+  "critical_fields": ["title", "authors", "year", "doi", "venue"],
+  "sources": {
+    "publisher": {
+      "status": "ok",
+      "records": [
+        {
+          "doi": "10.9999/syn.mat.007",
+          "title": "Synthetic inline publisher record supplied in case.json",
+          "authors": [{"family": "Kappa", "given": "Kay"}],
+          "year": 2021,
+          "journal": "Synthetic Inline Reports",
+          "type": "journal-article"
+        }
+      ]
+    }
+  },
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "case_id": {"type": "string"},
+      "run_status": {"type": "string", "enum": ["complete", "partial", "failed"]},
+      "papers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {"type": "string"},
+            "doi": {"type": "string"},
+            "year": {"type": "integer"},
+            "sources": {"type": "array"},
+            "merge_decision": {"type": "string"},
+            "review_status": {"type": "string"},
+            "confidence": {"type": "string"}
+          }
+        }
+      },
+      "coverage": {
+        "type": "object",
+        "properties": {
+          "requested_sources": {"type": "array"},
+          "sources_present": {"type": "array"},
+          "gaps": {"type": "array"}
+        }
+      },
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    },
+    "required": ["case_id", "run_status", "papers", "coverage", "uncertainties", "changes"]
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "status": 403,
+  "error": "synthetic fixture: organizer-local export is not authorized for this source",
+  "records": []
+}
