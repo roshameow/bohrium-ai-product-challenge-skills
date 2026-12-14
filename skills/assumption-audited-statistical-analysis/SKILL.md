@@ -53,11 +53,9 @@ a paper; the topic explicitly excludes those.
 | Determinism | identical input + `spec.json` yield a byte-identical `result.json` |
 
 `result.json` keeps the exact `case_id` and **every field of the real
-`output_contract`**. A declared field that no evidence can populate is left null
-and **disclosed** in `status.disclosures`; only a required field declared with a
-numeric/boolean type (which cannot be filled without inventing a value) keeps
-`partial`. Read the actual `/input/case.json`; a filename or a dataset label is
-not evidence.
+`output_contract`**. A required contract field that no evidence can populate is
+left null and forces `partial`, never invention. Read the actual
+`/input/case.json`; a filename or a dataset label is not evidence.
 
 ## The five-step protocol
 
@@ -129,7 +127,8 @@ records why each earlier candidate was rejected.
 - `analysis_log.json` — a machine-readable, ordered record of every step,
   including the `figures` step;
 - `REPORT.md` — the same numbers as a human-readable report, with the pairwise
-  post hoc table, the figure paths and the reproduction commands.
+  post hoc table, the figure paths, the reproduction commands and an
+  **Exceptions and human confirmation** section.
 
 ### Step 5 — validate
 
@@ -178,6 +177,26 @@ records why each earlier candidate was rejected.
 - **The cleaned table is an artifact, not only a ledger.** `cleaned_data.csv`
   holds the exact rows the statistics were computed on, and its sha256 is
   recorded in `cleaning.clean_table` and `reproducibility.clean_table_sha256`.
+- **The anomaly note covers every class the task names.** `exceptions` carries
+  `missing_values`, `outliers`, `duplicates` (with explicit counts and the
+  column names, zero included), `failed_query` when the source could not be
+  read, `unexplained` for facts the engine cannot settle and
+  `needs_human_confirmation` for the decisions a person must make (undeclared
+  unit, forced test substitution, kept extremes, a column above the missing
+  ceiling, an undetermined practical importance). Each confirmation item states
+  `what`, `why`, `where` and the `action`; the list never changes the status.
+- **The main result block keeps the case's identity and evidence pointers.**
+  `analysis_result` carries `input` (path, sha256, bytes, rows, columns, status),
+  `sources` (one entry per comparison with its `/comparisons/<i>` spec pointer,
+  the declared columns, the dataset hash and the analysed n), `uncertainty` and
+  `exceptions`, so a contract that only asks for `analysis_result` still gets
+  them.
+- **A numeric tail is never a unit.** `42.27311808441355` is one number; only a
+  trailing token with a non-digit character (`25.27 MPa`, `10 m2`) is read as a
+  unit. A genuine unit conflict or an undeclared unit is reported in
+  `exceptions.unexplained` / `needs_human_confirmation`, never guessed. An
+  outlier rule declared on a `"25.27 MPa"` column reads the same numbers, so it
+  is not silently a no-op.
 - **Multiplicity.** Every comparison joins a declared family and receives an
   adjusted p value (Holm, Bonferroni, Hochberg, Benjamini-Hochberg, BY or none).
 - **Statistical vs practical significance.** When the case declares a practical
@@ -185,16 +204,9 @@ records why each earlier candidate was rejected.
   "detectable", "important", "detectable but trivial" and "undetermined". A
   threshold declared for a different calibre of effect size is never silently
   compared.
-- **Refusal is per comparison, not a verdict on the whole run.** Too few
-  observations, a zero-variance group, an unknown column, an unreadable database
-  or a missing dataset are recorded on the affected comparison (`status:
-  refused` + `refusal_reason` + the rejected candidates) and in
-  `exceptions.refusals`. The top-level `status` stays `complete` with the refusal
-  listed under `status.disclosures`, because the rest of the analysis is still
-  delivered; it becomes `refused` only when no descriptive statistic and no
-  comparison could be computed at all (for example an empty or unreadable
-  table). `validate` reports contract problems in `validation.json` and always
-  exits 0.
+- **Refusal.** Too few observations, a zero-variance group, an unknown column, an
+  unreadable database or a missing dataset produce an explicit `refused` status
+  and a reason.
 
 ## Minimal example
 

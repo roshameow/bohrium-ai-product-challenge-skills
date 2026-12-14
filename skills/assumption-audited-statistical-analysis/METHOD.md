@@ -123,8 +123,7 @@ Observational comparisons add the caveat that no causal claim is made.
 
 ## 7. Refusal policy
 
-A refusal is a first-class result on the affected statistic. The engine records
-`refused` (or `partial`) on a comparison instead of fabricating a number when:
+The engine returns `refused` (or `partial`) instead of a fabricated number when:
 
 - the dataset cannot be loaded, the declared column is absent, or a SQLite query
   is missing or fails;
@@ -134,12 +133,8 @@ A refusal is a first-class result on the affected statistic. The engine records
 - no declared candidate test is applicable;
 - a declared analysis column is more than 50% missing.
 
-Each refusal carries a human-readable reason in `exceptions.refusal_reasons`, on
-the comparison (`refusal_reason`, plus the rejected candidates), and in
-`status.disclosures`. The top-level `status` is `complete` as long as any
-descriptive statistic or comparison was computed; it is `refused` only when
-nothing at all could be computed (empty/unreadable table). `validate` reports
-contract problems in `validation.json` and always exits 0.
+Each refusal carries a human-readable reason in `exceptions.refusal_reasons` and
+`status.reasons`.
 
 ## 8. Content artifacts
 
@@ -168,7 +163,53 @@ pairwise table in which every pair carries its own effect size with a 95%
 interval (Hedges' g for the parametric branch; rank-biserial/Cliff's delta for
 the rank branch).
 
-## 9. Determinism
+## 9. Identity, evidence location, anomalies and human confirmation
+
+The task asks every case result to keep the input identity, the main result,
+the evidence location, the run status and the uncertainty, and to cover
+缺失/异常/失败查询/无法解释/人工确认 in the anomaly note.  `analysis_result` and
+`exceptions` therefore carry them explicitly:
+
+- `analysis_result.input` — 输入标识: requested and resolved path, sha256, bytes,
+  rows, columns and load status (plus the table/query for a database source);
+- `analysis_result.sources` — 来源定位: one entry per comparison with the
+  `/comparisons/<i>` spec pointer it was declared at, the data columns that entry
+  reads, the dataset hash, the analysed row count and where the p value and the
+  effect size live;
+- `analysis_result.uncertainty` — 不确定性: point estimate, 95% interval and calibre
+  per comparison, plus the assumption checks behind it;
+- `exceptions.missing_values` / `.outliers` / `.duplicates` — per-class counts and
+  column names, zero included, so silence never reads as "nothing happened";
+- `exceptions.failed_query` — present only when the source could not be read;
+- `exceptions.unexplained` — facts the material cannot settle (a unit conflict, a
+  comparison whose every candidate was rejected, an unreadable source);
+- `exceptions.needs_human_confirmation` — 需要人工确认的环节: an undeclared unit on a
+  continuous column, a test substitution forced by a failed assumption check,
+  kept extreme values, a column above the missing ceiling, an undetermined
+  practical importance, a spec/case_id disagreement, an unreadable source.  Each
+  item carries `what`, `why`, `where` and the `action` a person must take, and
+  `manual_review_required` is true when the list is non-empty.
+
+These entries are *content*, not gates: they are computed from the same ledger,
+profiles and comparisons the statistics already use, and adding one never changes
+`status`, a p value or an interval.  That is pinned by
+`tests/equivalence_vs_base.py`, which compares the whole `result.json` leaf by
+leaf against the previous build.
+
+A unit label is only taken from a suffix that contains a non-digit character:
+`42.27311808441355` is one number, `25.27 MPa` and `10 m2` split.  Without that
+rule the last digit of a long decimal became the unit, which fabricated a
+`unit_conflict` in every purely numeric column and could hand a digit to a unit
+label.  A genuine conflict is a fact about the input and is reported as
+`unexplained` + `needs_human_confirmation` rather than resolved by guessing.
+
+The same split is used by the cleaning rules: an outlier rule declared on a
+column stored as `"25.27 MPa"` text now measures the numbers (and reports what it
+flagged) instead of silently finding no numeric value at all.  The strict numeric
+parse still runs first, so a value the ledger already accepted is used unchanged;
+missing values are still missing and never become a number.
+
+## 10. Determinism
 
 The bootstrap uses a deterministic PRNG seeded by `spec.seed` (default
 20261213), so the same input and spec produce byte-identical `result.json`,

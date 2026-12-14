@@ -478,13 +478,8 @@ def test_contract_shapes():
         json.loads(json.dumps(substantive)), {"format": "json"}, "/output")
     check("descriptive_statistics" in result,
           "unmappable contract keeps the analysis payload")
-    # PRUNED: an unmappable contract *name* no longer downgrades the run; the
-    # whole analysis is present, so the run stays complete and discloses the gap.
-    eq(result["status"]["state"], "complete",
-       "unmappable contract keeps the run complete")
-    check(any("output_contract" in str(d) for d in
-              result["status"].get("disclosures", [])),
-          "unmappable contract is disclosed")
+    eq(result["status"]["state"], "partial",
+       "unmappable contract is reported as partial")
     eq(mapping.get("_declared_unmapped"), ["format"],
        "unmappable declared field is listed machine-readably")
 
@@ -686,162 +681,6 @@ def test_figures():
 
 
 # ---------------------------------------------------------------------------
-# 7. Pruned status policy (PRUNE experiment)
-# ---------------------------------------------------------------------------
-
-# Each check here pins one gate that was removed: the run must keep its complete
-# best-effort deliverable and *disclose* the limitation instead of downgrading to
-# partial/refused.  The one gate that is intentionally kept (an underivable typed
-# required contract field) is checked last.
-
-def test_pruned_status_policy(tmp):
-    def analyze(name, files, spec, contract=None):
-        case_dir = os.path.join(tmp, name)
-        for rel, text in files.items():
-            write(os.path.join(case_dir, rel), text)
-        case = {"case_id": name}
-        if contract is not None:
-            case["output_contract"] = contract
-        write_json(os.path.join(case_dir, "case.json"), case)
-        work = os.path.join(tmp, name + "_work")
-        out = os.path.join(tmp, name + "_out")
-        os.makedirs(work)
-        write_json(os.path.join(work, "spec.json"), spec)
-        proc = run_cli(["analyze", "--input", case_dir, "--work", work,
-                        "--output", out])
-        check(proc.returncode == 0, "%s analyze exits 0" % name)
-        return (json.load(open(os.path.join(out, "result.json"), encoding="utf-8")),
-                out, work, case_dir)
-
-    def state_of(result):
-        ar = result.get("analysis_result")
-        if isinstance(ar, dict) and ar.get("status"):
-            return ar["status"]
-        st = result.get("status")
-        return st.get("state") if isinstance(st, dict) else st
-
-    def comps_of(result):
-        ar = result.get("analysis_result")
-        if isinstance(ar, dict) and "comparisons" in ar:
-            return ar["comparisons"]
-        return result.get("comparisons") or []
-
-    # G1: cleaning warnings are disclosures, not a downgrade.
-    rows = [[None, "a"], [None, "a"], [None, "a"], [1.0, "a"], [2.0, "a"],
-            [None, "b"], [None, "b"], [None, "b"], [3.0, "b"], [4.0, "b"]]
-    csv = "y,g\n" + "\n".join("%s,%s" % ("" if v is None else v, g)
-                               for v, g in rows) + "\n"
-    result, _o, _w, _i = analyze(
-        "prune_warning", {"data.csv": csv},
-        {"case_id": "prune_warning", "dataset": {"path": "data.csv"},
-         "cleaning": {"missing": {"policy": "complete_case", "columns": ["y"]}},
-         "descriptives": [{"id": "d", "column": "y"}],
-         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
-                           "group": "g", "test_candidates": ["mann_whitney"]}]})
-    eq(state_of(result), "complete", "warning -> complete")
-    check(bool((result.get("exceptions") or {}).get("warnings")),
-          "warning still recorded in exceptions")
-    check(any("warning" in str(d).lower()
-              for d in (result.get("status") or {}).get("disclosures", [])),
-          "warning listed as a disclosure")
-
-    # G2: one refused comparison among others does not void the run.
-    result, _o, _w, _i = analyze(
-        "prune_mixed_refusal",
-        {"data.csv": "y,g\n1,a\n2,a\n3,a\n4,b\n5,b\n6,b\n"},
-        {"case_id": "prune_mixed_refusal", "dataset": {"path": "data.csv"},
-         "cleaning": {"missing": {"policy": "complete_case",
-                                   "columns": ["y"]}},
-         "comparisons": [
-             {"id": "good", "design": "independent", "outcome": "y",
-              "group": "g", "test_candidates": ["mann_whitney"]},
-             {"id": "bad", "design": "independent", "outcome": "nope",
-              "group": "g", "test_candidates": ["mann_whitney"]}]})
-    eq(state_of(result), "complete", "one refused comparison -> complete")
-    comps = comps_of(result)
-    eq([c["status"] for c in comps], ["ok", "refused"],
-       "per-comparison refusal retained")
-    check(any("no inference" in str(d)
-              for d in (result.get("status") or {}).get("disclosures", [])),
-          "refusal listed as a disclosure")
-
-    # G3: a descriptives-only deliverable is complete, not refused.
-    result, _o, _w, _i = analyze(
-        "prune_descriptives_only", {"data.csv": "y\n1\n2\n3\n4\n"},
-        {"case_id": "prune_descriptives_only", "dataset": {"path": "data.csv"},
-         "descriptives": [{"id": "d", "column": "y"}], "comparisons": []})
-    eq(state_of(result), "complete", "descriptives-only -> complete")
-
-    # G4: a spec/case_id disagreement is disclosed, not a downgrade.
-    result, _o, _w, _i = analyze(
-        "prune_caseid_mismatch", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
-        {"case_id": "some-other-id", "dataset": {"path": "data.csv"},
-         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
-                           "group": "g", "test_candidates": ["mann_whitney"]}]})
-    eq(result.get("case_id"), "prune_caseid_mismatch",
-       "case.json case_id wins over a disagreeing spec")
-    eq(state_of(result), "complete", "spec case_id mismatch -> complete")
-
-    # G5: validate reports problems but never exits non-zero.
-    result, out, work, case_dir = analyze(
-        "prune_validate", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
-        {"case_id": "prune_validate", "dataset": {"path": "data.csv"},
-         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
-                           "group": "g", "test_candidates": ["mann_whitney"]}]},
-        contract={"required": ["analysis_result", "exceptions"],
-                  "properties": {"analysis_result": {"type": "object"},
-                                 "exceptions": {"type": "object"}}})
-    result.pop("exceptions", None)  # force a contract problem
-    write_json(os.path.join(out, "result.json"), result)
-    proc = run_cli(["validate", "--input", case_dir, "--work", work,
-                    "--output", out])
-    eq(proc.returncode, 0, "validate exits 0 even with problems")
-    report = json.load(open(os.path.join(out, "validation.json"), encoding="utf-8"))
-    check(report["problems"], "validate still records the problems")
-    check(report["valid"] is False, "validate reports valid=false")
-
-    # G6: a missing spec.json still yields a result.json (no traceback).
-    case_dir = os.path.join(tmp, "prune_nospec")
-    write(os.path.join(case_dir, "data.csv"), "y,g\n1,a\n2,a\n3,b\n4,b\n")
-    write_json(os.path.join(case_dir, "case.json"), {"case_id": "prune_nospec"})
-    work = os.path.join(tmp, "prune_nospec_work")
-    out = os.path.join(tmp, "prune_nospec_out")
-    os.makedirs(work)
-    proc = run_cli(["analyze", "--input", case_dir, "--work", work,
-                    "--output", out])
-    eq(proc.returncode, 0, "missing spec still exits 0")
-    check(os.path.isfile(os.path.join(out, "result.json")),
-          "missing spec still writes result.json")
-
-    # G6b: a malformed spec.json is also recovered, not a traceback.
-    case_dir = os.path.join(tmp, "prune_badspec")
-    write(os.path.join(case_dir, "data.csv"), "y,g\n1,a\n2,a\n3,b\n4,b\n")
-    write_json(os.path.join(case_dir, "case.json"), {"case_id": "prune_badspec"})
-    work = os.path.join(tmp, "prune_badspec_work")
-    out = os.path.join(tmp, "prune_badspec_out")
-    os.makedirs(work)
-    write(os.path.join(work, "spec.json"), "{not valid json")
-    proc = run_cli(["analyze", "--input", case_dir, "--work", work,
-                    "--output", out])
-    eq(proc.returncode, 0, "malformed spec still exits 0")
-    check(os.path.isfile(os.path.join(out, "result.json")),
-          "malformed spec still writes result.json")
-
-    # KEPT GATE: a required number/boolean field that cannot be derived stays
-    # null and forces partial (fabricating the number would be dishonest).
-    result, _o, _w, _i = analyze(
-        "prune_typed_gap", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
-        {"case_id": "prune_typed_gap", "dataset": {"path": "data.csv"},
-         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
-                           "group": "g", "test_candidates": ["mann_whitney"]}]},
-        contract={"required": ["analysis_result", "sample_size"],
-                  "properties": {"analysis_result": {"type": "object"},
-                                 "sample_size": {"type": "number"}}})
-    eq(result.get("sample_size"), None, "underivable numeric field stays null")
-    eq(state_of(result), "partial", "underivable typed required field -> partial")
-
-
-# ---------------------------------------------------------------------------
 # 8. Content completeness (attempt-4 additions)
 # ---------------------------------------------------------------------------
 
@@ -1011,6 +850,161 @@ def test_content_completeness(tmp):
 
 
 # ---------------------------------------------------------------------------
+# 9. Declared deliverables: input identity, evidence location, anomaly ledger
+#    and the human-confirmation list (attempt-5 additions).
+# ---------------------------------------------------------------------------
+
+def test_declared_deliverables(tmp):
+    # -- a plain decimal is one number, never "number + digit unit" --
+    eq(dio.split_number_unit("42.27311808441355"),
+       (42.27311808441355, None), "plain decimal keeps every digit and no unit")
+    eq(dio.split_number_unit("780.0"), (780.0, None), "trailing zero is not a unit")
+    eq(dio.split_number_unit("25.27 MPa"), (25.27, "MPa"), "inline unit still splits")
+    eq(dio.split_number_unit("10 m2"), (10.0, "m2"), "a digit inside the unit is kept")
+    prof = dio.profile_column(["1.5", "2.25", "3.125", "4.0625"])
+    eq(prof["units_seen"], [], "no unit is invented for a numeric column")
+    eq(prof["unit_conflict"], False, "no false unit conflict for a numeric column")
+    conflict = dio.profile_column(["1.5 mg", "2.5 ug", "3.5 mg"])
+    eq(conflict["unit_conflict"], True, "a real unit conflict is still detected")
+
+    # an outlier rule declared on a unit-suffixed column is not a silent no-op
+    suffixed = [{"y": "%s MPa" % (10 + (i % 7))} for i in range(1, 30)]
+    suffixed.append({"y": "900 MPa"})
+    numeric = cl.numeric_values(suffixed, "y")
+    eq(len(numeric), 30, "a suffixed column yields its numeric values")
+    flags, bounds = cl.flag_outliers(numeric, "iqr", 1.5, None)
+    eq(sum(1 for f in flags if f), 1, "the extreme suffixed value is flagged")
+    eq(cl.numeric_values([{"y": None}, {"y": "NA"}, {"y": "2.5"}], "y"),
+       [2.5], "missing values never become a number")
+
+    # -- anomalies + human confirmation on a messy case --
+    case_dir = os.path.join(tmp, "dl_case")
+    rows = ["site,value"]
+    for i in range(1, 31):
+        value = 10 + (i % 5) * 0.5
+        if i == 7:
+            value = 900.0          # an extreme to be flagged, not deleted
+        if i == 11:
+            rows.append("B,")      # a missing value, never a zero
+            continue
+        rows.append("%s,%s" % ("A" if i % 2 else "B", value))
+    rows.append("B,%s" % (10 + (4 % 5) * 0.5))   # an exact duplicate record
+    write(os.path.join(case_dir, "table.csv"), "\n".join(rows) + "\n")
+    write_json(os.path.join(case_dir, "case.json"), {
+        "case_id": "dl-case",
+        "output_contract": {
+            "type": "object",
+            "required": ["analysis_result", "exceptions",
+                         "quality_and_reproduction_evidence"],
+            "properties": {"analysis_result": {"type": "object"},
+                           "exceptions": {"type": "object"},
+                           "quality_and_reproduction_evidence":
+                               {"type": "object"}}}})
+    spec = {
+        "spec_version": "1.0", "case_id": "dl-case",
+        "dataset": {"path": "table.csv"},
+        "field_roles": {"value": "outcome", "site": "group"},
+        "cleaning": {
+            "missing": {"policy": "complete_case", "columns": ["value"]},
+            "duplicates": {"policy": "drop_exact", "key_columns": ["site", "value"]},
+            "outliers": [{"column": "value", "rule": "iqr", "policy": "flag_only"}]},
+        "comparisons": [
+            {"id": "g1", "design": "independent", "outcome": "value",
+             "group": "site", "test_candidates": ["student_t", "mann_whitney"],
+             "multiplicity_family": "primary"}],
+        "multiplicity": {"families": {"primary": {"method": "holm", "alpha": 0.05}}},
+        "alpha": 0.05, "seed": 20261213, "bootstrap": 300, "figure_plan": True,
+    }
+    work = os.path.join(tmp, "dl_work")
+    out = os.path.join(tmp, "dl_out")
+    os.makedirs(work)
+    write_json(os.path.join(work, "spec.json"), spec)
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work, "--output", out])
+    check(proc.returncode == 0, "declared-deliverable case exits 0 (%s)"
+          % proc.stderr[-200:])
+    result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    analysis = result["analysis_result"]
+    exceptions = result["exceptions"]
+
+    # the task's five required contents are all inside the main result block
+    for key in ("summary", "status", "input", "sources", "uncertainty",
+                "exceptions", "needs_human_confirmation"):
+        check(key in analysis, "analysis_result carries %s" % key)
+    eq(analysis["input"]["sha256"], dio.sha256_file(os.path.join(case_dir, "table.csv")),
+       "analysis_result.input names the hashed input file")
+    eq(analysis["input"]["dataset_path"], "table.csv",
+       "analysis_result.input keeps the requested path")
+
+    # anomaly ledger covers missing / outliers / duplicates and stays honest
+    for key in ("missing_values", "outliers", "duplicates", "unexplained",
+                "needs_human_confirmation", "manual_review_required"):
+        check(key in exceptions, "exceptions carries %s" % key)
+    check(exceptions["missing_values"]["n_missing_cells"] >= 1,
+          "missing cells are counted")
+    eq(exceptions["missing_values"]["columns"][0]["column"], "value",
+       "missing values name their column")
+    check(exceptions["outliers"]["n_flagged"] >= 1, "outliers are flagged")
+    eq(exceptions["outliers"]["columns"], ["value"], "outliers name their column")
+    check(exceptions["duplicates"]["n_duplicate_rows"] >= 1,
+          "duplicate records are counted")
+    eq(exceptions["duplicates"]["rows_removed"],
+       exceptions["duplicates"]["n_duplicate_rows"],
+       "the duplicate policy and its effect agree")
+    eq(exceptions["manual_review_required"],
+       bool(exceptions["needs_human_confirmation"]),
+       "manual review flag matches the confirmation list")
+    analysed = exceptions["missing_values"]["n_rows_after"]
+    eq(analysed, result["quality_and_reproduction_evidence"]["cleaning"]["n_rows_after"],
+       "the anomaly ledger agrees with the cleaning ledger")
+
+    # an undeclared unit on a continuous outcome must ask, not label
+    shall = [item for item in exceptions["needs_human_confirmation"]
+             if "unit" in item["what"]]
+    check(shall, "a continuous column without a declared unit asks for confirmation")
+    check(all(item.get("action") for item in exceptions["needs_human_confirmation"]),
+          "every confirmation item states the action")
+    flagged = [item for item in exceptions["needs_human_confirmation"]
+               if "extreme" in item["what"]]
+    check(flagged, "kept extremes are listed for confirmation")
+
+    # 来源定位: every comparison points at its spec entry and its columns
+    sources = analysis["sources"]
+    eq([entry["id"] for entry in sources], ["g1"], "one source entry per comparison")
+    eq(sources[0]["spec_pointer"], "/comparisons/0", "source carries the spec pointer")
+    eq(sources[0]["columns"], ["value", "site"], "source carries the declared columns")
+    eq(sources[0]["dataset_sha256"], analysis["input"]["sha256"],
+       "source carries the dataset hash")
+    check(sources[0]["n_analysis_rows"] == analysed, "source carries the analysed n")
+
+    # a failed query is reported as an anomaly, never as a silent null
+    case2 = os.path.join(tmp, "dl_missing")
+    write_json(os.path.join(case2, "case.json"), {"case_id": "dl-missing"})
+    work2 = os.path.join(tmp, "dl_missing_work")
+    out2 = os.path.join(tmp, "dl_missing_out")
+    os.makedirs(work2)
+    write_json(os.path.join(work2, "spec.json"), {
+        "case_id": "dl-missing", "dataset": {"path": "absent.csv"},
+        "comparisons": []})
+    proc2 = run_cli(["analyze", "--input", case2, "--work", work2, "--output", out2])
+    check(proc2.returncode == 0, "missing dataset still writes a result")
+    result2 = json.load(open(os.path.join(out2, "result.json"), encoding="utf-8"))
+    check("failed_query" in result2["exceptions"], "a failed read is reported")
+    check(result2["exceptions"]["unexplained"],
+          "an unreadable source is listed as unexplained")
+    check(result2["needs_human_confirmation"],
+          "an unreadable source needs a human decision")
+
+    # the human report carries the same facts
+    report = open(os.path.join(out, "REPORT.md"), encoding="utf-8").read()
+    check("## Exceptions and human confirmation" in report,
+          "the report has an exceptions section")
+    check("**confirm:**" in report, "the report names the confirmation items")
+
+    # these additions never change the status
+    eq(analysis["status"], "complete", "a clean messy case stays complete")
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -1032,10 +1026,10 @@ def main():
         test_engine_end_to_end(tmp)
         test_engine_refusals(tmp)
         test_engine_missing_dataset(tmp)
-        test_pruned_status_policy(tmp)
         test_scalability()
         test_figures()
         test_content_completeness(tmp)
+        test_declared_deliverables(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("checks: %d passed, %d failed" % (PASS, FAIL))

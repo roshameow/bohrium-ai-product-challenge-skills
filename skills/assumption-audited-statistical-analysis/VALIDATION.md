@@ -4,7 +4,7 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Behaviour suite | `python3 tests/run_tests.py` | **288 / 288** checks pass, `self_test: PASS` |
+| Behaviour suite | `python3 tests/run_tests.py` | **312 / 312** checks pass, `self_test: PASS` |
 | Case-shape matrix | `python3 tests/case_shape_matrix.py` | **29 / 29** shapes, 54 checks pass |
 | Package audit | `python3 tests/validate_package.py` | `package_valid: PASS` |
 
@@ -50,7 +50,9 @@ Known, documented differences:
 - Complete-case missing handling, duplicate detection/removal, IQR/median-MAD/
   z-score outlier flagging with winsorise and remove policies.
 - String-encoded numbers with units and unit-conflict detection; comma grouping is
-  validated (`1,234.5` parsed, `3,1` reported instead of coerced to 31).
+  validated (`1,234.5` parsed, `3,1` reported instead of coerced to 31); a
+  numeric suffix is never read as a unit, and an outlier rule on a `"25.27 MPa"`
+  column measures the numbers instead of silently finding none.
 - Test selection: Student t, Welch t, Mann-Whitney, paired t, one-sample t,
   one-way ANOVA, Kruskal-Wallis, Pearson, Spearman, chi-square, Fisher exact,
   exact binomial.
@@ -58,9 +60,21 @@ Known, documented differences:
   dataset, empty table, no applicable candidate.
 - Contract adaptation: schema objects, rubric-style lists of field names or
   objects, required fields, the documented default shape, and a contract object
-  that maps to no evidence (analysis kept, every declared field present, the gap
-  disclosed in `status.disclosures`).
+  that maps to no evidence (analysis kept, every declared field present, `partial`
+  with a recorded reason).
 - Byte-identical determinism on re-run, and `validate --check-determinism`.
+- Declared deliverables (added in this build): the cleaned table artifact and its
+  hash, one rendered SVG per planned chart with its render record, an interval on
+  every effect size (one-sample d, Kruskal-Wallis epsilon-squared), a per-pair
+  post hoc effect size with an interval, and `analysis_result.input` /
+  `.sources` / `.uncertainty` / `.exceptions` / `.needs_human_confirmation`.
+- The anomaly ledger by class: missing cells and their columns, flagged outliers
+  with the rule and the policy, duplicate counts and rows removed, an unreadable
+  source as `failed_query`, an undecidable unit conflict as `unexplained`, and a
+  non-empty `needs_human_confirmation` with an action per item.
+- Unit parsing: `42.27311808441355` stays one number with no unit, `25.27 MPa`
+  splits, `10 m2` keeps its digit, a plain numeric column reports no unit
+  conflict and a real mixed-unit column still does.
 
 ## What remains unverified
 
@@ -75,7 +89,11 @@ Known, documented differences:
   chart whose data are not plottable is reported `rendered: false` with the
   reason instead of shipping an empty SVG; nothing is drawn for a design that
   has no declared chart.
-- The cleaned-table artifact and the figure render record are new content in
-  this build; the statistical values are unchanged from the previous build (the
-  equivalence check in `evidence/equivalence` proves every pre-existing leaf
-  value is byte-identical).
+- The cleaned-table artifact, the figure render record, the anomaly ledger and
+  the input/sources/confirmation blocks are new content in this build.  The
+  statistical values are unchanged from the previous build (the equivalence
+  check in `evidence/equivalence` proves every pre-existing leaf value is
+  identical).  The one intentional value correction is the unit label: the
+  previous build read the last digit of a long decimal as a unit, which reported
+  a fabricated `unit_conflict` and could label a column with a digit; that is
+  fixed and pinned by the same equivalence check (allowed class only).

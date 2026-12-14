@@ -85,10 +85,7 @@ The engine searches `case.json` for an object **or a list** under any of
 declared field from the substantive result by normalised-name synonymy and
 coerces to the declared type (`string`, `number`, `integer`, `boolean`, `array`,
 `object`). Required fields that cannot be mapped are listed in
-`contract_mapping.json` and left null. A null field is **disclosed** in
-`status.disclosures`; it only downgrades the run to `partial` when the field is
-required *and* declared with a numeric/boolean type, because no computed value
-may be invented.
+`contract_mapping.json`, left null, and force `partial`.
 
 A contract may be declared in any of these shapes (all accepted):
 
@@ -109,8 +106,7 @@ evidence (for example a metadata object such as `{"format": "json"}` under a
 contract-looking key), the engine does not return a null-only result: it emits
 the documented default shape so the analysis survives, keeps every declared field
 present (null where unmapped), records `_declared_unmapped` in
-`contract_mapping.json`, and records the gap in `status.disclosures` (the run
-stays `complete`, because the whole analysis is still present).
+`contract_mapping.json`, and reports `partial` with the reason.
 
 Common contract field names and where they land:
 
@@ -139,8 +135,8 @@ If `case.json` declares no contract, the documented default shape is used: a fla
 object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 `comparisons`, `effect_sizes`, `confidence_intervals`, `assumption_checks`,
 `multiplicity`, `cleaning`, `field_dictionary`, `dataset`, `figure_plan`,
-`reproducibility`, `interpretation`, `uncertainty`, `exceptions`, `code`,
-`environment`.
+`reproducibility`, `interpretation`, `uncertainty`, `exceptions`,
+`needs_human_confirmation`, `input`, `sources`, `code`, `environment`.
 
 `reproducibility` also carries `engine`, `engine_version`, `dataset_status`,
 `input_files` (path/size/sha256 of every data file), `clean_table_sha256`,
@@ -149,12 +145,71 @@ object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 also includes the raw `dataset` snapshot record, `code` and `environment`
 (Python version, implementation, platform, seed, bootstrap).
 
-The `status` object has four parts: `state` (`complete` | `partial` | `refused`),
-`reasons` (why the run is `partial`/`refused`), `disclosures` (every non-fatal
-limitation — refused comparisons, cleaning warnings, a spec/case_id
-disagreement, unmapped contract names) and the engine name/version. A
-`disclosures` entry never changes `state`; it is how a limitation stays visible
-without downgrading a deliverable that is otherwise complete.
+`analysis_result` carries the case's own identity and evidence pointers as well
+as the numbers, so a consumer of the declared contract still has them:
+
+```jsonc
+"analysis_result": {
+  "summary": "...", "status": "complete", "units": { "value": "mg" },
+  "descriptive_statistics": [...], "comparisons": [...],
+  "effect_sizes": [...], "confidence_intervals": [...],
+  "assumption_checks": [...], "multiplicity": {...},
+  "interpretation": [...], "uncertainty": [ {...} ],
+  "exceptions": { ... }, "needs_human_confirmation": [ {...} ],
+  "input": { "dataset_path": "...", "sha256": "...", "n_rows": 49, ... },
+  "sources": [ { "id": "c1", "spec_pointer": "/comparisons/0",
+                 "columns": ["biomarker", "arm"], "dataset_sha256": "...",
+                 "n_analysis_rows": 46, "evidence": [ ... ] } ]
+}
+```
+
+`input` is the **输入标识** (requested path, resolved path, sha256, bytes, rows,
+columns, status, error). `sources` is the **来源定位**: one entry per comparison
+with the `/comparisons/<i>` spec pointer it came from, the declared data
+columns, the dataset hash, the analysed row count and where the p value and the
+effect size are recorded. `uncertainty` is 不确定性 (one entry per comparison with
+the point estimate, the interval and the calibre of each). `exceptions` is the
+异常说明 block described below.
+
+### `exceptions`
+
+The anomaly note covers every class the task names; the keys are always present,
+so a zero count is visible instead of implied:
+
+```jsonc
+"exceptions": {
+  "warnings": [], "refusals": [], "refusal_reasons": [],
+  "missing_values": { "policy": "complete_case", "n_missing_cells": 2,
+                      "rows_removed": 2,
+                      "columns": [ { "column": "value", "n_missing": 1 } ] },
+  "outliers": { "policy": ["flag_only"], "rule": ["iqr"],
+                "columns": ["value"], "n_flagged": 3, "rows_changed": 0,
+                "detail": [ { ... } ] },
+  "duplicates": { "policy": ["drop_exact"], "key_columns": [["subject_id"]],
+                  "n_duplicate_rows": 1, "rows_removed": 1 },
+  "unexplained": [ { "what": "...", "why": "...", "where": "..." } ],
+  "needs_human_confirmation": [ { "what": "...", "why": "...",
+                                  "where": "...", "action": "..." } ],
+  "manual_review_required": true,
+  "source_notes": [ "..." ]
+}
+```
+
+- `missing_values`, `outliers` and `duplicates` restate the cleaning ledger with
+explicit counts per class and per column; nothing is imputed and no flagged value
+is deleted silently.
+- `failed_query` appears **only** when the source could not be read (missing file,
+unreadable table, failing SQL), with the status, the path, the table, the query
+and the exception text.
+- `unexplained` lists facts the engine cannot settle from the supplied material
+(a unit conflict, a comparison whose every candidate was rejected, an unreadable
+source).
+- `needs_human_confirmation` is 需要人工确认的环节: an undeclared unit on a continuous
+column, a test substitution forced by a failed assumption check, kept extreme
+values, a column above the missing ceiling, an undetermined practical
+importance, a spec/case_id disagreement or an unreadable source. Every item
+states `what`, `why`, `where` and the `action` a person must take. An addition
+to this list never changes `status`.
 
 ### `cleaning.clean_table`
 
@@ -211,8 +266,10 @@ absolute paths, so it is byte-stable.
 
 ### `REPORT.md`
 
-A human-readable rendering of the same numbers: status, reasons and disclosed
-limitations, the data hash, the cleaning ledger, the descriptive tables,
-per-comparison selection candidates with rejection reasons, statistics, adjusted
-p values, effect sizes, intervals and interpretations, the multiplicity
-families, the figure plan and the reproducibility record.
+A human-readable rendering of the same numbers: status and reasons, the data
+hash, the cleaning ledger, an **Exceptions and human confirmation** section
+(unexplained facts and the `confirm:` items with the action each needs), the
+descriptive tables, per-comparison selection candidates with rejection reasons,
+statistics, adjusted p values, effect sizes, intervals and interpretations, the
+multiplicity families, the pairwise post hoc table, the figure paths and the
+reproducibility record with the reproduction commands.

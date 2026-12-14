@@ -1,8 +1,7 @@
 # Refusal policy
 
-A refusal is a first-class result on the affected statistic, not an error in the
-whole run. The engine records `refused` on a comparison and keeps the rest of
-the deliverable whenever it cannot honestly produce a number for that one.
+A refusal is a first-class result, not an error. The engine returns `refused` or
+`partial` and records the reason whenever it cannot honestly produce a number.
 
 ## Refusal conditions
 
@@ -21,24 +20,16 @@ the deliverable whenever it cannot honestly produce a number for that one.
 
 ## Status semantics
 
-- `complete`: the run produced its deliverable (the dataset loaded and at least
-  one descriptive statistic or comparison was computed). Refused comparisons,
-  cleaning warnings, a spec/case_id disagreement, and unmappable contract names
-  are all listed under `status.disclosures`; they never hide behind a downgrade.
-- `partial`: a **required** contract field whose declared type is numeric or
-  boolean could not be derived and was left null (inventing the value is not an
-  option). Every other unmapped field is disclosed only.
-- `refused`: no descriptive statistic and no comparison could be computed at all
-  (dataset could not be loaded, empty table, or every declared comparison
-  refused with no descriptives requested).
-
-`validate` writes its problems to `validation.json` and always exits 0; a
-non-zero exit cannot improve an artifact that was already produced.
+- `complete`: dataset loaded, every declared comparison produced an inference,
+  no warnings and no disagreements.
+- `partial`: some comparisons were refused, or warnings were recorded, or a
+  required contract field could not be mapped.
+- `refused`: no usable comparison, or the dataset could not be loaded, or every
+  comparison was refused.
 
 ## Where refusals are written
 
 - `analysis_result.status` / `status.state`;
 - `status.reasons` (human-readable list);
 - `exceptions.refusals`, `exceptions.refusal_reasons`, `exceptions.warnings`;
-- `status.disclosures` (top-level) and the per-comparison `refusal_reason`;
 - `analysis_log.json` (`comparison` steps with `action: refused`).

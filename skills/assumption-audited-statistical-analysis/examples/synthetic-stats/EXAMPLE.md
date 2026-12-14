@@ -61,5 +61,14 @@ comparison and a proportion bar for the rate).  The cleaned analysis table is
 written to `/app/output/cleaned_data.csv` with its sha256 recorded in
 `result.json`.
 
+`analysis_result` also carries `input` (the file, its sha256 and its row/column
+counts), `sources` (one entry per comparison with its `/comparisons/<i>` spec
+pointer and the columns it reads), `uncertainty`, `exceptions` and
+`needs_human_confirmation`.  On this fixture the confirmation list is not empty:
+the arm biomarker was compared with a rank test because the declared t-tests were
+rejected by the normality check, three extreme values were flagged and kept, and
+the practical importance of the arm difference is undetermined — the report lists
+all three as items a person must settle rather than deciding them silently.
+
 Running the analysis twice produces a byte-identical `result.json`, which
 `validate --check-determinism` confirms.

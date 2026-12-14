@@ -114,7 +114,13 @@ def to_number(value):
 
 
 def split_number_unit(value):
-    """Return ``(float, unit)`` when ``value`` is ``"12.5 mg"``-like."""
+    """Return ``(float, unit)`` when ``value`` is ``"12.5 mg"``-like.
+
+    A purely numeric tail is part of the number, never a unit label: without
+    this guard the last digit of a long decimal (``"42.27311808441355"``) is
+    read as the unit ``"5"``, which truncates the value and invents a unit
+    conflict in every purely numeric column.
+    """
     if is_missing(value) or isinstance(value, (int, float)):
         return None, None
     text = str(value).strip()
@@ -122,8 +128,11 @@ def split_number_unit(value):
                      text)
     if not match:
         return None, None
+    token = match.group(2)
+    if token.isdigit():
+        return to_float(text), None
     number = to_float(match.group(1))
-    unit = canonical_unit(match.group(2))
+    unit = canonical_unit(token)
     return number, unit
 
 

@@ -1132,18 +1132,6 @@ def map_field(field, substantive, declared):
     return None, "unmapped: no substantive field for %r" % field
 
 
-_NUMERIC_TYPES = ("number", "integer", "float", "int", "boolean", "bool")
-
-
-def _declared_type(declared):
-    """The declared JSON type of a contract field, lower-cased, or None."""
-    if isinstance(declared, str):
-        return declared.lower()
-    if isinstance(declared, dict):
-        return str(declared.get("type", "")).lower()
-    return None
-
-
 def _coerce(value, declared):
     dtype = None
     if isinstance(declared, str):
@@ -1196,6 +1184,9 @@ def default_result_shape(substantive):
         "interpretation": substantive["interpretation"],
         "uncertainty": substantive["uncertainty"],
         "exceptions": substantive["exceptions"],
+        "needs_human_confirmation": substantive.get("needs_human_confirmation"),
+        "input": substantive.get("input"),
+        "sources": substantive.get("sources"),
         "code": substantive["code"],
         "environment": substantive["environment"],
     }
@@ -1237,15 +1228,12 @@ def build_result(substantive, contract, contract_ptr):
             mapping["_declared_unmapped"] = sorted(
                 field for field in fields
                 if str(declared_notes[field]).startswith("unmapped"))
-            # PRUNED (was: status = "partial"): an unmappable contract *name* is a
-            # routing gap, not a missing analysis.  The default shape already
-            # carries the whole analysis and every declared field is present, so
-            # the run is disclosed, not downgraded.
-            substantive["status"].setdefault("disclosures", []).append(
+            substantive["status"]["reasons"].append(
                 "output_contract declared %d field(s) [%s] that map to no "
                 "computed evidence; the documented default result shape was "
                 "emitted alongside them instead of a null-only result"
                 % (len(fields), ", ".join(sorted(fields))))
+            substantive["status"]["state"] = "partial"
             result["status"] = substantive["status"]
     missing = []
     for field in required:
@@ -1253,28 +1241,15 @@ def build_result(substantive, contract, contract_ptr):
             missing.append("/" + field)
     if missing:
         mapping["_unmapped_required"] = missing
-        # PRUNED (was: always status = "partial" and an injected reason).  Only a
-        # required field whose declared type is numeric/boolean cannot be filled
-        # honestly without inventing a value; that one genuine gap keeps
-        # ``partial``.  Everything else is disclosed and the analysis stays whole.
-        typed_gaps = [name for name in (f[1:] if f.startswith("/") else f
-                                        for f in missing)
-                      if _declared_type(fields.get(name)) in _NUMERIC_TYPES]
-        if typed_gaps:
-            substantive["status"]["reasons"].append(
-                "required numeric/boolean contract field(s) could not be derived "
-                "and were left null (no fabricated value): %s" % typed_gaps)
-            substantive["status"]["state"] = "partial"
-            if isinstance(result.get("status"), dict):
-                result["status"]["state"] = "partial"
-            if isinstance(result.get("analysis_result"), dict) \
-                    and "status" in result["analysis_result"]:
-                result["analysis_result"]["status"] = "partial"
-        else:
-            substantive["status"].setdefault("disclosures", []).append(
-                "required contract field(s) had no computed evidence and were "
-                "left null: %s (all declared fields are present and the analysis "
-                "is intact)" % missing)
+        substantive["status"]["reasons"].append(
+            "required contract fields could not be mapped: %s" % missing)
+        substantive["status"]["state"] = "partial"
+        for key in ("status",):
+            if isinstance(result.get(key), dict):
+                result[key]["state"] = "partial"
+        if isinstance(result.get("analysis_result"), dict) \
+                and "status" in result["analysis_result"]:
+            result["analysis_result"]["status"] = "partial"
     if isinstance(result, dict) and result.get("case_id") in (None, ""):
         result["case_id"] = case_id
     mapping["_contract_pointer"] = contract_ptr
@@ -1444,47 +1419,39 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
                       assumptions_all, multiplicity, dataset_meta, log,
                       figure_plan, refusals, clean_table=None,
                       input_dir=None, figure_render=None):
-    gaps = []          # genuine holes in the deliverable -> partial / refused
-    disclosures = []   # facts that must stay visible but never void the result
+    # Status classification is kept exactly as this base build defined it (a
+    # refused comparison, a cleaning warning, a spec/case_id disagreement or a
+    # missing comparison set makes the run ``partial``; a comparison set that is
+    # entirely refused, no comparison at all, or an unloaded dataset makes it
+    # ``refused``).  The delivered content added in this build never touches it.
+    reasons = []
     case_cid = case_id_of(case)
     spec_cid = spec.get("case_id")
     if spec_cid and case_cid and str(spec_cid) != str(case_cid):
-        disclosures.append("spec case_id %r disagrees with the case.json case_id "
-                           "%r; the case_id from case.json is used"
-                           % (spec_cid, case_cid))
+        reasons.append("spec case_id %r disagrees with the case.json case_id %r"
+                       % (spec_cid, case_cid))
     refused = [c for c in comparisons if c.get("status") == "refused"]
     all_refusal_reasons = [c.get("refusal_reason") for c in refused]
     all_refusal_reasons.extend(refusals)
-    for reason in refusals:
-        disclosures.append(reason)
+    if refusals:
+        reasons.extend(refusals)
     if refused:
-        disclosures.append(
-            "%d comparison(s) produced no inference (%s); each keeps its "
-            "candidate-rejection record, refusal reason and a "
-            "no_inference_possible interpretation"
-            % (len(refused), ", ".join(str(c.get("id")) for c in refused)))
+        reasons.append("%d comparison(s) were refused" % len(refused))
     if warnings:
-        disclosures.append("%d cleaning warning(s) were recorded" % len(warnings))
+        reasons.append("%d warning(s) were recorded" % len(warnings))
     if not comparisons:
-        disclosures.append("no comparisons were declared; the deliverable is the "
-                           "descriptive and quality record")
-    dataset_loaded = dataset_meta.get("status") == "loaded"
-    if not dataset_loaded:
-        gaps.append("dataset not loaded: %s" % dataset_meta.get("status"))
-    # PRUNED: a run is refused only when it produced no analysis content at all.
-    # A refused comparison, a cleaning warning, a spec/case_id disagreement or a
-    # missing comparison set is a disclosed limitation, not a voided deliverable.
-    # An empty table (no observation at all) is still a genuine refusal.
-    produced = bool(records) and (bool(descriptives)
-                                  or any(c.get("status") != "refused"
-                                         for c in comparisons))
-    if not produced:
-        gaps.append("no descriptive statistic and no comparison could be computed")
-    if gaps:
-        state = "refused"
+        reasons.append("no comparisons were declared")
+    if dataset_meta.get("status") != "loaded":
+        reasons.append("dataset not loaded: %s" % dataset_meta.get("status"))
+    if reasons:
+        if (not comparisons or dataset_meta.get("status") != "loaded"
+                or (refused and len(refused) == len(comparisons))):
+            state = "refused"
+        else:
+            state = "partial"
     else:
         state = "complete"
-    status = {"state": state, "reasons": gaps, "disclosures": disclosures,
+    status = {"state": state, "reasons": reasons,
               "engine": ENGINE, "engine_version": VERSION}
     interpretations = []
     for comp in comparisons:
@@ -1500,6 +1467,10 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         interpretations.append({"id": comp.get("id"), **interp})
         comp["interpretation"] = interp
     summary = _summary_text(comparisons, descriptives, dataset_meta)
+    exceptions = _exceptions_block(warnings, refused, all_refusal_reasons,
+                                    dataset_meta, profiles, ledger=cleaning_ledger,
+                                    comparisons=comparisons, spec=spec,
+                                    status=status)
     substantive = {
         "case_id": case_id_of(case) or spec.get("case_id"),
         "status": status,
@@ -1520,8 +1491,10 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         "figure_plan": figure_plan,
         "interpretation": interpretations,
         "uncertainty": _uncertainty(comparisons),
-        "exceptions": _exceptions_block(warnings, refused, all_refusal_reasons,
-                                         dataset_meta, profiles),
+        "exceptions": exceptions,
+        "input": _input_record(dataset_meta),
+        "sources": _comparison_sources(spec, comparisons, dataset_meta, records,
+                                        profiles),
         "reproducibility": _reproducibility(spec, dataset_meta, records, log,
                                             clean_table=clean_table,
                                             input_dir=input_dir,
@@ -1544,6 +1517,7 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
                         "bootstrap": spec.get("bootstrap", DEFAULT_BOOTSTRAP)},
     }
     substantive["dataset"] = dataset_meta
+    substantive["needs_human_confirmation"] = exceptions["needs_human_confirmation"]
     substantive["analysis_result"] = {
         "summary": summary,
         "status": status["state"],
@@ -1554,6 +1528,11 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         "assumption_checks": assumptions_all,
         "multiplicity": multiplicity,
         "interpretation": interpretations,
+        "uncertainty": substantive["uncertainty"],
+        "exceptions": substantive["exceptions"],
+        "needs_human_confirmation": substantive["needs_human_confirmation"],
+        "input": substantive["input"],
+        "sources": substantive["sources"],
         "units": {name: (profiles[name].get("unit_from_header")
                          or (unit_for(spec, name, profiles) or {}).get("unit"))
                   for name in profiles},
@@ -1561,8 +1540,331 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
     return substantive
 
 
+# ---------------------------------------------------------------------------
+# Declared deliverables: input identity, evidence location, anomaly ledger and
+# the human-confirmation list.  Everything here is additive content; nothing in
+# this block can change a status, a statistic or a p value.
+# ---------------------------------------------------------------------------
+
+_DESIGN_COLUMNS = {
+    "independent": ("outcome", "group"),
+    "multi_group": ("outcome", "group"),
+    "association": ("x", "y"),
+    "categorical": ("rows", "cols"),
+    "paired": ("left", "right"),
+    "one_sample": ("outcome",),
+    "proportion": ("outcome",),
+}
+
+_CONTINUOUS_KINDS = ("number", "integer", "number_with_unit")
+
+
+def _declared_columns(comp):
+    """The data columns a declared comparison reads, in declaration order."""
+    columns = []
+    for key in _DESIGN_COLUMNS.get(comp.get("design") or "", ()):
+        value = comp.get(key)
+        if isinstance(value, str) and value not in columns:
+            columns.append(value)
+    return columns
+
+
+def _unit_of(spec, name, profiles):
+    profile = profiles.get(name) or {}
+    if profile.get("unit_from_header"):
+        return profile["unit_from_header"]
+    return (unit_for(spec, name, profiles) or {}).get("unit")
+
+
+def _input_record(dataset_meta):
+    """输入标识: which file/source and which bytes the numbers come from."""
+    return {
+        "dataset_path": dataset_meta.get("requested_path"),
+        "resolved_path": dataset_meta.get("resolved_path"),
+        "table": dataset_meta.get("table"),
+        "query": dataset_meta.get("query"),
+        "sha256": dataset_meta.get("sha256"),
+        "bytes": dataset_meta.get("bytes"),
+        "n_rows": dataset_meta.get("n_rows"),
+        "n_columns": dataset_meta.get("n_columns"),
+        "columns": list(dataset_meta.get("columns") or []),
+        "status": dataset_meta.get("status"),
+        "error": dataset_meta.get("error"),
+    }
+
+
+def _comparison_sources(spec, comparisons, dataset_meta, records, profiles):
+    """证据/来源定位: the pointer and the columns behind every comparison."""
+    declared = list(spec.get("comparisons") or [])
+    position = {entry.get("id"): index for index, entry in enumerate(declared)}
+    sources = []
+    for comp in comparisons:
+        cid = comp.get("id")
+        spec_entry = declared[position[cid]] if cid in position else {}
+        columns = _declared_columns(spec_entry)
+        unit = comp.get("unit")
+        if not unit and columns:
+            unit = _unit_of(spec, columns[0], profiles)
+        entry = {
+            "id": cid,
+            "design": comp.get("design"),
+            "spec_pointer": ("/comparisons/%d" % position[cid]
+                             if cid in position else None),
+            "dataset_path": dataset_meta.get("resolved_path"),
+            "dataset_sha256": dataset_meta.get("sha256"),
+            "columns": columns,
+            "unit": unit,
+            "n_analysis_rows": len(records),
+            "clean_table": "cleaned_data.csv",
+            "p_value_from": "p_value",
+            "effect_from": "effect_size",
+            "evidence": ["result.json#/analysis_result/comparisons",
+                         "REPORT.md#Comparisons", "analysis_log.json"],
+        }
+        if comp.get("status") == "refused":
+            entry["status"] = "refused"
+            entry["note"] = comp.get("refusal_reason")
+        sources.append(entry)
+    return sources
+
+
+def _ledger_steps(ledger, step):
+    return [entry for entry in (ledger or []) if entry.get("step") == step]
+
+
+def _anomaly_summary(ledger, profiles, dataset_meta):
+    """缺失 / 异常值 / 重复记录 / 失败查询 as machine-readable counts.
+
+    The task requires the anomaly note to cover missing values, outliers, failed
+    queries and records that could not be explained.  The cleaning ledger already
+    holds them for the human report; this block puts the same facts where a
+    checker can read them, including the explicit zero counts.
+    """
+    duplicates = _ledger_steps(ledger, "duplicates")
+    outliers = _ledger_steps(ledger, "outliers")
+    missing = _ledger_steps(ledger, "missing")
+    missing_columns = []
+    for name in sorted(profiles or {}):
+        profile = profiles[name]
+        if not profile.get("n_missing"):
+            continue
+        missing_columns.append({"column": name,
+                                "n_missing": profile.get("n_missing"),
+                                "n_total": profile.get("n_total"),
+                                "missing_fraction": profile.get("missing_fraction")})
+    summary = {
+        "missing_values": {
+            "policy": (missing[0].get("policy") if missing else None),
+            "n_rows_before": (missing[0].get("n_rows_before") if missing else None),
+            "n_rows_after": (missing[0].get("n_rows_after") if missing else None),
+            "rows_removed": sum(entry.get("rows_removed") or 0
+                                for entry in missing),
+            "n_missing_cells": sum(entry.get("n_missing") or 0
+                                   for entry in missing_columns),
+            "columns": missing_columns,
+            "note": "missing values are never replaced by zero and nothing is "
+                    "imputed unless the case declares it",
+        },
+        "outliers": {
+            "policy": sorted({entry.get("policy") for entry in outliers
+                              if entry.get("policy")}),
+            "rule": sorted({entry.get("rule") for entry in outliers
+                            if entry.get("rule")}),
+            "columns": sorted({entry.get("column") for entry in outliers
+                               if entry.get("column")}),
+            "n_flagged": sum(entry.get("n_flagged") or 0 for entry in outliers),
+            "rows_changed": sum(entry.get("rows_changed") or 0
+                                for entry in outliers),
+            "detail": [{"column": entry.get("column"),
+                        "rule": entry.get("rule"),
+                        "policy": entry.get("policy"),
+                        "bounds": entry.get("bounds"),
+                        "n_values": entry.get("n_values"),
+                        "n_flagged": entry.get("n_flagged"),
+                        "rows_changed": entry.get("rows_changed")}
+                       for entry in outliers],
+            "note": "a flagged extreme is reported before any decision; no "
+                    "flagged value is deleted silently",
+        },
+        "duplicates": {
+            "policy": sorted({entry.get("policy") for entry in duplicates
+                              if entry.get("policy")}),
+            "key_columns": sorted({tuple(entry.get("key_columns") or ())
+                                  for entry in duplicates}),
+            "n_duplicate_rows": sum(entry.get("n_duplicate_rows") or 0
+                                    for entry in duplicates),
+            "n_unique_rows": sum(entry.get("n_unique_rows") or 0
+                                 for entry in duplicates),
+            "rows_removed": sum(entry.get("rows_removed") or 0
+                                for entry in duplicates),
+        },
+    }
+    summary["duplicates"]["key_columns"] = [list(keys) for keys in
+                                             summary["duplicates"]["key_columns"]]
+    if dataset_meta.get("status") != "loaded":
+        summary["failed_query"] = {
+            "status": dataset_meta.get("status"),
+            "path": dataset_meta.get("requested_path"),
+            "table": dataset_meta.get("table"),
+            "query": dataset_meta.get("query"),
+            "error": dataset_meta.get("error"),
+            "note": "the source could not be read; no statistic was invented "
+                    "for it",
+        }
+    return summary
+
+
+def _unexplained(profiles, comparisons, dataset_meta):
+    """Facts the engine cannot resolve from the supplied material."""
+    items = []
+    for name in sorted(profiles or {}):
+        profile = profiles[name]
+        if profile.get("unit_conflict"):
+            items.append({"what": "unit of column %r" % name,
+                          "why": "the column carries more than one unit label "
+                                 "(%s); the engine will not pick one"
+                                 % ", ".join(str(u) for u in
+                                              (profile.get("units_seen") or [])),
+                          "where": "field_dictionary/%s" % name})
+    for comp in comparisons:
+        if comp.get("status") != "refused":
+            continue
+        candidates = (comp.get("test_selection") or {}).get("candidates") or []
+        rejected = [entry for entry in candidates
+                    if entry.get("applicable") is False]
+        if candidates and len(rejected) == len(candidates):
+            items.append({"what": "comparison %r produced no inference"
+                                  % comp.get("id"),
+                          "why": "every declared candidate test was rejected by "
+                                 "a recorded condition; the engine cannot say "
+                                 "which condition reflects the study itself",
+                          "where": "comparisons/%s/test_selection"
+                                   % comp.get("id")})
+    if dataset_meta.get("status") != "loaded":
+        items.append({"what": "the data source could not be read",
+                      "why": str(dataset_meta.get("error") or
+                                 dataset_meta.get("status")),
+                      "where": "dataset"})
+    return items
+
+
+def _needs_human_confirmation(spec, profiles, comparisons, dataset_meta,
+                              ledger, status):
+    """需要人工确认的环节: what a statistician must settle before publication."""
+    items = []
+    declared = list(spec.get("comparisons") or [])
+    used = []
+    for entry in declared:
+        for column in _declared_columns(entry):
+            if column not in used:
+                used.append(column)
+    substituted, undetermined, flagged_kept, heavily_missing = [], [], [], []
+    for comp in comparisons:
+        selection = comp.get("test_selection") or {}
+        chosen = selection.get("chosen")
+        candidates = selection.get("candidates") or []
+        if chosen and candidates and candidates[0].get("test") != chosen:
+            substituted.append(str(comp.get("id")))
+        interp = comp.get("interpretation") or {}
+        if (comp.get("practical_threshold")
+                and interp.get("practically_significant") is None
+                and comp.get("status") != "refused"):
+            undetermined.append(str(comp.get("id")))
+    for entry in _ledger_steps(ledger, "outliers"):
+        if entry.get("n_flagged") and (entry.get("policy") or "flag_only") \
+                == "flag_only":
+            flagged_kept.append(str(entry.get("column")))
+    for name in used:
+        profile = profiles.get(name) or {}
+        if profile.get("kind") not in _CONTINUOUS_KINDS:
+            continue
+        if profile.get("missing_fraction") and \
+                profile["missing_fraction"] > spec.get("max_missing",
+                                                       DEFAULT_MAX_MISSING):
+            heavily_missing.append(name)
+        if not _unit_of(spec, name, profiles):
+            items.append({
+                "what": "the measurement unit of column %r" % name,
+                "why": "the column is continuous but neither the header nor the "
+                       "spec declares a unit, so the report cannot state whether "
+                       "a number is %, mg or ug",
+                "where": "field_dictionary/%s" % name,
+                "action": "confirm the unit with the data owner and declare it "
+                          "under spec.units; the numbers are unchanged",
+            })
+    # A unit conflict is an input ambiguity rather than an analyst decision, so it
+    # is reported once in ``exceptions.unexplained`` and not repeated here.
+    if heavily_missing:
+        items.append({
+            "what": "columns above the declared missing ceiling: %s"
+                    % ", ".join(sorted(set(heavily_missing))),
+            "why": "the analysis column is more than %.0f%% missing; complete-case "
+                   "would answer a different question"
+                   % (100 * spec.get("max_missing", DEFAULT_MAX_MISSING)),
+            "where": "exceptions/missing_values",
+            "action": "decide whether to collect more data or to declare a "
+                      "missing-data model; the engine will not impute silently",
+        })
+    if substituted:
+        items.append({
+            "what": "the test substitution recorded for %s"
+                    % ", ".join(sorted(set(substituted))),
+            "why": "the declared parametric candidate was rejected by a measured "
+                   "assumption check and the first applicable alternative was "
+                   "used; the rejection reasons are kept per candidate",
+            "where": "comparisons/*/test_selection",
+            "action": "confirm that the substituted test is the one the study "
+                      "protocol names",
+        })
+    if flagged_kept:
+        items.append({
+            "what": "the kept extreme values in %s"
+                    % ", ".join(sorted(set(flagged_kept))),
+            "why": "the outlier policy was flag_only, so the flagged values are "
+                   "still in the analysed rows",
+            "where": "exceptions/outliers",
+            "action": "confirm whether they are measurement errors to exclude "
+                      "or genuine extremes to keep; a sensitivity analysis is "
+                      "the reviewer's call, not a silent edit",
+        })
+    if undetermined:
+        items.append({
+            "what": "the practical importance of %s"
+                    % ", ".join(sorted(set(undetermined))),
+            "why": "the 95% interval spans the declared practical threshold, so "
+                   "statistical detectability and practical importance disagree",
+            "where": "interpretation/*/practically_significant",
+            "action": "a domain expert must decide whether the estimated effect "
+                      "is large enough to matter",
+        })
+    if dataset_meta.get("status") != "loaded":
+        items.append({
+            "what": "the data source %r" % dataset_meta.get("requested_path"),
+            "why": "it could not be read (%s); no statistic was invented for it"
+                   % (dataset_meta.get("error") or dataset_meta.get("status")),
+            "where": "dataset",
+            "action": "supply the missing file or fix the table/query, then re-run; "
+                      "the analysis of the remaining material is unaffected",
+        })
+    for reason in (status.get("reasons") or []):
+        if "case_id" in reason:
+            items.append({
+                "what": "the case identity",
+                "why": reason,
+                "where": "status/reasons",
+                "action": "confirm which case_id the response must carry; "
+                          "case.json is used",
+            })
+    for warning in (dataset_meta.get("warnings") or []):
+        items.append({"what": "a reader warning", "why": str(warning),
+                      "where": "dataset",
+                      "action": "confirm the affected input before publication"})
+    return items
+
+
 def _exceptions_block(warnings, refused, all_refusal_reasons, dataset_meta,
-                      profiles):
+                      profiles, ledger=None, comparisons=None, spec=None,
+                      status=None):
     """Anomaly ledger: warnings, refusals and source-level notes.
 
     Source notes record what the reader had to skip or could not parse; they are
@@ -1571,6 +1873,12 @@ def _exceptions_block(warnings, refused, all_refusal_reasons, dataset_meta,
     """
     block = {"warnings": warnings, "refusals": refused,
              "refusal_reasons": all_refusal_reasons}
+    block.update(_anomaly_summary(ledger, profiles, dataset_meta))
+    block["unexplained"] = _unexplained(profiles, comparisons or [], dataset_meta)
+    block["needs_human_confirmation"] = _needs_human_confirmation(
+        spec or {}, profiles, comparisons or [], dataset_meta, ledger,
+        status or {})
+    block["manual_review_required"] = bool(block["needs_human_confirmation"])
     notes = []
     if dataset_meta.get("comment_lines"):
         examples = dataset_meta.get("comments") or []
@@ -1704,11 +2012,6 @@ def render_report(substantive):
         for reason in status["reasons"]:
             lines.append("- %s" % reason)
         lines.append("")
-    if status.get("disclosures"):
-        lines.append("### Disclosed limitations (do not change the status)")
-        for disclosure in status["disclosures"]:
-            lines.append("- %s" % disclosure)
-        lines.append("")
     ds = substantive["dataset"]
     lines.append("## Data")
     lines.append("")
@@ -1737,6 +2040,22 @@ def render_report(substantive):
                                 clean_table.get("n_columns"),
                                 clean_table.get("sha256")))
     lines.append("")
+    exceptions = substantive.get("exceptions") or {}
+    human = exceptions.get("needs_human_confirmation") or []
+    unexplained = exceptions.get("unexplained") or []
+    if human or unexplained or exceptions.get("source_notes"):
+        lines.append("## Exceptions and human confirmation")
+        lines.append("")
+        for note in (exceptions.get("source_notes") or []):
+            lines.append("- source note: %s" % note)
+        for item in unexplained:
+            lines.append("- unexplained: %s (%s) [%s]"
+                         % (item.get("what"), item.get("why"), item.get("where")))
+        for item in human:
+            lines.append("- **confirm:** %s — %s [%s]; %s"
+                         % (item.get("what"), item.get("why"), item.get("where"),
+                            item.get("action")))
+        lines.append("")
     lines.append("## Descriptive statistics")
     lines.append("")
     for entry in substantive["descriptive_statistics"]:
@@ -2027,28 +2346,9 @@ def cmd_analyze(args):
     case, case_state = load_case(input_dir)
     log.append({"step": "load_case", "present": case_state["present"],
                 "error": case_state["error"]})
-    spec = None
-    if os.path.isfile(spec_path):
-        try:
-            spec = read_json(spec_path)
-            if not isinstance(spec, dict):
-                log.append({"step": "spec_unreadable", "action": "scaffolded",
-                            "error": "spec.json is not a JSON object"})
-                spec = None
-        except Exception as exc:  # noqa: BLE001 - reported, then best-effort
-            log.append({"step": "spec_unreadable", "action": "scaffolded",
-                        "error": "%s: %s" % (type(exc).__name__, exc)})
-            spec = None
-    if spec is None:
-        # PRUNED: a missing or malformed spec.json no longer aborts the run.  The
-        # engine still writes a result.json from a scaffold derived from the real
-        # input files, so the harness always receives an honest artifact (with the
-        # scaffold recorded in the analysis log) instead of a traceback.
-        spec = scaffold_spec(input_dir, inspect_input(input_dir))
-        write_json(spec_path, spec)
-        log.append({"step": "spec_scaffolded",
-                    "note": "a scaffold derived from the real input files was used "
-                            "so the run still writes result.json"})
+    if not os.path.isfile(spec_path):
+        raise SystemExit("spec.json not found at %s; run prepare first" % spec_path)
+    spec = read_json(spec_path)
     if spec.get("case_id") is None:
         spec["case_id"] = case_id_of(case)
     contract, contract_ptr = find_contract(case)
@@ -2195,17 +2495,8 @@ def apply_multiplicity(spec, comparisons):
 def cmd_validate(args):
     output = args.output
     result_path = os.path.join(output, "result.json")
-    # PRUNED: validate is a self-check over an artifact the run already wrote; a
-    # non-zero exit is a fail-closed signal on the artifact path and cannot
-    # improve a missing file.  It always exits 0 and records the problems.
     if not os.path.isfile(result_path):
-        report = {"result": result_path, "contract_fields": [], "required": [],
-                  "problems": ["result.json not found under %s" % output],
-                  "valid": False}
-        write_json(os.path.join(output, "validation.json"), report)
-        print(json.dumps({"valid": report["valid"],
-                          "problems": report["problems"]}, ensure_ascii=False))
-        return 0
+        raise SystemExit("result.json not found under %s" % output)
     result = read_json(result_path)
     case, _state = load_case(args.input)
     contract, _ptr = find_contract(case)
@@ -2242,13 +2533,11 @@ def cmd_validate(args):
                     problems.append("result.json is not byte-identical on re-run")
     report = {"result": result_path, "contract_fields": list(fields),
               "required": required, "problems": problems,
-              "valid": not problems,
-              "policy": "advisory: problems are reported in this file and never "
-                        "change the exit code"}
+              "valid": not problems}
     write_json(os.path.join(output, "validation.json"), report)
     print(json.dumps({"valid": report["valid"], "problems": problems},
                      ensure_ascii=False))
-    return 0
+    return 0 if not problems else 1
 
 
 def cmd_render(args):
