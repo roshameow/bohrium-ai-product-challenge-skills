@@ -646,6 +646,142 @@ class TestEdgeCases(unittest.TestCase):
         self.assertEqual(len(r["cleaned_table"]), 5000)
 
 
+# ---------------------------------------------------------------------------
+class TestDeliverables(unittest.TestCase):
+    """The added review artefacts must be real, consistent and non-downgrading."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="clean-deliv-")
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def _emit(self, case, name):
+        d = write_case(os.path.join(self.tmp, name), case)
+        out = os.path.join(self.tmp, name + "-out")
+        proc = run_cli(["prepare", "--input", d, "--work",
+                        os.path.join(self.tmp, name + "-work"),
+                        "--output", out])
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        return out, json.load(open(os.path.join(out, "result.json"),
+                                   encoding="utf-8"))
+
+    def test_new_sidecars_are_written(self):
+        out, _ = self._emit({
+            "output_contract": {"case_id": "string", "cleaned_table": "array",
+                                "statistical_assumptions": "object",
+                                "figure_plan": "object",
+                                "database_schema": "object",
+                                "code_record": "object",
+                                "status": "string"},
+            "data_dictionary": {"sid": {"type": "text", "is_key": True},
+                                "v": {"type": "number", "unit": "mg/L"}},
+            "tables": [{"sid": "a", "v": 1}, {"sid": "b", "v": 2}]}, "side")
+        for name in ("statistical_assumptions.json", "figure_plan.json",
+                     "database_schema.json", "code_record.json"):
+            self.assertTrue(os.path.isfile(os.path.join(out, name)), name)
+
+    def test_declared_fields_get_real_payload_not_empty(self):
+        out, r = self._emit({
+            "output_contract": {"case_id": "string", "cleaned_table": "array",
+                                "statistical_assumptions": "object",
+                                "figure_plan": "object",
+                                "database_schema": "object",
+                                "code_record": "object",
+                                "status": "string"},
+            "data_dictionary": {"sid": {"type": "text", "is_key": True},
+                                "v": {"type": "number", "unit": "mg/L"}},
+            "tables": [{"sid": "a", "v": 1}, {"sid": "b", "v": 2}]}, "real")
+        self.assertTrue(r["statistical_assumptions"]["tables"])
+        self.assertTrue(r["figure_plan"]["tables"])
+        self.assertTrue(r["database_schema"]["tables"][0]["ddl"])
+        self.assertTrue(r["code_record"]["scripts"])
+        # real payloads must not be flagged as best-effort empties
+        issues = json.load(open(os.path.join(out, "issues.json"),
+                                encoding="utf-8"))
+        codes = [i["code"] for i in issues]
+        self.assertNotIn("BEST_EFFORT_FIELD", codes)
+        self.assertEqual(r["status"], "complete")
+
+    def test_censored_field_does_not_recommend_mean(self):
+        _, r = self._emit({
+            "output_contract": {"case_id": "string", "cleaned_table": "array",
+                                "statistical_assumptions": "object",
+                                "status": "string"},
+            "data_dictionary": {"sid": {"type": "text", "is_key": True},
+                                "v": {"type": "number", "unit": "mg/L"}},
+            "tables": [{"sid": "a", "v": 1}, {"sid": "b", "v": 2},
+                       {"sid": "c", "v": "<0.5"}, {"sid": "d", "v": 3}]}, "censor")
+        rec = r["statistical_assumptions"]["tables"][0]["fields"][1]
+        self.assertEqual(rec["field"], "v")
+        self.assertGreaterEqual(rec["n_censored"], 1)
+        self.assertNotIn("mean", [x for x in rec["supported_statistics"]
+                                  if isinstance(x, str)])
+        self.assertTrue(any(isinstance(x, dict) and x["statistic"] == "mean"
+                            for x in rec["unsupported_statistics"]))
+        ops = {a["op"] for a in rec["applied_actions"]}
+        self.assertIn("flag_censored", ops)
+        self.assertGreaterEqual(rec["n_affected_actions"], 1)
+
+    def test_figure_plan_covers_every_column(self):
+        _, r = self._emit({
+            "output_contract": {"case_id": "string", "cleaned_table": "array",
+                                "figure_plan": "object", "status": "string"},
+            "data_dictionary": {"sid": {"type": "text", "is_key": True},
+                                "t": {"type": "datetime", "date_format": "%Y-%m-%d"},
+                                "v": {"type": "number"}},
+            "tables": [{"sid": "a", "t": "2023-01-01", "v": 1},
+                       {"sid": "b", "t": "2023-01-02", "v": 2}]}, "fig")
+        fields = [rec["field"] for rec in r["figure_plan"]["tables"][0]["fields"]]
+        self.assertEqual(fields, ["sid", "t", "v"])
+
+    def test_array_typed_artefact_matches_declared_container(self):
+        result = TestContract()._result()
+        result["tables"] = {"t": {"included": [{"a": 1}], "cleaned": [{"a": 1}],
+                                  "report": {"a": {"n_rows": 1, "n_present": 1}},
+                                  "duplicates": {}, "table": {"columns": ["a"]}}}
+        contract = [{"name": "case_id", "type": "string", "required": True},
+                    {"name": "statistical_assumptions", "type": "array",
+                     "required": True}]
+        out, _ = sc_contract.adapt(result, contract, "flat", "cid")
+        self.assertIsInstance(out["statistical_assumptions"], list)
+        self.assertTrue(all(isinstance(x, dict)
+                            for x in out["statistical_assumptions"]))
+
+    def test_route_resolution_specific_first(self):
+        for name, route in (("statistical_assumptions", "statistical_assumptions"),
+                            ("analysis_assumptions", "statistical_assumptions"),
+                            ("figures", "figure_plan"),
+                            ("charts", "figure_plan"),
+                            ("database_fields", "database_schema"),
+                            ("sql_query", "database_schema"),
+                            ("code_execution", "code_record"),
+                            ("scripts", "code_record")):
+            self.assertEqual(sc_contract._resolve(name, {}), route, name)
+
+    def test_ddl_is_deterministic(self):
+        case = {"output_contract": {"case_id": "string", "status": "string"},
+                "data_dictionary": {"sid": {"type": "text", "is_key": True},
+                                    "ph": {"type": "number", "min_allowed": 0,
+                                           "max_allowed": 14}},
+                "tables": [{"sid": "a", "ph": 7}]}
+        a, _ = self._emit(case, "ddl-a")
+        b, _ = self._emit(case, "ddl-b")
+        da = open(os.path.join(a, "database_schema.json"), encoding="utf-8").read()
+        db = open(os.path.join(b, "database_schema.json"), encoding="utf-8").read()
+        self.assertEqual(da, db)
+
+    def test_designated_text_field_keeps_narrative(self):
+        # A contract field named like a figure but typed text gets the figure
+        # record serialised as JSON text, never null and never partial.
+        result = TestContract()._result()
+        result["tables"] = {"t": {"included": [{"a": 1}], "cleaned": [{"a": 1}],
+                                  "report": {"a": {"n_rows": 1, "n_present": 1}},
+                                  "duplicates": {}, "table": {"columns": ["a"]}}}
+        contract = [{"name": "figure_plan", "type": "string", "required": True}]
+        out, _ = sc_contract.adapt(result, contract, "flat", "cid")
+        self.assertIsInstance(out["figure_plan"], str)
+        self.assertIn("recommended_chart", out["figure_plan"])
+
+
 def main():
     loader = unittest.TestLoader()
     suite = loader.loadTestsFromModule(sys.modules[__name__])
