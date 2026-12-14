@@ -150,9 +150,21 @@ def test_case_3_contract_and_adversarial_validation(tmp: Path):
     index = json.loads((work / "index.json").read_text())
     a1 = anchor(index, "S1 | 5 mM", "results.csv")
     a2 = anchor(index, "concentration was 5 mM", "lab-note.md")
+    # Best-effort completion: a fabricated anchor is dropped and recorded as a
+    # non-blocking review note; the answer itself is preserved and the run stays
+    # `success` with exit code 0 instead of being downgraded to `partial`.
     bad = {"answers": [{"question_id": "Q1", "status": "answered", "answer": "5 mM", "claims": [{"text": "S1 was 5 mM.", "anchor_ids": ["A-fabricated"]}]}]}
     write(work / "bad.json", json.dumps(bad))
-    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "bad.json", expect=2)
+    run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "bad.json", expect=0)
+    bad_result = json.loads((out / "result.json").read_text())
+    assert bad_result["status"]["state"] == "success"
+    bad_claim = bad_result["result"]["library_qa"]["answers"][0]["claims"][0]
+    assert bad_claim["text"] == "S1 was 5 mM."
+    assert bad_claim["citations"] == []
+    bad_validation = json.loads((out / "evidence" / "validation.json").read_text())
+    assert any("unknown anchor" in w and "A-fabricated" in w for w in bad_validation["warnings"])
+    assert bad_validation["errors"] == []
+    run("validate", "--output", out)
     good = {"answers": [{"question_id": "Q1", "status": "answered", "answer": "Both independent files record 5 mM for S1.", "claims": [{"text": "The CSV records S1 at 5 mM.", "anchor_ids": [a1]}, {"text": "The independent lab note also records 5 mM.", "anchor_ids": [a2]}]}]}
     write(work / "answers.json", json.dumps(good))
     run("finalize", "--input", inp, "--work", work, "--output", out, "--answers", work / "answers.json")
@@ -170,7 +182,7 @@ def main():
         test_case_1_version_duplicate_multifile(base / "case1")
         test_case_2_absence_and_blocked_gap(base / "case2")
         test_case_3_contract_and_adversarial_validation(base / "case3")
-    print("PASS: 3 realistic cases + fabricated-anchor adversarial check")
+    print("PASS: 3 realistic cases + best-effort fabricated-anchor check")
 
 
 if __name__ == "__main__":
