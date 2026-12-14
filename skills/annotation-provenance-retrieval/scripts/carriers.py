@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import hashlib
 import html.parser
+import io
 import json
 import os
 import re
@@ -747,6 +748,7 @@ def extract_pdf(data: bytes, source_path: str, want_text: bool = True,
             "objects": result["objects"],
             "packed_objects": result["packed_objects"],
             "orphans": result["orphans"],
+            "metadata": result.get("info") or {},
         },
         "notes": [],
     }
@@ -832,12 +834,13 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
             candidates = extract_xlsx(data, str(path))
         if candidates is None:
             return {"status": "failed", "method": "ooxml",
-                    "candidates": [], "document": {},
+                    "candidates": [], "document": {
+                        "metadata": ooxml_metadata(data)},
                     "notes": ["OOXML container could not be read"]}
         candidates, total = _cap_candidates(candidates, candidate_limit)
         return {"status": "extracted", "method": "ooxml",
                 "candidates": candidates, "candidate_total": total,
-                "document": {}, "notes": []}
+                "document": {"metadata": ooxml_metadata(data)}, "notes": []}
     if suffix in (".json", ".jsonl"):
         if suffix == ".json":
             text, _encoding = decode_text(data)
@@ -847,6 +850,7 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
                 return {"status": "failed", "method": "json",
                         "candidates": [], "document": {},
                         "notes": ["JSON parse error"]}
+            metadata = sidecar_metadata(document)
             records = _json_annotation_candidates(
                 document, str(path), limit=candidate_limit, keep_raw=False)
             total = _count_json_annotation_records(document)
@@ -854,30 +858,40 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
         else:
             records, total = _jsonl_annotation_candidates(
                 data, str(path), limit=candidate_limit)
+            metadata = {}
         return {"status": "extracted" if records else "skipped",
                 "method": "json_sidecar", "candidates": records,
-                "candidate_total": total, "document": {}, "notes": []}
+                "candidate_total": total,
+                "document": {"metadata": metadata}, "notes": []}
     if suffix in (".html", ".htm"):
         text, _encoding = decode_text(data)
         candidates, total = _cap_candidates(
             extract_html_anchors(text, str(path), limit=candidate_limit), candidate_limit)
+        metadata = html_metadata(text)
+        # The whole clipping is already decoded and bounded; drop it before the
+        # caller keeps anything else.
+        del text
         return {"status": "extracted", "method": "html",
                 "candidates": candidates, "candidate_total": total,
-                "document": {}, "notes": []}
+                "document": {"metadata": metadata}, "notes": []}
     if suffix in (".md", ".markdown"):
         text, _encoding = decode_text(data)
         candidates, total = _cap_candidates(
             extract_markdown_anchors(text, str(path), limit=candidate_limit), candidate_limit)
+        metadata = text_metadata(text)
+        del text
         return {"status": "extracted", "method": "markdown",
                 "candidates": candidates, "candidate_total": total,
-                "document": {}, "notes": []}
+                "document": {"metadata": metadata}, "notes": []}
     if suffix in TEXT_SUFFIXES:
         text, encoding = decode_text(data)
         candidates, total = _cap_candidates(
             extract_markdown_anchors(text, str(path), limit=candidate_limit), candidate_limit)
+        metadata = text_metadata(text)
+        del text
         return {"status": "extracted", "method": "text_" + encoding,
                 "candidates": candidates, "candidate_total": total,
-                "document": {}, "notes": []}
+                "document": {"metadata": metadata}, "notes": []}
     return None
 
 
@@ -888,3 +902,157 @@ def _cap_candidates(candidates, limit):
     if limit is not None and total > limit:
         return candidates[:limit], total
     return candidates, total
+
+
+# --------------------------------------------------------------------------
+# document metadata (declared deliverable: metadata fields and provenance)
+# --------------------------------------------------------------------------
+_OOXML_NS = {
+    "dc": "http://purl.org/dc/elements/1.1/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "cp": "http://schemas.openxmlformats.org/package/2006/metadata/core-properties",
+    "app": "http://schemas.openxmlformats.org/officeDocument/2006/extended-properties",
+}
+_META_HINTS = ("title", "author", "creator", "subject", "keywords", "doi",
+               "journal", "version", "exported", "created", "modified",
+               "date", "source", "description", "rights", "license")
+
+
+def _meta_text(value, limit=512) -> str:
+    text = " ".join(str(value).split())
+    return text[:limit]
+
+
+def _pick_meta(mapping: dict, hint_keys) -> dict:
+    out = {}
+    lowered = {str(k).lower(): k for k in mapping}
+    for wanted in hint_keys:
+        for key, original in lowered.items():
+            tail = re.split(r"[:._\-/]", key)[-1]
+            if key == wanted or tail == wanted or key.startswith(wanted):
+                value = mapping.get(original)
+                if value in (None, "", [], {}):
+                    continue
+                text = _meta_text(value)
+                if text:
+                    out[wanted] = text
+                break
+    return out
+
+
+def ooxml_metadata(data: bytes) -> dict:
+    """Real core/extended properties from a DOCX/PPTX/XLSX package."""
+    out = {}
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for member, prefix in (("docProps/core.xml", "core"),
+                                   ("docProps/app.xml", "app")):
+                try:
+                    blob = archive.read(member)
+                except (KeyError, OSError, zipfile.BadZipFile):
+                    continue
+                try:
+                    root = ET.fromstring(blob)
+                except ET.ParseError:
+                    continue
+                for element in root.iter():
+                    tag = element.tag.rsplit("}", 1)[-1]
+                    key = "%s:%s" % (prefix, tag)
+                    if element.text and element.text.strip():
+                        out[key] = _meta_text(element.text)
+    except (OSError, zipfile.BadZipFile):
+        return out
+    if out:
+        out["source"] = "ooxml_core_properties"
+    return out
+
+
+class _MetaHTMLParser(html.parser.HTMLParser):
+    """Minimal HTML metadata reader: <title> and <meta name/property>."""
+
+    def __init__(self, limit: int = 64):
+        super().__init__(convert_charrefs=True)
+        self.meta = {}
+        self.title = None
+        self._in_title = False
+        self._limit = limit
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "title":
+            self._in_title = True
+        elif tag == "meta":
+            name = (attrs.get("name") or attrs.get("property")
+                    or attrs.get("itemprop") or "").lower()
+            content = attrs.get("content")
+            if name and content and len(self.meta) < self._limit:
+                self.meta[name] = _meta_text(content)
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data):
+        if self._in_title and self.title is None and data.strip():
+            self.title = _meta_text(data)
+
+
+def html_metadata(text: str) -> dict:
+    out = {}
+    try:
+        parser = _MetaHTMLParser()
+        parser.feed(text[:400000])
+    except (AssertionError, ValueError):
+        parser = None
+    if parser is not None:
+        if parser.title:
+            out["title"] = parser.title
+        for key, value in _pick_meta(parser.meta, _META_HINTS).items():
+            out[key] = value
+    if out:
+        out["source"] = "html_head"
+    return out
+
+
+_FRONT_MATTER_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_ -]{1,32}):\s*(.+?)\s*$",
+                              re.MULTILINE)
+
+
+def text_metadata(text: str) -> dict:
+    """Front-matter key/value lines and the first heading of a text file."""
+    fields = {}
+    for match in _FRONT_MATTER_RE.finditer(text[:8000]):
+        key = match.group(1).strip().lower()
+        if key in _META_HINTS and key not in fields:
+            fields[key] = _meta_text(match.group(2))
+    if "title" not in fields:
+        for line in text.splitlines()[:40]:
+            stripped = line.strip()
+            if stripped.startswith("#"):
+                title = _meta_text(stripped.lstrip("#").strip())
+                if title:
+                    fields["title"] = title
+                break
+    if fields:
+        fields["source"] = "text_front_matter"
+    return fields
+
+
+def sidecar_metadata(document) -> dict:
+    """Top-level export metadata of a JSON sidecar (never from the filename)."""
+    if not isinstance(document, dict):
+        return {}
+    out = {}
+    for key, value in document.items():
+        lowered = str(key).lower()
+        if lowered == "annotations" or isinstance(value, (list, dict)):
+            continue
+        if lowered in _META_HINTS and value not in (None, ""):
+            out[lowered] = _meta_text(value)
+    meta = document.get("metadata") if isinstance(document.get("metadata"), dict) else None
+    if meta:
+        for key, value in _pick_meta(meta, _META_HINTS).items():
+            out.setdefault(key, value)
+    if out:
+        out["source"] = "sidecar_top_level"
+    return out

@@ -33,6 +33,12 @@ matched:
 | `operations` / `log` | operation log |
 | `validation` / `checks` | self-check record |
 | `legend` / `colorsemantics` | colour legend |
+| `metadata` / `filemetadata` / `documentmetadata` | per-file document metadata |
+| `directories` / `directorytree` / `directoryhierarchy` | the directory hierarchy |
+| `changes` / `diffrecord` | authoring change records (list) |
+| `changejournal` / `modifications` / `audittrail` | the full change log object |
+| `relationcandidates` / `suggestedrelations` | association candidates (list) |
+| `documents` / `documentindex` | PDF document records |
 
 ## Coercion and preservation
 

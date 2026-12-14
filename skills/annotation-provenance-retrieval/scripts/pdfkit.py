@@ -816,6 +816,58 @@ def span_for_geometry(runs: list, rect, quad) -> tuple:
     return "".join(run["text"] for run in selected), "quadpoint_overlap", "moderate"
 
 
+_INFO_VALUE_KEYS = ("Title", "Author", "Subject", "Keywords", "Creator",
+                    "Producer", "CreationDate", "ModDate", "Trapped")
+_INFO_STRING_KEYS = ("Title", "Author", "Subject", "Keywords", "Creator",
+                     "Producer", "Trapped")
+
+
+def document_info(objects: dict) -> dict:
+    """Recover the document information dictionary from real PDF objects.
+
+    The trailer ``/Info`` reference is not always reachable in a partially
+    damaged file, so the whole (bounded) object map is scanned for a dictionary
+    that carries document-info keys and is not a page, annotation or form
+    object.  Only values that really exist are returned; a missing field stays
+    absent rather than guessed from the filename.
+    """
+    best = None
+    best_score = 0
+    for num in sorted(objects):
+        value = objects[num][0]
+        if not isinstance(value, dict):
+            continue
+        kind = resolve(objects, value.get("Type"))
+        subtype = resolve(objects, value.get("Subtype"))
+        if kind in ("Page", "Annot", "Catalog", "Pages", "ObjStm", "XObject") \
+                or subtype is not None:
+            continue
+        score = sum(1 for key in _INFO_VALUE_KEYS if key in value)
+        if score > best_score:
+            best, best_score = value, score
+    if best is None:
+        return {}
+    info = {}
+    for key in _INFO_VALUE_KEYS:
+        if key not in best:
+            continue
+        raw = resolve(objects, best.get(key))
+        if raw is None:
+            continue
+        if key in _INFO_STRING_KEYS:
+            text = decode_pdf_string(raw) if isinstance(raw, bytes) else str(raw)
+            text = text.strip().replace("\x00", "")
+            if text:
+                info[key] = text[:512]
+        else:
+            text = decode_pdf_string(raw) if isinstance(raw, bytes) else str(raw)
+            if text:
+                info[key] = text[:128]
+    if info:
+        info["source"] = "pdf_info_dictionary"
+    return info
+
+
 def read_pdf(data: bytes, want_text: bool = True) -> dict:
     """High-level entry point used by the carrier layer."""
     objects = scan_objects(data)
@@ -845,6 +897,7 @@ def read_pdf(data: bytes, want_text: bool = True) -> dict:
         "orphans": orphans,
         "page_text": page_text,
         "page_runs": page_runs,
+        "info": document_info(objects),
     }
 
 

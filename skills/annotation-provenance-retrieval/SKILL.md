@@ -111,14 +111,34 @@ python3 "$ANN" validate --input /input --work /app/work/annotations --output /ap
 # 5. query the machine-readable index and save a receipt
 python3 "$ANN" retrieve --index /app/output/index.json \
   --query "ACTUAL TERMS" --field all --out /app/output/query-q1.json
+#    --field is one of all text topic tag entity source time author type
+#    colour colour_label page; use --match all to suppress an `any` false hit
 ```
 
-`prepare` writes `inventory.json`, `anchors.jsonl`, `documents.json`,
+`prepare` writes `inventory.json` (files, duplicates and the **directory
+hierarchy**), `anchors.jsonl`, `documents.json`, `file_metadata.json`,
 `operations.json`, `questions.json`, `legend.json`, the three authoring
 scaffolds, an `EVIDENCE_BRIEF.md`, and an early `partial` `result.json`.
 `finalize` writes `result.json`, `index.json`/`index.jsonl`,
 `annotations.jsonl`, `notes.jsonl`, `links.json`, `ANNOTATIONS.md`, `NOTES.md`,
-`REPORT.md`, `MANIFEST.json` and `evidence/`.
+`REPORT.md`, `MANIFEST.json` and `evidence/` (including
+`evidence/file_metadata.json`, `evidence/change_log.json` and
+`evidence/relation_candidates.json`).
+
+### Declared deliverables (computed, not authored)
+
+| The task asks for | Where it is delivered |
+|---|---|
+| 目录层级 directory hierarchy | `inventory.directories` (parent, depth, files, bytes, carriers) |
+| 元数据字段 metadata fields | `evidence/file_metadata.json` (PDF `/Info`, OOXML core props, HTML head, sidecar top level, text front matter) |
+| 哈希/来源/权限/变更/日志 | `inventory`, `evidence/inventory.json`, `operations.jsonl`, and `evidence/change_log.json` (engine + input hashes and the authored-vs-scaffold diff) |
+| 关联 with over-connection control | `relations` (authored, with basis) plus `evidence/relation_candidates.json` (≥2 shared facets required; single-facet pairs counted as suppressed) |
+| 按主题/标签/实体/来源/时间检索 | `index.json` vocabulary + `retrieve --field topic|tag|entity|source|time|author` |
+| 召回不足与误召回处置 | every receipt carries `recall_caveat`, `precision_note` and `zero_hit_meaning` |
+
+These are content, not gates: a missing one is reported in
+`evidence/validation.json` → `deliverable_audit` and `REPORT.md`; it never
+changes `status`.
 
 ## Hard rules
 

@@ -2,7 +2,7 @@
 
 ## What is machine-verified here
 
-`tests/run_tests.py` (37 checks) proves the mechanics on synthetic fixtures that
+`tests/run_tests.py` (43 checks) proves the mechanics on synthetic fixtures that
 are built at run time in a temporary directory, so no binary fixture ships:
 
 | Area | Checks |
@@ -11,13 +11,16 @@ are built at run time in a temporary directory, so no binary fixture ships:
 | Colour | named, hex, RGB 0-1, RGB 0-255 and dict forms; unknown colour is `null` |
 | Coordinates | normalised vs page-unit vs raw-space are distinguished |
 | Carriers | sidecar JSON/JSONL, Markdown quote/inline, HTML mark/blockquote, DOCX comment + highlight, PPTX highlight, XLSX comment, unsupported suffix |
-| Inventory | exact-duplicate grouping by SHA-256 |
+| Inventory | exact-duplicate grouping by SHA-256; the real directory hierarchy lists every parent directory with depth/files/bytes/carriers |
 | Anchors | deterministic ids for the same input |
 | Notes | missing anchor and fabricated excerpt are reported; excerpt verification passes on a real substring, fails on fabrication and on no text |
-| Contract | `additionalProperties=false` keeps only declared fields; an unroutable required field gets honest best-effort content (`object`/`array`/`string`) while a declared `number`/`boolean` stays `null` and is the one underivable gap; declared fields are detected |
+| Metadata | PDF `/Info` title/author/producer, OOXML `docProps/core.xml`, HTML `<title>`/`<meta>` and sidecar top-level metadata are recovered from the real bytes |
+| Contract | `additionalProperties=false` keeps only declared fields; an unroutable required field gets honest best-effort content (`object`/`array`/`string`) while a declared `number`/`boolean` stays `null` and is the one underivable gap; declared fields are detected; `metadata`/`changes`/`relation_candidates`/`directories` route to real content |
 | End to end | the shipped example prepare/finalize/validate passes with the exact contract keys; finalize is byte-identical on a re-run; a real PDF flows through as an anchored carrier; auto notes keep every annotation visible |
 | Negative | a fabricated excerpt is delivered with `_anchor_verdict = unverified_excerpt`, `validate` exits 0 and the finding is in `evidence/validation.json`; a malformed `case.json` with no material produces an honest `partial` without a traceback |
-| Retrieval | hits are ranked; the receipt records the zero-hit meaning |
+| Retrieval | hits are ranked; the receipt records the zero-hit meaning, a recall caveat and a precision note; `time` and `author` are queryable and indexed in the vocabulary |
+| Association control | a pair sharing one facet is suppressed; two shared facets emit a candidate; an authored relation is never duplicated |
+| Change record | the engine, `case.json`, `task.md` and each authored input are hashed and diffed against the scaffolds |
 | Resource guard | the full prepare/finalize/validate/retrieve pipeline completes a 10-file corpus with an 8 MB PDF and a 50k-line JSONL sidecar in one process under a 96 MB peak-RSS ceiling and a 128 MB `RLIMIT_AS`, in under 8 s (`tests/resource_guard.py`) |
 
 `tests/validate_package.py` independently enforces the packaging limits
@@ -52,7 +55,7 @@ submission.
 ## Reproducing the checks
 
 ```bash
-python3 tests/run_tests.py            # 37 checks incl. the 96 MB / 8 s resource guard
+python3 tests/run_tests.py            # 43 checks incl. the 96 MB / 8 s resource guard
 python3 tests/resource_guard.py       # the memory-cap guard on its own
 python3 tests/validate_package.py
 ```

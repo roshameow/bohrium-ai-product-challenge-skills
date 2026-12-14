@@ -23,6 +23,13 @@ resolvable anchor is unsupported and fails validation.
 | `locator` | JSON pointer, line number, PDF object summary or HTML element | a locator to a file that was not read |
 | `evidence` | the provenance row shown in the evidence matrix | empty |
 
+Beyond the anchor, two file-level facts back the note layer:
+`inventory.directories` (the real directory hierarchy: parent, depth, files,
+bytes, carriers) and `evidence/file_metadata.json` (document metadata read from
+PDF `/Info`, OOXML core properties, HTML head, sidecar top level or text front
+matter). Both are computed from the bytes; a missing value stays absent and a
+filename is never promoted to metadata.
+
 ## Resolution rules
 
 1. PDF annotations are read from the real objects: page membership comes from

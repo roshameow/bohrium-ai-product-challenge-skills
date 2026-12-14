@@ -6,9 +6,18 @@ are computed, and the parts that need judgement are authored and then checked.
 ## 1. Inventory (facts)
 
 Every readable file under the material root is recorded with relative path,
-byte size, SHA-256, POSIX mode, read/write permission, symlink status, carrier
-type and control-file flag. Files sharing a SHA-256 are an exact-duplicate
-group with a canonical path. No file is modified.
+byte size, SHA-256, POSIX mode, read/write permission, symlink status, suffix,
+carrier type and control-file flag. Files sharing a SHA-256 are an exact-duplicate
+group with a canonical path. The same pass derives the **directory hierarchy**
+(each real directory with its parent, depth, direct file count, byte total and
+carriers), so the directory level the task asks for is a computed fact rather
+than a string prefix. Document metadata is recovered separately from the files
+themselves: PDF `/Info` (`Title`, `Author`, `Subject`, `Keywords`, `Creator`,
+`Producer`, `CreationDate`, `ModDate`), OOXML `docProps/core.xml` and
+`app.xml`, HTML `<title>` and `<meta name|property>`, a sidecar's top-level
+export fields, and text/Markdown front matter or the first heading. Missing
+metadata stays empty: a filename is never promoted to metadata. No file is
+modified.
 
 ## 2. Anchor extraction (facts)
 
@@ -74,9 +83,29 @@ authored note gets an auto note so nothing is silently dropped.
 
 ## 5. Index and retrieval
 
-One machine-readable row per note and per anchor, plus a vocabulary block.
-`retrieve` ranks rows by term coverage over a chosen field and writes a receipt
-with the exact terms, match mode and a recall caveat.
+One machine-readable row per note and per anchor, plus a vocabulary block that
+lists the topics, tags, entities, sources, pages, **authors**, **years** and
+**dates** that actually occur. `retrieve` ranks rows by term coverage over a
+chosen field — `topic`, `tag`, `entity`, `source`, `time`, `author`, `type`,
+`colour`, `page`, `text` or `all` — and writes a receipt with the exact terms,
+match mode, a recall caveat (a zero hit means absent from this material, not
+globally absent) and a precision note (how to suppress a false positive from a
+multi-term `any` match: narrow the field or use `--match all`).
+
+## 5b. Association control and change record
+
+`build_relation_candidates` indexes the authored notes by facet (topic, tag,
+entity, source file, anchor) and emits a pair only when two notes share **at
+least two independent facets**; a pair that shares a single term is counted as
+suppressed over-connection and is not emitted, and an authored relation is never
+duplicated. Candidates are never auto-materialised as `relations` — the Agent
+promotes one only with its own basis.
+
+`build_change_log` makes the run reproducible and the manual edit visible: it
+hashes `case.json`, `task.md` and the engine script, hashes each authored input
+(`notes.json`, `identity.json`, `answers.json`), compares it with the scaffold
+`*.template.json` that `prepare` wrote, and records the real row-count delta.
+So an edited file leaves a diff instead of an unexplained artifact.
 
 ## 6. Validation (reports, never withholds)
 

@@ -57,8 +57,17 @@ MAX_CANDIDATES_PER_FILE = _env_int("ANNOTATE_MAX_CANDIDATES_PER_FILE", 2000)
 MAX_ANCHORS = _env_int("ANNOTATE_MAX_ANCHORS", 2000)
 MAX_CORPUS_BYTES = _env_int("ANNOTATE_MAX_CORPUS_BYTES", 64 * 1024 * 1024)
 MAX_WALK_ENTRIES = _env_int("ANNOTATE_MAX_WALK_ENTRIES", 200000)
+# Relation-candidate control: an inverted facet index keeps the pairwise pass
+# proportional to real shared facets, and the fixture cap bounds worst cases.
+MAX_RELATION_FACETS = _env_int("ANNOTATE_MAX_RELATION_FACETS", 20000)
+MAX_RELATION_CANDIDATES = _env_int("ANNOTATE_MAX_RELATION_CANDIDATES", 500)
+MAX_METADATA_VALUE = 512
 DEFAULT_MATERIAL_DIRS = ("materials", "library", "files", "documents", "input",
                          "data", "papers")
+# The declared retrieval facets: topic, tag, entity, source, time plus the
+# carrier/provenance facets the anchors support.
+_RETRIEVAL_FIELDS = ("all", "text", "topic", "tag", "entity", "source", "time",
+                     "author", "type", "colour", "colour_label", "page")
 
 # Contract discovery keys, in precedence order.
 CONTRACT_KEYS = ("output_contract", "output_schema", "result_contract",
@@ -343,10 +352,50 @@ def inventory(root: Path) -> dict:
     counts = {}
     for record in files:
         counts[record["carrier"]] = counts.get(record["carrier"], 0) + 1
+    directories = _directory_tree(files)
     return {"root": base.as_posix(), "generated_by": "%s %s" % (ENGINE, VERSION),
             "files": files, "file_map": file_map, "duplicates": groups,
-            "counts": counts, "total_files": len(files),
+            "counts": counts, "directories": directories,
+            "total_files": len(files),
             "total_bytes": sum(record["bytes"] for record in files)}
+
+
+def _directory_tree(files: list) -> list:
+    """Real directory hierarchy derived from the walked paths.
+
+    Every directory that actually contains a material file is listed once with
+    its depth, direct file count and byte total, plus the carriers found under
+    it, so the deliverable carries the directory level the task asks for.  It
+    is a pure function of the inventory paths (no filesystem re-walk).
+    """
+    nodes: dict = {}
+    for record in files:
+        parts = record["source_path"].split("/")[:-1]
+        for depth in range(1, len(parts) + 1):
+            path = "/".join(parts[:depth])
+            node = nodes.setdefault(path, {"path": path, "depth": depth,
+                                          "files": 0, "subdirs": 0,
+                                          "bytes": 0, "carriers": {}})
+            node["files"] += 1
+            node["bytes"] += record["bytes"]
+            carrier = record["carrier"]
+            node["carriers"][carrier] = node["carriers"].get(carrier, 0) + 1
+    out = []
+    for path in sorted(nodes):
+        node = nodes[path]
+        out.append({"path": path, "depth": node["depth"],
+                    "files": node["files"], "bytes": node["bytes"],
+                    "carriers": dict(sorted(node["carriers"].items()))})
+    # Count distinct immediate child directories per node (real tree shape).
+    child_count: dict = {}
+    for node in out:
+        parent = node["path"].rsplit("/", 1)[0] if "/" in node["path"] else ""
+        child_count[parent] = child_count.get(parent, 0) + 1
+    for node in out:
+        parent = node["path"].rsplit("/", 1)[0] if "/" in node["path"] else ""
+        node["subdirs"] = child_count.get(node["path"], 0)
+        node["parent"] = parent or None
+    return out
 
 
 def _carrier_hint(path: Path) -> str:
@@ -373,7 +422,21 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
     anchors = []
     documents = {}
     operations = []
+    file_metadata = {}
     bytes_read = 0
+
+    def note_metadata(record, metadata=None, reason=None):
+        entry = {"source_path": record["source_path"],
+                 "carrier": record["carrier"],
+                 "bytes": record["bytes"],
+                 "sha256": record["sha256"],
+                 "metadata": metadata or {},
+                 "metadata_source": (metadata or {}).get("source")
+                 if isinstance(metadata, dict) else None,
+                 "reason": reason}
+        file_metadata.setdefault(record["source_path"], entry)
+        return entry
+
     for record in inv["files"]:
         path = root / record["source_path"]
         base = {"source_path": record["source_path"], "carrier": record["carrier"],
@@ -381,15 +444,18 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         if record["symlink"]:
             base.update(status="skipped", reason="symlink_not_followed")
             operations.append(base)
+            note_metadata(record, reason="symlink_not_followed")
             continue
         if not record["readable"] or record["sha256"] is None:
             base.update(status="failed", reason="unreadable_or_unhashed")
             operations.append(base)
+            note_metadata(record, reason="unreadable_or_unhashed")
             continue
         remaining = MAX_ANCHORS - len(anchors)
         if remaining <= 0:
             base.update(status="skipped", reason="anchor_budget_exhausted")
             operations.append(base)
+            note_metadata(record, reason="anchor_budget_exhausted")
             continue
         # Read at most MAX_FILE_BYTES from the file.  A larger file is read
         # partially: the truncation is recorded (never hidden) and the
@@ -398,6 +464,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         if bytes_read + read_limit > MAX_CORPUS_BYTES:
             base.update(status="skipped", reason="corpus_byte_budget_exhausted")
             operations.append(base)
+            note_metadata(record, reason="corpus_byte_budget_exhausted")
             continue
         try:
             with path.open("rb") as handle:
@@ -405,6 +472,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         except OSError:
             base.update(status="failed", reason="read_error")
             operations.append(base)
+            note_metadata(record, reason="read_error")
             continue
         bytes_read += len(data)
         truncated = record["bytes"] > read_limit
@@ -417,6 +485,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
             if record["is_control"] or Path(record["source_path"]).name in CONTROL_NAMES:
                 base.update(status="skipped", reason="control_file_not_material")
                 operations.append(base)
+                note_metadata(record, reason="control_file_not_material")
                 continue
             extraction = carriers.extract_carrier(
                 path, data, want_text=want_text, candidate_limit=limit)
@@ -426,9 +495,11 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         if extraction is None:
             base.update(status="skipped", reason="unsupported_carrier")
             operations.append(base)
+            note_metadata(record, reason="unsupported_carrier")
             continue
         candidates = extraction.get("candidates", [])
         document = extraction.get("document") or {}
+        note_metadata(record, document.get("metadata"))
         page_count = document.get("page_count") if record["carrier"] == "pdf" else None
         for index, candidate in enumerate(candidates):
             anchor = build_anchor(candidate, record, index, page_count=page_count)
@@ -448,6 +519,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
                 "objects": document.get("objects"),
                 "packed_objects": document.get("packed_objects"),
                 "orphan_annotations": document.get("orphans"),
+                "metadata": document.get("metadata") or {},
                 "page_text_method": [entry.get("method")
                                      for entry in document.get("page_text", [])],
             }
@@ -464,7 +536,7 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
         # one file's worth of bytes/candidates, never the whole corpus.
         del extraction, candidates, document
     anchors.sort(key=_anchor_sort_key)
-    return anchors, documents, operations
+    return anchors, documents, operations, file_metadata
 
 
 def _anchor_sort_key(anchor):
@@ -631,7 +703,7 @@ def cmd_prepare(args) -> int:
     inv = inventory(material_root)
     if args.materials:
         inv["root"] = Path(args.materials).as_posix()
-    anchors, documents, operations = extract_anchors(
+    anchors, documents, operations, file_metadata = extract_anchors(
         inv, material_root, want_text=not args.no_text, ocr=args.ocr)
     legend = extract_legend(case)
     legend_stats = apply_legend(anchors, legend)
@@ -640,22 +712,24 @@ def cmd_prepare(args) -> int:
     write_json(work / "inventory.json", inv)
     write_jsonl(work / "anchors.jsonl", anchors)
     write_json(work / "documents.json", documents)
+    write_json(work / "file_metadata.json", file_metadata)
     write_json(work / "operations.json", operations)
     write_json(work / "questions.json", questions)
     write_json(work / "legend.json", legend)
     write_jsonl(output / "evidence" / "anchors.jsonl", anchors)
     write_json(output / "evidence" / "inventory.json", inv)
     write_json(output / "evidence" / "documents.json", documents)
+    write_json(output / "evidence" / "file_metadata.json", file_metadata)
     write_json(output / "evidence" / "operations.json", operations)
     _write_brief(output / "EVIDENCE_BRIEF.md", inv, anchors, documents, questions,
-                 legend, legend_stats)
+                 legend, legend_stats, file_metadata)
     _scaffold(work, anchors, questions)
 
     case_id = case.get("case_id") or case.get("id") or _case_id_from_folder(input_dir)
     substantive = _substantive(case_id, "partial", inv, anchors, documents,
                                notes=[], relations=[], answers={},
                                refusals=[], questions=questions, legend=legend,
-                               operations=operations)
+                               operations=operations, file_metadata=file_metadata)
     substantive["_pending"] = [
         "Agent step: fill %s/notes.json with note items that cite anchor_ids"
         % work.as_posix(),
@@ -745,7 +819,8 @@ def _scaffold(work: Path, anchors: list, questions: list) -> None:
 
 
 def _write_brief(path: Path, inv: dict, anchors: list, documents: dict,
-                 questions: list, legend: dict, legend_stats: dict) -> None:
+                 questions: list, legend: dict, legend_stats: dict,
+                 file_metadata: dict | None = None) -> None:
     lines = ["# Evidence brief", "",
              "Material root: `%s`" % inv["root"],
              "Files: %d (%d bytes)" % (inv["total_files"], inv["total_bytes"]),
@@ -784,6 +859,30 @@ def _write_brief(path: Path, inv: dict, anchors: list, documents: dict,
                   else "No legend supplied by the case: colours are kept raw and "
                        "semantic labels remain unmapped.",
                   "", "Legend stats: %s" % json.dumps(legend_stats, ensure_ascii=False), ""]
+    directories = inv.get("directories") or []
+    if directories:
+        lines += ["## Directory hierarchy", "",
+                  "| path | depth | files | bytes | carriers |", "|---|---|---|---|---|"]
+        for node in directories:
+            lines.append("| `%s` | %d | %d | %d | %s |" % (
+                node["path"], node["depth"], node["files"], node["bytes"],
+                ", ".join("%s=%s" % (k, v) for k, v in node["carriers"].items())
+                or "-"))
+        lines.append("")
+    if file_metadata:
+        extracted = [entry for entry in file_metadata.values()
+                     if entry.get("metadata")]
+        if extracted:
+            lines += ["## Document metadata recovered", ""]
+            for entry in (file_metadata[key] for key in sorted(file_metadata)):
+                metadata = entry.get("metadata") or {}
+                if not metadata:
+                    continue
+                lines.append("- `%s` (%s): %s" % (
+                    entry["source_path"], metadata.get("source", "unknown"),
+                    ", ".join("%s=%s" % (k, v) for k, v in sorted(metadata.items())
+                              if k != "source")))
+            lines.append("")
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -792,10 +891,12 @@ def _write_brief(path: Path, inv: dict, anchors: list, documents: dict,
 # --------------------------------------------------------------------------
 def _substantive(case_id, status, inv, anchors, documents, notes, relations,
                  answers, refusals, questions, legend, operations,
-                 validation=None, links=None, retrieval=None, conflicts=None):
+                 validation=None, links=None, retrieval=None, conflicts=None,
+                 file_metadata=None, change_log=None, relation_candidates=None):
     coverage = _coverage(inv, anchors, notes, questions, answers, refusals)
     uncertainties = _uncertainties(inv, anchors, questions, answers, legend,
                                    operations=operations)
+    metadata_entries = [file_metadata[key] for key in sorted(file_metadata or {})]
     return {
         "case_id": case_id,
         "status": status,
@@ -804,12 +905,17 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
         "inventory": {"root": inv["root"], "total_files": inv["total_files"],
                       "counts": inv["counts"],
                       "duplicates": inv["duplicates"],
+                      "directories": inv.get("directories") or [],
                       "files": [{"source_path": r["source_path"], "bytes": r["bytes"],
                                  "sha256": r["sha256"], "carrier": r["carrier"],
+                                 "suffix": r.get("suffix"),
                                  "mode": r["mode"], "readable": r["readable"],
                                  "writable": r["writable"], "symlink": r["symlink"]}
                                 for r in inv["files"]]},
         "documents": documents,
+        "file_metadata": metadata_entries,
+        "change_log": change_log or {},
+        "relation_candidates": relation_candidates or {},
         "anchor_count": len(anchors),
         "annotation_index": [{"anchor_id": a["anchor_id"],
                               "source_path": a["source_path"],
@@ -847,6 +953,8 @@ def _coverage(inv, anchors, notes, questions, answers, refusals) -> dict:
     refused = sum(1 for a in answers.values() if a.get("status") == "refused")
     return {
         "files": inv["total_files"], "files_by_carrier": inv["counts"],
+        "files_by_suffix": _count_by(inv["files"], "suffix"),
+        "directories": len(inv.get("directories") or []),
         "exact_duplicate_groups": len(inv["duplicates"]),
         "anchors": len(anchors), "anchors_by_type": by_type,
         "anchors_by_colour": by_colour,
@@ -856,6 +964,14 @@ def _coverage(inv, anchors, notes, questions, answers, refusals) -> dict:
         "questions_unanswered": max(0, len(questions) - answered - refused),
         "finite_snapshot": "results describe only the supplied material tree",
     }
+
+
+def _count_by(records, key) -> dict:
+    counts = {}
+    for record in records:
+        value = record.get(key) or "none"
+        counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
 
 
 def _uncertainties(inv, anchors, questions, answers, legend, operations=None) -> list:
@@ -966,6 +1082,7 @@ def cmd_finalize(args) -> int:
     inv = load_json(work / "inventory.json")
     anchors = read_jsonl(work / "anchors.jsonl")
     documents = load_json(work / "documents.json", {}) or {}
+    file_metadata = load_json(work / "file_metadata.json", {}) or {}
     operations = load_json(work / "operations.json", []) or []
     questions = load_json(work / "questions.json", []) or []
     if inv is None:
@@ -998,6 +1115,16 @@ def cmd_finalize(args) -> int:
         authored_answers, questions, note_rows, anchors)
     retrieval = build_retrieval_index(note_rows, anchors, inv, legend)
     conflicts = identity_apply.get("conflicts", [])
+    relation_candidates = build_relation_candidates(note_rows, anchors, relations)
+    change_log = build_change_log(
+        work,
+        {"inputs": [
+            ("notes", notes_path, "notes.template.json", _count_notes),
+            ("identity", identity_path, "identity.template.json", _count_identity),
+            ("answers", answers_path, "answers.template.json", _count_answers),
+        ]},
+        _case_path, _task_path,
+        Path(__file__).resolve())
 
     # --- pruned status model -------------------------------------------------
     # A note/answer that cannot be fully resolved, an unverified excerpt, or an
@@ -1029,11 +1156,23 @@ def cmd_finalize(args) -> int:
                   "names is reported here, in evidence/evidence_matrix.jsonl "
                   "and in REPORT.md",
     }
+    validation["artifacts"] = {
+        "file_metadata": len(file_metadata),
+        "metadata_recovered": sum(1 for entry in file_metadata.values()
+                                  if entry.get("metadata")),
+        "directories": len(inv.get("directories") or []),
+        "relation_candidates": relation_candidates.get("emitted"),
+        "change_log": bool(change_log),
+        "retrieval_fields": retrieval.get("retrieval_fields"),
+    }
 
     substantive = _substantive(case_id, status, inv, anchors, documents, note_rows,
                                relations, answers, refusals, questions, legend,
                                operations, validation=validation, links=links,
-                               retrieval=retrieval, conflicts=conflicts)
+                               retrieval=retrieval, conflicts=conflicts,
+                               file_metadata=file_metadata,
+                               change_log=change_log,
+                               relation_candidates=relation_candidates)
     substantive["legend_stats"] = legend_stats
     substantive["coverage"]["relations"] = len(relations)
     substantive["identity"] = identity_apply
@@ -1062,12 +1201,18 @@ def cmd_finalize(args) -> int:
     write_jsonl(output / "annotations.jsonl", substantive["annotation_index"])
     write_jsonl(output / "notes.jsonl", note_rows)
     write_json(output / "links.json", {"relations": relations, "links": links})
+    write_json(output / "evidence" / "file_metadata.json", file_metadata)
+    write_json(output / "evidence" / "change_log.json", change_log)
+    write_json(output / "evidence" / "relation_candidates.json", relation_candidates)
     write_json(output / "evidence" / "validation.json", validation)
     write_jsonl(output / "evidence" / "evidence_matrix.jsonl", substantive["evidence"])
     write_jsonl(output / "operations.jsonl", operations)
     write_json(output / "recovery.json", build_recovery(inv, operations, conflicts))
     _write_reports(output, case_id, inv, anchors, note_rows, relations, answers,
-                   refusals, questions, legend, status, problems)
+                   refusals, questions, legend, status, problems,
+                   retrieval=retrieval,
+                   relation_candidates=relation_candidates,
+                   change_log=change_log, file_metadata=file_metadata)
     _write_manifest(output)
     print(json.dumps({"command": "finalize", "case_id": case_id, "status": status,
                       "anchors": len(anchors), "notes": len(note_rows),
@@ -1412,11 +1557,14 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
     anchor_by_id = {anchor["anchor_id"]: anchor for anchor in anchors}
     rows = []
     for note in notes:
-        anchor = anchor_by_id.get((note["anchor_ids"] or [None])[0]) or {}
+        note_anchors = [anchor_by_id[a] for a in (note["anchor_ids"] or [])
+                        if a in anchor_by_id]
+        primary = note_anchors[0] if note_anchors else {}
         text = text_norm(" ".join(str(note.get(key) or "") for key in
                                   ("text", "excerpt")))
+        authors, dates = _anchor_people_and_dates(note_anchors)
         year = note.get("year") or parse_year(
-            (anchor.get("annotation") or {}).get("created"))
+            (primary.get("annotation") or {}).get("created"))
         rows.append({
             "id": note["note_id"], "kind": "note",
             "text": note["text"], "excerpt": note.get("excerpt"),
@@ -1424,23 +1572,35 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
             "entities": note.get("entities"),
             "type": note.get("type"),
             "source_paths": note.get("source_paths"),
+            "authors": authors,
+            "dates": dates,
             "year": year,
+            "years": sorted({y for y in [year] + _years_from(dates)
+                             if y is not None}),
             "anchor_ids": note.get("anchor_ids"),
-            "colour_hex": (anchor.get("colour") or {}).get("hex"),
-            "colour_label": (anchor.get("colour") or {}).get("label"),
-            "annotation_type": anchor.get("type"),
-            "page": (anchor.get("page") or {}).get("index"),
+            "colour_hex": (primary.get("colour") or {}).get("hex"),
+            "colour_label": (primary.get("colour") or {}).get("label"),
+            "annotation_type": primary.get("type"),
+            "page": (primary.get("page") or {}).get("index"),
             "auto_derived": note.get("auto_derived"),
             "search_text": text,
         })
     for anchor in anchors:
+        created = (anchor.get("annotation") or {}).get("created")
+        modified = (anchor.get("annotation") or {}).get("modified")
+        dates = sorted({d for d in [created, modified] if d})
         rows.append({
             "id": anchor["anchor_id"], "kind": "anchor",
             "text": text_norm(anchor["text"].get("span")
                               or anchor["text"].get("annotation_contents")),
             "topics": [], "tags": anchor.get("tags"), "entities": [],
             "type": anchor["type"], "source_paths": [anchor["source_path"]],
-            "year": parse_year((anchor.get("annotation") or {}).get("created")),
+            "authors": sorted({a for a in [(anchor.get("annotation") or {})
+                                           .get("author")] if a}),
+            "dates": dates,
+            "year": parse_year(created),
+            "years": sorted({y for y in [parse_year(created), parse_year(modified)]
+                             if y is not None}),
             "anchor_ids": [anchor["anchor_id"]],
             "colour_hex": anchor["colour"].get("hex"),
             "colour_label": anchor["colour"].get("label"),
@@ -1462,13 +1622,252 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
         "sources": sorted({p for row in rows for p in (row.get("source_paths") or [])}),
         "pages": sorted({row.get("page") for row in rows
                          if row.get("page") is not None}),
+        "authors": sorted({a for row in rows for a in (row.get("authors") or [])}),
+        "years": sorted({y for row in rows for y in (row.get("years") or [])
+                         if y is not None}),
+        "dates": sorted({d for row in rows for d in (row.get("dates") or [])}),
     }
     return {"engine": "%s %s" % (ENGINE, VERSION), "rows": rows,
             "row_count": len(rows), "vocabulary": vocabulary,
             "legend": legend,
+            "retrieval_fields": sorted(_RETRIEVAL_FIELDS),
             "recall_note": "lexical retrieval over extracted anchors only; a zero "
                            "hit means absent from the supplied material, not "
-                           "globally absent", "files": inv["total_files"]}
+                           "globally absent",
+            "precision_note": "every hit carries matched_terms and a score (matched "
+                              "terms / query terms); `--match all` and a narrow "
+                              "`--field` are the documented way to suppress a "
+                              "false positive from a multi-term `any` match",
+            "files": inv["total_files"]}
+
+
+def _anchor_people_and_dates(anchors) -> tuple:
+    authors = set()
+    dates = set()
+    for anchor in anchors:
+        annotation = anchor.get("annotation") or {}
+        if annotation.get("author"):
+            authors.add(str(annotation["author"]))
+        for key in ("created", "modified"):
+            if annotation.get(key):
+                dates.add(str(annotation[key]))
+    return sorted(authors), sorted(dates)
+
+
+def _years_from(dates) -> list:
+    return [parse_year(date) for date in (dates or [])]
+
+
+def build_relation_candidates(notes, anchors, authored_relations=None) -> dict:
+    """Evidence-based association candidates with over-connection control.
+
+    The task asks for associations between annotations, notes, literature and
+    authors, and explicitly asks that over-connection be controlled.  The rule
+    here is mechanical and auditable: two notes become a *candidate* only when
+    they share at least **two independent facets**, where a facet is one of
+    topic / tag / entity / source-file / anchor.  A pair that shares a single
+    term (the classic "they both mention the same word" false link) is counted
+    as suppressed and is not emitted.  Authored relations are never duplicated.
+    """
+    note_rows = [note for note in notes if note.get("note_id")]
+    if len(note_rows) < 2:
+        return {"rule": _RELATION_RULE, "notes": len(note_rows),
+                "pairs_considered": 0, "candidates": [], "emitted": 0,
+                "suppressed_single_facet": 0, "truncated": False}
+    authored = set()
+    for relation in authored_relations or []:
+        pair = tuple(sorted((str(relation.get("from")), str(relation.get("to")))))
+        if pair[0] and pair[1]:
+            authored.add(pair)
+    # Inverted facet index, so the pass is proportional to real overlaps.
+    buckets: dict = {}
+    for note in note_rows:
+        note_id = note["note_id"]
+        for facet, values in (("topics", note.get("topics") or []),
+                              ("tags", note.get("tags") or []),
+                              ("entities", note.get("entities") or []),
+                              ("sources", note.get("source_paths") or []),
+                              ("anchors", note.get("anchor_ids") or [])):
+            for value in values:
+                key = (facet, str(value).lower())
+                bucket = buckets.setdefault(key, [])
+                if len(bucket) < 64:
+                    bucket.append(note_id)
+    pairs: dict = {}
+    facet_budget = MAX_RELATION_FACETS
+    for key in sorted(buckets):
+        member_ids = buckets[key]
+        if len(member_ids) < 2:
+            continue
+        facet_budget -= len(member_ids) * (len(member_ids) - 1) // 2
+        if facet_budget < 0:
+            break
+        for i in range(len(member_ids)):
+            for j in range(i + 1, len(member_ids)):
+                pair = tuple(sorted((member_ids[i], member_ids[j])))
+                entry = pairs.setdefault(pair, {})
+                entry.setdefault(key[0], set()).add(key[1])
+    candidates = []
+    suppressed = 0
+    truncated = False
+    note_by_id = {note["note_id"]: note for note in note_rows}
+    for pair in sorted(pairs):
+        if pair in authored:
+            continue
+        shared = {facet: sorted(values) for facet, values in pairs[pair].items()
+                  if values}
+        facet_count = len(shared)
+        value_count = sum(len(values) for values in shared.values())
+        if facet_count < 2:
+            suppressed += 1
+            continue
+        if len(candidates) >= MAX_RELATION_CANDIDATES:
+            truncated = True
+            break
+        basis = "; ".join("%s: %s" % (facet, ", ".join(values[:3]))
+                          for facet, values in sorted(shared.items()))
+        evidence_anchor = None
+        for note_id in pair:
+            anchor_ids = note_by_id.get(note_id, {}).get("anchor_ids") or []
+            if anchor_ids:
+                evidence_anchor = anchor_ids[0]
+                break
+        candidates.append({
+            "from": pair[0], "to": pair[1],
+            "shared_facets": shared,
+            "facet_count": facet_count, "shared_value_count": value_count,
+            "basis": basis,
+            "evidence": ([{"anchor_id": evidence_anchor}]
+                         if evidence_anchor else []),
+            "confidence": "high" if facet_count >= 3 else "moderate",
+            "materialised_as_relation": False,
+            "note": "candidate only; write it into notes.json `relations` with "
+                    "your own basis if it is a real association",
+        })
+    return {"rule": _RELATION_RULE, "notes": len(note_rows),
+            "pairs_considered": len(pairs),
+            "authored_relations_excluded": len(authored),
+            "emitted": len(candidates),
+            "suppressed_single_facet": suppressed,
+            "truncated": truncated, "candidates": candidates}
+
+
+_RELATION_RULE = (
+    "a candidate needs >= 2 independent shared facets (topic/tag/entity/source/"
+    "anchor); a single shared term is suppressed as over-connection; authored "
+    "relations are excluded; candidates are never auto-materialised as relations")
+
+
+def _load_counts(path: Path, key: str) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"parse_error": True}
+    if not isinstance(data, dict):
+        return {"parse_error": True}
+    value = data.get(key)
+    counts = {"items": len(value) if isinstance(value, list) else None}
+    if key == "notes":
+        counts["relations"] = len(data.get("relations") or [])
+        counts["refusals"] = len(data.get("refusals") or [])
+        counts["with_excerpt"] = sum(
+            1 for item in (value or []) if isinstance(item, dict) and item.get("excerpt"))
+        counts["with_anchor"] = sum(
+            1 for item in (value or []) if isinstance(item, dict) and item.get("anchor_ids"))
+    elif key == "works":
+        counts["documents"] = sum(
+            len(item.get("documents") or []) for item in (value or [])
+            if isinstance(item, dict))
+        counts["aliases"] = sum(
+            len(item.get("aliases") or []) for item in (value or [])
+            if isinstance(item, dict))
+    elif key == "answers":
+        counts["answered"] = sum(
+            1 for item in (value or []) if isinstance(item, dict)
+            and (item.get("status") or "answered") != "refused")
+        counts["refused"] = sum(
+            1 for item in (value or []) if isinstance(item, dict)
+            and item.get("status") == "refused")
+    return counts
+
+
+def _count_notes(path: Path) -> dict:
+    return _load_counts(path, "notes")
+
+
+def _count_identity(path: Path) -> dict:
+    return _load_counts(path, "works")
+
+
+def _count_answers(path: Path) -> dict:
+    return _load_counts(path, "answers")
+
+
+def build_change_log(work: Path, authored: dict, case_path, task_path,
+                     engine_path: Path) -> dict:
+    """Reproducibility record: hashes plus the authoring change against scaffolds.
+
+    The task asks for hashes, source, permissions, **changes** and logs.  The
+    extraction provenance lives in ``inventory.json``/``operations.jsonl``; this
+    record covers the other half: which case/task/script bytes produced the run,
+    and what the Agent actually changed relative to the scaffolds ``prepare``
+    wrote (so a manual edit leaves a diff, not an unexplained artifact).
+    """
+    entries = []
+    for role, path, template_name, counter in authored.get("inputs", []):
+        entry = {"role": role, "path": path.as_posix(),
+                 "exists": path.is_file()}
+        if entry["exists"]:
+            entry["bytes"] = path.stat().st_size
+            entry["sha256"] = carriers.sha256_file(path)
+            entry["counts"] = counter(path)
+        template = work / template_name
+        if template.is_file():
+            entry["template"] = {"path": template.as_posix(),
+                                 "bytes": template.stat().st_size,
+                                 "sha256": carriers.sha256_file(template),
+                                 "counts": counter(template)}
+            if entry["exists"]:
+                entry["changed_from_template"] = (
+                    entry["sha256"] != entry["template"]["sha256"])
+            entry["template_unchanged"] = (
+                entry["exists"] and entry["sha256"] == entry["template"]["sha256"])
+        entries.append(entry)
+    inputs = []
+    for label, path in (("case.json", case_path), ("task.md", task_path)):
+        item = {"name": label, "present": bool(path)}
+        if path:
+            path = Path(path)
+            item["path"] = path.as_posix()
+            item["bytes"] = path.stat().st_size
+            item["sha256"] = carriers.sha256_file(path)
+        inputs.append(item)
+    engine_info = {"name": ENGINE, "version": VERSION,
+                   "path": engine_path.as_posix()}
+    if engine_path.is_file():
+        engine_info["bytes"] = engine_path.stat().st_size
+        engine_info["sha256"] = carriers.sha256_file(engine_path)
+    changed = [entry for entry in entries if entry.get("changed_from_template")]
+    return {
+        "authoring_inputs": entries,
+        "run_inputs": inputs,
+        "engine": engine_info,
+        "changes": [{"role": entry["role"], "path": entry["path"],
+                      "template": (entry.get("template") or {}).get("path"),
+                      "authored_counts": entry.get("counts"),
+                      "template_counts": (entry.get("template") or {}).get("counts")}
+                     for entry in changed],
+        "summary": {"authored_files": len(entries),
+                    "authored_files_changed_from_template": len(changed),
+                    "authored_files_missing": sum(1 for e in entries
+                                                  if not e["exists"]),
+                    "input_files_hashed": sum(1 for i in inputs if i.get("sha256"))},
+        "diff_basis": "SHA-256 of each authored input against the scaffold "
+                      "`*.template.json` written by prepare; counts are the real "
+                      "row counts in each file, so an edit is a visible delta",
+        "rollback": "delete /app/output and /app/work and re-run prepare -> "
+                    "author -> finalize -> validate; the input tree is untouched",
+    }
 
 
 def build_recovery(inv, operations, conflicts) -> dict:
@@ -1515,7 +1914,9 @@ def _recovery_for(reason) -> str:
 
 
 def _write_reports(output, case_id, inv, anchors, notes, relations, answers,
-                   refusals, questions, legend, status, problems) -> None:
+                   refusals, questions, legend, status, problems,
+                   retrieval=None, relation_candidates=None, change_log=None,
+                   file_metadata=None) -> None:
     lines = ["# Annotations and provenance", "",
              "Case: `%s` — status: **%s**" % (case_id, status),
              "Material files: %d; extracted anchors: %d; notes: %d." % (
@@ -1579,6 +1980,87 @@ def _write_reports(output, case_id, inv, anchors, notes, relations, answers,
     report += ["", "## Colour legend", "",
                json.dumps(legend, ensure_ascii=False, sort_keys=True) if legend
                else "The case supplied no legend; colours are raw only.", ""]
+
+    directories = inv.get("directories") or []
+    if directories:
+        report += ["## Directory hierarchy", "",
+                   "| path | parent | depth | files | bytes | carriers |",
+                   "|---|---|---|---|---|---|"]
+        for node in directories:
+            report.append("| `%s` | %s | %d | %d | %d | %s |" % (
+                node["path"], node.get("parent") or "-", node["depth"],
+                node["files"], node["bytes"],
+                ", ".join("%s=%s" % (k, v) for k, v in node["carriers"].items())
+                or "-"))
+        report.append("")
+
+    metadata_entries = [entry for entry in (file_metadata or {}).values()
+                        if (entry.get("metadata") or {})]
+    if metadata_entries:
+        report += ["## Document metadata", "",
+                   "| path | source | recovered fields |", "|---|---|---|"]
+        for entry in sorted(metadata_entries, key=lambda e: e["source_path"]):
+            metadata = entry["metadata"]
+            fields = ", ".join("%s=%s" % (k, v) for k, v in sorted(metadata.items())
+                               if k != "source") or "-"
+            report.append("| `%s` | %s | %s |" % (
+                entry["source_path"], metadata.get("source", "unknown"), fields))
+        report.append("")
+
+    if retrieval:
+        vocabulary = retrieval.get("vocabulary") or {}
+        report += ["## Retrieval index", "",
+                   "Rows: %s (notes + anchors). Fields: %s." % (
+                       retrieval.get("row_count"),
+                       ", ".join(retrieval.get("retrieval_fields") or [])),
+                   "Vocabulary: topics=%d tags=%d entities=%d sources=%d "
+                   "authors=%d years=%s." % (
+                       len(vocabulary.get("topics") or []),
+                       len(vocabulary.get("tags") or []),
+                       len(vocabulary.get("entities") or []),
+                       len(vocabulary.get("sources") or []),
+                       len(vocabulary.get("authors") or []),
+                       vocabulary.get("years") or []),
+                   "", "Recall caveat: %s" % retrieval.get("recall_note"),
+                   "", "Over-recall control: %s" % retrieval.get("precision_note"),
+                   ""]
+
+    if relation_candidates:
+        report += ["## Association candidates (over-connection control)", "",
+                   "Rule: %s." % relation_candidates.get("rule"),
+                   "Pairs considered: %s; emitted: %s; suppressed for sharing a "
+                   "single facet: %s." % (
+                       relation_candidates.get("pairs_considered"),
+                       relation_candidates.get("emitted"),
+                       relation_candidates.get("suppressed_single_facet")),
+                   ""]
+        for candidate in (relation_candidates.get("candidates") or [])[:40]:
+            report.append("- `%s` <-> `%s` (%s): %s" % (
+                candidate["from"], candidate["to"], candidate["confidence"],
+                candidate["basis"]))
+        report.append("")
+
+    if change_log:
+        report += ["## Change log / reproducibility", "",
+                   "Engine: %s v%s sha256=%s" % (
+                       (change_log.get("engine") or {}).get("name"),
+                       (change_log.get("engine") or {}).get("version"),
+                       ((change_log.get("engine") or {}).get("sha256") or "-")[:12]),
+                   "Run inputs: %s." % ", ".join(
+                       "%s sha256=%s" % (item["name"], (item.get("sha256") or "-")[:12])
+                       for item in change_log.get("run_inputs") or []),
+                   "Authored files changed from the scaffold: %s of %s." % (
+                       (change_log.get("summary") or {}).get(
+                           "authored_files_changed_from_template"),
+                       (change_log.get("summary") or {}).get("authored_files")),
+                   "", "| role | path | authored counts | template counts |",
+                   "|---|---|---|---|"]
+        for change in change_log.get("changes") or []:
+            report.append("| %s | `%s` | %s | %s |" % (
+                change["role"], change["path"],
+                json.dumps(change.get("authored_counts"), ensure_ascii=False),
+                json.dumps(change.get("template_counts"), ensure_ascii=False)))
+        report.append("")
     (output / "REPORT.md").write_text("\n".join(report) + "\n", encoding="utf-8")
 
 
@@ -1613,6 +2095,8 @@ def cmd_retrieve(args) -> int:
         "tag": ("tags",),
         "entity": ("entities",),
         "source": ("source_paths",),
+        "time": ("year", "years", "dates"),
+        "author": ("authors",),
         "type": ("type", "annotation_type"),
         "colour": ("colour_hex", "colour_label"),
         "colour_label": ("colour_label",),
@@ -1629,7 +2113,8 @@ def cmd_retrieve(args) -> int:
             haystack_parts.append(str(row.get("search_text") or ""))
             haystack_parts.append(str(row.get("text") or ""))
             for key in ("topics", "tags", "entities", "source_paths", "type",
-                        "annotation_type", "colour_hex", "colour_label"):
+                        "annotation_type", "colour_hex", "colour_label",
+                        "authors", "years", "dates"):
                 value = row.get(key)
                 if isinstance(value, list):
                     haystack_parts.extend(str(v) for v in value)
@@ -1656,6 +2141,8 @@ def cmd_retrieve(args) -> int:
                      "anchor_ids": row.get("anchor_ids"),
                      "page": row.get("page"), "type": row.get("type"),
                      "topics": row.get("topics"), "tags": row.get("tags"),
+                     "authors": row.get("authors"), "years": row.get("years"),
+                     "dates": row.get("dates"),
                      "colour_hex": row.get("colour_hex"),
                      "colour_label": row.get("colour_label")})
     hits.sort(key=lambda hit: (-hit["score"], str(hit["id"])))
@@ -1663,7 +2150,9 @@ def cmd_retrieve(args) -> int:
         "query": query, "terms": terms, "field": args.field, "match": args.match,
         "index": index_path.as_posix(), "row_count": index.get("row_count"),
         "hit_count": len(hits), "hits": hits[:args.limit],
+        "fields_supported": index.get("retrieval_fields") or list(_RETRIEVAL_FIELDS),
         "recall_caveat": index.get("recall_note"),
+        "precision_note": index.get("precision_note"),
         "zero_hit_meaning": "absent from the supplied extracted anchors, not "
                             "globally absent",
     }
@@ -1790,9 +2279,55 @@ def cmd_validate(args) -> int:
                 if not answer.get(field):
                     problems.append("refusal %s missing %s" % (qid, field))
 
+    # 5. Declared-deliverable audit: the directory hierarchy, document metadata,
+    #    change record, relation-candidate control and time/author retrieval are
+    #    deliverables the task names.  A missing one is reported here (and in
+    #    REPORT.md), never a reason to withhold the artifact.
+    audit_warnings = []
+    audit = {}
+    work_inventory = load_json(work / "inventory.json", {}) or {}
+    total_files = work_inventory.get("total_files")
+    directories = work_inventory.get("directories") or []
+    audit["inventory_files"] = total_files
+    audit["directories"] = len(directories)
+    if total_files and not directories:
+        audit_warnings.append("inventory carries no directory hierarchy")
+    metadata = load_json(output / "evidence" / "file_metadata.json", {}) or {}
+    audit["file_metadata_entries"] = len(metadata)
+    audit["metadata_recovered"] = sum(1 for entry in metadata.values()
+                                      if isinstance(entry, dict) and entry.get("metadata"))
+    if total_files and len(metadata) < total_files:
+        audit_warnings.append("file_metadata.json covers %d of %d inventory files"
+                              % (len(metadata), total_files))
+    del metadata, work_inventory, directories
+    change_log = load_json(output / "evidence" / "change_log.json", {}) or {}
+    audit["change_log_engine_sha256"] = (change_log.get("engine") or {}).get("sha256")
+    audit["change_log_inputs_hashed"] = (change_log.get("summary") or {}).get(
+        "input_files_hashed")
+    if not audit["change_log_engine_sha256"]:
+        audit_warnings.append("change_log.json has no engine sha256; the run is not "
+                              "reproducible from the record alone")
+    del change_log
+    relation_candidates = load_json(output / "evidence" / "relation_candidates.json", {}) or {}
+    audit["relation_candidates"] = relation_candidates.get("emitted")
+    audit["relation_rule"] = relation_candidates.get("rule")
+    if not relation_candidates.get("rule"):
+        audit_warnings.append("relation_candidates.json has no over-connection rule")
+    del relation_candidates
+    prior_validation = load_json(output / "evidence" / "validation.json", {}) or {}
+    fields = ((prior_validation.get("artifacts") or {}).get("retrieval_fields") or [])
+    audit["retrieval_fields"] = fields
+    missing_facets = [facet for facet in ("topic", "tag", "entity", "source",
+                                          "time", "author")
+                      if fields and facet not in fields]
+    if fields and missing_facets:
+        audit_warnings.append("retrieval index lacks declared facet(s): %s"
+                              % ", ".join(missing_facets))
+    warnings.extend(audit_warnings)
+
     # Keep the finalize-time disclosures: this report replaces the file, and a
     # defect named at finalize must not disappear from the evidence record.
-    prior = load_json(output / "evidence" / "validation.json", {}) or {}
+    prior = prior_validation
     report = {
         "case_id": case_id, "anchors": anchor_count, "notes": note_count,
         "problems": problems, "warnings": warnings,
@@ -1802,6 +2337,8 @@ def cmd_validate(args) -> int:
         "gaps": prior.get("gaps") or [],
         "status_reason": prior.get("status_reason"),
         "best_effort_fields": best_effort or [],
+        "deliverable_audit": audit,
+        "artifacts": prior_validation.get("artifacts") or {},
         "policy": "validate reports on the delivered artifacts; it never "
                   "withholds them. A non-empty `problems` list is a disclosure "
                   "for the reader, not a reason to suppress result.json.",
@@ -1924,6 +2461,16 @@ _MAPPING = [
     (("validation", "checks", "selfcheck"), lambda s: s["validation"]),
     (("legend", "colorsemantics", "coloursemantics"), lambda s: s["legend"]),
     (("documents", "documentindex"), lambda s: s["documents"]),
+    (("metadata", "filemetadata", "docmetadata", "documentmetadata",
+      "metafields", "metaproperties"), lambda s: s["file_metadata"]),
+    (("directories", "directorytree", "folderstructure", "folders",
+      "directoryhierarchy"), lambda s: s["inventory"].get("directories") or []),
+    (("changes", "diffrecord"), lambda s: (s["change_log"] or {}).get("changes") or []),
+    (("changejournal", "modifications", "audittrail", "diffs"),
+     lambda s: s["change_log"]),
+    (("relationcandidates", "suggestedrelations", "linkcandidates",
+      "candidateassociations"),
+     lambda s: (s["relation_candidates"] or {}).get("candidates") or []),
     (("conflicts",), lambda s: s["conflicts"]),
 ]
 
@@ -2188,9 +2735,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--index", required=True)
     p.add_argument("--query", default="")
     p.add_argument("--terms", nargs="*")
-    p.add_argument("--field", default="all",
-                   choices=["all", "text", "topic", "tag", "entity", "source",
-                            "type", "colour", "colour_label", "page"])
+    p.add_argument("--field", default="all", choices=list(_RETRIEVAL_FIELDS))
     p.add_argument("--match", default="any", choices=["any", "all"])
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--out")

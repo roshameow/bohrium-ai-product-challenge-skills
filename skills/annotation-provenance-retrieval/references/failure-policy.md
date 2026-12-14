@@ -26,6 +26,10 @@ defect on an otherwise complete result is a disclosure in
 | Fabricated / unverifiable excerpt | delivered with `_anchor_verdict = unverified_excerpt`; reported in `evidence/validation.json`; `validate` exits 0 |
 | Empty corpus | honest empty result; no annotations claimed; `status = partial` (nothing to deliver) |
 | Malformed `case.json` | empty case object, no traceback; the run still writes every artifact it can |
+| Missing document metadata | the field stays absent; a filename is never promoted to metadata |
+| No directory level in the material | `directories` is empty, not invented |
+| Over-connected candidate pair | shares one facet only: counted as suppressed, not emitted |
+| Manual edit of an authored file | hashed and diffed against the scaffold in `evidence/change_log.json` |
 | Re-run | deterministic artifacts; the input tree is never written to |
 
 Recovery is always recorded in `recovery.json` with the concrete next action.
