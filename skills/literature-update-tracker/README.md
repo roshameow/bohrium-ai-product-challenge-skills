@@ -89,11 +89,15 @@ instead of fragmenting across identifiers.
 
 Start with `result.json` (contract) and `status.json` (state summary), then:
 
-1. `alert_digest.md` — what a human would actually receive.
+1. `alert_digest.md` — what a human would actually receive (with authors).
 2. `change_events.jsonl` — every event, including suppressed ones.
-3. `evidence_ledger.jsonl` — join each event to material, locator, checksum,
-   identity decision, alert decision and delivery.
-4. `ledger/<window_id>/` — the frozen inputs that make replay possible.
+3. `candidates.json` — the traceable candidate set: every supplied record with
+   its disposition (reported change / already known / review / not delivered /
+   malformed), a per-window rank, the lexical relevance basis and an evidence
+   pointer. `uncertainty.omissions` gives the per-window omission summary.
+4. `evidence_ledger.jsonl` — join each record to material, locator, checksum,
+   authors, identity decision, query-plan id, alert decision and delivery.
+5. `ledger/<window_id>/` — the frozen inputs that make replay possible.
 
 Replay a single window:
 
@@ -143,8 +147,11 @@ source-profile reference tables in sections 16-17).
   be discovered; the output says so instead of implying global recall.
 - Publication dates below day precision support ordering, not a "newly
   published" claim.
-- Topic relevance is not scored here. The organizer's query result is accepted
-  as supplied; this Skill tracks change, not pertinence.
+- Topic relevance is **reported, not used to filter**. Each candidate carries a
+  deterministic lexical overlap with the declared subscription terms
+  (`uncertainty.relevance_basis`); the organizer's query result is still
+  accepted as supplied, and a low score never drops a row. This Skill tracks
+  change; it does not claim topical precision.
 - Fuzzy duplicate candidates are flagged for human review rather than merged.
 - PDF/XML/RIS/BibTeX/HTML materials are inventoried but not parsed; use the
   runtime's extraction tools and supply a supported format.
@@ -155,12 +162,13 @@ source-profile reference tables in sections 16-17).
 
 | Symptom | Cause and fix |
 |---|---|
-| `status: partial` with `source_failures` | A supplied source failed. Keep it; retry the queued range with a `retry_of` material. The matching debt clears only after a successful covered retry. |
+| `status: complete` with `uncertainty.source_failures` | A supplied source failed. The result is still emitted; the failure and the queued range are listed in `uncertainty.completeness`. Retry the range with a `retry_of` material — the matching debt clears only after a successful covered retry. |
 | `windows: []` and note "already committed" | Nothing pending. Use `--force-recompute` to re-derive evidence for a window. |
 | `skipped` status | Subscription is paused: `resume --work-dir /app/work`. |
 | `record_without_window_or_index_time` | A row has neither an index time nor a declared window. Supply one rather than letting the tracker guess. |
 | `window_derived_from_record_timestamps` | No window was declared anywhere. Declare `subscription.windows` for reproducible boundaries. |
-| Contract validation fails | Read `contract_mapping.json`; map the named field or accept the honest null. |
+| `validate` reports warnings | Read `contract_mapping.json`; map the named field or accept the honest null. `run` still exits 0; only a missing/mismatched `case_id`, an absent required key or a wrong type/enum is a hard error. |
+| `validate` reports an error | The runtime contract itself is violated (case id, required key presence, type/enum). Fix the mapping before delivery; the artifacts are already on disk. |
 | Replay reports `differences` | Do not hand-edit ledgers. Re-run the window from its frozen snapshot and investigate the code/policy change. |
 
 ## Files
@@ -177,7 +185,7 @@ tests/        run_tests.py validate_package.py resource_guard.py
 ## Self-validation
 
 ```bash
-python3 tests/run_tests.py         # deterministic behaviour suite (68 checks)
+python3 tests/run_tests.py         # deterministic behaviour suite (83 checks)
 python3 tests/validate_package.py  # packaging limits and hygiene
 python3 tests/resource_guard.py    # 10-file corpus under a 150 MB / time cap
 ```

@@ -32,10 +32,12 @@ reported as a coverage gap, never as absence of literature.
 - You must keep state across windows and prove that a re-run neither loses a
   window nor delivers the same change twice.
 
-Do not use it to read full texts, write literature reviews, judge scientific
-relevance of individual papers, or fetch from a live service. Supplied records
-are accepted as the organizer's query result; this Skill is about *change
-accounting*, not about full-text or topic adjudication.
+Scope, stated positively: the Skill does *change accounting* over the supplied
+snapshot. It does not fetch from a live service, does not synthesise full text,
+and does not claim a scientific verdict on any paper. Anything the supplied
+material does not support is reported as a gap (see
+`uncertainty.completeness`) rather than used as a reason to withhold the
+deliverable: always produce the complete result first, then state its limits.
 
 ## Runtime contract
 
@@ -50,8 +52,11 @@ accounting*, not about full-text or topic adjudication.
 | Determinism | byte-identical core artifacts for identical input, policy and `--run-at` |
 
 `result.json` keeps the exact `case_id` and every field/name/type of the real
-`output_contract`. A contract field that no supplied evidence can populate is
-left null and reported, which forces `partial` instead of invention.
+`output_contract`, plus `status`. A contract field that no supplied evidence can
+populate is left null and reported in `uncertainty.contract_problems`; the run
+status is not downgraded for it. **A reported gap is not a discarded answer:**
+the complete contract is always written, and coverage limits are stated in
+`uncertainty.completeness` and `status_note`.
 
 ## Quick start
 
@@ -96,7 +101,8 @@ committed watermark; it does not re-deliver what was already delivered.
 | `change_events.jsonl` | one row per change with timing, chain and sources |
 | `alert_decisions.jsonl` | every alert or suppression with reason code and rule id |
 | `delivery_log.jsonl` | deterministic delivery/digest records and idempotency flags |
-| `evidence_ledger.jsonl` | the replayable chain: material → record → identity → event → alert → delivery |
+| `candidates.json` | the traceable candidate set + omission notes (disposition, rank, relevance, evidence pointer) |
+| `evidence_ledger.jsonl` | the replayable chain: material → record (authors, locator, query plan) → identity → event → alert → delivery |
 | `windows.json` | half-open windows, watermarks, gaps/overlaps, display timezone |
 | `source_checkpoints.json` | per-source per-window status and open backfill ranges |
 | `subscription_state.json` | committed tracking memory (works, watermarks, deliveries) |
@@ -179,7 +185,7 @@ second delivery), `--ignore-pause`, `--run-at ISO`.
 |---|---|
 | Empty window | committed `no_change` event; watermark advances; never re-scanned |
 | Zero rows in a source | checkpoint `empty`/`absent_in_window`; coverage gap, not "no papers exist" |
-| Source failed / denied / rate-limited | `partial`, other sources kept, per-source watermark frozen, backfill range queued |
+| Source failed / denied / rate-limited | other sources kept, per-source watermark frozen, backfill range queued; the failure is listed in `uncertainty.source_failures` and counts as a `complete_with_gaps` gap, not a `partial` result |
 | Explicit retry material for a failed range | only rows covered by `retry_of` become `retry_backfill`; a successful retry clears that matching debt, while later normal rows are not mislabeled |
 | Malformed JSONL/CSV row | retained at its locator, counted, run stays honest |
 | Unparsed material | checksum + reason + gap entry; never guessed from filename |
@@ -188,7 +194,9 @@ second delivery), `--ignore-pause`, `--run-at ISO`.
 | Record with no time and no window | reported as an unplaceable-row gap, not silently assigned |
 | Paused subscription | `skipped` status, no window consumed, no delivery |
 | Re-run of committed windows | no-op; delivery index prevents a second notification |
-| Unmapped non-null required field / unsupported schema composition | honest null + `contract_mapping.json`, partial substantive artifact, and fail-closed validation rather than fabricated content |
+| Unmapped non-null required field / unsupported schema composition | honest null (never fabricated) + `contract_mapping.json` + `uncertainty.contract_problems`; the mapping note does not rewrite `status` and does not make `run` exit non-zero |
+| Coverage gap of any kind (unparsed material, derived window, window gap, failed source) | listed in `uncertainty.completeness.gaps`; the status stays `complete` because the deliverable was produced from the supplied evidence |
+| Hard run failure (no readable `case.json`, unusable state file) | non-zero exit and a message; nothing is invented as a substitute |
 
 ## Self-check before delivery
 

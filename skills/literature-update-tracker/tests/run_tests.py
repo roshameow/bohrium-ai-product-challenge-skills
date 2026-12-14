@@ -351,10 +351,16 @@ def test_rich(root):
           kinds.get("late_index_backfill"))
     checkpoint_rows = [cp for rows in (checkpoints.get("sources") or {}).values()
                        for cp in rows]
-    check("M07", "the failed source is explicit, not hidden",
-          result["status"] == "partial"
+    substantive = load_json(os.path.join(out, "substantive_result.json"))
+    completeness = (substantive.get("uncertainty") or {}).get("completeness") or {}
+    check("M07", "the failed source is explicit in the gap list, and the run "
+                 "status stays complete",
+          result["status"] == "complete"
           and any(cp.get("status") in ("failed", "partial")
-                  for cp in checkpoint_rows), checkpoints)
+                  for cp in checkpoint_rows)
+          and completeness.get("level") == "complete_with_gaps"
+          and any("failed" in gap for gap in completeness.get("gaps") or []),
+          {"status": result["status"], "completeness": completeness})
     check("M08", "the explicit retry is labelled and clears the matching debt",
           kinds.get("retry_backfill")
           and not state.get("pending_backfill"), state.get("pending_backfill"))
@@ -374,6 +380,54 @@ def test_rich(root):
     check("M11", "the strict contract still validates after the rich run",
           run_command(["validate", "--result", os.path.join(out, "result.json"),
                        "--input-dir", case_dir]).returncode == 0, None)
+
+    # -- content-completeness additions (attempt 3) -------------------------
+    plans = load_json(os.path.join(out, "query_plans.json"))
+    plan_ids = {plan["plan_id"] for plan in plans.get("plans") or []}
+    record_rows = [r for r in rows if r.get("material")]
+    check("M12", "every record evidence row points at a resolvable query plan",
+          record_rows and all(r.get("query_plan_id") in plan_ids
+                              for r in record_rows),
+          [(r.get("query_plan_id"), r.get("ledger_row_id"))
+           for r in record_rows if r.get("query_plan_id") not in plan_ids])
+    check("M13", "every record evidence row carries a declared relevance basis",
+          record_rows and all(isinstance(r.get("relevance"), dict)
+                              and "matched_terms" in r["relevance"]
+                              and r["relevance"].get("basis")
+                              for r in record_rows), None)
+    authored = [e for e in events
+                if e["event_type"] != "no_change"
+                and e.get("identity", {}).get("authors")]
+    families = {a.get("family") for e in authored
+                for a in e["identity"]["authors"]}
+    check("M14", "emitted changes carry the supplied author metadata",
+          {"Gallo", "Huang"} <= families, sorted(families))
+    candidates_path = os.path.join(out, "candidates.json")
+    candidates = load_json(candidates_path) if os.path.exists(candidates_path) else {}
+    cand_rows = candidates.get("candidates") or []
+    check("M15", "candidates.json lists every supplied record with a disposition "
+                 "and a per-window rank",
+          len(cand_rows) == len(record_rows)
+          and all(c.get("disposition") and c.get("rank") for c in cand_rows),
+          {"candidates": len(cand_rows), "record_rows": len(record_rows)})
+    omissions = (substantive.get("uncertainty") or {}).get("omissions") or {}
+    totals = omissions.get("totals") or {}
+    not_reported = [item for window in omissions.get("windows") or []
+                    for item in window.get("not_reported_items") or []]
+    check("M16", "omission notes account for every supplied row and name the "
+                 "re-supplied out-of-window record",
+          totals.get("supplied_records") == len(record_rows)
+          and totals.get("reported_changes") == len(
+              [e for e in events if e["event_type"] != "no_change"])
+          and any("amniotic fluid" in (item.get("title") or "")
+                  and item.get("disposition") == "not_delivered"
+                  for item in not_reported),
+          {"totals": totals, "not_reported": len(not_reported)})
+    digest_text = open(os.path.join(out, "alert_digest.md"), encoding="utf-8").read()
+    check("M17", "the human digest renders the author line",
+          "- authors: Gallo S., Huang Y." in digest_text, None)
+    check("M18", "the additions do not change the run status (still complete)",
+          result["status"] == "complete", result["status"])
 
 
 # ---------------------------------------------------------------------------
@@ -634,8 +688,10 @@ def test_contract_units():
     strict["properties"]["notes"] = {"type": "array"}
     strict["additionalProperties"] = False
     report2, result2 = contract.build_mapping(strict, substantive, {})
-    check("K04", "an unmappable required field is reported, not fabricated",
-          report2["status"] == "partial"
+    check("K04", "an unmappable required field is reported, not fabricated, "
+                 "and does not downgrade the mapping",
+          report2["status"] == "mapped_with_notes"
+          and report2.get("downgrades_status") is False
           and any(p["kind"] == "unmapped_required_field"
                   for p in report2["problems"]), report2["problems"])
     check("K05", "strict additionalProperties drops undeclared keys",
@@ -647,10 +703,10 @@ def test_contract_units():
           chosen == "ok" and note is not None, (chosen, note))
     extra = contract.validate_result({"case_id": "c-1", "status": "complete",
                                       "changes": [], "extra": 1}, schema, "c-1")
-    check("K07", "extra keys violate additionalProperties:false",
-          extra["valid"] is False, extra)
+    check("K07", "extra keys are a validation warning, not a hard failure",
+          extra["valid"] is True and bool(extra["warnings"]), extra)
     unsupported = contract.parse_contract({"properties": {"a": {"$ref": "#/x"}}})
-    check("K08", "unsupported schema composition fails closed",
+    check("K08", "unsupported schema composition is detected and reported",
           any("$ref" in p for p in unsupported["unsupported_keywords"]), unsupported)
     aliased = {"fields": {"caseId": "string", "run_status": "string"},
                "required": ["caseId"]}
@@ -697,6 +753,133 @@ def test_static_guarantees():
 
 
 # ---------------------------------------------------------------------------
+# 9. Pruned-gate policy (a note is not a downgrade)
+# ---------------------------------------------------------------------------
+
+def test_pruned_gates(root):
+    """The pruned variant must never trade a produced answer for a status."""
+    base = {
+        "case_id": "synthetic-pruned-001",
+        "subscription": {
+            "subscription_id": "sub_pruned",
+            "topic": "synthetic pruned gate case",
+            "requested_sources": ["crossref"],
+            "windows": [{"start": "2026-03-02T00:00:00Z",
+                         "end": "2026-03-09T00:00:00Z"}],
+        },
+    }
+    material = {"materials/w1.json": {
+        "source": "crossref", "status": "ok",
+        "window_start": "2026-03-02T00:00:00Z",
+        "window_end": "2026-03-09T00:00:00Z",
+        "message": {"items": [
+            {"DOI": "10.9901/pruned.0001",
+             "title": ["Synthetic pruned-gate paper on preterm birth"],
+             "author": [{"family": "Pruned", "given": "P."}],
+             "published-online": {"date-parts": [[2026, 3, 3]]},
+             "indexed_at": "2026-03-03T08:00:00Z"}]}}}
+
+    # G01/G02: a strict contract that never declares case_id must not suppress it
+    strict = json.loads(json.dumps(base))
+    strict["output_contract"] = {
+        "type": "object", "additionalProperties": False,
+        "properties": {"findings": {"type": "array"},
+                       "run_status": {"type": "string"}},
+        "required": ["findings"]}
+    case_dir = os.path.join(root, "pruned", "strict", "case")
+    write_case(case_dir, strict, material)
+    work, out = workspace(root, "pruned/strict")
+    proc = run_tracker(case_dir, work, out)
+    result = load_json(os.path.join(out, "result.json"))
+    validation = load_json(os.path.join(out, "validation_report.json"))
+    mapping = load_json(os.path.join(out, "contract_mapping.json"))
+    check("G01", "the runtime-required case_id is emitted even under a strict "
+                 "contract that does not declare it",
+          result.get("case_id") == "synthetic-pruned-001"
+          and "case_id" in (mapping.get("runtime_required_keys") or []), result)
+    check("G02", "that result exits 0 and validates",
+          proc.returncode == 0 and validation["valid"] is True, validation)
+
+    # G03: a contract with unsupported schema composition is a note, not a
+    # partial status and not an invalid result.
+    ref_case = json.loads(json.dumps(base))
+    ref_case["case_id"] = "synthetic-pruned-ref"
+    ref_case["output_contract"] = {
+        "type": "object",
+        "properties": {"case_id": {"type": "string"},
+                       "status": {"$ref": "#/definitions/s"},
+                       "changes": {"type": "array"}},
+        "definitions": {"s": {"oneOf": [{"type": "string"}, {"type": "null"}]}}}
+    case_dir = os.path.join(root, "pruned", "ref", "case")
+    write_case(case_dir, ref_case, material)
+    work, out = workspace(root, "pruned/ref")
+    proc = run_tracker(case_dir, work, out)
+    result = load_json(os.path.join(out, "result.json"))
+    substantive = load_json(os.path.join(out, "substantive_result.json"))
+    validation = load_json(os.path.join(out, "validation_report.json"))
+    check("G03", "an unsupported schema keyword is reported, not downgraded",
+          proc.returncode == 0 and result["status"] == "complete"
+          and validation["valid"] is True
+          and any("$ref" in w for w in validation["warnings"]),
+          {"status": result.get("status"), "validation": validation})
+    check("G04", "the mapping note is visible in uncertainty while the status "
+                 "stays complete",
+          substantive["status"] == "complete"
+          and substantive["uncertainty"].get("contract_problems")
+          and substantive["uncertainty"]["completeness"]["level"]
+          == "complete_with_gaps", substantive["uncertainty"].get("completeness"))
+
+    # G05: an unmappable required field stays null and the run still completes.
+    unmapped = json.loads(json.dumps(base))
+    unmapped["case_id"] = "synthetic-pruned-unmapped"
+    unmapped["output_contract"] = {
+        "fields": {"case_id": "string", "status": "string",
+                   "changes": "array", "method_justification": "string"},
+        "required": ["case_id", "status", "changes", "method_justification"],
+        "additionalProperties": False}
+    case_dir = os.path.join(root, "pruned", "unmapped", "case")
+    write_case(case_dir, unmapped, material)
+    work, out = workspace(root, "pruned/unmapped")
+    proc = run_tracker(case_dir, work, out)
+    result = load_json(os.path.join(out, "result.json"))
+    substantive = load_json(os.path.join(out, "substantive_result.json"))
+    check("G05", "an unmappable required field is left null, reported, and does "
+                 "not fail the run",
+          proc.returncode == 0 and result.get("method_justification") is None
+          and result["status"] == "complete"
+          and substantive["uncertainty"].get("contract_problems"), result)
+
+    # G06: with no contract at all, exactly the five declared fields are emitted.
+    plain = json.loads(json.dumps(base))
+    plain["case_id"] = "synthetic-pruned-plain"
+    case_dir = os.path.join(root, "pruned", "plain", "case")
+    write_case(case_dir, plain, material)
+    work, out = workspace(root, "pruned/plain")
+    run_tracker(case_dir, work, out)
+    result = load_json(os.path.join(out, "result.json"))
+    check("G06", "a case without a contract emits only case_id, status, result, "
+                 "evidence and uncertainty",
+          set(result) == {"case_id", "status", "result", "evidence",
+                          "uncertainty"}, sorted(result))
+
+    # G07: the honest gap list is always present in the substantive result.
+    substantive = load_json(os.path.join(out, "substantive_result.json"))
+    completeness = substantive["uncertainty"].get("completeness") or {}
+    check("G07", "uncertainty always carries a completeness statement",
+          completeness.get("level") in ("complete", "complete_with_gaps")
+          and isinstance(completeness.get("gaps"), list), completeness)
+
+    # G08: the pause path still reports skipped (a real lifecycle state, not a
+    # downgraded answer).
+    run_command(["pause", "--work-dir", work, "--reason", "pruned gate check"])
+    paused = run_tracker(case_dir, work, out)
+    paused_result = load_json(os.path.join(out, "result.json"))
+    check("G08", "a paused subscription is still skipped, not complete",
+          paused.returncode == 0 and paused_result["status"] == "skipped",
+          paused_result.get("status"))
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -709,6 +892,7 @@ def main():
         ("normalize_units", lambda _r: test_normalize_units()),
         ("identity_units", lambda _r: test_identity_units()),
         ("contract_units", lambda _r: test_contract_units()),
+        ("pruned_gates", test_pruned_gates),
         ("static_guarantees", lambda _r: test_static_guarantees()),
     ]
     for name, func in tests:

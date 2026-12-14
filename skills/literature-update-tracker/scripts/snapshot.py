@@ -846,6 +846,12 @@ SOURCE_PROFILES = {
 }
 
 
+def plan_id_for(source_id, window_id):
+    """Deterministic id shared by the query plan and the evidence rows it covers."""
+    return "qp_" + content_hash({"source": source_id,
+                                 "window": window_id})[:12]
+
+
 def build_query_plan(source_id, subscription, window, observed):
     profile = SOURCE_PROFILES.get(source_id, {
         "syntax": "undocumented source; descriptive only", "fields": [],
@@ -855,7 +861,7 @@ def build_query_plan(source_id, subscription, window, observed):
     terms = subscription.get("terms") or []
     lookback = subscription.get("policy", {}).get("lookback_hours", 0)
     return {
-        "plan_id": "qp_" + content_hash({"source": source_id, "window": window["window_id"]})[:12],
+        "plan_id": plan_id_for(source_id, window["window_id"]),
         "source_id": source_id,
         "window_id": window["window_id"],
         "window": [window["start_iso"], window["end_iso"]],

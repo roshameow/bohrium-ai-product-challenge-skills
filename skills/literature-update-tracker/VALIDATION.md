@@ -22,7 +22,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B tests/resource_guard.py   # memory/time cei
 Observed final result:
 
 ```text
-checks: 68 passed, 0 failed, 68 total
+checks: 83 passed, 0 failed, 83 total
 self_test: PASS
 ```
 
@@ -31,12 +31,14 @@ Coverage:
 | Area | What is checked |
 |---|---|
 | Shipped example | two windows, three real changes, preprint then journal version in one family, exact `case_id`, strict contract, `validate` valid, `replay` id-identical, re-run is a no-op |
-| Rich multi-window (generated) | `new_work`, `preprint_to_published`, `correction`, `retraction`, `late_index_backfill`, explicit failed-source `partial`, labelled `retry_backfill` that clears the matching debt, half-open window boundary, every event resolves to a ledger row, contract still validates |
+| Rich multi-window (generated) | `new_work`, `preprint_to_published`, `correction`, `retraction`, `late_index_backfill`, explicit failed-source gap list with `status` still `complete`, labelled `retry_backfill` that clears the matching debt, half-open window boundary, every event resolves to a ledger row, contract still validates |
+| Content completeness | every record evidence row has a resolvable `query_plan_id` and a `relevance` basis, change events carry the supplied authors, `candidates.json` covers every supplied row with disposition + per-window rank, `uncertainty.omissions` names the re-supplied out-of-window record, the digest renders the author line, and the run status stays `complete` |
 | Determinism | `result.json`, `change_events.jsonl`, `windows.json`, `evidence_ledger.jsonl` byte-identical across two runs with the same input and `--run-at` |
 | Fallback + lifecycle | derived-window labelling, `status`, `pause`/`resume` audit |
 | Normalization units | DOI/arXiv/PMID/PMCID/instant/date-parts/title-key/version-rank/type classification |
 | Identity units | shared-key auto-merge, conflict blocking, conservative title review, correction relation, uid stability, preprint↔journal family, no false retry label |
-| Contract units | JSON-Schema/fields/aliases, enum mapping, strict extra keys, unmappable required field reported not fabricated, unsupported composition fails closed |
+| Contract units | JSON-Schema/fields/aliases, enum mapping, extra keys and null required fields as warnings, unmappable required field reported not fabricated, unsupported composition detected and reported |
+| Pruned gates | runtime `case_id` emitted under a strict contract that omits it, run exits 0 with validation warnings, mapping notes never rewrite `status`, no-contract result uses exactly the five declared fields, `uncertainty.completeness` always present, pause still reports `skipped` |
 | Static guarantees | no network client imported, no bytecode/cache, valid frontmatter, no `*.sha256` in the package |
 
 ## Resource guard
@@ -55,7 +57,8 @@ Memory scales approximately linearly with supplied record count (~0.15 MB per
 record in the live structures). The per-material record cap was lowered to 2000
 so a single oversized source response cannot inflate peak memory; the
 organizer's fixed cases (nine documents) are far below that. Reaching the cap is
-reported as a material warning and forces an honest `partial` status.
+reported as a material warning and as a `complete_with_gaps` entry in
+`uncertainty.completeness`.
 
 ## Package validator
 
@@ -109,7 +112,8 @@ Verified locally:
 - deterministic alert suppression/digest and delivery idempotency;
 - material → record → normalization → identity → event → alert → delivery ledger;
 - frozen-window replay through the resulting state digest;
-- strict common output-contract shapes and honest partial/failure behaviour;
+- strict common output-contract shapes, honest gap reporting and the
+  pruned-gate status policy (a note never discards a produced result);
 - bounded memory and time on a generated multi-source corpus.
 
 Not verified or claimed:

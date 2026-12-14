@@ -91,12 +91,46 @@ respected:
      "identity": {"doi": "10.9998/example.2026.1002"}}
   ],
   "evidence": [{"ledger_row_id": "lr_…", "window_id": "w_…",
+                "rank": 1, "disposition": "new_work",
+                "selection_basis": "reported as change event(s): new_work",
+                "title": "Synthetic placental MRI markers for preterm birth: a pilot cohort",
+                "authors": [{"family": "Nakamura", "given": "R."}],
+                "venue": "Synthetic Journal of Perinatal Imaging",
+                "doi": "10.9998/example.2026.1001",
+                "relevance": {"matched_terms": ["preterm birth", "placental MRI"],
+                              "score": 1.0,
+                              "basis": "declared_terms_vs_normalized_title_tokens"},
+                "query_plan_id": "qp_b2ebee4298c3",
+                "query_plan_pointer": "query_plans.json#qp_b2ebee4298c3",
                 "material": "materials/day-02/crossref.json",
                 "locator": "materials/day-02/crossref.json#item1",
                 "event_ids": ["ev_…"], "alert": ["alert"],
                 "pointer": "evidence_ledger.jsonl#lr_…"}],
-  "uncertainty": {"scope_limits": ["only organizer-supplied local snapshots and materials were read; no live database or publisher request was made", "…"]}
+  "uncertainty": {
+    "scope_limits": ["only organizer-supplied local snapshots and materials were read; no live database or publisher request was made", "…"],
+    "omissions": {"totals": {"supplied_records": 3, "reported_changes": 3,
+                             "not_reported": 0},
+                  "windows": ["…"]},
+    "relevance_basis": {"method": "lexical overlap with declared terms",
+                        "declared_terms": ["preterm birth", "placental MRI"]}
+  }
 }
+```
+
+`out/candidates.json` (abridged) — the same supplied rows as a screening table:
+
+```json
+{"candidates": [
+  {"window_id": "w_20260504T000000Z_20260511T000000Z", "rank": 1,
+   "title": "Synthetic placental MRI markers for preterm birth: a pilot cohort",
+   "authors": [{"family": "Nakamura", "given": "R."}, {"family": "Okafor", "given": "D."}],
+   "disposition": "new_work", "selection_basis": "reported as change event(s): new_work",
+   "relevance": {"matched_terms": ["preterm birth", "placental MRI"], "score": 1.0},
+   "query_plan_id": "qp_98eb4338389e",
+   "evidence_pointer": "evidence_ledger.jsonl#lr_…"}
+ ],
+ "omissions": {"policy": "not_reported means no change event, not irrelevance",
+               "totals": {"supplied_records": 3, "reported_changes": 3, "not_reported": 0}}}
 ```
 
 `out/alert_digest.md` — what a reader would actually receive:
@@ -126,15 +160,21 @@ respected:
 
 1. **One work, two windows.** Both placental rows carry the same `work_uid`; the
    second event is `preprint_to_published`, not a second `new_work`.
-2. **The preprint is not a publication.** The first event has
+2. **Metadata is delivered, including authors.** The digest and the evidence row
+   carry the supplied author list, venue, DOI/arXiv id and dates.
+3. **The preprint is not a publication.** The first event has
    `newly_published_claim: false` and status `preprint_only`.
-3. **The chain keeps history.** The `preprint_to_published` event's
+4. **The chain keeps history.** The `preprint_to_published` event's
    `version_chain.nodes` contains the earlier preprint node and the published
    node, joined by a `published_as` edge.
-4. **Evidence is addressable.** Every event lists `ledger_row_ids`; each row
-   gives the material path, SHA-256 and `relpath#locator`, so the claim can be
-   checked against the supplied bytes.
-5. **No live claim.** `query_plans.json` reports `executed_requests: 0` and
+5. **Evidence is addressable.** Every event lists `ledger_row_ids`; each row
+   gives the material path, SHA-256, `relpath#locator` and the `query_plan_id`
+   of the plan that covers it, so the claim can be checked against the supplied
+   bytes and the recorded query.
+6. **Candidates and omissions are explicit.** `candidates.json` lists every
+   supplied row with its disposition and rank, and `uncertainty.omissions`
+   accounts for the rows that did not become a change.
+7. **No live claim.** `query_plans.json` reports `executed_requests: 0` and
    `uncertainty.scope_limits` repeats that only local snapshots were read.
 
 ## Verify and replay

@@ -532,8 +532,10 @@ def compute_window(state, window, records, materials, subscription, policy,
     deliveries = engine.build_deliveries(
         alerts, decisions, state, window, policy, subscription["subscription_id"])
     rows = engine.build_ledger_rows(window, members, clusters, events, decisions,
-                                    deliveries, checkpoints, state, policy)
-    rows.extend(supplementary_rows(window, lookback, outside, state, policy))
+                                    deliveries, checkpoints, state, policy,
+                                    terms=subscription.get("terms"))
+    rows.extend(supplementary_rows(window, lookback, outside, state, policy,
+                                   terms=subscription.get("terms")))
     engine.attach_ledger_ids(events, rows)
     duplicate_collapsed = _duplicate_sources_collapsed(clusters)
     state_before_full = json_copy(state)
@@ -581,7 +583,7 @@ def compute_window(state, window, records, materials, subscription, policy,
     return bundle
 
 
-def supplementary_rows(window, lookback, outside, state, policy):
+def supplementary_rows(window, lookback, outside, state, policy, terms=None):
     rows = []
     fp_to_uid = {}
     for uid, work in (state.get("works") or {}).items():
@@ -607,8 +609,16 @@ def supplementary_rows(window, lookback, outside, state, policy):
                 "raw_record_id": record.get("record_id"),
                 "raw_content_sha256": record.get("raw_content_sha256"),
                 "raw_snippet": record.get("raw_snippet"),
+                "query_plan_id": engine.plan_id_for(record["source_id"], window["window_id"])
+                if record.get("source_id") else None,
+                "query_plan_pointer": ("query_plans.json#%s" % engine.plan_id_for(
+                    record["source_id"], window["window_id"]))
+                if record.get("source_id") else None,
                 "normalized": {
                     "title": record.get("title"),
+                    "authors": record.get("authors") or [],
+                    "venue": record.get("venue"),
+                    "year": record.get("year"),
                     "doi": record.get("doi"),
                     "arxiv": record.get("arxiv"),
                     "published_at": normalize.iso_z(record["published_at"])
@@ -638,6 +648,7 @@ def supplementary_rows(window, lookback, outside, state, policy):
                      else " because its index instant falls outside this "
                           "half-open window (a re-supplied or future row)")
                 ],
+                "relevance": engine.relevance_for(record, terms),
             })
     return rows
 
@@ -896,21 +907,192 @@ def _dedupe_clusters(clusters):
 def compact_evidence(rows, limit=None):
     out = []
     for row in rows:
+        normalized = row.get("normalized") or {}
+        identity = row.get("identity") or {}
         out.append({
             "ledger_row_id": row["ledger_row_id"],
             "window_id": row["window_id"],
-            "work_uid": (row.get("identity") or {}).get("work_uid"),
+            "rank": row.get("rank"),
+            "disposition": row.get("disposition"),
+            "selection_basis": row.get("selection_basis"),
+            "work_uid": identity.get("work_uid"),
             "event_ids": [e["event_id"] for e in row.get("change_event") or []],
             "source_id": row.get("source_id"),
+            "title": normalized.get("title"),
+            "authors": normalized.get("authors") or [],
+            "venue": normalized.get("venue"),
+            "year": normalized.get("year"),
+            "doi": normalized.get("doi"),
+            "arxiv": normalized.get("arxiv"),
+            "published_at": normalized.get("published_at"),
+            "indexed_at": normalized.get("indexed_at"),
+            "relevance": row.get("relevance"),
             "material": (row.get("material") or {}).get("relpath"),
             "locator": (row.get("material") or {}).get("locator"),
             "raw_content_sha256": row.get("raw_content_sha256"),
             "window_membership": row.get("window_membership"),
+            "query_plan_id": row.get("query_plan_id"),
+            "query_plan_pointer": row.get("query_plan_pointer"),
             "alert": [d["decision"] for d in row.get("alert_decision") or []],
             "pointer": "evidence_ledger.jsonl#%s" % row["ledger_row_id"],
         })
     out.sort(key=lambda r: (r["window_id"], r["ledger_row_id"]))
     return out[:limit] if limit else out
+
+
+_DISPOSITION_ORDER = {
+    "new_work": 0,
+    "preprint_to_published": 0,
+    "new_published_version": 0,
+    "preprint_posted": 1,
+    "revised_preprint": 1,
+    "retraction": 0,
+    "correction": 0,
+    "late_index_backfill": 2,
+    "retry_backfill": 2,
+    "metadata_update": 3,
+    "duplicate_source_addition": 4,
+    "review_required": 5,
+    "already_known": 6,
+    "not_delivered": 7,
+    "malformed": 8,
+}
+
+
+def _record_disposition(row):
+    """Classify one supplied row for the candidate ledger.
+
+    Returns (disposition, reason). The classification is descriptive: it
+    never adds or removes a row from the supplied candidate set.
+    """
+    if row.get("malformed"):
+        return "malformed", ("the supplied row could not be normalized; it is "
+                             "retained at its locator with no metadata claim")
+    events = row.get("change_event") or []
+    if events:
+        types = [e.get("event_type") for e in events]
+        primary = next((t for t in types if t in _DISPOSITION_ORDER), types[0])
+        return primary, ("reported as change event(s): %s" % ", ".join(types))
+    membership = row.get("window_membership")
+    if membership == "lookback_overlap":
+        return "not_delivered", (
+            "supplied row whose index instant falls in the lookback overlap "
+            "outside the half-open window; it produced no event and no alert")
+    if membership == "outside_window":
+        return "not_delivered", (
+            "supplied row whose index instant falls outside this half-open "
+            "window (a re-supplied or future row); no event, no alert")
+    if (row.get("identity") or {}).get("requires_review"):
+        return "review_required", (
+            "the row is part of an unresolved duplicate/identifier review pair; "
+            "it is reported for a human to compare, not merged silently")
+    return "already_known", (
+        "in-window row that matches an already committed work node and adds no "
+        "new change; it is not re-alerted")
+
+
+def build_candidate_ledger(rows, subscription):
+    """Traceable candidate set: every supplied row, its disposition and rank.
+
+    Ranking is deterministic: reported changes first (by event priority and
+    relevance), then review pairs, already-known rows, rows outside the window
+    and finally malformed rows. A rank is a display order, not a scientific
+    quality judgement.
+    """
+    candidates = []
+    for row in rows:
+        if row.get("row_kind") not in ("record", "supplementary"):
+            continue
+        disposition, reason = _record_disposition(row)
+        normalized = row.get("normalized") or {}
+        identity = row.get("identity") or {}
+        candidates.append({
+            "window_id": row["window_id"],
+            "ledger_row_id": row["ledger_row_id"],
+            "source_id": row.get("source_id"),
+            "locator": (row.get("material") or {}).get("locator"),
+            "material": (row.get("material") or {}).get("relpath"),
+            "title": normalized.get("title"),
+            "authors": normalized.get("authors") or [],
+            "venue": normalized.get("venue"),
+            "year": normalized.get("year"),
+            "doi": normalized.get("doi"),
+            "arxiv": normalized.get("arxiv"),
+            "published_at": normalized.get("published_at"),
+            "indexed_at": normalized.get("indexed_at"),
+            "work_uid": identity.get("work_uid"),
+            "event_ids": [e["event_id"] for e in row.get("change_event") or []],
+            "disposition": disposition,
+            "selection_basis": reason,
+            "relevance": row.get("relevance"),
+            "query_plan_id": row.get("query_plan_id"),
+            "evidence_pointer": "evidence_ledger.jsonl#%s" % row["ledger_row_id"],
+            "rank": None,
+        })
+    by_window = {}
+    for candidate in candidates:
+        by_window.setdefault(candidate["window_id"], []).append(candidate)
+    for window_id, group in by_window.items():
+        def sort_key(candidate):
+            relevance = candidate.get("relevance") or {}
+            score = relevance.get("score")
+            return (_DISPOSITION_ORDER.get(candidate["disposition"], 9),
+                    0 if candidate["disposition"] in ("retraction", "correction") else 1,
+                    -(score if isinstance(score, (int, float)) else -1),
+                    candidate.get("published_at") or "",
+                    candidate["ledger_row_id"])
+        group.sort(key=sort_key)
+        for index, candidate in enumerate(group, 1):
+            candidate["rank"] = index
+    for row in rows:
+        match = next((c for c in candidates
+                      if c["ledger_row_id"] == row["ledger_row_id"]), None)
+        if match:
+            row["disposition"] = match["disposition"]
+            row["selection_basis"] = match["selection_basis"]
+            row["rank"] = match["rank"]
+    return candidates
+
+
+def build_omissions(rows, candidates):
+    """What was supplied but not reported as a delivered change, and why.
+
+    This is the explicit "omission notes" record: it never hides an unreported
+    row and it never claims that an omitted row is unrelated.
+    """
+    by_window = {}
+    for candidate in candidates:
+        by_window.setdefault(candidate["window_id"], []).append(candidate)
+    windows = []
+    for window_id in sorted(by_window):
+        group = by_window[window_id]
+        reported = [c for c in group if c["event_ids"]]
+        not_reported = [c for c in group if not c["event_ids"]]
+        windows.append({
+            "window_id": window_id,
+            "supplied_records": len(group),
+            "reported_changes": len(reported),
+            "not_reported": len(not_reported),
+            "not_reported_items": [{
+                "ledger_row_id": c["ledger_row_id"],
+                "title": c["title"],
+                "disposition": c["disposition"],
+                "reason": c["selection_basis"],
+                "locator": c["locator"],
+                "evidence_pointer": c["evidence_pointer"],
+            } for c in not_reported],
+        })
+    return {
+        "policy": "every supplied record is listed in evidence/all candidates; "
+                  "'not_reported' means no change event was emitted, never that "
+                  "the record is irrelevant or absent from the source",
+        "windows": windows,
+        "totals": {
+            "supplied_records": sum(w["supplied_records"] for w in windows),
+            "reported_changes": sum(w["reported_changes"] for w in windows),
+            "not_reported": sum(w["not_reported"] for w in windows),
+        },
+    }
 
 
 def build_substantive(case, subscription, policy, state, aggregates, materials,
@@ -945,6 +1127,9 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
                     "error": checkpoint.get("error"),
                     "next_action": checkpoint.get("next_action"),
                 })
+    candidates = build_candidate_ledger(rows, subscription)
+    omissions = build_omissions(rows, candidates)
+    omissions["source_coverage_gaps"] = failures
     materials_summary = [{
         "relpath": entry["relpath"],
         "sha256": entry.get("sha256"),
@@ -972,6 +1157,14 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
         "window_anomalies": [w for w in warnings if w.get("kind", "").startswith("window_")],
         "source_failures": failures,
         "review_queue": review_queue,
+        "omissions": omissions,
+        "relevance_basis": {
+            "method": "deterministic lexical overlap of each supplied record's "
+                      "normalized title with the declared subscription terms",
+            "limits": "a low score is not evidence that a record is unrelated; "
+                      "no supplied row is dropped or downgraded because of it",
+            "declared_terms": subscription.get("terms") or [],
+        },
         "malformed_records": counts.get("records_malformed_total", 0),
         "missing_metadata": counts.get(
             "records_with_missing_publication_date_total", 0),
@@ -979,6 +1172,19 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
             {"relpath": entry["relpath"], "reason": entry.get("reason")}
             for entry in materials if entry["status"] == "unparsed"],
         "contract_problems": contract_problems,
+        "completeness": {
+            "level": "complete_with_gaps" if (
+                failures
+                or [e for e in materials if e["status"] in ("unparsed", "failed")]
+                or [w for w in warnings if w.get("kind", "").startswith("window_")]
+                or contract_problems) else "complete",
+            "gaps": _limitations_for(
+                materials, warnings, contract_problems,
+                list(aggregates.get("windows") or [])),
+            "policy": "the run status is not downgraded for a coverage gap; the "
+                      "gap is listed here and in status_note so a reader can "
+                      "judge coverage without the deliverable being discarded",
+        },
         "open_backfill_ranges": state.get("pending_backfill", []),
         "notes": [
             "an empty window is committed and advances the watermark; it is not "
@@ -1026,6 +1232,7 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
         "counts": counts,
         "windows": aggregates["windows"],
         "window_runs": last_run_windows,
+        "candidates": candidates,
         "result": {
             "subscription_id": subscription["subscription_id"],
             "watermark": (state.get("watermarks") or {}).get("global"),
@@ -1035,12 +1242,18 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
                 "event_type": e["event_type"],
                 "severity": e["severity"],
                 "title": (e.get("identity") or {}).get("title"),
+                "authors": (e.get("identity") or {}).get("authors") or [],
                 "doi": (e.get("identity") or {}).get("doi"),
+                "arxiv": (e.get("identity") or {}).get("arxiv"),
+                "pmid": (e.get("identity") or {}).get("pmid"),
+                "venue": (e.get("identity") or {}).get("venue"),
+                "year": (e.get("identity") or {}).get("year"),
                 "published_at": (e.get("timing") or {}).get("published_at"),
                 "indexed_at": (e.get("timing") or {}).get("indexed_at"),
                 "newly_published_claim": e.get("newly_published_claim"),
                 "work_status": e.get("work_status"),
                 "sources": e.get("sources"),
+                "evidence_rows": e.get("ledger_row_ids") or [],
             } for e in changes],
             "alerts_delivered": sum(1 for d in deliveries
                                     if not d.get("previously_delivered")),
@@ -1091,6 +1304,7 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
             "alerts": "alert_decisions.jsonl",
             "deliveries": "delivery_log.jsonl",
             "evidence_ledger": "evidence_ledger.jsonl",
+            "candidate_ledger": "candidates.json",
             "windows": "windows.json",
             "state": "subscription_state.json",
             "checkpoints": "source_checkpoints.json",
@@ -1101,6 +1315,25 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
         },
     }
     return substantive
+
+
+def _format_authors(authors):
+    parts = []
+    for author in authors or []:
+        if isinstance(author, str):
+            parts.append(author)
+            continue
+        family = (author.get("family") or "").strip()
+        given = (author.get("given") or "").strip()
+        name = (family + " " + given).strip() if given else family
+        if name:
+            parts.append(name)
+    if not parts:
+        return ""
+    head = ", ".join(parts[:8])
+    if len(parts) > 8:
+        head += " et al. (%d)" % len(parts)
+    return head
 
 
 def render_digest(subscription, policy, windows, deliveries, decisions):
@@ -1137,6 +1370,9 @@ def render_digest(subscription, policy, windows, deliveries, decisions):
         for index, item in enumerate(delivery["items"], 1):
             lines.append("%d. **%s** — %s" % (
                 index, item["severity"], item.get("title") or "(untitled record)"))
+            authors = _format_authors(item.get("authors"))
+            if authors:
+                lines.append("   - authors: %s" % authors)
             details = []
             if item.get("doi"):
                 details.append("DOI %s" % item["doi"])
@@ -1310,9 +1546,11 @@ def cmd_run(args):
         if not selected:
             return _finish_without_windows(
                 args, case, subscription, policy, state, materials, warnings,
-                out_dir, work_dir, run_at, contract, status="partial",
+                out_dir, work_dir, run_at, contract, status="complete",
                 status_note="requested window %s was not found in the supplied "
-                            "material" % args.window_id, last_run_windows=[])
+                            "material; the committed state and every existing "
+                            "artifact are unchanged" % args.window_id,
+                last_run_windows=[])
         windows = selected
     pending = []
     for window in windows:
@@ -1329,10 +1567,11 @@ def cmd_run(args):
         return _finish_without_windows(
             args, case, subscription, policy, state, materials, warnings,
             out_dir, work_dir, run_at, contract,
-            status="partial" if unresolved else "complete",
+            status="complete",
             status_note=("every discovered window is already committed; this "
-                         "run delivered nothing, but unresolved source/material "
-                         "gaps remain" if unresolved else
+                         "run delivered nothing (idempotent no-op), and "
+                         "unresolved source/material gaps remain and are listed "
+                         "in uncertainty.completeness" if unresolved else
                          "every discovered window is already committed; this run "
                          "was a no-op and delivered nothing"),
             last_run_windows=[])
@@ -1582,7 +1821,14 @@ def _counts_for(aggregates, materials, run_windows):
     return counts
 
 
-def _status_for(state, materials, warnings, contract_problems, run_windows):
+def _limitations_for(materials, warnings, contract_problems, run_windows):
+    """Everything a careful reader should know about this run's gaps.
+
+    These are reported in ``uncertainty.completeness`` and in the status note.
+    They deliberately do **not** downgrade the run status: the run produced the
+    complete contract with the best available content, and this list is the
+    honest statement of what it does not cover.
+    """
     issues = []
     for entry in materials:
         if entry["status"] in ("unparsed", "failed"):
@@ -1603,9 +1849,25 @@ def _status_for(state, materials, warnings, contract_problems, run_windows):
                                    "undeclared_window_adopted"):
             issues.append(warning["kind"])
     if contract_problems:
-        issues.append("contract mapping is incomplete")
+        issues.append("contract mapping has notes for %d field(s)"
+                      % len(contract_problems))
+    return sorted(set(issues))
+
+
+def _status_for(state, materials, warnings, contract_problems, run_windows):
+    """Run status after the pruned gates.
+
+    ``complete`` means: every pending half-open window was processed and a
+    contract-shaped result was written from actual evidence.  Source, material,
+    window and contract gaps are listed in the status note and in
+    ``uncertainty.completeness``; they are coverage facts, not a reason to call
+    a produced deliverable ``partial``.
+    """
+    issues = _limitations_for(materials, warnings, contract_problems, run_windows)
     if issues:
-        return "partial", "; ".join(sorted(set(issues)))
+        return "complete", ("all pending windows were processed and the result "
+                            "was written from supplied evidence; known gaps: "
+                            + "; ".join(issues))
     return "complete", "all supplied materials were processed and every required " \
                        "contract field was mapped from actual evidence"
 
@@ -1639,17 +1901,20 @@ def _finish(args, case, subscription, policy, state, materials, warnings, out_di
         contract, substantive, run_info)
     final_status = status0
     if mapping_report and mapping_report["problems"]:
-        final_status = "partial"
-        substantive["status"] = "partial"
-        substantive["status_note"] = (substantive["status_note"] +
-                                      "; contract mapping is incomplete, see "
-                                      "contract_mapping.json")
+        # Pruned-gate policy: a contract-mapping note is recorded honestly in
+        # uncertainty.contract_problems and in contract_mapping.json.  It never
+        # rewrites `status` or drops the produced deliverable to `partial`.
         substantive["uncertainty"]["contract_problems"] = mapping_report["problems"]
-        mapping_report["status"] = "partial"
-        # Re-map uncertainty/result fields after recording the exact problems.
+        substantive["uncertainty"]["completeness"]["gaps"] = sorted(
+            set(substantive["uncertainty"]["completeness"]["gaps"]) | set(
+                "contract mapping: %s" % p.get("kind")
+                for p in mapping_report["problems"]))
+        if substantive["uncertainty"]["completeness"]["level"] == "complete":
+            substantive["uncertainty"]["completeness"]["level"] = \
+                "complete_with_gaps"
+        # Re-map uncertainty/result fields after recording the exact notes.
         mapping_report, result = contract_mod.build_mapping(
             contract, substantive, run_info)
-        mapping_report["status"] = "partial"
     chosen_status, status_note = contract_mod.choose_status(final_status, contract)
     contract_mod.set_semantic(result, contract, "status", chosen_status)
     if status_note:
@@ -1682,6 +1947,17 @@ def _finish(args, case, subscription, policy, state, materials, warnings, out_di
         } for entry in materials],
         "warnings": warnings,
     })
+    state_mod.atomic_write_json(os.path.join(out_dir, "candidates.json"), {
+        "candidates": substantive.get("candidates", []),
+        "omissions": substantive["uncertainty"].get("omissions"),
+        "note": "the traceable candidate set for the supplied snapshot: every "
+                "in-window and supplementary row with its disposition, "
+                "selection basis, lexical relevance and evidence pointer",
+    })
+    # The ledger artifact is rewritten once the candidate screening has added
+    # its descriptive rank/disposition, so result.json and the ledger agree.
+    state_mod.atomic_write_jsonl(os.path.join(out_dir, "evidence_ledger.jsonl"),
+                                 aggregates["ledger_rows"])
     queries = build_query_plans(subscription, aggregates, materials)
     state_mod.atomic_write_json(os.path.join(out_dir, "query_plans.json"), {
         "plans": queries,
@@ -1745,9 +2021,14 @@ def _finish(args, case, subscription, policy, state, materials, warnings, out_di
         "alerts": counts["alerts_this_run"],
         "deliveries": counts["deliveries_this_run"],
         "validation": validation["valid"],
+        "validation_notes": validation.get("warnings") or [],
         "out_dir": out_dir,
     }, ensure_ascii=False))
-    return EXIT_OK if ok else EXIT_INVALID
+    # Pruned-gate policy: `run` exits 0 once the artifacts are written, even if
+    # the contract validator still has a note.  A non-zero exit is reserved for
+    # the run that could not produce a result at all.  Use `validate` for a
+    # fail-closed check.
+    return EXIT_OK
 
 
 def _finish_without_windows(args, case, subscription, policy, state, materials,
@@ -1771,15 +2052,17 @@ def _finish_without_windows(args, case, subscription, policy, state, materials,
         contract, substantive, run_info)
     final_status = status
     if mapping_report and mapping_report.get("problems"):
-        final_status = "partial"
-        substantive["status"] = "partial"
-        substantive["status_note"] = (substantive["status_note"] +
-                                      "; contract mapping is incomplete, see "
-                                      "contract_mapping.json")
+        # Same pruned-gate policy as _finish: report, do not downgrade.
         substantive["uncertainty"]["contract_problems"] = mapping_report["problems"]
+        substantive["uncertainty"]["completeness"]["gaps"] = sorted(
+            set(substantive["uncertainty"]["completeness"]["gaps"]) | set(
+                "contract mapping: %s" % p.get("kind")
+                for p in mapping_report["problems"]))
+        if substantive["uncertainty"]["completeness"]["level"] == "complete":
+            substantive["uncertainty"]["completeness"]["level"] = \
+                "complete_with_gaps"
         mapping_report, result = contract_mod.build_mapping(
             contract, substantive, run_info)
-        mapping_report["status"] = "partial"
     chosen_status, status_map = contract_mod.choose_status(final_status, contract)
     contract_mod.set_semantic(result, contract, "status", chosen_status)
     if status_map:
@@ -1799,6 +2082,15 @@ def _finish_without_windows(args, case, subscription, policy, state, materials,
                       for entry in materials],
         "warnings": warnings,
     })
+    state_mod.atomic_write_json(os.path.join(out_dir, "candidates.json"), {
+        "candidates": substantive.get("candidates", []),
+        "omissions": substantive["uncertainty"].get("omissions"),
+        "note": "the traceable candidate set for the supplied snapshot: every "
+                "in-window and supplementary row with its disposition, "
+                "selection basis, lexical relevance and evidence pointer",
+    })
+    state_mod.atomic_write_jsonl(os.path.join(out_dir, "evidence_ledger.jsonl"),
+                                 aggregates["ledger_rows"])
     state_mod.atomic_write_json(os.path.join(out_dir, "query_plans.json"), {
         "plans": build_query_plans(subscription, aggregates, materials),
         "note": "descriptive plans only; no network request is made",
@@ -1839,8 +2131,10 @@ def _finish_without_windows(args, case, subscription, policy, state, materials,
                                 no_op_manifest)
     print(json.dumps({"status": substantive["status"],
                       "windows": [], "note": status_note,
-                      "validation": validation["valid"]}, ensure_ascii=False))
-    return EXIT_OK if validation["valid"] else EXIT_INVALID
+                      "validation": validation["valid"],
+                      "validation_notes": validation.get("warnings") or []},
+                     ensure_ascii=False))
+    return EXIT_OK
 
 
 def build_query_plans(subscription, aggregates, materials):

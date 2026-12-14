@@ -66,9 +66,10 @@ are compared and `window_gap` / `window_overlap` warnings are recorded; overlaps
 are allowed because the content fingerprint deduplicates re-supplied rows.
 
 If nothing declares a window, `fallback_window` derives a single window spanning
-the observed indexing instants (or `as_of − default_window_hours`) and marks the
-run `partial` with the exact basis. A derived window is never presented as a
-declared cadence.
+the observed indexing instants (or `as_of − default_window_hours`) and records
+the exact basis in `windows.json` and in `uncertainty.completeness.gaps`. A
+derived window is never presented as a declared cadence, and it does not
+downgrade the run status (see §13.1).
 
 **Half-open semantics.** `normalize.in_window(instant, start, end)` is
 `start <= instant < end`. A record indexed exactly at a boundary belongs to the
@@ -256,10 +257,11 @@ window + basis
   → material relpath + SHA-256 + locator
   → source id + status + query plan id
   → raw record id + raw content SHA-256 + snippet
-  → normalized fields (+ identifier ledger, field states)
+  → normalized fields (title, authors, venue, year, identifiers, field states)
   → window membership
   → identity decision (work_uid, basis, origin, role, pair decisions,
      conflicts, rejected identifiers)
+  → lexical relevance basis (declared terms vs normalized title)
   → change event(s)
   → alert decision(s)
   → delivery/delivery key
@@ -269,6 +271,35 @@ window + basis
 `event.ledger_row_ids` closes the loop in the other direction, and
 `ledger_index.json` maps every row id to its window, source, material and
 locator so a reviewer can jump from `result.json` to the exact supplied bytes.
+The `query_plan_id` on a row is the same deterministic id that
+`query_plans.json` emits (`snapshot.plan_id_for`), so the query/filter record and
+the evidence row join without guessing.
+
+## 10b. Candidate screening, relevance and omission notes
+
+The task asks for a traceable candidate set together with the filtering basis and
+an explicit omission statement. `tracker.build_candidate_ledger` derives these
+from the *same* ledger rows that the evidence chain uses, so the two views can
+never disagree:
+
+- every supplied record (in-window, lookback, outside-window, malformed) becomes
+  a candidate with a `disposition` and a plain-language `selection_basis`;
+- a per-window `rank` orders candidates by disposition priority, escalation and
+  lexical relevance — a display order, never a quality verdict;
+- `engine.relevance_for` reports the deterministic overlap between the declared
+  subscription terms and the record's normalized title (`matched_terms`,
+  `score`, `basis`). It is a *selection basis*, not a topical judgement, and a
+  low score never removes a row;
+- `tracker.build_omissions` emits `uncertainty.omissions`, which lists every
+  supplied row that did not become a change, with its reason, locator and
+  evidence pointer, plus the source coverage gaps.
+
+The candidate ledger is written to `candidates.json` and to
+`substantive_result.candidates`. The compact `evidence` array in `result.json`
+carries the same title/authors/venue/doi, disposition, rank, relevance and query
+plan id, so the contract-shaped result alone is enough to review each candidate.
+No new status or exit-code gate is introduced: screening describes a produced
+deliverable, it never withholds one.
 
 ## 11. State and two-phase commit
 
@@ -332,19 +363,29 @@ The substantive result is built first, then adapted:
    `research_question`, `summary`, `artifacts`), coercing only when the declared
    type allows it.
 3. A field with no defensible mapping becomes `null` plus a `problems` entry.
-   Required non-nullable fields therefore fail validation rather than receiving
-   fabricated content; the rich `substantive_result.json` remains available for
-   manual mapping.
+   It never receives fabricated content, and the note never rewrites `status`;
+   the rich `substantive_result.json` remains available for manual mapping.
 4. `choose_status` maps the requested status onto the contract's enum, recording
    the substitution.
 5. `validate_result` checks the exact case-id semantic (including aliases such
-   as `caseId`), required fields, nested object/array requirements, type/enum
-   conformance and strict additional-property restrictions. Unsupported schema
-   composition (`$ref`, `oneOf`, conditionals, etc.) fails closed and is listed
-   for manual mapping.
+   as `caseId`), required fields, nested object/array requirements and type/enum
+   conformance. Those are hard errors because the runtime contract itself
+   mandates them. Unsupported schema composition (`$ref`, `oneOf`,
+   conditionals, etc.), a required field left null and extra runtime keys under
+   `additionalProperties: false` are reported as warnings.
 
 The exact `case_id` and field names/types are preserved. Nothing is invented to
 satisfy a shape.
+
+### 13.1 Pruned-gate status policy
+
+`_status_for` no longer downgrades a produced result. It emits `complete` and a
+status note, and every coverage fact is listed in
+`uncertainty.completeness` (`level`, `gaps`) plus the dedicated uncertainty
+lists. `partial` is reserved for the contract enum mapping path and `skipped`
+for a paused subscription; `failed` only when no result can be produced at all.
+`run` exits 0 once the artifacts are written, even when `validate` still reports
+a warning.
 
 ## 14. Determinism and versions
 

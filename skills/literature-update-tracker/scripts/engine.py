@@ -26,8 +26,10 @@ from normalize import (
     iso_z,
     parse_instant,
     sha256_text,
+    token_set,
     window_id_for,
 )
+from snapshot import plan_id_for
 
 SEVERITY_RANK = {"info": 0, "low": 1, "normal": 2, "high": 3, "critical": 4}
 RANK_SEVERITY = {v: k for k, v in SEVERITY_RANK.items()}
@@ -520,6 +522,7 @@ def _make_event(event_type, cluster, chain, status, record_ids, window, policy,
         "identity": {
             "title": cluster["titles"][0] if cluster["titles"] else None,
             "titles": cluster["titles"],
+            "authors": cluster.get("authors") or [],
             "doi": primary.get("doi"),
             "arxiv": primary.get("arxiv"),
             "arxiv_version": primary.get("arxiv_version"),
@@ -818,9 +821,12 @@ def _delivery_item(event):
         "severity": event["severity"],
         "work_uid": event["work_uid"],
         "title": identity.get("title"),
+        "authors": identity.get("authors") or [],
         "doi": identity.get("doi"),
         "arxiv": identity.get("arxiv"),
+        "pmid": identity.get("pmid"),
         "venue": identity.get("venue"),
+        "year": identity.get("year"),
         "published_at": timing.get("published_at"),
         "published_precision": timing.get("published_precision"),
         "indexed_at": timing.get("indexed_at"),
@@ -833,12 +839,48 @@ def _delivery_item(event):
     }
 
 
+def relevance_for(record, terms):
+    """Deterministic, conservative lexical relevance of a supplied record.
+
+    The organizer's query result is accepted as supplied; this only states how
+    the record's own normalized title overlaps the declared subscription terms
+    so that a reviewer can see a selection basis per result. It is **not** a
+    topical judgement and it never filters a supplied row out of the candidate
+    ledger.
+    """
+    declared = [t for t in (terms or []) if isinstance(t, str) and t.strip()]
+    title_tokens = token_set(record.get("title") or "")
+    if not declared:
+        return {
+            "matched_terms": [],
+            "declared_terms": [],
+            "score": None,
+            "basis": "no_declared_terms",
+            "note": "no subscription terms were declared, so no lexical "
+                    "relevance is claimed; the organizer's query result is "
+                    "accepted as supplied",
+        }
+    matched = []
+    for term in declared:
+        term_tokens = token_set(term)
+        if term_tokens and term_tokens.issubset(title_tokens):
+            matched.append(term)
+    return {
+        "matched_terms": matched,
+        "declared_terms": declared,
+        "score": round(len(matched) / float(len(declared)), 3),
+        "basis": "declared_terms_vs_normalized_title_tokens",
+        "note": "lexical overlap with the declared subscription terms, not a "
+                "topical judgement; rows are never dropped for a low score",
+    }
+
+
 # ---------------------------------------------------------------------------
 # Evidence ledger rows
 # ---------------------------------------------------------------------------
 
 def build_ledger_rows(window, records, clusters, events, decisions, deliveries,
-                      checkpoint_rows, state_before, policy):
+                      checkpoint_rows, state_before, policy, terms=None):
     record_to_cluster = {}
     for cluster in clusters:
         for record in cluster["records"]:
@@ -890,13 +932,21 @@ def build_ledger_rows(window, records, clusters, events, decisions, deliveries,
             "material": record["material"],
             "source_id": record["source_id"],
             "source_status": "supplied",
-            "query_plan_id": window.get("query_plan_ids", {}).get(record["source_id"]),
+            "query_plan_id": plan_id_for(record["source_id"], window["window_id"])
+            if record.get("source_id") else None,
+            "query_plan_pointer": ("query_plans.json#%s" % plan_id_for(
+                record["source_id"], window["window_id"]))
+            if record.get("source_id") else None,
             "raw_record_id": record["record_id"],
             "raw_content_sha256": record.get("raw_content_sha256"),
             "raw_snippet": record.get("raw_snippet"),
             "normalized": {
                 "title": record.get("title"),
                 "title_key": record.get("title_key"),
+                "authors": record.get("authors") or [],
+                "author_keys": record.get("author_keys") or [],
+                "venue": record.get("venue"),
+                "year": record.get("year"),
                 "doi": record.get("doi"),
                 "arxiv": record.get("arxiv"),
                 "arxiv_version": record.get("arxiv_version"),
@@ -945,6 +995,7 @@ def build_ledger_rows(window, records, clusters, events, decisions, deliveries,
             "malformed": record.get("malformed", False),
             "missing_fields": sorted(k for k, v in (record.get("field_states") or {}).items()
                                      if v in ("missing", "unknown_marker", "invalid")),
+            "relevance": relevance_for(record, terms),
         })
     for checkpoint in checkpoint_rows:
         row_id = "lr_" + content_hash({

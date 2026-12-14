@@ -575,6 +575,7 @@ def _freeze_cluster(members, prior_uid, conflicts, reviews, pair_decisions,
         "nodes": nodes,
         "title_keys": sorted({r["title_key"] for r in members if r.get("title_key")}),
         "titles": _unique([r["title"] for r in members if r.get("title")]),
+        "authors": _ordered_authors(members),
         "author_keys": sorted({k for r in members for k in (r.get("author_keys") or [])}),
         "strong_keys": sorted({k for r in members for k in strong_keys(r)}),
         "relation_targets": sorted({k for k in
@@ -611,6 +612,37 @@ def _unique(values):
         if value and value not in out:
             out.append(value)
     return out
+
+
+def _ordered_authors(members):
+    """Author list in supplied order, de-duplicated, capped for output size.
+
+    Prefers the member that carries the longest author list (normally the
+    published version) instead of merging unrelated partial lists.
+    """
+    best = []
+    for record in members:
+        authors = [a for a in (record.get("authors") or []) if a]
+        if len(authors) > len(best):
+            best = authors
+    out = []
+    for author in best:
+        if isinstance(author, str):
+            key = author.casefold()
+            if any((a.casefold() if isinstance(a, str) else "|") == key
+                   for a in out):
+                continue
+            if len(out) >= 40:
+                break
+            out.append(author)
+            continue
+        key = (author.get("family") or "").casefold() + "|" + (
+            author.get("given") or "").casefold()
+        if any((((a.get("family") or "") + "|" + (a.get("given") or ""))
+                .casefold()) == key for a in out if isinstance(a, dict)):
+            continue
+        out.append(author)
+    return out[:40]
 
 
 def _most_common(values):

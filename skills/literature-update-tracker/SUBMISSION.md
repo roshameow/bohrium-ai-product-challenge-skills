@@ -54,14 +54,16 @@ python3 /skills/weekly-skill/scripts/tracker.py replay   --out-dir /app/output
 | 延迟入库 | 旧文新索引 → `late_index_backfill`，`newly_published_claim: false` |
 | 重试幂等 | 两阶段提交（staging → 产物 → 提升），提交令牌由"前状态摘要+窗口+输入指纹"决定；同令牌可恢复，异令牌废弃并报告 |
 | 提醒抑制 | 最低严重度、类型抑制、按作品冷却 + 严重度升级、窗口内抑制、摘要分块；`delivery_key` 内容化，重跑/重算不会二次推送 |
-| 证据账本 | 一份 JSONL 串起：窗口 → 材料与 SHA-256 → 定位 → 原始行哈希 → 归一化 → 身份判定 → 变更事件 → 提醒决策 → 投递 → 水位迁移 |
-| 契约适配 | 解析 JSON-Schema / `fields` / 纯字段表；保留精确 `case_id` 与字段名类型；严格额外字段、嵌套必填和枚举均校验；无法支持的 `$ref`/组合 schema 或非空必填映射会 fail closed 并保留 substantive 产物，不编造内容 |
+| 证据账本 | 一份 JSONL 串起：窗口 → 材料与 SHA-256 → 定位 → 原始行哈希 → 归一化（含作者/期刊/年份）→ 身份判定 → 查询计划 id → 变更事件 → 提醒决策 → 投递 → 水位迁移 |
+| 候选与遗漏 | `candidates.json` 把每条被提供的记录列成可追溯候选集：处理结果（新作品/版本更新/已知/待复核/未投递/畸形）、窗口内排序、词面相关性依据与证据指针；`uncertainty.omissions` 逐窗列出未成为变更的记录及原因，不把“未报告”说成“不相关” |
+| 契约适配 | 解析 JSON-Schema / `fields` / 纯字段表；保留精确 `case_id` 与字段名类型；`case_id` 与运行状态按运行时约定必出，嵌套必填和枚举均校验；无法支持的 `$ref`/组合 schema、非空必填映射、`additionalProperties:false` 下的必要键一律"报告不降级"：写进 `contract_mapping.json` 与 `uncertainty`，不编造内容、不把已产出的结果改成 partial |
+| 覆盖率声明 | 任何缺口（来源失败、材料未解析、窗口推导/断档、记录无时间）进入 `uncertainty.completeness`（`level: complete_with_gaps` + `gaps` 列表）与 `status_note`；`status` 只描述"是否产出了契约完整的结果"，不因缺口降级 |
 | 诚实边界 | 零网络、零密钥；只读组织方提供的本地快照；失败源不隐藏；空窗口 ≠ 世界上没有论文 |
 
 **输入与输出**：`/input/case.json` + 任意 `.json/.jsonl/.csv/.tsv/Key: Value` 材料（Crossref /
 Europe PMC / PubMed / arXiv / 本地导入批次均可识别，PDF/XML 等只登记校验和不臆测）。
 `/app/output` 产出 `result.json`、`substantive_result.json`、`change_events.jsonl`、
-`alert_decisions.jsonl`、`delivery_log.jsonl`、`evidence_ledger.jsonl`、`windows.json`、
+`alert_decisions.jsonl`、`delivery_log.jsonl`、`evidence_ledger.jsonl`、`candidates.json`、`windows.json`、
 `source_checkpoints.json`、`subscription_state.json`、`alert_digest.md`、`ledger/<window>/` 等。
 
 **适用与不适用**：适用于"有固定主题 + 有按窗口的本地快照 + 要持续增量"的场景；
@@ -71,13 +73,16 @@ Europe PMC / PubMed / arXiv / 本地导入批次均可识别，PDF/XML 等只登
 
 **能证明的（本地可复现）**
 
-- `tests/run_tests.py`：68 项确定性检查全部通过。覆盖半开边界（记录恰好落在 `end`
+- `tests/run_tests.py`：83 项确定性检查全部通过。覆盖半开边界（记录恰好落在 `end`
   只属于后一窗口）、预印本与期刊版合并为一个作品族、勘误/撤稿关系链、延迟入库
-  标注为 backfill 而非新发表、失败源显式 partial、显式重试清除对应欠账且未来正常行
-  不误标、空窗口提交、跨窗口水位、DOI/arXiv/PMID/PMCID/日期/标题归一、冲突 ID 阻止
-  错误合并、严格契约（JSON-Schema/fields/枚举/额外字段/别名/失败关闭）、重跑为零投递、
-  `validate` 通过、冻结窗口 `replay` 逐 id 一致、核心产物逐字节确定，以及无网络客户
-  端/无字节码的静态断言。
+  标注为 backfill 而非新发表、失败源在缺口清单中显式列出而 `status` 仍为 complete、
+  显式重试清除对应欠账且未来正常行不误标、空窗口提交、跨窗口水位、
+  DOI/arXiv/PMID/PMCID/日期/标题归一、冲突 ID 阻止错误合并、严格契约
+  （JSON-Schema/fields/枚举/额外字段/别名/报告不降级）、重跑为零投递、`validate` 通过、
+  冻结窗口 `replay` 逐 id 一致、核心产物逐字节确定，以及无网络客户端/无字节码的静态断言。
+  其中 7 项（M12–M18）专项验证本次内容补全：每条证据行都带可解析的查询计划 id、
+  相关性依据与非空元数据，变更事件带作者，`candidates.json` 覆盖全部被提供记录且
+  有排序，遗漏清单点名重复提供的跨窗记录，摘要渲染作者行，状态仍为 `complete`。
 - `tests/resource_guard.py`：在 10 文件真实形态语料（Crossref 300 条 + CSV 120 条 +
   JSON 导出 200 条 + 单条 preprint/EuropePMC/publisher/retry + 文本）上跑通
   `run → validate → replay`，峰值内存 **104.8 MB**（上限 150 MB）、耗时 **1.2 s**，
