@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Test-suite for the systematic-literature-review Skill.
+
+Runs offline, standard library only:
+
+    python3 tests/run_tests.py            # unit + end-to-end + matrix
+    python3 tests/run_tests.py -v         # verbose unittest output
+
+The end-to-end tests use the explicitly synthetic example in
+``examples/synthetic-review`` and the synthetic fixtures in ``_fixtures.py``.
+No organizer case, hidden data or benchmark score is used or claimed.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import resource
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+import _fixtures as fx
+import case_shape_matrix as matrix
+import slr
+import slr_core as core
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SKILL = os.path.dirname(HERE)
+EXAMPLE = os.path.join(SKILL, "examples", "synthetic-review")
+SCRIPTS = os.path.join(SKILL, "scripts")
+
+
+class ContractTests(unittest.TestCase):
+    def test_flat_mapping(self):
+        contract = {"case_id": "string", "status": "string", "prisma": "object"}
+        self.assertEqual(core.contract_form(contract), "flat_mapping")
+        self.assertEqual(list(core.contract_fields(contract)),
+                         ["case_id", "status", "prisma"])
+
+    def test_fields_dict_and_required(self):
+        contract = {"fields": {"a": "string", "b": "object"}, "required": ["a"]}
+        self.assertEqual(core.contract_form(contract), "fields_dict")
+        self.assertEqual(core.contract_required(contract), ["a"])
+
+    def test_field_list(self):
+        contract = {"fields": ["case_id", "status"]}
+        self.assertEqual(core.contract_form(contract), "field_list")
+        self.assertEqual(set(core.contract_fields(contract)), {"case_id", "status"})
+
+    def test_array_schema(self):
+        contract = {"type": "array", "items": {"properties": {"prisma": {"type": "object"}}}}
+        self.assertEqual(core.contract_form(contract), "array_schema")
+        self.assertIn("prisma", core.contract_fields(contract))
+
+    def test_prose_rubric(self):
+        contract = ["A long rubric sentence that is clearly not a field name at all.",
+                    "Another long sentence describing what the review must contain."]
+        self.assertEqual(core.contract_form(contract), "checklist_prose")
+        self.assertEqual(core.contract_fields(contract), {})
+
+    def test_contract_discovery_prefers_specific(self):
+        case = {"rubric": ["x"], "output_contract": {"fields": {"a": "string"}}}
+        contract, pointer = core.find_contract(case)
+        self.assertEqual(pointer, "/output_contract")
+        self.assertEqual(list(core.contract_fields(contract)), ["a"])
+
+    def test_status_enum_alias(self):
+        value, note = slr.map_field("status", {"status": {"state": "complete", "reasons": []}},
+                                    {"type": "string", "enum": ["ok", "incomplete"]})
+        self.assertEqual(value, "ok")
+
+    def test_unmappable_field_reported(self):
+        substantive = {"status": {"state": "complete", "reasons": []},
+                       "case_id": "x"}
+        result, mapping = slr.build_result(
+            substantive,
+            {"fields": {"case_id": "string", "novel": "object"},
+             "required": ["novel"]}, "/output_contract")
+        # Pruned policy: the audit is kept, the delivered result is not
+        # downgraded to `partial` for an unmappable declared field.
+        self.assertEqual(mapping["_unmapped_required"], ["/novel"])
+        self.assertTrue(mapping["_audit_advisories"])
+        self.assertEqual(substantive["status"]["state"], "complete")
+        self.assertIn("could not be mapped", " ".join(substantive["status"]["reasons"]))
+
+
+class ScreeningTests(unittest.TestCase):
+    def setUp(self):
+        self.question = fx.BASE_QUESTION
+        self.case = fx.base_case([fx.record(1)])
+        self.blocks = slr.derive_blocks(self.question, self.case)
+        self.scope = slr.declared_scope(self.case)
+        self.criteria, _meta = slr.compile_criteria(
+            self.case, self.blocks, self.scope, slr.DEFAULT_POLICY)
+
+    def _record(self, text):
+        rec = fx.record(1)
+        rec["title"] = "A study record"
+        rec["abstract"] = text
+        built = core.make_record("/nonexistent", 0, "/records/0", rec)
+        return built
+
+    def test_negated_population_is_not_a_match(self):
+        rec = self._record("A cohort of 300 adults without diabetes followed for "
+                           "12 months showed weight loss with intermittent fasting. "
+                           "HbA1c was not measured.")
+        decision = slr.derive_decision(rec, self.criteria, "title_abstract")
+        self.assertEqual(decision["decision"], "exclude")
+
+    def test_negated_measure_is_not_an_outcome(self):
+        text = "intermittent fasting in adults with type 2 diabetes; HbA1c was not measured."
+        self.assertEqual(slr.match_terms(text, ["HbA1c"]), [])
+
+    def test_abbreviation_matches(self):
+        variants = slr.block_variants(["glycaemic control (HbA1c)"])
+        self.assertIn("HbA1c", variants)
+
+    def test_off_topic_gets_an_exclusion_code(self):
+        rec = self._record("Weight-loss diets for healthy volunteers without diabetes.")
+        decision = slr.derive_decision(rec, self.criteria, "title_abstract")
+        self.assertIn(decision["decision"], ("exclude", "pending"))
+        if decision["decision"] == "exclude":
+            self.assertTrue(decision["exclusion_code"])
+
+    def test_pending_when_evidence_missing(self):
+        rec = core.make_record("/nonexistent", 0, "/records/0",
+                               {"title": "Adults with type 2 diabetes and intermittent fasting",
+                                "year": 2020})
+        scope = {"year_min": 2018, "year_max": 2024}
+        criteria, _ = slr.compile_criteria(self.case, self.blocks, scope,
+                                           slr.DEFAULT_POLICY)
+        # no abstract text -> topic gate is unknown -> pending, not excluded
+        decision = slr.derive_decision(rec, criteria, "title_abstract")
+        self.assertEqual(decision["decision"], "pending")
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_pointer_and_excerpt(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            case = fx.base_case([fx.record(1)])
+            fx.write_case(tmp, case, fx.materials_for([fx.record(1)]))
+            ok, detail = core.resolve_evidence(
+                tmp, case, {"pointer": "/records/0/title",
+                            "excerpt": case["records"][0]["title"][:20]})
+            self.assertTrue(ok, detail)
+            ok, detail = core.resolve_evidence(
+                tmp, case, {"pointer": "/records/0/title", "excerpt": "not in the title"})
+            self.assertFalse(ok)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_material_line(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            rec = fx.record(1)
+            fx.write_case(tmp, fx.base_case([rec]), {"materials/src-01.md": fx.material_text(rec)})
+            ok, detail = core.resolve_evidence(
+                tmp, {}, {"path": "materials/src-01.md", "line": 5,
+                          "excerpt": "We studied 100 adults"})
+            self.assertTrue(ok, detail)
+            ok, _ = core.resolve_evidence(
+                tmp, {}, {"path": "materials/src-01.md", "line": 1,
+                          "excerpt": "We studied 100 adults"})
+            self.assertFalse(ok)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_pdf_text_resolution(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            text = fx.abstract(1)
+            fx.write_case(tmp, fx.base_case([]), {"materials/paper.pdf": fx.pdf_bytes(text)})
+            ok, detail = core.resolve_evidence(
+                tmp, {}, {"path": "materials/paper.pdf", "line": 1,
+                          "excerpt": text[:40]})
+            self.assertTrue(ok, detail)
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_missing_material_is_not_silently_accepted(self):
+        ok, detail = core.resolve_evidence("/nonexistent", {}, {"path": "a.md", "excerpt": "x"})
+        self.assertFalse(ok)
+
+
+class ExtractionTests(unittest.TestCase):
+    def test_sample_size_and_follow_up(self):
+        rec = fx.record(1)
+        built = core.make_record("/nonexistent", 0, "/records/0", rec)
+        fields = slr.extract_record(built, [], slr.DEFAULT_POLICY)
+        self.assertEqual(fields["sample_size"]["value"], 100)
+        self.assertEqual(fields["follow_up"]["value"]["unit"], "week")
+        self.assertEqual(fields["effect_measures"]["status"], "reported")
+
+    def test_missing_fields_are_not_invented(self):
+        built = core.make_record("/nonexistent", 0, "/records/0",
+                                 {"title": "A paper with no numbers", "abstract": ""})
+        fields = slr.extract_record(built, [], slr.DEFAULT_POLICY)
+        self.assertEqual(fields["sample_size"]["status"], "not_reported")
+        self.assertEqual(fields["effect_measures"]["value"], [])
+
+    def test_direction_labels(self):
+        self.assertEqual(slr.classify_direction("HbA1c decreased significantly"), "decrease")
+        self.assertEqual(slr.classify_direction("HbA1c increased significantly"), "increase")
+        self.assertEqual(slr.classify_direction("did not significantly change HbA1c"),
+                         "no_significant_difference")
+        self.assertEqual(slr.classify_direction("the intervention adherence was low"),
+                         "not_classified")
+
+
+class QualityTests(unittest.TestCase):
+    def _appraisal(self, text, design="randomized_controlled_trial"):
+        built = core.make_record("/nonexistent", 0, "/records/0",
+                                 {"title": "t", "abstract": text})
+        fields = {"design": {"value": design}}
+        return slr.appraise_record(built, fields, [])
+
+    def test_unreported_domain_is_unclear_not_low(self):
+        appraisal = self._appraisal("We randomised participants and measured HbA1c.")
+        judgements = {d["domain"]: d["judgement"] for d in appraisal["domains"]}
+        self.assertEqual(judgements["attrition"], "unclear")
+        self.assertEqual(appraisal["overall"], "unclear")
+
+    def test_contradiction_is_high_risk(self):
+        appraisal = self._appraisal("A non-randomised convenience sample was used.")
+        judgements = {d["domain"]: d["judgement"] for d in appraisal["domains"]}
+        self.assertEqual(judgements["randomisation"], "high")
+        self.assertEqual(appraisal["overall"], "high")
+        self.assertLess(appraisal["weight"], 0.5)
+
+    def test_family_by_design(self):
+        self.assertEqual(slr.DESIGN_FAMILY["cohort"], "observational")
+        self.assertEqual(slr.DESIGN_FAMILY["benchmark"], "modeling")
+        self.assertEqual(slr.DESIGN_FAMILY["systematic_review"], "review")
+
+
+class EndToEndTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = tempfile.mkdtemp(prefix="slr-e2e-")
+        cls.payload = slr.run_pipeline(EXAMPLE, cls.out, run_at="2026-01-01")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.out, ignore_errors=True)
+
+    def test_result_contract(self):
+        result = self.payload["result"]
+        contract = fx.load(EXAMPLE, "case.json")["output_contract"]
+        self.assertEqual(sorted(result.keys()), sorted(contract["fields"].keys()))
+        for field in contract["required"]:
+            self.assertNotIn(result[field], (None, "", [], {}))
+
+    def test_prisma_reconciles(self):
+        prisma = self.payload["substantive"]["prisma"]
+        self.assertTrue(prisma["reconciles"])
+        self.assertEqual(prisma["identified"],
+                         prisma["duplicates_removed"] + prisma["screened"])
+        self.assertEqual(prisma["full_text_assessed"],
+                         prisma["full_text_not_retrieved"] + prisma["excluded_full_text"]
+                         + prisma["included"] + prisma["pending"])
+
+    def test_every_record_has_a_reason(self):
+        log = self.payload["substantive"]["screening_log"]["records"]
+        self.assertEqual(len(log), self.payload["substantive"]["prisma"]["identified"])
+        for rid, entry in log.items():
+            self.assertTrue(entry["final_reason"], rid)
+            if entry["final_decision"] == "exclude":
+                self.assertTrue(entry["exclusion_code"], rid)
+
+    def test_validation_clean(self):
+        problems, _detail = slr.validate_run(EXAMPLE, os.path.join(self.out, "result.json"))
+        self.assertEqual(problems, [])
+
+    def test_duplicate_and_language_handled(self):
+        log = self.payload["substantive"]["screening_log"]["records"]
+        codes = {entry.get("exclusion_code") for entry in log.values()}
+        self.assertIn("duplicate", codes)
+        self.assertIn("wrong_language", codes)
+
+    def test_claims_have_locators(self):
+        substantive = self.payload["substantive"]
+        for claim in substantive["claims"]:
+            if claim["type"] in ("direction", "bounded"):
+                self.assertTrue(claim["evidence"], claim["claim_id"])
+                for evidence in claim["evidence"]:
+                    ok, detail = core.resolve_evidence(EXAMPLE, fx.load(EXAMPLE, "case.json"),
+                                                       evidence)
+                    self.assertTrue(ok, detail)
+
+    def test_artifacts_written(self):
+        for name in ("result.json", "substantive_result.json", "prisma_flow.json",
+                     "evidence_matrix.json", "screening_log.json",
+                     "quality_appraisal.json", "extraction_table.json",
+                     "synthesis.json", "contract_mapping.json", "protocol.json",
+                     "review.md"):
+            self.assertTrue(os.path.isfile(os.path.join(self.out, name)), name)
+
+    def test_deterministic(self):
+        out2 = tempfile.mkdtemp(prefix="slr-det-")
+        try:
+            slr.run_pipeline(EXAMPLE, out2, run_at="2026-01-01")
+            first = open(os.path.join(self.out, "result.json"), encoding="utf-8").read()
+            second = open(os.path.join(out2, "result.json"), encoding="utf-8").read()
+            self.assertEqual(first, second)
+        finally:
+            shutil.rmtree(out2, ignore_errors=True)
+
+    def test_authored_override_is_audited(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = [fx.record(1), fx.record(2, direction="null")]
+            case = fx.base_case(records)
+            fx.write_case(tmp, case, fx.materials_for(records))
+            payload = slr.run_pipeline(
+                tmp, os.path.join(tmp, "out"), run_at="2026-01-01",
+                screening_overrides=[{"record_id": "R002", "decision": "exclude",
+                                      "reason": "population is not type 2 diabetes",
+                                      "exclusion_code": "wrong_population",
+                                      "reviewer": "reviewer-b",
+                                      "evidence": [{"pointer": "/records/1/abstract",
+                                                    "excerpt": "type 2 diabetes"}]}])
+            substantive = payload["substantive"]
+            applied = substantive["run_manifest"]["overrides_applied"]
+            self.assertEqual(applied[0]["record_id"], "R002")
+            self.assertEqual(substantive["screening_log"]["records"]["R002"]["reviewer"],
+                             "reviewer-b")
+            self.assertEqual(substantive["prisma"]["included"], 1)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class ResourceGuardTests(unittest.TestCase):
+    def test_large_corpus_time_and_memory(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = []
+            for i in range(1, 301):
+                rec = fx.record(i, direction=("decrease", "null", "increase")[i % 3])
+                rec.pop("file", None)
+                rec["full_text"] = rec["abstract"]
+                records.append(rec)
+            case = fx.base_case(records)
+            fx.write_case(tmp, case, {})
+            start = time.time()
+            payload = slr.run_pipeline(tmp, os.path.join(tmp, "out"), run_at="2026-01-01")
+            elapsed = time.time() - start
+            peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024)
+            self.assertEqual(payload["substantive"]["prisma"]["included"], 300)
+            self.assertLess(elapsed, 20.0, "300-record run took %.1fs" % elapsed)
+            self.assertLess(peak_mb, 200.0, "peak RSS %.0f MB" % peak_mb)
+        finally:
+            shutil.rmtree(tmp)
+
+
+class CliTests(unittest.TestCase):
+    def test_cli_prepare_finalize_validate(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            work = os.path.join(tmp, "work")
+            out = os.path.join(tmp, "out")
+            env = dict(os.environ, PYTHONPATH=SCRIPTS, PYTHONIOENCODING="utf-8")
+            run = lambda args: subprocess.run(  # noqa: E731
+                [sys.executable, os.path.join(SCRIPTS, "slr.py")] + args,
+                capture_output=True, text=True, env=env, timeout=120)
+            prepared = run(["prepare", "--input", EXAMPLE, "--out-dir", work,
+                            "--run-at", "2026-01-01"])
+            self.assertEqual(prepared.returncode, 0, prepared.stderr)
+            self.assertTrue(os.path.isfile(os.path.join(work, "protocol.json")))
+            self.assertTrue(os.path.isfile(os.path.join(work, "screening_workbook.json")))
+            finalized = run(["finalize", "--input", EXAMPLE, "--out-dir", out,
+                             "--run-at", "2026-01-01"])
+            self.assertEqual(finalized.returncode, 0, finalized.stderr)
+            validated = run(["validate", "--input", EXAMPLE,
+                             "--result", os.path.join(out, "result.json")])
+            self.assertEqual(validated.returncode, 0, validated.stdout)
+        finally:
+            shutil.rmtree(tmp)
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    run_matrix = "--no-matrix" not in argv
+    argv = [a for a in argv if a != "--no-matrix"]
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromModule(sys.modules[__name__])
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    matrix_failed = 0
+    if run_matrix:
+        print("\n== synthetic case-shape matrix ==")
+        matrix_failed = matrix.main(["-v"])
+    ok = result.wasSuccessful() and not matrix_failed
+    print("\nRESULT: %s" % ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,176 @@
+{
+  "engine_version": "1.0.0",
+  "synthetic": true,
+  "total": 28,
+  "passed": 28,
+  "results": [
+    {
+      "case_id": "flat-contract-tiny",
+      "description": "flat name->type contract; 2 records",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "fields-dict-default",
+      "description": "documented fields/required form; 5 records",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "nested-json-schema",
+      "description": "JSON schema with a nested required object",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "array-contract",
+      "description": "top-level array contract; item properties become fields",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "field-list-contract",
+      "description": "{fields:[names]} contract",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "rubric-prose-contract",
+      "description": "prose rubric with no field names",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "contract-under-task",
+      "description": "contract nested under task.output_contract",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "case-id-sample-id",
+      "description": "case id under meta.sample_id",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "enum-status",
+      "description": "status enum ok/incomplete/error (complete -> ok)",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "empty-corpus",
+      "description": "records: [] -> delivered empty-corpus review + boundary notice",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "documents-only",
+      "description": "no record array; each material document is a record",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "duplicate-doi",
+      "description": "identical DOI collapses to one screened record",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "cjk-topic",
+      "description": "Chinese question, PICO and records survive end to end",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "malformed-case-json",
+      "description": "invalid case.json is disclosed, review still delivered",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "mixed-record-types",
+      "description": "string/null entries in the record array are retained",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "pdf-material",
+      "description": "PDF full text is parsed from its own text layer",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "jsonl-corpus",
+      "description": "JSONL material rows become records at runtime",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "csv-corpus",
+      "description": "CSV material rows become records at runtime",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "declared-prose-criteria",
+      "description": "prose inclusion/exclusion criteria are operationalised",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "additional-properties-false",
+      "description": "no undeclared keys may appear",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "no-full-text",
+      "description": "abstract-only corpus degrades to an audited abstract-level run",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "conflicting-evidence",
+      "description": "opposite directions produce a conflict record",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "missing-year-with-window",
+      "description": "undated record inside a declared window is pending",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "unmappable-required",
+      "description": "unmappable required field is audited, result delivered",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "large-corpus-120",
+      "description": "120 records scale without silent drops",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "unreadable-material",
+      "description": "binary material is reported, not guessed",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "missing-case-json",
+      "description": "no case.json at all: disclosed empty case, not a crash",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "single-record",
+      "description": "one included record yields bounded, single-study wording",
+      "ok": true,
+      "failures": []
+    }
+  ]
+}
