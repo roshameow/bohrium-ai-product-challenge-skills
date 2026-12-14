@@ -108,6 +108,42 @@
         "questions_required": {
           "type": "boolean"
         },
+        "directory_tree": {
+          "type": "object",
+          "description": "Delivered library tree keyed by destination path; also written to directory_tree.json with the source tree."
+        },
+        "source_directory_tree": {
+          "type": "object",
+          "description": "Source directory tree with depth, file counts and empty/effectively_empty flags."
+        },
+        "directory_statistics": {
+          "type": "object",
+          "description": "Directory/file/depth statistics for the source and delivered library, plus large-file threshold and empty-directory counts."
+        },
+        "permissions": {
+          "type": "object",
+          "description": "Per-document source and delivered-copy permission mode/readability/writability from stat(), with a summary."
+        },
+        "large_files": {
+          "type": "object",
+          "description": "Files at or above large_file_threshold_bytes with extraction status and bounded-extraction flag."
+        },
+        "empty_directories": {
+          "type": "object",
+          "description": "Empty and effectively-empty source directories as cleanup candidates (originals are never deleted)."
+        },
+        "archive_members": {
+          "type": "object",
+          "description": "Bounded, read-only member inventories for archive containers."
+        },
+        "filename_hints": {
+          "type": "object",
+          "description": "File-name-derived metadata hints and whether each accepted value matches them."
+        },
+        "content_audit_files": {
+          "type": "object",
+          "description": "Paths to directory_tree.json, permissions.json, large_files.json, empty_directories.json, archive_members.json and filename_hints.json."
+        },
         "contract_mapping": {
           "type": "object",
           "properties": {
@@ -200,6 +236,28 @@
           "operation_result": {
             "type": "string",
             "minLength": 1
+          },
+          "source_mode_octal": {
+            "type": ["string", "null"],
+            "description": "Permission mode of the input source recorded by scan."
+          },
+          "source_readable": {
+            "type": ["boolean", "null"]
+          },
+          "source_writable": {
+            "type": ["boolean", "null"]
+          },
+          "source_mtime_utc": {
+            "type": ["string", "null"]
+          },
+          "source_extension": {
+            "type": ["string", "null"]
+          },
+          "source_mime": {
+            "type": ["string", "null"]
+          },
+          "source_extraction_status": {
+            "type": ["string", "null"]
           }
         },
         "additionalProperties": true

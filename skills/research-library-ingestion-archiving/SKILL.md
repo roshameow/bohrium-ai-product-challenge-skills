@@ -46,7 +46,9 @@ python3 /skills/weekly-skill/scripts/research_library.py scan \
   --out /app/work/library-repair/inventory.json
 ```
 
-The inventory records, per file: relative path, byte size, SHA-256, extension/MIME, permission mode, **modification time**, symlink status, extraction method/status, detected encoding, a bounded text excerpt, metadata **candidates** (title/DOI/arXiv/year), and exact-hash duplicate groups.
+The inventory records, per file: relative path, byte size, SHA-256, extension/MIME, permission mode, **modification time**, symlink status, extraction method/status, detected encoding, a bounded text excerpt, metadata **candidates** (title/DOI/arXiv/year), and exact-hash duplicate groups. Text extraction covers plain text, UTF-16/GB18030, DOCX/XLSX/PPTX OOXML, OpenDocument (`odt/ods/odp`), RTF, Jupyter notebooks (`ipynb`), PDF and RFC 5322 mail (`eml`).
+
+The same scan writes additive, non-fingerprinted content records (they never alter `inventory_fingerprint`): `file_annotations` (file-name metadata candidates, bounded-extraction flag, archive-member inventory per container), `directory_tree` plus `directory_statistics` (source depth / file counts / emptiness), `directory_facts`, `empty_directories` (empty and effectively-empty directories as cleanup candidates), `large_file_threshold_bytes` + `large_files` (size, extraction status, truncation flag; hashing is always streamed), and `archive_containers` (bounded read-only member inventory for `.zip`/`.tar`/`.tar.*`/`.gz`). Originals are never deleted by any of these records.
 
 Add `--ocr` only when PDFs have no text layer, local render/OCR executables exist, and OCR is permitted. The scanner records the actual method and failure; never claim OCR or extraction succeeded when it did not. If the observed file count differs from the workorder, report the discrepancy and still account for every observed file.
 
@@ -132,6 +134,19 @@ python3 /skills/weekly-skill/scripts/research_library.py apply \
 
 Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated. A per-file failure (source removed or changed after planning, unreadable destination) is isolated: the remaining files are still copied and indexed, and the failure is listed in `unfinished.json.failed_operations` and `refusals`. The result is still delivered; the failed count is disclosed in `result.delivery_note` and `result.unfinished_summary`.
 
+### Content-completeness artifacts
+
+`result` (and the standalone `audit` command) also writes the deliverables the task statement names explicitly, from real filesystem/inventory data, without rewriting any earlier artifact:
+
+- `directory_tree.json` — the delivered library tree **and** the source tree, with depth, per-directory file counts and `empty`/`effectively_empty` flags (the spec's "目录" result);
+- `permissions.json` — per-document source and delivered-copy permission mode, readability and writability from `stat()` (the spec's "权限" operation-evidence element);
+- `large_files.json` — files at/above the threshold, their extraction status and whether text extraction was bounded (the spec's "大文件" direction);
+- `empty_directories.json` — empty/effectively-empty source directories and their cleanup disposition (the spec's "空目录清理" direction; originals are never deleted);
+- `archive_members.json` — bounded, read-only member inventories for archive containers (the spec's "压缩包展开" direction; a container stays one ingested artifact);
+- `filename_hints.json` — file-name-derived metadata candidates and whether the accepted metadata matches them (the spec's "从文件名抽取字段" source; hints never become facts).
+
+All six are also summarised under `result.json` → `result` (`directory_tree`, `source_directory_tree`, `directory_statistics`, `permissions`, `large_files`, `empty_directories`, `archive_members`, `filename_hints`) and listed in `result.content_audit_files`.
+
 ## 7. Build the archive package
 
 ```bash
@@ -198,7 +213,7 @@ python3 /skills/weekly-skill/scripts/research_library.py verify \
   --result /app/output/result.json
 ```
 
-The command computes coverage and per-source evidence from the actual operation log, derives the status, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`/`checklist`/`checks` key from `case.json` unchanged. Follow `resources/result-schema.json`; at minimum include `case_id`, `result` (artifact paths, coverage, answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints, `delivery_note`), `evidence` (one record per input source), `status`, and `uncertainties`. Status policy: `success` means the deliverable exists and every gap is disclosed (quarantine, skipped source, failed copy, open question, verification finding); `partial` is reserved for an audit trail with no indexed document at all; `unable_to_determine` for an empty input with nothing to determine; `failed` when there is no deliverable. The disclosure record — not the status word — carries the limits.
+The command computes coverage and per-source evidence from the actual operation log, derives the status, writes the content-completeness artifacts, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`/`checklist`/`checks` key from `case.json` unchanged. Follow `resources/result-schema.json`; at minimum include `case_id`, `result` (artifact paths, coverage, answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, fingerprints, `delivery_note`), `evidence` (one record per input source, including its permission mode and file type), `status`, and `uncertainties`. Status policy: `success` means the deliverable exists and every gap is disclosed (quarantine, skipped source, failed copy, open question, verification finding); `partial` is reserved for an audit trail with no indexed document at all; `unable_to_determine` for an empty input with nothing to determine; `failed` when there is no deliverable. The disclosure record — not the status word — carries the limits.
 
 ## 11. Recovery
 

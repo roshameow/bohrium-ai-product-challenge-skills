@@ -64,6 +64,7 @@ Illustrative outcomes:
 - the scan is copied under the explicit `quarantine` branch with null metadata;
 - `catalog.jsonl`, `catalog.csv`, `catalog.sqlite`, `aliases.json`, `version_graph.json`, `version_chains.json`, `reconciliation.json`, `provenance.json`, `unfinished.json`, `operations.jsonl`, `recovery.json` support search, handoff, audit, and rollback;
 - `archive.tar` + `archive_manifest.json` + `archive_summary.json` record retention, permission scope, provenance, and verified member hashes.
+- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json` and `filename_hints.json` are written by `result` (or standalone `audit`); they carry the delivered/source directory tree, per-file source and copy permissions, large-file/bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories and file-name metadata hints.
 
 ## 5. Search
 
@@ -100,4 +101,4 @@ python3 /skills/weekly-skill/scripts/research_library.py verify \
   --result /app/output/result.json
 ```
 
-The result contains actual coverage/evidence from the operation log, the case ID, query answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints, status, and uncertainties. Keys from the original `output_contract` and any top-level rubric/check list are preserved unchanged; they are not replaced by this example.
+The result contains actual coverage/evidence from the operation log, the case ID, query answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, fingerprints, status, and uncertainties. Each evidence record also carries its source permission mode and file type. Keys from the original `output_contract` and any top-level rubric/check list are preserved unchanged; they are not replaced by this example.

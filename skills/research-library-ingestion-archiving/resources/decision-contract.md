@@ -92,6 +92,8 @@ Accepting a field should use the item's `evidence` entry for that field; an acce
 
 A `hint_only_rejected` record is visible proof that a plausible value was seen and deliberately not accepted because it lacked a locatable source. Never promote a filename or regex candidate to a fact without an evidence entry (and, for filenames, explicit case authorization).
 
+The scanner also records file-name candidates under `file_annotations[source_path].filename_candidates` (origin `file_name`, plus tokens/DOIs/years). `result`/`audit` writes `filename_hints.json`, which compares those candidates with the accepted metadata and marks each record `hint_matches_accepted`, `hint_only_rejected` or `absent`. This satisfies the task's "extract fields from the file name" source without weakening the evidence rule: a name alone never becomes a fact.
+
 ## Version chains
 
 `apply` writes `version_chains.json`. Each `work_id` becomes a chain ordered by source modification time then SHA-256, with explicit `relation_to` declarations and concrete `consecutive_diffs` (size delta, mtime order, SHA change, version-kind change, whether the declared relation matches the adjacent node). Byte-identical files remain `exact_duplicate` records, not chain nodes. A multi-member work whose members leave `relation_to` null is reported in `unfinished.json` under `unresolved_version_relations` instead of inventing an order.
@@ -99,6 +101,19 @@ A `hint_only_rejected` record is visible proof that a plausible value was seen a
 ## Archive package
 
 `archive` writes `archive_manifest.json`, a deterministic `archive.tar`, and `archive_summary.json` (member count, verified member count, archive SHA-256, status). Each manifest member records its source paths, SHA-256, size, retention/save period, permission scope, and origin. The tar is re-read and every member hash is re-verified; a mismatch is a reported failure, not a silent success.
+
+## Content-completeness artifacts
+
+`result` (or standalone `audit`) writes, from real filesystem and inventory data:
+
+- `directory_tree.json` — delivered library tree and source tree with depth, file counts and `empty`/`effectively_empty` flags;
+- `permissions.json` — per-document source/destination mode, readability and writability (`stat()`);
+- `large_files.json` — files at/above the threshold with extraction status and a bounded-extraction flag;
+- `empty_directories.json` — empty/effectively-empty source directories as cleanup candidates (originals are never deleted);
+- `archive_members.json` — bounded read-only member inventories for `.zip`/`.tar`/`.tar.*`/`.gz` containers;
+- `filename_hints.json` — file-name metadata hints and their match status.
+
+These are additive: they never rewrite `catalog.jsonl`, `provenance.json`, `reconciliation.json`, `version_chains.json` or the frozen plan.
 
 ## Naming fallback
 

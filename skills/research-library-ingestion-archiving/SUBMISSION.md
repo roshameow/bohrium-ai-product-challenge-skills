@@ -39,6 +39,20 @@
 
 实验结果（`evidence/status-matrix.json`，17 个合成场景、两个完整包黑盒对比）：16/17 场景向“保留交付物”方向变化；其中 11 个科学载荷逐字节相同，另外 5 个是因为基线根本不产出计划。`evidence/equivalence.json` 进一步证明：同一计划在两包上运行时，`catalog.jsonl/csv/sqlite`、`aliases.json`、`version_graph.json`、`version_chains.json`、`reconciliation.json`、`provenance.json`、每个 `library/` 文件哈希、`archive.tar` 与整个科学载荷在 16/16 场景 SHA-256 完全一致，`result.json` 顶层键集合也一致。原有 `self_test`/`ingest_test`/`regression_test` 与 19 例形态矩阵全部保持通过。
 
+## 内容完整性补全（本轮 attempt 4）
+
+本轮只做“交付题面已经要求、上一版只隐含承载”的内容，不新增也不删除任何门禁、阈值、状态规则或拒绝路径，全部用真实计算补齐：
+
+- **目录（directory tree）**：`directory_tree.json` 同时给出交付库树与来源树，含深度、每目录文件数与 `empty`/`effectively_empty` 标记；`result.directory_tree`/`result.source_directory_tree` 同步暴露；
+- **权限（六要素之一）**：`permissions.json` 与 `result.permissions` 记录每个文档源文件与交付副本的权限位、可读/可写（真实 `stat()`/`os.access`），`result.evidence` 每条也带源权限位与文件类型；
+- **大文件**：`large_files.json` 报告达到阈值的文件、提取状态与“文本提取被上限截断”标记；哈希始终流式，不因体积拒绝；
+- **空目录清理**：`empty_directories.json` 递归判定空目录/实质空目录并给出清理候选；**绝不删除原件**；
+- **压缩包展开**：`archive_members.json` 对 `.zip`/`.tar`/`.tar.*`/`.gz` 给出有界（成员数/总字节双上限）只读成员清单（名称/大小/SHA-256）；容器仍作为一个入库对象，需要展开时显式展开；
+- **从文件名抽取字段**：`file_annotations[*].filename_candidates` 记录文件名 tokens/年份/DOI，`filename_hints.json` 与已接受元数据比对（`hint_matches_accepted`/`hint_only_rejected`/`absent`）；文件名候选永不自动成为事实；
+- **文件类型库存**：新增 RTF、OpenDocument（`odt/ods/odp`）、Jupyter `ipynb` 与 RFC 5322 `eml` 的标准库文本读取。
+
+证据：`tests/content_completeness_test.py`（题面要素合成的 11 文件案例，含空目录、大文件、真实 zip、中文/特殊字符名、无权限文件）全部断言通过；`tests/equivalence_attempt4.py` 在同一份 `EXAMPLE.md` 场景上逐叶对比本包与基线：**995 叶相同、0 改动、0 删除、256 叶新增、6 个新增产物、`library/` 文件与 `catalog.sqlite`/`catalog.csv`/`archive.tar` 逐字节相同**；三个指纹（inventory/decision/plan）保持不变，因为新增记录位于被指纹子集之外。原有 self/ingest/regression/19 例矩阵与 validate_package 全部保持通过。
+
 ## 稳健性升级（上一轮）
 
 针对隐藏案例形态不可见的问题，上一轮把运行时管线按“任意合理案例形态都不崩溃、不编造”加固，并新增 19 例合成形态矩阵（`tests/case_shape_matrix_test.py`，全部通过）：

@@ -14,6 +14,7 @@ The Skill performs real, reversible library ingest rather than returning classif
 - `EXAMPLE.md` — minimum invocation walkthrough.
 - `tests/self_test.py` — generated nine-file end-to-end test.
 - `tests/ingest_test.py` — ingest/versioning/archive extension test.
+- `tests/content_completeness_test.py` — spec-derived content-completeness test (directory tree, permissions, large files, empty directories, archive members, file-name hints, RTF/ODF/IPYNB/EML extraction).
 - `tests/regression_test.py` — targeted encoding/OOXML/result-contract/planner/query regressions.
 - `tests/case_shape_matrix_test.py` — 19 synthetic case-shape matrix (contract shapes, case_id places, hostile libraries, version edges, metadata edges, questions, per-file failure isolation).
 - `tests/validate_package.py` — Harbor text/size/frontmatter/credential hygiene checks.
@@ -26,7 +27,7 @@ All submitted files are UTF-8 text. Runtime artifacts such as copied files, `cat
 
 ## Dependencies
 
-Core operations use Python 3 standard library only. Text files are decoded with UTF-8/UTF-16/GB18030 fallbacks, and DOCX/XLSX/PPTX text is read from OOXML with the standard library. Evidence extraction optionally uses local executables when present:
+Core operations use Python 3 standard library only. Text files are decoded with UTF-8/UTF-16/GB18030 fallbacks, and DOCX/XLSX/PPTX text is read from OOXML with the standard library. The same stdlib readers cover OpenDocument (`odt/ods/odp`), RTF, Jupyter notebooks (`ipynb`) and RFC 5322 mail (`eml`), and archive containers (`.zip`/`.tar`/`.tar.*`/`.gz`) get a bounded, read-only member inventory. Evidence extraction optionally uses local executables when present:
 
 - `pdfinfo` and `pdftotext` for PDFs;
 - `pdftoppm` plus `tesseract` only when `scan --ocr` is requested; OCR uses English plus `chi_sim`/`chi_tra` when those Tesseract language packs are installed.
@@ -48,6 +49,7 @@ python3 scripts/research_library.py query   --catalog OUTPUT/catalog.jsonl --que
 python3 scripts/research_library.py result  --case /input/case.json --plan plan.json --inventory inventory.json --output OUTPUT --verification OUTPUT/verification.json --answers answers.json --out /app/output/result.json
 python3 scripts/research_library.py verify  --plan plan.json --output OUTPUT --report OUTPUT/verification.json --result /app/output/result.json
 python3 scripts/research_library.py rollback --output OUTPUT --recovery OUTPUT/recovery.json --report rollback.json
+python3 scripts/research_library.py audit   --plan plan.json --inventory inventory.json --output OUTPUT
 ```
 
 ## Output artifacts
@@ -60,7 +62,8 @@ A successful apply creates:
 - `reconciliation.json` — per-field metadata vs extraction-hint decisions;
 - `provenance.json` — content-addressed source→destination mapping with fingerprints;
 - `operations.jsonl`, `recovery.json`, `unfinished.json` — audit, rollback and unfinished-operation records;
-- `apply_summary.json`, `verification.json`.
+- `apply_summary.json`, `verification.json`;
+- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json`, `filename_hints.json` — content-completeness artifacts written by `result` (or the standalone `audit`): the delivered + source directory tree, per-file source/destination permissions, large-file and bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories, and file-name metadata hints.
 
 `archive` adds `archive_manifest.json`, `archive.tar` and `archive_summary.json`. The final `/app/output/result.json` is assembled by the `result` command from actual operations and verification. It retains original `output_contract` and rubric/check-list keys while adding case ID, coverage, per-source evidence, answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints, status, and uncertainties. The original input remains untouched.
 
@@ -86,12 +89,13 @@ Contract handling is adaptive: the contract fragment is located wherever it sits
 
 ```bash
 PYTHONPYCACHEPREFIX=/tmp/library-skill-pycache python3 -m py_compile \
-  scripts/research_library.py tests/self_test.py tests/ingest_test.py tests/regression_test.py tests/case_shape_matrix_test.py tests/validate_package.py
+  scripts/research_library.py tests/self_test.py tests/ingest_test.py tests/regression_test.py tests/case_shape_matrix_test.py tests/content_completeness_test.py tests/validate_package.py
 python3 tests/self_test.py
 python3 tests/ingest_test.py
 python3 tests/regression_test.py
 python3 tests/case_shape_matrix_test.py
+python3 tests/content_completeness_test.py
 python3 tests/validate_package.py
 ```
 
-The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. `case_shape_matrix_test.py` runs 19 synthetic cases through the full pipeline and asserts contract satisfaction, honest refusals, deterministic duplicate/version handling, and per-file failure isolation. See `VALIDATION.md` for observed results.
+The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. `case_shape_matrix_test.py` runs 19 synthetic cases through the full pipeline and asserts contract satisfaction, honest refusals, deterministic duplicate/version handling, and per-file failure isolation. `content_completeness_test.py` builds a spec-derived case (empty directories, a large file, an archive container, special-character and Chinese file names, RTF/ODF/IPYNB/EML sources, a permission-denied file) and asserts the directory tree, permissions, large-file, empty-directory, archive-member and file-name-hint deliverables. See `VALIDATION.md` for observed results.

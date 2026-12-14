@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import email
 import hashlib
 import json
 import mimetypes
@@ -28,7 +29,7 @@ from pathlib import Path
 from typing import Any, Iterable, Optional
 from xml.etree import ElementTree as ET
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 DOI_RE = re.compile(r"(?i)\b10\.\d{4,9}/[-._;()/:A-Z0-9]+")
 ARXIV_RE = re.compile(r"(?i)\b(?:arXiv\s*:\s*)?(\d{4}\.\d{4,5})(?:v(\d+))?\b")
 YEAR_RE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
@@ -40,6 +41,12 @@ VERSION_KINDS = {
     "conference_version", "thesis", "supplement", "dataset", "administrative",
     "unknown"
 }
+# Content-completeness thresholds. A "large file" is reported (not refused):
+# hashing is streamed, so size never blocks ingest.
+LARGE_FILE_DEFAULT_BYTES = 8 * 1024 * 1024
+ARCHIVE_MEMBER_LIMIT = 200
+ARCHIVE_READ_LIMIT_BYTES = 64 * 1024 * 1024
+TAR_NAME_SUFFIXES = (".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tbz2", ".tar.xz", ".txz")
 
 
 def now_utc() -> str:
@@ -285,6 +292,287 @@ def candidate_evidence(text: str) -> dict[str, Any]:
     }
 
 
+def filename_candidates(rel: str) -> dict[str, Any]:
+    """Extraction hints derived from the file name alone (never accepted facts).
+
+    The task explicitly allows metadata extraction "from the file name, file
+    content, companion tables or manual entry". File-name candidates are kept as
+    hints with their origin so a decision can accept or reject them explicitly.
+    """
+    stem = Path(rel).stem
+    tokens = [token for token in re.split(r"[._\-\[\]{}() ,+~^#@!]+", stem) if token]
+    title = normalize_space(re.sub(r"[._\-]+", " ", stem))
+    years = [year for year in YEAR_RE.findall(stem)]
+    dois = [doi for doi in (normalize_doi(match) for match in DOI_RE.findall(stem)) if doi]
+    title_candidates = [title] if 4 <= len(title) <= 300 and re.search(r"[A-Za-z\u4e00-\u9fff]", title) else []
+    return {
+        "origin": "file_name",
+        "stem": stem,
+        "tokens": tokens[:30],
+        "title_candidates": title_candidates,
+        "year_candidates": years[:10],
+        "doi_candidates": dois[:5],
+    }
+
+
+def extract_rtf(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    """Recover bounded text from an RTF container without external tools."""
+    try:
+        raw = path.read_bytes().decode("latin-1", errors="replace")
+    except Exception as exc:
+        return "", {"method": "rtf_text", "status": "error", "error": str(exc)}
+    text = re.sub(r"\\'([0-9a-fA-F]{2})", lambda match: chr(int(match.group(1), 16)), raw)
+    text = re.sub(r"\{\\\*[^{}]*\}", " ", text)
+    text = re.sub(r"\\[a-zA-Z]+-?\d*", " ", text)
+    text = text.replace("{", " ").replace("}", " ")
+    text = re.sub(r"[ \t]+", " ", text)
+    looks_like_rtf = raw.lstrip().startswith("{\\rtf")
+    status = "ok" if normalize_space(text) and looks_like_rtf else ("unrecognized" if not looks_like_rtf else "empty")
+    return text[:limit], {"method": "rtf_text", "status": status}
+
+
+def extract_odf(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    """Recover bounded text from OpenDocument text/spreadsheet/presentation XML."""
+    try:
+        with zipfile.ZipFile(path) as archive:
+            root = ET.fromstring(archive.read("content.xml"))
+            parts = []
+            for node in root.iter():
+                if node.tag.rsplit("}", 1)[-1] in {"p", "h", "cell", "text"} and node.text:
+                    parts.append("".join(node.itertext()))
+            text = "\n".join(parts)[:limit]
+            return text, {"method": "odf_xml", "status": "ok" if text.strip() else "empty"}
+    except Exception as exc:
+        return "", {"method": "odf_xml", "status": "error", "error": str(exc)}
+
+
+def extract_ipynb(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    """Recover the concatenated cell source of a Jupyter notebook."""
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+        cells = document.get("cells") if isinstance(document, dict) else None
+        cells = cells if isinstance(cells, list) else []
+        parts = []
+        for cell in cells:
+            source = cell.get("source") if isinstance(cell, dict) else None
+            if isinstance(source, list):
+                source = "".join(str(part) for part in source)
+            if isinstance(source, str) and source.strip():
+                parts.append(source)
+        text = "\n".join(parts)[:limit]
+        return text, {"method": "ipynb_json", "status": "ok" if text.strip() else "empty", "cell_count": len(cells)}
+    except Exception as exc:
+        return "", {"method": "ipynb_json", "status": "error", "error": str(exc)}
+
+
+def extract_eml(path: Path, limit: int) -> tuple[str, dict[str, Any]]:
+    """Recover text/* bodies and headers from an RFC 5322 message."""
+    try:
+        message = email.message_from_bytes(path.read_bytes())
+        parts = []
+        if message.is_multipart():
+            for part in message.walk():
+                if part.get_content_type() == "text/plain":
+                    try:
+                        parts.append(str(part.get_content()))
+                    except Exception:
+                        continue
+        else:
+            try:
+                parts.append(str(message.get_content()))
+            except Exception:
+                pass
+        text = "".join(parts)[:limit]
+        details = {"method": "eml_mime", "status": "ok" if text.strip() else "empty"}
+        if message.get("subject"):
+            details["subject"] = normalize_space(str(message.get("subject")))[:200]
+        return text, details
+    except Exception as exc:
+        return "", {"method": "eml_mime", "status": "error", "error": str(exc)}
+
+
+def archive_kind(path: Path) -> Optional[str]:
+    name = path.name.casefold()
+    if path.suffix.lower() == ".zip":
+        return "zip"
+    if name.endswith(TAR_NAME_SUFFIXES):
+        return "tar"
+    if path.suffix.lower() == ".gz":
+        return "gz"
+    return None
+
+
+def archive_member_inventory(path: Path, kind: str) -> dict[str, Any]:
+    """Read-only, bounded member inventory for an archive container.
+
+    The container is still ingested as one artifact (the source hash is what
+    matters); this records what it *contains* so a reader can see whether an
+    expansion is needed. Content hashing is bounded by member count and total
+    bytes, so a very large archive degrades to `truncated` instead of reading
+    unbounded memory.
+    """
+    members: list[dict[str, Any]] = []
+    truncated = False
+    consumed = 0
+    format_name = kind
+    try:
+        if kind == "zip":
+            with zipfile.ZipFile(path) as archive:
+                infos = sorted(archive.infolist(), key=lambda info: info.filename)
+                for info in infos:
+                    if info.is_dir():
+                        continue
+                    if len(members) >= ARCHIVE_MEMBER_LIMIT:
+                        truncated = True
+                        break
+                    entry = {"name": info.filename, "size_bytes": info.file_size, "sha256": None, "truncated": False}
+                    if consumed + info.file_size <= ARCHIVE_READ_LIMIT_BYTES:
+                        digest = hashlib.sha256()
+                        with archive.open(info) as handle:
+                            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                                digest.update(chunk)
+                                consumed += len(chunk)
+                        entry["sha256"] = digest.hexdigest()
+                    else:
+                        entry["truncated"] = True
+                        truncated = True
+                    members.append(entry)
+        elif kind == "tar":
+            with tarfile.open(path) as archive:
+                infos = sorted(((member, member.name) for member in archive.getmembers()), key=lambda pair: pair[1])
+                for member, name in infos:
+                    if not member.isfile():
+                        continue
+                    if len(members) >= ARCHIVE_MEMBER_LIMIT:
+                        truncated = True
+                        break
+                    entry = {"name": name, "size_bytes": member.size, "sha256": None, "truncated": False}
+                    if consumed + member.size <= ARCHIVE_READ_LIMIT_BYTES and member.size <= ARCHIVE_READ_LIMIT_BYTES:
+                        handle = archive.extractfile(member)
+                        digest = hashlib.sha256()
+                        if handle is not None:
+                            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                                digest.update(chunk)
+                                consumed += len(chunk)
+                            entry["sha256"] = digest.hexdigest()
+                    else:
+                        entry["truncated"] = True
+                        truncated = True
+                    members.append(entry)
+        elif kind == "gz":
+            import gzip
+            digest = hashlib.sha256()
+            with gzip.open(path, "rb") as handle:
+                for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                    if consumed + len(chunk) > ARCHIVE_READ_LIMIT_BYTES:
+                        truncated = True
+                        break
+                    digest.update(chunk)
+                    consumed += len(chunk)
+            members.append({"name": path.stem, "size_bytes": consumed, "sha256": digest.hexdigest() if not truncated else None, "truncated": truncated})
+        status = "ok"
+    except Exception as exc:  # noqa: BLE001 - a broken archive must not abort the batch
+        return {"format": format_name, "status": "error", "error": str(exc), "member_count": None, "members": members, "truncated": truncated}
+    return {
+        "format": format_name,
+        "status": status,
+        "member_count": len(members),
+        "members": members,
+        "truncated": truncated,
+        "read_limit_bytes": ARCHIVE_READ_LIMIT_BYTES,
+        "member_limit": ARCHIVE_MEMBER_LIMIT,
+        "policy": "Read-only member inventory. The archive itself is ingested as one artifact; expand explicitly when the case authorizes it.",
+    }
+
+
+def build_source_tree(rows: list[dict[str, Any]], directories: list[dict[str, Any]]) -> dict[str, Any]:
+    """Nested source directory tree with per-node file counts and emptiness flags."""
+    root: dict[str, Any] = {"name": ".", "kind": "directory", "depth": 0, "directories": {}, "files": []}
+
+    def descend(parts: tuple[str, ...]) -> dict[str, Any]:
+        node = root
+        for index, part in enumerate(parts):
+            node = node["directories"].setdefault(
+                part,
+                {"name": part, "kind": "directory", "depth": index + 1, "directories": {}, "files": []},
+            )
+        return node
+
+    for directory in sorted(directories, key=lambda item: str(item.get("source_path") or "")):
+        rel = str(directory.get("source_path") or "")
+        if rel in {"", "."}:
+            continue
+        node = descend(Path(rel).parts)
+        node["mode_octal"] = directory.get("mode_octal")
+        node["readable"] = directory.get("readable")
+    for row in sorted((row for row in rows if row.get("kind") == "file"), key=lambda item: str(item.get("source_path") or "")):
+        parts = Path(str(row.get("source_path") or "")).parts
+        node = descend(parts[:-1])
+        node["files"].append({
+            "name": parts[-1],
+            "source_path": row.get("source_path"),
+            "sha256": row.get("sha256"),
+            "size_bytes": row.get("size_bytes"),
+            "mode_octal": row.get("mode_octal"),
+            "extraction_status": (row.get("extraction") or {}).get("status"),
+        })
+
+    def annotate(node: dict[str, Any]) -> int:
+        files_below = len(node["files"])
+        for child in node["directories"].values():
+            files_below += annotate(child)
+        node["files_below"] = files_below
+        node["immediate_entries"] = len(node["files"]) + len(node["directories"])
+        node["empty"] = node["immediate_entries"] == 0
+        node["effectively_empty"] = files_below == 0
+        return files_below
+
+    annotate(root)
+    return root
+
+
+def tree_statistics(tree: dict[str, Any]) -> dict[str, int]:
+    statistics = {"directory_count": 0, "file_count": 0, "max_depth": 0, "empty_directory_count": 0, "effectively_empty_directory_count": 0}
+
+    def walk(node: dict[str, Any]) -> None:
+        if node.get("kind") != "directory":
+            return
+        statistics["directory_count"] += 1
+        statistics["file_count"] += len(node.get("files") or [])
+        statistics["max_depth"] = max(statistics["max_depth"], int(node.get("depth") or 0))
+        if node.get("empty"):
+            statistics["empty_directory_count"] += 1
+        if node.get("effectively_empty"):
+            statistics["effectively_empty_directory_count"] += 1
+        for child in (node.get("directories") or {}).values():
+            walk(child)
+
+    if tree:
+        walk(tree)
+    return statistics
+
+
+def catalog_tree_statistics(catalog: list[dict[str, Any]]) -> dict[str, int]:
+    """Statistics for the delivered library, derived from catalog destination paths."""
+    directories: set[str] = set()
+    max_depth = 0
+    for row in catalog:
+        destination = str(row.get("destination_path") or "")
+        if not destination:
+            continue
+        parts = Path(destination).parts
+        max_depth = max(max_depth, max(0, len(parts) - 1))
+        for index in range(1, len(parts)):
+            directories.add("/".join(parts[:index]))
+    return {
+        "directory_count": len(directories) + 1,
+        "file_count": len([row for row in catalog if row.get("destination_path")]),
+        "max_depth": max_depth,
+        "empty_directory_count": 0,
+        "effectively_empty_directory_count": 0,
+    }
+
+
 def run_tool(command: list[str], timeout: int = 60) -> tuple[int, str, str]:
     try:
         completed = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
@@ -422,7 +710,15 @@ def extract_text(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[st
         return extract_xlsx(path, limit)
     if suffix in {".pptx", ".pptm"}:
         return extract_pptx(path, limit)
-    if suffix in {".txt", ".md", ".csv", ".tsv", ".json", ".jsonl", ".bib", ".ris", ".xml", ".html", ".htm", ".tex", ".yaml", ".yml"}:
+    if suffix in {".odt", ".ods", ".odp", ".odg", ".odf"}:
+        return extract_odf(path, limit)
+    if suffix == ".rtf":
+        return extract_rtf(path, limit)
+    if suffix == ".ipynb":
+        return extract_ipynb(path, limit)
+    if suffix in {".eml", ".mht", ".mhtml"}:
+        return extract_eml(path, limit)
+    if suffix in {".txt", ".md", ".csv", ".tsv", ".json", ".jsonl", ".bib", ".ris", ".xml", ".html", ".htm", ".tex", ".yaml", ".yml", ".rst", ".log"}:
         try:
             data = path.read_bytes()
             text, encoding = decode_text(data)
@@ -432,8 +728,8 @@ def extract_text(path: Path, limit: int, enable_ocr: bool) -> tuple[str, dict[st
     return "", {"method": "none", "status": "unsupported"}
 
 
-def scan_one_file(path: Path, rel: str, args: argparse.Namespace) -> dict[str, Any]:
-    """Build one inventory row. Isolated so one bad file cannot abort the scan."""
+def scan_one_file(path: Path, rel: str, args: argparse.Namespace) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build one inventory row plus non-fingerprinted annotations. Isolated so one bad file cannot abort the scan."""
     file_stat = path.stat()
     readable = os.access(path, os.R_OK)
     writable = os.access(path, os.W_OK)
@@ -450,6 +746,11 @@ def scan_one_file(path: Path, rel: str, args: argparse.Namespace) -> dict[str, A
         "readable": readable,
         "writable": writable,
     }
+    annotations: dict[str, Any] = {
+        "filename_candidates": filename_candidates(rel),
+        "text_truncated": False,
+        "archive_members": None,
+    }
     if readable:
         try:
             text, extraction = extract_text(path, args.max_text_chars, args.ocr)
@@ -459,17 +760,24 @@ def scan_one_file(path: Path, rel: str, args: argparse.Namespace) -> dict[str, A
         row["extraction"] = extraction
         row["text_characters"] = len(text)
         row["text_excerpt"] = text[: args.excerpt_chars]
+        annotations["text_truncated"] = bool(args.max_text_chars) and len(text) >= args.max_text_chars
         try:
             row["candidates"] = candidate_evidence(text)
         except Exception as exc:  # noqa: BLE001
             row["candidates"] = candidate_evidence("")
             row["probe_error"] = str(exc)
+        kind = archive_kind(path)
+        if kind is not None:
+            try:
+                annotations["archive_members"] = archive_member_inventory(path, kind)
+            except Exception as exc:  # noqa: BLE001
+                annotations["archive_members"] = {"format": kind, "status": "error", "error": str(exc), "members": [], "truncated": False}
     else:
         row["extraction"] = {"method": "none", "status": "permission_denied"}
         row["text_characters"] = 0
         row["text_excerpt"] = ""
         row["candidates"] = candidate_evidence("")
-    return row
+    return row, annotations
 
 
 def collect_tree(root: Path) -> tuple[list[Path], list[dict[str, Any]]]:
@@ -505,6 +813,8 @@ def scan_command(args: argparse.Namespace) -> int:
         raise SystemExit(f"input is not a directory: {root}")
     rows = []
     errors: list[str] = []
+    file_annotations: dict[str, Any] = {}
+    archive_containers: list[dict[str, Any]] = []
     tree, unreadable_directories = collect_tree(root)
     for path in tree:
         rel = path.relative_to(root).as_posix()
@@ -516,7 +826,7 @@ def scan_command(args: argparse.Namespace) -> int:
         # Per-file isolation: one unreadable/corrupt/exotic file must not abort the
         # whole inventory. A failed probe is recorded as an explicit failure row.
         try:
-            row = scan_one_file(path, rel, args)
+            row, annotations = scan_one_file(path, rel, args)
             if row.get("probe_error"):
                 errors.append(rel)
         except Exception as exc:  # noqa: BLE001 - defensive isolation
@@ -539,7 +849,20 @@ def scan_command(args: argparse.Namespace) -> int:
                 "candidates": candidate_evidence(""),
                 "probe_error": str(exc),
             }
+            annotations = {"filename_candidates": filename_candidates(rel), "text_truncated": False, "archive_members": None}
         rows.append(row)
+        file_annotations[rel] = annotations
+        if annotations.get("archive_members"):
+            members_doc = annotations["archive_members"]
+            archive_containers.append({
+                "source_path": rel,
+                "format": members_doc.get("format"),
+                "status": members_doc.get("status"),
+                "member_count": members_doc.get("member_count"),
+                "members_listed": len(members_doc.get("members") or []),
+                "member_limit": members_doc.get("member_limit"),
+                "truncated": members_doc.get("truncated"),
+            })
     directories = []
     for path in tree:
         if path.is_symlink() or not path.is_dir():
@@ -566,6 +889,62 @@ def scan_command(args: argparse.Namespace) -> int:
         if row.get("sha256"):
             groups.setdefault(row["sha256"], []).append(row["source_path"])
     exact = [{"sha256": digest, "source_paths": paths} for digest, paths in sorted(groups.items()) if len(paths) > 1]
+
+    # --- content-completeness audit (additive; not part of the frozen fingerprint) ---
+    file_rows = [row for row in rows if row.get("kind") == "file"]
+    file_paths = [str(row["source_path"]) for row in file_rows]
+    entries_by_parent: dict[str, list[str]] = {}
+    for path in tree:
+        rel = path.relative_to(root).as_posix()
+        entries_by_parent.setdefault(Path(rel).parent.as_posix(), []).append(rel)
+    dir_rels = sorted({str(directory.get("source_path")) for directory in directories if directory.get("source_path")})
+    dir_rel_set = set(dir_rels)
+
+    def files_below(rel: str) -> int:
+        if rel == ".":
+            return len(file_paths)
+        prefix = rel + "/"
+        return sum(1 for path in file_paths if path.startswith(prefix))
+
+    directory_facts = []
+    for rel in ["."] + dir_rels:
+        immediate = entries_by_parent.get(rel, [])
+        subdirectories = sum(1 for entry in immediate if entry in dir_rel_set)
+        below = files_below(rel)
+        directory_facts.append({
+            "source_path": rel,
+            "depth": 0 if rel == "." else len(Path(rel).parts),
+            "immediate_entries": len(immediate),
+            "subdirectories": subdirectories,
+            "files_below": below,
+            "empty": len(immediate) == 0,
+            "effectively_empty": below == 0,
+        })
+    empty_directories = [fact for fact in directory_facts if fact["source_path"] != "." and (fact["empty"] or fact["effectively_empty"])]
+    source_tree = build_source_tree(rows, directories)
+    source_statistics = tree_statistics(source_tree)
+    source_statistics["empty_directories"] = len(empty_directories)
+    source_statistics["max_depth"] = max([statistics_depth for statistics_depth in [source_statistics.get("max_depth", 0)] + [fact["depth"] for fact in directory_facts]])
+
+    threshold = int(getattr(args, "large_file_bytes", LARGE_FILE_DEFAULT_BYTES) or LARGE_FILE_DEFAULT_BYTES)
+    large_files = []
+    for row in file_rows:
+        size = int(row.get("size_bytes") or 0)
+        if size < threshold:
+            continue
+        annotations = file_annotations.get(str(row.get("source_path"))) or {}
+        large_files.append({
+            "source_path": row.get("source_path"),
+            "size_bytes": size,
+            "extension": row.get("extension"),
+            "mode_octal": row.get("mode_octal"),
+            "extraction_status": (row.get("extraction") or {}).get("status"),
+            "text_characters": row.get("text_characters"),
+            "text_truncated": bool(annotations.get("text_truncated")),
+            "hashing": "streamed_sha256",
+        })
+    large_files.sort(key=lambda item: (-item["size_bytes"], str(item["source_path"])))
+
     payload = {
         "schema_version": "research-library-inventory/v1",
         "tool": {"name": "research_library.py", "version": VERSION},
@@ -578,16 +957,35 @@ def scan_command(args: argparse.Namespace) -> int:
         "exact_duplicate_groups": exact,
         "probe_errors": errors,
         "unreadable_directories": unreadable_directories,
+        # Additive content-completeness records. `inventory_fingerprint` stays a
+        # function of files/directories/exact groups only, so these enrich the
+        # inventory without changing any previously frozen fingerprint.
+        "file_annotations": file_annotations,
+        "archive_containers": archive_containers,
+        "directory_tree": source_tree,
+        "directory_statistics": source_statistics,
+        "directory_facts": directory_facts,
+        "empty_directories": empty_directories,
+        "large_file_threshold_bytes": threshold,
+        "large_files": large_files,
         "notes": [
             "Metadata candidates are extraction hints, not accepted facts.",
             "A DOI/title/year becomes canonical only through a decision record with evidence.",
             "Text extraction tries UTF-8/UTF-16/GB18030 and records the detected encoding.",
             "A per-file probe failure is isolated and recorded as probe_error; the rest of the batch continues.",
+            "File-name candidates are hints too; each records its origin so a decision can accept or reject it.",
+            "Archive containers get a bounded, read-only member inventory; the container is ingested as one artifact.",
+            "Empty and effectively-empty source directories are reported for cleanup; originals are never deleted.",
+            "Files at or above the large-file threshold are reported; hashing is streamed and never loads the file into memory.",
         ],
     }
     payload["inventory_fingerprint"] = hash_bytes(canonical_json({"files": rows, "directories": directories, "exact_duplicate_groups": exact}))
     write_json(args.out, payload)
-    print(json.dumps({"files": len(rows), "exact_duplicate_groups": len(exact), "out": str(args.out)}, ensure_ascii=False))
+    print(json.dumps({
+        "files": len(rows), "directories": len(directories), "exact_duplicate_groups": len(exact),
+        "empty_directories": len(empty_directories), "large_files": len(large_files),
+        "archive_containers": len(archive_containers), "out": str(args.out),
+    }, ensure_ascii=False))
     return 0
 
 
@@ -1052,7 +1450,13 @@ def enrich_command(args: argparse.Namespace) -> int:
             if entries:
                 fields[field] = entries
         if fields:
-            documents.append({"source_path": row.get("source_path"), "sha256": row.get("sha256"), "fields": fields})
+            annotations = (inventory.get("file_annotations") or {}).get(row.get("source_path")) or {}
+            documents.append({
+                "source_path": row.get("source_path"),
+                "sha256": row.get("sha256"),
+                "fields": fields,
+                "filename_candidates": annotations.get("filename_candidates") or {},
+            })
     payload = {
         "schema_version": "research-library-evidence-draft/v1",
         "policy": "Drafts are candidate evidence only. Copy an entry into decisions.json evidence to accept a value; a candidate is never accepted automatically.",
@@ -1644,6 +2048,13 @@ FIELD_SYNONYMS: dict[str, list[str]] = {
     "archive_manifest": ["archivemanifest", "archivemanifestfile", "manifestarchive"],
     "recovery": ["recovery", "rollback", "recoverymanifest", "rollbackmanifest", "recoverymanifest"],
     "unfinished": ["unfinished", "unfinishedoperations", "openitems", "pending"],
+    "permissions": ["permissions", "permission", "permissionmodes", "filemodes", "filepermissions", "modes", "accessmodes", "access", "sourcepermissions", "readability"],
+    "large_files": ["largefiles", "bigfiles", "oversizedfiles", "largefilelist"],
+    "empty_directories": ["emptydirectories", "emptydirs", "emptyfolders", "emptydirectorycleanup"],
+    "archive_members": ["archivemembers", "archivecontents", "archivelisting", "archiveentries", "archiveindex"],
+    "filename_hints": ["filenamehints", "filenamecandidates", "filenamemetadata", "namehints"],
+    "source_directory_tree": ["sourcedirectorytree", "sourcetree", "inputdirectorytree", "inputtree"],
+    "directory_statistics": ["directorystatistics", "treestatistics", "dirstats", "layoutstatistics"],
 }
 def normalize_name(value: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", str(value).casefold())
@@ -1801,6 +2212,13 @@ def build_contract_values(ctx: dict[str, Any]) -> dict[str, Any]:
         "reconciliation": ctx["reconciliation"],
         "recovery": ctx["recovery"],
         "unfinished": unfinished,
+        "permissions": (ctx.get("content_audit") or {}).get("permissions"),
+        "large_files": (ctx.get("content_audit") or {}).get("large_files"),
+        "empty_directories": (ctx.get("content_audit") or {}).get("empty_directories"),
+        "archive_members": (ctx.get("content_audit") or {}).get("archive_members"),
+        "filename_hints": (ctx.get("content_audit") or {}).get("filename_hints"),
+        "source_directory_tree": (ctx.get("content_audit") or {}).get("source_directory_tree"),
+        "directory_statistics": (ctx.get("content_audit") or {}).get("directory_statistics"),
     }
 
 
@@ -1902,6 +2320,216 @@ def discover_case_id(case: Any, fallback: Any = None) -> str:
     return "unknown-case"
 
 
+def build_content_audit(
+    plan: dict[str, Any],
+    inventory: dict[str, Any],
+    output: Path,
+    catalog: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Compute and persist the declared-but-previously-implicit deliverables.
+
+    Adds, from real filesystem/stat/inventory data and with no new gate:
+
+    * `directory_tree.json` - the delivered library tree plus the source tree
+      (depth, files, per-directory emptiness) - the spec's "目录" deliverable;
+    * `permissions.json` - per-document source/destination mode, readability and
+      writability - the spec's "权限" operation-evidence element;
+    * `large_files.json` - files at/above the threshold with extraction status
+      and a bounded-extraction flag - the spec's "大文件" direction;
+    * `empty_directories.json` - empty/effectively-empty source directories and
+      their cleanup disposition - the spec's "空目录清理" direction;
+    * `archive_members.json` - bounded read-only member inventories for archive
+      containers - the spec's "压缩包展开" direction;
+    * `filename_hints.json` - file-name-derived metadata hints and whether the
+      accepted metadata matches them - the spec's "从文件名抽取字段" source.
+
+    Every artifact is additive; no existing artifact is rewritten.
+    """
+    input_root = Path(plan["input_root"]) if plan.get("input_root") else None
+    library_tree = build_directory_tree(catalog)
+    library_stats = catalog_tree_statistics(catalog)
+    source_tree = inventory.get("directory_tree") or {}
+    source_stats = inventory.get("directory_statistics") or {}
+    empty_directories = inventory.get("empty_directories") or []
+    large_file_threshold = inventory.get("large_file_threshold_bytes")
+    large_files = inventory.get("large_files") or []
+    file_annotations = inventory.get("file_annotations") or {}
+    archive_containers = inventory.get("archive_containers") or []
+
+    # --- permissions: real stat() of the source and of the delivered copy ---
+    permission_documents: list[dict[str, Any]] = []
+    permission_summary = {
+        "documents": 0, "source_readable": 0, "source_unreadable": 0,
+        "destination_verified": 0, "source_modes": {}, "by_document_type": {},
+    }
+    for row in sorted(catalog, key=lambda item: str(item.get("document_id") or "")):
+        source_rel = (row.get("source_paths") or [None])[0]
+        destination_rel = row.get("destination_path")
+        record: dict[str, Any] = {
+            "document_id": row.get("document_id"),
+            "source_path": source_rel,
+            "source_mode_octal": None,
+            "source_readable": None,
+            "source_writable": None,
+            "source_mtime_utc": None,
+            "destination_path": destination_rel,
+            "destination_mode_octal": None,
+            "destination_readable": None,
+            "destination_writable": None,
+            "sha256": row.get("sha256"),
+            "document_type": (row.get("classification") or {}).get("document_type"),
+        }
+        if input_root is not None and source_rel:
+            source_path = input_root / source_rel
+            try:
+                source_stat = source_path.stat()
+                record["source_mode_octal"] = oct(stat.S_IMODE(source_stat.st_mode))
+                record["source_readable"] = os.access(source_path, os.R_OK)
+                record["source_writable"] = os.access(source_path, os.W_OK)
+                record["source_mtime_utc"] = dt.datetime.fromtimestamp(
+                    source_stat.st_mtime, dt.timezone.utc).replace(microsecond=0).isoformat()
+            except OSError:
+                pass
+        if destination_rel:
+            destination_path = output / destination_rel
+            try:
+                destination_stat = destination_path.stat()
+                record["destination_mode_octal"] = oct(stat.S_IMODE(destination_stat.st_mode))
+                record["destination_readable"] = os.access(destination_path, os.R_OK)
+                record["destination_writable"] = os.access(destination_path, os.W_OK)
+            except OSError:
+                pass
+        permission_summary["documents"] += 1
+        if record["source_readable"] is True:
+            permission_summary["source_readable"] += 1
+        elif record["source_mode_octal"] is not None:
+            permission_summary["source_unreadable"] += 1
+        if record["destination_mode_octal"] is not None:
+            permission_summary["destination_verified"] += 1
+        mode_key = record["source_mode_octal"] or "unknown"
+        permission_summary["source_modes"][mode_key] = permission_summary["source_modes"].get(mode_key, 0) + 1
+        type_key = str(record["document_type"] or "unknown")
+        permission_summary["by_document_type"][type_key] = permission_summary["by_document_type"].get(type_key, 0) + 1
+        permission_documents.append(record)
+
+    # --- filename hints: compare file-name-derived candidates with accepted metadata ---
+    filename_records: list[dict[str, Any]] = []
+    filename_summary = {"records": 0, "hint_matches_accepted": 0, "hint_only_rejected": 0, "absent": 0}
+    for row in sorted(catalog, key=lambda item: str(item.get("document_id") or "")):
+        source_rel = (row.get("source_paths") or [None])[0]
+        annotations = file_annotations.get(str(source_rel)) or {}
+        candidates = annotations.get("filename_candidates") or {}
+        metadata = row.get("metadata") or {}
+        title_candidates = [normalize_space(str(item)).casefold() for item in (candidates.get("title_candidates") or [])]
+        year_candidates = [str(item) for item in (candidates.get("year_candidates") or [])]
+        accepted_title = normalize_space(str(metadata.get("title") or "")).casefold()
+        accepted_year = str(metadata.get("year") or "")
+        matched = bool(
+            (accepted_title and any(accepted_title in candidate or candidate in accepted_title for candidate in title_candidates))
+            or (accepted_year and accepted_year in year_candidates)
+        )
+        rejected = bool((title_candidates or year_candidates) and not matched)
+        status = "hint_matches_accepted" if matched else ("hint_only_rejected" if rejected else "absent")
+        filename_summary["records"] += 1
+        filename_summary[status] += 1
+        filename_records.append({
+            "document_id": row.get("document_id"),
+            "source_path": source_rel,
+            "filename_candidates": candidates,
+            "accepted_metadata": {"title": metadata.get("title"), "year": metadata.get("year"), "doi": metadata.get("doi")},
+            "status": status,
+            "policy": "File-name candidates are hints only; they never become facts without a locatable evidence entry.",
+        })
+
+    artifacts = {
+        "directory_tree": output / "directory_tree.json",
+        "permissions": output / "permissions.json",
+        "large_files": output / "large_files.json",
+        "empty_directories": output / "empty_directories.json",
+        "archive_members": output / "archive_members.json",
+        "filename_hints": output / "filename_hints.json",
+    }
+    directory_statistics = {
+        "source": source_stats,
+        "library": library_stats,
+        "large_file_threshold_bytes": large_file_threshold,
+        "empty_directory_count": len(empty_directories),
+        "archive_container_count": len(archive_containers),
+    }
+    write_json(artifacts["directory_tree"], {
+        "schema_version": "research-library-directory-tree/v1",
+        "policy": "Source and delivered directory trees with depth, per-directory file counts and emptiness; empty source directories are reported for cleanup and never deleted.",
+        "source": source_tree,
+        "library": library_tree,
+        "statistics": {"source": source_stats, "library": library_stats},
+    })
+    write_json(artifacts["permissions"], {
+        "schema_version": "research-library-permissions/v1",
+        "policy": "Per-document source and delivered-copy permission mode, readability and writability are recorded from the real filesystem so a handoff can verify access scope.",
+        "summary": permission_summary,
+        "documents": permission_documents,
+    })
+    write_json(artifacts["large_files"], {
+        "schema_version": "research-library-large-files/v1",
+        "policy": "Files at or above the threshold are reported, not refused; hashing is streamed and text extraction is explicitly bounded, so truncated evidence is visible.",
+        "threshold_bytes": large_file_threshold,
+        "count": len(large_files),
+        "files": large_files,
+    })
+    write_json(artifacts["empty_directories"], {
+        "schema_version": "research-library-empty-directories/v1",
+        "policy": "Empty and effectively-empty source directories are reported as cleanup candidates. Originals are never deleted; the delivered library never contains an empty branch because only files are placed.",
+        "count": len(empty_directories),
+        "directories": empty_directories,
+    })
+    write_json(artifacts["archive_members"], {
+        "schema_version": "research-library-archive-members/v1",
+        "policy": "Read-only, bounded member inventory for archive containers. Containers remain one ingested artifact; expand explicitly when the case authorizes it.",
+        "container_count": len(archive_containers),
+        "containers": archive_containers,
+    })
+    write_json(artifacts["filename_hints"], {
+        "schema_version": "research-library-filename-hints/v1",
+        "policy": "File-name-derived metadata candidates are hints; a hint matches accepted metadata only when the accepted value overlaps it, and it is never promoted to a fact on its own.",
+        "summary": filename_summary,
+        "records": filename_records,
+    })
+    return {
+        "directory_tree": library_tree,
+        "source_directory_tree": source_tree,
+        "directory_statistics": directory_statistics,
+        "permissions": {"summary": permission_summary, "documents": permission_documents, "file": str(artifacts["permissions"])},
+        "large_files": {"threshold_bytes": large_file_threshold, "count": len(large_files), "files": large_files, "file": str(artifacts["large_files"])},
+        "empty_directories": {"count": len(empty_directories), "directories": empty_directories, "file": str(artifacts["empty_directories"])},
+        "archive_members": {"container_count": len(archive_containers), "containers": archive_containers, "file": str(artifacts["archive_members"])},
+        "filename_hints": {"summary": filename_summary, "records": filename_records, "file": str(artifacts["filename_hints"])},
+        "files": {key: str(path) for key, path in artifacts.items()},
+    }
+
+
+def audit_command(args: argparse.Namespace) -> int:
+    """Write the content-completeness artifacts without changing any existing one."""
+    plan = read_json(args.plan)
+    inventory = read_json(args.inventory) if args.inventory and args.inventory.is_file() else {}
+    output = args.output.resolve()
+    catalog_path = output / "catalog.jsonl"
+    catalog = load_jsonl(catalog_path) if catalog_path.is_file() else []
+    audit = build_content_audit(plan, inventory, output, catalog)
+    summary = {
+        "out": str(output),
+        "directory_tree": audit["directory_statistics"],
+        "permissions": audit["permissions"]["summary"],
+        "large_files": audit["large_files"]["count"],
+        "empty_directories": audit["empty_directories"]["count"],
+        "archive_containers": audit["archive_members"]["container_count"],
+        "filename_hints": audit["filename_hints"]["summary"],
+        "files": audit["files"],
+    }
+    write_json(args.out, summary) if args.out else None
+    print(json.dumps(summary, ensure_ascii=False, indent=2))
+    return 0
+
+
 def result_command(args: argparse.Namespace) -> int:
     plan = read_json(args.plan)
     output = args.output.resolve()
@@ -1932,11 +2560,17 @@ def result_command(args: argparse.Namespace) -> int:
         for item in plan.get("items", [])
         if isinstance(item, dict) and item.get("source_path")
     }
+    inventory_by_source = {
+        row["source_path"]: row
+        for row in inventory.get("files", [])
+        if isinstance(row, dict) and row.get("source_path")
+    }
     evidence = []
     for source_path in sorted(plan_ops):
         plan_op = plan_ops[source_path]
         log_op = log_by_source.get(source_path, {})
         item = items.get(source_path, {})
+        inventory_row = inventory_by_source.get(source_path, {})
         evidence.append({
             "source_path": source_path,
             "sha256": plan_op.get("source_sha256"),
@@ -1947,6 +2581,13 @@ def result_command(args: argparse.Namespace) -> int:
             "document_id": plan_op.get("document_id"),
             "canonical_source_path": plan_op.get("canonical_source_path"),
             "reason": plan_op.get("reason"),
+            "source_mode_octal": inventory_row.get("mode_octal"),
+            "source_readable": inventory_row.get("readable"),
+            "source_writable": inventory_row.get("writable"),
+            "source_mtime_utc": inventory_row.get("mtime_utc"),
+            "source_extension": inventory_row.get("extension"),
+            "source_mime": inventory_row.get("mime"),
+            "source_extraction_status": (inventory_row.get("extraction") or {}).get("status"),
         })
 
     uncertainties = []
@@ -2091,6 +2732,7 @@ def result_command(args: argparse.Namespace) -> int:
         })
     contract_fragments = find_contract_fragments(case) if case else []
 
+    content_audit = build_content_audit(plan, inventory, output, catalog)
     generated = {
         "case_id": str(case_id),
         "result": {
@@ -2136,6 +2778,19 @@ def result_command(args: argparse.Namespace) -> int:
         "status": status,
         "uncertainties": uncertainties,
     }
+    # Content-completeness deliverables (additive): directory tree, permissions,
+    # large files, empty-directory cleanup, archive members and filename hints.
+    generated["result"].update({
+        "directory_tree": content_audit["directory_tree"],
+        "source_directory_tree": content_audit["source_directory_tree"],
+        "directory_statistics": content_audit["directory_statistics"],
+        "permissions": content_audit["permissions"],
+        "large_files": content_audit["large_files"],
+        "empty_directories": content_audit["empty_directories"],
+        "archive_members": content_audit["archive_members"],
+        "filename_hints": content_audit["filename_hints"],
+        "content_audit_files": content_audit["files"],
+    })
     payload_source: dict[str, Any] = {}
     declared_fields: dict[str, None] = {}
     # Build the semantic value table now that `generated` exists, then adapt each fragment.
@@ -2145,6 +2800,7 @@ def result_command(args: argparse.Namespace) -> int:
         "version_chains": version_chains, "archive_summary": archive_summary,
         "archive_manifest": archive_manifest, "answers": answers,
         "reconciliation": reconciliation, "recovery": recovery, "case_id": str(case_id),
+        "content_audit": content_audit,
     })
     payload_source = {}
     declared_fields = {}
@@ -2478,6 +3134,7 @@ def parser() -> argparse.ArgumentParser:
     scan.add_argument("--ocr", action="store_true", help="Use local OCR fallback for PDFs without text")
     scan.add_argument("--max-text-chars", type=int, default=50000)
     scan.add_argument("--excerpt-chars", type=int, default=8000)
+    scan.add_argument("--large-file-bytes", type=int, default=LARGE_FILE_DEFAULT_BYTES, help="Report files at or above this size (default 8 MiB); hashing is streamed regardless")
     scan.set_defaults(func=scan_command)
 
     propose = commands.add_parser("propose", help="Create a coverage-complete bootstrap decision file from the inventory")
@@ -2550,6 +3207,13 @@ def parser() -> argparse.ArgumentParser:
     questions.add_argument("--catalog", type=Path, required=True)
     questions.add_argument("--out", type=Path, required=True)
     questions.set_defaults(func=questions_command)
+
+    audit = commands.add_parser("audit", help="Write directory tree, permissions, large-file, empty-directory, archive-member and filename-hint artifacts")
+    audit.add_argument("--plan", type=Path, required=True)
+    audit.add_argument("--inventory", type=Path, help="Inventory produced by scan (for source tree, large files and archive members)")
+    audit.add_argument("--output", type=Path, required=True)
+    audit.add_argument("--out", type=Path, help="Optional JSON summary path")
+    audit.set_defaults(func=audit_command)
     return root
 
 
