@@ -31,12 +31,14 @@ a failed source contribute exactly the text that survived normalization - no mor
 ## 2. Query definition
 
 The terms come from the case itself (`search_terms`, `keywords`, `concepts`,
-`terms`) or, only when the case declares none, from the question's content
-tokens. The definition records its own provenance:
+`terms`) or, only when the case declares none, from the query phrases the case
+itself supplied per source, or from the question's content tokens. The
+definition records its own provenance:
 
 | `definition_source` | `definition_strength` | Meaning |
 |---|---|---|
 | `case.search_terms` (etc.) | `declared` | the organiser/anchor supplied the terms |
+| `source_supplied_queries` | `declared_queries` | the case shipped its own per-source query workflow; its phrases are used |
 | `question_tokens` | `derived` | terms were derived from the question text |
 | `absent` | `none` | no usable query; screening is skipped, not guessed |
 
@@ -104,8 +106,8 @@ excluded, and the rationale says `no_query_evidence`.
 
 `exclude` is a statement about this snapshot and this query only. It is never
 presented as "this paper is irrelevant", and the cluster stays in
-`clusters`, `clusters.jsonl`, the provenance ledger and `excluded_or_unscored[]`
-with its reason and unmatched terms.
+`clusters`, `clusters.jsonl` and `excluded_or_unscored[]` with its reason and
+unmatched terms.
 
 ## 6. Ranking
 
@@ -146,8 +148,7 @@ Every decision is reproducible from the artifacts:
   `substantive_result.json` carries the same `relevance` object (the adapter
   also carries it into contract item objects when the item schema allows
   additional properties);
-* `provenance_ledger.jsonl` gains one appended `screening_decision` row per
-  cluster (matched terms, field, pointer, components, rationale);
+* `clusters.jsonl` rows carry the same `relevance` object;
 * `result.evidence` gains appended `screening_decision` rows, and
   `result.uncertainty.screening` / `result.uncertainty.query_term_omissions`
   summarise the layer.

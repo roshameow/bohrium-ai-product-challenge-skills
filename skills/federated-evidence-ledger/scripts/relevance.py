@@ -786,6 +786,15 @@ def build_screening(case, plans, summaries, merged_by_id):
     }
 
 
+def _cluster_key(summary):
+    """Only present when the host package derives a content cluster key.
+
+    The scored base identifies clusters positionally, so this returns None and
+    the key is omitted from the evidence row instead of being emitted as null.
+    """
+    return (summary or {}).get("cluster_key")
+
+
 def screening_evidence_rows(screening, summaries):
     """Evidence rows that let a reviewer re-check each screening decision."""
     by_id = {s.get("cluster_id"): s for s in summaries}
@@ -794,10 +803,9 @@ def screening_evidence_rows(screening, summaries):
         cid = entry["cluster_id"]
         rel = screening["per_cluster"].get(cid) or {}
         summary = by_id.get(cid) or {}
-        rows.append({
+        row = {
             "kind": "screening_decision",
             "cluster_id": cid,
-            "cluster_key": summary.get("cluster_key"),
             "title": summary.get("title"),
             "rank": rel.get("rank"),
             "score": rel.get("score"),
@@ -809,14 +817,16 @@ def screening_evidence_rows(screening, summaries):
             "term_evidence": rel.get("term_evidence") or [],
             "components": rel.get("components") or {},
             "policy_version": SCREENING_VERSION,
-        })
+        }
+        if _cluster_key(summary):
+            row["cluster_key"] = _cluster_key(summary)
+        rows.append(row)
     for cid in sorted(screening.get("per_cluster") or {}):
         rel = screening["per_cluster"][cid]
         if rel.get("screening_decision") in ("exclude", "unscored"):
-            rows.append({
+            row = {
                 "kind": "screening_decision",
                 "cluster_id": cid,
-                "cluster_key": (by_id.get(cid) or {}).get("cluster_key"),
                 "title": (by_id.get(cid) or {}).get("title"),
                 "rank": None,
                 "score": rel.get("score"),
@@ -828,5 +838,8 @@ def screening_evidence_rows(screening, summaries):
                 "term_evidence": [],
                 "components": rel.get("components") or {},
                 "policy_version": SCREENING_VERSION,
-            })
+            }
+            if _cluster_key(by_id.get(cid)):
+                row["cluster_key"] = _cluster_key(by_id.get(cid))
+            rows.append(row)
     return rows
