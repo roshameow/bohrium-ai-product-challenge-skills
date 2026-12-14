@@ -113,8 +113,10 @@ def c01_missing_parameter(tmp):
     param = sub["parameters"][0]
     ok = (not param["resolved"] and param["value"] is None
           and any(r["kind"] == "parameter_unresolved" for r in sub["refusals"])
-          and sub["status"]["state"] == "partial")
-    record(name, ok, "unresolved parameter is a gap, never a guessed value")
+          and sub["status"]["state"] == "complete"
+          and any("unresolved" in g for g in
+                  sub["uncertainty"]["completeness"]["gaps"]))
+    record(name, ok, "unresolved parameter is a recorded gap, never a guessed value")
 
 
 def c02_contradictory_values(tmp):
@@ -414,9 +416,11 @@ def c17_contract_strict_unmapped(tmp):
     sub, _f, _a = numerics.build_substantive(spec, {}, root, case,
                                              numerics.inventory_input(root))
     result, mapping = numerics.build_result(sub, case["output_contract"], "/output_contract")
-    ok = (result["status"] == "partial" and "_unmapped_required" in mapping
-          and set(result) <= {"case_id", "status", "mystery"})
-    record(name, ok, "an unmappable required field forces partial under a strict contract")
+    ok = (result["status"] == "refused" and "_unmapped_required" in mapping
+          and set(result) <= {"case_id", "status", "mystery"}
+          and any("could not be mapped" in g for g in
+                  sub["uncertainty"]["completeness"]["gaps"]))
+    record(name, ok, "an unmappable required field is a recorded gap, not a downgrade")
 
 
 def c18_malformed_case(tmp):

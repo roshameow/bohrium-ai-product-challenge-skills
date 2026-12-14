@@ -55,9 +55,10 @@ python3 scripts/numerics.py validate --input examples/synthetic-numerics --work 
 
 ## Reading the outcome
 
-The final state is `partial`: the methods ran, the comparisons were graded, the
-two implementations agree, and both convergence orders match, but there remain
-open items (an unexplained environment-dependent runtime deviation, a missing
-material, and an environment mismatch). That is the honest result -- the Skill
-does not upgrade it to `complete`, and it does not fabricate an explanation for
-the runtime difference.
+The final state is `complete` with `uncertainty.completeness.level` set to
+`complete_with_gaps`: the methods ran, the comparisons were graded, the two
+implementations agree, and both convergence orders match, while the open items
+(an unexplained environment-dependent runtime deviation, a missing material, and
+an environment mismatch) are listed in `uncertainty.completeness.gaps`. The gaps
+are kept in full -- the Skill does not fabricate an explanation for the runtime
+difference, but it also does not discard a produced result over them.

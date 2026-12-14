@@ -12,11 +12,11 @@
 | no claimed value / no tolerance | `no_reference` / `no_tolerance_declared`; never called within tolerance |
 | attribution evidence unresolved | deviation stays `unexplained`; failure recorded |
 | paper environment value mismatch | `environment_mismatch` refusal |
-| declared material absent | `material_missing` refusal; status `partial` |
+| declared material absent | `material_missing` refusal; recorded as a completeness gap |
 | binary/PDF material | evidence is `locator_only`; excerpt not machine-verified |
 | evidence path escapes `/input` | rejected as invalid |
-| fabricated excerpt | hard failure; run stays `partial` |
-| required contract field unmappable | null + `_unmapped_required`; status `partial` |
+| fabricated excerpt | hard failure in `validate`; recorded as a completeness gap |
+| required contract field unmappable | null + `_unmapped_required`; status unchanged |
 | contract uses `$ref`/`$defs`, `fields`, required-only or a name list | the declared field names are read and emitted; never a `$ref` placeholder |
 | repeated finalize | deterministic; identical inputs yield identical `result.json` |
 

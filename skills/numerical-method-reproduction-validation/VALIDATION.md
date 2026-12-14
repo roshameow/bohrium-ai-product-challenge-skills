@@ -18,7 +18,8 @@
   attribution whose evidence does not resolve leaves the deviation
   `unexplained_deviation` and is recorded as a failure.
 - **Timeout**: a candidate that sleeps past `timeout_seconds` is recorded as
-  `timeout`, and the comparison is `not_run`; the run exits non-zero.
+  `timeout`, and the comparison is `not_run`; `run` still exits 0 because the
+  failure is reported as data, not as a toolchain error.
 - **End-to-end** on the bundled synthetic example: `inspect -> prepare -> run ->
   finalize -> validate` all exit 0; `result.json` preserves `case_id`, populates
   every required field, emits no field outside `additionalProperties=false`, and
@@ -26,11 +27,15 @@
   expected verdicts (`within_tolerance`, `explained_deviation`,
   `unexplained_deviation`) are produced.
 - **Contract adaptation edge case**: an unmappable nested required field is
-  reported under `_unmapped_required` and forces the emitted `status` to
-  `partial`; the default shape is used when no contract exists.
+  reported under `_unmapped_required` and as a gap; it no longer rewrites the
+  emitted `status`; the default shape is used when no contract exists. A
+  contract that declares no status still gets the runtime-required `status`.
 - **Failure policy**: malformed `case.json` exits 2 and still leaves a partial
-  result; a missing `case.json` is tolerated; a case with no comparable metric
-  refuses.
+  artefact (there is no spec to answer from); a missing `case.json` is
+  tolerated; a case with no comparison and no successful run reports `refused`.
+- **Validate exits 0 whenever it wrote its report**: `valid: false`, the error
+  list, evidence failures and attribution failures are the signal; a produced
+  artefact is described, not rejected with a non-zero exit.
 - **Spec validation**: flags a missing `invoke.module`, warns on an unknown
   `source_kind` and an unknown attribution `cause`, a unit change without a
   conversion note, an unknown tolerance kind, an empty sweep grid, an unknown

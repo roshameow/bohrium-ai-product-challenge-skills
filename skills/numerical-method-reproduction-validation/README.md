@@ -25,9 +25,9 @@ tolerances, it produces a checkable reproduction record:
   the basis of each classification;
 - the case's **exact output contract** in `result.json` -- whether it declares
   `properties`, a `fields` list, a required-only JSON Schema, a `$ref`/`$defs`
-  schema or a bare list of field names -- with honest `partial` / `refused`
-  status, explicit refusals when evidence is missing, and an ordered
-  `change_records` decision log.
+  schema or a bare list of field names -- with an honest `uncertainty.completeness`
+  gap list and explicit refusals when evidence is missing (an open item never
+  downgrades a produced answer), and an ordered `change_records` decision log.
 
 It never fabricates a parameter, value, environment fact or cause, and never
 calls a number "reproduced" without a declared tolerance.

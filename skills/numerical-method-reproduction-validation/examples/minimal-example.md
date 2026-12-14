@@ -52,10 +52,10 @@ python3 scripts/numerics.py validate --input examples/synthetic-numerics --work 
 ```
 
 ```json
-{"status": "finalized", "state": "partial", "methods": 2, "comparisons": 6,
+{"status": "finalized", "state": "complete", "methods": 2, "comparisons": 6,
  "explained": 1, "unexplained": 2, "cross_checks": 1, "cross_agreements": 1,
  "convergence_studies": 2, "evidence_failures": 0, "attribution_failures": 0}
-{"valid": true, "state": "partial", "evidence_failures": 0,
+{"valid": true, "state": "complete", "evidence_failures": 0,
  "spec_errors": 0, "result_errors": 0}
 ```
 

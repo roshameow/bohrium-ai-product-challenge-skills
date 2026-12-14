@@ -24,9 +24,11 @@
 7. If `additionalProperties` is `false`, emit only declared fields plus
    `case_id`.
 8. A required field (including a nested one) that cannot be sourced is left null,
-   recorded under `_unmapped_required` in `contract_mapping.json`, and forces the
-   emitted `status` to `partial`.
-9. Write `result.json` even when the run is partial, so a crash still leaves a
+   recorded under `_unmapped_required` in `contract_mapping.json`, and listed in
+   `uncertainty.completeness.gaps`; it does not rewrite the emitted `status`.
+   A contract that declares no status still receives the runtime-required
+   `status` (unless a status alias is already declared).
+9. Write `result.json` even when there are open gaps, so a crash still leaves a
    valid, honest artefact. `NaN`/`Infinity` are written as `null`.
 10. The ordered `change_records` log is mapped to any declared change-record
     field; under `additionalProperties: false` without such a field it stays in

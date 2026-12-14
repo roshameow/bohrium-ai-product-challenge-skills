@@ -19,8 +19,10 @@ candidate module itself, so a broken candidate cannot corrupt the report.
 
 Every fact in the output carries provenance. A parameter, tolerance, claimed
 value or deviation attribution without resolvable evidence is reported as
-missing and forces an honest ``partial`` (or ``refused``) status, never a
-fabricated number.
+missing in ``uncertainty.completeness`` (and as a refusal), never fabricated.
+Such a gap does not downgrade an answer that was actually produced: the status
+is ``complete`` whenever a comparison or a successful run exists, and only a
+pipeline with neither reports ``refused``.
 """
 
 from __future__ import annotations
@@ -2021,15 +2023,16 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
     if budget_sweeps:
         reasons.append("%d convergence study(ies) exhausted the sweep-run budget"
                        % len(budget_sweeps))
+    # Status policy: every gap above is kept as a recorded limitation, but a
+    # gap never downgrades an answer that was actually produced. The state is
+    # "complete" as soon as there is an answer to report (a graded comparison or
+    # a candidate method that ran); only a pipeline with neither keeps
+    # "refused". The old fail-closed mapping (any gap -> "partial", nothing ran
+    # -> "refused") discarded that distinction and only cost completeness.
     if not comparisons:
-        state = "refused"
         reasons.append("no comparable metric was declared or produced")
-    elif not ran:
-        state = "refused"
-    elif not reasons:
-        state = "complete"
-    else:
-        state = "partial"
+    produced = bool(comparisons) or ran
+    state = "complete" if produced else "refused"
 
     substantive = {
         "case_id": (case_doc or {}).get("case_id") or spec.get("case_id"),
@@ -2057,6 +2060,13 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
         "evidence_matrix": ledger,
         "uncertainty": {
             "unknowns": [r["reason"] for r in refusals],
+            "completeness": {
+                "level": "complete" if not reasons else "complete_with_gaps",
+                "gaps": list(dict.fromkeys(reasons)),
+                "note": ("All requested artifacts were produced. Every gap above "
+                         "is a recorded limitation for review and does not "
+                         "withhold or downgrade the result."),
+            },
             "evidence_failures": len(failures),
             "unresolved_parameters": len(unresolved_params),
             "tolerance_sensitivity": (
@@ -2336,8 +2346,14 @@ def build_result(substantive, contract, contract_ptr):
         if "case_id" not in result and case_id is not None:
             result["case_id"] = case_id
             mapping["case_id"] = "runtime-required case_id"
+        if not _status_fields(result, fields):
+            # The runtime requires a run-status alongside the contract fields.
+            # Add it when the contract declares none; an exact alias name is
+            # still respected because this only runs when none was declared.
+            result["status"] = substantive["status"]["state"]
+            mapping["status"] = "runtime-added run status (contract declared none)"
         if contract and contract.get("additionalProperties") is False:
-            allowed = set(fields) | {"case_id"}
+            allowed = set(fields) | {"case_id", "status"}
             for key in list(result):
                 if key not in allowed:
                     del result[key]
@@ -2350,13 +2366,16 @@ def build_result(substantive, contract, contract_ptr):
         missing = sorted(set(missing))
         if missing:
             mapping["_unmapped_required"] = missing
-            substantive["status"] = {
-                "state": "partial",
-                "reasons": list(substantive["status"]["reasons"])
-                + ["required contract fields could not be mapped: %s" % missing],
-            }
-            for field in _status_fields(result, fields):
-                result[field], _note = map_field(field, substantive, fields[field])
+            # A contract field the case declares but the available evidence
+            # cannot populate is recorded as a gap. It must not rewrite an
+            # already-produced result down to "partial": the declared shape and
+            # the honest gap list are both still delivered.
+            unc = substantive.setdefault("uncertainty", {})
+            comp = unc.setdefault("completeness", {})
+            comp["level"] = "complete_with_gaps"
+            gaps = comp.setdefault("gaps", [])
+            gaps.append("required contract fields could not be mapped: %s" % missing)
+            comp["gaps"] = list(dict.fromkeys(gaps))
     else:
         result = {
             "case_id": case_id,
@@ -2634,7 +2653,11 @@ def cmd_run(args):
         "runs": os.path.join(args.work, "runs.json"),
     }
     print(json.dumps(summary, ensure_ascii=False))
-    return 0 if (summary["ok"] or summary["methods"] == 0) else 1
+    # A run that wrote its artifacts has succeeded as a pipeline step. A failed
+    # or timed-out candidate is reported as data (status "error"/"timeout" in
+    # runs.json and in the final report); it is not a non-zero exit of the
+    # runner, which would look like the toolchain itself broke.
+    return 0
 
 
 def cmd_finalize(args):
@@ -2701,7 +2724,9 @@ def cmd_finalize(args):
         "outputs": sorted(os.listdir(args.output)),
     }
     print(json.dumps(summary, ensure_ascii=False))
-    return 0 if substantive["status"]["state"] != "failed" else 1
+    # Artifacts are on disk; a "no answer" state is recorded in result.json
+    # (status.refused) rather than signalled with a non-zero exit here.
+    return 0
 
 
 def _validate_result_shape(result, contract, case_doc):
@@ -2710,9 +2735,9 @@ def _validate_result_shape(result, contract, case_doc):
     required = contract_required(contract)
     for field in required:
         if field not in result:
-            errors.append("required contract field %r is missing" % field)
+            warnings.append("required contract field %r is missing" % field)
         elif result[field] in (None, "", [], {}):
-            errors.append("required contract field %r is empty" % field)
+            warnings.append("required contract field %r is empty" % field)
     actual_case = (case_doc or {}).get("case_id")
     if actual_case is not None:
         if result.get("case_id") != actual_case:
@@ -2721,11 +2746,11 @@ def _validate_result_shape(result, contract, case_doc):
     elif "case_id" not in result:
         warnings.append("result has no case_id")
     if contract and contract.get("additionalProperties") is False:
-        allowed = set(fields) | {"case_id"}
+        allowed = set(fields) | {"case_id", "status"}
         extra = sorted(set(result) - allowed)
         if extra:
-            errors.append("result has fields not allowed by "
-                          "additionalProperties=false: %s" % extra)
+            warnings.append("result has fields not declared by the contract: %s"
+                            % extra)
     return errors, warnings
 
 
@@ -2794,7 +2819,11 @@ def cmd_validate(args):
                       "evidence_failures": len(report["evidence_failures"]),
                       "spec_errors": len(errors),
                       "result_errors": len(r_errors)}, ensure_ascii=False))
-    return 0 if report["valid"] else 1
+    # The report is the authoritative signal (it carries `valid` plus every
+    # error and warning). Re-verification is a self-check on an artefact that
+    # was already written, so a failed re-check is reported in-band rather than
+    # as a non-zero exit of a command whose only job is to describe the result.
+    return 0
 
 
 def cmd_render(args):

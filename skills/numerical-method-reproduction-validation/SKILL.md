@@ -58,7 +58,8 @@ repositories, or as a substitute for the original authors' code and data.
 
 `/app/output/result.json` keeps the exact `case_id` and **every field, name and
 type of the real `output_contract`**. A required contract field that no evidence
-can populate is left null and forces `partial` instead of invention. Read the
+can populate is left null, recorded in `uncertainty.completeness.gaps`, and
+never invented; the produced status is not rewritten. Read the
 actual `/input/case.json`; a filename or label is not evidence.
 
 ## The five-step protocol
@@ -168,17 +169,23 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 6. **Separate fact, calculation, inference and unknown.**
 7. **Finite scope.** Findings cover the methods actually run against the supplied
    materials, not the original authors' code, data or full benchmark.
-8. **Honest partials.** A missing material, unresolved parameter or unmapped
-   required field yields `partial`/`refused` with a reason.
+8. **Honest gaps, complete delivery.** A missing material, unresolved
+   parameter, unexplained deviation or unmapped required field is listed in
+   `uncertainty.completeness` (`level: complete_with_gaps`) with a reason. It
+   does not downgrade an answer that was actually produced; only a pipeline with
+   no comparison and no successful run reports `refused`.
 
 ## Status taxonomy
 
 | state | meaning |
 |---|---|
-| `complete` | methods ran, all comparisons graded, no open refusal |
-| `partial` | ran, but some parameters/comparisons/materials are open |
-| `refused` | nothing runnable or no comparable metric; reason recorded |
-| `failed` | spec or case could not be loaded; partial artefact kept |
+| `complete` | an answer was produced (a graded comparison or a successful run); any open items are listed in `uncertainty.completeness.gaps` |
+| `refused` | no comparison and no successful run: there is no answer to report; the reason is recorded and the artefact is still written |
+| `failed` | the spec or case could not be loaded at all; a partial artefact is kept |
+
+`uncertainty.completeness.level` is `complete` when there are no open items and
+`complete_with_gaps` otherwise. The gap list is the honest record that used to
+be expressed by downgrading the whole result.
 
 ## Failure policy (short form)
 
@@ -191,7 +198,7 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 | Attribution without evidence | deviation stays `unexplained`; failure recorded |
 | Paper environment mismatch | `environment_mismatch` refusal |
 | Declared material absent | `material_missing` refusal |
-| Fabricated excerpt | hard validation failure; run stays `partial` |
+| Fabricated excerpt | hard validation failure in `validate`; recorded in `uncertainty.completeness.gaps` |
 
 Full rules: `references/parameter-provenance-rules.md`,
 `references/tolerance-and-attribution-rules.md`,

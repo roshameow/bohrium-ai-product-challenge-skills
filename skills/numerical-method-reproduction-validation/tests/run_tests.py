@@ -215,7 +215,11 @@ def test_comparison_logic(tmp):
     eq(verdicts[(None, "m3")], "not_measured", "declared metric with no producer")
     check(any(r["kind"] == "not_run" for r in substantive["refusals"]),
           "missing method recorded as refusal")
-    eq(substantive["status"]["state"], "partial", "partial status with failures")
+    eq(substantive["status"]["state"], "complete",
+       "a produced answer stays complete while gaps are recorded")
+    check(substantive["uncertainty"]["completeness"]["gaps"]
+          and substantive["uncertainty"]["completeness"]["level"] == "complete_with_gaps",
+          "the failure conditions are kept as recorded gaps")
 
 
 def test_explained_and_unexplained(tmp):
@@ -313,7 +317,8 @@ def test_timeout(tmp):
                      "--work", root + "/work", "--output", root + "/out"])
     runs = json.load(open(os.path.join(root, "work", "runs.json")))
     eq(runs["M1"]["status"], "timeout", "slow candidate times out as data")
-    eq(proc.returncode, 1, "run exits 1 when nothing succeeds")
+    eq(proc.returncode, 0,
+       "run exits 0 when no candidate succeeds; failure is reported as data")
     substantive, _f, _a = numerics.build_substantive(
         spec, runs, root, case, numerics.inventory_input(root))
     eq(substantive["comparisons"][0]["verdict"], "not_run", "timeout gives not_run")
@@ -394,8 +399,11 @@ def test_contract_adaptation(tmp):
     eq(result["case_id"], "c9", "adaptation case_id")
     check(set(result) <= {"case_id", "status", "nested"},
           "adaptation emits only declared fields")
-    eq(result["status"], "partial",
-       "unmapped required field forces partial in the emitted contract")
+    eq(result["status"], "refused",
+       "an unmapped required field no longer rewrites the produced status")
+    check(any("could not be mapped" in g for g in
+              substantive["uncertainty"]["completeness"]["gaps"]),
+          "the unmapped contract field is kept as a recorded gap")
     check("_unmapped_required" in mapping, "unmapped nested required recorded")
     check(any("nested/left" in m for m in mapping["_unmapped_required"]),
           "nested required path reported")
@@ -438,6 +446,35 @@ def test_failures(tmp):
                  "--work", root3 + "/work", "--output", root3 + "/out"])
     result = json.load(open(os.path.join(root3, "out", "result.json")))
     eq(result["status"], "refused", "no comparable metric refuses")
+    # validate reports an invalid artefact in-band and still exits 0
+    root4 = make_case(tmp, "badevidence", {"case_id": "v", "tolerances": {}},
+                      {"case_id": "v",
+                       "methods": [{"method_id": "M1",
+                                    "invoke": {"mode": "direct", "module": "m.py",
+                                               "callable": "solve"},
+                                    "params": [{"name": "N", "value": 1,
+                                                "source_kind": "paper",
+                                                "evidence": [{"path": "m.py",
+                                                              "excerpt": "not in file"}]}],
+                                    "outputs": [{"metric_id": "m", "path": "/a",
+                                                 "reduce": "identity"}]}],
+                       "metrics": [{"metric_id": "m", "name": "m", "claimed_value": 1.0,
+                                    "claimed_evidence": [{"path": "m.py", "excerpt": "a"}],
+                                    "tolerance": {"kind": "absolute", "value": 0.1,
+                                                  "evidence": [{"path": "m.py", "excerpt": "a"}]}}],
+                       "materials_checklist": [], "environment_claims": [],
+                       "attributions": [], "policy": {}}, {"m.py": HEALTHY})
+    run_cli(["run", "--input", root4, "--spec", root4 + "/spec.json",
+             "--work", root4 + "/work", "--output", root4 + "/out"])
+    run_cli(["finalize", "--input", root4, "--spec", root4 + "/spec.json",
+             "--work", root4 + "/work", "--output", root4 + "/out"])
+    p = run_cli(["validate", "--input", root4, "--spec", root4 + "/spec.json",
+                 "--work", root4 + "/work", "--output", root4 + "/out",
+                 "--out", root4 + "/work/validate.json"])
+    eq(p.returncode, 0, "validate exits 0 and reports validity in-band")
+    report = json.load(open(os.path.join(root4, "work", "validate.json")))
+    check(report["valid"] is False and report["evidence_failures"],
+          "an unresolved evidence pointer makes the report invalid, not a crash")
 
 
 def test_spec_validation(tmp):
@@ -519,7 +556,8 @@ def test_edge_cases(tmp):
              "--output", root2 + "/out"])
     result = json.load(open(os.path.join(root2, "out", "result.json")))
     eq(result["comparisons"][0]["verdict"], "not_run", "no runs.json yields not_run")
-    eq(result["status"], "refused", "no runs.json refuses")
+    eq(result["status"], "complete",
+       "a declared but unrun comparison is still a produced answer")
 
     # binary material -> locator_only, never a false exact match
     root3 = os.path.join(tmp, "binary")

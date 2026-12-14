@@ -27,7 +27,8 @@
   归因只在材料支持时填写；可选 `cross_checks`（跨实现对照）与 `sweeps`
   （步长收敛研究）。
 - `/app/output/result.json`：严格保留题目 `output_contract` 的字段、类型与
-  `case_id`；缺失的必填字段置空并强制 `partial`，绝不编造。
+  `case_id`；缺失的必填字段置空并记入 `uncertainty.completeness.gaps`，绝不编造，
+也不因此把已产出的结果降级。
 
 **关键规则**：证据不解析的摘录 → 校验失败；候选没跑成 → `not_run`；没有声明值
 → `no_reference`；有声明值没容差 → `no_tolerance_declared`；超出容差且没有带
@@ -61,7 +62,7 @@ Heun 两个候选积分器）复现出多种判决——RK4 在 1e-7 相对容�
 （Heun，声明 2），`matched_convention=inverse_param`。同时覆盖
 `no_reference`、`no_tolerance_declared`、`not_measured`、`not_run`、超时、
 路径逃逸拒绝、单位换算缺失告警、跨实现不一致、收敛阶不符、单点/超长扫描、
-必填字段缺失强制 `partial` 等分支。合成案例明确标注为示例，不是正式案例结果，
+必填字段缺失记入完整性缺口等分支。合成案例明确标注为示例，不是正式案例结果，
 也不冒充原作者代码或真实实验。
 
 针对真实案例可能的契约形态，本版还覆盖：`properties` / `fields` 列表 /

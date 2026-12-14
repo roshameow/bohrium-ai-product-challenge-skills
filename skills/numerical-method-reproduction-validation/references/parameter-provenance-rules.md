@@ -17,8 +17,8 @@ Every parameter reported for a candidate method MUST carry a value, a
 
 An evidence entry is `{path|pointer, locator, excerpt}` where `excerpt` is a
 short, exact span copied from the source. The engine normalises whitespace and
-matches case-insensitively; a fabricated excerpt fails validation and forces
-`partial`.
+matches case-insensitively; a fabricated excerpt fails `validate` and is
+recorded in `uncertainty.completeness.gaps`.
 
 ## Units and conversions
 
@@ -42,7 +42,8 @@ to the value that was actually run.
 When the paper and a candidate default disagree, keep **both** values in the
 parameter's record and set `conflict_with` to the disagreeing source. Do not
 silently choose one. A conflicted parameter is marked `resolved: false`, appears
-in `refusals`, is counted as unresolved, and forces `partial`.
+in `refusals`, and is counted as an unresolved-parameter gap in
+`uncertainty.completeness`.
 
 ## Derived parameters
 

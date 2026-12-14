@@ -18,7 +18,7 @@ successful reproduction. This Skill closes both with two gates:
 
 ```
 inspect   contract + materials + candidate Python functions (ast) + environment
-prepare   scaffold spec.json, list what needs authoring, write an honest partial
+prepare   scaffold spec.json, list what needs authoring, write an honest scaffold
 author    (Agent) parameters/metrics/attributions, cross-checks and sweeps with evidence
 run       subprocess per method -> metrics, logs, module sha256, environment; sweeps over a declared grid
 finalize  tolerance grading, margin + sensitivity, attribution gating, cross-method
@@ -72,8 +72,8 @@ order from the log-log slope of the error over a parameter grid).
 `references/contract-adaptation.md` and `OUTPUT_CONTRACT.md` describe how the
 engine maps its substantive result onto whatever `output_contract` the case
 declares, preserving `case_id`, required fields, types and
-`additionalProperties` rules, and forcing `partial` when a required field cannot
-be sourced.
+`additionalProperties` rules, and recording (not silently hiding) a required
+field that cannot be sourced as a gap in `uncertainty.completeness`.
 
 ## What is new relative to a base Agent
 
@@ -92,4 +92,5 @@ be sourced.
   `change_records` decision log;
 - broadened attribution matching: an exact `method_id` + `metric_id` key, a
   metric-wide cause or a method-wide cause is attached instead of being misfiled
-  as an orphan. `partial`/`refused` status remains honest.
+  as an orphan. The status is `complete` for any produced answer, with every
+  open item listed in `uncertainty.completeness.gaps`.
