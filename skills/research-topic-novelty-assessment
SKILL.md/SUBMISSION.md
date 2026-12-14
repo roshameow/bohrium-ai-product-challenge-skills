@@ -22,7 +22,9 @@ The Skill turns `/input/case.json` plus its documents into
 1. **Load and index the real material** — inline case documents and referenced
    files, with real parsers for Markdown/text, HTML, CSV/TSV, JSON, DOCX and PDF
    text layers. Sections and sentence passages carry exact character offsets and
-   line numbers. A filename is never treated as evidence.
+   line numbers. A filename is never treated as evidence; a case-declared source
+   id is kept, and a record that quotes its source exactly is resolved to that
+   source instead of inflating the source count.
 2. **Decompose the idea** into object, variables, comparison baseline, expected
    conclusion, falsification conditions, scope and operationalisation; missing
    components are reported, not invented.
@@ -48,7 +50,7 @@ without editing.
 
 ## 好效果 / Evidence of effect
 
-- **Behaviour, not prose**: 265 behaviour checks, 30 adversarial checks and a
+- **Behaviour, not prose**: 283 behaviour checks, 30 adversarial checks and a
   22-shape matrix (213 checks) assert specific verdicts, refusals and locator integrity, including
   "empty corpus → refused", "single source → undetermined, never substantive",
   "negated mention is not coverage", "fabricated quote fails validation".

@@ -283,7 +283,8 @@ class BM25:
         if not self.n or not query:
             return [0.0] * self.n
         scores = [0.0] * self.n
-        for tok in set(query):
+        # sorted: float accumulation order must not depend on the hash seed
+        for tok in sorted(set(query)):
             idf = self.idf(tok)
             if idf <= 0:
                 continue

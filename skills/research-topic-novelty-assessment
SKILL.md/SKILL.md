@@ -90,7 +90,9 @@ components. That is a correct outcome, not a failure.
    real parsers for Markdown/text, HTML, CSV/TSV, JSON (including lists of
    documents), DOCX (OOXML) and PDF text layers (FlateDecode content streams,
    with a bounded `pdftotext` fallback). A file is read, never inferred from its
-   label.
+   label. A case that declares its own source ids keeps them, and a record that
+   quotes its source exactly is resolved to that source instead of being
+   counted as another document.
 2. **Indexes sections and sentence passages with exact offsets** (`char_start`,
    `char_end`, line numbers) so every quote is re-locatable.
 3. **Decomposes the idea** into object, variables, comparison baseline, expected
@@ -165,6 +167,11 @@ to it. `REPORT.md` is the same numbers as a readable report.
 - **Refusal is a result.** No readable source, no idea, or too few sources
   produce `refused`/`partial` with the reason in `status.reasons` and
   `exceptions`, never a fabricated assessment.
+- **Declared claims are not filtered.** A `claims` list is used verbatim; only
+  narrative fields are filtered by novelty cues, so a plain "We train X on Y"
+  claim is assessed instead of being replaced by the idea sentence.
+- **Declared source identity is preserved.** Traversal order never renames a
+  case-named source, and records are evidence pointers, not extra corpus items.
 - **The contract is preserved.** Fields are filled by name, normalised name,
   bilingual synonym or token overlap, then coerced to the declared type; an
   unmappable required field is null and recorded.

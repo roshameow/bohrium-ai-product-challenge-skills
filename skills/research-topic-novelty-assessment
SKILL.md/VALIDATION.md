@@ -3,7 +3,7 @@
 Everything below runs offline with the standard library only.
 
 ```bash
-python3 tests/run_tests.py            # 265 behaviour checks
+python3 tests/run_tests.py            # 283 behaviour checks
 python3 tests/case_shape_matrix.py    # 22 input shapes, 213 checks
 python3 tests/adversarial_cases.py    # 30 attack-shape checks
 python3 tests/validate_package.py     # platform rules + stdlib/offline audit
@@ -14,7 +14,7 @@ Measured on the packaged version (macOS arm64, Python 3.13):
 
 | Test | Result |
 |---|---|
-| behaviour suite | `self_test: PASS (265 checks)` |
+| behaviour suite | `self_test: PASS (283 checks)` |
 | case-shape matrix | `case_shape_matrix: PASS (213 checks across 22 shapes)` |
 | adversarial cases | `adversarial_cases: PASS (30 checks)` |
 | package audit | `package_valid: PASS` |
@@ -33,7 +33,9 @@ Measured on the packaged version (macOS arm64, Python 3.13):
 | feasibility | supported/qualified/confirmed-limitation/declared/assumed/unverifiable statuses, blocking premise, verdict mapping, risks and verification hints |
 | contract | contract discovery at depth, seven declaration shapes, Chinese field names, type coercion, unmapped required → null + partial, status object flattened to a state string, documented default |
 | adversarial | twin source (the claim itself) not substantive, negated-only corpus not covered, off-topic keyword corpus undetermined, absolute claim undetermined, unsourceable number null + partial, proposal claims never sources, one-line document, unicode contract field, element-less claim, text-layer-free PDF refused, 60-level nesting, CRLF markdown, object status preserved, 500-row CSV bounded, empty input refused, mechanism rejected by every source → `rejected_in_corpus` |
+| case declarations | a case-named `sources` id is kept instead of re-numbered, a record quoting its source exactly resolves to it with an exact char offset (records are not extra sources), a paraphrased record claims no locator, declared claims without a novelty cue are used verbatim, a claim-less case still falls back to the idea sentence |
 | end to end | required result fields, screening decisions, offline/no-network declaration, report and evidence files, `validate` on a real run, detection of a corrupted offset and of a fabricated quote, empty corpus → refused, thin corpus → undetermined, spec override, mismatched spec ignored, no-contract default, fully specified case → complete |
+| determinism | the CLI runs twice in separate processes with different `PYTHONHASHSEED` values and the two `result.json` files must be byte-identical |
 
 ## What the matrix covers
 

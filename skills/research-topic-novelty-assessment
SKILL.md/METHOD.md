@@ -23,14 +23,31 @@ all five core components are present.
 ## 2. Claim extraction and typing
 
 Claims come from `spec.claims` when supplied, otherwise from case fields whose
-path names a claim/idea/proposal/hypothesis and whose text carries a novelty cue
-(`we propose`, `novel`, `first`, `contribution`, `contradict`, `创新`, `提出`, …).
+path names a claim/idea/proposal/hypothesis.
+
+A field that **declares a claim list** (`claims`, `novelty_claims`,
+`contributions`, `创新点`, …) is used verbatim: every sentence of it is a claim,
+whether or not it carries a novelty cue. A novelty-cue filter
+(`we propose`, `novel`, `first`, `contribution`, `contradict`, `创新`, `提出`, …)
+applies only to narrative fields (idea, proposal, hypothesis), where it is doing
+the job of telling a claim apart from background. Filtering a declared claim
+silently substitutes the idea sentence for it and loses claim-level judgement.
 
 Type is the argmax over the cue lexicon with a fixed tie order:
 `conclusion_revision` > `data` > `method` > `scenario` > `evaluation` > `other`.
 
 ## 3. Retrieval and element coverage
 
+- **Case-declared identity is kept.** When the case names its own material
+  (`sources: [{"id": "S03", "path": "papers/x.md"}]`, or a record carrying both
+  `source_id` and `source_path`), the loaded source keeps that id instead of a
+  traversal-order id, so every locator agrees with the case's identifiers.
+  Conflicting declarations of the same path fall back to the traversal id.
+- **Records are pointers, not extra documents.** A record whose quote is an
+  exact substring of the source it names is resolved to that source with
+  `char_start`/`char_end` and does not become a source of its own. A record that
+  cannot be located exactly is kept as its own artefact and is never cited as
+  exact evidence.
 - Passages are sentence units with exact offsets. Retrieval is BM25
   (`k1=1.2`, `b=0.75`) over bilingual tokens: Latin stems (inflectional and
   derivational) plus CJK unigrams and bigrams.
@@ -142,5 +159,8 @@ All refusals are machine-readable in `status.components`, `status.reasons` and
 
 No timestamps, no randomness, no network, no environment-dependent ordering.
 Sources are ordered by (inline discovery order, then sorted file path); retrieval
-ties break on passage id; every threshold is explicit. `validate
---check-determinism` re-runs the whole assessment and compares bytes.
+ties break on passage id; every threshold is explicit. Unordered sets are sorted
+before they can reach a query term list or a float accumulation, so a different
+`PYTHONHASHSEED` cannot move a score. `validate --check-determinism` re-runs the
+whole assessment and compares bytes; `tests/run_tests.py` also runs the CLI in
+two processes with different hash seeds and compares `result.json` bytes.

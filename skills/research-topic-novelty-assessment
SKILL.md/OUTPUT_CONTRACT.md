@@ -81,7 +81,7 @@ question is then `partial` with those components listed as missing.
 | `conflicts` | array | counter-evidence with adjudication |
 | `research_gaps` | array | gap id, kind, statement, claim link |
 | `uncertainty` | object | corpus bound, unresolved claims, bias notes, cannot-determine |
-| `sources` | array | id, title, kind, path, chars, sha1 |
+| `sources` | array | id, title, kind, path, chars, sha1 (a case-declared id is kept) |
 | `method` | object | pipeline, retrieval, include/exclude rules, screening, criteria |
 | `reproducibility` | object | digests, command, determinism, offline |
 | `exceptions` | array | `{kind, detail}` records |
@@ -164,3 +164,32 @@ type. A `status` declared as a string receives the state (`complete` /
 
 If the case declares no contract, the documented default shape is used: the 19
 canonical fields listed above.
+
+## 4. Case-declared material identity
+
+A case may name the identity of its own material instead of leaving it to
+traversal order:
+
+```jsonc
+{
+  "sources": [{"id": "S03", "path": "papers/graph.pdf"},
+              {"id": "S07", "path": "papers/benchmark.md"}],
+  "records": [{"record_id": "R04", "source_id": "S07",
+               "source_path": "papers/benchmark.md",
+               "quote": "exact substring of papers/benchmark.md"}]
+}
+```
+
+Rules implemented in `sources.load_corpus`:
+
+- a file whose path is declared with an id keeps that id, so `evidence_matrix`
+  locators, `sources[]` and the case's own references agree;
+- a record that quotes its named source (the match is case-insensitive, the
+  stored quote is the source's own slice) is resolved to that source
+  (`source_id`, `evidence_quote`, `locator.char_start/char_end`) and is **not**
+  loaded as an extra source — the case counts 9 sources and 10 records, not 16
+  sources;
+- a record that cannot be located exactly is material of its own, kept with a
+  `record` source and never presented as a verbatim quote;
+- conflicting id declarations for the same path are ignored (traversal order
+  kept) rather than guessed.

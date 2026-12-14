@@ -35,6 +35,16 @@ A judgement is only as good as the sentence behind it. Every evidence row in
    `excluded_no_passage`, `included_as_record_context`, with the matched terms
    and the reason. Exclusion is never silent.
 
+## Case-declared sources and records
+
+If the case names its sources (`{"id": "S07", "path": "papers/x.md"}`), the id in
+every locator is that id, not a traversal-order number. A record that quotes its
+named source is an evidence pointer: it is resolved to the source with an exact
+`char_start`/`char_end` and never counted as an additional document (a case with
+9 sources and 10 records reports 9 sources, 10 records). A record whose quote is
+not an exact substring keeps its own artefact source and is never cited as a
+verbatim quote.
+
 ## Validation
 
 `assess.py validate` re-reads every source and checks each row:

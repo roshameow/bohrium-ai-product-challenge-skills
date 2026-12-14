@@ -352,7 +352,14 @@ def _ambiguities(parts):
 # ---------------------------------------------------------------------------
 
 def _case_text_for_claims(case):
-    """Concatenate the case fields most likely to hold claims, with pointers."""
+    """Return (blocks, explicit) for the case fields that hold claims.
+
+    ``explicit`` is True when the case declares its own claim list
+    (``claims`` / ``contributions`` / ``创新点`` ...).  Declared claims are used
+    verbatim and are never filtered by a novelty-cue lexicon: whether a
+    sentence "sounds novel" is not the case's contract, and dropping a declared
+    claim silently substitutes the idea sentence for it.
+    """
     explicit = []
     implicit = []
     for path, text in _strings(case):
@@ -364,7 +371,9 @@ def _case_text_for_claims(case):
                                     "contribution", "idea", "proposal",
                                     "hypothes")):
             implicit.append((path, text))
-    return explicit if explicit else implicit
+    if explicit:
+        return explicit, True
+    return implicit, False
 
 
 def extract_claims(case, spec, idea, corpus=None):
@@ -381,12 +390,14 @@ def extract_claims(case, spec, idea, corpus=None):
                             list(item.get("elements") or [])))
     if not raw:
         seen = set()
-        for path, block in _case_text_for_claims(case):
+        blocks, declared = _case_text_for_claims(case)
+        for path, block in blocks:
             for _, _, sentence in split_sentences(block):
                 text = one_line(sentence)
                 if len(text) < 25 or len(text) > 700:
                     continue
-                if not lexicon.has_cue(text, lexicon.NOVELTY_CUES):
+                if not declared and not lexicon.has_cue(
+                        text, lexicon.NOVELTY_CUES):
                     continue
                 key = text[:120].lower()
                 if key in seen:

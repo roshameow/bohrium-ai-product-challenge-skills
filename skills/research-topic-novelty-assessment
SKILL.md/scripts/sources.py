@@ -501,6 +501,96 @@ def _flatten_case_records(case):
     return found
 
 
+def _declared_source_ids(case):
+    """Map a case-declared material path to the source id the case gives it.
+
+    A case that ships ``sources: [{"id": "S03", "path": "sources/paper.md"}]``
+    (or records that carry both ``source_id`` and ``source_path``) states the
+    identity of its own material.  Re-numbering those files in traversal order
+    would make every evidence locator disagree with the case's own ids.
+    """
+    pairs = []
+
+    def walk(node, depth=0):
+        if depth > 8:
+            return
+        if isinstance(node, dict):
+            if "record_id" in node:
+                return
+            sid = None
+            for key in ("source_id", "sourceId", "doc_id", "id", "ref_id"):
+                value = node.get(key)
+                if isinstance(value, (str, int)) and str(value).strip():
+                    sid = str(value).strip()
+                    break
+            path = None
+            for key in ("path", "file", "source_path", "file_path",
+                        "filename", "relpath"):
+                value = node.get(key)
+                if isinstance(value, str) and value.lower().endswith(
+                        tuple(TEXT_EXTS)):
+                    path = value
+                    break
+            if sid and path and len(sid) <= 40:
+                pairs.append((os.path.normpath(path.replace("\\", "/")), sid))
+            for key, value in node.items():
+                if key.lower() in RECORD_KEYS:
+                    continue
+                walk(value, depth + 1)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, depth + 1)
+
+    walk(case)
+    votes = {}
+    for path, sid in pairs:
+        bucket = votes.setdefault(path, {})
+        bucket[sid] = bucket.get(sid, 0) + 1
+    mapping = {}
+    for path, bucket in votes.items():
+        ranked = sorted(bucket.items(), key=lambda kv: -kv[1])
+        if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
+            continue  # conflicting declarations: keep the traversal id
+        mapping[path] = ranked[0][0]
+    return mapping
+
+
+def _record_quote(fields):
+    """The verbatim quote a record carries, if any."""
+    if not isinstance(fields, dict):
+        return None
+    for key in ("quote", "exact_quote", "verbatim", "snippet", "excerpt",
+                "passage", "span", "evidence_quote"):
+        value = fields.get(key)
+        if isinstance(value, str) and value.strip():
+            return value
+    return None
+
+
+def _resolve_record_source(rec, by_id, by_path):
+    """The loaded source a record points at, or None."""
+    ref = rec.get("source_ref")
+    if isinstance(ref, dict):
+        ref = ref.get("source_id") or ref.get("id")
+    if ref not in (None, "") and str(ref) in by_id:
+        return by_id[str(ref)]
+    fields = rec.get("fields") or {}
+    if isinstance(fields, dict):
+        for key in ("source_path", "path", "file", "file_path", "doc_path",
+                    "source_file"):
+            value = fields.get(key)
+            if isinstance(value, str):
+                rel = os.path.normpath(value.replace("\\", "/"))
+                if rel in by_path:
+                    return by_path[rel]
+                base = os.path.basename(rel)
+                hits = [src for path, src in by_path.items()
+                        if os.path.basename(path) == base]
+                if len(hits) == 1:
+                    return hits[0]
+    return None
+
+
 def _looks_like_source(item):
     if isinstance(item, str):
         return len(item.strip()) > 40
@@ -577,10 +667,17 @@ def load_corpus(input_dir, case=None):
 
     sources = []
     counter = [0]
+    used_ids = set()
 
     def next_id():
-        counter[0] += 1
-        return "S%02d" % counter[0]
+        while True:
+            counter[0] += 1
+            sid = "S%02d" % counter[0]
+            if sid not in used_ids:
+                used_ids.add(sid)
+                return sid
+
+    declared_ids = _declared_source_ids(case)
 
     for path, index, item in _flatten_case_docs(case):
         if not _looks_like_source(item):
@@ -624,12 +721,20 @@ def load_corpus(input_dir, case=None):
                          (full, size))
             continue
         rel = os.path.relpath(full, os.path.abspath(input_dir))
+        declared_id = declared_ids.get(os.path.normpath(rel.replace("\\", "/")))
+
+        def take_id(declared_id=declared_id):
+            if declared_id and declared_id not in used_ids:
+                used_ids.add(declared_id)
+                return declared_id
+            return next_id()
+
         try:
             if kind == "pdf":
                 text, pages, subnotes = read_pdf(full)
                 notes.extend("%s: %s" % (rel, n) for n in subnotes)
                 if text.strip():
-                    src, _ = _make_source(next_id(), os.path.basename(full),
+                    src, _ = _make_source(take_id(), os.path.basename(full),
                                           text, "file", path=rel,
                                           meta={"pages": len(pages)} if pages else None,
                                           file_type="pdf")
@@ -639,7 +744,7 @@ def load_corpus(input_dir, case=None):
                 text, _, subnotes = read_docx(full)
                 notes.extend("%s: %s" % (rel, n) for n in subnotes)
                 if text.strip():
-                    src, _ = _make_source(next_id(), os.path.basename(full),
+                    src, _ = _make_source(take_id(), os.path.basename(full),
                                           text, "file", path=rel,
                                           file_type="docx")
                     sources.append(src)
@@ -665,7 +770,7 @@ def load_corpus(input_dir, case=None):
                     if not body.strip():
                         continue
                     title = item.get("title") or os.path.basename(full)
-                    src, _ = _make_source(next_id(), title, body, "file",
+                    src, _ = _make_source(take_id(), title, body, "file",
                                           path=rel, meta=item,
                                           file_type="json")
                     src["file_index"] = idx
@@ -680,7 +785,7 @@ def load_corpus(input_dir, case=None):
             if not text.strip():
                 notes.append("file_empty: %s" % rel)
                 continue
-            src, _ = _make_source(next_id(), os.path.basename(full), text,
+            src, _ = _make_source(take_id(), os.path.basename(full), text,
                                   "file", path=rel, file_type=kind)
             sources.append(src)
         except Exception as exc:  # noqa: BLE001 - honest, bounded failure
@@ -689,12 +794,42 @@ def load_corpus(input_dir, case=None):
     # textual records become low-priority sources so their evidence is useable;
     # the proposal's own claims/idea are never a source (that would fabricate
     # coverage of the very claim being assessed)
+    by_id = {src["source_id"]: src for src in sources}
+    by_path = {}
+    for src in sources:
+        path = src.get("path")
+        if isinstance(path, str) and not path.startswith("$"):
+            by_path.setdefault(os.path.normpath(path.replace("\\", "/")), src)
+
     for rec in records:
         if any(k in rec.get("case_pointer", "").lower() for k in
                ("claim", "idea", "novelty", "hypothes", "question", "proposal")):
             continue
         fields = rec.get("fields", {})
         text = _inline_text(fields)
+        # a record that quotes material already loaded from the named source is
+        # an evidence pointer, not a second document: resolving it keeps the
+        # source count and every locator consistent with the case's own ids.
+        quote = _record_quote(fields)
+        target = _resolve_record_source(rec, by_id, by_path)
+        if target is not None and quote:
+            needle = normalize(quote)
+            offset = target["text"].find(needle) if needle else -1
+            if offset < 0 and needle:
+                # a record may quote the sentence with different casing; the
+                # stored quote is still the source's own slice
+                offset = target["text"].lower().find(needle.lower())
+            if needle and offset >= 0:
+                exact = target["text"][offset:offset + len(needle)]
+                rec["source_id"] = target["source_id"]
+                rec["evidence_quote"] = exact
+                rec["locator"] = {
+                    "source_id": target["source_id"],
+                    "path": target.get("path"),
+                    "char_start": offset,
+                    "char_end": offset + len(needle),
+                }
+                continue
         if len(one_line(text)) < 60:
             continue
         src, _ = _make_source(next_id(), "record %s" % rec["record_id"], text,

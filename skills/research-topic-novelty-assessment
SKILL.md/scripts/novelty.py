@@ -191,7 +191,9 @@ def score_passages(retriever, claim):
     query_tokens = set(elements)
     if claim.get("text"):
         query_tokens |= token_set(claim["text"])
-    candidates = retriever.search_terms(elements or list(query_tokens)[:12],
+    # set iteration order varies with PYTHONHASHSEED; sorting keeps the query
+    # (and therefore every score) reproducible across processes
+    candidates = retriever.search_terms(elements or sorted(query_tokens)[:12],
                                         limit=12)
     if not candidates:
         return [], 0.0

@@ -73,10 +73,11 @@ def write_json(path, obj):
     write(path, json.dumps(obj, ensure_ascii=False, indent=2))
 
 
-def run_cli(args, timeout=180):
+def run_cli(args, timeout=180, env=None):
     return subprocess.run([sys.executable, "-B",
                            os.path.join(SCRIPTS, "assess.py")] + args,
-                          capture_output=True, text=True, timeout=timeout)
+                          capture_output=True, text=True, timeout=timeout,
+                          env=env)
 
 
 def make_input(case, files=None, task=None):
@@ -293,6 +294,113 @@ def test_corpus_readers():
     check(S.locate_quote(corpus["sources"], src["source_id"],
                          "text that is not present") is None,
           "locate_quote misses absent text")
+
+
+# ---------------------------------------------------------------------------
+# 2b. Case-declared identity: source ids, records, claim list
+# ---------------------------------------------------------------------------
+
+DECLARED_CASE = {
+    "case_id": "CASE-DECLARED",
+    "research_idea": ("We propose a causal graph neural network that learns a "
+                      "directed gene regulatory graph with a contrastive "
+                      "objective and predicts single-cell perturbation "
+                      "responses better than linear baselines."),
+    # declared claims, deliberately without any novelty cue word
+    "claims": [
+        "We train a causal graph neural network that learns a directed gene "
+        "regulatory graph to predict perturbation responses.",
+        "A contrastive objective improves single-cell perturbation prediction.",
+    ],
+    # the case names the identity of its own material, out of traversal order
+    "sources": [{"id": "SRC-B", "path": "sources/a.md"},
+                {"id": "SRC-A", "path": "sources/b.md"}],
+    "records": [
+        {"record_id": "R01", "source_id": "SRC-A",
+         "source_path": "sources/b.md",
+         "quote": "contrastive pretraining improves unseen-perturbation "
+                  "correlation by 4% relative to autoencoder pretraining."},
+    ],
+}
+
+DECLARED_FILES = {
+    "sources/a.md": "# Graph models\n\nWe train a graph neural network on "
+                    "perturbed cells and compare with a linear baseline.\n",
+    "sources/b.md": "# Contrastive pretraining\n\nContrastive pretraining "
+                    "improves unseen-perturbation correlation by 4% relative "
+                    "to autoencoder pretraining.\n",
+}
+
+
+def test_case_declarations():
+    root = make_input(DECLARED_CASE, DECLARED_FILES)
+    try:
+        corpus = S.load_corpus(root)
+        ids = [(src["source_id"], src["path"]) for src in corpus["sources"]]
+        eq(len(corpus["sources"]), 2,
+           "declared-ids case: one source per file, records are not sources")
+        eq(dict(ids), {"SRC-B": "sources/a.md", "SRC-A": "sources/b.md"},
+           "declared-ids case: the case's own source ids are kept")
+        eq(len(corpus["records"]), 1, "declared-ids case: record captured")
+        record = corpus["records"][0]
+        eq(record.get("source_id"), "SRC-A",
+           "declared-ids case: record resolved to its source")
+        locator = record.get("locator") or {}
+        target = [s for s in corpus["sources"]
+                  if s["source_id"] == "SRC-A"][0]
+        eq(target["text"][locator.get("char_start", -1):
+                          locator.get("char_end", -1)],
+           record.get("evidence_quote"),
+           "declared-ids case: record quote slices exactly at its locator")
+        check(record.get("evidence_quote", "").startswith("Contrastive"),
+              "declared-ids case: record quote recorded verbatim")
+
+        # a paraphrased record is not exact evidence: it keeps its own source
+        paraphrase = dict(DECLARED_CASE)
+        paraphrase["records"] = [{"record_id": "R02", "source_id": "SRC-A",
+                                  "quote": "contrastive pretraining helps "
+                                           "substantially on newly held-out "
+                                           "perturbations in our hands"}]
+        root2 = make_input(paraphrase, DECLARED_FILES)
+        try:
+            corpus2 = S.load_corpus(root2)
+            eq(len(corpus2["sources"]), 3,
+               "paraphrase record: kept as its own artefact, not exact evidence")
+            check(corpus2["records"][0].get("evidence_quote") is None,
+                  "paraphrase record: no locator claimed")
+        finally:
+            shutil.rmtree(root2, ignore_errors=True)
+
+        # declared claims are used verbatim, without a novelty-cue filter
+        claims = D.extract_claims(DECLARED_CASE, None,
+                                  DECLARED_CASE["research_idea"])
+        eq([c["text"] for c in claims], DECLARED_CASE["claims"],
+           "declared claims: used verbatim, not replaced by the idea sentence")
+        check(claims[0]["elements"], "declared claims: elements extracted")
+
+        # a claim-less case still falls back to the idea sentence
+        idea_only = {"case_id": "CASE-IDEA",
+                     "research_idea": DECLARED_CASE["research_idea"]}
+        idea_claims = D.extract_claims(idea_only, None,
+                                       idea_only["research_idea"])
+        check(idea_claims and idea_claims[0]["text"] ==
+              idea_only["research_idea"].strip(),
+              "claim-less case: idea sentence used as the claim")
+
+        work, out, result = run_assess(root)
+        try:
+            eq(len(result["sources"]), 2,
+               "declared-ids result: two supplied sources reported")
+            eq(result["summary"]["corpus"]["sources"], 2,
+               "declared-ids result: corpus count matches the case")
+            eq([c["claim"] for c in result["novelty"]["per_claim"]],
+               DECLARED_CASE["claims"],
+               "declared-ids result: every declared claim assessed")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+            shutil.rmtree(out, ignore_errors=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
 
 
 # ---------------------------------------------------------------------------
@@ -852,6 +960,68 @@ def test_end_to_end():
 
 
 # ---------------------------------------------------------------------------
+# 8. Cross-process determinism
+# ---------------------------------------------------------------------------
+
+DETERMINISM_CASE = {
+    "case_id": "CASE-DETERMINISM",
+    "research_idea": ("\u6211\u4eec\u63d0\u51fa\u4e00\u79cd\u56e0\u679c\u56fe\u795e"
+                      "\u7ecf\u7f51\u7edc\uff0c\u7528\u4e8e\u9884\u6d4b\u5355\u7ec6"
+                      "\u80de\u6270\u52a8\u54cd\u5e94\uff0c\u5e76\u9884\u671f\u5176"
+                      "\u5728\u672a\u89c1\u6270\u52a8\u4e0a\u7684\u6cdb\u5316\u4f18"
+                      "\u4e8e\u7ebf\u6027\u57fa\u7ebf\u3002"),
+    "claims": ["\u6211\u4eec\u63d0\u51fa\u4e00\u79cd\u56e0\u679c\u56fe\u795e\u7ecf"
+               "\u7f51\u7edc\u6765\u9884\u6d4b\u5355\u7ec6\u80de\u6270\u52a8\u54cd"
+               "\u5e94\u3002"],
+    "\u72b6\u6001": "string",
+}
+
+DETERMINISM_FILES = {
+    "sources/zh1.md": "# \u56fe\u795e\u7ecf\u7f51\u7edc\n\n\u6211\u4eec\u63d0\u51fa"
+                      "\u56fe\u795e\u7ecf\u7f51\u7edc\u9884\u6d4b\u5355\u7ec6\u80de"
+                      "\u6270\u52a8\u54cd\u5e94\uff0c\u5e76\u5728\u7ebf\u6027\u57fa"
+                      "\u7ebf\u4e0a\u53d6\u5f97\u8bef\u5dee\u4e0b\u964d\u3002\n",
+    "sources/zh2.md": "# \u56e0\u679c\u53d1\u73b0\n\n\u56e0\u679c\u53d1\u73b0\u65b9"
+                      "\u6cd5\u53ef\u4ee5\u6062\u590d\u6709\u5411\u8c03\u63a7\u56fe"
+                      "\uff0c\u4f46\u5728\u771f\u5b9e\u6837\u672c\u91cf\u4e0b\u8fb9"
+                      "\u6062\u590d\u7387\u4f4e\u4e8e30%\u3002\n",
+    "sources/zh3.md": "# \u6570\u636e\u8d44\u6e90\n\n\u516c\u5f00\u8d44\u6e90\u5305"
+                      "\u542b120\u4e07\u7ec6\u80de\u4e0e\u5411\u5bfc\u6ce8\u91ca"
+                      "\uff0c\u4f46\u6ca1\u6709\u6709\u5411\u8c03\u63a7\u6807\u7b7e"
+                      "\u3002\n",
+}
+
+
+def test_determinism_across_processes():
+    """Same input must give byte-identical result.json across processes.
+
+    Claim element sets are unordered; before this check a claim with no
+    extractable element token produced a hash-seed-dependent query, so three
+    runs of the same case produced three different result.json files.
+    """
+    root = make_input(DETERMINISM_CASE, DETERMINISM_FILES)
+    digests = []
+    try:
+        for seed in ("0", "1"):
+            work = tempfile.mkdtemp(prefix="nov-det-work-")
+            out = tempfile.mkdtemp(prefix="nov-det-out-")
+            env = dict(os.environ, PYTHONHASHSEED=seed)
+            proc = run_cli(["assess", "--input", root, "--work", work,
+                            "--output", out], env=env)
+            check(proc.returncode == 0,
+                  "determinism: assess exits 0 (seed %s)" % seed)
+            with open(os.path.join(out, "result.json"), "rb") as handle:
+                digests.append(handle.read())
+            shutil.rmtree(work, ignore_errors=True)
+            shutil.rmtree(out, ignore_errors=True)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    eq(len(digests), 2, "determinism: two runs completed")
+    check(digests and digests[0] == digests[1],
+          "determinism: result.json is byte-identical across hash seeds")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -863,7 +1033,9 @@ def main():
         ("novelty", test_novelty),
         ("feasibility", test_feasibility),
         ("contract", test_contract),
+        ("case_declarations", test_case_declarations),
         ("end_to_end", test_end_to_end),
+        ("determinism", test_determinism_across_processes),
     ]
     for name, func in tests:
         before = PASS + FAIL
