@@ -1,2 +1,0 @@
-https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/systematic-literature-review
-SKILL.md

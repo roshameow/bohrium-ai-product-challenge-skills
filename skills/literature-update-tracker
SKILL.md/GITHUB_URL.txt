@@ -1,2 +1,0 @@
-https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/literature-update-tracker
-SKILL.md
