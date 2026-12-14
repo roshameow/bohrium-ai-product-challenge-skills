@@ -39,7 +39,7 @@ def main() -> int:
         files = {
             "papers/graph_catalysis_study.txt": preprint,
             "papers/graph_catalysis_study_copy.txt": preprint,
-            "papers/final/\u8bba\u6587 \u6570\u636e(2023) & final.txt": "Graph Catalysis Study version of record 2024",
+            "papers/final/\u8bba\u6587 \u6570\u636e(2023) & final.txt": "Graph Catalysis Study version of record 2024 Alice Smith",
             "notes/readme.rtf": r"{\rtf1\ansi{\fonttbl\f0 Helvetica;}\f0 Graph catalysis methods 2023\par}",
             "notebooks/analysis.ipynb": json.dumps({"cells": [
                 {"cell_type": "markdown", "source": ["# Analysis notebook\n", "Graph catalysis results"]},
@@ -49,6 +49,7 @@ def main() -> int:
             "deep/a/b/c/d/e/nested.txt": "Deeply nested supplementary note 2022",
             "big/measurement.txt": "X" * 200,
             "locked.txt": "permission denied placeholder",
+            "notes/supplement*v2.txt": "Supplementary method note 2022",
         }
         for name, content in files.items():
             path = source / name
@@ -96,6 +97,7 @@ def main() -> int:
                 "empty_directories": None,
                 "archive_members": None,
                 "filename_hints": None,
+                "naming": None,
                 "skipped_failures": None,
                 "operations_log": None,
                 "archive": None,
@@ -140,6 +142,7 @@ def main() -> int:
                 item["version"] = {"work_id": "work-graph", "kind": "version_of_record", "relation_to": doc_by_source.get("papers/graph_catalysis_study.txt"), "status_note": "Version of record."}
                 item["evidence"] = [
                     {"field": "title", "source_path": "papers/final/\u8bba\u6587 \u6570\u636e(2023) & final.txt", "locator": "text:line1", "quote": "Graph Catalysis Study"},
+                    {"field": "authors", "source_path": "papers/final/\u8bba\u6587 \u6570\u636e(2023) & final.txt", "locator": "text:line1", "quote": "Alice Smith"},
                     {"field": "year", "source_path": "papers/final/\u8bba\u6587 \u6570\u636e(2023) & final.txt", "locator": "text:line1", "quote": "2024"},
                 ]
         propose.write_text(json.dumps(decisions, ensure_ascii=False), encoding="utf-8")
@@ -147,6 +150,16 @@ def main() -> int:
         plan = work / "plan.json"
         run("plan", "--inventory", str(inventory), "--decisions", str(propose), "--out", str(plan), "--report", str(work / "plan-report.json"))
         run("apply", "--plan", str(plan), "--output", str(output))
+        # A second apply must resume instead of re-uploading, and record storage headroom.
+        run("apply", "--plan", str(plan), "--output", str(output))
+        summary = json.loads((output / "apply_summary.json").read_text())
+        assert summary["files_created"] == 0, summary["files_created"]
+        assert summary["resume"]["detected"] is True, summary["resume"]
+        assert summary["resume"]["copied_this_run"] == 0, summary["resume"]
+        assert summary["resume"]["reused_verified_destinations"] > 0, summary["resume"]
+        assert summary["storage"]["free_bytes"] is not None, summary["storage"]
+        assert summary["storage"]["sufficient"] is True, summary["storage"]
+        assert summary["storage"]["required_bytes_this_run"] == 0, summary["storage"]
         run("archive", "--output", str(output), "--plan", str(plan), "--retention", "10y", "--permission", "team-read")
         answers = work / "answers.json"
         run("questions", "--case", str(case_path), "--catalog", str(output / "catalog.jsonl"), "--out", str(answers))
@@ -204,15 +217,33 @@ def main() -> int:
             assert statuses[name] in {"ok", "empty"}, (name, statuses[name])
         assert statuses["locked.txt"] == "permission_denied"
 
-        # 8. Contract fields are filled, and every declared field is emitted.
-        for key in ("directory_tree", "permissions", "large_files", "empty_directories", "archive_members", "filename_hints"):
+        # 8. Naming normalization is reported rule by rule for every delivered file.
+        naming_documents = body["naming"]["documents"]
+        assert len(naming_documents) == body["directory_statistics"]["library"]["file_count"]
+        assert (output / "naming.json").is_file()
+        cjk_name = next(record for record in naming_documents
+                        if record["source_name"] == "\u8bba\u6587 \u6570\u636e(2023) & final.txt")
+        assert cjk_name["destination_name"] != cjk_name["source_name"]
+        assert "whitespace_collapsed_to_hyphen" in cjk_name["rules_applied"], cjk_name
+        assert cjk_name["matches_template"] is True, cjk_name
+        assert cjk_name["fallback_tokens"] == [], cjk_name
+        wildcard = next(record for record in naming_documents
+                        if record["source_name"] == "supplement*v2.txt")
+        assert "unsafe_characters_replaced" in wildcard["rules_applied"], wildcard
+        assert "*" not in wildcard["destination_name"], wildcard
+        unnamed = [record for record in naming_documents if record["fallback_tokens"]]
+        assert unnamed and all("fallback_token_used" in record["rules_applied"] for record in unnamed)
+        assert body["naming"]["summary"]["documents"] == len(naming_documents)
+
+        # 10. Contract fields are filled, and every declared field is emitted.
+        for key in ("directory_tree", "permissions", "large_files", "empty_directories", "archive_members", "filename_hints", "naming"):
             assert key in result and result[key], key
         assert "output_contract" in result["result"]["contract_mapping"]["fragments_found"]
 
-        # 9. Standalone `audit` reproduces the same content artifacts.
+        # 11. Standalone `audit` reproduces the same content artifacts.
         run("audit", "--plan", str(plan), "--inventory", str(inventory), "--output", str(output))
 
-        # 10. Determinism: a second result run reproduces identical bytes.
+        # 12. Determinism: a second result run reproduces identical bytes.
         first = (output / "result.json").read_bytes()
         run("result", "--case", str(case_path), "--plan", str(plan), "--inventory", str(inventory), "--output", str(output),
             "--verification", str(output / "verification.json"), "--answers", str(answers), "--out", str(output / "result.json"))
@@ -226,6 +257,10 @@ def main() -> int:
             "archive_containers": body["archive_members"]["container_count"],
             "permission_documents": len(permission_docs),
             "filename_hint_matches": body["filename_hints"]["summary"]["hint_matches_accepted"],
+            "naming_documents": len(naming_documents),
+            "naming_rules": body["naming"]["summary"]["rules_applied"],
+            "resume_reused_verified": summary["resume"]["reused_verified_destinations"],
+            "storage_headroom_checked": summary["storage"]["sufficient"],
             "extra_file_types": ["rtf", "ipynb", "eml", "ods"],
             "result_status": result["status"],
             "deterministic_result": True,

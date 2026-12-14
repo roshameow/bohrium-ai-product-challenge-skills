@@ -2,200 +2,65 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Research library repair result",
   "type": "object",
-  "required": [
-    "case_id",
-    "result",
-    "evidence",
-    "status",
-    "uncertainties"
-  ],
+  "required": ["case_id", "result", "evidence", "status", "uncertainties"],
   "additionalProperties": true,
   "properties": {
-    "case_id": {
-      "type": "string",
-      "minLength": 1
-    },
+    "case_id": {"type": "string", "minLength": 1},
     "result": {
       "type": "object",
-      "required": [
-        "input_inventory",
-        "organized_library",
-        "catalog",
-        "version_graph",
-        "operations",
-        "verification",
-        "coverage"
-      ],
+      "required": ["input_inventory", "organized_library", "catalog", "version_graph", "operations", "verification", "coverage"],
       "additionalProperties": true,
       "properties": {
-        "input_inventory": {
-          "type": "string",
-          "minLength": 1
-        },
-        "organized_library": {
-          "type": "string",
-          "minLength": 1
-        },
-        "catalog": {
-          "type": "string",
-          "minLength": 1
-        },
-        "catalog_csv": {
-          "type": "string",
-          "minLength": 1
-        },
-        "catalog_sqlite": {
-          "type": "string",
-          "minLength": 1
-        },
-        "version_graph": {
-          "type": "string",
-          "minLength": 1
-        },
-        "operations": {
-          "type": "string",
-          "minLength": 1
-        },
-        "provenance": {
-          "type": "string",
-          "minLength": 1
-        },
-        "reconciliation": {
-          "type": "string",
-          "minLength": 1
-        },
-        "unfinished": {
-          "type": "string",
-          "minLength": 1
-        },
-        "version_chains": {
-          "type": "string",
-          "minLength": 1
-        },
-        "archive_manifest": {
-          "type": "string",
-          "minLength": 1
-        },
-        "archive": {
-          "type": "string",
-          "minLength": 1
-        },
-        "verification": {
-          "type": "string",
-          "minLength": 1
-        },
-        "reconciliation_summary": {
-          "type": "object"
-        },
-        "version_chain_summary": {
-          "type": "object"
-        },
-        "unfinished_summary": {
-          "type": "object"
-        },
-        "archive_summary": {
-          "type": "object"
-        },
-        "fingerprints": {
-          "type": "object"
-        },
-        "answers": {
-          "type": [
-            "object",
-            "array"
-          ]
-        },
-        "questions_required": {
-          "type": "boolean"
-        },
-        "directory_tree": {
-          "type": "object",
-          "description": "Delivered library tree keyed by destination path; also written to directory_tree.json with the source tree."
-        },
-        "source_directory_tree": {
-          "type": "object",
-          "description": "Source directory tree with depth, file counts and empty/effectively_empty flags."
-        },
-        "directory_statistics": {
-          "type": "object",
-          "description": "Directory/file/depth statistics for the source and delivered library, plus large-file threshold and empty-directory counts."
-        },
-        "permissions": {
-          "type": "object",
-          "description": "Per-document source and delivered-copy permission mode/readability/writability from stat(), with a summary."
-        },
-        "large_files": {
-          "type": "object",
-          "description": "Files at or above large_file_threshold_bytes with extraction status and bounded-extraction flag."
-        },
-        "empty_directories": {
-          "type": "object",
-          "description": "Empty and effectively-empty source directories as cleanup candidates (originals are never deleted)."
-        },
-        "archive_members": {
-          "type": "object",
-          "description": "Bounded, read-only member inventories for archive containers."
-        },
-        "filename_hints": {
-          "type": "object",
-          "description": "File-name-derived metadata hints and whether each accepted value matches them."
-        },
-        "content_audit_files": {
-          "type": "object",
-          "description": "Paths to directory_tree.json, permissions.json, large_files.json, empty_directories.json, archive_members.json and filename_hints.json."
-        },
+        "input_inventory": {"type": "string", "minLength": 1},
+        "organized_library": {"type": "string", "minLength": 1},
+        "catalog": {"type": "string", "minLength": 1},
+        "catalog_csv": {"type": "string", "minLength": 1},
+        "catalog_sqlite": {"type": "string", "minLength": 1},
+        "version_graph": {"type": "string", "minLength": 1},
+        "operations": {"type": "string", "minLength": 1},
+        "provenance": {"type": "string", "minLength": 1},
+        "reconciliation": {"type": "string", "minLength": 1},
+        "unfinished": {"type": "string", "minLength": 1},
+        "version_chains": {"type": "string", "minLength": 1},
+        "archive_manifest": {"type": "string", "minLength": 1},
+        "archive": {"type": "string", "minLength": 1},
+        "verification": {"type": "string", "minLength": 1},
+        "reconciliation_summary": {"type": "object"},
+        "version_chain_summary": {"type": "object"},
+        "unfinished_summary": {"type": "object"},
+        "archive_summary": {"type": "object"},
+        "fingerprints": {"type": "object"},
+        "answers": {"type": ["object", "array"]},
+        "questions_required": {"type": "boolean"},
+        "directory_tree": {"type": "object", "description": "Delivered library tree keyed by destination path; also written to directory_tree.json with the source tree."},
+        "source_directory_tree": {"type": "object", "description": "Source directory tree with depth, file counts and empty/effectively_empty flags."},
+        "directory_statistics": {"type": "object", "description": "Directory/file/depth statistics for the source and delivered library, plus large-file threshold and empty-directory/archive-container counts."},
+        "permissions": {"type": "object", "description": "Per-document source and delivered-copy permission mode/readability/writability from stat(), with a summary."},
+        "large_files": {"type": "object", "description": "Files at or above large_file_threshold_bytes with extraction status and bounded-extraction flag."},
+        "empty_directories": {"type": "object", "description": "Empty and effectively-empty source directories as cleanup candidates (originals are never deleted)."},
+        "archive_members": {"type": "object", "description": "Bounded, read-only member inventories for archive containers."},
+        "filename_hints": {"type": "object", "description": "File-name-derived metadata hints and whether each accepted value matches them."},
+        "naming": {"type": "object", "description": "Rule-by-rule destination-name normalization: recomputed template path, match flag, collision suffix, fallback tokens and applied rules."},
+        "content_audit_files": {"type": "object", "description": "Paths to directory_tree.json, permissions.json, large_files.json, empty_directories.json, archive_members.json, filename_hints.json and naming.json."},
         "contract_mapping": {
           "type": "object",
           "properties": {
-            "fragments_found": {
-              "type": "array"
-            },
-            "declared_fields": {
-              "type": "array"
-            },
-            "mapped_fields": {
-              "type": "array"
-            },
-            "policy": {
-              "type": "string"
-            }
+            "fragments_found": {"type": "array"},
+            "declared_fields": {"type": "array"},
+            "mapped_fields": {"type": "array"},
+            "policy": {"type": "string"}
           }
         },
         "coverage": {
           "type": "object",
-          "required": [
-            "input_files",
-            "accounted_files",
-            "organized",
-            "exact_duplicates",
-            "quarantined",
-            "skipped"
-          ],
+          "required": ["input_files", "accounted_files", "organized", "exact_duplicates", "quarantined", "skipped"],
           "properties": {
-            "input_files": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "accounted_files": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "organized": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "exact_duplicates": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "quarantined": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "skipped": {
-              "type": "integer",
-              "minimum": 0
-            }
+            "input_files": {"type": "integer", "minimum": 0},
+            "accounted_files": {"type": "integer", "minimum": 0},
+            "organized": {"type": "integer", "minimum": 0},
+            "exact_duplicates": {"type": "integer", "minimum": 0},
+            "quarantined": {"type": "integer", "minimum": 0},
+            "skipped": {"type": "integer", "minimum": 0}
           }
         }
       }
@@ -204,101 +69,35 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "source_path",
-          "sha256",
-          "decision",
-          "basis",
-          "operation_result"
-        ],
+        "required": ["source_path", "sha256", "decision", "basis", "operation_result"],
         "properties": {
-          "source_path": {
-            "type": "string",
-            "minLength": 1
-          },
-          "sha256": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "decision": {
-            "enum": [
-              "organize",
-              "exact_duplicate",
-              "quarantine",
-              "skip"
-            ]
-          },
-          "basis": {
-            "type": "array"
-          },
-          "operation_result": {
-            "type": "string",
-            "minLength": 1
-          },
-          "source_mode_octal": {
-            "type": ["string", "null"],
-            "description": "Permission mode of the input source recorded by scan."
-          },
-          "source_readable": {
-            "type": ["boolean", "null"]
-          },
-          "source_writable": {
-            "type": ["boolean", "null"]
-          },
-          "source_mtime_utc": {
-            "type": ["string", "null"]
-          },
-          "source_extension": {
-            "type": ["string", "null"]
-          },
-          "source_mime": {
-            "type": ["string", "null"]
-          },
-          "source_extraction_status": {
-            "type": ["string", "null"]
-          }
+          "source_path": {"type": "string", "minLength": 1},
+          "sha256": {"type": ["string", "null"]},
+          "decision": {"enum": ["organize", "exact_duplicate", "quarantine", "skip"]},
+          "basis": {"type": "array"},
+          "operation_result": {"type": "string", "minLength": 1},
+          "source_mode_octal": {"type": ["string", "null"], "description": "Permission mode of the input source recorded by scan."},
+          "source_readable": {"type": ["boolean", "null"]},
+          "source_writable": {"type": ["boolean", "null"]},
+          "source_mtime_utc": {"type": ["string", "null"]},
+          "source_extension": {"type": ["string", "null"]},
+          "source_mime": {"type": ["string", "null"]},
+          "source_extraction_status": {"type": ["string", "null"]}
         },
         "additionalProperties": true
       }
     },
-    "status": {
-      "enum": [
-        "success",
-        "partial",
-        "unable_to_determine",
-        "failed"
-      ],
-      "description": "success = a deliverable library/index exists and every gap is disclosed in uncertainties/result.delivery_note; partial = an audit trail exists but no document was indexed; unable_to_determine = empty input with nothing to determine; failed = no deliverable was produced."
-    },
+    "status": {"enum": ["success", "partial", "unable_to_determine", "failed"]},
     "uncertainties": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "source_path",
-          "issue",
-          "impact",
-          "recovery"
-        ],
+        "required": ["source_path", "issue", "impact", "recovery"],
         "properties": {
-          "source_path": {
-            "type": "string",
-            "minLength": 1
-          },
-          "issue": {
-            "type": "string",
-            "minLength": 1
-          },
-          "impact": {
-            "type": "string",
-            "minLength": 1
-          },
-          "recovery": {
-            "type": "string",
-            "minLength": 1
-          }
+          "source_path": {"type": "string", "minLength": 1},
+          "issue": {"type": "string", "minLength": 1},
+          "impact": {"type": "string", "minLength": 1},
+          "recovery": {"type": "string", "minLength": 1}
         }
       }
     }

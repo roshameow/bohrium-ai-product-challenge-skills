@@ -43,7 +43,7 @@ python3 /skills/weekly-skill/scripts/research_library.py plan \
   --report /app/work/library-repair/plan-validation.json
 ```
 
-The plan embeds the reconciliation table (`accepted` / `hint_only_rejected` / `absent` per field) and the ordered version chains. Repairable decision problems (missing coverage, fields, relations or evidence) are fixed, disclosed in `plan.degradations`, and the plan is still written; only a `decisions.items` that is not an array is refused.
+The plan embeds the reconciliation table (`accepted` / `hint_only_rejected` / `absent` per field) and the ordered version chains. It is rejected if any accepted field lacks evidence or an `exact_duplicate` claim is not byte-identical.
 
 ## 4. Apply, build indexes, and archive
 
@@ -63,8 +63,8 @@ Illustrative outcomes:
 - one canonical preprint file exists in the organized library, and the second download appears in `operations.jsonl`/`catalog.jsonl` as a duplicate, never as a deleted or overwritten file;
 - the scan is copied under the explicit `quarantine` branch with null metadata;
 - `catalog.jsonl`, `catalog.csv`, `catalog.sqlite`, `aliases.json`, `version_graph.json`, `version_chains.json`, `reconciliation.json`, `provenance.json`, `unfinished.json`, `operations.jsonl`, `recovery.json` support search, handoff, audit, and rollback;
-- `archive.tar` + `archive_manifest.json` + `archive_summary.json` record retention, permission scope, provenance, and verified member hashes.
-- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json` and `filename_hints.json` are written by `result` (or standalone `audit`); they carry the delivered/source directory tree, per-file source and copy permissions, large-file/bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories and file-name metadata hints.
+- `archive.tar` + `archive_manifest.json` + `archive_summary.json` record retention, permission scope, provenance, and verified member hashes;
+- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json`, `filename_hints.json` and `naming.json` are written by `result` (or standalone `audit`); they carry the delivered/source directory tree, per-file source and copy permissions, large-file/bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories, file-name metadata hints and the rule-by-rule destination-name normalization.
 
 ## 5. Search
 
@@ -101,4 +101,4 @@ python3 /skills/weekly-skill/scripts/research_library.py verify \
   --result /app/output/result.json
 ```
 
-The result contains actual coverage/evidence from the operation log, the case ID, query answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, fingerprints, status, and uncertainties. Each evidence record also carries its source permission mode and file type. Keys from the original `output_contract` and any top-level rubric/check list are preserved unchanged; they are not replaced by this example.
+The result contains actual coverage/evidence from the operation log, the case ID, query answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, naming rules, fingerprints, status, and uncertainties. Each evidence record also carries its source permission mode and file type, and `apply_summary.json` reports the `resume` and `storage` records. Keys from the original `output_contract` and any top-level rubric/check list are preserved unchanged; they are not replaced by this example.

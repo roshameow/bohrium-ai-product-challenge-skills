@@ -14,7 +14,7 @@ The Skill performs real, reversible library ingest rather than returning classif
 - `EXAMPLE.md` — minimum invocation walkthrough.
 - `tests/self_test.py` — generated nine-file end-to-end test.
 - `tests/ingest_test.py` — ingest/versioning/archive extension test.
-- `tests/content_completeness_test.py` — spec-derived content-completeness test (directory tree, permissions, large files, empty directories, archive members, file-name hints, RTF/ODF/IPYNB/EML extraction).
+- `tests/content_completeness_test.py` — spec-derived content-completeness test (directory tree, permissions, large files, empty directories, archive members, file-name hints, name normalization, resumable apply, storage headroom, RTF/ODF/IPYNB/EML extraction).
 - `tests/regression_test.py` — targeted encoding/OOXML/result-contract/planner/query regressions.
 - `tests/case_shape_matrix_test.py` — 19 synthetic case-shape matrix (contract shapes, case_id places, hostile libraries, version edges, metadata edges, questions, per-file failure isolation).
 - `tests/validate_package.py` — Harbor text/size/frontmatter/credential hygiene checks.
@@ -62,8 +62,8 @@ A successful apply creates:
 - `reconciliation.json` — per-field metadata vs extraction-hint decisions;
 - `provenance.json` — content-addressed source→destination mapping with fingerprints;
 - `operations.jsonl`, `recovery.json`, `unfinished.json` — audit, rollback and unfinished-operation records;
-- `apply_summary.json`, `verification.json`;
-- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json`, `filename_hints.json` — content-completeness artifacts written by `result` (or the standalone `audit`): the delivered + source directory tree, per-file source/destination permissions, large-file and bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories, and file-name metadata hints.
+- `apply_summary.json` (`resume` + `storage` records), `verification.json`;
+- `directory_tree.json`, `permissions.json`, `large_files.json`, `empty_directories.json`, `archive_members.json`, `filename_hints.json`, `naming.json` — content-completeness artifacts written by `result` (or the standalone `audit`): the delivered + source directory tree, per-file source/destination permissions, large-file and bounded-extraction reporting, empty-directory cleanup candidates, archive-container member inventories, file-name metadata hints, and rule-by-rule destination-name normalization.
 
 `archive` adds `archive_manifest.json`, `archive.tar` and `archive_summary.json`. The final `/app/output/result.json` is assembled by the `result` command from actual operations and verification. It retains original `output_contract` and rubric/check-list keys while adding case ID, coverage, per-source evidence, answers, reconciliation/version-chain/unfinished/archive summaries, fingerprints, status, and uncertainties. The original input remains untouched.
 
@@ -74,16 +74,15 @@ Contract handling is adaptive: the contract fragment is located wherever it sits
 - Only equal SHA-256 values qualify as exact duplicates.
 - Same-name/different-hash files never overwrite each other.
 - Preprints, versions of record, supplements, datasets and administrative notes remain distinct.
-- Non-null core metadata is kept only as an accepted value when a locatable evidence entry names that field; otherwise the value is still emitted and explicitly flagged (`reconciliation.json` reason plus a plan `degradation`).
+- Non-null core metadata requires a locatable evidence entry.
 - Extraction candidates stay visible as hints and never auto-become facts.
 - Unknown metadata remains null and receives visible fallback naming.
 - Every inventory file needs exactly one decision.
 - Apply rechecks source hashes and verifies copied bytes.
-- A per-file copy failure is isolated; the rest of the batch still applies and the failure is recorded in `unfinished.json` (`failed_operations`, `refusals`) and in `result.delivery_note`.
+- A per-file copy failure is isolated; the rest of the batch still applies and the failure is recorded in `unfinished.json` (`failed_operations`, `refusals`) with an honest `partial` status.
 - Same destination name with different bytes keeps both files using a deterministic content suffix.
-- A produced deliverable is always written and the command exits 0 whenever its artifact could be written; findings are disclosed in the artifact (`plan.degradations`, `verification.json`, `archive_summary.errors`, rollback `refused`, `unfinished.json`, `result.uncertainties`/`delivery_note`). Non-zero exits remain only for runs that cannot produce their artifact at all.
 - Rollback removes only created files that have not changed.
-- The archive is re-read and every member hash is re-verified; a missing/mismatched member is listed in `archive_summary.errors` and the summary status becomes `incomplete` while the package is still delivered.
+- The archive is re-read and every member hash is re-verified.
 
 ## Local validation
 
@@ -98,4 +97,4 @@ python3 tests/content_completeness_test.py
 python3 tests/validate_package.py
 ```
 
-The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. `case_shape_matrix_test.py` runs 19 synthetic cases through the full pipeline and asserts contract satisfaction, honest refusals, deterministic duplicate/version handling, and per-file failure isolation. `content_completeness_test.py` builds a spec-derived case (empty directories, a large file, an archive container, special-character and Chinese file names, RTF/ODF/IPYNB/EML sources, a permission-denied file) and asserts the directory tree, permissions, large-file, empty-directory, archive-member and file-name-hint deliverables. See `VALIDATION.md` for observed results.
+The synthetic tests are not official cases. `self_test.py` creates nine temporary files, including an exact duplicate, preprint/version-of-record pair, supplement, dataset, thesis, alias-bearing note, administrative version note, and unresolved item. `ingest_test.py` covers bootstrap coverage, reconciliation records, version chains, provenance, unfinished reporting, deterministic archive verification, and result.json integration. `regression_test.py` covers GB18030 text, XLSX/PPTX extraction, string-field normalization, unknown-relation reporting, result-contract/rubric preservation, coverage/evidence verification, and all/any queries. `case_shape_matrix_test.py` runs 19 synthetic cases through the full pipeline and asserts contract satisfaction, honest refusals, deterministic duplicate/version handling, and per-file failure isolation. `content_completeness_test.py` builds a spec-derived case (empty directories, a large file, an archive container, special-character and Chinese file names, RTF/ODF/IPYNB/EML sources, a permission-denied file) and asserts the directory tree, permissions, large-file, empty-directory, archive-member, file-name-hint and naming deliverables, a resumed second apply, and the storage-headroom record. See `VALIDATION.md` for observed results.

@@ -12,7 +12,7 @@
 }
 ```
 
-Every inventory file should occur exactly once in `items`. `propose` produces a coverage-complete bootstrap file with `null` metadata and `unknown` version kinds; edit it in place after evidence recovery. If a file is missing from `items`, the planner adds the same bootstrap decision and records that repair in `plan.degradations` instead of refusing the batch.
+Every inventory file must occur exactly once in `items`; this is the coverage gate. `propose` produces a coverage-complete bootstrap file with `null` metadata and `unknown` version kinds; edit it in place after evidence recovery.
 
 Optional `settings` keys used by `archive` and naming fallbacks: `retention` (save period) and `permission_scope`.
 
@@ -62,13 +62,13 @@ Optional `settings` keys used by `archive` and naming fallbacks: `retention` (sa
 ## Dispositions
 
 - `organize`: copy the source into the structured library and index it.
-- `exact_duplicate`: do not copy; record it against `canonical_source_path`. The planner accepts the claim only when SHA-256 values are identical; otherwise it records the file as an independent `organize` copy and discloses the repair.
+- `exact_duplicate`: do not copy; record it against `canonical_source_path`. The planner requires identical SHA-256 values.
 - `quarantine`: copy into `library/quarantine/...`, index the known facts, and leave unknown fields null.
 - `skip`: perform no copy, but retain the reason in the operation log. Use for explicitly out-of-scope files, never to hide a parsing failure.
 
 ## Evidence rules
 
-Any non-null `title`, `authors`, `year`, `doi`, or `journal` should have an evidence entry naming that field. If it does not, the value is still emitted, flagged in `reconciliation.json` (reason: accepted without a locatable evidence entry) and listed in `plan.degradations`; it is never presented as verified. Extraction candidates in `inventory.json` are hints only. A filename is evidence only if the case explicitly authorizes filename-based metadata. Administrative notes can establish version or alias relations but cannot invent publisher metadata. When structured metadata comes from `case.json`, use a JSON-pointer locator such as `/metadata/0/title`; when it comes from a note, use a line or comment locator.
+Any non-null `title`, `authors`, `year`, `doi`, or `journal` requires an evidence entry naming that field. Extraction candidates in `inventory.json` are hints only. A filename is evidence only if the case explicitly authorizes filename-based metadata. Administrative notes can establish version or alias relations but cannot invent publisher metadata. When structured metadata comes from `case.json`, use a JSON-pointer locator such as `/metadata/0/title`; when it comes from a note, use a line or comment locator.
 
 Missing values remain `null` or empty arrays. Do not use plausible substitutions. Normalize DOI case/spacing, but do not change names, titles, years, or aliases to make a filename look cleaner.
 
@@ -83,7 +83,7 @@ Missing values remain `null` or empty arrays. Do not use plausible substitutions
 
 ## Reconciliation (metadata vs extraction hints)
 
-Accepting a field should use the item's `evidence` entry for that field; an accepted value without one is emitted and flagged rather than dropped. `apply` writes `reconciliation.json`, one record per document and metadata field, with:
+Accepting a field requires the item's `evidence` entry for that field. `apply` writes `reconciliation.json`, one record per document and metadata field, with:
 
 - `hint_values`: values the scanner saw in the extraction (or empty);
 - `accepted_value`: the evidence-backed fact or `null`;
@@ -100,6 +100,10 @@ The scanner also records file-name candidates under `file_annotations[source_pat
 
 ## Archive package
 
+### Name normalization
+
+The destination path is generated deterministically from accepted metadata: `<project>/<document_type>/<year>/<first-author>_<year>_<title>__<version-kind><ext>`, NFKC-normalized, with `/ \\ : * ? " < > |` and control characters replaced by `-`, whitespace collapsed to `-`, runs of `-` collapsed, and each segment length-capped. Missing values use visible fallback tokens (`unassigned`, `unknown-type`, `n.d.`, `untitled-<hash8>`, `unknown-author`, `unknown`). Two files that normalize to the same destination never overwrite each other: the second keeps a `__<sha256:8>` suffix. `naming.json` reports, per delivered file, the recomputed template path, whether the delivered path matches it, any collision suffix, the fallback tokens and the rules applied; the original name stays in the inventory and provenance records.
+
 `archive` writes `archive_manifest.json`, a deterministic `archive.tar`, and `archive_summary.json` (member count, verified member count, archive SHA-256, status). Each manifest member records its source paths, SHA-256, size, retention/save period, permission scope, and origin. The tar is re-read and every member hash is re-verified; a mismatch is a reported failure, not a silent success.
 
 ## Content-completeness artifacts
@@ -111,9 +115,10 @@ The scanner also records file-name candidates under `file_annotations[source_pat
 - `large_files.json` — files at/above the threshold with extraction status and a bounded-extraction flag;
 - `empty_directories.json` — empty/effectively-empty source directories as cleanup candidates (originals are never deleted);
 - `archive_members.json` — bounded read-only member inventories for `.zip`/`.tar`/`.tar.*`/`.gz` containers;
-- `filename_hints.json` — file-name metadata hints and their match status.
+- `filename_hints.json` — file-name metadata hints and their match status;
+- `naming.json` — rule-by-rule destination-name normalization.
 
-These are additive: they never rewrite `catalog.jsonl`, `provenance.json`, `reconciliation.json`, `version_chains.json` or the frozen plan.
+These are additive: they never rewrite `catalog.jsonl`, `provenance.json`, `reconciliation.json`, `version_chains.json` or the frozen plan. `apply_summary.json` likewise adds only the `resume` and `storage` records.
 
 ## Naming fallback
 

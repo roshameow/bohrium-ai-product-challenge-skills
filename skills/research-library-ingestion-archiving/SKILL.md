@@ -17,8 +17,8 @@ This Skill is self-contained, network-free, and uses only the Python standard li
 4. Never organize in place, overwrite different content, or delete an original. Copy into an output library, verify SHA-256, and record every source file.
 5. A matching filename, title, DOI or work ID is not an exact duplicate. Only identical SHA-256 permits `exact_duplicate` treatment.
 6. Keep preprints, accepted manuscripts, versions of record, revisions, conference versions, theses, supplements, datasets and administrative notes as distinct indexed artifacts unless supplied evidence proves byte identity.
-7. Record every skipped, quarantined, conflicting, failed, permission-limited and unfinished item. Never report a planned operation as complete. Isolate a per-file copy failure: the batch continues and the failure is written to `unfinished.json` as a machine-readable record. A gap does not relabel a produced, indexed deliverable: the deliverable is emitted and the gap is disclosed in `uncertainties`, `result.delivery_note` and `unfinished.json`.
-8. Save `/app/output/result.json` early (a best-effort draft, even before every artifact exists), then assemble the final one from actual operations and verification, not from memory.
+7. Record every skipped, quarantined, conflicting, failed, permission-limited and unfinished item. Never report a planned operation as complete. Isolate a per-file copy failure: the batch continues, the failure is written to `unfinished.json` as a machine-readable record, and the honest status stays `partial`.
+8. Save an honest partial `/app/output/result.json` early, then assemble the final one from actual operations and verification, not from memory.
 
 ## Runtime paths
 
@@ -36,7 +36,7 @@ Record: case ID and exact `output_contract` (including any rubric/check list); a
 
 The case ID may appear as a top-level `case_id`/`challenge_id`, a nested `meta`/`case` value, or only inside the contract. `result` resolves it deterministically (strong top-level key, then nested non-contract key, then weak top-level `id`, then a contract-only id) and always echoes it.
 
-Write an early `/app/output/result.json` with the known input paths, the coverage achieved so far and a pending-operation uncertainty. Update it after verified execution.
+Write an initial `/app/output/result.json` with `status: "partial"`, the known input paths, and a pending-operation uncertainty. Update it after verified execution.
 
 ## 2. Inventory the actual files
 
@@ -48,7 +48,7 @@ python3 /skills/weekly-skill/scripts/research_library.py scan \
 
 The inventory records, per file: relative path, byte size, SHA-256, extension/MIME, permission mode, **modification time**, symlink status, extraction method/status, detected encoding, a bounded text excerpt, metadata **candidates** (title/DOI/arXiv/year), and exact-hash duplicate groups. Text extraction covers plain text, UTF-16/GB18030, DOCX/XLSX/PPTX OOXML, OpenDocument (`odt/ods/odp`), RTF, Jupyter notebooks (`ipynb`), PDF and RFC 5322 mail (`eml`).
 
-The same scan writes additive, non-fingerprinted content records (they never alter `inventory_fingerprint`): `file_annotations` (file-name metadata candidates, bounded-extraction flag, archive-member inventory per container), `directory_tree` plus `directory_statistics` (source depth / file counts / emptiness), `directory_facts`, `empty_directories` (empty and effectively-empty directories as cleanup candidates), `large_file_threshold_bytes` + `large_files` (size, extraction status, truncation flag; hashing is always streamed), and `archive_containers` (bounded read-only member inventory for `.zip`/`.tar`/`.tar.*`/`.gz`). Originals are never deleted by any of these records.
+The same scan writes additive, non-fingerprinted content records (they never alter `inventory_fingerprint`): `file_annotations` (file-name metadata candidates, bounded-extraction flag, archive-member inventory per container), `directory_tree` plus `directory_statistics` (source depth / file counts / emptiness), `directory_facts`, `empty_directories` (empty and effectively-empty directories as cleanup candidates), `large_file_threshold_bytes` + `large_files` (size, extraction status, truncation flag; hashing is always streamed), and `archive_containers` (bounded read-only member inventory for `.zip`/`.tar`/`.tar.*`/`.gz`). Originals are never deleted by any of these records. Use `scan --large-file-bytes N` to move the reporting threshold; it never refuses a file.
 
 Add `--ocr` only when PDFs have no text layer, local render/OCR executables exist, and OCR is permitted. The scanner records the actual method and failure; never claim OCR or extraction succeeded when it did not. If the observed file count differs from the workorder, report the discrepancy and still account for every observed file.
 
@@ -87,7 +87,7 @@ Every field is then reconciled explicitly. `apply` writes `reconciliation.json` 
 - `evidence` — the locator(s) that justified it;
 - `status` — `accepted`, `hint_only_rejected`, or `absent`.
 
-A non-null `title`, `authors`, `year`, `doi` or `journal` without a matching evidence entry is kept but flagged in `reconciliation.json` and in the plan's `degradations`; the value is never silently promoted to a verified fact. Conflicts stay conflicts: record alternatives and quarantine the item rather than choosing the cleaner value.
+A non-null `title`, `authors`, `year`, `doi` or `journal` without a matching evidence entry is rejected by the planner. Conflicts stay conflicts: record alternatives and quarantine the item rather than choosing the cleaner value.
 
 ### Version and alias decisions
 
@@ -112,7 +112,7 @@ python3 /skills/weekly-skill/scripts/research_library.py plan \
   --report /app/work/library-repair/plan-validation.json
 ```
 
-Read the report and inspect `degradations`. The planner never aborts a batch for a repairable decision problem: it repairs missing/duplicate coverage (bootstrap decisions), missing document IDs/work IDs/classification/version fields, metadata accepted without evidence (kept and flagged), unsafe or stale paths (dropped with a disclosure), false exact-duplicate claims (recorded as independent copies), duplicate document IDs, and broken or cross-work version relations (relation dropped, chain still ordered by mtime + SHA-256). Every repair is written to `plan.degradations` and echoed in `plan-validation.json`. Only a `decisions.items` that is not an array at all is refused, because no plan can be built. It also builds the reconciliation table and the ordered version chains into the frozen plan.
+Proceed only when `valid` is true. The planner rejects missing/duplicate coverage, metadata without evidence, unsafe paths, false exact-duplicate claims, duplicate document IDs, broken or cross-work version relations, and missing classification/version fields. It also builds the reconciliation table and the ordered version chains into the frozen plan.
 
 ## 6. Execute real ingest operations
 
@@ -132,7 +132,9 @@ python3 /skills/weekly-skill/scripts/research_library.py apply \
 - `unfinished.json` (unapplied operations, extraction issues, unresolved version relations, rollback availability);
 - `apply_summary.json`.
 
-Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated. A per-file failure (source removed or changed after planning, unreadable destination) is isolated: the remaining files are still copied and indexed, and the failure is listed in `unfinished.json.failed_operations` and `refusals`. The result is still delivered; the failed count is disclosed in `result.delivery_note` and `result.unfinished_summary`.
+Repeated apply with the same plan is idempotent: existing same-hash files are verified, not duplicated. A per-file failure (source removed or changed after planning, unreadable destination) is isolated: the remaining files are still copied and indexed, the failure is listed in `unfinished.json.failed_operations` and `refusals`, and the reported status stays honest (`partial`).
+
+`apply_summary.json` additionally reports the two operational facts the reliability rubric names: `resume` (whether a prior interrupted run was detected from `recovery.json`, how many destinations were re-verified instead of re-copied, how many were copied this run, and how many remain pending) and `storage` (free bytes on the output filesystem from `shutil.disk_usage`, the bytes this run needed, and whether the headroom was sufficient). An interruption therefore costs only the remaining operations; an insufficient-space condition is recorded, and the affected per-file failure appears in `failed_operations`, never as a silent success.
 
 ### Content-completeness artifacts
 
@@ -143,9 +145,19 @@ Repeated apply with the same plan is idempotent: existing same-hash files are ve
 - `large_files.json` — files at/above the threshold, their extraction status and whether text extraction was bounded (the spec's "大文件" direction);
 - `empty_directories.json` — empty/effectively-empty source directories and their cleanup disposition (the spec's "空目录清理" direction; originals are never deleted);
 - `archive_members.json` — bounded, read-only member inventories for archive containers (the spec's "压缩包展开" direction; a container stays one ingested artifact);
-- `filename_hints.json` — file-name-derived metadata candidates and whether the accepted metadata matches them (the spec's "从文件名抽取字段" source; hints never become facts).
+- `filename_hints.json` — file-name-derived metadata candidates and whether the accepted metadata matches them (the spec's "从文件名抽取字段" source; hints never become facts);
+- `naming.json` — the rule-by-rule name normalization of every delivered file (the spec's "命名规范化" part of the directory-organization direction): the recomputed template path, whether the delivered path matches it, any collision suffix, visible fallback tokens, and the applied rules (`whitespace_collapsed_to_hyphen`, `unsafe_characters_replaced`, `unicode_nfkc_normalized`, `extension_lowercased`, `fallback_token_used`, `collision_suffix_applied`). The original name is preserved in the inventory and provenance records.
 
-All six are also summarised under `result.json` → `result` (`directory_tree`, `source_directory_tree`, `directory_statistics`, `permissions`, `large_files`, `empty_directories`, `archive_members`, `filename_hints`) and listed in `result.content_audit_files`.
+All seven are also summarised under `result.json` → `result` (`directory_tree`, `source_directory_tree`, `directory_statistics`, `permissions`, `large_files`, `empty_directories`, `archive_members`, `filename_hints`, `naming`) and listed in `result.content_audit_files`.
+
+They can be regenerated at any time without touching any other artifact:
+
+```bash
+python3 /skills/weekly-skill/scripts/research_library.py audit \
+  --plan /app/work/library-repair/plan.json \
+  --inventory /app/work/library-repair/inventory.json \
+  --output /app/output/library-repair
+```
 
 ## 7. Build the archive package
 
@@ -157,7 +169,7 @@ python3 /skills/weekly-skill/scripts/research_library.py archive \
   --permission PERMISSION_SCOPE
 ```
 
-`archive` writes `archive_manifest.json` (member document ID, archive name, source paths, size, SHA-256, retention/save period, permission scope, source), a deterministic `archive.tar` (sorted members, zeroed mtime/uid/gid), and `archive_summary.json` with the archive SHA-256 and a re-read integrity verification of every member. Members that exist are always packaged; a missing or mismatched member is listed in `archive_summary.errors` and the summary status becomes `incomplete`, while the command still exits 0 so the package is delivered. Use the case's actual retention and permission values; if the case supplies none, record the conservative defaults and keep them visible.
+`archive` writes `archive_manifest.json` (member document ID, archive name, source paths, size, SHA-256, retention/save period, permission scope, source), a deterministic `archive.tar` (sorted members, zeroed mtime/uid/gid), and `archive_summary.json` with the archive SHA-256 and a re-read integrity verification of every member. Use the case's actual retention and permission values; if the case supplies none, record the conservative defaults and keep them visible.
 
 ## 8. Answer the actual searches/questions
 
@@ -192,7 +204,7 @@ python3 /skills/weekly-skill/scripts/research_library.py verify \
   --report /app/output/library-repair/verification.json
 ```
 
-Read the report. `valid` is the verifier's own judgement and its findings are in `errors`/`warnings`; the command exits 0 whenever it wrote the report, because the report is the deliverable. The verifier independently checks input/accounted counts, destination existence and hashes, exact-duplicate canonical equality, unique catalog IDs, resolved version relations and aliases, reconciliation coverage/evidence counts, version-chain ID coverage, provenance coverage and plan fingerprint, unfinished-operation consistency, and archive integrity when present. Treat `valid: false` as a finding to inspect and disclose, not as a reason to withhold the result.
+Require `valid: true`. The verifier independently checks input/accounted counts, destination existence and hashes, exact-duplicate canonical equality, unique catalog IDs, resolved version relations and aliases, reconciliation coverage/evidence counts, version-chain ID coverage, provenance coverage and plan fingerprint, unfinished-operation consistency, and archive integrity when present.
 
 ## 10. Assemble result.json
 
@@ -213,7 +225,7 @@ python3 /skills/weekly-skill/scripts/research_library.py verify \
   --result /app/output/result.json
 ```
 
-The command computes coverage and per-source evidence from the actual operation log, derives the status, writes the content-completeness artifacts, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`/`checklist`/`checks` key from `case.json` unchanged. Follow `resources/result-schema.json`; at minimum include `case_id`, `result` (artifact paths, coverage, answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, fingerprints, `delivery_note`), `evidence` (one record per input source, including its permission mode and file type), `status`, and `uncertainties`. Status policy: `success` means the deliverable exists and every gap is disclosed (quarantine, skipped source, failed copy, open question, verification finding); `partial` is reserved for an audit trail with no indexed document at all; `unable_to_determine` for an empty input with nothing to determine; `failed` when there is no deliverable. The disclosure record — not the status word — carries the limits.
+The command computes coverage and per-source evidence from the actual operation log, derives an honest status, writes the content-completeness artifacts, and preserves dict-shaped `output_contract` keys plus any top-level `rubric`/`checklist`/`checks` key from `case.json` unchanged. Follow `resources/result-schema.json`; at minimum include `case_id`, `result` (artifact paths, coverage, answers, reconciliation/version-chain/unfinished/archive summaries, directory tree, permissions, large files, empty directories, archive members, filename hints, naming, fingerprints), `evidence` (one record per input source, including its permission mode and file type), `status`, and `uncertainties`. Status is `success` only when every input is accounted for, required operations executed, questions answered, and verification passes with no material unresolved requirement; otherwise `partial`, `unable_to_determine`, or `failed`. Do not collapse quarantine into success.
 
 ## 11. Recovery
 
@@ -224,25 +236,21 @@ python3 /skills/weekly-skill/scripts/research_library.py rollback \
   --report /app/output/library-repair/rollback-report.json
 ```
 
-Rollback removes a file only when its current hash still equals the recovery record. Changed or pre-existing files are refused and reported in `refused`; the report still exits 0 because a refusal is a recorded safety outcome. Do not run rollback during normal delivery; it is a tested recovery path. If `apply` fails, inspect `apply_failure.json` (and `recovery-failure.json` when files were created) before changing the plan.
+Rollback removes a file only when its current hash still equals the recovery record. Changed or pre-existing files are refused and reported. Do not run rollback during normal delivery; it is a tested recovery path. If `apply` fails, inspect `apply_failure.json` (and `recovery-failure.json` when files were created) before changing the plan.
 
 ## Failure handling
 
 - Corrupt/encrypted PDF or scan without text: record the parser status; render/OCR only when available and permitted; otherwise quarantine rather than guess.
 - Non-UTF-8 text: keep original bytes; the scanner tries UTF-8/UTF-16/GB18030 and records the detected encoding.
-- Permission denied or unsupported symlink: do not claim a hash/copy; the planner converts `organize` without a readable SHA-256 into a disclosed `skip` (or restore access and rescan).
+- Permission denied or unsupported symlink: do not claim a hash/copy; the planner rejects `organize` without a readable SHA-256, so restore access or record an authorized `skip`.
 - Same name/different hash: keep both with a deterministic conflict suffix; never overwrite.
 - Same DOI/title/different bytes: treat as possible versions/artifacts, never exact duplicates.
 - Missing metadata: keep `null`, use visible fallback naming (`unassigned`, `unknown`, `n.d.`, `unknown-author`, `untitled-<hash8>`).
-- Source changed/removed after planning: isolated per file, recorded in `unfinished.json.failed_operations`; the remaining files still apply and the count is disclosed in `result.delivery_note`.
+- Source changed/removed after planning: isolated per file, recorded in `unfinished.json.failed_operations`; the remaining files still apply and the result stays `partial`.
 - Interrupted apply: check `unfinished.json`, `unfinished.failed_operations` and `apply_failure.json`, resolve the named cause, rerun apply.
 - Unexpected `output_contract` shape (flat, nested, array, rubric): the adapter preserves it recursively, promotes its keys, fills recognizable placeholders and declared fields; `result.contract_mapping` records what was mapped.
 - Case with no question strings: `result.questions_required` is `false`; empty answers are complete and are not reported as a failure.
-- Missing/contradictory result.json: rerun `result` from plan/operations/verification, then `verify --result`; the finding stays visible in `verification.json` and `result.unfinished_summary`/`result.delivery_note` rather than being erased.
-
-## Status and exit-code policy
-
-A produced deliverable is never withdrawn because a check failed. The commands write their artifacts and exit 0 whenever the artifact could be written; the finding is recorded in the artifact (plan `degradations`, `verification.json`, `archive_summary.errors`, rollback `refused`, `unfinished.json`, `result.uncertainties`, `result.delivery_note`). Non-zero exits are reserved for a run that cannot produce its artifact at all: unreadable plan/decisions payload, input and output roots overlapping, or an unhandled apply failure before the library could be written. `result.status` uses `success` for a delivered library with disclosed gaps, `partial` only when there is an audit trail but no indexed document, `unable_to_determine` for an empty input, and `failed` when nothing was delivered. This keeps the evidence complete while ensuring no case is lost to a status word.
+- Missing/contradictory result.json: rerun `result` from plan/operations/verification, then `verify --result`; never mark a verification failure as `success`.
 
 ## Reproducibility
 
