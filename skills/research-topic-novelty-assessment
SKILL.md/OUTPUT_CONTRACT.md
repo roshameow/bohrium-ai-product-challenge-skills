@@ -62,14 +62,15 @@ every field of the case's own `output_contract`.
 `prepare` generates this file with engine-derived values. Editing is optional:
 an empty or absent field keeps the derived value. Omitting `expected_conclusion`
 or `falsification_conditions` is honest when the case does not state them — the
-question is then `partial` with those components listed as missing.
+question is then `partial` in `status.components` with those components listed
+as missing, while the assessment itself is still delivered.
 
 ## 2. `result.json` — canonical fields
 
 | Field | Type | Meaning |
 |---|---|---|
 | `case_id` | string | verbatim from the case |
-| `status` | object or string | per-component states, reasons, unmapped contract fields |
+| `status` | object or string | per-component states, advisories, state note, unmapped contract fields |
 | `status_detail` | object | always the full status object, even if a contract declares `status` as a string |
 | `summary` | object | classification, counts, feasibility, confidence |
 | `research_question` | object | the five components, missing components, ambiguities, derivation |
@@ -104,7 +105,10 @@ question is then `partial` with those components listed as missing.
     "contract_mapping": "complete|partial"
   },
   "reasons": [{"component": "…", "state": "…", "reason": "…"}],
+  "advisories": [{"component": "…", "state": "…", "reason": "…"}],
+  "state_note": "assessment delivered in full; N component(s) …",
   "unmapped_contract_fields": ["…"],
+  "underivable_required_fields": [],
   "corpus_sufficient": true
 }
 ```
@@ -134,7 +138,11 @@ question is then `partial` with those components listed as missing.
 
 `location.char_start` is the offset of `quote` inside the source's normalised
 text (`sources.source_text`). `validate` re-reads the source and checks the
-exact slice; a fabricated quote or a wrong offset is a validation failure.
+exact slice. A fabricated quote or a wrong offset is reported as a
+non-blocking **advisory** (`validate_advisories`, printed as `WARN:`) — it
+never makes the delivered result unusable. Only a structurally unreadable
+`result.json` (missing, not an object, wrong `case_id`, no valid
+`status.state`, a contract field absent from the file) fails `validate`.
 
 ## 3. Contract adaptation
 
@@ -159,8 +167,11 @@ table (`research_question`, `prior_art`, `novelty`, `feasibility`,
 `evidence`, `研究问题`, `创新性`, `可行性`, …) → token overlap ≥ 0.5. Values are
 coerced to the declared type (`string`, `number`, `integer`, `boolean`,
 `array`, `object`); a failed coercion yields `null`, never a silently wrong
-type. A `status` declared as a string receives the state (`complete` /
-`partial` / `refused`), not a JSON dump.
+type, and is recorded in `contract_mapping.mapping`. A required field left
+`null` is listed in `status.unmapped_contract_fields` and disclosed in
+`status.advisories`; only a required **numeric/boolean** field that no evidence
+can derive leaves `status.state = "partial"`. A `status` declared as a string
+receives the state (`complete` / `partial` / `refused`), not a JSON dump.
 
 If the case declares no contract, the documented default shape is used: the 19
 canonical fields listed above.

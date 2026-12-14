@@ -11,7 +11,7 @@ supplied corpus already report, and what exactly is left?**
 | `incremental` | the mechanism exists, the contribution is a new dataset, evaluation or application | band covered (after downgrade) with differences only on data/evaluation/conclusion; a data-type claim with a closely related resource also lands here |
 | `scenario_transfer` | only the application setting changes | the closest work shares the method but targets another setting |
 | `substantive` | a new combination, or a component absent from the corpus | core gap ≥ 2 elements, or uncovered weight ≥ 0.30, with ≥ 4 sources |
-| `undetermined` | the corpus cannot decide | thin corpus, partial overlap without a core gap, absolute-first language, or no retrieval hit |
+| `undetermined` | the corpus cannot decide | too few sources for a substantive call, partial overlap without a core gap, absolute-first language, or no retrieval hit |
 
 Subtypes for `substantive`:
 

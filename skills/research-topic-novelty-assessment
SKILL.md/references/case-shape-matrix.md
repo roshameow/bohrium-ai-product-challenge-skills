@@ -14,17 +14,17 @@ No organizer case is used.
 | 6 | `json_docs_list_contract` | JSON array of documents, list-of-specs contract | three JSON sources, contract shape `list_of_specs` |
 | 7 | `chinese_case` | Chinese idea, claims, corpus and contract field names | CJK bigram retrieval, claims assessed, Chinese fields mapped |
 | 8 | `empty_input` | empty input directory | `status = refused`, novelty `refused`, reason recorded |
-| 9 | `thin_corpus` | one source | novelty `undetermined`, `status = partial`, `corpus_sufficient = false` |
+| 9 | `thin_corpus` | one source | claimed verdict kept, `status = complete`, `corpus_sufficient = false` + thin-corpus caveat |
 | 10 | `absolute_claim` | "first … nobody has ever" | verdict `undetermined`, `absolute_novelty_refused = ["C1"]` |
 | 11 | `nested_schema_status` | contract under `schema`, status as string | nested schema unwrapped, status string is the state |
 | 12 | `free_text_contract` | contract as a prose string | field names parsed from text |
 | 13 | `spec_override` | Agent-authored `spec.json` | spec claims/premises used, status `complete` |
-| 14 | `malformed_files` | broken JSON, binary junk, empty file | exceptions recorded, honest `partial`/`refused` |
+| 14 | `malformed_files` | broken JSON, binary junk, empty file | exceptions recorded, read files still assessed |
 | 15 | `duplicate_sources` | three identical sources + one other | all indexed, identical sha1, no crash |
 | 16 | `offtopic_only` | four unrelated sources | distant sources excluded with reason, novelty `undetermined` |
 | 17 | `no_contract` | no contract declared | documented default shape, all 19 canonical fields |
-| 18 | `optional_contract` | contract with only optional fields | unmapped optional field does not force partial |
-| 19 | `unmappable_required` | required field with no possible source | field null, listed unmapped, `status = partial` |
+| 18 | `optional_contract` | contract with only optional fields | unmapped optional field does not downgrade |
+| 19 | `unmappable_required` | required field with no possible source | field null, listed unmapped, disclosed as an advisory; `status = complete` |
 | 20 | `long_corpus` | 12 sources × 6 sections | evidence rows produced, usable status, locators valid |
 | 21 | `task_md_idea` | case.json has no idea; the question lives in task.md | question derived, pointer `task.md:case_question` |
 | 22 | `required_list_contract` | contract as `required` list + `types` map | required fields mapped, typed array filled |

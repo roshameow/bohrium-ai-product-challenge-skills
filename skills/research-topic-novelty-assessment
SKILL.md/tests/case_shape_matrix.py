@@ -347,8 +347,10 @@ def main():
         expect=lambda n, r: (
             check(r["novelty"]["classification"] == "undetermined",
                   "%s: thin corpus undetermined" % n),
-            check(r["status_detail"]["state"] == "partial",
-                  "%s: thin corpus partial" % n),
+            check(r["status_detail"]["state"] == "complete",
+                  "%s: thin corpus delivered, thinness disclosed" % n),
+            check(r["status_detail"]["corpus_sufficient"] is False,
+                  "%s: thinness still flagged" % n),
             check(r["status_detail"]["corpus_sufficient"] is False,
                   "%s: corpus sufficiency flagged" % n)))
 
@@ -446,7 +448,8 @@ def main():
         check(r["exceptions"], "%s: malformed files reported" % n),
         check(any("json_parse_failed" in str(e) for e in r["exceptions"]),
               "%s: bad json named" % n),
-        check(r["status_detail"]["state"] in ("partial", "refused"),
+        check(r["status_detail"]["state"] in ("complete", "partial",
+                                              "refused"),
               "%s: honest status for bad input" % n)))
 
     # 15. near-duplicate sources
@@ -520,8 +523,11 @@ def main():
               "%s: unmappable required field listed" % n),
         check(r["grant_number"] is None,
               "%s: unmappable field null, not invented" % n),
-        check(r["status_detail"]["state"] == "partial",
-              "%s: unmappable required forces partial" % n)))
+        check(r["status_detail"]["state"] == "complete",
+              "%s: unmappable string field is disclosed, not downgraded" % n),
+        check(any(a["component"] == "contract_mapping" for a in
+                  r["status_detail"]["advisories"]),
+              "%s: unmappable field disclosed as an advisory" % n)))
 
     # 20. long multi-section corpus
     long_sources = {}

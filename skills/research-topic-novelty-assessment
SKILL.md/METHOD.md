@@ -97,9 +97,13 @@ non-covered claim is `undetermined` with the reason "unrelated material cannot
 support a novelty statement". This is what stops an unrelated corpus — one that
 merely shares the words "graph" or "model" — from being read as a research gap.
 
-Overall classification: `refused` (no corpus) → `undetermined` (thin corpus) →
-`substantive` (any substantive claim) → `incremental` → `not_novel` →
-`undetermined`. Confidence is `moderate` only with ≥ 8 sources, a decided
+Overall classification follows the per-claim verdicts: `refused` (no readable
+corpus) → `substantive` (any substantive claim) → `incremental` → `not_novel` →
+`undetermined`. A corpus below `min_sources` cannot yield `substantive` (the
+per-claim gate enforces this); for a *decided* claim verdict it no longer
+overrides the headline result, it is recorded as `novelty.corpus_bound`
+(`sufficient: false` + caveat), appended to `novelty.reason`, and the confidence
+stays `low`. Confidence is `moderate` only with ≥ 8 sources, a decided
 classification and ≤ 2 conflict passages; otherwise `low`.
 
 ## 5. Conflicts and gaps
@@ -139,21 +143,31 @@ premise is `confirmed_limitation`/qualified/unverified or any premise is not
 supported; `feasible_as_stated` when all are supported; `undetermined` when the
 case states no preconditions.
 
-## 7. Refusal policy
+## 7. Best-effort delivery and refusal policy
 
-The engine refuses rather than guesses when:
+The engine never guesses, and it never withholds a produced answer behind a
+lowered status. A well-formed assessment is delivered with
+`status.state = "complete"`; every shortfall is disclosed in
+`status.components`, `status.advisories` (alias `status.reasons`) and
+`status.state_note`:
 
-- no readable source or passage exists → `status = refused`;
-- fewer than `min_sources` (default 4) sources exist → novelty
-  `undetermined`, status `partial`;
-- the idea or any claim is absent → named exception;
-- a research question is missing components → question `partial`;
-- a claim uses absolute-first language → `undetermined` + refusal record;
-- the engine itself fails → `status = refused` with the exception, and no
-  invented fields.
+- fewer than `min_sources` (default 4) sources → decided claim verdicts kept,
+  thinness disclosed in `novelty.corpus_bound` + a caveat in the reason;
+- the idea or any claim is absent → named exception, result still delivered;
+- a research question is missing components → question `partial`, disclosed;
+- a claim uses absolute-first language → verdict `undetermined` + refusal record;
+- a required string/object/array contract field has no evidence → `null`,
+  listed in `status.unmapped_contract_fields`, disclosed as an advisory;
+- an authored `spec.json` makes the engine fail → the assessment is re-derived
+  from the case text and the ignored spec is named in `exceptions`.
 
-All refusals are machine-readable in `status.components`, `status.reasons` and
-`exceptions`.
+Two states remain downgrades:
+
+- `status = "partial"` — a required numeric/boolean contract field cannot be
+  derived (nothing is invented to satisfy it);
+- `status = "refused"` — no assessment exists at all (unreadable input, or a
+  corpus with no readable source/passage). A refused run still writes all four
+  artifacts and still exits 0.
 
 ## 8. Determinism
 

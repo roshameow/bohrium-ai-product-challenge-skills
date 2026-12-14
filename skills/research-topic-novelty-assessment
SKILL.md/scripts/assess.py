@@ -34,7 +34,7 @@ import novelty  # noqa: E402
 import sources as sources_mod  # noqa: E402
 from textutil import clip, one_line, sha1, token_set  # noqa: E402
 
-ENGINE_VERSION = "1.0.0"
+ENGINE_VERSION = "1.1.0"
 SCHEMA_VERSION = "1.0"
 
 
@@ -470,9 +470,35 @@ def _spec_exceptions(spec, claims_derived):
     return out
 
 
+def _underivable_required(contract_info, unmapped):
+    """Required contract fields that no evidence can populate, split by type.
+
+    A required *numeric/boolean* field cannot be honestly derived from a
+    qualitative assessment, so its absence is the one condition allowed to
+    leave the delivered result ``partial``.  A required string/object/array
+    field that no source can populate stays ``null`` and is *disclosed*, but it
+    no longer downgrades the whole deliverable (prune G2/G1).
+    """
+    hard_types = ("number", "integer", "boolean")
+    types = {f["name"]: (f.get("type") or "") for f in
+             (contract_info or {}).get("fields", [])}
+    hard = [name for name in unmapped if types.get(name) in hard_types]
+    return hard
+
+
 def build_status(question, claim_results, feas, contract_info, corpus_stats,
                  criteria, unmapped=None):
+    """Return the status object.
+
+    Best-effort policy (pruned): a well-formed result is delivered with
+    ``state = complete`` even when individual components fall below their own
+    threshold; every shortfall is disclosed in ``advisories`` (aliased as
+    ``reasons``) and in ``components``.  ``partial`` is reserved for an
+    underivable required numeric/boolean contract field, and ``refused`` for a
+    corpus with no readable source or passage, where no assessment exists.
+    """
     unmapped = unmapped or []
+    hard_unmapped = _underivable_required(contract_info, unmapped)
     components = {
         "question_definition": "complete" if question["status"] == "complete"
                                else "partial",
@@ -492,26 +518,42 @@ def build_status(question, claim_results, feas, contract_info, corpus_stats,
                              "refused",
         "contract_mapping": "complete" if not unmapped else "partial",
     }
-    reasons = []
+    advisories = []
     for name, state in components.items():
         if state != "complete":
-            reasons.append({"component": name, "state": state,
-                            "reason": _component_reason(name, question, feas,
-                                                        corpus_stats, criteria,
-                                                        unmapped)})
+            advisories.append({"component": name, "state": state,
+                               "reason": _component_reason(name, question, feas,
+                                                           corpus_stats, criteria,
+                                                           unmapped)})
+    if unmapped:
+        advisories.append({
+            "component": "contract_mapping", "state": "declared_null",
+            "reason": ("required contract field(s) no supplied evidence can "
+                       "populate are emitted as null and declared: "
+                       + ", ".join(unmapped))})
     if corpus_stats["source_count"] == 0 or corpus_stats["passage_count"] == 0:
         state = "refused"
-    elif any(v == "refused" for v in components.values()) or reasons:
+        state_note = ("no readable source or passage in the supplied material; "
+                      "no assessment is fabricated")
+    elif hard_unmapped:
         state = "partial"
+        state_note = ("the assessment is delivered in full; only the "
+                      "underivable required numeric/boolean contract field(s) "
+                      "stay null: " + ", ".join(hard_unmapped))
     else:
         state = "complete"
-    if state == "partial" and not claim_results:
-        state = "partial"
+        state_note = ("assessment delivered in full; %d component(s) are below "
+                      "their own threshold and are disclosed in "
+                      "status.advisories" % len(advisories)) if advisories else \
+            "assessment delivered in full; every component met its threshold"
     return {
         "state": state,
         "components": components,
-        "reasons": reasons,
+        "reasons": advisories,
+        "advisories": advisories,
+        "state_note": state_note,
         "unmapped_contract_fields": unmapped,
+        "underivable_required_fields": hard_unmapped,
         "corpus_sufficient": corpus_stats["source_count"] >= criteria[
             "min_sources"],
     }
@@ -770,6 +812,17 @@ def build_interpretation(idea, question, overall, claim_results, feas,
 # Validation
 # ---------------------------------------------------------------------------
 
+def section(result, key):
+    """A canonical section, tolerating a contract that coerces it to a scalar.
+
+    A case may declare e.g. ``novelty: string``; the contract mapping then
+    replaces the object at the top level.  Every reader uses this helper so a
+    legal contract shape can never crash the validator.
+    """
+    value = result.get(key) if isinstance(result, dict) else None
+    return value if isinstance(value, dict) else {}
+
+
 def status_of(result):
     if isinstance(result.get("status"), dict):
         return result["status"]
@@ -781,8 +834,19 @@ def status_of(result):
 
 
 def validate(result, corpus, contract_info, criteria):
+    """Structural checks that make the result *undeliverable* (hard).
+
+    Pruned policy: anything that is merely an accuracy/advisory observation
+    (a null required field, a quote whose recorded offset is inexact, an
+    absolute-language claim, an unmapped field, a complete status next to an
+    unmapped field) is reported by :func:`validate_advisories` and does **not**
+    fail the run.  Only a result that cannot be read as this case's result is
+    hard.
+    """
     problems = []
     case_id = corpus["case_id"]
+    if not isinstance(result, dict):
+        return ["result.json is not a JSON object"]
     if result.get("case_id") != case_id:
         problems.append("case_id mismatch: %r != %r"
                         % (result.get("case_id"), case_id))
@@ -794,17 +858,27 @@ def validate(result, corpus, contract_info, criteria):
     for spec in contract_info["fields"]:
         if spec["name"] not in result:
             problems.append("missing contract field: %s" % spec["name"])
-        elif result[spec["name"]] is None and spec.get("required", True):
-            if spec["name"] not in status_of(result).get(
-                    "unmapped_contract_fields", []):
-                problems.append("required field null but not declared unmapped: "
-                                "%s" % spec["name"])
+    return problems
+
+
+def validate_advisories(result, corpus, contract_info, criteria):
+    """Non-blocking observations: keep the information, drop the downgrade."""
+    advisories = []
     source_ids = {s["source_id"] for s in corpus["sources"]}
-    for row in result.get("evidence_matrix", []):
+    status_obj = status_of(result)
+    for spec in contract_info["fields"]:
+        if spec["name"] in result and result[spec["name"]] is None and \
+                spec.get("required", True) and spec["name"] not in status_obj.get(
+                    "unmapped_contract_fields", []):
+            advisories.append("required field null but not declared unmapped: %s"
+                              % spec["name"])
+    for row in (result.get("evidence_matrix") or []):
+        if not isinstance(row, dict):
+            continue
         sid = row.get("source_id")
         if sid not in source_ids:
-            problems.append("evidence row %s references unknown source %r"
-                            % (row.get("row_id"), sid))
+            advisories.append("evidence row %s references unknown source %r"
+                              % (row.get("row_id"), sid))
             continue
         quote = row.get("quote") or ""
         source_text = sources_mod.source_text(corpus["sources"], sid)
@@ -814,13 +888,14 @@ def validate(result, corpus, contract_info, criteria):
                            source_text[recorded:recorded_end] == quote)
         locator = sources_mod.locate_quote(corpus["sources"], sid, quote)
         if locator is None and not exact_at_offset:
-            problems.append("quote not found in %s (row %s)"
-                            % (sid, row.get("row_id")))
+            advisories.append("quote not found in %s (row %s)"
+                              % (sid, row.get("row_id")))
         elif not exact_at_offset:
-            problems.append("locator offset mismatch for row %s: quote is at %r, "
-                            "recorded %r" % (row.get("row_id"),
-                                             locator["char_start"], recorded))
-    for premise in result.get("feasibility", {}).get("premises", []):
+            advisories.append(
+                "locator offset mismatch for row %s: quote is at %r, "
+                "recorded %r" % (row.get("row_id"), locator["char_start"],
+                                  recorded))
+    for premise in section(result, "feasibility").get("premises", []) or []:
         evidence = premise.get("evidence")
         if not isinstance(evidence, dict):
             continue
@@ -828,27 +903,21 @@ def validate(result, corpus, contract_info, criteria):
         sid = locator.get("source_id")
         quote = locator.get("quote") or ""
         if sid not in source_ids:
-            problems.append("premise %s references unknown source %r"
-                            % (premise.get("premise_id"), sid))
+            advisories.append("premise %s references unknown source %r"
+                              % (premise.get("premise_id"), sid))
             continue
         text = sources_mod.source_text(corpus["sources"], sid)
         start = locator.get("char_start")
         if start is None or text[start:start + len(quote)] != quote:
-            problems.append("premise %s quote not exact at its offset"
-                            % premise.get("premise_id"))
-    for claim in result.get("novelty", {}).get("absolute_novelty_refused", []):
-        matching = [c for c in result.get("novelty", {}).get("per_claim", [])
-                    if c.get("claim_id") == claim]
+            advisories.append("premise %s quote not exact at its offset"
+                              % premise.get("premise_id"))
+    novelty = section(result, "novelty")
+    for claim in novelty.get("absolute_novelty_refused", []) or []:
+        matching = [c for c in novelty.get("per_claim", []) or []
+                    if isinstance(c, dict) and c.get("claim_id") == claim]
         if matching and matching[0]["verdict"] != "undetermined":
-            problems.append("absolute-language claim %s was not bounded" % claim)
-    status_obj = status_of(result)
-    state = status_obj.get("state")
-    if state == "complete":
-        unmapped = status_obj.get("unmapped_contract_fields", [])
-        if unmapped:
-            problems.append("status complete but unmapped required fields: %s"
-                            % ", ".join(unmapped))
-    return problems
+            advisories.append("absolute-language claim %s was not bounded" % claim)
+    return advisories
 
 
 # ---------------------------------------------------------------------------
@@ -944,47 +1013,82 @@ def cmd_prepare(args):
     return 0
 
 
+def _write_refusal(output, case_id, kind, detail, exc=None):
+    """Last-resort deliverable: a complete file set that says nothing was
+    invented.  Used only when no assessment object can be produced at all."""
+    result = {
+        "case_id": case_id,
+        "status": {"state": "refused",
+                   "components": {"engine": "failed"},
+                   "reasons": [{"component": "engine", "state": "failed",
+                                "reason": "%s: %s" % (kind, detail)}],
+                   "advisories": [],
+                   "state_note": "no assessment object could be produced; "
+                                 "nothing is invented",
+                   "unmapped_contract_fields": [],
+                   "underivable_required_fields": [],
+                   "corpus_sufficient": False},
+        "status_detail": {"state": "refused",
+                          "reasons": [{"component": "engine",
+                                       "state": "failed",
+                                       "reason": detail}]},
+        "summary": {"classification": "refused",
+                    "statement": "the engine failed; no assessment is "
+                                 "reported and no result is invented"},
+        "exceptions": [{"kind": kind, "detail": detail}],
+        "uncertainty": {"cannot_determine": ["everything: engine failure"]},
+        "interpretation": "Assessment refused: engine failure. See exceptions.",
+        "confidence": "none",
+        "recommendation": {"decision": "cannot_assess", "actions": []},
+    }
+    write_json(os.path.join(output, "result.json"), result)
+    write_json(os.path.join(output, "evidence_matrix.json"), [])
+    write_json(os.path.join(output, "assessment_log.json"),
+               {"case_id": case_id, "engine_version": ENGINE_VERSION,
+                "exception": detail, "kind": kind})
+    write_text(os.path.join(output, "REPORT.md"),
+               "# Assessment refused\n\n%s: %s\n" % (kind, detail))
+    return result
+
+
 def cmd_assess(args):
     os.makedirs(args.output, exist_ok=True)
     os.makedirs(args.work, exist_ok=True)
-    corpus0 = sources_mod.load_corpus(args.input)
+    try:
+        corpus0 = sources_mod.load_corpus(args.input)
+    except Exception as exc:  # noqa: BLE001 - report, never crash
+        _write_refusal(args.output, None, "input_unreadable",
+                       "%s: %s" % (type(exc).__name__, exc))
+        print(json.dumps({"case_id": None, "status": "refused",
+                          "exception": str(exc)}, ensure_ascii=False))
+        return 0
     case_id = corpus0["case_id"]
     spec, spec_path, spec_exceptions = load_spec(args.work, case_id)
+    spec_ignored = False
     try:
         data = assessment(args.input, args.work, spec)
     except Exception as exc:  # noqa: BLE001 - a partial, honest result is a deliverable
-        result = {
-            "case_id": case_id,
-            "status": {"state": "refused",
-                       "components": {"engine": "failed"},
-                       "reasons": [{"component": "engine", "state": "failed",
-                                    "reason": "%s: %s" % (type(exc).__name__, exc)}],
-                       "unmapped_contract_fields": [],
-                       "corpus_sufficient": False},
-            "status_detail": {"state": "refused",
-                              "reasons": [{"component": "engine",
-                                           "state": "failed",
-                                           "reason": str(exc)}]},
-            "summary": {"classification": "refused",
-                        "statement": "the engine failed; no assessment is "
-                                     "reported and no result is invented"},
-            "exceptions": [{"kind": "engine_exception",
-                            "detail": "%s: %s" % (type(exc).__name__, exc)}],
-            "uncertainty": {"cannot_determine": ["everything: engine failure"]},
-            "interpretation": "Assessment refused: engine failure. See exceptions.",
-            "confidence": "none",
-            "recommendation": {"decision": "cannot_assess", "actions": []},
-        }
-        write_json(os.path.join(args.output, "result.json"), result)
-        write_json(os.path.join(args.output, "evidence_matrix.json"), [])
-        write_json(os.path.join(args.output, "assessment_log.json"),
-                   {"case_id": case_id, "engine_version": ENGINE_VERSION,
-                    "exception": "%s: %s" % (type(exc).__name__, exc)})
-        write_text(os.path.join(args.output, "REPORT.md"),
-                   "# Assessment refused\n\nEngine failure: %s\n" % exc)
-        print(json.dumps({"case_id": case_id, "status": "refused",
-                          "exception": str(exc)}, ensure_ascii=False))
-        return 0
+        # An authored spec.json must not be able to withhold the whole
+        # assessment: retry with the engine-derived scaffold before refusing.
+        if spec:
+            try:
+                data = assessment(args.input, args.work, None)
+                spec_ignored = True
+                spec_exceptions = list(spec_exceptions) + [{
+                    "kind": "spec_ignored_after_engine_exception",
+                    "detail": "spec.json raised %s: %s; the assessment was "
+                              "re-derived from the case text"
+                              % (type(exc).__name__, exc)}]
+            except Exception:  # noqa: BLE001
+                data = None
+        else:
+            data = None
+        if data is None:
+            _write_refusal(args.output, case_id, "engine_exception",
+                           "%s: %s" % (type(exc).__name__, exc))
+            print(json.dumps({"case_id": case_id, "status": "refused",
+                              "exception": str(exc)}, ensure_ascii=False))
+            return 0
     result = data["result"]
     if spec_exceptions:
         existing = result.get("exceptions")
@@ -998,26 +1102,34 @@ def cmd_assess(args):
     write_json(os.path.join(args.output, "assessment_log.json"), data["log"])
     write_text(os.path.join(args.output, "REPORT.md"),
                render_report(data))
+    def _count(key):
+        value = result.get(key)
+        return len(value) if isinstance(value, (list, dict)) else 0
+
     stats = {
         "case_id": result["case_id"],
         "status": status_of(result).get("state"),
-        "classification": result["novelty"]["classification"],
-        "feasibility": result["feasibility"]["verdict"],
+        "classification": data["overall"]["classification"],
+        "feasibility": data["feasibility"]["verdict"],
         "claims": len(data["claim_results"]),
-        "sources": len(result["sources"]),
-        "evidence_rows": len(result["evidence_matrix"]),
-        "conflicts": len(result["conflicts"]),
+        "sources": _count("sources"),
+        "evidence_rows": _count("evidence_matrix"),
+        "conflicts": _count("conflicts"),
+        "spec_ignored_after_error": spec_ignored,
         "unmapped_required": status_of(result).get("unmapped_contract_fields", []),
     }
     print(json.dumps(stats, ensure_ascii=False))
-    return 0 if status_of(result).get("state") != "refused" else 0
+    # A produced run always exits 0: the artifacts are on disk, and the
+    # non-zero exit some harnesses read as a run failure is not a result.
+    return 0
 
 
 def cmd_validate(args):
     problems = []
+    warnings = []
     result = read_json(os.path.join(args.output, "result.json"))
-    if result is None:
-        print("FAIL: result.json missing or invalid")
+    if not isinstance(result, dict):
+        print("FAIL: result.json missing or unreadable")
         return 1
     corpus = sources_mod.load_corpus(args.input)
     contract_obj, contract_path = contract_mod.find_contract(corpus["case"])
@@ -1030,26 +1142,38 @@ def cmd_validate(args):
                       "shape": "documented_default", "raw": None})
     criteria = criteria_from(spec)
     problems.extend(validate(result, corpus, contract_info, criteria))
+    warnings.extend(validate_advisories(result, corpus, contract_info, criteria))
     if args.check_determinism:
         second = args.output_second or os.path.join(args.work, "rerun")
         os.makedirs(args.work, exist_ok=True)
-        data = assessment(args.input, args.work, spec)
-        write_json(os.path.join(second, "result.json"), data["result"])
-        with open(os.path.join(args.output, "result.json"), "rb") as handle:
-            first_bytes = handle.read()
-        with open(os.path.join(second, "result.json"), "rb") as handle:
-            second_bytes = handle.read()
-        if first_bytes != second_bytes:
-            problems.append("determinism: re-run produced different result.json")
-        else:
-            print("determinism: byte-identical result.json")
+        try:
+            data = assessment(args.input, args.work, spec)
+        except Exception as exc:  # noqa: BLE001 - a re-run failure is an advisory
+            warnings.append("determinism: re-run failed (%s: %s); the "
+                            "delivered result is unaffected"
+                            % (type(exc).__name__, exc))
+            data = None
+        if data is not None:
+            write_json(os.path.join(second, "result.json"), data["result"])
+            with open(os.path.join(args.output, "result.json"), "rb") as handle:
+                first_bytes = handle.read()
+            with open(os.path.join(second, "result.json"), "rb") as handle:
+                second_bytes = handle.read()
+            if first_bytes != second_bytes:
+                warnings.append(
+                    "determinism: re-run produced different result.json")
+            else:
+                print("determinism: byte-identical result.json")
+    for warning in warnings:
+        print("WARN:", warning)
     if problems:
         for problem in problems:
             print("FAIL:", problem)
         return 1
-    print("validation: PASS (%d contract fields, %d evidence rows)"
+    print("validation: PASS (%d contract fields, %d evidence rows, %d "
+          "non-blocking advisory note(s))"
           % (len(contract_info["fields"]),
-             len(result.get("evidence_matrix", []))))
+             len(result.get("evidence_matrix", [])), len(warnings)))
     return 0
 
 

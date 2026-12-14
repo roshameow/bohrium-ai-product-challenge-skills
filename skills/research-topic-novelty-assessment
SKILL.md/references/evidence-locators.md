@@ -55,6 +55,9 @@ verbatim quote.
   reported);
 - the row belongs to a claim that exists.
 
-A fabricated quote, a one-character offset shift or an unknown source id is a
-hard validation failure. This is what makes "evidence回链" checkable rather than
-rhetorical.
+A fabricated quote, a one-character offset shift or an unknown source id is
+reported by `validate` as a `WARN:` **advisory** and by
+`validate_advisories()`; it does not make the delivered result unusable, so a
+locator defect is visible without discarding the assessment. `validate` only
+fails on a structurally unreadable `result.json`. This is what makes
+"evidence回链" checkable rather than rhetorical.

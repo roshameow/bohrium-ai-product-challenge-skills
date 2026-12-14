@@ -51,6 +51,9 @@ DOC_KEYS = ("sources", "documents", "papers", "literature", "references",
             "items", "entries")
 RECORD_KEYS = ("records", "extracted_records", "evidence_records",
                "annotations", "notes", "rows", "observations")
+PROPOSAL_KEYS = ("claim", "idea", "novelty", "hypothes", "proposal",
+                 "contribution", "innovation", "question", "objective",
+                 "创新点", "创新性", "研究设想", "研究问题")
 
 TEXT_FIELDS = ("text", "content", "body", "abstract", "full_text", "fulltext",
                "passage", "quote", "summary", "sections", "paragraphs",
@@ -646,6 +649,49 @@ def discover_case_files(input_dir, case):
     return files
 
 
+def _proposal_strings(case):
+    """Text the case declares as its own proposal/claims/idea.
+
+    A record that merely restates the proposal is not prior art.  The rule
+    "the proposal's own claims/idea are never a source" is enforced here for
+    claim-keyed *record* blocks as well as for inline documents, so a
+    self-referential record cannot be read as coverage of the very claim under
+    assessment.
+    """
+    out = []
+
+    def leaves(node, depth=0):
+        if depth > 8:
+            return
+        if isinstance(node, str):
+            yield node
+        elif isinstance(node, dict):
+            for value in node.values():
+                yield from leaves(value, depth + 1)
+        elif isinstance(node, list):
+            for value in node:
+                yield from leaves(value, depth + 1)
+
+    def walk(node, depth=0):
+        if depth > 10:
+            return
+        if isinstance(node, dict):
+            for key, value in node.items():
+                low = str(key).lower()
+                if low in RECORD_KEYS:
+                    continue
+                if any(k in low for k in PROPOSAL_KEYS):
+                    for text in leaves(value):
+                        out.append(normalize(one_line(text)))
+                walk(value, depth + 1)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, depth + 1)
+
+    walk(case)
+    return [text for text in out if len(text) >= 40]
+
+
 def load_corpus(input_dir, case=None):
     """Build the canonical corpus: sources, passages, records and notes."""
     notes = []
@@ -795,6 +841,7 @@ def load_corpus(input_dir, case=None):
     # the proposal's own claims/idea are never a source (that would fabricate
     # coverage of the very claim being assessed)
     by_id = {src["source_id"]: src for src in sources}
+    proposal_text = _proposal_strings(case)
     by_path = {}
     for src in sources:
         path = src.get("path")
@@ -807,6 +854,12 @@ def load_corpus(input_dir, case=None):
             continue
         fields = rec.get("fields", {})
         text = _inline_text(fields)
+        norm_text = normalize(one_line(text))
+        if norm_text and any(norm_text in proposal or proposal in norm_text
+                             for proposal in proposal_text):
+            notes.append("record_is_proposal_text: %s not counted as a source"
+                         % rec["record_id"])
+            continue
         # a record that quotes material already loaded from the named source is
         # an evidence pointer, not a second document: resolving it keeps the
         # source count and every locator consistent with the case's own ids.

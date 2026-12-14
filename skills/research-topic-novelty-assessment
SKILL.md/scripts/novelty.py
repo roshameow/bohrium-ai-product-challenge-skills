@@ -726,6 +726,14 @@ def gaps_from_claims(claim_results, retriever, sources):
 
 
 def overall(novelty_claims, corpus_stats, criteria, conflicts):
+    """Corpus-relative overall classification.
+
+    Pruned policy: the classification follows the per-claim verdicts.  The
+    ``min_sources`` threshold is a *caveat* recorded in ``corpus_bound`` and in
+    the confidence, not an override that erases claim verdicts the engine was
+    able to decide.  The per-claim gate that stops a thin corpus from producing
+    a ``substantive`` verdict stays in :func:`_verdict`.
+    """
     labels = [c["verdict"] for c in novelty_claims]
     sources = corpus_stats["source_count"]
     passages = corpus_stats["passage_count"]
@@ -733,10 +741,6 @@ def overall(novelty_claims, corpus_stats, criteria, conflicts):
         classification = "refused"
         reason = ("no readable source or passage in the supplied material; a "
                   "novelty assessment would be fabricated")
-    elif sources < criteria["min_sources"]:
-        classification = "undetermined"
-        reason = ("only %d readable source(s) supplied (minimum %d for a "
-                  "corpus-relative judgement)" % (sources, criteria["min_sources"]))
     elif "substantive" in labels:
         classification = "substantive"
         reason = ("at least one claim is not covered by any supplied source; "
@@ -751,6 +755,21 @@ def overall(novelty_claims, corpus_stats, criteria, conflicts):
     else:
         classification = "undetermined"
         reason = "the retrieved evidence does not decide the novelty question"
+
+    sufficient = sources >= criteria["min_sources"]
+    if classification == "substantive" and not sufficient:
+        # Rubric invariant kept: a *substantive* verdict needs enough sources.
+        # (The per-claim gate already enforces this; kept here defensively.)
+        classification = "undetermined"
+        reason = ("the claim is not covered by the supplied sources, but only "
+                  "%d source(s) were supplied; too thin for a corpus-relative "
+                  "substantive judgement" % sources)
+    if not sufficient and classification != "refused":
+        reason = reason + ("; caveat: only %d readable source(s) were supplied "
+                           "(minimum %d for a confident corpus-relative "
+                           "judgement), so this classification is stated at "
+                           "low confidence and relative to this corpus only"
+                           % (sources, criteria["min_sources"]))
 
     if sources >= criteria["min_sources_for_confident"] and classification in (
             "substantive", "incremental", "not_novel") and len(conflicts) <= 2:
@@ -770,6 +789,15 @@ def overall(novelty_claims, corpus_stats, criteria, conflicts):
         "reason": reason,
         "confidence": confidence,
         "criteria": dict(criteria),
+        "corpus_bound": {
+            "sources": sources,
+            "minimum_sources_for_confident_judgement": criteria["min_sources"],
+            "sufficient": sufficient,
+            "caveat": (None if sufficient else
+                       "fewer than %d sources; the classification is "
+                       "corpus-relative and low confidence"
+                       % criteria["min_sources"]),
+        },
         "substantive_claims": substantive_claims,
         "incremental_claims": incremental_claims,
         "bounded_statement": _overall_statement(classification, sources,

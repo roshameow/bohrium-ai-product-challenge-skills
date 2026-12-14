@@ -42,7 +42,12 @@ The Skill turns `/input/case.json` plus its documents into
    `contradicted` / `unverifiable`, then give a conditional verdict and risks.
 7. **Preserve the case contract** — every declared field and the `case_id`, with
    seven declaration shapes, bilingual synonyms and type coercion; an
-   unmappable required field stays null and forces `partial`.
+   unmappable required field stays null, is declared and disclosed, and never
+   downgrades the delivered assessment.
+8. **Deliver, then disclose** — a produced result is complete and exits 0; a
+   missing question component, a thin corpus, an unmappable field or a locator
+   defect is reported in `status.advisories`, `novelty.corpus_bound` and
+   `exceptions` instead of being converted into `partial`/`refused`.
 
 The Agent may refine `work/spec.json` with the case's own question, claims and
 premises; the scaffold already runs end to end, so the Skill is useful even
@@ -50,24 +55,30 @@ without editing.
 
 ## 好效果 / Evidence of effect
 
-- **Behaviour, not prose**: 283 behaviour checks, 30 adversarial checks and a
-  22-shape matrix (213 checks) assert specific verdicts, refusals and locator integrity, including
-  "empty corpus → refused", "single source → undetermined, never substantive",
-  "negated mention is not coverage", "fabricated quote fails validation".
+- **Behaviour, not prose**: 315 behaviour checks, 29 adversarial checks and a
+  22-shape matrix (215 checks) assert specific verdicts, disclosures and locator
+  integrity, including "empty corpus → refused", "single source → decided claim
+  verdict kept + thin-corpus caveat, never substantive",
+  "negated mention is not coverage", "fabricated quote is reported and does not
+  discard the result", "unmappable string field disclosed; underivable number
+  partial".
 - **Auditability**: every evidence row is an exact substring of its source at a
   recorded offset; `validate` re-reads the files and rejects a one-character
   offset error. This is the part a base agent cannot do reliably: it cannot
   quote at an offset it never recorded.
 - **The four deliverables stay consistent**: the novelty verdict refers to the
   comparison matrix rows, the feasibility verdict refers to premises with
-  locators, and `status` names every component that is partial and why. A
+  locators, and `status.advisories` names every component below its threshold
+  and why. A
   disagreement between sections is a validation failure, not a narrative choice.
 - **Runtime**: 23 MB / 0.07 s for the bundled example, 30 MB / 0.38 s for a
   30-source, 1.2 MB corpus — far inside the 200 MB / 20 s budget, so the Skill
   runs on all repetitions of all fixed cases.
-- **Honest failure**: no source, thin corpus, missing idea, absolute-first
-  claim, unmappable contract field and engine exception each produce a distinct,
-  machine-readable status instead of a plausible-looking answer.
+- **Honest failure without withholding**: no source, thin corpus, missing idea,
+  absolute-first claim, unmappable contract field and engine exception each
+  produce a distinct, machine-readable disclosure on a *delivered* result;
+  `refused` is reserved for an input with no readable material, and a refused
+  run still writes all four artifacts and exits 0.
 
 The bundled synthetic fixture and its output excerpt are labelled as synthetic;
 no organizer case, hidden answer or scored result is included or claimed.

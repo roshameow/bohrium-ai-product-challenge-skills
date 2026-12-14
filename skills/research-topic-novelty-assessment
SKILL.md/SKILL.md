@@ -50,7 +50,10 @@ database search: it works offline over the supplied material only.
 `result.json` always contains the real `case_id` and **every field of the
 case's own `output_contract`**, whatever shape that contract declares. A
 required field that no evidence can populate stays `null`, is listed in
-`status.unmapped_contract_fields`, and forces `status.state = "partial"`.
+`status.unmapped_contract_fields` and disclosed in `status.advisories`; it does
+**not** downgrade the delivered assessment. `status.state = "partial"` is
+reserved for a required numeric/boolean field the evidence cannot derive, and
+`"refused"` for a corpus with no readable source at all.
 
 ## Four-step protocol
 
@@ -164,8 +167,14 @@ to it. `REPORT.md` is the same numbers as a readable report.
 - **Feasibility premises are never assumed for free.** A premise only the
   proposal asserts is `declared_not_evidenced`; only an explicit spec
   assumption is `assumed`.
-- **Refusal is a result.** No readable source, no idea, or too few sources
-  produce `refused`/`partial` with the reason in `status.reasons` and
+- **Best effort, then disclose.** A well-formed assessment is delivered with
+  `status.state = "complete"`; every shortfall (missing question component,
+  thin corpus, undetermined claim, unmappable string field) is listed in
+  `status.advisories`/`components` rather than turned into a downgrade.
+  `refused` is kept for a corpus with no readable source, where no assessment
+  exists; `partial` only for an underivable required numeric/boolean field.
+- **Refusal is a result.** A refusal still writes the same four artifacts and
+  still exits 0, naming the missing component in `status.reasons` and
   `exceptions`, never a fabricated assessment.
 - **Declared claims are not filtered.** A `claims` list is used verbatim; only
   narrative fields are filtered by novelty cues, so a plain "We train X on Y"

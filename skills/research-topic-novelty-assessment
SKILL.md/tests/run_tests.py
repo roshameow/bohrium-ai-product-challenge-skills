@@ -818,11 +818,15 @@ def test_end_to_end():
         "sources/extra.md": "# Extra\n\nAnother graph model on cells.\n"}))
     work, out, result = run_assess(root)
     eq(result["case_id"], "CASE-NOV", "case_id preserved")
-    eq(result["status_detail"]["state"], "partial",
-       "partial when the case states no expectation/falsifier or preconditions")
+    # pruned policy (G1): a complete deliverable is not downgraded because a
+    # component missed its own threshold; the shortfall is disclosed instead.
+    eq(result["status_detail"]["state"], "complete",
+       "missing components are disclosed, not downgraded")
     reasons = {r["component"] for r in result["status_detail"]["reasons"]}
     eq(reasons, {"question_definition", "feasibility"},
-       "partial reasons are attributable")
+       "disclosed components are attributable")
+    check(result["status_detail"].get("state_note"),
+          "status carries a human-readable state_note")
     for key in ("research_question", "prior_art", "novelty", "feasibility",
                 "evidence_matrix", "conflicts", "research_gaps", "uncertainty",
                 "sources", "method", "reproducibility", "exceptions",
@@ -856,15 +860,19 @@ def test_end_to_end():
     # a corrupted locator must be caught
     broken = json.loads(json.dumps(result))
     broken["evidence_matrix"][0]["location"]["char_start"] += 1
-    problems = engine.validate(broken, S.load_corpus(root),
-                              {"fields": C.DEFAULT_FIELDS}, {})
-    check(any("offset" in p for p in problems), "validate catches bad offset")
+    problems = engine.validate_advisories(broken, S.load_corpus(root),
+                                          {"fields": C.DEFAULT_FIELDS}, {})
+    check(any("offset" in p for p in problems),
+          "validate reports bad offset as an advisory")
     broken2 = json.loads(json.dumps(result))
     broken2["evidence_matrix"][0]["quote"] = "a quote that is not in the source"
-    problems2 = engine.validate(broken2, S.load_corpus(root),
-                               {"fields": C.DEFAULT_FIELDS}, {})
+    problems2 = engine.validate_advisories(broken2, S.load_corpus(root),
+                                           {"fields": C.DEFAULT_FIELDS}, {})
     check(any("quote not found" in p for p in problems2),
-          "validate catches fabricated quote")
+          "validate reports a fabricated quote as an advisory")
+    check(engine.validate(broken2, S.load_corpus(root),
+                          {"fields": C.DEFAULT_FIELDS}, {}) == [],
+          "advisory locator defects do not make the result undeliverable")
 
     # empty corpus -> refused, still a valid result file
     empty_root = tempfile.mkdtemp(prefix="nov-empty-")
@@ -884,7 +892,8 @@ def test_end_to_end():
     work3, out3, result3 = run_assess(thin_root)
     eq(result3["novelty"]["classification"], "undetermined",
        "single source cannot be substantive")
-    eq(result3["status_detail"]["state"], "partial", "single source partial")
+    eq(result3["status_detail"]["state"], "complete",
+       "single source is delivered, disclosed as thin (G1/G3)")
 
     # spec overrides claims and premises
     spec = {
@@ -1022,6 +1031,172 @@ def test_determinism_across_processes():
 
 
 # ---------------------------------------------------------------------------
+# 9. Pruned-gate behaviour (G1-G7)
+# ---------------------------------------------------------------------------
+
+PRUNE_CASE = {
+    "case_id": "PRUNE-01",
+    "research_idea": ("We propose a causal graph neural network with a "
+                      "contrastive objective that predicts single-cell "
+                      "perturbation responses."),
+    "claims": [
+        "We propose a causal graph neural network that learns a directed "
+        "regulatory graph and predicts single-cell perturbation responses.",
+    ],
+}
+
+
+def test_pruned_gates():
+    """A gate is a check that rewrote or withheld an already-produced result.
+
+    Each check below pins one removed gate: the deliverable is complete, the
+    fact the gate detected is still reported, and the only downgrades left are
+    ``refused`` (nothing to assess) and ``partial`` for a required numeric /
+    boolean contract field that no evidence can supply.
+    """
+    files = {"sources/a.md": (
+        "# Graph neural networks for perturbations\n\n"
+        "We present a graph neural network that predicts transcriptional "
+        "responses to single-cell perturbations with a contrastive objective "
+        "over protein interaction graphs.\n"),
+        "sources/b.md": (
+            "# Causal discovery\n\n"
+            "Causal discovery algorithms recover directed regulatory graphs "
+            "from perturbation screens but prediction benchmarks hide the "
+            "recovery failure.\n")}
+
+    # G1/G2: a required *string* field no evidence can populate stays null and
+    # is declared, but the delivered assessment is not downgraded.
+    root = make_input(dict(PRUNE_CASE, output_contract={
+        "novelty": {"type": "object", "required": True},
+        "unsourceable_note": {"type": "string", "required": True}}), files)
+    work, out, result = run_assess(root)
+    eq(result["status_detail"]["state"], "complete",
+       "P01 unmappable required string field does not downgrade the result")
+    eq(result["unsourceable_note"], None, "P01 unmapped field stays null")
+    eq(result["status_detail"]["unmapped_contract_fields"],
+       ["unsourceable_note"], "P01 unmapped field is declared")
+    check(any(a["component"] == "contract_mapping" for a in
+              result["status_detail"]["advisories"]),
+          "P01 unmapped field is disclosed as an advisory")
+    check(result["novelty"]["per_claim"], "P01 novelty still assessed")
+
+    # G2 (kept downgrade): a required *number* is not derivable from evidence.
+    root = make_input(dict(PRUNE_CASE, output_contract={
+        "novelty": {"type": "object", "required": True},
+        "sample_size": {"type": "number", "required": True}}), files)
+    work, out, result = run_assess(root)
+    eq(result["status_detail"]["state"], "partial",
+       "P02 underivable required number keeps the one allowed partial")
+    eq(result["status_detail"]["underivable_required_fields"],
+       ["sample_size"], "P02 the underivable field is named")
+    check(result["novelty"]["per_claim"],
+          "P02 the rest of the assessment is still delivered")
+
+    # G4/G5: locator and null-field defects are advisories, exit code stays 0.
+    work, out, result = run_assess(root)
+    broken = json.loads(json.dumps(result))
+    broken["evidence_matrix"][0]["location"]["char_start"] += 1
+    corpus = S.load_corpus(root)
+    info = {"fields": C.DEFAULT_FIELDS}
+    eq(engine.validate(broken, corpus, info, {}), [], "P03 no hard problem")
+    check(engine.validate_advisories(broken, corpus, info, {}),
+          "P03 the offset defect is still reported")
+    write_json(os.path.join(out, "result.json"), broken)
+    proc = run_cli(["validate", "--input", root, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "P03 validate exits 0 on an advisory defect")
+    check("WARN:" in proc.stdout, "P03 the advisory is printed")
+
+    # G3: a decided per-claim verdict is not erased by a thin corpus, and the
+    # thinness is still disclosed.
+    thin = make_input({"case_id": "PRUNE-THIN",
+                       "research_idea": PRUNE_CASE["research_idea"],
+                       "claims": PRUNE_CASE["claims"]},
+                      {"sources/a.md": (
+                          "# Graph neural networks\n\n"
+                          "We present a graph neural network that learns a "
+                          "directed regulatory graph and predicts single-cell "
+                          "perturbation responses with a contrastive "
+                          "objective.\n")})
+    work, out, result = run_assess(thin)
+    check(result["novelty"]["per_claim"][0]["verdict"] in ("not_novel",
+                                                           "incremental"),
+          "P04 a covered claim is still decided on a thin corpus")
+    eq(result["novelty"]["classification"],
+       result["novelty"]["per_claim"][0]["verdict"],
+       "P04 the headline follows the decided claim verdict")
+    eq(result["novelty"]["corpus_bound"]["sufficient"], False,
+       "P04 corpus thinness is disclosed")
+    check(result["novelty"]["corpus_bound"]["caveat"],
+          "P04 the thin-corpus caveat is stated")
+    check("caveat" in result["novelty"]["reason"],
+          "P04 the reason carries the caveat")
+    eq(result["novelty"]["confidence"], "low",
+       "P04 confidence stays low on a thin corpus")
+
+    # G6: an authored spec must not be able to withhold the assessment.
+    bad_spec = {"case_id": "PRUNE-01", "claims": [{"text": 12345}]}
+    root = make_input(PRUNE_CASE, files)
+    work, out, result = run_assess(root, spec=bad_spec)
+    eq(result["status_detail"]["state"] in ("complete", "partial"), True,
+       "P06 a broken spec still yields a delivered assessment")
+    check(any(e.get("kind") == "spec_ignored_after_engine_exception"
+              for e in result["exceptions"]),
+          "P06 the ignored spec is disclosed in exceptions")
+    check(result["novelty"]["per_claim"], "P06 claims were re-derived")
+
+    # G6b: a contract that declares a canonical field as a string must not make
+    # the CLI crash after writing its artifacts.
+    root = make_input(dict(PRUNE_CASE, output_contract={
+        "research_question": "string", "novelty": {"type": "string"},
+        "status": {"type": "string"}}), files)
+    work = tempfile.mkdtemp(prefix="prune-str-work-")
+    out = tempfile.mkdtemp(prefix="prune-str-out-")
+    proc = run_cli(["assess", "--input", root, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "P09 string-typed novelty field does not crash")
+    check("Traceback" not in proc.stderr, "P09 no traceback on stderr")
+    check(os.path.exists(os.path.join(out, "result.json")),
+          "P09 the result file is still written")
+
+    # G7: a produced run exits 0 even when the honest verdict is 'refused'.
+    empty = tempfile.mkdtemp(prefix="prune-empty-")
+    work = tempfile.mkdtemp(prefix="prune-empty-work-")
+    out = tempfile.mkdtemp(prefix="prune-empty-out-")
+    proc = run_cli(["assess", "--input", empty, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "P07 refused result still exits 0")
+    empty_result = json.load(open(os.path.join(out, "result.json"),
+                                  encoding="utf-8"))
+    eq(empty_result["status_detail"]["state"], "refused",
+       "P07 nothing is invented for an empty corpus")
+    check(empty_result["status_detail"]["state_note"],
+          "P07 the refusal carries a readable note")
+
+    # G8: a record that restates the proposal is not prior art, so removing the
+    # thin-corpus override cannot manufacture self-coverage.
+    selfref = make_input({"case_id": "PRUNE-SELF",
+                          "research_idea": PRUNE_CASE["research_idea"],
+                          "claims": PRUNE_CASE["claims"],
+                          "records": [{"claim": c, "evidence": c}
+                                      for c in PRUNE_CASE["claims"]]},
+                         {"sources/offtopic.md": (
+                             "# Soil carbon\n\nSoil carbon turnover under "
+                             "warming in temperate grassland ecosystems is "
+                             "measured across a long-term field experiment "
+                             "network in Europe.\n")})
+    work, out, result = run_assess(selfref)
+    eq(len(result["sources"]), 1,
+       "P08 the proposal's own record is not a corpus source")
+    check(result["novelty"]["classification"] != "not_novel",
+          "P08 self-referential records never create coverage")
+    check(any("record_is_proposal_text" in str(e)
+              for e in result["exceptions"]),
+          "P08 the skipped record is disclosed")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -1036,6 +1211,7 @@ def main():
         ("case_declarations", test_case_declarations),
         ("end_to_end", test_end_to_end),
         ("determinism", test_determinism_across_processes),
+        ("pruned_gates", test_pruned_gates),
     ]
     for name, func in tests:
         before = PASS + FAIL

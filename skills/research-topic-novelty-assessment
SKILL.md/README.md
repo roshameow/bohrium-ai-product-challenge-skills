@@ -62,9 +62,9 @@ references/
   conflict-and-gaps.md   counter-evidence and gap policy
   case-shape-matrix.md   the 22 synthetic shapes the matrix runs
 tests/
-  run_tests.py           283-check behaviour suite
-  adversarial_cases.py   30 attack-shape checks
-  case_shape_matrix.py   22-shape matrix (213 checks)
+  run_tests.py           315-check behaviour suite
+  adversarial_cases.py   29 attack-shape checks
+  case_shape_matrix.py   22-shape matrix (215 checks)
   validate_package.py    platform resource rules, stdlib/offline audit
   resource_guard.py      peak RSS and wall-time budget check
 examples/
