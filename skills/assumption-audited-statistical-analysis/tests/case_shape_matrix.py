@@ -563,6 +563,75 @@ def shape_served_by_descriptives_only():
                "comparisons": []}, expect)
 
 
+def shape_csv_comment_banner():
+    text = ("# UCI Concrete snapshot, unit: kg/m3 (all columns)\n"
+            "\n"
+            "cement,strength\n"
+            "540,79.99\n"
+            "# rows 3-4 re-measured by operator B\n"
+            "332.5,40.27\n"
+            "198.6,41.05\n"
+            "266,41.05\n")
+
+    def expect(name, result):
+        check(state_of(result) in ("complete", "partial"),
+              "comment banner does not break the run")
+        eq_columns = (result.get("dataset") or {}).get("columns")
+        check(eq_columns == ["cement", "strength"],
+              "comment banner is not read as the header")
+        check((result.get("dataset") or {}).get("n_rows") == 4,
+              "inline comment is not counted as an observation")
+        notes = (result.get("exceptions") or {}).get("source_notes") or []
+        check(any("comment" in str(n) for n in notes),
+              "skipped comment lines are reported")
+
+    run_shape("shape_comment_banner", {"data.csv": text},
+              base_spec("data.csv", [{"id": "c", "design": "association",
+                                       "x": "cement", "y": "strength",
+                                       "test_candidates": ["spearman_rho"]}]),
+              expect)
+
+
+def shape_contract_list():
+    rows = [[1.0, "a"], [1.1, "a"], [1.2, "a"], [2.0, "b"], [2.1, "b"], [2.2, "b"]]
+
+    def expect(name, result):
+        for field in ("analysis_result", "quality_and_reproduction_evidence",
+                      "exceptions"):
+            check(field in result, "list contract field emitted: %s" % field)
+        check(result.get("case_id") == name, "case_id preserved with list contract")
+
+    run_shape("shape_contract_list", {"data.csv": csv(rows, ["y", "g"])},
+              base_spec("data.csv", [{"id": "c", "design": "independent",
+                                       "outcome": "y", "group": "g",
+                                       "test_candidates": ["mann_whitney"]}]),
+              expect,
+              contract=["analysis_result", "quality_and_reproduction_evidence",
+                        "exceptions"])
+
+
+def shape_contract_unmappable_keeps_analysis():
+    rows = [[1.0, "a"], [1.1, "a"], [1.2, "a"], [2.0, "b"], [2.1, "b"], [2.2, "b"]]
+
+    def expect(name, result):
+        check("descriptive_statistics" in result,
+              "unmappable contract does not wipe the analysis")
+        check(bool((result.get("comparisons") or [])),
+              "comparisons survive an unmappable contract")
+        status = result.get("status") or {}
+        check(status.get("state") == "partial",
+              "unmappable contract is reported as partial")
+        check(any("output_contract" in str(r) for r in status.get("reasons", [])),
+              "unmappable contract reason recorded")
+
+    run_shape("shape_contract_unmappable", {"data.csv": csv(rows, ["y", "g"])},
+              base_spec("data.csv", [{"id": "c", "design": "independent",
+                                       "outcome": "y", "group": "g",
+                                       "test_candidates": ["mann_whitney"]}]),
+              expect,
+              contract={"rubric": [{"id": "R1"}, {"id": "R2"}]})
+
+
 SHAPES = [
     shape_csv_two_group_normal,
     shape_tsv_delimited,
@@ -588,6 +657,9 @@ SHAPES = [
     shape_empty_table,
     shape_default_contract,
     shape_contract_required_null_forces_partial,
+    shape_contract_list,
+    shape_contract_unmappable_keeps_analysis,
+    shape_csv_comment_banner,
     shape_served_by_descriptives_only,
 ]
 

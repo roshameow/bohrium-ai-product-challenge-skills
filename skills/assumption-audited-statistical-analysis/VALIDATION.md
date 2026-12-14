@@ -4,8 +4,8 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Behaviour suite | `python3 tests/run_tests.py` | **176 / 176** checks pass, `self_test: PASS` |
-| Case-shape matrix | `python3 tests/case_shape_matrix.py` | **25 / 25** shapes, 34 checks pass |
+| Behaviour suite | `python3 tests/run_tests.py` | **199 / 199** checks pass, `self_test: PASS` |
+| Case-shape matrix | `python3 tests/case_shape_matrix.py` | **28 / 28** shapes, 46 checks pass |
 | Package audit | `python3 tests/validate_package.py` | `package_valid: PASS` |
 
 ## Reference agreement
@@ -43,15 +43,23 @@ Known, documented differences:
 ## What is exercised end to end
 
 - CSV, TSV, JSON, JSONL input and SQLite tables and read-only queries.
+- Delimited exports with `#` provenance banners / inline operator notes: the banner
+  is not read as the header, a note is not counted as an observation, and every
+  skipped line is reported in `dataset.comment_lines` and
+  `exceptions.source_notes`.
 - Complete-case missing handling, duplicate detection/removal, IQR/median-MAD/
   z-score outlier flagging with winsorise and remove policies.
-- String-encoded numbers with units and unit-conflict detection.
+- String-encoded numbers with units and unit-conflict detection; comma grouping is
+  validated (`1,234.5` parsed, `3,1` reported instead of coerced to 31).
 - Test selection: Student t, Welch t, Mann-Whitney, paired t, one-sample t,
   one-way ANOVA, Kruskal-Wallis, Pearson, Spearman, chi-square, Fisher exact,
   exact binomial.
 - Refusals: zero-variance group, too few observations, unknown column, missing
   dataset, empty table, no applicable candidate.
-- Contract adaptation with required fields, and the documented default shape.
+- Contract adaptation: schema objects, rubric-style lists of field names or
+  objects, required fields, the documented default shape, and a contract object
+  that maps to no evidence (analysis kept, every declared field present, `partial`
+  with a recorded reason).
 - Byte-identical determinism on re-run, and `validate --check-determinism`.
 
 ## What remains unverified

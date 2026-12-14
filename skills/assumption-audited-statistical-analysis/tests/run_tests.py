@@ -397,6 +397,91 @@ def test_data_io():
     eq(profile3["binary"], True, "binary inference")
     profile4 = dio.profile_column(["1 mg", "2 g"])
     check(profile4["unit_conflict"], "unit conflict detected")
+    # comma grouping is validated, not stripped blindly: "3,1" is a decimal-comma
+    # value (or an unknown format), never 31.
+    eq(dio.to_float("3,1"), None, "decimal comma is not coerced to 31")
+    eq(dio.to_float("12,34"), None, "malformed thousands group is not coerced")
+    eq(dio.to_float("1,234"), 1234.0, "valid thousands group parsed")
+    eq(dio.to_float("-1,234.5"), -1234.5, "signed thousands group parsed")
+    check(dio.ambiguous_numeric("3,1"), "decimal comma reported as ambiguous")
+    check(not dio.ambiguous_numeric("1,234.5"), "grouped number not ambiguous")
+    profile5 = dio.profile_column(["3,1", "3,4", "4,1"])
+    eq(profile5.get("n_ambiguous_numeric"), 3, "ambiguous numeric values reported")
+
+
+def test_source_comments(tmp):
+    """Provenance banners and inline notes must not become header/data rows."""
+    path = os.path.join(tmp, "banner.csv")
+    write(path, "# UCI Concrete, snapshot 2024; unit: kg/m3 (all columns)\n"
+                "\n"
+                "cement,strength\n"
+                "540,79.99\n"
+                "# rows 3-4 re-measured by operator B\n"
+                "332.5,40.27\n"
+                "198.6,41.05\n")
+    table = dio.load_table(path)
+    eq(table.headers, ["cement", "strength"], "banner does not become the header")
+    eq(table.n_rows, 3, "inline comment is not a data row")
+    eq(len(table.comments), 2, "comment lines are recorded, not dropped silently")
+    # a real value that starts with '#' inside a full-width row stays data
+    path2 = os.path.join(tmp, "ids.csv")
+    write(path2, "id,g,y\n#1,a,3.1\n#2,a,3.4\n#3,b,4.1\n")
+    table2 = dio.load_table(path2)
+    eq(table2.n_rows, 3, "hash-prefixed id in a full-width row is kept")
+    # only comments -> explicit error, not an empty table
+    path3 = os.path.join(tmp, "only_comments.csv")
+    write(path3, "# nothing but provenance\n# and a second note\n")
+    try:
+        dio.load_table(path3)
+        check(False, "comment-only file must raise")
+    except ValueError:
+        check(True, "comment-only file raises")
+    # delimiter sniffing ignores the banner
+    path4 = os.path.join(tmp, "semi.csv")
+    write(path4, "# meta, units: mg; operator note\ny;g\n1;a\n2;b\n")
+    table4 = dio.load_table(path4)
+    eq(table4.headers, ["y", "g"], "banner does not vote on the delimiter")
+    eq(table4.n_rows, 2, "semicolon file rows after the banner")
+
+
+def test_contract_shapes():
+    """A contract may arrive as a schema object or as a list of deliverables."""
+    case = {"case_id": "c", "output_contract": ["analysis_result", "exceptions"]}
+    contract, pointer = engine.find_contract(case)
+    eq(pointer, "/output_contract", "list contract located")
+    eq(list(engine.contract_fields(contract)), ["analysis_result", "exceptions"],
+       "list contract fields read")
+    eq(engine.contract_required(contract), ["analysis_result", "exceptions"],
+       "list contract fields are required deliverables")
+    case2 = {"case_id": "c", "output_contract": [{"field": "summary"},
+                                                   {"name": "exceptions", "required": False}]}
+    contract2, _ptr = engine.find_contract(case2)
+    eq(list(engine.contract_fields(contract2)), ["summary", "exceptions"],
+       "object list contract fields read")
+    eq(engine.contract_required(contract2), ["summary"],
+       "explicit required=false is honoured")
+    case3 = {"case_id": "c", "output_contract": {"required": ["exceptions"],
+                                                 "properties": {"exceptions": {"type": "object"}}}}
+    contract3, _ptr = engine.find_contract(case3)
+    eq(list(engine.contract_fields(contract3)), ["exceptions"],
+       "schema contract still read")
+    # a metadata object under a contract-looking key must not wipe the result
+    substantive = {"case_id": "c", "status": {"state": "complete", "reasons": []},
+                   "summary": "s", "descriptive_statistics": [{"x": 1}],
+                   "comparisons": [{"id": "c1"}], "effect_sizes": [],
+                   "confidence_intervals": [], "assumption_checks": [],
+                   "multiplicity": {}, "cleaning": {}, "field_dictionary": {},
+                   "dataset": {}, "figure_plan": {}, "reproducibility": {},
+                   "interpretation": [], "uncertainty": [], "exceptions": {},
+                   "code": {}, "environment": {}}
+    result, mapping = engine.build_result(
+        json.loads(json.dumps(substantive)), {"format": "json"}, "/output")
+    check("descriptive_statistics" in result,
+          "unmappable contract keeps the analysis payload")
+    eq(result["status"]["state"], "partial",
+       "unmappable contract is reported as partial")
+    eq(mapping.get("_declared_unmapped"), ["format"],
+       "unmappable declared field is listed machine-readably")
 
 
 def test_data_io_roundtrip(tmp):
@@ -611,6 +696,8 @@ def main():
         test_selection()
         test_cleaning()
         test_data_io()
+        test_source_comments(tmp)
+        test_contract_shapes()
         test_data_io_roundtrip(tmp)
         test_engine_end_to_end(tmp)
         test_engine_refusals(tmp)

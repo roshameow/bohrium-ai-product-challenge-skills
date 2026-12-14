@@ -127,6 +127,16 @@ records why each earlier candidate was rejected.
 - **Never a zero for a missing value.** Missing values are dropped as a declared
   complete-case rule (with the count) or left in place and flagged; the neutral
   default is complete-case over the declared analysis columns.
+- **Source comments are not data.** A delimited export may open with a provenance
+  banner or carry operator notes (`# UCI Concrete, snapshot 2024`, `# rows 3-8
+  re-measured`). Lines whose first cell is a `#` comment marker are skipped before
+  the header is detected, counted in `dataset.comment_lines`, recorded in
+  `analysis_log.json` and listed in `exceptions.source_notes`; a comment line can
+  never become the header or an extra observation. `#1`/`#42` stay data.
+- **Numbers are parsed, not coerced.** A comma is read as a thousands separator
+  only in valid three-digit groups (`1,234.5`); `3,1` is left unparsed and
+  reported in the field dictionary plus `exceptions.ambiguous_numeric`, instead of
+  becoming 31.
 - **Duplicates.** Exact duplicate rows are always counted; they are only removed
   when the case declares that the key identifies a record.
 - **Outliers.** Flagged, never deleted by default. A remove/winsorise policy must

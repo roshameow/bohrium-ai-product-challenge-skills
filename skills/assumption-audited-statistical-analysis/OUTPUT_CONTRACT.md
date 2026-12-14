@@ -79,13 +79,34 @@ Candidate test names by design:
 
 ### Contract adaptation
 
-The engine searches `case.json` for an object under any of `output_contract`,
-`output_schema`, `result_contract`, `result_schema`, `contract`, `output_format`
-(case-insensitive, at any depth). It then fills each declared field from the
-substantive result by normalised-name synonymy and coerces to the declared type
-(`string`, `number`, `integer`, `boolean`, `array`, `object`). Required fields
-that cannot be mapped are listed in `contract_mapping.json`, left null, and force
-`partial`.
+The engine searches `case.json` for an object **or a list** under any of
+`output_contract`, `output_schema`, `result_contract`, `result_schema`,
+`contract`, `output_format` (case-insensitive, at any depth). It then fills each
+declared field from the substantive result by normalised-name synonymy and
+coerces to the declared type (`string`, `number`, `integer`, `boolean`, `array`,
+`object`). Required fields that cannot be mapped are listed in
+`contract_mapping.json`, left null, and force `partial`.
+
+A contract may be declared in any of these shapes (all accepted):
+
+```jsonc
+"output_contract": {"required": ["analysis_result"],          // JSON-Schema-like
+                    "properties": {"analysis_result": {"type": "object"}}}
+"output_contract": ["analysis_result", "exceptions"]          // rubric list of names
+"output_contract": [{"field": "analysis_result", "type": "object"},
+                    {"name": "exceptions"}]                    // rubric list of objects
+```
+
+In a list-shaped contract every item is a required deliverable unless the item
+sets `required: false`. The field name is read from `field`, `name`, `key`, `id`,
+`title` or `path`; a per-item `type` is honoured the same way a schema `type` is.
+
+If the located object declares fields but **none** of them maps to computed
+evidence (for example a metadata object such as `{"format": "json"}` under a
+contract-looking key), the engine does not return a null-only result: it emits
+the documented default shape so the analysis survives, keeps every declared field
+present (null where unmapped), records `_declared_unmapped` in
+`contract_mapping.json`, and reports `partial` with the reason.
 
 Common contract field names and where they land:
 
@@ -129,7 +150,10 @@ object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 ```
 
 Step names: `load_case`, `load_dataset`, `clean`, `descriptives`, `multiplicity`
-(and `figures` when `--write-figures` is used). The log contains no timestamps or
+(and `figures` when `--write-figures` is used). When a delimited source contained
+`#` comment lines the `load_dataset` step also carries `comment_lines`, and
+`dataset.comment_lines` / `dataset.comments` record the count and the first five
+skipped lines. The log contains no timestamps or
 absolute paths, so it is byte-stable.
 
 ### `REPORT.md`

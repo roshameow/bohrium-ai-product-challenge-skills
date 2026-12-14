@@ -14,6 +14,41 @@ For each column the engine infers a kind from the observed values:
 It also records the missing count and fraction, the distinct count, numeric
 extrema, and whether the column is numeric-as-text (a common export defect).
 
+### Numeric parsing and comma formats
+
+A value is numeric only if it parses exactly:
+
+- `3.1`, `-3.2e2`, `1_000`-style text is not accepted; `.5` is not accepted;
+- a comma is a **thousands separator only** in valid three-digit groups, so
+  `1,234.5` → `1234.5` but `3,1` and `12,34` are not numbers.
+
+`3,1` is what a decimal-comma export (semicolon-delimited) produces. Coercing it
+would silently multiply the value by ten, so the value is left unparsed and
+reported: the column profile gains `n_ambiguous_numeric` and
+`ambiguous_numeric_examples`, and the result carries `exceptions.ambiguous_numeric`
+plus a `source_notes` line. Convert the file at the source (or fix the decimal
+separator) and re-run; the engine will not guess.
+
+### Source comment lines
+
+Delimited exports often open with a provenance banner or interleave operator
+notes:
+
+```
+# UCI Concrete, snapshot 2024; unit: kg/m3 (all columns)
+cement_kg_m3,strength_MPa
+540,79.99
+# rows 3-4 re-measured by operator B
+332.5,40.27
+```
+
+A line whose first cell is a `#` comment marker is not data. It is skipped before
+header detection (otherwise the banner becomes the header and every declared
+column is reported missing), counted in `dataset.comment_lines`, and listed in
+`exceptions.source_notes`. `#1`/`#42` are kept: a hash followed by digits only is
+treated as a record id. A file that contains nothing but comment lines raises an
+explicit error instead of producing an empty table.
+
 ## Units
 
 A unit is taken from, in order: `spec.units[column]`, a unit parsed from the

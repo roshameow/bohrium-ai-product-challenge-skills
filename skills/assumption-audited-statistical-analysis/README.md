@@ -66,8 +66,8 @@ scripts/analysis_methods.py descriptive stats, tests, effect sizes, multiplicity
 scripts/data_io.py          CSV/TSV/JSON/JSONL/SQLite readers + field profiling
 scripts/cleaning.py         missing / duplicate / outlier ledger
 scripts/figures.py          dependency-free SVG figures
-tests/run_tests.py          deterministic behaviour suite (176 checks)
-tests/case_shape_matrix.py  25 synthetic case shapes
+tests/run_tests.py          deterministic behaviour suite (199 checks)
+tests/case_shape_matrix.py  28 synthetic case shapes
 tests/validate_package.py   packaging limits and hygiene
 references/                  selection, assumptions, effect sizes, multiplicity,
                             refusal, field/units, database, figure, failure rules
@@ -78,7 +78,7 @@ examples/                   a clearly-labelled synthetic example
 
 ```bash
 python3 tests/run_tests.py            # behaviour suite, pinned to a reference
-python3 tests/case_shape_matrix.py    # 25 case shapes end to end
+python3 tests/case_shape_matrix.py    # 28 case shapes end to end
 python3 tests/validate_package.py     # package limits and hygiene
 ```
 

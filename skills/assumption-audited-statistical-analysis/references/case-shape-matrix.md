@@ -1,6 +1,6 @@
 # Case-shape matrix
 
-`tests/case_shape_matrix.py` runs the engine end to end over 25 synthetic shapes
+`tests/case_shape_matrix.py` runs the engine end to end over 28 synthetic shapes
 (never organizer cases) and asserts a specific expectation for each.
 
 | # | shape | expectation |
@@ -29,4 +29,7 @@
 | 22 | empty table | cannot complete |
 | 23 | no contract | documented default shape; case_id preserved |
 | 24 | contract with required fields | fields populated |
-| 25 | descriptives only | descriptives computed without comparisons |
+| 25 | contract as a list of deliverables | every declared field emitted |
+| 26 | contract object that maps to no evidence | analysis kept; status partial; reason recorded |
+| 27 | CSV with a `#` provenance banner and an inline note | banner is not the header; note is not a row; skipped lines reported |
+| 28 | descriptives only | descriptives computed without comparisons |

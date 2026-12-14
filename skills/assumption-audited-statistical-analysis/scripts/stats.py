@@ -125,10 +125,17 @@ def load_case(input_dir):
 
 
 def find_contract(case):
+    """Locate the case's declared output contract.
+
+    Both schema objects and plain lists of declared fields are accepted: a case
+    may state its deliverables as ``{"required": [...], "properties": {...}}``
+    or simply as ``["analysis_result", "exceptions"]`` (a rubric-style list of
+    field names).
+    """
     if not isinstance(case, dict):
         return None, None
     for key, value in case.items():
-        if norm_key(key) in CONTRACT_NAMES and isinstance(value, dict):
+        if norm_key(key) in CONTRACT_NAMES and isinstance(value, (dict, list)):
             return value, "/" + str(key)
     found = {"value": None, "path": None}
 
@@ -137,7 +144,7 @@ def find_contract(case):
             return
         if isinstance(value, dict):
             for k, v in value.items():
-                if norm_key(k) in CONTRACT_NAMES and isinstance(v, dict):
+                if norm_key(k) in CONTRACT_NAMES and isinstance(v, (dict, list)):
                     found["value"], found["path"] = v, pointer + "/" + str(k)
                     return
             for k, v in value.items():
@@ -150,12 +157,38 @@ def find_contract(case):
     return found["value"], found["path"]
 
 
+def _declared_from_list(contract):
+    """Turn a list-shaped contract into ``{field: declared}``.
+
+    Items may be names or objects carrying the field name under ``field`` /
+    ``name`` / ``key`` / ``id`` / ``title`` / ``path``.
+    """
+    out = {}
+    for item in contract:
+        name = None
+        declared = None
+        if isinstance(item, str):
+            name = item.strip()
+        elif isinstance(item, dict):
+            for key in ("field", "name", "key", "id", "title", "path"):
+                candidate = item.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    name = candidate.strip()
+                    break
+            declared = item
+        if name:
+            out[name] = declared
+    return out
+
+
 def contract_fields(contract):
     if not contract:
         return {}
-    if isinstance(contract.get("fields"), dict):
+    if isinstance(contract, list):
+        return _declared_from_list(contract)
+    if isinstance(contract, dict) and isinstance(contract.get("fields"), dict):
         return dict(contract["fields"])
-    props = contract.get("properties")
+    props = contract.get("properties") if isinstance(contract, dict) else None
     if isinstance(props, dict):
         return dict(props)
     out = {}
@@ -170,7 +203,24 @@ def contract_fields(contract):
 def contract_required(contract):
     if not contract:
         return []
-    required = contract.get("required")
+    if isinstance(contract, list):
+        # A bare list of declared deliverables: every item is a required field
+        # unless the item itself opts out with ``required: false``.
+        required = []
+        for item in contract:
+            name = None
+            if isinstance(item, str):
+                name = item.strip()
+            elif isinstance(item, dict) and item.get("required") is not False:
+                for key in ("field", "name", "key", "id", "title", "path"):
+                    candidate = item.get(key)
+                    if isinstance(candidate, str) and candidate.strip():
+                        name = candidate.strip()
+                        break
+            if name:
+                required.append(name)
+        return required
+    required = contract.get("required") if isinstance(contract, dict) else None
     if isinstance(required, list):
         return [str(x) for x in required]
     return []
@@ -230,6 +280,11 @@ def load_dataset(spec, input_dir):
     meta["n_rows"] = table.n_rows
     meta["n_columns"] = len(table.headers)
     meta["columns"] = list(table.headers)
+    comments = getattr(table, "comments", None)
+    if comments:
+        # Recorded, never silent: these lines were not tabular data.
+        meta["comment_lines"] = len(comments)
+        meta["comments"] = list(comments[:5])
     if table.query:
         meta["read_only"] = True
     return table, meta
@@ -1055,52 +1110,89 @@ def _coerce(value, declared):
     return value
 
 
+def default_result_shape(substantive):
+    """The documented default result shape (used when no field can be mapped)."""
+    return {
+        "case_id": substantive.get("case_id"),
+        "status": substantive["status"],
+        "summary": substantive["summary"],
+        "descriptive_statistics": substantive["descriptive_statistics"],
+        "comparisons": substantive["comparisons"],
+        "effect_sizes": substantive["effect_sizes"],
+        "confidence_intervals": substantive["confidence_intervals"],
+        "assumption_checks": substantive["assumption_checks"],
+        "multiplicity": substantive["multiplicity"],
+        "cleaning": substantive["cleaning"],
+        "field_dictionary": substantive["field_dictionary"],
+        "dataset": substantive["dataset"],
+        "figure_plan": substantive["figure_plan"],
+        "reproducibility": substantive["reproducibility"],
+        "interpretation": substantive["interpretation"],
+        "uncertainty": substantive["uncertainty"],
+        "exceptions": substantive["exceptions"],
+        "code": substantive["code"],
+        "environment": substantive["environment"],
+    }
+
+
 def build_result(substantive, contract, contract_ptr):
     fields = contract_fields(contract)
     required = contract_required(contract)
     mapping = {}
     case_id = substantive.get("case_id")
-    if fields:
-        result = {}
-        for field, declared in fields.items():
-            value, note = map_field(field, substantive, declared)
-            result[field] = value
-            mapping[field] = note
+    declared_values, declared_notes = {}, {}
+    for field, declared in fields.items():
+        value, note = map_field(field, substantive, declared)
+        declared_values[field] = value
+        declared_notes[field] = note
+    mapped_any = any(not str(note).startswith("unmapped")
+                     for note in declared_notes.values())
+    if fields and mapped_any:
+        result = dict(declared_values)
+        mapping.update(declared_notes)
         if "case_id" not in result and case_id is not None:
             result["case_id"] = case_id
             mapping["case_id"] = "runtime-required case_id"
-        missing = []
-        for field in required:
-            if field not in result or result.get(field) in (None, "", [], {}):
-                missing.append("/" + field)
-        if missing:
-            mapping["_unmapped_required"] = missing
-            substantive["status"]["reasons"].append(
-                "required contract fields could not be mapped: %s" % missing)
-            substantive["status"]["state"] = "partial"
     else:
-        result = {
-            "case_id": case_id,
-            "status": substantive["status"],
-            "summary": substantive["summary"],
-            "descriptive_statistics": substantive["descriptive_statistics"],
-            "comparisons": substantive["comparisons"],
-            "effect_sizes": substantive["effect_sizes"],
-            "confidence_intervals": substantive["confidence_intervals"],
-            "assumption_checks": substantive["assumption_checks"],
-            "multiplicity": substantive["multiplicity"],
-            "cleaning": substantive["cleaning"],
-            "field_dictionary": substantive["field_dictionary"],
-            "dataset": substantive["dataset"],
-            "figure_plan": substantive["figure_plan"],
-            "reproducibility": substantive["reproducibility"],
-            "interpretation": substantive["interpretation"],
-            "uncertainty": substantive["uncertainty"],
-            "exceptions": substantive["exceptions"],
-            "code": substantive["code"],
-            "environment": substantive["environment"],
-        }
-        mapping["_default"] = "no explicit output_contract; used the documented default"
+        result = default_result_shape(substantive)
+        mapping["_default"] = ("no explicit output_contract; used the documented "
+                               "default" if not fields else
+                               "no declared contract field maps to computed "
+                               "evidence; the documented default shape was "
+                               "emitted so the real analysis is never replaced "
+                               "by null placeholders")
+        if fields:
+            # Keep every declared field present (as null when unmapped) without
+            # dropping the analysis.  This is a report, not a silent fix.
+            for field in fields:
+                if field not in result:
+                    result[field] = declared_values[field]
+                mapping[field] = declared_notes[field]
+            mapping["_declared_unmapped"] = sorted(
+                field for field in fields
+                if str(declared_notes[field]).startswith("unmapped"))
+            substantive["status"]["reasons"].append(
+                "output_contract declared %d field(s) [%s] that map to no "
+                "computed evidence; the documented default result shape was "
+                "emitted alongside them instead of a null-only result"
+                % (len(fields), ", ".join(sorted(fields))))
+            substantive["status"]["state"] = "partial"
+            result["status"] = substantive["status"]
+    missing = []
+    for field in required:
+        if field not in result or result.get(field) in (None, "", [], {}):
+            missing.append("/" + field)
+    if missing:
+        mapping["_unmapped_required"] = missing
+        substantive["status"]["reasons"].append(
+            "required contract fields could not be mapped: %s" % missing)
+        substantive["status"]["state"] = "partial"
+        for key in ("status",):
+            if isinstance(result.get(key), dict):
+                result[key]["state"] = "partial"
+        if isinstance(result.get("analysis_result"), dict) \
+                and "status" in result["analysis_result"]:
+            result["analysis_result"]["status"] = "partial"
     if isinstance(result, dict) and result.get("case_id") in (None, ""):
         result["case_id"] = case_id
     mapping["_contract_pointer"] = contract_ptr
@@ -1246,8 +1338,8 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         "figure_plan": figure_plan,
         "interpretation": interpretations,
         "uncertainty": _uncertainty(comparisons),
-        "exceptions": {"warnings": warnings, "refusals": refused,
-                       "refusal_reasons": all_refusal_reasons},
+        "exceptions": _exceptions_block(warnings, refused, all_refusal_reasons,
+                                         dataset_meta, profiles),
         "reproducibility": _reproducibility(spec, dataset_meta, records, log),
         "code": {"entrypoint": ENGINE + " analyze",
                  "call": "python3 scripts/stats.py analyze --input /input "
@@ -1274,6 +1366,42 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
                   for name in profiles},
     }
     return substantive
+
+
+def _exceptions_block(warnings, refused, all_refusal_reasons, dataset_meta,
+                      profiles):
+    """Anomaly ledger: warnings, refusals and source-level notes.
+
+    Source notes record what the reader had to skip or could not parse; they are
+    facts about the input, not data-driven gates, so they never change the status
+    by themselves.
+    """
+    block = {"warnings": warnings, "refusals": refused,
+             "refusal_reasons": all_refusal_reasons}
+    notes = []
+    if dataset_meta.get("comment_lines"):
+        examples = dataset_meta.get("comments") or []
+        notes.append(
+            "%d non-tabular comment line(s) beginning with '#' were skipped "
+            "before parsing%s"
+            % (dataset_meta["comment_lines"],
+               (" (e.g. %s)" % "; ".join(examples[:3])) if examples else ""))
+    ambiguous = {}
+    for name, profile in (profiles or {}).items():
+        if profile.get("n_ambiguous_numeric"):
+            ambiguous[name] = {"n_values": profile["n_ambiguous_numeric"],
+                               "examples": profile.get(
+                                   "ambiguous_numeric_examples", [])}
+    if ambiguous:
+        notes.append(
+            "%d column(s) hold comma values that are not valid thousands groups "
+            "(a likely decimal-comma export); they were left unparsed instead of "
+            "being coerced: %s"
+            % (len(ambiguous), ", ".join(sorted(ambiguous))))
+        block["ambiguous_numeric"] = ambiguous
+    if notes:
+        block["source_notes"] = notes
+    return block
 
 
 def _summary_text(comparisons, descriptives, dataset_meta):
@@ -1478,6 +1606,9 @@ def inspect_input(input_dir):
             table = dio.load_table(path)
             entry["n_rows"] = table.n_rows
             entry["columns"] = list(table.headers)
+            if getattr(table, "comments", None):
+                entry["n_comment_lines"] = len(table.comments)
+                entry["comment_lines"] = list(table.comments[:5])
             entry["profiles"] = {p["name"]: p for p in dio.profile_table(table)}
             entry["duplicates"] = dio.detect_exact_duplicates(table)
             if path.lower().endswith((".db", ".sqlite", ".sqlite3")):
@@ -1572,9 +1703,12 @@ def cmd_analyze(args):
         spec["case_id"] = case_id_of(case)
     contract, contract_ptr = find_contract(case)
     table, dataset_meta = load_dataset(spec, input_dir)
-    log.append({"step": "load_dataset", "status": dataset_meta["status"],
-                "path": dataset_meta.get("resolved_path"),
-                "error": dataset_meta.get("error")})
+    load_step = {"step": "load_dataset", "status": dataset_meta["status"],
+                 "path": dataset_meta.get("resolved_path"),
+                 "error": dataset_meta.get("error")}
+    if dataset_meta.get("comment_lines"):
+        load_step["comment_lines"] = dataset_meta["comment_lines"]
+    log.append(load_step)
     refusals = []
     records = []
     profiles = {}

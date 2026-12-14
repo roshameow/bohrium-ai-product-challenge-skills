@@ -59,13 +59,32 @@ def is_missing(value):
 _NUM_RE = re.compile(
     r"^\s*[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?\s*$")
 
+# A comma inside a number is only read as a thousands separator when the groups
+# are exactly three digits ("1,234.5").  "3,1" is a decimal-comma value in a
+# semicolon-delimited export, not 31, so it must stay unparsed (and be reported)
+# instead of being silently multiplied by ten.
+_GROUPED_RE = re.compile(
+    r"^\s*[+-]?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:[eE][+-]?\d+)?\s*$")
+
+
+def ambiguous_numeric(value):
+    """True when a value carries a comma that is not valid thousands grouping."""
+    if is_missing(value) or isinstance(value, (int, float, bool)):
+        return False
+    text = str(value).strip()
+    return "," in text and not _GROUPED_RE.match(text)
+
 
 def to_float(value):
     if is_missing(value) or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
         return float(value) if math.isfinite(float(value)) else None
-    text = str(value).strip().replace(",", "")
+    text = str(value).strip()
+    if "," in text:
+        if not _GROUPED_RE.match(text):
+            return None
+        text = text.replace(",", "")
     if _NUM_RE.match(text):
         try:
             return float(text)
@@ -134,12 +153,17 @@ def parse_date(value):
 
 
 class Table(object):
-    def __init__(self, headers, rows, source, table_name=None, query=None):
+    def __init__(self, headers, rows, source, table_name=None, query=None,
+                 comments=None):
         self.headers = [str(h) for h in headers]
         self.rows = [list(r) for r in rows]
         self.source = source
         self.table_name = table_name
         self.query = query
+        # Non-tabular source lines ("# ..." provenance/units/operator notes) that
+        # were removed before parsing.  Kept so the removal is reported, never
+        # silent.
+        self.comments = list(comments or [])
 
     def index(self):
         return {h: i for i, h in enumerate(self.headers)}
@@ -163,10 +187,54 @@ def _sniff_delimiter(path):
         sample = open(path, "r", encoding="utf-8-sig", errors="replace").read(8192)
     except OSError:
         return ","
+    # Comment banners must not vote on the delimiter ("# meta, units: mg" would
+    # otherwise advertise the wrong separator).
+    lines = [line for line in sample.splitlines()
+             if not line.lstrip().startswith("#")]
+    if lines:
+        sample = "\n".join(lines)
     try:
         return csv.Sniffer().sniff(sample, delimiters=",\t;|").delimiter
     except Exception:
         return "\t" if path.lower().endswith((".tsv", ".tab")) else ","
+
+
+def _is_comment_cell(value):
+    """True for a cell that marks its row as a source comment.
+
+    ``#`` starts a comment unless it is immediately followed by digits only
+    (``#1``, ``#42``), which is a record id rather than prose.
+    """
+    text = str(value).lstrip()
+    if not text.startswith("#"):
+        return False
+    return not re.match(r"^#\d+$", text)
+
+
+def _split_source_comments(rows):
+    """Split parsed rows into ``(data_rows, comment_lines)``.
+
+    A row is a source comment when its first cell carries a ``#`` comment marker,
+    e.g. a provenance banner (``# UCI Concrete, snapshot 2024``), a units note or
+    an operator note (``# rows 3-8 re-measured``).  Such a line is not tabular
+    data: if it is left in place it becomes the header (and every declared
+    column then "does not exist") or an extra observation.  Every removed line is
+    returned so the caller can report it.
+
+    Known limitation, documented rather than guessed at: a legitimate record id of
+    the form ``#A12`` (hash plus non-digits) looks exactly like a comment marker
+    and is treated as a comment.  ``#1``/``#42`` are kept as data.
+    """
+    if not rows:
+        return rows, []
+    data_rows, comments = [], []
+    for row in rows:
+        if row and _is_comment_cell(row[0]):
+            text = " ".join(str(cell).strip() for cell in row if str(cell).strip())
+            comments.append(text[:200])
+            continue
+        data_rows.append(row)
+    return data_rows, comments
 
 
 def read_delimited(path, delimiter=None):
@@ -174,7 +242,11 @@ def read_delimited(path, delimiter=None):
     with open(path, "r", encoding="utf-8-sig", errors="replace", newline="") as handle:
         rows = list(csv.reader(handle, delimiter=delim))
     rows = [r for r in rows if any(str(c).strip() for c in r)]
+    rows, comments = _split_source_comments(rows)
     if not rows:
+        if comments:
+            raise ValueError("delimited file holds only comment lines (%d): %s"
+                             % (len(comments), path))
         raise ValueError("empty delimited file: %s" % path)
     width = max(len(r) for r in rows)
     first = rows[0]
@@ -186,7 +258,7 @@ def read_delimited(path, delimiter=None):
     else:
         headers, data = ["column_%d" % (i + 1) for i in range(width)], rows
     headers = [(str(h).strip() or "column_%d" % (i + 1)) for i, h in enumerate(headers)]
-    return Table(headers, data, path)
+    return Table(headers, data, path, comments=comments)
 
 
 def read_json_table(path):
@@ -337,6 +409,12 @@ def profile_column(values):
         "examples": [str(v) for v in present[:5]],
         "implicit_numeric": bool(suffixed_ok),
     }
+    ambiguous = [str(v) for v in present if ambiguous_numeric(v)]
+    if ambiguous:
+        # "3,1" is neither a valid thousands group nor a dot decimal: it is
+        # reported as an unparsed numeric-looking value instead of being coerced.
+        profile["ambiguous_numeric_examples"] = ambiguous[:5]
+        profile["n_ambiguous_numeric"] = len(ambiguous)
     if kind in ("number", "integer", "number_with_unit"):
         numbers = [x if x is not None else s[0]
                    for x, s in zip(numeric, suffixed)]

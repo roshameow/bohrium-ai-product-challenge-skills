@@ -13,10 +13,16 @@ observed units, unit conflicts, and numeric extrema. Exact duplicate rows are
 counted for the whole table. SQLite files additionally list their tables; a
 declared `SELECT`/`WITH` query is run read-only and recorded verbatim.
 
+Lines whose first cell is a `#` comment marker (a provenance banner, a units
+note, an operator remark) are skipped before the header is detected and counted in
+`dataset.comment_lines`; `#1`/`#42` are kept as record ids.
+
 A value is missing when it is absent, empty, or one of the common sentinels
 (`NA`, `N/A`, `NaN`, `null`, `none`, `missing`, `.`, `-`, `--`, `?`). A value
-such as `12.5 mg` is parsed to the number 12.5 with unit `mg`; a value such as
-`1,234.5` is parsed with its thousands separator.
+such as `12.5 mg` is parsed to the number 12.5 with unit `mg`; `1,234.5` is parsed with
+its thousands separator (valid three-digit groups only). `3,1` — a decimal-comma
+export — is **not** coerced to 31: it is left unparsed and reported through the
+column profile and `exceptions.ambiguous_numeric`.
 
 ## 2. Cleaning ledger
 
