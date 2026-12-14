@@ -1,0 +1,49 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic custom-contract fixture with an intentionally unmapped integer field.",
+  "case_id": "synthetic-contract-001",
+  "research_question": "Synthetic question about custom output contracts.",
+  "sources": {
+    "crossref": {
+      "status": "ok",
+      "records": [
+        {
+          "DOI": "10.9999/syn.contract.001",
+          "title": "Synthetic record for a custom output contract",
+          "author": [{"family": "Tau", "given": "Tia"}],
+          "issued": {"date-parts": [[2020]]},
+          "container-title": ["Synthetic Contract Journal"]
+        }
+      ]
+    }
+  },
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {"type": "string"},
+      "custom_metric": {"type": "integer"},
+      "narrative": {"type": "string"},
+      "papers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "title": {"type": "string"},
+            "identifier": {"type": "string"},
+            "evidence": {"type": "array"}
+          }
+        }
+      },
+      "source_coverage": {
+        "type": "object",
+        "properties": {
+          "crossref": {"type": "object"},
+          "europe_pmc": {"type": "object"}
+        }
+      },
+      "uncertainties": {"type": "array"},
+      "run_status": {"type": "string", "enum": ["complete", "partial", "failed"]}
+    },
+    "required": ["case_id", "custom_metric", "papers", "source_coverage", "run_status"]
+  }
+}

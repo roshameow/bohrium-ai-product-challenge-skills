@@ -1,0 +1,49 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic partial-source-failure fixture. All records and errors are invented.",
+  "case_id": "synthetic-failure-001",
+  "research_question": "Synthetic question about federated source failure handling.",
+  "sources": {
+    "crossref": {
+      "status": "ok",
+      "records": [
+        {
+          "DOI": "10.9999/syn.fail.001",
+          "title": "Synthetic successful record from Crossref",
+          "author": [{"family": "Omicron", "given": "Ola"}],
+          "issued": {"date-parts": [[2020]]},
+          "container-title": ["Synthetic Failure Studies"]
+        }
+      ]
+    },
+    "europe_pmc": {
+      "status": "rate_limited",
+      "error": "synthetic 429 response supplied by the test fixture",
+      "records": [
+        {
+          "doi": "10.9999/syn.fail.001",
+          "title": "Synthetic successful record from Crossref",
+          "authorList": {"author": [{"lastName": "Omicron"}]},
+          "pubYear": 2020
+        }
+      ]
+    },
+    "publisher_response": {
+      "status": "failed",
+      "error": "synthetic timeout before any record was returned",
+      "records": []
+    }
+  },
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string"},
+      "result": {"type": "object"},
+      "evidence": {"type": "array"},
+      "uncertainty": {"type": "object"},
+      "changes": {"type": "array"}
+    },
+    "required": ["case_id", "status", "result", "evidence", "uncertainty", "changes"]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "_synthetic": true,
+  "_note": "Synthetic incremental local-import fixture with two snapshot directories. All records, DOIs and states are invented.",
+  "case_id": "synthetic-materials-incremental-001",
+  "research_question": "Synthetic question about idempotent incremental imports.",
+  "search_terms": [
+    "incremental import"
+  ],
+  "requested_sources": [
+    "local_import"
+  ],
+  "import_states": [
+    {
+      "batch_id": "batch-1",
+      "source_id": "local_import",
+      "state": "complete",
+      "records": [
+        {
+          "doi": "10.9999/syn.inc.001"
+        }
+      ]
+    },
+    {
+      "batch_id": "batch-2",
+      "source_id": "local_import",
+      "state": "complete",
+      "records": [
+        {
+          "doi": "10.9999/syn.inc.001"
+        },
+        {
+          "doi": "10.9999/syn.inc.002"
+        }
+      ]
+    },
+    {
+      "batch_id": "batch-2",
+      "source_id": "local_import",
+      "state": "complete",
+      "records": []
+    }
+  ],
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "array"
+      },
+      "uncertainty": {
+        "type": "object"
+      },
+      "changes": {
+        "type": "array"
+      }
+    },
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainty",
+      "changes"
+    ]
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "version": "1.0",
+  "scope": "Descriptive profiles for organizer-supplied local snapshots; no request is executed.",
+  "profiles": {
+    "crossref": {
+      "syntax_family": "crossref_rest",
+      "query_fields": ["query.bibliographic", "query.title", "query.author"],
+      "filter_fields": ["from-pub-date", "until-pub-date", "type"],
+      "pagination": {"type": "cursor", "max_pages_default": 2},
+      "critical_fields": ["title", "authors", "year", "venue", "doi", "type"],
+      "identity_notes": "DOI is strong when valid; Crossref deposited dates are not automatically equivalent to print publication year."
+    },
+    "europe_pmc": {
+      "syntax_family": "europe_pmc_rest",
+      "query_fields": ["TITLE_ABS", "AUTH", "JOURNAL", "DOI", "EXT_ID"],
+      "filter_fields": ["PUB_YEAR", "SRC", "OPEN_ACCESS"],
+      "pagination": {"type": "cursorMark", "max_pages_default": 2},
+      "critical_fields": ["title", "authors", "year", "venue", "doi", "pmid", "pmcid"],
+      "identity_notes": "PMID, PMCID and DOI are separate identifiers and must not be treated as interchangeable strings."
+    },
+    "pubmed": {
+      "syntax_family": "pubmed_eutils",
+      "query_fields": ["Title/Abstract", "Author", "Journal", "PMID"],
+      "filter_fields": ["Publication Date", "Publication Type"],
+      "pagination": {"type": "retstart_retmax", "max_pages_default": 2},
+      "critical_fields": ["title", "authors", "year", "venue", "pmid", "doi"],
+      "identity_notes": "PMID identifies a PubMed citation; PMCID identifies a PMC full-text record when present."
+    },
+    "publisher": {
+      "syntax_family": "publisher_declared_or_placeholder",
+      "query_fields": ["declared query_template", "declared query_param"],
+      "filter_fields": [],
+      "pagination": {"type": "declared_or_offset", "max_pages_default": 1},
+      "critical_fields": ["title", "authors", "year", "venue", "doi"],
+      "identity_notes": "Publisher-specific syntax and field semantics must come from supplied material; generic q= is only a labelled placeholder."
+    },
+    "reference_graph": {
+      "syntax_family": "reference_graph_traversal",
+      "query_fields": ["seed", "direction", "depth"],
+      "filter_fields": [],
+      "pagination": {"type": "iteration", "max_iterations_default": 2},
+      "critical_fields": ["seed", "relation", "target identifiers"],
+      "identity_notes": "Graph edges support discovery/provenance but do not by themselves prove complete citation coverage or paper equivalence."
+    },
+    "local_import": {
+      "syntax_family": "local_snapshot",
+      "query_fields": [],
+      "filter_fields": [],
+      "pagination": {"type": "import_batch"},
+      "critical_fields": ["batch_id", "source pointer", "record payload"],
+      "identity_notes": "Incremental batches remain separate in the import ledger; updated metadata does not erase older source rows."
+    }
+  }
+}

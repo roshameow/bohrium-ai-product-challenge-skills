@@ -1,0 +1,53 @@
+{
+  "status": "ok",
+  "message": {
+    "total-results": 2,
+    "items": [
+      {
+        "DOI": "https://doi.org/10.9999/example.file.001. ",
+        "title": [
+          "Synthetic file-based reconciliation record"
+        ],
+        "author": [
+          {
+            "family": "Example",
+            "given": "A."
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2022
+            ]
+          ]
+        },
+        "container-title": [
+          "Journal of Synthetic File Examples"
+        ],
+        "type": "journal-article"
+      },
+      {
+        "DOI": "10.9999/example.file.002",
+        "title": [
+          "Synthetic record unique to the Crossref file"
+        ],
+        "author": [
+          {
+            "family": "Fixture",
+            "given": "F."
+          }
+        ],
+        "issued": {
+          "date-parts": [
+            [
+              2023
+            ]
+          ]
+        },
+        "container-title": [
+          "Synthetic File Reports"
+        ]
+      }
+    ]
+  }
+}
