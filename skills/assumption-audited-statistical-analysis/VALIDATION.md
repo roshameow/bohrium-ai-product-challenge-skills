@@ -4,7 +4,7 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Behaviour suite | `python3 tests/run_tests.py` | **199 / 199** checks pass, `self_test: PASS` |
+| Behaviour suite | `python3 tests/run_tests.py` | **224 / 224** checks pass, `self_test: PASS` |
 | Case-shape matrix | `python3 tests/case_shape_matrix.py` | **28 / 28** shapes, 46 checks pass |
 | Package audit | `python3 tests/validate_package.py` | `package_valid: PASS` |
 
@@ -58,8 +58,8 @@ Known, documented differences:
   dataset, empty table, no applicable candidate.
 - Contract adaptation: schema objects, rubric-style lists of field names or
   objects, required fields, the documented default shape, and a contract object
-  that maps to no evidence (analysis kept, every declared field present, `partial`
-  with a recorded reason).
+  that maps to no evidence (analysis kept, every declared field present, the gap
+  disclosed in `status.disclosures`).
 - Byte-identical determinism on re-run, and `validate --check-determinism`.
 
 ## What remains unverified

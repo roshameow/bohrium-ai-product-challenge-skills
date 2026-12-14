@@ -85,7 +85,10 @@ The engine searches `case.json` for an object **or a list** under any of
 declared field from the substantive result by normalised-name synonymy and
 coerces to the declared type (`string`, `number`, `integer`, `boolean`, `array`,
 `object`). Required fields that cannot be mapped are listed in
-`contract_mapping.json`, left null, and force `partial`.
+`contract_mapping.json` and left null. A null field is **disclosed** in
+`status.disclosures`; it only downgrades the run to `partial` when the field is
+required *and* declared with a numeric/boolean type, because no computed value
+may be invented.
 
 A contract may be declared in any of these shapes (all accepted):
 
@@ -106,7 +109,8 @@ evidence (for example a metadata object such as `{"format": "json"}` under a
 contract-looking key), the engine does not return a null-only result: it emits
 the documented default shape so the analysis survives, keeps every declared field
 present (null where unmapped), records `_declared_unmapped` in
-`contract_mapping.json`, and reports `partial` with the reason.
+`contract_mapping.json`, and records the gap in `status.disclosures` (the run
+stays `complete`, because the whole analysis is still present).
 
 Common contract field names and where they land:
 
@@ -138,6 +142,13 @@ object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 `reproducibility`, `interpretation`, `uncertainty`, `exceptions`, `code`,
 `environment`.
 
+The `status` object has four parts: `state` (`complete` | `partial` | `refused`),
+`reasons` (why the run is `partial`/`refused`), `disclosures` (every non-fatal
+limitation — refused comparisons, cleaning warnings, a spec/case_id
+disagreement, unmapped contract names) and the engine name/version. A
+`disclosures` entry never changes `state`; it is how a limitation stays visible
+without downgrading a deliverable that is otherwise complete.
+
 ### `analysis_log.json`
 
 ```jsonc
@@ -158,8 +169,8 @@ absolute paths, so it is byte-stable.
 
 ### `REPORT.md`
 
-A human-readable rendering of the same numbers: status and reasons, the data
-hash, the cleaning ledger, the descriptive tables, per-comparison selection
-candidates with rejection reasons, statistics, adjusted p values, effect sizes,
-intervals and interpretations, the multiplicity families, the figure plan and the
-reproducibility record.
+A human-readable rendering of the same numbers: status, reasons and disclosed
+limitations, the data hash, the cleaning ledger, the descriptive tables,
+per-comparison selection candidates with rejection reasons, statistics, adjusted
+p values, effect sizes, intervals and interpretations, the multiplicity
+families, the figure plan and the reproducibility record.

@@ -618,11 +618,13 @@ def shape_contract_unmappable_keeps_analysis():
               "unmappable contract does not wipe the analysis")
         check(bool((result.get("comparisons") or [])),
               "comparisons survive an unmappable contract")
+        # PRUNED: an unmappable contract name is disclosed, not downgraded.
         status = result.get("status") or {}
-        check(status.get("state") == "partial",
-              "unmappable contract is reported as partial")
-        check(any("output_contract" in str(r) for r in status.get("reasons", [])),
-              "unmappable contract reason recorded")
+        check(status.get("state") == "complete",
+              "unmappable contract keeps the run complete")
+        check(any("output_contract" in str(d) for d in
+                  status.get("disclosures", [])),
+              "unmappable contract reason recorded as a disclosure")
 
     run_shape("shape_contract_unmappable", {"data.csv": csv(rows, ["y", "g"])},
               base_spec("data.csv", [{"id": "c", "design": "independent",

@@ -23,7 +23,8 @@ question, it produces:
 - an **interpretation** that separates statistical detectability from the
   declared practical threshold and never claims causality from an observational
   table;
-- an explicit **refusal** whenever the data cannot support an inference.
+- an explicit **refusal** on any comparison the data cannot support, recorded
+  with its reason and disclosed without voiding the rest of the analysis.
 
 It never fabricates a statistic, a unit, a p value or a cause.
 
@@ -66,7 +67,7 @@ scripts/analysis_methods.py descriptive stats, tests, effect sizes, multiplicity
 scripts/data_io.py          CSV/TSV/JSON/JSONL/SQLite readers + field profiling
 scripts/cleaning.py         missing / duplicate / outlier ledger
 scripts/figures.py          dependency-free SVG figures
-tests/run_tests.py          deterministic behaviour suite (199 checks)
+tests/run_tests.py          deterministic behaviour suite (224 checks)
 tests/case_shape_matrix.py  28 synthetic case shapes
 tests/validate_package.py   packaging limits and hygiene
 references/                  selection, assumptions, effect sizes, multiplicity,

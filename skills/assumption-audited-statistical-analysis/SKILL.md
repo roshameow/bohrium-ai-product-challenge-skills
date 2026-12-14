@@ -53,9 +53,11 @@ a paper; the topic explicitly excludes those.
 | Determinism | identical input + `spec.json` yield a byte-identical `result.json` |
 
 `result.json` keeps the exact `case_id` and **every field of the real
-`output_contract`**. A required contract field that no evidence can populate is
-left null and forces `partial`, never invention. Read the actual
-`/input/case.json`; a filename or a dataset label is not evidence.
+`output_contract`**. A declared field that no evidence can populate is left null
+and **disclosed** in `status.disclosures`; only a required field declared with a
+numeric/boolean type (which cannot be filled without inventing a value) keeps
+`partial`. Read the actual `/input/case.json`; a filename or a dataset label is
+not evidence.
 
 ## The five-step protocol
 
@@ -158,9 +160,16 @@ records why each earlier candidate was rejected.
   "detectable", "important", "detectable but trivial" and "undetermined". A
   threshold declared for a different calibre of effect size is never silently
   compared.
-- **Refusal.** Too few observations, a zero-variance group, an unknown column, an
-  unreadable database or a missing dataset produce an explicit `refused` status
-  and a reason.
+- **Refusal is per comparison, not a verdict on the whole run.** Too few
+  observations, a zero-variance group, an unknown column, an unreadable database
+  or a missing dataset are recorded on the affected comparison (`status:
+  refused` + `refusal_reason` + the rejected candidates) and in
+  `exceptions.refusals`. The top-level `status` stays `complete` with the refusal
+  listed under `status.disclosures`, because the rest of the analysis is still
+  delivered; it becomes `refused` only when no descriptive statistic and no
+  comparison could be computed at all (for example an empty or unreadable
+  table). `validate` reports contract problems in `validation.json` and always
+  exits 0.
 
 ## Minimal example
 

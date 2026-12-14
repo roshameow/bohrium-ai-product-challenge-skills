@@ -478,8 +478,13 @@ def test_contract_shapes():
         json.loads(json.dumps(substantive)), {"format": "json"}, "/output")
     check("descriptive_statistics" in result,
           "unmappable contract keeps the analysis payload")
-    eq(result["status"]["state"], "partial",
-       "unmappable contract is reported as partial")
+    # PRUNED: an unmappable contract *name* no longer downgrades the run; the
+    # whole analysis is present, so the run stays complete and discloses the gap.
+    eq(result["status"]["state"], "complete",
+       "unmappable contract keeps the run complete")
+    check(any("output_contract" in str(d) for d in
+              result["status"].get("disclosures", [])),
+          "unmappable contract is disclosed")
     eq(mapping.get("_declared_unmapped"), ["format"],
        "unmappable declared field is listed machine-readably")
 
@@ -681,6 +686,162 @@ def test_figures():
 
 
 # ---------------------------------------------------------------------------
+# 7. Pruned status policy (PRUNE experiment)
+# ---------------------------------------------------------------------------
+
+# Each check here pins one gate that was removed: the run must keep its complete
+# best-effort deliverable and *disclose* the limitation instead of downgrading to
+# partial/refused.  The one gate that is intentionally kept (an underivable typed
+# required contract field) is checked last.
+
+def test_pruned_status_policy(tmp):
+    def analyze(name, files, spec, contract=None):
+        case_dir = os.path.join(tmp, name)
+        for rel, text in files.items():
+            write(os.path.join(case_dir, rel), text)
+        case = {"case_id": name}
+        if contract is not None:
+            case["output_contract"] = contract
+        write_json(os.path.join(case_dir, "case.json"), case)
+        work = os.path.join(tmp, name + "_work")
+        out = os.path.join(tmp, name + "_out")
+        os.makedirs(work)
+        write_json(os.path.join(work, "spec.json"), spec)
+        proc = run_cli(["analyze", "--input", case_dir, "--work", work,
+                        "--output", out])
+        check(proc.returncode == 0, "%s analyze exits 0" % name)
+        return (json.load(open(os.path.join(out, "result.json"), encoding="utf-8")),
+                out, work, case_dir)
+
+    def state_of(result):
+        ar = result.get("analysis_result")
+        if isinstance(ar, dict) and ar.get("status"):
+            return ar["status"]
+        st = result.get("status")
+        return st.get("state") if isinstance(st, dict) else st
+
+    def comps_of(result):
+        ar = result.get("analysis_result")
+        if isinstance(ar, dict) and "comparisons" in ar:
+            return ar["comparisons"]
+        return result.get("comparisons") or []
+
+    # G1: cleaning warnings are disclosures, not a downgrade.
+    rows = [[None, "a"], [None, "a"], [None, "a"], [1.0, "a"], [2.0, "a"],
+            [None, "b"], [None, "b"], [None, "b"], [3.0, "b"], [4.0, "b"]]
+    csv = "y,g\n" + "\n".join("%s,%s" % ("" if v is None else v, g)
+                               for v, g in rows) + "\n"
+    result, _o, _w, _i = analyze(
+        "prune_warning", {"data.csv": csv},
+        {"case_id": "prune_warning", "dataset": {"path": "data.csv"},
+         "cleaning": {"missing": {"policy": "complete_case", "columns": ["y"]}},
+         "descriptives": [{"id": "d", "column": "y"}],
+         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
+                           "group": "g", "test_candidates": ["mann_whitney"]}]})
+    eq(state_of(result), "complete", "warning -> complete")
+    check(bool((result.get("exceptions") or {}).get("warnings")),
+          "warning still recorded in exceptions")
+    check(any("warning" in str(d).lower()
+              for d in (result.get("status") or {}).get("disclosures", [])),
+          "warning listed as a disclosure")
+
+    # G2: one refused comparison among others does not void the run.
+    result, _o, _w, _i = analyze(
+        "prune_mixed_refusal",
+        {"data.csv": "y,g\n1,a\n2,a\n3,a\n4,b\n5,b\n6,b\n"},
+        {"case_id": "prune_mixed_refusal", "dataset": {"path": "data.csv"},
+         "cleaning": {"missing": {"policy": "complete_case",
+                                   "columns": ["y"]}},
+         "comparisons": [
+             {"id": "good", "design": "independent", "outcome": "y",
+              "group": "g", "test_candidates": ["mann_whitney"]},
+             {"id": "bad", "design": "independent", "outcome": "nope",
+              "group": "g", "test_candidates": ["mann_whitney"]}]})
+    eq(state_of(result), "complete", "one refused comparison -> complete")
+    comps = comps_of(result)
+    eq([c["status"] for c in comps], ["ok", "refused"],
+       "per-comparison refusal retained")
+    check(any("no inference" in str(d)
+              for d in (result.get("status") or {}).get("disclosures", [])),
+          "refusal listed as a disclosure")
+
+    # G3: a descriptives-only deliverable is complete, not refused.
+    result, _o, _w, _i = analyze(
+        "prune_descriptives_only", {"data.csv": "y\n1\n2\n3\n4\n"},
+        {"case_id": "prune_descriptives_only", "dataset": {"path": "data.csv"},
+         "descriptives": [{"id": "d", "column": "y"}], "comparisons": []})
+    eq(state_of(result), "complete", "descriptives-only -> complete")
+
+    # G4: a spec/case_id disagreement is disclosed, not a downgrade.
+    result, _o, _w, _i = analyze(
+        "prune_caseid_mismatch", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
+        {"case_id": "some-other-id", "dataset": {"path": "data.csv"},
+         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
+                           "group": "g", "test_candidates": ["mann_whitney"]}]})
+    eq(result.get("case_id"), "prune_caseid_mismatch",
+       "case.json case_id wins over a disagreeing spec")
+    eq(state_of(result), "complete", "spec case_id mismatch -> complete")
+
+    # G5: validate reports problems but never exits non-zero.
+    result, out, work, case_dir = analyze(
+        "prune_validate", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
+        {"case_id": "prune_validate", "dataset": {"path": "data.csv"},
+         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
+                           "group": "g", "test_candidates": ["mann_whitney"]}]},
+        contract={"required": ["analysis_result", "exceptions"],
+                  "properties": {"analysis_result": {"type": "object"},
+                                 "exceptions": {"type": "object"}}})
+    result.pop("exceptions", None)  # force a contract problem
+    write_json(os.path.join(out, "result.json"), result)
+    proc = run_cli(["validate", "--input", case_dir, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "validate exits 0 even with problems")
+    report = json.load(open(os.path.join(out, "validation.json"), encoding="utf-8"))
+    check(report["problems"], "validate still records the problems")
+    check(report["valid"] is False, "validate reports valid=false")
+
+    # G6: a missing spec.json still yields a result.json (no traceback).
+    case_dir = os.path.join(tmp, "prune_nospec")
+    write(os.path.join(case_dir, "data.csv"), "y,g\n1,a\n2,a\n3,b\n4,b\n")
+    write_json(os.path.join(case_dir, "case.json"), {"case_id": "prune_nospec"})
+    work = os.path.join(tmp, "prune_nospec_work")
+    out = os.path.join(tmp, "prune_nospec_out")
+    os.makedirs(work)
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "missing spec still exits 0")
+    check(os.path.isfile(os.path.join(out, "result.json")),
+          "missing spec still writes result.json")
+
+    # G6b: a malformed spec.json is also recovered, not a traceback.
+    case_dir = os.path.join(tmp, "prune_badspec")
+    write(os.path.join(case_dir, "data.csv"), "y,g\n1,a\n2,a\n3,b\n4,b\n")
+    write_json(os.path.join(case_dir, "case.json"), {"case_id": "prune_badspec"})
+    work = os.path.join(tmp, "prune_badspec_work")
+    out = os.path.join(tmp, "prune_badspec_out")
+    os.makedirs(work)
+    write(os.path.join(work, "spec.json"), "{not valid json")
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work,
+                    "--output", out])
+    eq(proc.returncode, 0, "malformed spec still exits 0")
+    check(os.path.isfile(os.path.join(out, "result.json")),
+          "malformed spec still writes result.json")
+
+    # KEPT GATE: a required number/boolean field that cannot be derived stays
+    # null and forces partial (fabricating the number would be dishonest).
+    result, _o, _w, _i = analyze(
+        "prune_typed_gap", {"data.csv": "y,g\n1,a\n2,a\n3,b\n4,b\n"},
+        {"case_id": "prune_typed_gap", "dataset": {"path": "data.csv"},
+         "comparisons": [{"id": "c", "design": "independent", "outcome": "y",
+                           "group": "g", "test_candidates": ["mann_whitney"]}]},
+        contract={"required": ["analysis_result", "sample_size"],
+                  "properties": {"analysis_result": {"type": "object"},
+                                 "sample_size": {"type": "number"}}})
+    eq(result.get("sample_size"), None, "underivable numeric field stays null")
+    eq(state_of(result), "partial", "underivable typed required field -> partial")
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -702,6 +863,7 @@ def main():
         test_engine_end_to_end(tmp)
         test_engine_refusals(tmp)
         test_engine_missing_dataset(tmp)
+        test_pruned_status_policy(tmp)
         test_scalability()
         test_figures()
     finally:

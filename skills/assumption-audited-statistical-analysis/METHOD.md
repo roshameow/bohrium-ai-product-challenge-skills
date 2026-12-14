@@ -123,7 +123,8 @@ Observational comparisons add the caveat that no causal claim is made.
 
 ## 7. Refusal policy
 
-The engine returns `refused` (or `partial`) instead of a fabricated number when:
+A refusal is a first-class result on the affected statistic. The engine records
+`refused` (or `partial`) on a comparison instead of fabricating a number when:
 
 - the dataset cannot be loaded, the declared column is absent, or a SQLite query
   is missing or fails;
@@ -133,8 +134,12 @@ The engine returns `refused` (or `partial`) instead of a fabricated number when:
 - no declared candidate test is applicable;
 - a declared analysis column is more than 50% missing.
 
-Each refusal carries a human-readable reason in `exceptions.refusal_reasons` and
-`status.reasons`.
+Each refusal carries a human-readable reason in `exceptions.refusal_reasons`, on
+the comparison (`refusal_reason`, plus the rejected candidates), and in
+`status.disclosures`. The top-level `status` is `complete` as long as any
+descriptive statistic or comparison was computed; it is `refused` only when
+nothing at all could be computed (empty/unreadable table). `validate` reports
+contract problems in `validation.json` and always exits 0.
 
 ## 8. Determinism
 
