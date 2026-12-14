@@ -130,14 +130,6 @@ def build_corpus(root: Path) -> dict:
                 "author": "Alice", "created": "2024-01-%02d" % ((i % 28) + 1),
                 "tags": ["key result", "topic-%d" % (i % 20)],
             }) + "\n")
-    with open(papers / "zotero-export.csv", "w", encoding="utf-8") as handle:
-        handle.write("Key,Type,Author,Page,Text,Comment,Color,Created\n")
-        for i in range(20000):
-            handle.write(
-                "AAAA%06d,highlight,Alice,%d,\"highlighted passage number %d about "
-                "interface stability and capacity retention after 500 cycles\","
-                "\"reviewer note %d\",#ffd400,2024-01-%02d\n"
-                % (i, (i % 400) + 1, i, i, (i % 28) + 1))
     (papers / "reading-notes.md").write_text(
         "# Notes\n\n> Films were dried at 60 C for 12 h under vacuum.\n\n"
         "- Cell assembly followed the 2032 coin-cell procedure. :: method\n" * 30,

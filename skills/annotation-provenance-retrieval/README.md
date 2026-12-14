@@ -8,16 +8,15 @@ reviewable, retrievable knowledge base with intact provenance.
   author, timestamps and the carrier's own id.
 - **No fabrication.** An unresolved page or locator stays `null` with an
   explicit uncertainty; a note excerpt that is not a real substring of the
-  anchor text fails validation.
+  anchor text is delivered with `_anchor_verdict = unverified_excerpt` and the
+  finding is reported (`validate` exits 0 — it reports, it does not withhold).
 - **Type and colour discipline.** Highlight/underline/strike-out/squiggle/
   sticky-note/free-text/ink stay distinct; a colour meaning is attached only
   from a supplied legend.
 - **Version awareness.** Byte-identical downloads are grouped by SHA-256;
   distinct versions stay distinct and are linked only with evidence.
 - **Retrieval with receipts.** A deterministic index plus a CLI that records
-  the exact terms, field, match mode and a recall caveat, and supports topic,
-  tag, entity, source (path or web-clipping URL), type, colour, page and time
-  (`--field time` / `--year`) queries.
+  the exact terms, field, match mode and a recall caveat.
 - **Memory-bounded.** Every read and in-memory collection has a hard ceiling, so
   a huge sidecar export or PDF cannot OOM the evaluator; a capped run records
   the omitted count instead of losing it silently (see `SKILL.md`).
@@ -39,7 +38,7 @@ python3 scripts/annotate.py retrieve --index /app/output/index.json --query "dry
 |---|---|
 | `scripts/annotate.py` | CLI entry point |
 | `scripts/engine.py` | inventory, anchors, notes, index, retrieval, validation, contract adapter |
-| `scripts/carriers.py` | JSON/JSONL, CSV/TSV, Markdown, HTML and OOXML carriers; PDF/OOXML document metadata |
+| `scripts/carriers.py` | JSON/Markdown/HTML/OOXML carriers |
 | `scripts/pdfkit.py` | standard-library PDF annotation reader |
 | `references/` | anchor model, type/colour, versions, retrieval, contract, failures |
 | `examples/synthetic-annotations/` | a text-only worked example (marked as example) |

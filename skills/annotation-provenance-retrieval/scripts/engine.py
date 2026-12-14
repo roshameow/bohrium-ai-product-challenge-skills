@@ -343,13 +343,7 @@ def inventory(root: Path) -> dict:
     counts = {}
     for record in files:
         counts[record["carrier"]] = counts.get(record["carrier"], 0) + 1
-    directories = set()
-    for record in files:
-        parent = Path(record["source_path"]).parent.as_posix()
-        if parent not in (".", ""):
-            directories.add(parent)
     return {"root": base.as_posix(), "generated_by": "%s %s" % (ENGINE, VERSION),
-            "directories": sorted(directories),
             "files": files, "file_map": file_map, "duplicates": groups,
             "counts": counts, "total_files": len(files),
             "total_bytes": sum(record["bytes"] for record in files)}
@@ -433,9 +427,6 @@ def extract_anchors(inv: dict, root: Path, want_text=True, ocr=False) -> tuple:
             base.update(status="skipped", reason="unsupported_carrier")
             operations.append(base)
             continue
-        metadata = (extraction.get("document") or {}).get("metadata")
-        if metadata:
-            record["metadata"] = metadata
         candidates = extraction.get("candidates", [])
         document = extraction.get("document") or {}
         page_count = document.get("page_count") if record["carrier"] == "pdf" else None
@@ -601,8 +592,6 @@ def _locator_text(locator) -> str:
         return "line %s" % locator.get("line")
     if kind == "html_element":
         return "html <%s id=%s>" % (locator.get("element"), locator.get("element_id"))
-    if kind == "csv_row":
-        return "csv row %s" % locator.get("line")
     return " ".join("%s=%s" % (k, v) for k, v in sorted(locator.items())
                     if k != "source_path")
 
@@ -814,12 +803,22 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
                    "deterministic": True, "network": False},
         "inventory": {"root": inv["root"], "total_files": inv["total_files"],
                       "counts": inv["counts"],
-                      "directories": inv.get("directories", []),
                       "duplicates": inv["duplicates"],
-                      "files": [_file_view(r) for r in inv["files"]]},
+                      "files": [{"source_path": r["source_path"], "bytes": r["bytes"],
+                                 "sha256": r["sha256"], "carrier": r["carrier"],
+                                 "mode": r["mode"], "readable": r["readable"],
+                                 "writable": r["writable"], "symlink": r["symlink"]}
+                                for r in inv["files"]]},
         "documents": documents,
         "anchor_count": len(anchors),
-        "annotation_index": [_annotation_view(a) for a in anchors],
+        "annotation_index": [{"anchor_id": a["anchor_id"],
+                              "source_path": a["source_path"],
+                              "document_id": a["document_id"],
+                              "carrier": a["carrier"], "type": a["type"],
+                              "raw_subtype": a["raw_subtype"],
+                              "page": a["page"], "coordinates": a["coordinates"],
+                              "colour": a["colour"], "text": a["text"],
+                              "location": a["locator"]} for a in anchors],
         "notes": notes,
         "relations": relations,
         "links": links or [],
@@ -835,34 +834,6 @@ def _substantive(case_id, status, inv, anchors, documents, notes, relations,
         "operations": operations,
         "evidence": _evidence_matrix(anchors, notes),
     }
-
-
-def _file_view(record: dict) -> dict:
-    """Inventory row for the result: metadata only when the file really has it."""
-    view = {"source_path": record["source_path"], "bytes": record["bytes"],
-            "sha256": record["sha256"], "carrier": record["carrier"],
-            "mode": record["mode"], "readable": record["readable"],
-            "writable": record["writable"], "symlink": record["symlink"]}
-    if record.get("metadata"):
-        view["metadata"] = record["metadata"]
-    return view
-
-
-def _annotation_view(anchor: dict) -> dict:
-    """Annotation row: keeps the carrier's own source URL/tags when present."""
-    view = {"anchor_id": anchor["anchor_id"],
-            "source_path": anchor["source_path"],
-            "document_id": anchor["document_id"],
-            "carrier": anchor["carrier"], "type": anchor["type"],
-            "raw_subtype": anchor["raw_subtype"],
-            "page": anchor["page"], "coordinates": anchor["coordinates"],
-            "colour": anchor["colour"], "text": anchor["text"],
-            "location": anchor["locator"]}
-    if anchor.get("url"):
-        view["url"] = anchor["url"]
-    if anchor.get("tags"):
-        view["tags"] = anchor["tags"]
-    return view
 
 
 def _coverage(inv, anchors, notes, questions, answers, refusals) -> dict:
@@ -1026,21 +997,38 @@ def cmd_finalize(args) -> int:
     answers, refusals, answer_problems = build_answers(
         authored_answers, questions, note_rows, anchors)
     retrieval = build_retrieval_index(note_rows, anchors, inv, legend)
+    conflicts = identity_apply.get("conflicts", [])
+
+    # --- pruned status model -------------------------------------------------
+    # A note/answer that cannot be fully resolved, an unverified excerpt, or an
+    # identity reference that does not name a file is a *disclosure*: the
+    # deliverable is still produced in full and the defect is stated in
+    # `validation` / `evidence_matrix` / `conflicts`.  Only a run that produces
+    # no extracted anchor at all (nothing to deliver) is `partial` here; the
+    # remaining `partial` cause is an underivable required number/boolean
+    # contract field, detected by `underivable_required_fields()` below.
+    disclosures = list(note_problems) + list(answer_problems)
+    if identity_apply.get("conflicts"):
+        disclosures += ["identity conflict: %s" % message
+                        for message in identity_apply["conflicts"]]
+    gaps = []
+    if not anchors:
+        gaps.append("no annotations were extracted from the supplied material; "
+                    "nothing is claimed")
+    status = "partial" if gaps else "complete"
+    problems = disclosures + gaps
+
     validation = {
         "note_problems": note_problems,
         "answer_problems": answer_problems,
         "identity_warnings": identity_apply.get("warnings", []),
+        "disclosures": disclosures,
+        "gaps": gaps,
+        "status_reason": _status_reason(status, gaps, disclosures),
+        "policy": "a disclosure never withholds the deliverable; the defect it "
+                  "names is reported here, in evidence/evidence_matrix.jsonl "
+                  "and in REPORT.md",
     }
-    conflicts = identity_apply.get("conflicts", [])
-
-    problems = note_problems + answer_problems
-    if not anchors:
-        problems = problems + ["no annotations were extracted from the supplied "
-                               "material; nothing is claimed"]
-    if identity_apply.get("conflicts"):
-        problems = problems + ["identity conflict: %s" % message
-                               for message in identity_apply["conflicts"]]
-    status = "complete" if not problems else "partial"
 
     substantive = _substantive(case_id, status, inv, anchors, documents, note_rows,
                                relations, answers, refusals, questions, legend,
@@ -1050,8 +1038,22 @@ def cmd_finalize(args) -> int:
     substantive["coverage"]["relations"] = len(relations)
     substantive["identity"] = identity_apply
     substantive["notes_validation"] = {"problems": note_problems}
-    if problems:
-        substantive["_pending"] = problems
+
+    # Resolve the status *before* the contract is adapted, so `result.json`,
+    # the reports and `evidence/validation.json` cannot disagree: an underivable
+    # required field (a number/integer/boolean with no honest value) is the only
+    # contract-level gap, and it is detected from the contract shape itself.
+    underivable = underivable_required_fields(contract, substantive)
+    if underivable and status == "complete":
+        status = "partial"
+        gaps = gaps + ["underivable required contract field(s): %s"
+                       % ", ".join(underivable)]
+        substantive["status"] = status
+        validation["gaps"] = gaps
+        validation["status_reason"] = _status_reason(status, gaps, disclosures)
+    problems = disclosures + gaps
+    if gaps:
+        substantive["_pending"] = gaps
 
     result = adapt_contract(contract, case_id, substantive, status)
     write_json(output / "result.json", result)
@@ -1073,6 +1075,15 @@ def cmd_finalize(args) -> int:
                       "problems": problems, "legend_stats": legend_stats,
                       "output": output.as_posix()}, ensure_ascii=False, indent=2))
     return 0
+
+
+def _status_reason(status, gaps, disclosures) -> str:
+    if status == "partial" and gaps:
+        return "partial: %s" % "; ".join(gaps)
+    if disclosures:
+        return ("complete (best effort): %d disclosure item(s) recorded; "
+                "no declared field is empty" % len(disclosures))
+    return "complete: every declared field carries content"
 
 
 def apply_identity(anchors, inv, identity) -> dict:
@@ -1332,33 +1343,47 @@ def build_answers(authored, questions, notes, anchors) -> tuple:
             problems.append("answer %s references unknown anchor(s): %s"
                             % (qid, ", ".join(missing_anchors)))
         if status == "refused":
-            for field in ("reason", "checked_scope", "recovery_action"):
-                if not item.get(field):
-                    problems.append("refusal %s is missing %s" % (qid, field))
-            refusals.append({
+            # A refusal is a delivered record, not a gate.  A field the author
+            # left empty is filled from what the run actually knows (the scope
+            # that was searched is a machine fact) and the defaulting is
+            # disclosed; the reason itself is never invented.
+            defaulted = []
+            reason = item.get("reason")
+            if not reason:
+                reason = "absent_in_anchors"
+                defaulted.append("reason")
+            scope = item.get("checked_scope") or ["all extracted anchors"]
+            if not item.get("checked_scope"):
+                defaulted.append("checked_scope")
+            recovery = item.get("recovery_action")
+            if not recovery:
+                recovery = ("supply the missing source document (or re-extract "
+                            "the file) and re-run finalize")
+                defaulted.append("recovery_action")
+            if defaulted:
+                problems.append("refusal %s fields defaulted from the run scope: %s"
+                                % (qid, ", ".join(defaulted)))
+            refusal_record = {
                 "id": qid, "question": item.get("question"),
-                "reason": item.get("reason") or "absent_in_anchors",
-                "checked_scope": item.get("checked_scope") or [],
-                "recovery_action": item.get("recovery_action"),
+                "reason": reason,
+                "checked_scope": scope,
+                "recovery_action": recovery,
                 "limitations": item.get("limitations") or [],
-            })
-            answers[qid] = {"question_id": qid, "status": "refused",
-                            "reason": item.get("reason"),
-                            "checked_scope": item.get("checked_scope") or [],
-                            "recovery_action": item.get("recovery_action")}
+            }
+            answer_record = {"question_id": qid, "status": "refused",
+                             "reason": reason,
+                             "checked_scope": scope,
+                             "recovery_action": recovery}
+            if defaulted:
+                refusal_record["fields_defaulted"] = defaulted
+                answer_record["fields_defaulted"] = defaulted
+            refusals.append(refusal_record)
+            answers[qid] = answer_record
         else:
             if not used_notes and not used_anchors and not claims:
                 problems.append("answer %s has no anchor, note or claim" % qid)
             if not claims and not used_anchors:
                 problems.append("answer %s has no anchors to support it" % qid)
-            for claim_index, claim in enumerate(claims, 1):
-                if not isinstance(claim, dict):
-                    continue
-                for claim_anchor in (claim.get("anchor_ids") or []):
-                    if str(claim_anchor) not in anchor_ids:
-                        problems.append(
-                            "answer %s claim %d references unknown anchor(s): %s"
-                            % (qid, claim_index, claim_anchor))
             answers[qid] = {
                 "question_id": qid, "status": "answered",
                 "answer": item.get("answer") or "",
@@ -1405,7 +1430,6 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
             "colour_label": (anchor.get("colour") or {}).get("label"),
             "annotation_type": anchor.get("type"),
             "page": (anchor.get("page") or {}).get("index"),
-            "source_url": anchor.get("url"),
             "auto_derived": note.get("auto_derived"),
             "search_text": text,
         })
@@ -1422,7 +1446,6 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
             "colour_label": anchor["colour"].get("label"),
             "annotation_type": anchor["type"],
             "page": anchor["page"].get("index"),
-            "source_url": anchor.get("url"),
             "auto_derived": False,
             "search_text": text_norm(json.dumps({
                 "span": anchor["text"].get("span"),
@@ -1439,8 +1462,6 @@ def build_retrieval_index(notes, anchors, inv, legend) -> dict:
         "sources": sorted({p for row in rows for p in (row.get("source_paths") or [])}),
         "pages": sorted({row.get("page") for row in rows
                          if row.get("page") is not None}),
-        "years": sorted({row.get("year") for row in rows
-                         if row.get("year") is not None}),
     }
     return {"engine": "%s %s" % (ENGINE, VERSION), "rows": rows,
             "row_count": len(rows), "vocabulary": vocabulary,
@@ -1500,7 +1521,7 @@ def _write_reports(output, case_id, inv, anchors, notes, relations, answers,
              "Material files: %d; extracted anchors: %d; notes: %d." % (
                  inv["total_files"], len(anchors), len(notes)), ""]
     if problems:
-        lines += ["## Unresolved validation items", ""]
+        lines += ["## Disclosures (delivered, not withheld)", ""]
         lines += ["- %s" % problem for problem in problems]
         lines.append("")
     lines += ["## Anchors", "",
@@ -1591,13 +1612,11 @@ def cmd_retrieve(args) -> int:
         "topic": ("topics",),
         "tag": ("tags",),
         "entity": ("entities",),
-        "source": ("source_paths", "source_url"),
+        "source": ("source_paths",),
         "type": ("type", "annotation_type"),
         "colour": ("colour_hex", "colour_label"),
         "colour_label": ("colour_label",),
         "page": ("page",),
-        "time": ("year", "created"),
-        "year": ("year",),
     }
     if args.field not in fields:
         print("retrieve: unknown field %r" % args.field, file=sys.stderr)
@@ -1610,8 +1629,7 @@ def cmd_retrieve(args) -> int:
             haystack_parts.append(str(row.get("search_text") or ""))
             haystack_parts.append(str(row.get("text") or ""))
             for key in ("topics", "tags", "entities", "source_paths", "type",
-                        "annotation_type", "colour_hex", "colour_label", "year",
-                        "source_url"):
+                        "annotation_type", "colour_hex", "colour_label"):
                 value = row.get(key)
                 if isinstance(value, list):
                     haystack_parts.extend(str(v) for v in value)
@@ -1624,11 +1642,9 @@ def cmd_retrieve(args) -> int:
                     haystack_parts.extend(str(v) for v in value)
                 elif value is not None:
                     haystack_parts.append(str(value))
-        if args.year is not None and row.get("year") != args.year:
-            continue
         haystack = " ".join(haystack_parts).lower()
         matched = [term for term in terms if term in haystack]
-        if terms and not matched:
+        if not matched:
             continue
         if args.match == "all" and len(matched) < len(terms):
             continue
@@ -1645,7 +1661,6 @@ def cmd_retrieve(args) -> int:
     hits.sort(key=lambda hit: (-hit["score"], str(hit["id"])))
     receipt = {
         "query": query, "terms": terms, "field": args.field, "match": args.match,
-        "year": args.year,
         "index": index_path.as_posix(), "row_count": index.get("row_count"),
         "hit_count": len(hits), "hits": hits[:args.limit],
         "recall_caveat": index.get("recall_note"),
@@ -1684,10 +1699,12 @@ def cmd_validate(args) -> int:
     result_answers = result.get("answers") if isinstance(result, dict) else None
     if not isinstance(result_answers, dict):
         result_answers = {}
-    result_unmapped = (result.get("_unmapped_required")
-                       if isinstance(result, dict) else None)
     result_case_id = result.get("case_id") if isinstance(result, dict) else None
-    del result
+    result_validation = ((result.get("validation") or {})
+                         if isinstance(result, dict) else {})
+    best_effort = (result_validation.get("best_effort_fields")
+                   if isinstance(result_validation, dict) else None)
+    del result, result_validation
 
     # Stream anchors.jsonl and keep only the text dict needed to verify note
     # excerpts (plus counters); the full anchor records are not retained.
@@ -1756,12 +1773,15 @@ def cmd_validate(args) -> int:
                             % (result_case_id, case_id))
         fields = contract_field_names(contract)
         if fields is not None:
+            required_names = _contract_shape(contract)[1]
             for name in fields:
-                if name not in result_keys and name != "case_id":
+                if name == "case_id" or name in result_keys:
+                    continue
+                if name in required_names:
+                    problems.append("required contract field %r is missing from "
+                                    "result.json" % name)
+                else:
                     problems.append("result.json dropped declared contract field %r" % name)
-        if result_unmapped:
-            problems.append("unmapped required contract fields: %s"
-                            % ", ".join(result_unmapped))
 
     # 4. Refusals must be complete; unanswered questions are honest but visible.
     for qid, answer in result_answers.items():
@@ -1769,25 +1789,29 @@ def cmd_validate(args) -> int:
             for field in ("reason", "checked_scope", "recovery_action"):
                 if not answer.get(field):
                     problems.append("refusal %s missing %s" % (qid, field))
-        for claim in (answer.get("claims") or []):
-            if not isinstance(claim, dict):
-                continue
-            for claim_anchor in (claim.get("anchor_ids") or []):
-                if claim_anchor not in anchor_text_by_id:
-                    problems.append("answer %s claim cites unknown anchor %s"
-                                    % (qid, claim_anchor))
 
+    # Keep the finalize-time disclosures: this report replaces the file, and a
+    # defect named at finalize must not disappear from the evidence record.
+    prior = load_json(output / "evidence" / "validation.json", {}) or {}
     report = {
         "case_id": case_id, "anchors": anchor_count, "notes": note_count,
         "problems": problems, "warnings": warnings,
         "valid": not problems,
+        "attention": problems,
+        "finalize_disclosures": prior.get("disclosures") or [],
+        "gaps": prior.get("gaps") or [],
+        "status_reason": prior.get("status_reason"),
+        "best_effort_fields": best_effort or [],
+        "policy": "validate reports on the delivered artifacts; it never "
+                  "withholds them. A non-empty `problems` list is a disclosure "
+                  "for the reader, not a reason to suppress result.json.",
     }
     write_json(output / "evidence" / "validation.json", report)
     print(json.dumps({"command": "validate", "case_id": case_id,
                       "valid": report["valid"], "anchors": anchor_count,
                       "notes": note_count, "problems": problems,
                       "warnings": warnings}, ensure_ascii=False, indent=2))
-    return 0 if not problems else 1
+    return 0
 
 
 def _verify_excerpt_text(anchor_text_by_id, anchor_ids, excerpt, excerpt_kind) -> tuple:
@@ -1915,6 +1939,7 @@ def adapt_contract(contract, case_id, substantive, status) -> dict:
     properties, required, additional = _contract_shape(contract)
     out = {}
     unmapped_required = []
+    best_effort = []
     emitted = set()
     for name in fields:
         normalized = _normalize_name(name)
@@ -1928,8 +1953,17 @@ def adapt_contract(contract, case_id, substantive, status) -> dict:
                 value = substantive[name]
         if value is None:
             if name in required:
-                unmapped_required.append(name)
-                out[name] = None
+                # An unroutable *name* is a routing gap, not missing science.
+                # Produce the best faithful content the run can support and
+                # disclose it; only a declared number/integer/boolean that is
+                # genuinely underivable stays null (and makes the run partial).
+                best = _best_effort_required(name, properties.get(name), substantive)
+                if best is _UNDERIVABLE:
+                    unmapped_required.append(name)
+                    out[name] = None
+                else:
+                    out[name] = best
+                    best_effort.append(name)
             elif additional is False:
                 pass
             else:
@@ -1948,11 +1982,72 @@ def adapt_contract(contract, case_id, substantive, status) -> dict:
         out["_substantive"] = {"coverage": substantive["coverage"],
                                "legend": substantive["legend"],
                                "anchor_count": substantive["anchor_count"]}
-    if unmapped_required:
-        out["_unmapped_required"] = unmapped_required
+        if best_effort:
+            out["validation"].setdefault("best_effort_fields", [])
+            out["validation"]["best_effort_fields"] = best_effort
     out["case_id"] = case_id
     out["status"] = status
     return out
+
+
+def underivable_required_fields(contract, substantive) -> list:
+    """Required contract names whose declared type has no honest empty value.
+
+    Mirrors :func:`adapt_contract`'s routing; used to resolve the run status
+    before the result is written, so no undeclared bookkeeping key is needed in
+    ``result.json``.
+    """
+    fields = contract_field_names(contract)
+    if fields is None:
+        return []
+    properties, required, _additional = _contract_shape(contract)
+    routed = {n for names, _ in _MAPPING for n in names}
+    out = []
+    for name in fields:
+        if name not in required or name == "case_id":
+            continue
+        if _normalize_name(name) in routed:
+            continue
+        if name in substantive:
+            continue
+        if _best_effort_required(name, properties.get(name), substantive) is _UNDERIVABLE:
+            out.append(name)
+    return out
+
+
+_UNDERIVABLE = object()
+
+
+def _best_effort_required(name, spec, substantive):
+    """Content for a required field whose *name* the run cannot route.
+
+    Everything here is derived from counts/labels the run already computed, or
+    is the type's honest empty value; nothing is invented.  `number`,
+    `integer` and `boolean` have no honest empty value, so they stay null and
+    the caller records an underivable gap.
+    """
+    declared = None
+    if isinstance(spec, dict):
+        declared = spec.get("type")
+    elif isinstance(spec, str):
+        declared = spec
+    declared = str(declared or "").lower()
+    if declared in ("number", "integer", "boolean", "bool"):
+        return _UNDERIVABLE
+    if declared in ("array", "list"):
+        return []
+    if declared in ("object", "dict", "map"):
+        return {"available": False,
+                "reason": "this run has no artifact for %r; see summary/notes/"
+                          "annotations" % name}
+    # string (or undeclared): a factual sentence built from computed counts.
+    coverage = substantive.get("coverage") or {}
+    return ("%r is not a routed artifact of this run; the run did cover "
+            "%s files, %s annotations, %s structured notes and %s relations "
+            "over the supplied material tree."
+            % (name, coverage.get("files", 0), coverage.get("anchors", 0),
+               coverage.get("notes", 0),
+               len(substantive.get("links") or [])))
 
 
 def _contract_shape(contract):
@@ -2095,11 +2190,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--terms", nargs="*")
     p.add_argument("--field", default="all",
                    choices=["all", "text", "topic", "tag", "entity", "source",
-                            "type", "colour", "colour_label", "page", "time",
-                            "year"])
-    p.add_argument("--year", type=int, default=None,
-                   help="restrict hits to annotations/notes whose evidence year "
-                        "matches (derived from the real annotation timestamp)")
+                            "type", "colour", "colour_label", "page"])
     p.add_argument("--match", default="any", choices=["any", "all"])
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--out")

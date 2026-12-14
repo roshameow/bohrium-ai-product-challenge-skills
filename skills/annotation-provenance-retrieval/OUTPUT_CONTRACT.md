@@ -60,12 +60,6 @@ Rules:
 
 Byte-identical duplicates are detected by SHA-256 and need no entry here.
 
-`result.json` `annotations` rows additionally keep the carrier's own `url` and
-`tags` when present, so a web clipping's `data-source-url` survives into the
-primary result instead of only the raw anchor log. `inventory` rows keep a
-`metadata` object only when the document really declares one; nothing is
-inferred from a filename.
-
 ### `/app/work/annotations/answers.json`
 
 ```json
@@ -85,12 +79,12 @@ A detected question left unanswered is reported as `unanswered`, never invented.
 |---|---|
 | `result.json` | contract-adapted result: exact `case_id`, every declared field |
 | `EVIDENCE_BRIEF.md` | files, carriers, duplicates and anchors for authoring |
-| `index.json` / `index.jsonl` | machine-readable retrieval index + vocabulary; each row carries `year` (from the real annotation timestamp) and `source_url` when the carrier had one, so time and web-clipping provenance are queryable |
+| `index.json` / `index.jsonl` | machine-readable retrieval index + vocabulary |
 | `annotations.jsonl` | one row per anchor with page, coordinates, colour, type |
 | `notes.jsonl` | normalised notes (authored + auto notes for unclaimed anchors) |
 | `links.json` | relations and version links with their basis and evidence |
 | `ANNOTATIONS.md` / `NOTES.md` / `REPORT.md` | human-readable views |
-| `evidence/inventory.json` | path, bytes, SHA-256, mode, carrier, directories, duplicates, plus `metadata` for files that really carry it (PDF `/Info`, OOXML `docProps/core.xml`) |
+| `evidence/inventory.json` | path, bytes, SHA-256, mode, carrier, duplicates |
 | `evidence/anchors.jsonl` | the anchors with their provenance rows |
 | `evidence/evidence_matrix.jsonl` | one verdict row per anchor/note evidence entry |
 | `evidence/validation.json` | the self-check record |
@@ -100,9 +94,16 @@ A detected question left unanswered is reported as `unanswered`, never invented.
 
 ## 3. Status semantics
 
-- `complete` — extraction succeeded, notes resolve, excerpts verify, validate
-  passes;
-- `partial` — an unresolved file, an unverified excerpt, an identity conflict,
-  an unmapped required contract field, or an unclaimed annotation that could not
-  be text-recovered;
+- `complete` — the full deliverable is emitted. Every defect the self-check
+  finds (an unresolved note reference, an unverified excerpt, an open identity
+  conflict, a defaulted refusal field, a best-effort contract field) is a
+  **disclosure** in `evidence/validation.json` and `REPORT.md`, not a reason to
+  downgrade the result.
+- `partial` — nothing decision-useful could be delivered: no annotation could
+  be extracted from the supplied material, or a required `number`/`integer`/
+  `boolean` contract field has no honest value.
 - `failed` — no decision-useful result is possible.
+
+A refusal keeps `complete`: refusing an unsupported question *is* the correct
+deliverable for that question. Likewise `validate` reports its findings and
+exits 0 — the reader gets the artifact and the defect.

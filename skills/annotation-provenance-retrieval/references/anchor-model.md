@@ -44,6 +44,11 @@ resolvable anchor is unsupported and fails validation.
 - every cited `anchor_id` exists;
 - every excerpt is a whitespace-normalised substring of a text field the anchor
   actually contains (`annotation_contents`, `span`, or `page_text`);
-- a note with no anchors is a validation error, not a silent skip.
+- a note with no anchors keeps its text and is delivered with the defect
+  recorded (`_anchor_verdict = no_anchor`), never silently skipped.
 
-An unverifiable excerpt makes the run `partial` and `validate` exits non-zero.
+An unverifiable excerpt is a **disclosure**: the note is delivered with
+`_anchor_verdict = unverified_excerpt` and the finding appears in
+`evidence/validation.json` and `REPORT.md`, while `validate` still exits 0. The
+run is `partial` only when no anchor could be extracted at all, or when a
+required numeric contract field has no honest value.

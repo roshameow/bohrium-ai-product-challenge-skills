@@ -234,10 +234,6 @@ def _candidate_from_record(record: dict, source_path: str, pointer: str,
     page_key, page_value = _first(record, _PAGE_KEYS)
     page = None
     page_basis = None
-    if isinstance(page_value, str) and re.fullmatch(r"\s*\d{1,7}\s*", page_value):
-        # A delimited export gives every field as text; a digits-only page
-        # column is still a real page number.  Anything else stays unparsed.
-        page_value = int(page_value.strip())
     if isinstance(page_value, (int, float)) and not isinstance(page_value, bool):
         page = int(page_value)
         page_basis = "supplied_%s" % page_key
@@ -751,7 +747,6 @@ def extract_pdf(data: bytes, source_path: str, want_text: bool = True,
             "objects": result["objects"],
             "packed_objects": result["packed_objects"],
             "orphans": result["orphans"],
-            "metadata": result.get("info") or {},
         },
         "notes": [],
     }
@@ -842,16 +837,7 @@ def extract_carrier(path: Path, data: bytes, want_text: bool = True,
         candidates, total = _cap_candidates(candidates, candidate_limit)
         return {"status": "extracted", "method": "ooxml",
                 "candidates": candidates, "candidate_total": total,
-                "document": {"metadata": extract_ooxml_metadata(data)},
-                "notes": []}
-    if suffix in (".csv", ".tsv"):
-        csv_result = extract_annotation_csv(data, str(path), limit=candidate_limit)
-        if csv_result is not None:
-            records, total = csv_result
-            return {"status": "extracted" if records else "skipped",
-                    "method": "csv_annotations", "candidates": records,
-                    "candidate_total": total, "document": {}, "notes": []}
-        # Not an annotation export: fall through to the plain-text carrier.
+                "document": {}, "notes": []}
     if suffix in (".json", ".jsonl"):
         if suffix == ".json":
             text, _encoding = decode_text(data)
@@ -902,184 +888,3 @@ def _cap_candidates(candidates, limit):
     if limit is not None and total > limit:
         return candidates[:limit], total
     return candidates, total
-
-
-# --------------------------------------------------------------------------
-# CSV / TSV annotation exports
-# --------------------------------------------------------------------------
-# A citation manager (Zotero, Mendeley, ...) exports annotations as a delimited
-# table whose header names map onto the same roles as a JSON sidecar.  The
-# header is the discriminator: a data table with unrelated columns is not
-# treated as an annotation export and falls through to the text carrier.
-_CSV_FAMILIES = (
-    ("page", _PAGE_KEYS),
-    ("rect", _RECT_KEYS),
-    ("text", _TEXT_KEYS),
-    ("comment", _NOTE_KEYS),
-    ("type", _TYPE_KEYS),
-    ("color", _COLOR_KEYS),
-    ("author", _AUTHOR_KEYS),
-    ("created", _TIME_KEYS),
-    ("id", _ID_KEYS),
-    ("tags", _TAG_KEYS),
-    ("url", _URL_KEYS),
-)
-# Extra column names seen in real exports, keyed by the canonical role.
-_CSV_EXTRA_ALIASES = {
-    "page": ("pagenumber", "pageno", "pageindex", "pageid"),
-    "text": ("annotationtext", "highlighttext", "markedtext", "selected"),
-    "comment": ("annotationcomment", "usernote", "remark"),
-    "created": ("dateadded", "datemodified", "added", "addeddate",
-                "lastmodified"),
-    "id": ("annotationkey", "itemkey"),
-    "color": ("colorcode", "colourcode"),
-    "type": ("annotationtype", "highlighttype"),
-}
-
-
-def _csv_header_role(header: str):
-    key = re.sub(r"[^a-z0-9]", "", str(header).lower())
-    if not key:
-        return None
-    for role, names in _CSV_FAMILIES:
-        if key in {re.sub(r"[^a-z0-9]", "", n) for n in names}:
-            return role
-    for role, names in _CSV_EXTRA_ALIASES.items():
-        if key in names:
-            return role
-    return None
-
-
-def _csv_delimiter(first_line: str) -> str:
-    counts = {d: first_line.count(d) for d in (",", "\t", ";", "|")}
-    best = max(counts, key=lambda d: counts[d])
-    return best if counts[best] > 0 else ","
-
-
-def _csv_shape(header) -> dict | None:
-    """Return the column map when the header describes annotations."""
-    if not header:
-        return None
-    mapping = {}
-    for index, name in enumerate(header):
-        role = _csv_header_role(name)
-        if role and role not in mapping:
-            mapping[role] = index
-    # An annotation export must state the passage and/or a reader note, and at
-    # least two recognisable roles; otherwise it is not this carrier.
-    if len(mapping) < 2 or not ("text" in mapping or "comment" in mapping):
-        return None
-    return {"header": [str(h) for h in header], "columns": mapping}
-
-
-def looks_like_annotation_csv(text: str):
-    """Text-form probe used by tests: delimiter + column map, or ``None``."""
-    import csv
-    first_line = text.split("\n", 1)[0].rstrip("\r") if text else ""
-    if not first_line:
-        return None
-    delimiter = _csv_delimiter(first_line)
-    try:
-        header = next(csv.reader([first_line], delimiter=delimiter), None)
-    except ValueError:
-        return None
-    shape = _csv_shape(header)
-    if shape is None:
-        return None
-    shape["delimiter"] = delimiter
-    return shape
-
-
-def extract_annotation_csv(data: bytes, source_path: str, limit=None):
-    """Extract annotation rows from a CSV/TSV export, or ``None`` if not one.
-
-    Returns ``(candidates, total_rows)`` so a capped extraction can report how
-    many rows were seen versus kept.  Only the header line is decoded up front
-    and the remaining rows are streamed one decoded line at a time, so the
-    (possibly multi-megabyte) table is never materialised as a second full copy
-    -- the same discipline the JSONL path uses.
-    """
-    import csv
-    first_raw = b""
-    for first_raw in _iter_byte_lines(data):
-        if first_raw.strip():
-            break
-    first_line = first_raw.decode("utf-8", "replace").lstrip("\ufeff").rstrip("\r")
-    if not first_line:
-        return None
-    delimiter = _csv_delimiter(first_line)
-    try:
-        header = next(csv.reader([first_line], delimiter=delimiter), None)
-    except ValueError:
-        return None
-    shape = _csv_shape(header)
-    if shape is None:
-        return None
-    columns = shape["columns"]
-    header_names = shape["header"]
-    rows = []
-    total = 0
-
-    def decoded_lines():
-        # Keep the record terminator so ``csv`` can re-join a quoted field that
-        # spans physical lines; dropping it silently concatenated the parts.
-        for raw in _iter_byte_lines(data):
-            if raw.endswith(b"\r"):
-                raw = raw[:-1]
-            yield raw.decode("utf-8", "replace") + "\n"
-
-    reader = csv.reader(decoded_lines(), delimiter=delimiter)
-    next(reader, None)  # skip the header row
-    for line_number, row in enumerate(reader, start=2):
-        if not row or not any(str(cell).strip() for cell in row):
-            continue
-        record = {}
-        for role, index in columns.items():
-            if index < len(row):
-                value = row[index]
-                if value is not None and str(value).strip() != "":
-                    record[role] = str(value)
-        if not record:
-            continue
-        total += 1
-        if limit is not None and len(rows) >= limit:
-            continue
-        candidate = _candidate_from_record(record, source_path,
-                                           "row%d" % line_number, keep_raw=False)
-        candidate["carrier"] = "csv_annotation"
-        candidate["locator"] = {"type": "csv_row", "line": line_number,
-                                "header": header_names, "source_path": source_path}
-        rows.append(candidate)
-    return rows, total
-
-
-# --------------------------------------------------------------------------
-# OOXML document properties
-# --------------------------------------------------------------------------
-def extract_ooxml_metadata(data: bytes) -> dict:
-    """Read ``docProps/core.xml`` / ``docProps/app.xml`` when really present."""
-    metadata = {}
-    try:
-        with zipfile.ZipFile(_BytesReader(data)) as archive:
-            names = set(archive.namelist())
-            if "docProps/core.xml" in names:
-                root = ET.fromstring(archive.read("docProps/core.xml"))
-                wanted = {"title": "title", "creator": "creator",
-                          "subject": "subject", "description": "description",
-                          "keywords": "keywords", "lastModifiedBy": "last_modified_by",
-                          "revision": "revision", "created": "created",
-                          "modified": "modified"}
-                for element in root.iter():
-                    name = local(element.tag)
-                    if name in wanted and element.text and element.text.strip():
-                        metadata[wanted[name]] = " ".join(element.text.split())
-            if "docProps/app.xml" in names:
-                root = ET.fromstring(archive.read("docProps/app.xml"))
-                for element in root.iter():
-                    name = local(element.tag)
-                    if name in ("Application", "AppVersion", "Company") \
-                            and element.text and element.text.strip():
-                        metadata[name.lower()] = " ".join(element.text.split())
-    except (zipfile.BadZipFile, KeyError, ET.ParseError, ValueError):
-        return {}
-    return metadata

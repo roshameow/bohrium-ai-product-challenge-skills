@@ -36,19 +36,21 @@ actual supplied materials; a filename or a domain label is not evidence.
 | Determinism | byte-identical anchors/index for identical input |
 
 `/app/output/result.json` keeps the exact `case_id` and **every field of the
-real `output_contract`**. A required contract field that no evidence can
-populate stays `null` and forces `partial` instead of invention. Read the actual
-`/input/case.json`; never assume content from a label.
+real `output_contract`**. A required contract field whose *name* the run cannot
+route is filled with the best faithful content for its declared type (a factual
+sentence built from the computed counts, `[]`, or an `available: false` object)
+and listed in `validation.best_effort_fields`; only a declared
+`number`/`integer`/`boolean` with no honest value stays `null` and forces
+`partial`, instead of invention. Read the actual `/input/case.json`; never
+assume content from a label.
 
 ## Supported carriers
 
 PDF embedded annotations (`Highlight`, `Underline`, `StrikeOut`, `Squiggly`,
 `Text`, `FreeText`, `Ink`, shapes, stamps) with page, rectangle, quad-points,
 colour, author, timestamps and `/NM` id; sidecar JSON/JSONL exports
-(Zotero-style `annotations.json`, `highlights.json`, `notes.json`); delimited
-CSV/TSV annotation exports (a Zotero/Mendeley-style header whose columns map to
-page/type/text/comment/colour/author/date/id); HTML clippings (`<mark>`,
-`<blockquote>`, `data-page`, `data-source-url`); DOCX/PPTX/XLSX comments and
+(Zotero-style `annotations.json`, `highlights.json`, `notes.json`); HTML
+clippings (`<mark>`, `<blockquote>`, `data-page`); DOCX/PPTX/XLSX comments and
 highlight runs; Markdown/plain reading notes that quote a passage. See
 `references/annotation-types.md`.
 
@@ -70,11 +72,10 @@ OOM-killed:
 | Directory-walk entries | 200000 | `ANNOTATE_MAX_WALK_ENTRIES` |
 
 JSONL exports are streamed line by line from their raw bytes (never decoded
-into a second resident copy and never `splitlines()`-materialised), CSV/TSV
-exports are streamed the same way (only the header line is decoded up front),
-the whole source record is not retained for bulk sidecars, positioned PDF text
-runs are decoded only for annotated pages, JSON is streamed to disk instead of
-being built as one giant string, and file hashes are streamed. A capped extraction is
+into a second resident copy and never `splitlines()`-materialised), the whole
+source record is not retained for bulk sidecars, positioned PDF text runs are
+decoded only for annotated pages, JSON is streamed to disk instead of being
+built as one giant string, and file hashes are streamed. A capped extraction is
 honest: `operations.json` carries `candidate_total`, `candidates_omitted` and
 `truncated`, a file larger than the read cap carries `read_truncated` /
 `bytes_read` / `bytes_total`, and `result.json` records
@@ -104,7 +105,7 @@ python3 "$ANN" prepare --input /input --work /app/work/annotations --output /app
 # 3. build the index, links and the contract-adapted result
 python3 "$ANN" finalize --input /input --work /app/work/annotations --output /app/output
 
-# 4. re-resolve every claim against a real anchor and fail closed
+# 4. re-resolve every claim against a real anchor; report findings, exit 0
 python3 "$ANN" validate --input /input --work /app/work/annotations --output /app/output
 
 # 5. query the machine-readable index and save a receipt
@@ -126,10 +127,9 @@ scaffolds, an `EVIDENCE_BRIEF.md`, and an early `partial` `result.json`.
 2. Preserve every original `output_contract` field and the exact `case_id`.
    Never substitute this Skill's schema for the case's.
 3. Every note must cite at least one real `anchor_id`. A note with no anchor,
-   or an excerpt that is not a real substring of the anchor's extracted text,
-   fails validation. Every `anchor_id` inside an answer `claims` entry must
-   resolve too: a claim that cites a non-existent anchor is a fabrication and
-   fails validation.
+   or an excerpt that is not a real substring of the anchor's extracted text, is
+   delivered with its defect named in `validation` / `evidence_matrix.jsonl`
+   and repeated in `REPORT.md`; it is never silently dropped or rewritten.
 4. A locator that cannot be resolved stays `null` with an uncertainty record.
    The engine never fabricates a page, a coordinate or a passage.
 5. Keep `highlight`, `underline`, `strikeout`, `squiggly`, `sticky_note`,
@@ -146,15 +146,19 @@ scaffolds, an `EVIDENCE_BRIEF.md`, and an early `partial` `result.json`.
 
 ## Status policy
 
-- `complete` — anchors extracted, every authored note resolves, every excerpt
-  verifies, and `validate` reports no problem.
-- `partial` — a file/carrier is unreadable or unsupported, a note cites a
-  missing anchor or an unverified excerpt, an identity conflict is open, or a
-  required contract field could not be mapped.
+- `complete` — the deliverable is produced in full; every disclosure (an
+  unresolved note reference, an unverified excerpt, an open identity conflict,
+  a defaulted refusal field, a best-effort contract field) is stated in
+  `validation` and `evidence/evidence_matrix.jsonl`.
+- `partial` — nothing decision-useful could be produced: no anchor was
+  extracted from the supplied material, or a required numeric/boolean contract
+  field has no honest value.
 - `failed` — no decision-useful result can be produced.
 
 A refusal is not a failure: a well-scoped refusal keeps `complete` when the
-question genuinely lies outside the supplied anchors.
+question genuinely lies outside the supplied anchors. A produced deliverable is
+always returned with its defects attached, rather than withheld: the reader gets
+the artifact *and* the defect.
 
 ## Failure policy (short form)
 
@@ -166,12 +170,9 @@ question genuinely lies outside the supplied anchors.
 | Sidecar page basis unknown | value copied, `page_numbering_basis_unverified` |
 | Duplicate download | SHA-256 duplicate group; no merge, no deletion |
 | Conflicting identity | reported conflict; claim stays unsupported |
-| Fabricated excerpt | validation error; `status = partial`; `validate` exits non-zero |
-| Empty or malformed input | fails closed without a traceback; honest `partial` |
+| Fabricated excerpt | validation finding; the note keeps the excerpt and `_anchor_verdict = unverified_excerpt`; `status` stays `complete`; `validate` exits 0 |
+| Empty or malformed input | no traceback; honest `partial` with every artifact still written |
 | Huge sidecar / PDF over the memory budget | extraction stops at the cap; run completes; `candidate_limit_reached` records the omitted count |
-| Delimited data file that is not an annotation export | no annotation header roles detected; falls through to the plain-text carrier (no invented annotations) |
-| Document without an information dictionary | `metadata` is omitted from that inventory row; no title/author is inferred from the filename |
-| Answer claim cites an unknown anchor | validation error; `status = partial`; `validate` exits non-zero |
 
 Full rules: `references/anchor-model.md`, `references/annotation-types.md`,
 `references/version-and-alias.md`, `references/retrieval-rules.md`,

@@ -32,16 +32,7 @@ group with a canonical path. No file is modified.
 - **Markdown/text**: `>` blocks with a page label and `quote :: comment`
   bullets become anchors with a line locator.
 - **HTML**: `<mark>`, `<blockquote>` and highlight-class spans become clipping
-  fragments with element id, `data-page` and `data-source-url`.
-- **Delimited CSV/TSV**: the header row is matched against the sidecar roles
-  (page/type/text/comment/colour/author/date/id/tag/url) with common synonym
-  aliases; rows become `csv_annotation` anchors with a `csv_row` locator. Only
-  the header line is decoded up front and rows are streamed, so a multi-MB
-  export is never materialised as a second full copy. A table that is not an
-  annotation export is not claimed as one.
-- **Document metadata**: a PDF's trailer `/Info` object and an OOXML package's
-  `docProps/core.xml`/`app.xml` are read into the inventory row when present;
-  nothing is inferred from a filename.
+  fragments with element id, `data-page` and `data-url`.
 - **OOXML**: DOCX comments and highlight runs (with the paragraph index),
   PPTX slide highlights and comments, XLSX cell comments.
 
@@ -87,10 +78,13 @@ One machine-readable row per note and per anchor, plus a vocabulary block.
 `retrieve` ranks rows by term coverage over a chosen field and writes a receipt
 with the exact terms, match mode and a recall caveat.
 
-## 6. Validation (fail closed)
+## 6. Validation (reports, never withholds)
 
 `validate` re-reads the anchors, notes and result and checks anchor/source/hash
 consistency, page bounds, note anchor resolution, excerpt verification, refusal
-completeness, per-claim anchor resolution and contract preservation. A claim
-that cites a non-existent anchor (a fabrication) is a problem, so `status`
-becomes `partial` and `validate` exits non-zero.
+completeness and contract preservation. It writes every finding into
+`evidence/validation.json` (`valid`, `problems`, `attention`, plus the
+disclosures recorded at finalize) and **always exits 0**: a defect is reported
+on the delivered artifact, it is not used to suppress it. Only a run that can
+produce no anchor at all is `partial`, and only an underivable required
+number/boolean contract field is `partial` at the contract level.
