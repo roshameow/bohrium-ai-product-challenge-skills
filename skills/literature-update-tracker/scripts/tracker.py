@@ -542,6 +542,9 @@ def compute_window(state, window, records, materials, subscription, policy,
     new_state = engine.apply_window(
         state, window, clusters, events, decisions, deliveries, checkpoints,
         input_fp, run_at, resolved_backfills=resolved_backfills)
+    window_diff = build_window_diff(
+        state_before_full, new_state, window, rows, events,
+        records, members, lookback, outside)
     bundle = {
         "window": window,
         "input_fingerprint": input_fp,
@@ -568,6 +571,7 @@ def compute_window(state, window, records, materials, subscription, policy,
         },
         "state_before_full": state_before_full,
         "duplicate_sources_collapsed": duplicate_collapsed,
+        "window_diff": window_diff,
         "new_state": new_state,
         "policy_digest": policy_digest,
         "run_at": run_at,
@@ -681,6 +685,8 @@ def write_window_ledger(out_dir, bundle, suffix=""):
         "ledger_rows.jsonl": bundle["ledger_rows"],
     }
     files["state_before_full.json"] = serial.to_jsonable(bundle["state_before_full"])
+    if bundle.get("window_diff"):
+        files["diff.json"] = serial.to_jsonable(bundle["window_diff"])
     written = {}
     for name, value in files.items():
         path = os.path.join(directory, name)
@@ -746,7 +752,8 @@ def load_ledger_windows(out_dir):
                               ("deliveries", "deliveries.json"),
                               ("window", "window.json"),
                               ("clusters", "clusters.json"),
-                              ("checkpoints", "checkpoints.json")):
+                              ("checkpoints", "checkpoints.json"),
+                              ("diff", "diff.json")):
             path = os.path.join(directory, filename)
             if os.path.exists(path):
                 try:
@@ -780,12 +787,21 @@ def write_aggregates(out_dir, state, subscription, policy, run_at):
     rows = []
     clusters = []
     window_rows = []
+    window_details = []
+    window_diffs = []
     for entry in windows:
         events.extend(entry.get("events") or [])
         decisions.extend(entry.get("decisions") or [])
         deliveries.extend(entry.get("deliveries") or [])
         rows.extend(entry.get("ledger_rows") or [])
         clusters.extend(entry.get("clusters") or [])
+        window_details.append({
+            "window_id": entry["window_id"],
+            "window": entry.get("window"),
+            "checkpoints": entry.get("checkpoints") or [],
+        })
+        if entry.get("diff"):
+            window_diffs.append(entry["diff"])
         window_rows.append({
             "window_id": entry["window_id"],
             "start": _iso((entry.get("window") or {}).get("start")),
@@ -853,8 +869,25 @@ def write_aggregates(out_dir, state, subscription, policy, run_at):
     })
     clusters_path = os.path.join(out_dir, "clusters.jsonl")
     state_mod.atomic_write_jsonl(clusters_path, _dedupe_clusters(clusters))
+    window_diffs.sort(key=lambda d: d.get("window", ["", ""])[0])
+    state_mod.atomic_write_json(os.path.join(out_dir, "diffs.json"), {
+        "policy": "one machine-readable delta per committed window: work "
+                  "state before/after, change events and the snapshot "
+                  "membership and dedup keys behind them; it lets any "
+                  "increment be recomputed and compared independently",
+        "windows": window_diffs,
+        "totals": {
+            "windows": len(window_diffs),
+            "works_added": sum(len(d["works_added"]) for d in window_diffs),
+            "works_updated": sum(len(d["works_updated"]) for d in window_diffs),
+            "status_transitions": sum(len(d["status_transitions"])
+                                      for d in window_diffs),
+        },
+    })
     return {
         "windows": window_rows,
+        "window_details": window_details,
+        "window_diffs": window_diffs,
         "events": events,
         "decisions": decisions,
         "deliveries": deliveries,
@@ -901,6 +934,560 @@ def _dedupe_clusters(clusters):
 
 
 # ---------------------------------------------------------------------------
+# Content accounting: normalization, dedup, coverage and machine-readable diff
+# ---------------------------------------------------------------------------
+
+def _norm_of(row):
+    return row.get("normalized") or {}
+
+
+def _normalization_view(row):
+    """Compact, auditable normalization decisions for one supplied row."""
+    normalized = _norm_of(row)
+    identifier_rules = {}
+    rejected = []
+    for identifier in row.get("identifier_ledger") or []:
+        kind = identifier.get("kind")
+        if not kind:
+            continue
+        rule = identifier.get("rule")
+        if rule and not rule.endswith(":absent"):
+            identifier_rules[kind] = rule
+        if identifier.get("rejected"):
+            rejected.append({"kind": kind, "raw": identifier.get("raw"),
+                             "rule": rule})
+    return {
+        "doi": normalized.get("doi"),
+        "arxiv": normalized.get("arxiv"),
+        "arxiv_version": normalized.get("arxiv_version"),
+        "pmid": normalized.get("pmid"),
+        "pmcid": normalized.get("pmcid"),
+        "title_key": normalized.get("title_key"),
+        "author_keys": normalized.get("author_keys") or [],
+        "published_precision": normalized.get("published_precision"),
+        "indexed_basis": normalized.get("indexed_basis"),
+        "type_rule": normalized.get("type_rule"),
+        "identifier_rules": identifier_rules,
+        "rejected_identifiers": rejected,
+        "field_states": row.get("field_states") or {},
+    }
+
+
+def dedup_key_for(normalized):
+    """Stable, reproducible deduplication key for one normalized record.
+
+    Preference order is persistent identifier, then a title/year/author key, so
+    that two sources carrying the same work collapse onto the same key. The
+    key is descriptive: it is never used to drop a supplied row.
+    """
+    doi = normalized.get("doi")
+    if doi:
+        return "doi:" + str(doi), "doi"
+    arxiv = normalized.get("arxiv")
+    base = None
+    if isinstance(arxiv, dict):
+        base = arxiv.get("base") or arxiv.get("id")
+    if base:
+        return "arxiv:" + str(base), "arxiv"
+    pmid = normalized.get("pmid")
+    if pmid:
+        return "pmid:" + str(pmid), "pmid"
+    pmcid = normalized.get("pmcid")
+    if pmcid:
+        return "pmcid:" + str(pmcid), "pmcid"
+    title_key = normalized.get("title_key")
+    if title_key:
+        author_keys = normalized.get("author_keys") or []
+        return ("title:%s|year:%s|author:%s" % (
+            title_key, normalized.get("year"),
+            author_keys[0] if author_keys else None), "title_year_author")
+    return None, "none"
+
+
+def build_dedup_accounting(rows):
+    """Annotate every supplied row with its dedup key/role and report groups.
+
+    A group is a set of rows in one window that share one stable dedup key
+    (the same work supplied by one or more sources). One row is the primary;
+    the others are named duplicates with a pointer to the primary. Nothing is
+    removed from the candidate set.
+    """
+    groups = {}
+    for row in rows:
+        if row.get("row_kind") not in ("record", "supplementary"):
+            continue
+        key, kind = dedup_key_for(_norm_of(row))
+        row["dedup"] = {
+            "key": key,
+            "key_kind": kind,
+            "role": "no_key" if key is None else "singleton",
+            "duplicate_of": None,
+            "group_size": 1,
+        }
+        if key is not None:
+            groups.setdefault((row["window_id"], key), []).append(row)
+    by_window = {}
+    for (window_id, key), members in groups.items():
+        members.sort(key=lambda r: (
+            _norm_of(r).get("indexed_at") or "",
+            r.get("source_id") or "",
+            (r.get("material") or {}).get("locator") or "",
+            r["ledger_row_id"]))
+        primary = members[0]
+        primary["dedup"]["role"] = "primary"
+        primary["dedup"]["group_size"] = len(members)
+        duplicates = []
+        for duplicate in members[1:]:
+            duplicate["dedup"]["role"] = "duplicate_source"
+            duplicate["dedup"]["duplicate_of"] = primary["ledger_row_id"]
+            duplicate["dedup"]["group_size"] = len(members)
+            duplicates.append({
+                "ledger_row_id": duplicate["ledger_row_id"],
+                "source_id": duplicate.get("source_id"),
+                "locator": (duplicate.get("material") or {}).get("locator"),
+                "title": _norm_of(duplicate).get("title"),
+                "duplicate_of": primary["ledger_row_id"],
+            })
+        entry = by_window.setdefault(window_id, {
+            "window_id": window_id,
+            "record_rows": 0,
+            "distinct_dedup_keys": 0,
+            "duplicate_rows": 0,
+            "cross_source_duplicate_groups": 0,
+            "groups": [],
+        })
+        sources = sorted({r.get("source_id") for r in members
+                          if r.get("source_id")})
+        cross_source = len(sources) > 1
+        if cross_source:
+            entry["cross_source_duplicate_groups"] += 1
+        entry["duplicate_rows"] += len(duplicates)
+        entry["groups"].append({
+            "dedup_key": key,
+            "dedup_key_kind": members[0]["dedup"]["key_kind"],
+            "group_size": len(members),
+            "cross_source": cross_source,
+            "sources": sources,
+            "primary": {
+                "ledger_row_id": primary["ledger_row_id"],
+                "source_id": primary.get("source_id"),
+                "locator": (primary.get("material") or {}).get("locator"),
+                "title": _norm_of(primary).get("title"),
+            },
+            "duplicates": duplicates,
+        })
+    windows = []
+    for window_id in sorted(by_window):
+        entry = by_window[window_id]
+        entry["record_rows"] = 0
+        entry["distinct_dedup_keys"] = len(entry["groups"])
+        entry["groups"].sort(key=lambda g: (g["dedup_key"] or ""))
+        windows.append(entry)
+    # record_rows counts every supplied row in the window, including keys that
+    # were annotated but never grouped (malformed rows have no key).
+    for row in rows:
+        if row.get("row_kind") not in ("record", "supplementary"):
+            continue
+        for entry in windows:
+            if entry["window_id"] == row["window_id"]:
+                entry["record_rows"] += 1
+                break
+    return {
+        "policy": "a stable dedup key is reported for every supplied row; rows "
+                  "that share one key inside one window are named as duplicates "
+                  "with a pointer to the primary; no supplied row is dropped",
+        "totals": {
+            "record_rows": sum(w["record_rows"] for w in windows),
+            "distinct_dedup_keys": sum(w["distinct_dedup_keys"] for w in windows),
+            "duplicate_rows": sum(w["duplicate_rows"] for w in windows),
+            "cross_source_duplicate_groups": sum(
+                w["cross_source_duplicate_groups"] for w in windows),
+        },
+        "windows": windows,
+    }
+
+
+def build_normalization_accounting(rows):
+    """Per-window record of what normalization did to the supplied metadata.
+
+    Records identifier coercions (case/URL/punctuation handled), rejected
+    identifiers, missing fields, title-key collisions and publication-date
+    precision, so the metadata basis of every result is auditable.
+    """
+    windows = {}
+    for row in rows:
+        if row.get("row_kind") not in ("record", "supplementary"):
+            continue
+        normalized = _norm_of(row)
+        entry = windows.setdefault(row["window_id"], {
+            "window_id": row["window_id"],
+            "record_rows": 0,
+            "with_doi": 0,
+            "with_arxiv": 0,
+            "with_pmid": 0,
+            "with_pmcid": 0,
+            "with_authors": 0,
+            "with_venue": 0,
+            "with_published_at": 0,
+            "malformed": 0,
+            "identifier_coercions": 0,
+            "identifier_rejections": [],
+            "missing_field_counts": {},
+            "title_key_collisions": 0,
+            "publication_precision": {},
+            "_title_keys": {},
+        })
+        entry["record_rows"] += 1
+        if row.get("malformed"):
+            entry["malformed"] += 1
+        for field in ("doi", "arxiv", "pmid", "pmcid"):
+            if normalized.get(field):
+                entry["with_" + field] += 1
+        if normalized.get("authors"):
+            entry["with_authors"] += 1
+        if normalized.get("venue"):
+            entry["with_venue"] += 1
+        if normalized.get("published_at"):
+            entry["with_published_at"] += 1
+        precision = normalized.get("published_precision") or "unknown"
+        entry["publication_precision"][precision] = entry[
+            "publication_precision"].get(precision, 0) + 1
+        for field, state in (row.get("field_states") or {}).items():
+            if state in ("missing", "invalid", "unknown_marker"):
+                entry["missing_field_counts"][field] = entry[
+                    "missing_field_counts"].get(field, 0) + 1
+        for identifier in row.get("identifier_ledger") or []:
+            rule = identifier.get("rule") or ""
+            if identifier.get("rejected") or rule.endswith("invalid_rejected") \
+                    or rule.endswith("unknown_marker_rejected"):
+                entry["identifier_rejections"].append({
+                    "kind": identifier.get("kind"),
+                    "raw": identifier.get("raw"),
+                    "rule": rule,
+                    "ledger_row_id": row["ledger_row_id"],
+                    "locator": (row.get("material") or {}).get("locator"),
+                })
+            elif not rule.endswith(":absent") and identifier.get("normalized") \
+                    and identifier.get("raw") is not None \
+                    and str(identifier.get("raw")) != str(
+                        identifier.get("normalized")):
+                entry["identifier_coercions"] += 1
+        title_key = normalized.get("title_key")
+        if title_key:
+            key = dedup_key_for(normalized)[0]
+            seen = entry["_title_keys"].setdefault(title_key, set())
+            seen.add(key)
+    out_windows = []
+    for window_id in sorted(windows):
+        entry = windows[window_id]
+        collisions = {k: len({x for x in v if x})
+                      for k, v in entry["_title_keys"].items()
+                      if len({x for x in v if x}) > 1}
+        entry["title_key_collisions"] = len(collisions)
+        del entry["_title_keys"]
+        out_windows.append(entry)
+    return {
+        "policy": "normalization is reported per window: identifier coercions "
+                  "and rejections, missing fields, title-key collisions and "
+                  "publication-date precision; a rejected identifier is never "
+                  "truncated into a plausible one",
+        "totals": {
+            "record_rows": sum(w["record_rows"] for w in out_windows),
+            "identifier_coercions": sum(w["identifier_coercions"]
+                                        for w in out_windows),
+            "identifier_rejections": sum(len(w["identifier_rejections"])
+                                         for w in out_windows),
+            "title_key_collisions": sum(w["title_key_collisions"]
+                                        for w in out_windows),
+            "missing_fields": sum(sum(w["missing_field_counts"].values())
+                                  for w in out_windows),
+        },
+        "windows": out_windows,
+    }
+
+
+def build_coverage_matrix(window_details, subscription):
+    """Window x source coverage accounting with explicit continuity."""
+    requested = subscription.get("requested_sources") or []
+    if isinstance(requested, dict):
+        requested = list(requested.keys())
+    ordered = sorted(window_details, key=lambda w: (
+        (w.get("window") or {}).get("start_iso") or
+        (w.get("window") or {}).get("start") or w.get("window_id") or ""))
+    matrix = []
+    previous_end = None
+    for detail in ordered:
+        window = detail.get("window") or {}
+        start = window.get("start_iso") or window.get("start")
+        end = window.get("end_iso") or window.get("end")
+        gap_seconds = None
+        if previous_end and start:
+            try:
+                gap_seconds = (normalize.parse_instant(start)[0] -
+                               normalize.parse_instant(previous_end)[0]).total_seconds()
+            except (TypeError, ValueError, KeyError):
+                gap_seconds = None
+        sources = []
+        for checkpoint in detail.get("checkpoints") or []:
+            sources.append({
+                "source_id": checkpoint.get("source_id"),
+                "status": checkpoint.get("status"),
+                "records_in_window": checkpoint.get("records_in_window"),
+                "records_supplied": checkpoint.get("records"),
+                "error": checkpoint.get("error"),
+                "next_action": checkpoint.get("next_action"),
+                "material_relpaths": checkpoint.get("material_relpaths") or [],
+            })
+        matrix.append({
+            "window_id": detail.get("window_id"),
+            "start": start,
+            "end": end,
+            "continuity": {
+                "previous_window_end": previous_end,
+                "gap_seconds": gap_seconds,
+                "contiguous": (gap_seconds == 0) if gap_seconds is not None else None,
+            },
+            "sources": sources,
+            "source_status_counts": _count_values(
+                [s["status"] for s in sources]),
+        })
+        previous_end = end
+    gaps = [dict(w["continuity"], window_id=w["window_id"])
+            for w in matrix if w["continuity"].get("gap_seconds")]
+    return {
+        "policy": "coverage accounting states, per window and source, what was "
+                  "supplied; a failed/empty/absent source is a coverage gap in "
+                  "the supplied snapshot, never evidence that no paper exists",
+        "requested_sources": sorted({str(s) for s in requested}),
+        "windows": matrix,
+        "continuity": {
+            "windows": len(matrix),
+            "contiguous": all(w["continuity"].get("contiguous") is not False
+                              for w in matrix),
+            "gaps": gaps,
+        },
+        "totals": {
+            "source_windows": sum(len(w["sources"]) for w in matrix),
+            "failed_source_windows": sum(
+                1 for w in matrix for s in w["sources"]
+                if s["status"] in ("failed", "denied", "partial")),
+            "empty_or_absent_source_windows": sum(
+                1 for w in matrix for s in w["sources"]
+                if s["status"] in ("empty", "absent_in_window",
+                                    "supplied_no_in_window_rows")),
+        },
+        "recall_caveat": "recall cannot be measured from a supplied snapshot "
+                         "alone; this matrix records only what each source "
+                         "supplied in each window",
+    }
+
+
+def _count_values(values):
+    counts = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return counts
+
+
+def _compact_accounting(dedup, normalization, coverage, window_diffs, notices):
+    """Compact accounting block carried inside the contract-mapped uncertainty.
+
+    The full detail stays in dedup_report.json, normalization_report.json,
+    coverage_matrix.json and diffs.json; this projection makes the same facts
+    visible even when the case contract asks only for `uncertainty`.
+    """
+    return {
+        "note": "machine-readable accounting summary; full detail in "
+                "dedup_report.json, normalization_report.json, "
+                "coverage_matrix.json and diffs.json",
+        "dedup": {
+            "totals": dedup["totals"],
+            "windows": [{
+                "window_id": w["window_id"],
+                "record_rows": w["record_rows"],
+                "distinct_dedup_keys": w["distinct_dedup_keys"],
+                "duplicate_rows": w["duplicate_rows"],
+                "cross_source_duplicate_groups": w[
+                    "cross_source_duplicate_groups"],
+            } for w in dedup["windows"]],
+        },
+        "normalization": {
+            "totals": normalization["totals"],
+            "windows": [{
+                "window_id": w["window_id"],
+                "record_rows": w["record_rows"],
+                "with_doi": w["with_doi"],
+                "with_arxiv": w["with_arxiv"],
+                "with_pmid": w["with_pmid"],
+                "with_authors": w["with_authors"],
+                "identifier_rejections": len(w["identifier_rejections"]),
+                "missing_field_counts": w["missing_field_counts"],
+                "title_key_collisions": w["title_key_collisions"],
+                "publication_precision": w["publication_precision"],
+            } for w in normalization["windows"]],
+        },
+        "coverage": {
+            "totals": coverage["totals"],
+            "continuity": coverage["continuity"],
+            "recall_caveat": coverage["recall_caveat"],
+        },
+        "notices": notices["totals"],
+        "window_diffs": [{
+            "window_id": d["window_id"],
+            "works_added": len(d["works_added"]),
+            "works_updated": len(d["works_updated"]),
+            "works_unchanged": len(d["works_unchanged"]),
+            "status_transitions": d["status_transitions"],
+            "new_dedup_keys": d["snapshot"]["new_dedup_keys"],
+            "re_supplied_dedup_keys": d["snapshot"]["re_supplied_dedup_keys"],
+        } for d in window_diffs],
+    }
+
+
+def build_notice_register(rows, state):
+    """Retraction/erratum register: every notice, its target and the work status.
+
+    A notice is a supplied record classified as `retraction` or `correction`.
+    The register names the affected work, its status after the notice and the
+    source-declared relation target, so the chain is auditable without reading
+    the raw rows.
+    """
+    works = (state or {}).get("works") or {}
+    notices = []
+    for row in rows:
+        if row.get("row_kind") not in ("record", "supplementary"):
+            continue
+        disposition = row.get("disposition")
+        if disposition not in ("retraction", "correction"):
+            continue
+        normalized = _norm_of(row)
+        identity = row.get("identity") or {}
+        work = works.get(identity.get("work_uid")) or {}
+        events = row.get("change_event") or []
+        notices.append({
+            "window_id": row["window_id"],
+            "ledger_row_id": row["ledger_row_id"],
+            "notice_type": disposition,
+            "notice_title": normalized.get("title"),
+            "notice_doi": normalized.get("doi"),
+            "target_dois": row.get("relation_targets") or [],
+            "work_uid": identity.get("work_uid"),
+            "affected_title": (work.get("titles") or [None])[0],
+            "work_status": work.get("status"),
+            "has_retraction": work.get("has_retraction"),
+            "has_correction": work.get("has_correction"),
+            "severity": events[0].get("severity") if events else None,
+            "event_ids": [e.get("event_id") for e in events],
+            "alert_decisions": [d.get("decision") for d in
+                                (row.get("alert_decision") or [])],
+            "locator": (row.get("material") or {}).get("locator"),
+            "evidence_pointer": "evidence_ledger.jsonl#%s" % row["ledger_row_id"],
+        })
+    notices.sort(key=lambda n: (n["window_id"], n["notice_type"],
+                                n["ledger_row_id"]))
+    return {
+        "policy": "a retraction or correction notice is attached to the work it "
+                  "names by a source-declared relation; it is never merged into "
+                  "the article record or reported as a new article",
+        "totals": {
+            "notices": len(notices),
+            "retractions": sum(1 for n in notices
+                               if n["notice_type"] == "retraction"),
+            "corrections": sum(1 for n in notices
+                               if n["notice_type"] == "correction"),
+            "affected_works": len({n["work_uid"] for n in notices
+                                   if n.get("work_uid")}),
+            "notices_without_declared_target": sum(
+                1 for n in notices if not n["target_dois"]),
+        },
+        "notices": notices,
+    }
+
+
+def build_window_diff(state_before_full, new_state, window, rows, events,
+                      records, members, lookback, outside):
+    """Machine-readable delta of one window: state and snapshot before/after."""
+    before_works = (state_before_full or {}).get("works") or {}
+    after_works = (new_state or {}).get("works") or {}
+    added, updated, unchanged, transitions = [], [], [], []
+    for uid in sorted(after_works):
+        after = after_works[uid]
+        before = before_works.get(uid)
+        if before is None:
+            added.append({
+                "work_uid": uid,
+                "title": (after.get("titles") or [None])[0],
+                "status": after.get("status"),
+                "first_window": after.get("first_window"),
+            })
+            continue
+        new_fps = sorted(set(after.get("node_fingerprints") or []) -
+                         set(before.get("node_fingerprints") or []))
+        status_changed = before.get("status") != after.get("status")
+        if new_fps or status_changed:
+            updated.append({
+                "work_uid": uid,
+                "title": (after.get("titles") or [None])[0],
+                "status_before": before.get("status"),
+                "status_after": after.get("status"),
+                "new_node_fingerprints": new_fps,
+            })
+        else:
+            unchanged.append(uid)
+        if status_changed:
+            transitions.append({
+                "work_uid": uid,
+                "from": before.get("status"),
+                "to": after.get("status"),
+            })
+    added_uids = {w["work_uid"] for w in added}
+    unchanged_uids = set(unchanged)
+    new_keys = sorted({
+        dedup_key_for(_norm_of(row))[0] for row in rows
+        if row.get("row_kind") in ("record", "supplementary")
+        and (row.get("identity") or {}).get("work_uid") in added_uids
+        and dedup_key_for(_norm_of(row))[0]})
+    re_supplied = sorted({
+        dedup_key_for(_norm_of(row))[0] for row in rows
+        if row.get("row_kind") in ("record", "supplementary")
+        and (row.get("identity") or {}).get("work_uid") in unchanged_uids
+        and dedup_key_for(_norm_of(row))[0]})
+    return {
+        "window_id": window["window_id"],
+        "window": [window["start_iso"], window["end_iso"]],
+        "watermark_before": ((state_before_full or {}).get("watermarks")
+                             or {}).get("global"),
+        "watermark_after": ((new_state or {}).get("watermarks") or {}).get("global"),
+        "state_version_before": (state_before_full or {}).get("state_version", 0),
+        "state_version_after": (new_state or {}).get("state_version", 0),
+        "works_added": added,
+        "works_updated": updated,
+        "works_unchanged": sorted(unchanged),
+        "status_transitions": transitions,
+        "events": sorted([{
+            "event_id": event["event_id"],
+            "event_type": event["event_type"],
+            "work_uid": event.get("work_uid"),
+            "severity": event.get("severity"),
+        } for event in events], key=lambda e: e["event_id"]),
+        "snapshot": {
+            "records_supplied": len(records),
+            "records_in_window": len(members),
+            "records_lookback_only": len(lookback),
+            "records_outside_window": len(outside),
+            "records_malformed": sum(1 for row in rows
+                                     if row.get("malformed")),
+            "new_dedup_keys": new_keys,
+            "re_supplied_dedup_keys": re_supplied,
+        },
+        "note": "machine-readable delta for one half-open window: the work "
+                "state before/after and the snapshot membership that produced "
+                "the change events; it lets any increment be recomputed and "
+                "compared without re-deriving the whole history",
+    }
+
+
+# ---------------------------------------------------------------------------
 # Substantive result and contract adaptation
 # ---------------------------------------------------------------------------
 
@@ -909,6 +1496,7 @@ def compact_evidence(rows, limit=None):
     for row in rows:
         normalized = row.get("normalized") or {}
         identity = row.get("identity") or {}
+        dedup = row.get("dedup") or {}
         out.append({
             "ledger_row_id": row["ledger_row_id"],
             "window_id": row["window_id"],
@@ -926,6 +1514,14 @@ def compact_evidence(rows, limit=None):
             "arxiv": normalized.get("arxiv"),
             "published_at": normalized.get("published_at"),
             "indexed_at": normalized.get("indexed_at"),
+            "publication_type": normalized.get("publication_type"),
+            "version_label": normalized.get("version_label"),
+            "dedup_key": dedup.get("key"),
+            "dedup_key_kind": dedup.get("key_kind"),
+            "dedup_role": dedup.get("role"),
+            "duplicate_of": dedup.get("duplicate_of"),
+            "relations": row.get("relations") or [],
+            "relation_targets": row.get("relation_targets") or [],
             "relevance": row.get("relevance"),
             "material": (row.get("material") or {}).get("relpath"),
             "locator": (row.get("material") or {}).get("locator"),
@@ -1006,6 +1602,7 @@ def build_candidate_ledger(rows, subscription):
         disposition, reason = _record_disposition(row)
         normalized = row.get("normalized") or {}
         identity = row.get("identity") or {}
+        dedup = row.get("dedup") or {}
         candidates.append({
             "window_id": row["window_id"],
             "ledger_row_id": row["ledger_row_id"],
@@ -1018,12 +1615,26 @@ def build_candidate_ledger(rows, subscription):
             "year": normalized.get("year"),
             "doi": normalized.get("doi"),
             "arxiv": normalized.get("arxiv"),
+            "pmid": normalized.get("pmid"),
+            "pmcid": normalized.get("pmcid"),
             "published_at": normalized.get("published_at"),
+            "published_precision": normalized.get("published_precision"),
             "indexed_at": normalized.get("indexed_at"),
+            "indexed_basis": normalized.get("indexed_basis"),
+            "publication_type": normalized.get("publication_type"),
+            "version_label": normalized.get("version_label"),
             "work_uid": identity.get("work_uid"),
             "event_ids": [e["event_id"] for e in row.get("change_event") or []],
             "disposition": disposition,
             "selection_basis": reason,
+            "dedup_key": dedup.get("key"),
+            "dedup_key_kind": dedup.get("key_kind"),
+            "dedup_role": dedup.get("role"),
+            "duplicate_of": dedup.get("duplicate_of"),
+            "dedup_group_size": dedup.get("group_size"),
+            "normalization": _normalization_view(row),
+            "relations": row.get("relations") or [],
+            "relation_targets": row.get("relation_targets") or [],
             "relevance": row.get("relevance"),
             "query_plan_id": row.get("query_plan_id"),
             "evidence_pointer": "evidence_ledger.jsonl#%s" % row["ledger_row_id"],
@@ -1127,7 +1738,13 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
                     "error": checkpoint.get("error"),
                     "next_action": checkpoint.get("next_action"),
                 })
+    dedup_report = build_dedup_accounting(rows)
+    normalization_report = build_normalization_accounting(rows)
     candidates = build_candidate_ledger(rows, subscription)
+    coverage_matrix = build_coverage_matrix(
+        aggregates.get("window_details") or [], subscription)
+    window_diffs = aggregates.get("window_diffs") or []
+    notice_register = build_notice_register(rows, state)
     omissions = build_omissions(rows, candidates)
     omissions["source_coverage_gaps"] = failures
     materials_summary = [{
@@ -1165,6 +1782,9 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
                       "no supplied row is dropped or downgraded because of it",
             "declared_terms": subscription.get("terms") or [],
         },
+        "deliverable_accounting": _compact_accounting(
+            dedup_report, normalization_report, coverage_matrix, window_diffs,
+            notice_register),
         "malformed_records": counts.get("records_malformed_total", 0),
         "missing_metadata": counts.get(
             "records_with_missing_publication_date_total", 0),
@@ -1184,6 +1804,14 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
             "policy": "the run status is not downgraded for a coverage gap; the "
                       "gap is listed here and in status_note so a reader can "
                       "judge coverage without the deliverable being discarded",
+            "coverage_matrix": [{
+                "window_id": w["window_id"],
+                "contiguous": w["continuity"].get("contiguous"),
+                "gap_seconds": w["continuity"].get("gap_seconds"),
+                "sources": [{"source_id": s["source_id"], "status": s["status"],
+                             "records_in_window": s["records_in_window"]}
+                            for s in w["sources"]],
+            } for w in coverage_matrix["windows"]],
         },
         "open_backfill_ranges": state.get("pending_backfill", []),
         "notes": [
@@ -1233,6 +1861,11 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
         "windows": aggregates["windows"],
         "window_runs": last_run_windows,
         "candidates": candidates,
+        "dedup": dedup_report,
+        "normalization": normalization_report,
+        "coverage_matrix": coverage_matrix,
+        "window_diffs": window_diffs,
+        "notices": notice_register,
         "result": {
             "subscription_id": subscription["subscription_id"],
             "watermark": (state.get("watermarks") or {}).get("global"),
@@ -1288,6 +1921,9 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
             "materials_unparsed": sum(1 for m in materials if m["status"] == "unparsed"),
             "records_supplied": counts.get("records_supplied"),
             "records_in_window": counts.get("records_in_window"),
+            "per_window": coverage_matrix["windows"],
+            "continuity": coverage_matrix["continuity"],
+            "recall_caveat": coverage_matrix["recall_caveat"],
             "statement": "coverage describes the supplied snapshot only",
         },
         "sources": materials_summary,
@@ -1305,6 +1941,11 @@ def build_substantive(case, subscription, policy, state, aggregates, materials,
             "deliveries": "delivery_log.jsonl",
             "evidence_ledger": "evidence_ledger.jsonl",
             "candidate_ledger": "candidates.json",
+            "dedup_report": "dedup_report.json",
+            "normalization_report": "normalization_report.json",
+            "coverage_matrix": "coverage_matrix.json",
+            "diffs": "diffs.json",
+            "notices": "notices.json",
             "windows": "windows.json",
             "state": "subscription_state.json",
             "checkpoints": "source_checkpoints.json",
@@ -1872,6 +2513,20 @@ def _status_for(state, materials, warnings, contract_problems, run_windows):
                        "contract field was mapped from actual evidence"
 
 
+def _write_accounting_artifacts(out_dir, substantive):
+    """Write the per-window normalization, dedup and coverage artifacts."""
+    state_mod.atomic_write_json(os.path.join(out_dir, "dedup_report.json"),
+                                substantive.get("dedup") or {})
+    state_mod.atomic_write_json(
+        os.path.join(out_dir, "normalization_report.json"),
+        substantive.get("normalization") or {})
+    state_mod.atomic_write_json(
+        os.path.join(out_dir, "coverage_matrix.json"),
+        substantive.get("coverage_matrix") or {})
+    state_mod.atomic_write_json(os.path.join(out_dir, "notices.json"),
+                                substantive.get("notices") or {})
+
+
 def _finish(args, case, subscription, policy, state, materials, warnings, out_dir,
             work_dir, run_at, contract, aggregates, run_windows,
             state_before_digest):
@@ -1949,11 +2604,15 @@ def _finish(args, case, subscription, policy, state, materials, warnings, out_di
     })
     state_mod.atomic_write_json(os.path.join(out_dir, "candidates.json"), {
         "candidates": substantive.get("candidates", []),
+        "dedup": substantive.get("dedup"),
+        "normalization": substantive.get("normalization"),
         "omissions": substantive["uncertainty"].get("omissions"),
         "note": "the traceable candidate set for the supplied snapshot: every "
                 "in-window and supplementary row with its disposition, "
-                "selection basis, lexical relevance and evidence pointer",
+                "selection basis, lexical relevance, dedup key/role, "
+                "normalization detail, supplied metadata and evidence pointer",
     })
+    _write_accounting_artifacts(out_dir, substantive)
     # The ledger artifact is rewritten once the candidate screening has added
     # its descriptive rank/disposition, so result.json and the ledger agree.
     state_mod.atomic_write_jsonl(os.path.join(out_dir, "evidence_ledger.jsonl"),
@@ -2084,11 +2743,15 @@ def _finish_without_windows(args, case, subscription, policy, state, materials,
     })
     state_mod.atomic_write_json(os.path.join(out_dir, "candidates.json"), {
         "candidates": substantive.get("candidates", []),
+        "dedup": substantive.get("dedup"),
+        "normalization": substantive.get("normalization"),
         "omissions": substantive["uncertainty"].get("omissions"),
         "note": "the traceable candidate set for the supplied snapshot: every "
                 "in-window and supplementary row with its disposition, "
-                "selection basis, lexical relevance and evidence pointer",
+                "selection basis, lexical relevance, dedup key/role, "
+                "normalization detail, supplied metadata and evidence pointer",
     })
+    _write_accounting_artifacts(out_dir, substantive)
     state_mod.atomic_write_jsonl(os.path.join(out_dir, "evidence_ledger.jsonl"),
                                  aggregates["ledger_rows"])
     state_mod.atomic_write_json(os.path.join(out_dir, "query_plans.json"), {
@@ -2294,6 +2957,81 @@ def cmd_validate(args):
     return EXIT_OK if report["valid"] else EXIT_INVALID
 
 
+def cmd_diff(args):
+    """Retrieve one window's increment (or every window) as machine-readable JSON.
+
+    This is a read-only view over artifacts already written by `run`; it never
+    recomputes state, never changes a status and never re-delivers anything.
+    """
+    out_dir = os.path.abspath(args.out_dir)
+    diffs_path = os.path.join(out_dir, "diffs.json")
+    if not os.path.exists(diffs_path):
+        print(json.dumps({"error": "no diffs.json under %s; run the tracker "
+                                   "first" % out_dir}, ensure_ascii=False))
+        return EXIT_INVALID
+    with open(diffs_path, encoding="utf-8") as handle:
+        diffs = json.load(handle)
+    windows = diffs.get("windows") or []
+    if args.window_id:
+        windows = [w for w in windows if w.get("window_id") == args.window_id]
+        if not windows:
+            print(json.dumps({"error": "window %s is not committed under %s"
+                                       % (args.window_id, out_dir)},
+                             ensure_ascii=False))
+            return EXIT_INVALID
+    candidates = []
+    candidates_path = os.path.join(out_dir, "candidates.json")
+    if os.path.exists(candidates_path):
+        with open(candidates_path, encoding="utf-8") as handle:
+            candidates = (json.load(handle) or {}).get("candidates") or []
+    coverage_path = os.path.join(out_dir, "coverage_matrix.json")
+    coverage = {}
+    if os.path.exists(coverage_path):
+        with open(coverage_path, encoding="utf-8") as handle:
+            coverage = json.load(handle)
+    coverage_by_window = {w.get("window_id"): w
+                          for w in coverage.get("windows") or []}
+    view = []
+    for window in windows:
+        window_id = window.get("window_id")
+        rows = [c for c in candidates if c.get("window_id") == window_id]
+        dispositions = {}
+        for row in rows:
+            dispositions[row.get("disposition")] = dispositions.get(
+                row.get("disposition"), 0) + 1
+        view.append({
+            "window_id": window_id,
+            "window": window.get("window"),
+            "watermark": [window.get("watermark_before"),
+                          window.get("watermark_after")],
+            "events": window.get("events") or [],
+            "works_added": window.get("works_added") or [],
+            "works_updated": window.get("works_updated") or [],
+            "status_transitions": window.get("status_transitions") or [],
+            "snapshot": window.get("snapshot") or {},
+            "candidates": {"count": len(rows),
+                           "dispositions": dispositions},
+            "dedup_duplicates": sorted({c.get("ledger_row_id") for c in rows
+                                        if c.get("dedup_role") ==
+                                        "duplicate_source"}),
+            "coverage": (coverage_by_window.get(window_id) or {}).get("sources")
+            or [],
+        })
+    payload = {
+        "out_dir": out_dir,
+        "windows": view,
+        "note": "read-only increment view over committed artifacts; use "
+                "`replay --window-id` to re-derive the same window from its "
+                "frozen snapshot",
+    }
+    text = json.dumps(payload, ensure_ascii=False, indent=2, default=str)
+    if getattr(args, "out", None):
+        state_mod.atomic_write_text(args.out, text + "\n")
+    else:
+        print(text)
+    return EXIT_OK
+
+
 def cmd_replay(args):
     import replay as replay_mod
     out_dir = os.path.abspath(args.out_dir)
@@ -2382,6 +3120,13 @@ def main(argv=None):
     validate_p.add_argument("--input-dir")
     validate_p.add_argument("--out")
     validate_p.set_defaults(func=cmd_validate)
+
+    diff_p = sub.add_parser(
+        "diff", help="retrieve a committed window's increment (read-only)")
+    diff_p.add_argument("--out-dir", default="/app/output")
+    diff_p.add_argument("--window-id")
+    diff_p.add_argument("--out")
+    diff_p.set_defaults(func=cmd_diff)
 
     replay_p = sub.add_parser(
         "replay", help="recompute committed windows from frozen ledgers")

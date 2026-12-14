@@ -962,6 +962,10 @@ def build_ledger_rows(window, records, clusters, events, decisions, deliveries,
                 "version_label": record.get("version_label"),
                 "type_rule": record.get("type_rule"),
             },
+            "relations": record.get("relations") or [],
+            "relation_targets": sorted({rel.get("target_doi")
+                                        for rel in (record.get("relations") or [])
+                                        if rel.get("target_doi")}),
             "identifier_ledger": record.get("identifier_ledger"),
             "field_states": record.get("field_states"),
             "window_membership": record.get("window_membership"),

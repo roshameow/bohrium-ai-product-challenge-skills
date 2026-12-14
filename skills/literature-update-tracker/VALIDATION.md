@@ -1,6 +1,6 @@
 # Validation record
 
-Validation date: 2026-12-13 (local, +08:00). Environment: Python 3.12 on macOS;
+Validation date: 2026-12-14 (local, +08:00). Environment: Python 3.12 on macOS;
 standard library only. No network access was used.
 
 Scope: local synthetic behaviour, resource ceilings and package integrity only.
@@ -22,7 +22,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -B tests/resource_guard.py   # memory/time cei
 Observed final result:
 
 ```text
-checks: 83 passed, 0 failed, 83 total
+checks: 100 passed, 0 failed, 100 total
 self_test: PASS
 ```
 
@@ -32,7 +32,8 @@ Coverage:
 |---|---|
 | Shipped example | two windows, three real changes, preprint then journal version in one family, exact `case_id`, strict contract, `validate` valid, `replay` id-identical, re-run is a no-op |
 | Rich multi-window (generated) | `new_work`, `preprint_to_published`, `correction`, `retraction`, `late_index_backfill`, explicit failed-source gap list with `status` still `complete`, labelled `retry_backfill` that clears the matching debt, half-open window boundary, every event resolves to a ledger row, contract still validates |
-| Content completeness | every record evidence row has a resolvable `query_plan_id` and a `relevance` basis, change events carry the supplied authors, `candidates.json` covers every supplied row with disposition + per-window rank, `uncertainty.omissions` names the re-supplied out-of-window record, the digest renders the author line, and the run status stays `complete` |
+| Content completeness | every record evidence row has a resolvable `query_plan_id`, a `relevance` basis, a stable `dedup_key`/`dedup_role` and a version label; change events carry the supplied authors; `candidates.json` covers every supplied row with disposition, rank and normalization detail; `uncertainty.omissions` names the re-supplied out-of-window record; the digest renders the author line; and the run status stays `complete` |
+| Content accounting (new) | a cross-source duplicate is named with a primary pointer; `dedup_report.json`, `normalization_report.json`, `coverage_matrix.json`, `diffs.json` and `notices.json` exist and agree with each other; the coverage matrix records a failed source and a continuity gap; the retraction/erratum register resolves declared targets and affected work status; the compact `uncertainty.deliverable_accounting` agrees with the artifacts; `diff` returns all windows or exactly one; `replay` succeeds for all and for a single window |
 | Determinism | `result.json`, `change_events.jsonl`, `windows.json`, `evidence_ledger.jsonl` byte-identical across two runs with the same input and `--run-at` |
 | Fallback + lifecycle | derived-window labelling, `status`, `pause`/`resume` audit |
 | Normalization units | DOI/arXiv/PMID/PMCID/instant/date-parts/title-key/version-rank/type classification |
@@ -50,7 +51,7 @@ then the real pipeline `run -> validate -> replay` runs in a child process under
 a hard 150 MB ceiling with a watchdog and deadline.
 
 ```text
-resource-guard: PASS — files=10 bytes=748502 rc=0 peak=104.8 MB (cap 150 MB) 1.2s
+resource-guard: PASS — files=10 bytes=748502 rc=0 peak=126.8 MB (cap 150 MB) 1.4s
 ```
 
 Memory scales approximately linearly with supplied record count (~0.15 MB per
@@ -65,8 +66,8 @@ reported as a material warning and as a `complete_with_gaps` entry in
 Observed result:
 
 ```text
-files: 22 / 50
-bytes: 430223 / 2097152 (largest scripts/tracker.py = 99461 bytes)
+files: 24 / 50
+bytes: 544152 / 2097152 (largest scripts/tracker.py = 147237 bytes)
 package_valid: PASS
 ```
 

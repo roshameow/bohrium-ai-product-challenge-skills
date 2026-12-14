@@ -97,6 +97,9 @@ respected:
                 "authors": [{"family": "Nakamura", "given": "R."}],
                 "venue": "Synthetic Journal of Perinatal Imaging",
                 "doi": "10.9998/example.2026.1001",
+                "version_label": "published",
+                "dedup_key": "doi:10.9998/example.2026.1001",
+                "dedup_key_kind": "doi", "dedup_role": "primary",
                 "relevance": {"matched_terms": ["preterm birth", "placental MRI"],
                               "score": 1.0,
                               "basis": "declared_terms_vs_normalized_title_tokens"},
@@ -112,7 +115,23 @@ respected:
                              "not_reported": 0},
                   "windows": ["…"]},
     "relevance_basis": {"method": "lexical overlap with declared terms",
-                        "declared_terms": ["preterm birth", "placental MRI"]}
+                        "declared_terms": ["preterm birth", "placental MRI"]},
+    "deliverable_accounting": {
+      "dedup": {"totals": {"record_rows": 3, "distinct_dedup_keys": 3,
+                            "duplicate_rows": 0, "cross_source_duplicate_groups": 0}},
+      "normalization": {"totals": {"record_rows": 3, "identifier_coercions": 3,
+                                    "identifier_rejections": 0,
+                                    "title_key_collisions": 0, "missing_fields": 9}},
+      "coverage": {"continuity": {"windows": 2, "contiguous": true, "gaps": []},
+                   "recall_caveat": "recall cannot be measured from a supplied snapshot alone"},
+      "notices": {"notices": 0, "retractions": 0, "corrections": 0},
+      "window_diffs": [{"window_id": "w_20260504T000000Z_20260511T000000Z",
+                         "works_added": 1, "works_updated": 0,
+                         "new_dedup_keys": ["arxiv:2605.91001"]},
+                        {"window_id": "w_20260511T000000Z_20260518T000000Z",
+                         "works_added": 1, "works_updated": 1,
+                         "status_transitions": [{"from": "preprint_only", "to": "published"}]}]
+    }
   }
 }
 ```
@@ -127,6 +146,11 @@ respected:
    "disposition": "new_work", "selection_basis": "reported as change event(s): new_work",
    "relevance": {"matched_terms": ["preterm birth", "placental MRI"], "score": 1.0},
    "query_plan_id": "qp_98eb4338389e",
+   "dedup_key": "arxiv:2605.91001", "dedup_key_kind": "arxiv",
+   "dedup_role": "primary", "version_label": "preprint_v1",
+   "normalization": {"doi": null, "arxiv": {"base": "2605.91001", "version": 1},
+                     "author_keys": ["nakamura", "okafor"],
+                     "identifier_rules": {}, "field_states": {}},
    "evidence_pointer": "evidence_ledger.jsonl#lr_…"}
  ],
  "omissions": {"policy": "not_reported means no change event, not irrelevance",
@@ -174,7 +198,12 @@ respected:
 6. **Candidates and omissions are explicit.** `candidates.json` lists every
    supplied row with its disposition and rank, and `uncertainty.omissions`
    accounts for the rows that did not become a change.
-7. **No live claim.** `query_plans.json` reports `executed_requests: 0` and
+7. **Dedup, normalization, coverage and diffs are delivered.** Each candidate
+   carries a stable `dedup_key`/role and normalization detail; `dedup_report.json`,
+   `normalization_report.json`, `coverage_matrix.json` and `diffs.json` give the
+   per-window groups, identifier accounting, window × source continuity and the
+   machine-readable work delta; `notices.json` lists retraction/erratum notices.
+8. **No live claim.** `query_plans.json` reports `executed_requests: 0` and
    `uncertainty.scope_limits` repeats that only local snapshots were read.
 
 ## Verify and replay
@@ -186,6 +215,10 @@ python3 /skills/weekly-skill/scripts/tracker.py validate \
 
 python3 /skills/weekly-skill/scripts/tracker.py replay \
   --out-dir /tmp/lut-demo/out
+
+# read back one increment (no recomputation, no status change)
+python3 /skills/weekly-skill/scripts/tracker.py diff \
+  --out-dir /tmp/lut-demo/out --window-id w_20260511T000000Z_20260518T000000Z
 ```
 
 Expected: `"valid": true` from validate, and
