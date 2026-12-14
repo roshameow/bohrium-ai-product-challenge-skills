@@ -90,6 +90,12 @@ question is then `partial` with those components listed as missing.
 | `confidence` | string | `none` / `low` / `moderate` |
 | `recommendation` | object | decision + actions |
 | `change_records` | object | inputs read-only, spec overrides, loader normalisations, record resolutions, artifacts written |
+| `novelty_threats` | object | per-claim ranked prior works, with score, level and reason |
+| `search_trace` | object | per-query provenance + retrieval, and the per-claim element query |
+| `decision_thresholds` | object | published thresholds and the verdict rule table |
+| `counterfactuals` | object | negative results and the conditions that would change a verdict |
+| `coverage_accounting` | object | recall/coverage ratios with their numerators and denominators |
+| `proposal_evaluation` | object | machine-readable evaluation of the proposal and the scoring map |
 | `completeness` | object | the six required content classes and the four required deliverables, with what was delivered and where |
 | `epistemic_status` | object | every claim/premise classified as material fact, reasonable inference or cannot-determine |
 | `contract_mapping` | object | contract path, shape, per-field mapping, unmapped required |
@@ -214,6 +220,155 @@ record is what the run *applied* and *wrote*:
                         "assessment_log.json", "REPORT.md"]
 }
 ```
+
+### `novelty_threats` block
+
+```jsonc
+{
+  "per_claim": [{
+    "claim_id": "C1", "verdict": "substantive",
+    "top_threat": {"rank": 1, "source_id": "S06", "passage_id": "S06-sec01-p0001",
+                   "threat_score": 0.8107, "threat_level": "high",
+                   "covered_elements": ["graph", "neural", "…"],
+                   "core_missing": ["causal", "contrast"],
+                   "overlapping_axes": ["task"],
+                   "reason": "overlaps 9/11 claim element(s) (core 5/7); on the task axis; does not report: causal, contrast"},
+    "threat_count": 5, "high_threats": [{"source_id": "S06", "threat_score": 0.8107,
+                                          "reason": "…"}]}],
+  "claims_with_high_threat": ["C1"],
+  "threatening_sources": [{"source_id": "S06", "claims": 3}],
+  "ordering": "threat_score = 0.55 x element coverage + 0.25 x lexical overlap + 0.20 x normalised BM25; ties break on passage id",
+  "note": "…"
+}
+```
+
+`novelty.per_claim[i].threat_ranking` is the full per-claim list (`rank`,
+`source_id`, `locator`, `threat_score`, `threat_level`, `covered_elements`,
+`missing_elements`, `core_covered`, `core_missing`, `overlapping_axes`,
+`axes_not_reported`, `reason`). `threat_level` is `high` at the
+`coverage_covered` band, `medium` at `coverage_partial`, else `low`. It is also
+written to `novelty_threats.csv`.
+
+### `search_trace` block
+
+```jsonc
+{
+  "queries": [{"query": "…", "origin": "declared:search_protocol",
+              "pointer": "$/search_protocol", "target_claim": null,
+              "passages_retrieved": 10, "sources_retrieved": ["S08", "S07"],
+              "top_passages": [{"passage_id": "S08-sec05-p0001",
+                                "source_id": "S08", "score": 12.5537}],
+              "zero_hit": false}],
+  "per_claim": [{"claim_id": "C1", "element_query": "antibody antigen interface",
+                 "passages_scored": 12, "origin": "engine:claim_elements",
+                 "top_passage": {"passage_id": "S08-sec05-p0001",
+                                 "source_id": "S08", "combined": 0.6167}}],
+  "provenance_counts": {"declared:search_protocol": 3},
+  "queries_applied": 3, "queries_zero_hit": 0,
+  "sources_retrieved": ["…"], "sources_not_retrieved": ["S05"],
+  "retrieval": "BM25 over sentence passages of the supplied corpus", "note": "…"
+}
+```
+
+`prior_art.search_plan.query_provenance` is the same provenance list at the
+plan level: `{query, origin, pointer, target_claim}`.
+
+### `decision_thresholds` block
+
+```jsonc
+{
+  "thresholds": [{"name": "coverage_covered", "value": 0.62, "default": 0.62,
+                  "source": "engine default", "scope": "retrieval",
+                  "effect": "combined coverage at or above this is the 'covered' band",
+                  "applied": true},
+                 {"name": "min_support_for_substantive", "value": 2,
+                  "applied": false, "effect": "declared for compatibility; the current rule table does not gate on it"}],
+  "rules": {"novelty": [{"when": "…", "then": "…", "thresholds": ["…"], "basis": "…"}],
+            "feasibility_premise": [ … ], "feasibility_verdict": [ … ],
+            "screening": [ … ], "status": [ … ]},
+  "note": "…"
+}
+```
+
+### `counterfactuals` block
+
+```jsonc
+{
+  "per_claim": [{"claim_id": "C3", "current_verdict": "incremental",
+                 "negative_result": {"declared_queries_targeting_claim": 0,
+                                     "claim_element_query": "…",
+                                     "passages_scored": 12,
+                                     "covering_sources": [],
+                                     "statement": "…"},
+                 "counterfactuals": [{"if": "…", "then_verdict": "not_novel",
+                                      "basis": "the verdict rule table in decision_thresholds"}]}],
+  "premises": [{"premise_id": "P1", "current_status": "declared_not_evidenced",
+                "blocking": true,
+                "counterfactual": {"if": "…", "then_status": "supported"}}],
+  "note": "…"
+}
+```
+
+### `coverage_accounting` block
+
+```jsonc
+{
+  "declared_records": {"declared": 10, "resolved": 10, "unresolved": 0,
+                       "resolution_rate": 1.0, "fields_covered": 4,
+                       "claims_linked": 3},
+  "claims": {"total": 3, "with_evidence": 3, "with_threat_ranking": 3,
+             "with_conflict": 3, "evidence_coverage": 1.0,
+             "claims_without_evidence": []},
+  "evidence": {"rows": 15, "rows_per_claim": {"C1": 5, "C2": 5, "C3": 5},
+               "mean_rows_per_claim": 5.0},
+  "sources": {"screened": 9, "included": 8, "compared_in_matrix": 8,
+              "retrieved_by_plan": 8, "not_retrieved": ["S05"],
+              "retrieved_fraction": 0.8889, "compared_fraction": 0.8889},
+  "queries": {"applied": 3, "zero_hit": 0, "zero_hit_fraction": 0.0},
+  "comparison_matrix": {"rows": 8, "axes": ["task", "method", "data",
+                                            "evaluation", "conclusion"],
+                        "cells": 40, "cells_reported": 24, "fill_rate": 0.6},
+  "note": "every number is a numerator/denominator over the delivered result; a missing value means the corpus cannot supply it, not zero"
+}
+```
+
+A ratio with a zero denominator is `null`. Also written to
+`coverage_accounting.csv` as `section,metric,value`.
+
+### `proposal_evaluation` block
+
+```jsonc
+{
+  "proposal_present": true, "claims_evaluated": 3,
+  "per_claim": [{"claim_id": "C1", "contribution_type": "method",
+                 "verdict": "substantive", "novelty_subtype": "combination_not_reported",
+                 "coverage_score": 0.8107, "coverage_band": "partially_covered",
+                 "core_coverage": 0.7143, "uncovered_elements": ["causal", "contrast"],
+                 "difference_axes": ["conclusion", "data", "evaluation"],
+                 "nearest_threat": {"source_id": "S06", "threat_score": 0.8107,
+                                    "threat_level": "high"},
+                 "verdict_is_corpus_relative": true, "bounded_restatement": "…"}],
+  "by_contribution_type": {"data": 1, "method": 2},
+  "by_verdict": {"incremental": 1, "substantive": 2},
+  "four_deliverables": { "research_question": {…}, "prior_art_comparison": {…},
+                         "novelty_identification": {…}, "feasibility": {…} },
+  "scoring_evidence": {"criteria": [{"dimension": "实际效果",
+                                     "criterion": "任务完成度", "weight": 15,
+                                     "what_the_brief_scores": "…",
+                                     "status": "delivered",
+                                     "evidence": {…}, "locator": "…",
+                                     "self_assessed": true}],
+                       "delivered_counts": {…}, "self_assessed": true, "note": "…"},
+  "note": "…"
+}
+```
+
+The sixteen scoring rows mirror the brief's published criteria (§2); their
+weights sum to 100. `status` is `delivered` (the artefact exists and is
+checkable inside the package), `partly_platform_scored` (this run supplies the
+material the platform compares) or `platform_scored` (only the platform can
+score it). Every row is `self_assessed: true`; the locator, not the adjective,
+is what a reviewer checks.
 
 ### `prior_art.search_plan.coverage` and the screening row
 

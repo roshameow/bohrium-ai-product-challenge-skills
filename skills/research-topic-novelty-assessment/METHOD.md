@@ -262,3 +262,57 @@ before they can reach a query term list or a float accumulation, so a different
 `PYTHONHASHSEED` cannot move a score. `validate --check-determinism` re-runs the
 whole assessment and compares bytes; `tests/run_tests.py` also runs the CLI in
 two processes with different hash seeds and compares `result.json` bytes.
+
+## 11. Review blocks: threat ranking, trace, thresholds, counterfactuals, accounting
+
+Six blocks are computed from the delivered result by `scripts/review.py`. All
+six are descriptive: they report and re-derive what the assessment already did,
+they never create a verdict, and none of them can move `status.state`.
+
+- **`novelty_threats`** — for each claim, the prior works ranked by
+  `threat_score = 0.55 × element coverage + 0.25 × lexical overlap + 0.20 ×
+  normalised BM25` (the same combined score the verdict uses, so the ranking and
+  the verdict cannot disagree). At most five works per claim, one row per
+  source (the best passage), ties broken on passage id; `threat_level` is
+  `high` at the `coverage_covered` band, `medium` at `coverage_partial`, else
+  `low`. The reason names the overlapping axes and the core elements the work
+  does not report. Also written to `novelty_threats.csv`.
+- **`search_trace`** — every applied query with its `origin` and JSON `pointer`
+  (`declared:search_protocol`, `engine:research_idea`, `engine:testable_question`,
+  `engine:claim` with its `target_claim`, `engine:expansion_terms`,
+  `spec.json:search_plan`), the passages and top-scoring passages it returns,
+  and a per-claim trace carrying the element query and the claim's top passage.
+  A declared protocol string is attributed to `$/search_protocol`, so the trace
+  is re-checkable against the case, not just the engine.
+- **`decision_thresholds`** — every entry of `novelty.DEFAULT_CRITERIA` with its
+  value, default, `source` (`engine default` or `spec.json:criteria`), scope,
+  effect and `applied` flag, plus the published rule table for novelty
+  verdicts, premise statuses, feasibility verdicts, screening decisions and
+  status. A threshold the rule table does not read
+  (`min_support_for_substantive`) is published with `applied: false` rather
+  than described as if it gated a verdict.
+- **`counterfactuals`** — per claim the *negative result* with its
+  denominators (`passages_scored`, `covering_sources`, the element query) and
+  the condition under which the verdict would change; per feasibility premise
+  the evidence that would move its status. Nothing here is asserted; it is the
+  flip condition of a recorded verdict.
+- **`coverage_accounting`** — declared-record resolution (`resolved / total`),
+  claim evidence coverage, evidence rows per claim, source retrieval and
+  comparison fractions, zero-hit query fraction and matrix cell fill rate. Each
+  ratio is a numerator over an explicit denominator; a ratio whose denominator
+  is zero is `null`, never `0`. Also written to `coverage_accounting.csv` as
+  `section,metric,value`.
+- **`proposal_evaluation`** — the machine-readable evaluation of the proposal:
+  per claim the numbers behind the verdict (coverage, band, subtype, nearest
+  threat, uncovered elements, difference axes), the four deliverables, and
+  sixteen scoring rows matching the brief's published criteria with their
+  weights (sum 100), a `status` of `delivered` / `partly_platform_scored` /
+  `platform_scored`, and the locator where the claim can be checked. Every row
+  is labelled `self_assessed: true`: it is the submission reporting on itself,
+  and only its locators, not its adjectives, are evidence.
+
+`assess.py replay` closes the loop: it recomputes the assessment on the same
+input and spec without writing anything, then diffs the result leaf-by-leaf
+against the stored `result.json`. Exit `0` means identical; exit `1` means a
+leaf moved, and the report names it. The command never modifies the output
+directory and never changes the exit codes of `assess` or `validate`.

@@ -347,6 +347,19 @@ SYNONYMS = {
         "epistemic_status",
     "changerecords": "change_records", "changelog": "change_records",
     "changes": "change_records", "modificationlog": "change_records",
+    # review blocks added by the content iteration
+    "noveltythreats": "novelty_threats", "threatranking": "novelty_threats",
+    "priorartthreats": "novelty_threats",
+    "searchtrace": "search_trace", "retrievaltrace": "search_trace",
+    "queryprovenance": "search_trace",
+    "decisionthresholds": "decision_thresholds", "thresholds":
+        "decision_thresholds", "criteria": "decision_thresholds",
+    "counterfactuals": "counterfactuals", "counterfactual": "counterfactuals",
+    "negativeresults": "counterfactuals",
+    "coverageaccounting": "coverage_accounting", "recall": "coverage_accounting",
+    "coverage": "coverage_accounting",
+    "proposalevaluation": "proposal_evaluation", "evaluation":
+        "proposal_evaluation", "scoringevidence": "proposal_evaluation",
     # Chinese field names
     "研究问题": "research_question", "问题定义": "research_question",
     "可检验问题": "research_question", "研究设想": "research_question",
@@ -366,6 +379,9 @@ SYNONYMS = {
     "证据记录": "declared_records", "完整性": "completeness",
     "认识状态": "epistemic_status", "变更记录": "change_records",
     "修改记录": "change_records",
+    "创新威胁": "novelty_threats", "检索轨迹": "search_trace",
+    "决策阈值": "decision_thresholds", "反事实": "counterfactuals",
+    "覆盖核算": "coverage_accounting", "方案评估": "proposal_evaluation",
 }
 
 

@@ -32,10 +32,11 @@ import contract as contract_mod  # noqa: E402
 import decompose  # noqa: E402
 import feasibility as feasibility_mod  # noqa: E402
 import novelty  # noqa: E402
+import review  # noqa: E402
 import sources as sources_mod  # noqa: E402
 from textutil import clip, one_line, sha1, token_set  # noqa: E402
 
-ENGINE_VERSION = "1.2.0"
+ENGINE_VERSION = "1.3.0"
 SCHEMA_VERSION = "1.0"
 
 
@@ -56,6 +57,15 @@ def write_json(path, obj):
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(obj, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
+
+
+def write_csv(path, rows):
+    import csv
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        for row in rows:
+            writer.writerow(["" if cell is None else cell for cell in row])
 
 
 def write_text(path, text):
@@ -335,6 +345,21 @@ def assessment(input_dir, work_dir, spec=None):
     change_records = build_change_records(
         input_dir, work_dir, spec, corpus, declared_records,
         screening, plan, criteria, contract_info, contract_path, exceptions)
+    result_core["search_trace"] = review.search_trace(
+        plan, plan["coverage"], claims, claim_results)
+    result_core["novelty_threats"] = review.novelty_threats(claim_results)
+    result_core["decision_thresholds"] = review.decision_thresholds(
+        criteria, bool(spec))
+    result_core["counterfactuals"] = review.counterfactuals(
+        claim_results, feas, plan["coverage"],
+        result_core["search_trace"]["per_claim"])
+    result_core["coverage_accounting"] = review.coverage_accounting(
+        corpus_stats, declared_records, claim_results, evidence_rows, matrix,
+        plan["coverage"], screening)
+    result_core["proposal_evaluation"] = review.proposal_evaluation(
+        claim_results, question, feas, corpus_stats, declared_records,
+        evidence_rows, matrix, screening, criteria,
+        queries_applied=plan["coverage"]["queries_applied"])
     result_core["completeness"] = build_completeness(
         result_core, corpus_stats, declared_records, screening, claim_results,
         question, feas)
@@ -1253,6 +1278,10 @@ def _counts(values):
 def build_plan_coverage(plan, retriever):
     """Which supplied sources each declared search string actually retrieves."""
     queries = [q for q in (plan.get("queries") or []) if isinstance(q, str)]
+    provenance = {}
+    for row in plan.get("query_provenance", []) or []:
+        if isinstance(row, dict) and isinstance(row.get("query"), str):
+            provenance.setdefault(row["query"], row)
     per_query = []
     hit_any = set()
     for query in queries:
@@ -1263,10 +1292,20 @@ def build_plan_coverage(plan, retriever):
             if sid not in source_ids:
                 source_ids.append(sid)
         hit_any |= set(source_ids)
+        row = provenance.get(query) or {
+            "query": query, "origin": "unrecorded", "pointer": None,
+            "target_claim": None}
         per_query.append({
             "query": query,
+            "origin": row.get("origin"),
+            "pointer": row.get("pointer"),
+            "target_claim": row.get("target_claim"),
             "passages": len(hits),
             "sources": source_ids,
+            "top_passages": [
+                {"passage_id": retriever.passages[idx]["pid"],
+                 "source_id": retriever.passages[idx]["source_id"],
+                 "score": round(score, 4)} for idx, score in hits[:3]],
             "zero_hit": not hits,
         })
     all_sources = sorted({p["source_id"] for p in retriever.passages})
@@ -1353,7 +1392,9 @@ def build_change_records(input_dir, work_dir, spec, corpus,
         "exceptions_raised": [e.get("kind") if isinstance(e, dict) else str(e)
                               for e in exceptions],
         "artifacts_written": ["result.json", "evidence_matrix.json",
-                              "assessment_log.json", "REPORT.md"],
+                              "assessment_log.json", "REPORT.md",
+                              "novelty_threats.csv",
+                              "coverage_accounting.csv"],
         "note": ("the supplied case files and sources are opened read-only and "
                  "are never rewritten; this record states what the run applied, "
                  "excluded and wrote"),
@@ -1638,6 +1679,11 @@ def cmd_assess(args):
     write_json(os.path.join(args.output, "assessment_log.json"), data["log"])
     write_text(os.path.join(args.output, "REPORT.md"),
                render_report(data))
+    write_csv(os.path.join(args.output, "novelty_threats.csv"),
+              review.threat_csv_rows(result))
+    write_csv(os.path.join(args.output, "coverage_accounting.csv"),
+              review.accounting_csv_rows(result))
+
     def _count(key):
         value = result.get(key)
         return len(value) if isinstance(value, (list, dict)) else 0
@@ -1663,6 +1709,86 @@ def _count_declared(result):
     if not isinstance(result.get("declared_records"), dict):
         return 0
     return result["declared_records"].get("total", 0)
+
+
+def _leaf_diff(expected, actual, path, out, limit=50):
+    """Collect leaf-level differences between two JSON values."""
+    if len(out) >= limit:
+        return
+    if isinstance(expected, dict) and isinstance(actual, dict):
+        for key in sorted(set(expected) | set(actual)):
+            if key not in expected:
+                out.append({"path": path + "/" + str(key), "kind": "added"})
+            elif key not in actual:
+                out.append({"path": path + "/" + str(key), "kind": "removed"})
+            else:
+                _leaf_diff(expected[key], actual[key],
+                           path + "/" + str(key), out, limit)
+        return
+    if isinstance(expected, list) and isinstance(actual, list):
+        if len(expected) != len(actual):
+            out.append({"path": path, "kind": "length",
+                        "expected": len(expected), "actual": len(actual)})
+        for index in range(min(len(expected), len(actual))):
+            _leaf_diff(expected[index], actual[index],
+                       "%s[%d]" % (path, index), out, limit)
+        return
+    if expected != actual:
+        out.append({"path": path, "kind": "changed",
+                    "expected": expected, "actual": actual})
+
+
+def cmd_replay(args):
+    """Recompute the assessment and diff it against a stored result.json.
+
+    This is the retrieval/replay entry point: it re-runs the whole pipeline on
+    the same input and spec without writing anything, then reports every leaf
+    that moved.  An identical replay proves the run is reproducible rather than
+    asserted to be.
+    """
+    expect_path = args.expect or os.path.join(args.output, "result.json")
+    expected = read_json(expect_path)
+    if expected is None:
+        print(json.dumps({"replayed": False,
+                          "error": "no readable result at %s" % expect_path},
+                         ensure_ascii=False))
+        return 1
+    spec, _spec_path, spec_exceptions = load_spec(args.work,
+                                                  expected.get("case_id"))
+    try:
+        data = assessment(args.input, args.work, spec)
+    except Exception as exc:  # noqa: BLE001 - report, do not guess
+        print(json.dumps({"replayed": False,
+                          "error": "%s: %s" % (type(exc).__name__, exc)},
+                         ensure_ascii=False))
+        return 1
+    actual = data["result"]
+    if spec_exceptions:
+        existing = actual.get("exceptions")
+        if not isinstance(existing, list):
+            existing = []
+        existing.extend(spec_exceptions)
+        actual["exceptions"] = existing
+    differences = []
+    _leaf_diff(expected, actual, "", differences)
+    stats = data["corpus"]
+    report = {
+        "case_id": actual.get("case_id"),
+        "replayed": True,
+        "expect": expect_path,
+        "identical": not differences,
+        "differences": differences,
+        "leaf_difference_count": len(differences),
+        "status": actual.get("status", {}).get("state")
+        if isinstance(actual.get("status"), dict) else actual.get("status"),
+        "sources": len(stats["sources"]),
+        "passages": len(stats["passages"]),
+        "engine_version": actual.get("method", {}).get("engine_version"),
+        "note": ("this command writes nothing; an identical replay means the "
+                 "stored result is reproducible from the same input and spec"),
+    }
+    print(json.dumps(report, ensure_ascii=False))
+    return 0 if not differences else 1
 
 
 def cmd_validate(args):
@@ -1960,6 +2086,13 @@ def main(argv=None):
     p_assess.add_argument("--work", default="/app/work")
     p_assess.add_argument("--output", default="/app/output")
     p_assess.set_defaults(func=cmd_assess)
+
+    p_replay = sub.add_parser("replay")
+    p_replay.add_argument("--input", default="/input")
+    p_replay.add_argument("--work", default="/app/work")
+    p_replay.add_argument("--output", default="/app/output")
+    p_replay.add_argument("--expect", default=None)
+    p_replay.set_defaults(func=cmd_replay)
 
     p_validate = sub.add_parser("validate")
     p_validate.add_argument("--input", default="/input")

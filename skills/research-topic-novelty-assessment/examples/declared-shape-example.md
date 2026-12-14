@@ -436,3 +436,12 @@ python3 scripts/assess.py validate --input /tmp/spec-case \
 - **Status policy is unchanged.** `status = partial` here because the third claim
   is `undetermined` by this corpus; a complete assessment is not claimed when a
   component falls below its own threshold.
+- **The review surface is published.** `novelty_threats` ranks the nearest work
+  per claim with a reason, `search_trace` attributes each query to
+  `$/search_protocol`, `decision_thresholds` publishes the thresholds and the
+  rule table, `counterfactuals` states the negative result with its
+  denominators, `coverage_accounting` reports 10/10 records resolved and 24/40
+  matrix cells reported, and `proposal_evaluation` maps the sixteen scoring
+  criteria onto locators. `examples/worked-example.md` walks through those
+  numbers; `assess.py replay` re-derives the whole result and diffs it leaf by
+  leaf.

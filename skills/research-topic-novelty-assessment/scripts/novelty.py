@@ -350,6 +350,7 @@ def assess_claim(claim, retriever, criteria):
     if scored:
         dims = _dimension_support(retriever.window(scored[0]["index"]), claim)
     difference_axes = sorted(d for d, ok in dims.items() if not ok)
+    threat_ranking = _threat_ranking(scored, claim, criteria, core_elements)
     verdict = _verdict(coverage, difference_axes, claim, criteria,
                        has_evidence=bool(scored),
                        uncovered_weight=uncovered_weight,
@@ -377,12 +378,86 @@ def assess_claim(claim, retriever, criteria):
         "difference_axes": difference_axes,
         "dimension_support": dims,
         "supporting_evidence": support,
+        "threat_ranking": threat_ranking,
         "evidence_count": len(scored),
         "absolute_language": claim.get("absolute_language", False),
         "bounded_restatement": _bounded_restatement(
             claim, verdict, coverage, criteria, difference_axes),
         "confidence": _claim_confidence(coverage, len(scored), verdict["label"]),
     }
+
+
+THREAT_LIMIT = 5
+
+
+def _threat_ranking(scored, claim, criteria, core_elements):
+    """Rank the prior works that most threaten this claim, with the reason.
+
+    The comparison matrix is corpus-level: it ranks works against the whole
+    idea.  The brief asks whether each *innovation statement* has been covered
+    by the nearest work and on which axis, so each claim gets its own ranked
+    threat list.  ``threat_score`` is the same combined score the verdict uses
+    (0.55 element coverage + 0.25 lexical overlap + 0.20 normalised BM25); the
+    band is the deliverable decision threshold, so the ranking and the verdict
+    cannot disagree.
+    """
+    elements = [e for e in claim.get("elements", []) if len(e) >= 2]
+    rows = []
+    seen_sources = set()
+    candidates = []
+    for item in scored:
+        sid = item["passage"]["source_id"]
+        if sid in seen_sources:
+            continue
+        seen_sources.add(sid)
+        candidates.append(item)
+        if len(candidates) >= THREAT_LIMIT:
+            break
+    for rank, item in enumerate(candidates, start=1):
+        hits = item.get("element_hits", {})
+        covered = [e for e in elements if hits.get(e, 0.0) >= 0.5]
+        missing = [e for e in elements if hits.get(e, 0.0) < 0.5]
+        core_covered = [e for e in core_elements if hits.get(e, 0.0) >= 0.5]
+        core_missing = [e for e in core_elements if hits.get(e, 0.0) < 0.5]
+        dims = _dimension_support(item["passage"]["text"], claim)
+        overlapping = sorted(d for d, ok in dims.items() if ok)
+        axes_missing = sorted(d for d, ok in dims.items() if not ok)
+        score = item["combined"]
+        if score >= criteria["coverage_covered"]:
+            level = "high"
+        elif score >= criteria["coverage_partial"]:
+            level = "medium"
+        else:
+            level = "low"
+        parts = ["overlaps %d/%d claim element(s)" % (len(covered),
+                                                       len(elements))]
+        if core_elements:
+            parts[0] += " (core %d/%d)" % (len(core_covered),
+                                            len(core_elements))
+        if overlapping:
+            parts.append("on the %s axis" % "/".join(overlapping))
+        reason = "; ".join(parts)
+        if core_missing:
+            reason += "; does not report: " + ", ".join(core_missing[:6])
+        rows.append({
+            "rank": rank,
+            "source_id": item["passage"]["source_id"],
+            "source_title": item["passage"].get("source_title"),
+            "passage_id": item["passage"]["pid"],
+            "locator": _locator(item["passage"]),
+            "threat_score": round(score, 4),
+            "threat_level": level,
+            "element_coverage": item["element_coverage"],
+            "lexical_overlap": item["lexical_overlap"],
+            "covered_elements": covered,
+            "missing_elements": missing,
+            "core_covered": core_covered,
+            "core_missing": core_missing,
+            "overlapping_axes": overlapping,
+            "axes_not_reported": axes_missing,
+            "reason": reason,
+        })
+    return rows
 
 
 def _why(item, claim):

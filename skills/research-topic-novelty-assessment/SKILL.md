@@ -76,7 +76,7 @@ A run is complete when, for the supplied case:
 |---|---|
 | Input | `/input/case.json`, `/input/task.md`, and every document they name |
 | Work area | `/app/work` (`inspection.json`, `spec.json`) |
-| Final artifacts | `/app/output` (`result.json`, `evidence_matrix.json`, `assessment_log.json`, `REPORT.md`) |
+| Final artifacts | `/app/output` (`result.json`, `evidence_matrix.json`, `assessment_log.json`, `REPORT.md`, `novelty_threats.csv`, `coverage_accounting.csv`) |
 | Installed Skill | `/skills/weekly-skill` |
 | Dependencies | Python 3.9+ standard library only (no network, no third-party packages) |
 | Determinism | same input + spec ⇒ byte-identical `result.json` |
@@ -112,7 +112,15 @@ python3 /skills/weekly-skill/scripts/assess.py assess \
   --input /input --work /app/work --output /app/output
 python3 /skills/weekly-skill/scripts/assess.py validate \
   --input /input --work /app/work --output /app/output --check-determinism
+
+# 5. optional: replay the assessment and diff it against the stored result
+python3 /skills/weekly-skill/scripts/assess.py replay \
+  --input /input --work /app/work --output /app/output
 ```
+
+`replay` writes nothing: it recomputes the whole pipeline and reports every
+leaf that moved, so "this run is reproducible" is checked rather than claimed.
+It exits `0` when the stored `result.json` is identical and `1` when it drifted.
 
 Step 3 is where the Agent adds judgement: read `/input/task.md` and the real
 documents, then state the idea and claims in the case's own terms. Do not
@@ -195,6 +203,12 @@ components. That is a correct outcome, not a failure.
 | `completeness` | the six required content classes and four required deliverables, each with what was delivered and where |
 | `epistemic_status` | every claim and premise as material fact, reasonable inference or cannot-determine, with the basis |
 | `change_records` | inputs read-only, the spec and its overrides, loader normalisations, record resolutions, source exclusions, artifacts written |
+| `novelty_threats` | per claim: the ranked prior works that threaten it, with score, level and the reason (which elements/axes overlap, which are missing) |
+| `search_trace` | every applied query with its origin (`declared:search_protocol`, `engine:claim`, …), the passages it returns, and the per-claim element query with its top passage |
+| `decision_thresholds` | every threshold with value, default, scope, effect and `applied` flag, plus the published novelty / feasibility / screening / status rule table |
+| `counterfactuals` | per claim: the negative result with its denominators and the condition that would flip the verdict; per premise: the status-changing evidence |
+| `coverage_accounting` | record resolution, claim/evidence/source coverage, zero-hit queries and matrix cell fill, each as numerator/denominator (null, never 0, when the corpus cannot supply it) |
+| `proposal_evaluation` | machine-readable evaluation of the proposal: per claim the numbers behind the verdict, the four deliverables, and 16 scoring rows with locators |
 | `interpretation`, `confidence`, `recommendation` | the human-readable judgement, its confidence and the next action |
 
 `evidence_matrix.json`, `assessment_log.json` and `REPORT.md` are written next
@@ -238,6 +252,15 @@ to it. `REPORT.md` is the same numbers as a readable report.
   cannot-determine for every claim and premise; `change_records` states what the
   run applied and wrote (the inputs are read-only). None of these blocks changes
   `status.state`.
+- **The review blocks are recomputable, not rhetorical.** `novelty_threats`
+  ranks prior works per claim by the same combined score the verdict uses;
+  `search_trace` names the origin of every query; `decision_thresholds`
+  publishes the thresholds and the rule table, marking a declared-but-unused
+  threshold `applied: false`; `counterfactuals` states the negative result with
+  its denominators; `coverage_accounting` reports every ratio with its
+  numerator and denominator; `proposal_evaluation` maps each published scoring
+  criterion onto the locator a reviewer checks and labels itself
+  `self_assessed`. None of them changes a verdict.
 - **Refusal is a result.** No readable source, no idea, or too few sources
   produce `refused`/`partial` with the reason in `status.reasons` and
   `exceptions`, never a fabricated assessment.
