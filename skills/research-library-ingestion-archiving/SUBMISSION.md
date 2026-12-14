@@ -28,14 +28,25 @@
 
 公开作品链接指向维护中的公共仓库目录；本包是该目录的更新候选，正式提交前必须由维护者先推送并匿名回读，使公开目录内容与本提交包一致。
 
-## 稳健性升级（本轮）
+## 门禁修剪（本轮）
 
-针对隐藏案例形态不可见的问题，本轮把运行时管线按“任意合理案例形态都不崩溃、不编造”加固，并新增 19 例合成形态矩阵（`tests/case_shape_matrix_test.py`，全部通过）：
+本轮不再新增功能，而是把“检查失败就降级/中止”的 fail-closed 门禁改为“完整交付 + 诚实披露”：
+
+- **计划不再中止整批**：`plan` 对可修复的决策问题（缺覆盖、缺 document_id/work_id/classification/version、元数据无证据、路径不安全、伪造的 exact_duplicate、重复 document_id、断裂或跨 work 的 version 关系）逐项修复，把修复写入 `plan.degradations`，仍然输出计划；只有 `decisions.items` 不是数组时才拒绝；
+- **`verify`/`archive`/`rollback` 始终产出并退出 0**：发现写入 `verification.json`（`valid`/`errors`/`warnings`）、`archive_summary.errors`（`status=incomplete`）、回滚 `refused`，不再用非零退出码代替报告；
+- **`result.status` 不再因隔离件、隔离目录、未回答问题、验证发现而降级**：只要产出了可索引的库就是 `success`，缺口写进 `uncertainties` 与 `result.delivery_note`（一句话列明隔离数、跳过数、失败数、未回答问题与验证发现）；`partial` 仅保留给“有操作记录但没有任何已索引文档”，`failed`/`unable_to_determine` 保留给“完全没有交付物”；
+- **原样保留的不变量**：仅 SHA-256 相同才算重复；同名不同内容绝不覆盖；未读文件不编造哈希；缺字段保持 `null`/`unknown`；元数据无证据则保留并标记而非删除；版本链仍按 mtime+SHA 排序。
+
+实验结果（`evidence/status-matrix.json`，17 个合成场景、两个完整包黑盒对比）：16/17 场景向“保留交付物”方向变化；其中 11 个科学载荷逐字节相同，另外 5 个是因为基线根本不产出计划。`evidence/equivalence.json` 进一步证明：同一计划在两包上运行时，`catalog.jsonl/csv/sqlite`、`aliases.json`、`version_graph.json`、`version_chains.json`、`reconciliation.json`、`provenance.json`、每个 `library/` 文件哈希、`archive.tar` 与整个科学载荷在 16/16 场景 SHA-256 完全一致，`result.json` 顶层键集合也一致。原有 `self_test`/`ingest_test`/`regression_test` 与 19 例形态矩阵全部保持通过。
+
+## 稳健性升级（上一轮）
+
+针对隐藏案例形态不可见的问题，上一轮把运行时管线按“任意合理案例形态都不崩溃、不编造”加固，并新增 19 例合成形态矩阵（`tests/case_shape_matrix_test.py`，全部通过）：
 
 - **自适应契约映射**：契约片段可位于扁平 `output_contract`、嵌套 `spec`/`contract`、字符串字段列表或 rubric/checklist；未知嵌套键原样保留，字典型契约键提升到顶层，可识别的占位符与声明字段用真实操作数据回填，并在 `result.contract_mapping` 记录映射；
 - **case_id 多位置解析**：顶层强键 > 嵌套非契约键 > 顶层弱 `id` > 仅契约内 id，覆盖 `case_id`/`challenge_id`/`meta.case_id` 等位置；
-- **逐文件失败隔离**：`scan` 对单个坏文件记录 `probe_error` 而不中止全局；`apply` 遇到计划后被删除/改动的源文件时继续处理其余文件，把失败写入 `unfinished.failed_operations` 与 `refusals`，`verify` 保持结构有效并给出 warning，`result.status` 诚实为 `partial`；同名不同内容用确定性哈希后缀共存，绝不覆盖；
-- **无问题案例不再误判**：`case.json` 没有检索问题时 `result.questions_required=false`，空答案即为完整，不再错误标记 `partial`；无法由资料库支持的问题记录 `no_catalog_match` 并写入拒绝不确定性，绝不编造答案；
+- **逐文件失败隔离**：`scan` 对单个坏文件记录 `probe_error` 而不中止全局；`apply` 遇到计划后被删除/改动的源文件时继续处理其余文件，把失败写入 `unfinished.failed_operations` 与 `refusals`，并在 `result.delivery_note` 披露；同名不同内容用确定性哈希后缀共存，绝不覆盖；
+- **无问题案例不再误判**：`case.json` 没有检索问题时 `result.questions_required=false`，空答案即为完整；无法由资料库支持的问题记录 `no_catalog_match` 并写入拒绝不确定性，绝不编造答案；
 - **敌意输入全覆盖**：CJK/空格/括号/`&` 文件名、零字节文件、损坏/无文本层 PDF、断链符号链接、无权限文件、7 层深目录与 >9 份文档均完整跑通。
 
-矩阵实测状态：17 例 `success`，`version_edges`（含隔离件）与 `apply_isolation` 诚实为 `partial`。原有 `self_test`/`ingest_test`/`regression_test` 全部保持通过。
+矩阵实测状态：19 例全部 `success`，`version_edges`（含隔离件）与 `apply_isolation` 的缺口在 `result.delivery_note` 与 `uncertainties` 中披露。原有 `self_test`/`ingest_test`/`regression_test` 全部保持通过。

@@ -43,7 +43,7 @@ python3 /skills/weekly-skill/scripts/research_library.py plan \
   --report /app/work/library-repair/plan-validation.json
 ```
 
-The plan embeds the reconciliation table (`accepted` / `hint_only_rejected` / `absent` per field) and the ordered version chains. It is rejected if any accepted field lacks evidence or an `exact_duplicate` claim is not byte-identical.
+The plan embeds the reconciliation table (`accepted` / `hint_only_rejected` / `absent` per field) and the ordered version chains. Repairable decision problems (missing coverage, fields, relations or evidence) are fixed, disclosed in `plan.degradations`, and the plan is still written; only a `decisions.items` that is not an array is refused.
 
 ## 4. Apply, build indexes, and archive
 

@@ -71,15 +71,16 @@ Contract handling is adaptive: the contract fragment is located wherever it sits
 - Only equal SHA-256 values qualify as exact duplicates.
 - Same-name/different-hash files never overwrite each other.
 - Preprints, versions of record, supplements, datasets and administrative notes remain distinct.
-- Non-null core metadata requires a locatable evidence entry.
+- Non-null core metadata is kept only as an accepted value when a locatable evidence entry names that field; otherwise the value is still emitted and explicitly flagged (`reconciliation.json` reason plus a plan `degradation`).
 - Extraction candidates stay visible as hints and never auto-become facts.
 - Unknown metadata remains null and receives visible fallback naming.
 - Every inventory file needs exactly one decision.
 - Apply rechecks source hashes and verifies copied bytes.
-- A per-file copy failure is isolated; the rest of the batch still applies and the failure is recorded in `unfinished.json` (`failed_operations`, `refusals`) with an honest `partial` status.
+- A per-file copy failure is isolated; the rest of the batch still applies and the failure is recorded in `unfinished.json` (`failed_operations`, `refusals`) and in `result.delivery_note`.
 - Same destination name with different bytes keeps both files using a deterministic content suffix.
+- A produced deliverable is always written and the command exits 0 whenever its artifact could be written; findings are disclosed in the artifact (`plan.degradations`, `verification.json`, `archive_summary.errors`, rollback `refused`, `unfinished.json`, `result.uncertainties`/`delivery_note`). Non-zero exits remain only for runs that cannot produce their artifact at all.
 - Rollback removes only created files that have not changed.
-- The archive is re-read and every member hash is re-verified.
+- The archive is re-read and every member hash is re-verified; a missing/mismatched member is listed in `archive_summary.errors` and the summary status becomes `incomplete` while the package is still delivered.
 
 ## Local validation
 

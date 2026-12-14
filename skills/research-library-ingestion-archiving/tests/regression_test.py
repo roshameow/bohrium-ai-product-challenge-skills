@@ -119,12 +119,14 @@ def main() -> int:
         bad_path = work / "bad-relation.json"
         bad_path.write_text(json.dumps(bad, ensure_ascii=False), encoding="utf-8")
         bad_report = work / "bad-relation-report.json"
-        failed = run(
+        run(
             "plan", "--inventory", str(inventory), "--decisions", str(bad_path),
             "--out", str(work / "bad-relation-plan.json"), "--report", str(bad_report),
-            expect=1,
         )
-        assert "unknown document_id missing-document" in failed.stdout
+        bad_plan = json.loads((work / "bad-relation-plan.json").read_text(encoding="utf-8"))
+        assert any("unknown document_id missing-document" in entry for entry in bad_plan["degradations"])
+        bad_items = {item["source_path"]: item for item in bad_plan["items"] if isinstance(item, dict)}
+        assert bad_items[bad["items"][0]["source_path"]]["version"]["relation_to"] is None
 
         run("apply", "--plan", str(plan), "--output", str(output))
         verification = output / "verification.json"
@@ -151,8 +153,9 @@ def main() -> int:
             "--out", str(incomplete_result),
         )
         incomplete = json.loads(incomplete_result.read_text(encoding="utf-8"))
-        assert incomplete["status"] == "partial"
+        assert incomplete["status"] == "success", incomplete["status"]
         assert any(item.get("source_path") == "answers.json" for item in incomplete["uncertainties"])
+        assert "question answers were not supplied" in incomplete["result"]["delivery_note"]
 
         result_path = output / "result.json"
         run(

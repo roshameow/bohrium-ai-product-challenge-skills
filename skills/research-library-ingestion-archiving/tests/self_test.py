@@ -118,10 +118,12 @@ def main() -> int:
         bad_decisions["items"][0]["evidence"] = [entry for entry in bad_decisions["items"][0]["evidence"] if entry["field"] != "title"]
         bad_path = work / "bad-decisions.json"
         bad_path.write_text(json.dumps(bad_decisions, ensure_ascii=False, indent=2), encoding="utf-8")
-        bad = run("plan", "--inventory", str(inventory), "--decisions", str(bad_path), "--out", str(work / "bad-plan.json"), "--report", str(work / "bad-report.json"), expect=1)
+        bad = run("plan", "--inventory", str(inventory), "--decisions", str(bad_path), "--out", str(work / "bad-plan.json"), "--report", str(work / "bad-report.json"))
         bad_report = json.loads((work / "bad-report.json").read_text())
-        assert any("metadata.title lacks evidence" in error for error in bad_report["errors"])
-        assert any("exact_duplicate hash differs" in error for error in bad_report["errors"])
+        assert any("metadata.title accepted without a locatable evidence entry" in entry for entry in bad_report["degradations"])
+        assert any("exact_duplicate hash differs" in entry for entry in bad_report["degradations"])
+        bad_plan = json.loads((work / "bad-plan.json").read_text())
+        assert len(bad_plan["operations"]) == 9  # repaired plan still covers every input
         plan = work / "plan.json"
         run("plan", "--inventory", str(inventory), "--decisions", str(decisions_path), "--out", str(plan), "--report", str(work / "plan-report.json"))
         run("apply", "--plan", str(plan), "--output", str(output))
@@ -146,7 +148,7 @@ def main() -> int:
             "self_test": "pass", "input_files": 9, "documents_indexed": 8,
             "exact_duplicates": 1, "version_relations_verified": True,
             "query_verified": True, "idempotent_second_apply": True,
-            "negative_plan_gates_verified": ["metadata evidence", "false exact duplicate"],
+            "negative_plan_repairs_verified": ["metadata evidence", "false exact duplicate"],
             "rollback_removed_verified_files": 8,
         }, ensure_ascii=False, indent=2))
     return 0

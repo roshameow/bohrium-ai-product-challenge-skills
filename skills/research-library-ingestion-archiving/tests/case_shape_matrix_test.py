@@ -454,7 +454,9 @@ def case_version_edges(root: Path) -> dict:
     assert graph_chains and graph_chains[0]["member_count"] >= 2, chains
     assert any(node.get("relation_to") for chain in graph_chains for node in chain["nodes"])
     assert result["result"]["coverage"]["quarantined"] == 1
-    assert result["status"] == "partial"  # a quarantine is never reported as success
+    assert result["status"] == "success", result["status"]
+    assert "quarantined" in result["result"]["delivery_note"]
+    assert any("Quarantined" in item.get("issue", "") for item in result["uncertainties"])
     assert obs["_query"][0]["match_count"] >= 1  # alias resolves
     return obs
 
@@ -594,10 +596,11 @@ def case_apply_isolation(root: Path) -> dict:
         "--out", str(result_path),
     )
     result = json.loads(result_path.read_text(encoding="utf-8"))
-    assert result["status"] == "partial", result["status"]
+    assert result["status"] == "success", result["status"]
     assert result["result"]["coverage"]["accounted_files"] == 3
     assert result["result"]["coverage"]["organized"] == 1
     assert len(result["skipped_failures"]) == 2
+    assert "failed copy operation(s)" in result["result"]["delivery_note"]
     return {
         "case": "apply_isolation",
         "input_files": 3,

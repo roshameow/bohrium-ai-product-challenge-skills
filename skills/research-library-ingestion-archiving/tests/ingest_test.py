@@ -92,9 +92,10 @@ def main() -> int:
         recovery = json.loads((output / "recovery.json").read_text())
         victim = sorted(recovery["created_files"], key=lambda entry: entry["path"])[0]["path"]
         (output / victim).write_text("tampered after apply", encoding="utf-8")
-        run("rollback", "--output", str(output), "--recovery", str(output / "recovery.json"), "--report", str(work / "rollback-refusal.json"), expect=1)
+        run("rollback", "--output", str(output), "--recovery", str(output / "recovery.json"), "--report", str(work / "rollback-refusal.json"))
         refusal = json.loads((work / "rollback-refusal.json").read_text())
         assert refusal["status"] == "partial" and any(item["path"] == victim for item in refusal["refused"]), refusal
+        assert refusal["removed"], "the untouched files must still be removed"
 
         # 2. evidence-backed decisions -> accepted reconciliation, version relation.
         evidence = lambda field, quote: {"field": field, "source_path": "study_vor.txt", "locator": "text:line1", "quote": quote}

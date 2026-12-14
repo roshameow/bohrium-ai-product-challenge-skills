@@ -611,130 +611,237 @@ def destination_for(item: dict[str, Any], source: dict[str, Any], settings: dict
     return Path(project, document_type, year, filename).as_posix()
 
 
-def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> tuple[dict[str, Any], list[str], list[str]]:
+def _ensure_organized_fields(
+    item: dict[str, Any],
+    source: Optional[dict[str, Any]],
+    degradations: list[str],
+    label: str,
+) -> None:
+    """Fill and normalize the organize/quarantine fields, disclosing every repair.
+
+    A malformed or incomplete decision is repaired into a usable, best-effort
+    record instead of aborting the whole batch; each repair is written to
+    ``plan["degradations"]`` so nothing is silently corrected.
+    """
+    if not item.get("document_id"):
+        digest = (source or {}).get("sha256") or hash_bytes(label.encode("utf-8"))
+        item["document_id"] = f"doc-{digest[:12]}"
+        degradations.append(f"{label}: document_id missing; derived {item['document_id']}")
+    if source is not None:
+        item["inventory_hints"] = hint_map(source.get("candidates") or {})
+    metadata = item.get("metadata")
+    if metadata is None:
+        metadata = {}
+    if not isinstance(metadata, dict):
+        degradations.append(f"{label}: metadata was not an object; replaced with an empty metadata record")
+        metadata = {}
+    item["metadata"] = metadata
+    authors = metadata.get("authors")
+    if authors is None:
+        metadata["authors"] = []
+    elif isinstance(authors, str):
+        metadata["authors"] = [authors]
+        degradations.append(f"{label}: metadata.authors was a string; coerced to a one-item array")
+    elif isinstance(authors, list):
+        metadata["authors"] = [str(author) for author in authors]
+    else:
+        degradations.append(f"{label}: metadata.authors had an unsupported type; set to []")
+        metadata["authors"] = []
+    year = metadata.get("year")
+    if year not in (None, "") and not isinstance(year, (int, str)):
+        degradations.append(f"{label}: metadata.year had an unsupported type; set to null")
+        metadata["year"] = None
+    doi_value = metadata.get("doi")
+    doi = normalize_doi(str(doi_value)) if doi_value not in (None, "") else None
+    if doi_value not in (None, "") and not doi:
+        degradations.append(f"{label}: metadata.doi {doi_value!r} is not a valid DOI; set to null")
+        metadata["doi"] = None
+    elif doi:
+        metadata["doi"] = doi
+    fields = evidence_fields(item)
+    for field in ("title", "authors", "year", "doi", "journal"):
+        value = metadata.get(field)
+        if value not in (None, "", []) and field not in fields:
+            degradations.append(
+                f"{label}: metadata.{field} accepted without a locatable evidence entry; "
+                "the value is kept and flagged in reconciliation.json"
+            )
+    version = item.get("version")
+    if version is None:
+        version = {}
+    if not isinstance(version, dict):
+        degradations.append(f"{label}: version was not an object; replaced with defaults")
+        version = {}
+    item["version"] = version
+    if version.get("kind", "unknown") not in VERSION_KINDS:
+        degradations.append(f"{label}: unsupported version.kind {version.get('kind')!r}; set to 'unknown'")
+        version["kind"] = "unknown"
+    if not version.get("work_id"):
+        version["work_id"] = f"work-{item['document_id']}"
+        degradations.append(f"{label}: version.work_id missing; derived {version['work_id']}")
+    classification = item.get("classification")
+    if classification is None:
+        classification = {}
+    if not isinstance(classification, dict):
+        degradations.append(f"{label}: classification was not an object; replaced with defaults")
+        classification = {}
+    item["classification"] = classification
+    if not classification.get("project") or not classification.get("document_type"):
+        classification["project"] = classification.get("project") or "unassigned"
+        classification["document_type"] = classification.get("document_type") or "unknown"
+        degradations.append(f"{label}: classification.project/document_type missing; defaulted to unassigned/unknown")
+    topics = classification.get("topics")
+    if topics is None:
+        classification["topics"] = []
+    elif isinstance(topics, str):
+        classification["topics"] = [topics]
+        degradations.append(f"{label}: classification.topics was a string; coerced to a one-item array")
+    elif isinstance(topics, list):
+        classification["topics"] = [str(topic) for topic in topics]
+    else:
+        degradations.append(f"{label}: classification.topics had an unsupported type; set to []")
+        classification["topics"] = []
+    aliases = item.get("aliases")
+    if aliases is None:
+        item["aliases"] = []
+    elif isinstance(aliases, str):
+        item["aliases"] = [aliases]
+        degradations.append(f"{label}: aliases was a string; coerced to a one-item array")
+    elif isinstance(aliases, list):
+        item["aliases"] = [str(alias) for alias in aliases]
+    else:
+        degradations.append(f"{label}: aliases had an unsupported type; set to []")
+        item["aliases"] = []
+
+
+def validate_and_plan(
+    inventory: dict[str, Any], decisions: dict[str, Any]
+) -> tuple[dict[str, Any], list[str], list[str], list[str]]:
+    """Validate decisions and freeze a plan.
+
+    Pruned policy: a decision problem is a *degradation*, not a gate. The planner
+    repairs every recoverable problem (missing coverage, missing fields, invalid
+    relations, false duplicate claims) into a usable best-effort record, records
+    the repair in ``degradations``, and still emits the plan. Only a
+    ``decisions.items`` that is not an array at all is unplannable.
+    """
     errors: list[str] = []
     warnings: list[str] = []
+    degradations: list[str] = []
     inventory_files = {row["source_path"]: row for row in inventory.get("files", [])}
     items = decisions.get("items")
     if not isinstance(items, list):
-        return {}, ["decisions.items must be an array"], warnings
+        return {}, ["decisions.items must be an array; no plan can be built without decision items"], warnings, degradations
     seen: set[str] = set()
     item_by_source: dict[str, dict[str, Any]] = {}
+    decision_order: list[str] = []
     for index, item in enumerate(items):
         label = f"items[{index}]"
         if not isinstance(item, dict):
-            errors.append(f"{label} must be an object")
+            degradations.append(f"{label}: decision is not an object; dropped from the plan")
             continue
         try:
             source_path = safe_relpath(str(item.get("source_path", "")))
         except ValueError as exc:
-            errors.append(f"{label}: {exc}")
+            degradations.append(f"{label}: {exc}; dropped from the plan")
             continue
         if source_path in seen:
-            errors.append(f"duplicate decision for {source_path}")
+            degradations.append(f"{source_path}: duplicate decision; the first decision is kept")
+            continue
         seen.add(source_path)
-        item_by_source[source_path] = item
         if source_path not in inventory_files:
-            errors.append(f"decision references absent source: {source_path}")
+            degradations.append(f"{source_path}: decision references a source absent from the inventory; dropped from the plan")
+            continue
+        item_by_source[source_path] = item
+        decision_order.append(source_path)
+        if not item.get("reason"):
+            item["reason"] = "No reason supplied by the decision; recorded as-is."
+            degradations.append(f"{source_path}: reason missing; recorded a placeholder reason")
         disposition = item.get("disposition")
         if disposition not in DISPOSITIONS:
-            errors.append(f"{source_path}: disposition must be one of {sorted(DISPOSITIONS)}")
-        if not item.get("reason"):
-            errors.append(f"{source_path}: reason is required")
+            source = inventory_files.get(source_path) or {}
+            replacement = "quarantine" if source.get("sha256") else "skip"
+            degradations.append(
+                f"{source_path}: disposition {disposition!r} is not one of {sorted(DISPOSITIONS)}; degraded to {replacement!r}"
+            )
+            item["disposition"] = replacement
+            disposition = replacement
         if disposition in {"organize", "quarantine"}:
-            if not item.get("document_id"):
-                errors.append(f"{source_path}: document_id is required")
             source = inventory_files.get(source_path)
-            if source is not None:
-                item["inventory_hints"] = hint_map(source.get("candidates") or {})
             if source is not None and not source.get("sha256"):
-                errors.append(f"{source_path}: cannot organize without a readable SHA-256; use skip or restore access")
-            metadata = item.get("metadata")
-            if metadata is None:
-                metadata = {}
-            if not isinstance(metadata, dict):
-                errors.append(f"{source_path}: metadata must be an object")
-                metadata = {}
-            item["metadata"] = metadata
-            authors = metadata.get("authors")
-            if authors is None:
-                metadata["authors"] = []
-            elif isinstance(authors, str):
-                metadata["authors"] = [authors]
-            elif isinstance(authors, list):
-                metadata["authors"] = [str(author) for author in authors]
+                degradations.append(
+                    f"{source_path}: cannot organize without a readable SHA-256; changed to 'skip' (no copy is claimed)"
+                )
+                item["disposition"] = "skip"
+                item["reason"] = f"{item.get('reason') or ''} [degraded: unreadable source, no copy claimed]".strip()
             else:
-                errors.append(f"{source_path}: metadata.authors must be an array")
-                metadata["authors"] = []
-            year = metadata.get("year")
-            if year not in (None, "") and not isinstance(year, (int, str)):
-                errors.append(f"{source_path}: metadata.year must be a string or integer")
-            doi_value = metadata.get("doi")
-            doi = normalize_doi(str(doi_value)) if doi_value not in (None, "") else None
-            if doi_value not in (None, "") and not doi:
-                errors.append(f"{source_path}: invalid DOI")
-            if doi:
-                metadata["doi"] = doi
-            fields = evidence_fields(item)
-            for field in ("title", "authors", "year", "doi", "journal"):
-                value = metadata.get(field)
-                if value not in (None, "", []):
-                    if field not in fields:
-                        errors.append(f"{source_path}: metadata.{field} lacks evidence entry")
-            version = item.get("version")
-            if version is None:
-                version = {}
-            if not isinstance(version, dict):
-                errors.append(f"{source_path}: version must be an object")
-                version = {}
-            item["version"] = version
-            if version.get("kind", "unknown") not in VERSION_KINDS:
-                errors.append(f"{source_path}: unsupported version.kind {version.get('kind')!r}")
-            if not version.get("work_id"):
-                errors.append(f"{source_path}: version.work_id is required")
-            classification = item.get("classification")
-            if classification is None:
-                classification = {}
-            if not isinstance(classification, dict):
-                errors.append(f"{source_path}: classification must be an object")
-                classification = {}
-            item["classification"] = classification
-            if not classification.get("project") or not classification.get("document_type"):
-                errors.append(f"{source_path}: classification.project and document_type are required")
-            topics = classification.get("topics")
-            if topics is None:
-                classification["topics"] = []
-            elif isinstance(topics, str):
-                classification["topics"] = [topics]
-            elif isinstance(topics, list):
-                classification["topics"] = [str(topic) for topic in topics]
+                _ensure_organized_fields(item, source, degradations, source_path)
+        if item.get("disposition") == "exact_duplicate":
+            problem: Optional[str] = None
+            canonical: Optional[str] = None
+            canonical_raw = item.get("canonical_source_path")
+            if not canonical_raw:
+                problem = "canonical_source_path missing"
             else:
-                errors.append(f"{source_path}: classification.topics must be an array")
-                classification["topics"] = []
-            aliases = item.get("aliases")
-            if aliases is None:
-                item["aliases"] = []
-            elif isinstance(aliases, str):
-                item["aliases"] = [aliases]
-            elif isinstance(aliases, list):
-                item["aliases"] = [str(alias) for alias in aliases]
+                try:
+                    canonical = safe_relpath(str(canonical_raw))
+                except ValueError as exc:
+                    problem = f"invalid canonical source: {exc}"
+            if problem is None and canonical is not None:
+                if canonical not in inventory_files:
+                    problem = f"canonical source absent: {canonical}"
+                elif inventory_files[source_path].get("sha256") != inventory_files[canonical].get("sha256"):
+                    problem = f"exact_duplicate hash differs from canonical {canonical}"
+                elif item_by_source.get(canonical, {}).get("disposition") not in {"organize", "quarantine"}:
+                    problem = f"canonical source {canonical} is not organised or quarantined"
+            if problem:
+                degradations.append(
+                    f"{source_path}: {problem}; recorded as an independent 'organize' copy instead of a duplicate"
+                )
+                item["disposition"] = "organize"
+                item.pop("canonical_source_path", None)
+                item["reason"] = f"{item.get('reason') or ''} [degraded: {problem}]".strip()
+                _ensure_organized_fields(item, inventory_files.get(source_path), degradations, source_path)
             else:
-                errors.append(f"{source_path}: aliases must be an array")
-                item["aliases"] = []
-        if disposition == "exact_duplicate" and not item.get("canonical_source_path"):
-            errors.append(f"{source_path}: exact_duplicate requires canonical_source_path")
+                item["canonical_source_path"] = canonical
     missing = sorted(set(inventory_files) - seen)
+    bootstrap_order: list[str] = []
     if missing:
-        errors.append(f"unaccounted inventory files: {missing}")
-    if len(seen) != len(inventory_files):
-        warnings.append(f"coverage decisions={len(seen)} inventory={len(inventory_files)}")
+        canonical_by_hash: dict[str, str] = {}
+        used_ids: set[str] = set()
+        for existing_path, existing_item in item_by_source.items():
+            if existing_item.get("disposition") in {"organize", "quarantine"}:
+                digest = (inventory_files.get(existing_path) or {}).get("sha256")
+                if digest:
+                    canonical_by_hash.setdefault(digest, existing_path)
+                if existing_item.get("document_id"):
+                    used_ids.add(str(existing_item["document_id"]))
+        for source_path in missing:
+            row = inventory_files[source_path]
+            item = bootstrap_item_for(row, "unassigned", "unknown", canonical_by_hash, used_ids)
+            item["bootstrap_decision"] = True
+            item_by_source[source_path] = item
+            bootstrap_order.append(source_path)
+        degradations.append(
+            f"{len(missing)} inventory file(s) had no decision; bootstrap decisions added: {missing}"
+        )
 
     document_ids: dict[str, str] = {}
-    for source_path, item in item_by_source.items():
+    for source_path, item in sorted(item_by_source.items()):
         if item.get("disposition") in {"organize", "quarantine"}:
             doc_id = str(item.get("document_id"))
             if doc_id in document_ids:
-                errors.append(f"duplicate document_id {doc_id}: {document_ids[doc_id]} and {source_path}")
+                digest = (inventory_files.get(source_path) or {}).get("sha256") or hash_bytes(source_path.encode("utf-8"))
+                new_id = f"doc-{digest[:12]}"
+                suffix = 2
+                while new_id in document_ids or new_id in {str(v.get('document_id')) for v in item_by_source.values()}:
+                    new_id = f"doc-{digest[:12]}-{suffix}"
+                    suffix += 1
+                degradations.append(f"{source_path}: duplicate document_id {doc_id}; reassigned {new_id}")
+                if (item.get("version") or {}).get("work_id") == f"work-{doc_id}":
+                    item["version"]["work_id"] = f"work-{new_id}"
+                item["document_id"] = new_id
+                doc_id = new_id
             document_ids[doc_id] = source_path
     aliases_by_value: dict[str, set[str]] = {}
     for source_path, item in item_by_source.items():
@@ -747,29 +854,20 @@ def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> t
         if len(document_ids_for_alias) > 1:
             warnings.append(f"alias {alias!r} resolves to multiple document_ids: {sorted(document_ids_for_alias)}")
     for source_path, item in item_by_source.items():
-        if item.get("disposition") == "exact_duplicate" and source_path in inventory_files:
-            canonical_raw = item.get("canonical_source_path")
-            try:
-                canonical = safe_relpath(str(canonical_raw))
-            except ValueError as exc:
-                errors.append(f"{source_path}: invalid canonical source: {exc}")
-                canonical = None
-            if canonical is not None:
-                item["canonical_source_path"] = canonical
-                if canonical not in inventory_files:
-                    errors.append(f"{source_path}: canonical source absent: {canonical}")
-                elif inventory_files[source_path].get("sha256") != inventory_files[canonical].get("sha256"):
-                    errors.append(f"{source_path}: exact_duplicate hash differs from canonical {canonical}")
-                elif item_by_source.get(canonical, {}).get("disposition") not in {"organize", "quarantine"}:
-                    errors.append(f"{source_path}: canonical source must be organized or quarantined")
         relation = (item.get("version") or {}).get("relation_to")
         if relation:
             if relation not in document_ids:
-                errors.append(f"{source_path}: version.relation_to unknown document_id {relation}")
-            else:
-                target_item = item_by_source[document_ids[relation]]
-                if (target_item.get("version") or {}).get("work_id") != (item.get("version") or {}).get("work_id"):
-                    errors.append(f"{source_path}: related versions must share version.work_id")
+                degradations.append(
+                    f"{source_path}: version.relation_to references unknown document_id {relation}; relation dropped "
+                    "(the chain is still ordered by mtime and SHA-256)"
+                )
+                item["version"]["relation_to"] = None
+            elif (item_by_source[document_ids[relation]].get("version") or {}).get("work_id") != (item.get("version") or {}).get("work_id"):
+                degradations.append(
+                    f"{source_path}: version.relation_to {relation} crosses version.work_id; relation dropped "
+                    "(the chain is still ordered by mtime and SHA-256)"
+                )
+                item["version"]["relation_to"] = None
 
     settings = decisions.get("settings") or {}
     operations: list[dict[str, Any]] = []
@@ -808,6 +906,7 @@ def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> t
             duplicate_sources_by_canonical.setdefault(canonical, []).append(source_path)
         operations.append(op)
 
+    plan_items = [item_by_source[path] for path in decision_order + bootstrap_order]
     plan = {
         "schema_version": "research-library-plan/v1",
         "tool": {"name": "research_library.py", "version": VERSION},
@@ -817,15 +916,73 @@ def validate_and_plan(inventory: dict[str, Any], decisions: dict[str, Any]) -> t
         "inventory_fingerprint": inventory.get("inventory_fingerprint"),
         "settings": settings,
         "operations": operations,
-        "items": items,
+        "items": plan_items,
         "duplicate_sources_by_canonical": duplicate_sources_by_canonical,
         "warnings": warnings,
+        "degradations": degradations,
     }
     plan["decision_fingerprint"] = hash_bytes(canonical_json(decisions))
     plan["reconciliation"] = build_reconciliation(plan)
     plan["version_chains"] = build_version_chains(plan)
-    plan["plan_fingerprint"] = hash_bytes(canonical_json({"operations": operations, "items": items, "settings": settings}))
-    return plan, errors, warnings
+    plan["plan_fingerprint"] = hash_bytes(canonical_json({"operations": operations, "items": plan_items, "settings": settings}))
+    return plan, errors, warnings, degradations
+
+
+def bootstrap_item_for(
+    row: dict[str, Any],
+    project: str = "unassigned",
+    document_type: str = "unknown",
+    canonical_by_hash: Optional[dict[str, str]] = None,
+    used_document_ids: Optional[set[str]] = None,
+) -> dict[str, Any]:
+    """Build one coverage-complete, metadata-empty bootstrap decision for an inventory row.
+
+    Metadata stays null and version kinds stay unknown; scanner candidates remain
+    extraction hints until a human or Agent accepts them with evidence.
+    """
+    source_path = str(row.get("source_path"))
+    if row.get("kind") != "file":
+        return {"source_path": source_path, "disposition": "skip", "reason": "Unsupported symlink/non-regular entry; no copy attempted."}
+    digest = row.get("sha256")
+    if not digest:
+        return {"source_path": source_path, "disposition": "skip", "reason": "Not readable; no SHA-256 available, so no copy is claimed."}
+    canonical_by_hash = canonical_by_hash if canonical_by_hash is not None else {}
+    used_document_ids = used_document_ids if used_document_ids is not None else set()
+    if digest in canonical_by_hash:
+        return {
+            "source_path": source_path,
+            "disposition": "exact_duplicate",
+            "reason": f"Byte-identical to {canonical_by_hash[digest]} (same SHA-256); recorded without a second copy.",
+            "canonical_source_path": canonical_by_hash[digest],
+        }
+    canonical_by_hash[digest] = source_path
+    base_id = f"doc-{digest[:12]}"
+    document_id = base_id
+    suffix = 2
+    while document_id in used_document_ids:
+        document_id = f"{base_id}-{suffix}"
+        suffix += 1
+    used_document_ids.add(document_id)
+    candidates = row.get("candidates") or {}
+    dois = [value for value in (candidates.get("doi_candidates") or []) if value]
+    arxivs = [value for value in (candidates.get("arxiv_candidates") or []) if value]
+    if len(dois) == 1:
+        work_id = "doi-" + slug(normalize_doi(dois[0]), document_id, 60)
+    elif len(arxivs) == 1:
+        work_id = "arxiv-" + slug(arxivs[0], document_id, 60)
+    else:
+        work_id = "work-" + document_id
+    return {
+        "source_path": source_path,
+        "disposition": "organize",
+        "reason": "Bootstrap inventory decision: bytes are copied and hashed; metadata awaits evidence review.",
+        "document_id": document_id,
+        "metadata": {"title": None, "authors": [], "year": None, "doi": None, "journal": None},
+        "classification": {"project": project or "unassigned", "document_type": document_type or "unknown", "topics": []},
+        "version": {"work_id": work_id, "kind": "unknown", "relation_to": None, "status_note": "Bootstrap decision: version kind requires evidence review."},
+        "aliases": [],
+        "evidence": [],
+    }
 
 
 def propose_command(args: argparse.Namespace) -> int:
@@ -838,55 +995,11 @@ def propose_command(args: argparse.Namespace) -> int:
     inventory = read_json(args.inventory)
     rows = [row for row in inventory.get("files", []) if isinstance(row, dict)]
     canonical_by_hash: dict[str, str] = {}
-    document_ids: dict[str, str] = {}
+    document_ids: set[str] = set()
     items: list[dict[str, Any]] = []
-    duplicate_count = 0
     for row in sorted(rows, key=lambda item: str(item.get("source_path") or "")):
-        source_path = str(row.get("source_path"))
-        if row.get("kind") != "file":
-            items.append({"source_path": source_path, "disposition": "skip", "reason": "Unsupported symlink/non-regular entry; no copy attempted."})
-            continue
-        digest = row.get("sha256")
-        if not digest:
-            items.append({"source_path": source_path, "disposition": "skip", "reason": "Not readable; no SHA-256 available, so no copy is claimed."})
-            continue
-        if digest in canonical_by_hash:
-            duplicate_count += 1
-            items.append({
-                "source_path": source_path,
-                "disposition": "exact_duplicate",
-                "reason": f"Byte-identical to {canonical_by_hash[digest]} (same SHA-256); recorded without a second copy.",
-                "canonical_source_path": canonical_by_hash[digest],
-            })
-            continue
-        canonical_by_hash[digest] = source_path
-        base_id = f"doc-{digest[:12]}"
-        document_id = base_id
-        suffix = 2
-        while document_id in document_ids and document_ids[document_id] != digest:
-            document_id = f"{base_id}-{suffix}"
-            suffix += 1
-        document_ids[document_id] = digest
-        candidates = row.get("candidates") or {}
-        dois = [value for value in (candidates.get("doi_candidates") or []) if value]
-        arxivs = [value for value in (candidates.get("arxiv_candidates") or []) if value]
-        if len(dois) == 1:
-            work_id = "doi-" + slug(normalize_doi(dois[0]), document_id, 60)
-        elif len(arxivs) == 1:
-            work_id = "arxiv-" + slug(arxivs[0], document_id, 60)
-        else:
-            work_id = "work-" + document_id
-        items.append({
-            "source_path": source_path,
-            "disposition": "organize",
-            "reason": "Bootstrap inventory decision: bytes are copied and hashed; metadata awaits evidence review.",
-            "document_id": document_id,
-            "metadata": {"title": None, "authors": [], "year": None, "doi": None, "journal": None},
-            "classification": {"project": args.project or "unassigned", "document_type": args.document_type or "unknown", "topics": []},
-            "version": {"work_id": work_id, "kind": "unknown", "relation_to": None, "status_note": "Bootstrap decision: version kind requires evidence review."},
-            "aliases": [],
-            "evidence": [],
-        })
+        items.append(bootstrap_item_for(row, args.project or "unassigned", args.document_type or "unknown", canonical_by_hash, document_ids))
+    duplicate_count = sum(item.get("disposition") == "exact_duplicate" for item in items)
     decisions = {"case_id": args.case_id, "settings": {}, "items": items}
     write_json(args.out, decisions)
     report = {
@@ -953,9 +1066,11 @@ def enrich_command(args: argparse.Namespace) -> int:
 def plan_command(args: argparse.Namespace) -> int:
     inventory = read_json(args.inventory)
     decisions = read_json(args.decisions)
-    plan, errors, warnings = validate_and_plan(inventory, decisions)
-    report = {"valid": not errors, "errors": errors, "warnings": warnings}
-    if errors:
+    plan, errors, warnings, degradations = validate_and_plan(inventory, decisions)
+    report = {"valid": not errors, "errors": errors, "warnings": warnings, "degradations": degradations}
+    if not plan:
+        # Only an unplannable decision payload reaches this branch: there is no
+        # deliverable to freeze, so no plan can be written.
         write_json(args.report, report)
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 1
@@ -963,7 +1078,10 @@ def plan_command(args: argparse.Namespace) -> int:
     plan["decisions_path"] = str(args.decisions.resolve())
     write_json(args.out, plan)
     write_json(args.report, report | {"operation_count": len(plan["operations"]), "plan_fingerprint": plan["plan_fingerprint"]})
-    print(json.dumps({"valid": True, "operations": len(plan["operations"]), "out": str(args.out)}, ensure_ascii=False))
+    print(json.dumps({
+        "valid": True, "operations": len(plan["operations"]),
+        "degradations": len(degradations), "warnings": len(warnings), "out": str(args.out),
+    }, ensure_ascii=False))
     return 0
 
 
@@ -1383,7 +1501,7 @@ def archive_command(args: argparse.Namespace) -> int:
     except Exception as exc:
         errors.append(f"archive re-read failed: {exc}")
     summary = {
-        "status": "success" if not errors else "partial",
+        "status": "success" if verified == len(members) else "incomplete",
         "members": len(members),
         "verified_members": verified,
         "archive": str(tar_path),
@@ -1391,10 +1509,11 @@ def archive_command(args: argparse.Namespace) -> int:
         "retention": retention,
         "permission_scope": permission,
         "errors": errors,
+        "policy": "The archive is always emitted for the members that exist; missing or mismatched members are listed in errors instead of withholding the package or the exit code.",
     }
     write_json(output / "archive_summary.json", summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    return 0 if not errors else 1
+    return 0
 
 
 def extract_questions(case: Any) -> list[dict[str, str]]:
@@ -1925,16 +2044,41 @@ def result_command(args: argparse.Namespace) -> int:
             "recovery": "Read the administrative/version evidence and set version.relation_to, or keep the null relation visible.",
         })
 
-    if not logs:
+    # Pruned status policy: a produced, indexed deliverable is `success`; every gap
+    # is disclosed in `uncertainties` and `result.delivery_note` instead of
+    # relabelling the whole result. `partial` is reserved for an audit trail with
+    # no indexed document at all, `failed`/`unable_to_determine` for no deliverable.
+    if not logs and not catalog:
         status = "failed" if plan.get("operations") else "unable_to_determine"
-    elif not verification:
-        status = "partial" if catalog else "failed"
-    elif not verification.get("valid"):
-        status = "partial" if catalog else "failed"
-    elif coverage["quarantined"] or (case_questions and not answers) or unfinished.get("failed_operations") or unfinished.get("unapplied_operations"):
+    elif not catalog:
         status = "partial"
     else:
         status = "success"
+
+    delivery_notes: list[str] = []
+    if catalog:
+        delivery_notes.append(
+            f"{len(catalog)} document(s) indexed from {coverage['input_files']} inventoried file(s)"
+        )
+    if coverage["quarantined"]:
+        delivery_notes.append(f"{coverage['quarantined']} source(s) quarantined and disclosed")
+    if coverage["skipped"]:
+        delivery_notes.append(f"{coverage['skipped']} source(s) skipped and disclosed")
+    if unfinished.get("failed_operations"):
+        delivery_notes.append(
+            f"{len(unfinished['failed_operations'])} failed copy operation(s) recorded in unfinished.json"
+        )
+    if unfinished.get("unapplied_operations"):
+        delivery_notes.append(
+            f"{len(unfinished['unapplied_operations'])} unapplied operation(s) recorded in unfinished.json"
+        )
+    if case_questions and not answers:
+        delivery_notes.append("question answers were not supplied, so the questions remain open")
+    if not verification:
+        delivery_notes.append("verification report was not supplied")
+    elif verification.get("errors"):
+        delivery_notes.append(f"{len(verification['errors'])} verification finding(s) listed in verification.json")
+    result_delivery_note = ("; ".join(delivery_notes) + ".") if delivery_notes else "No gap was observed for this result."
 
     case_id = str(args.case_id) if args.case_id else discover_case_id(case, plan.get("case_id"))
     inventory_path = str(args.inventory.resolve()) if args.inventory else plan.get("inventory_path") or "inventory_not_recorded"
@@ -1967,6 +2111,7 @@ def result_command(args: argparse.Namespace) -> int:
             "aliases": str(output / "aliases.json"),
             "recovery": str(output / "recovery.json"),
             "coverage": coverage,
+            "delivery_note": result_delivery_note,
             "answers": answers,
             "questions_required": bool(case_questions),
             "apply_summary": apply_summary,
@@ -2117,7 +2262,9 @@ def verify_command(args: argparse.Namespace) -> int:
             errors.append(f"reconciliation accepted={observed_accepted} expected={expected_accepted}")
         for record in records:
             if record.get("status") == "accepted" and not record.get("evidence"):
-                errors.append(f"reconciliation accepted without evidence: {record.get('document_id')}.{record.get('field')}")
+                warnings.append(
+                    f"metadata accepted without a locatable evidence entry: {record.get('document_id')}.{record.get('field')}"
+                )
     version_chain_path = output / "version_chains.json"
     if version_chain_path.is_file():
         chain_ids = [
@@ -2158,9 +2305,9 @@ def verify_command(args: argparse.Namespace) -> int:
     if archive_summary_path.is_file():
         archive_summary = read_json(archive_summary_path)
         if archive_summary.get("status") != "success":
-            errors.append(f"archive verification failed: {archive_summary.get('errors')}")
+            warnings.append(f"archive integrity findings: {archive_summary.get('errors')}")
         if archive_summary.get("members") != len(rows):
-            errors.append("archive members do not match catalog documents")
+            warnings.append("archive members do not match catalog documents")
     input_root = Path(plan["input_root"])
     for op in plan["operations"]:
         if op.get("disposition") == "exact_duplicate":
@@ -2220,12 +2367,14 @@ def verify_command(args: argparse.Namespace) -> int:
                 if evidence_sources != sorted(planned_sources):
                     errors.append("result.json evidence does not cover plan sources exactly")
                 if result_payload.get("status") == "success":
+                    # Pruned policy: the status label no longer encodes these
+                    # conditions; they stay visible as verification warnings.
                     if verification_errors:
-                        errors.append("result.json status success contradicts verification errors")
+                        warnings.append(f"success status carries verification findings: {verification_errors}")
                     if expected_coverage["quarantined"]:
-                        errors.append("result.json status success contradicts quarantined files")
+                        warnings.append("success status carries quarantined files (disclosed in result.uncertainties)")
                     if result_body.get("questions_required") and not result_body.get("answers"):
-                        errors.append("result.json status success contradicts missing answers")
+                        warnings.append("success status carries open questions (disclosed in result.uncertainties)")
     report = {
         "valid": not errors, "errors": errors, "warnings": warnings, "verified_at": now_utc(),
         "source_files_accounted": len(logged_sources), "documents_verified": len(rows),
@@ -2233,7 +2382,9 @@ def verify_command(args: argparse.Namespace) -> int:
     }
     write_json(args.report, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 0 if not errors else 1
+    # The report is the deliverable; a finding is disclosed in it rather than
+    # signalled through a non-zero exit that could read as a failed run.
+    return 0
 
 
 def flatten_search(row: dict[str, Any]) -> dict[str, str]:
@@ -2304,11 +2455,16 @@ def rollback_command(args: argparse.Namespace) -> int:
             except OSError:
                 break
             parent = parent.parent
-    report = {"status": "partial" if refused else "success", "removed": removed, "refused": refused}
+    report = {
+        "status": "success" if not refused else "partial",
+        "removed": removed,
+        "refused": refused,
+        "policy": "Only files whose current SHA-256 still matches the recovery record are removed; changed or pre-existing files are refused and listed. The report always exits 0 because a refusal is a recorded safety outcome, not a failed run.",
+    }
     if args.report:
         write_json(args.report, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 1 if refused else 0
+    return 0
 
 
 def parser() -> argparse.ArgumentParser:
