@@ -142,12 +142,54 @@ object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 `reproducibility`, `interpretation`, `uncertainty`, `exceptions`, `code`,
 `environment`.
 
+`reproducibility` also carries `engine`, `engine_version`, `dataset_status`,
+`input_files` (path/size/sha256 of every data file), `clean_table_sha256`,
+`reproduce_commands` (the exact four CLI invocations) and `figures`
+(`written` / `not_rendered`). The `quality_and_reproduction_evidence` block
+also includes the raw `dataset` snapshot record, `code` and `environment`
+(Python version, implementation, platform, seed, bootstrap).
+
 The `status` object has four parts: `state` (`complete` | `partial` | `refused`),
 `reasons` (why the run is `partial`/`refused`), `disclosures` (every non-fatal
 limitation — refused comparisons, cleaning warnings, a spec/case_id
 disagreement, unmapped contract names) and the engine name/version. A
 `disclosures` entry never changes `state`; it is how a limitation stays visible
 without downgrading a deliverable that is otherwise complete.
+
+### `cleaning.clean_table`
+
+The cleaned analysis table is written to `cleaned_data.csv` and recorded as:
+
+```jsonc
+"clean_table": {
+  "path": "cleaned_data.csv", "n_rows": 46, "n_columns": 9,
+  "columns": ["..."], "bytes": 4100, "sha256": "...",
+  "preview_rows": [ { "col": "value" } ],      // first three analysis rows
+  "note": "the analysis-ready rows after the declared cleaning rules; ..."
+}
+```
+`reproducibility.clean_table_sha256` repeats the hash, and
+`reproducibility.input_files` lists every supplied data file with its sha256.
+
+### `figure_plan`
+
+```jsonc
+"charts": [
+  { "id": "fig_y_by_g", "chart": "box_strip", "rationale": "...",
+    "x": "g", "y": "y", "levels": ["a", "b"], "units": "mg",
+    "rendered": true, "path": "figures/fig_y_by_g.svg", "bytes": 4595,
+    "sha256": "...", "n_observations": 46 }
+],
+"rendered_count": 7,
+"renderer": "dependency-free SVG (scripts/figures.py)",
+"rules": [ "...", ]
+```
+
+`rendered: false` carries `note` or `error` explaining why nothing was drawn.
+Charts are produced for the descriptive blocks and for every declared
+association, categorical, two-group, multi-group, paired, one-sample and
+proportion comparison.  Figures are rendered by default; `--no-figures` skips
+them but still writes `result.json`.
 
 ### `analysis_log.json`
 
@@ -161,7 +203,7 @@ without downgrading a deliverable that is otherwise complete.
 ```
 
 Step names: `load_case`, `load_dataset`, `clean`, `descriptives`, `multiplicity`
-(and `figures` when `--write-figures` is used). When a delimited source contained
+and `figures` (which also lists the charts that were not rendered and why). When a delimited source contained
 `#` comment lines the `load_dataset` step also carries `comment_lines`, and
 `dataset.comment_lines` / `dataset.comments` record the count and the first five
 skipped lines. The log contains no timestamps or

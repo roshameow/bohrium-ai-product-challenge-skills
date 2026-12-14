@@ -21,7 +21,10 @@ so and records the reason.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import hashlib
+import platform
 import json
 import math
 import os
@@ -50,6 +53,12 @@ CONTRACT_NAMES = {
 DEFAULT_ALPHA = 0.05
 DEFAULT_SEED = 20261213
 DEFAULT_BOOTSTRAP = 2000
+
+# Post hoc work bounds.  A multi-group case can declare dozens of pairs, so the
+# per-pair resample budget and the pairwise-shift grid are bounded while the
+# point estimates and the analytic intervals stay exact.
+PAIRWISE_BOOTSTRAP_MAX = 400
+PAIRWISE_SHIFT_MAX_PAIRS = 2500
 DEFAULT_MAX_MISSING = 0.5
 DEFAULT_MIN_GROUP_N = 2
 PARAMETRIC_MIN_N = 30  # for the CLT route when normality is not detected
@@ -735,11 +744,7 @@ def run_comparison(records, spec, comp, log):
         else:
             raw = am.wilcoxon_one_sample(values, mu,
                                          alternative=comp.get("alternative", "two-sided"))
-        sd = am._sd(values, 1)
-        if sd and sd > 0:
-            effect = {"name": "cohens_d_one_sample",
-                      "value": (am._mean(values) - mu) / sd,
-                      "calibre": "one-sample standardised mean"}
+        effect = am.cohens_d_one_sample(values, mu)
         result["descriptives"] = {"values": am.describe(values)}
 
     elif design == "multi_group":
@@ -779,13 +784,11 @@ def run_comparison(records, spec, comp, log):
         else:
             raw = am.kruskal_wallis(list(groups.values()))
             if "statistic" in raw:
-                n_total = raw.get("n_total")
-                epsilon2 = raw["statistic"] / (n_total - 1) if n_total > 1 else None
-                effect = {"name": "rank_epsilon_squared", "value": epsilon2,
-                          "calibre": "epsilon-squared for Kruskal-Wallis "
-                                     "(H/(N-1))"}
+                effect = am.rank_epsilon_squared_ci(list(groups.values()),
+                                                    n_boot=n_boot, seed=seed)
         if comp.get("posthoc", True) and "statistic" in raw:
-            result["posthoc"] = am and posthoc_pairs(groups, alpha, chosen)
+            result["posthoc"] = posthoc_pairs(groups, alpha, chosen,
+                                              seed=seed, n_boot=n_boot)
         result["descriptives"] = {label: am.describe(groups[label]) for label in labels}
 
     elif design == "association":
@@ -878,6 +881,9 @@ def run_comparison(records, spec, comp, log):
                              and str(v).strip() == str(success_value).strip()])
         raw = am.binomial_test(successes, trials, comp.get("null_p", 0.5))
         effect = am.wilson_effect(successes, trials)
+        result["n_successes"] = successes
+        result["n_trials"] = trials
+        result["success_value"] = success_value
         result["test_selection"] = {
             "chosen": "binomial_exact",
             "candidates": [{"test": "binomial_exact", "applicable": True,
@@ -928,27 +934,68 @@ def contingency(records, rows, cols):
     return table
 
 
-def posthoc_pairs(groups, alpha, chosen):
+def posthoc_pairs(groups, alpha, chosen, seed=DEFAULT_SEED, n_boot=DEFAULT_BOOTSTRAP):
+    """Corrected pairwise post hoc with an effect size and interval per pair.
+
+    The omnibus test answers "does any group differ"; a reader still needs the
+    per-pair difference, its size and its precision.  Each pair therefore gets
+    the pair-appropriate test, an effect size with a 95% interval and the raw
+    difference, and all pair p values are Holm-corrected together.
+
+    The bootstrap budget per pair is bounded (``PAIRWISE_BOOTSTRAP_MAX``) so a
+    case with many groups still finishes; the interval always states its
+    calibre, and a pair whose interval could not be computed says so.
+    """
     labels = list(groups)
     pairs = []
     pvals = []
+    pair_boot = max(50, min(PAIRWISE_BOOTSTRAP_MAX, int(n_boot)))
     for i in range(len(labels)):
         for j in range(i + 1, len(labels)):
             a, b = groups[labels[i]], groups[labels[j]]
-            if len(a) < 2 or len(b) < 2:
+            n_a, n_b = len(a), len(b)
+            if n_a < 2 or n_b < 2:
                 pairs.append({"pair": [labels[i], labels[j]],
-                              "status": "insufficient_observations"})
+                              "status": "insufficient_observations",
+                              "n_1": n_a, "n_2": n_b})
                 pvals.append(None)
                 continue
+            pair_seed = int(seed) + 101 * i + j
             if chosen == "one_way_anova":
                 raw = am.t_test_independent(a, b, welch=True)
                 test = "welch_t"
+                effect = am.hedges_g_independent(a, b, welch=True)
             else:
                 raw = am.mann_whitney(a, b)
                 test = "mann_whitney_u"
+                effect = am.mann_whitney_effect(a, b, n_boot=pair_boot,
+                                                seed=pair_seed)
+            if n_a * n_b <= PAIRWISE_SHIFT_MAX_PAIRS:
+                shift = am.hodges_lehmann(a, b, n_boot=pair_boot, seed=pair_seed)
+            else:
+                shift = {"name": "hodges_lehmann_shift", "status":
+                         "skipped_quadratic",
+                         "median_difference": (am.quantile(sorted(a), 0.5)
+                                               - am.quantile(sorted(b), 0.5)),
+                         "value": (am.quantile(sorted(a), 0.5)
+                                   - am.quantile(sorted(b), 0.5)),
+                         "ci_95": None,
+                         "note": "the pairwise shift interval needs n1*n2 = %d "
+                                 "differences; the median difference is reported "
+                                 "instead" % (n_a * n_b)}
             entry = {"pair": [labels[i], labels[j]], "test": test,
+                     "n_1": n_a, "n_2": n_b,
                      "p_value": raw.get("p_value"),
-                     "mean_difference": raw.get("mean_difference")}
+                     "mean_difference": raw.get("mean_difference"),
+                     "mean_difference_ci_95": raw.get("ci_95_mean_difference"),
+                     "median_difference": shift.get("median_difference",
+                                                    shift.get("value")),
+                     "median_difference_ci_95": shift.get("ci_95"),
+                     "effect_size": {k: v for k, v in (effect or {}).items()
+                                     if k not in ("status",)} if effect else None}
+            if not entry["effect_size"] or entry["effect_size"].get("value") is None:
+                entry["effect_note"] = ("the pairwise effect size is not "
+                                        "computable for this pair")
             pairs.append(entry)
             pvals.append(raw.get("p_value"))
     valid = [p for p in pvals if p is not None]
@@ -959,7 +1006,11 @@ def posthoc_pairs(groups, alpha, chosen):
             entry["holm_adjusted_p"] = next(it)
     return {"method": "Holm correction over all pairwise comparisons",
             "note": "pairwise post hoc is not Tukey HSD; it is a declared, "
-                    "corrected pairwise procedure",
+                    "corrected pairwise procedure, and every pair carries its "
+                    "own effect size with a 95% interval",
+            "n_pairs": len(pairs),
+            "n_pairs_tested": len(valid),
+            "bootstrap_per_pair": pair_boot,
             "comparisons": pairs}
 
 
@@ -1066,6 +1117,9 @@ def map_field(field, substantive, declared):
                 "reproducibility": substantive.get("reproducibility"),
                 "field_dictionary": substantive.get("field_dictionary"),
                 "figure_plan": substantive.get("figure_plan"),
+                "dataset": substantive.get("dataset"),
+                "code": substantive.get("code"),
+                "environment": substantive.get("environment"),
             }, "synthesized quality + reproduction evidence block"
         value = substantive.get(target[0])
         if value is None and target[0] == "case_id":
@@ -1266,20 +1320,71 @@ def build_figure_plan(records, spec, profiles, comparisons):
                     "x": column,
                     "encoding": {"bins": "Freedman-Diaconis rule, at least 5"},
                 })
-    for comp in comparisons:
-        if comp.get("design") == "association":
+    covered = {(item.get("column"), item.get("by"))
+               for item in (spec.get("descriptives") or [])}
+    # The chart geometry comes from the *declared* comparison (the spec object);
+    # the measured result is only consulted for its status, because a refused
+    # comparison has no chart-worthy data.
+    status_by_id = {c.get("id"): c.get("status") for c in comparisons}
+    declared = list(spec.get("comparisons") or [])
+    # Pass 1 keeps the original plan order (descriptive blocks, then association,
+    # then categorical).  Pass 2 appends the designs that previously had no chart.
+    ordered = ([c for c in declared if c.get("design") in ("association",
+                                                           "categorical")]
+               + [c for c in declared if c.get("design") not in ("association",
+                                                                 "categorical")])
+    for comp in ordered:
+        design = comp.get("design")
+        if status_by_id.get(comp.get("id")) == "refused":
+            continue
+        if design == "association":
             plan.append({"id": "fig_%s" % comp.get("id"), "chart": "scatter",
                          "comparison_id": comp.get("id"),
                          "rationale": "two continuous variables are shown as a "
                                       "scatter; no regression line is drawn unless "
                                       "the task asks for one",
                          "x": comp.get("x"), "y": comp.get("y")})
-        if comp.get("design") == "categorical":
+        elif design == "categorical":
             plan.append({"id": "fig_%s" % comp.get("id"), "chart": "grouped_bar",
                          "comparison_id": comp.get("id"),
                          "rationale": "categorical association is shown as grouped "
                                       "counts with the table printed alongside",
                          "rows": comp.get("rows"), "cols": comp.get("cols")})
+        elif design in ("independent", "multi_group"):
+            key = (comp.get("outcome"), comp.get("group"))
+            if key in covered:
+                continue
+            covered.add(key)
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "box_strip",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "the outcome of the declared group "
+                                      "comparison is shown as a box with the raw "
+                                      "observations so the spread and n stay visible",
+                         "x": comp.get("group"), "y": comp.get("outcome"),
+                         "levels": comp.get("levels"),
+                         "units": comp.get("unit")})
+        elif design == "paired":
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "paired_slope",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "a paired design is shown with one line per "
+                                      "subject across the two conditions; a "
+                                      "between-group box would hide the pairing",
+                         "left": comp.get("left"), "right": comp.get("right"),
+                         "units": comp.get("unit")})
+        elif design == "one_sample":
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "histogram",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "a one-sample comparison is shown as the "
+                                      "distribution of the outcome against the "
+                                      "declared null value",
+                         "x": comp.get("outcome"), "units": comp.get("unit")})
+        elif design == "proportion":
+            plan.append({"id": "fig_%s" % comp.get("id"), "chart": "proportion_bar",
+                         "comparison_id": comp.get("id"),
+                         "rationale": "a proportion is shown as the observed "
+                                      "success and failure counts, with the exact "
+                                      "interval reported in the tables",
+                         "x": comp.get("outcome")})
     return {"charts": plan,
             "rules": [
                 "never a pie chart for an unordered comparison",
@@ -1295,10 +1400,50 @@ def build_figure_plan(records, spec, profiles, comparisons):
 # ---------------------------------------------------------------------------
 
 
+def _interval_entry(comp):
+    """One interval record per comparison: effect, raw difference and scale."""
+    effect = comp.get("effect_size") or {}
+    test = comp.get("test") or {}
+    entry = {
+        "id": comp.get("id"),
+        "effect": effect.get("name"),
+        "ci_95": effect.get("ci_95"),
+        "mean_difference_ci_95": test.get("ci_95_mean_difference")
+        or test.get("ci_95_mean"),
+        "unit": comp.get("unit"),
+        "alpha": comp.get("alpha"),
+        "calibre": effect.get("calibre"),
+    }
+    mean_difference = effect.get("mean_difference")
+    if mean_difference is None:
+        mean_difference = test.get("mean_difference")
+    entry["mean_difference"] = mean_difference
+    scale_effect = None
+    for candidate in (comp.get("effect_sizes_all") or []):
+        if not isinstance(candidate, dict) or candidate is effect:
+            continue
+        if candidate.get("ci_95") and candidate.get("value") is not None:
+            scale_effect = candidate
+            break
+    if scale_effect:
+        entry["secondary_effect"] = scale_effect.get("name")
+        entry["secondary_value"] = scale_effect.get("value")
+        entry["secondary_ci_95"] = scale_effect.get("ci_95")
+        entry["secondary_calibre"] = scale_effect.get("calibre")
+    if entry["ci_95"] in (None, [None, None]):
+        entry["note"] = ("the declared effect size has no interval for this "
+                         "comparison; the raw-scale interval above is the "
+                         "available precision statement"
+                         if entry["mean_difference_ci_95"] else
+                         "no interval could be computed for this comparison")
+    return entry
+
+
 def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
                       warnings, descriptives, comparisons, effects,
                       assumptions_all, multiplicity, dataset_meta, log,
-                      figure_plan, refusals):
+                      figure_plan, refusals, clean_table=None,
+                      input_dir=None, figure_render=None):
     gaps = []          # genuine holes in the deliverable -> partial / refused
     disclosures = []   # facts that must stay visible but never void the result
     case_cid = case_id_of(case)
@@ -1362,18 +1507,14 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         "field_dictionary": {name: profiles[name] for name in profiles},
         "cleaning": {"ledger": cleaning_ledger, "warnings": warnings,
                      "n_rows_before": dataset_meta.get("n_rows"),
-                     "n_rows_after": len(records)},
+                     "n_rows_after": len(records),
+                     "columns_after": list(table.headers) if table is not None else [],
+                     "clean_table": clean_table},
         "descriptive_statistics": descriptives,
         "comparisons": comparisons,
         "effect_sizes": [c.get("effect_size") for c in comparisons
                          if c.get("effect_size")],
-        "confidence_intervals": [
-            {"id": c.get("id"),
-             "effect": (c.get("effect_size") or {}).get("name"),
-             "ci_95": (c.get("effect_size") or {}).get("ci_95"),
-             "mean_difference_ci_95": (c.get("test") or {}).get("ci_95_mean_difference")
-             or (c.get("test") or {}).get("ci_95_mean")}
-            for c in comparisons],
+        "confidence_intervals": [_interval_entry(c) for c in comparisons],
         "assumption_checks": assumptions_all,
         "multiplicity": multiplicity,
         "figure_plan": figure_plan,
@@ -1381,12 +1522,23 @@ def build_substantive(spec, case, table, profiles, records, cleaning_ledger,
         "uncertainty": _uncertainty(comparisons),
         "exceptions": _exceptions_block(warnings, refused, all_refusal_reasons,
                                          dataset_meta, profiles),
-        "reproducibility": _reproducibility(spec, dataset_meta, records, log),
+        "reproducibility": _reproducibility(spec, dataset_meta, records, log,
+                                            clean_table=clean_table,
+                                            input_dir=input_dir,
+                                            figure_render=figure_render),
         "code": {"entrypoint": ENGINE + " analyze",
                  "call": "python3 scripts/stats.py analyze --input /input "
                          "--work /app/work --output /app/output",
+                 "validate": "python3 scripts/stats.py validate --input /input "
+                             "--work /app/work --output /app/output "
+                             "--check-determinism",
+                 "source_files": ["scripts/stats.py", "scripts/analysis_methods.py",
+                                  "scripts/data_io.py", "scripts/cleaning.py",
+                                  "scripts/distributions.py", "scripts/figures.py"],
                  "version": VERSION},
         "environment": {"python": sys.version.split()[0],
+                        "implementation": platform.python_implementation(),
+                        "platform": platform.platform(),
                         "dependencies": "standard library only",
                         "seed": spec.get("seed", DEFAULT_SEED),
                         "bootstrap": spec.get("bootstrap", DEFAULT_BOOTSTRAP)},
@@ -1475,17 +1627,56 @@ def _uncertainty(comparisons):
     return out
 
 
-def _reproducibility(spec, dataset_meta, records, log):
+def _input_inventory(input_dir, dataset_meta):
+    """sha256 of every supplied data file, so the run is reproducible from them."""
+    inventory = []
+    if not input_dir:
+        return inventory
+    try:
+        paths = dio.discover_data_files(input_dir)
+    except Exception:  # noqa: BLE001 - the inventory is evidence, never a gate
+        return inventory
+    for path in paths:
+        try:
+            inventory.append({"path": os.path.relpath(path, input_dir),
+                              "bytes": os.path.getsize(path),
+                              "sha256": dio.sha256_file(path)})
+        except OSError:
+            continue
+    return inventory
+
+
+def _reproducibility(spec, dataset_meta, records, log, clean_table=None,
+                     input_dir=None, figure_render=None):
     return {
+        "engine": ENGINE,
+        "engine_version": VERSION,
         "dataset_hash": dataset_meta.get("sha256"),
         "dataset_path": dataset_meta.get("resolved_path"),
+        "dataset_status": dataset_meta.get("status"),
+        "dataset_table": dataset_meta.get("table"),
         "sql_query": dataset_meta.get("query"),
+        "input_files": _input_inventory(input_dir, dataset_meta),
         "n_analysis_rows": len(records),
+        "clean_table_sha256": (clean_table or {}).get("sha256"),
         "spec_sha256": sha256_text(json.dumps(json_safe(spec), sort_keys=True,
                                               ensure_ascii=False)),
         "seed": spec.get("seed", DEFAULT_SEED),
         "bootstrap": spec.get("bootstrap", DEFAULT_BOOTSTRAP),
         "analysis_log_path": "analysis_log.json",
+        "reproduce_commands": [
+            "python3 scripts/stats.py inspect --input /input --out /app/work/inspection.json",
+            "python3 scripts/stats.py prepare --input /input --work /app/work --output /app/output",
+            "python3 scripts/stats.py analyze --input /input --work /app/work --output /app/output",
+            "python3 scripts/stats.py validate --input /input --work /app/work "
+            "--output /app/output --check-determinism",
+        ],
+        "figures": {"written": [entry.get("path") for entry in (figure_render or [])
+                                if entry.get("rendered")],
+                    "not_rendered": [{"id": entry.get("id"),
+                                      "reason": entry.get("note") or entry.get("error")}
+                                     for entry in (figure_render or [])
+                                     if not entry.get("rendered")]},
         "steps": [entry.get("step") for entry in log],
         "determinism": "identical input + spec yields byte-identical result.json",
     }
@@ -1539,6 +1730,12 @@ def render_report(substantive):
                       if k in entry)))
     for warning in substantive["cleaning"]["warnings"]:
         lines.append("- WARNING: %s" % warning)
+    clean_table = substantive["cleaning"].get("clean_table")
+    if clean_table:
+        lines.append("- **cleaned table:** `%s` (%s rows x %s columns, sha256 "
+                     "`%s`)" % (clean_table.get("path"), clean_table.get("n_rows"),
+                                clean_table.get("n_columns"),
+                                clean_table.get("sha256")))
     lines.append("")
     lines.append("## Descriptive statistics")
     lines.append("")
@@ -1590,6 +1787,22 @@ def render_report(substantive):
         interp = comp.get("interpretation") or {}
         if interp.get("statement"):
             lines.append("- **interpretation:** %s" % interp["statement"])
+        posthoc = comp.get("posthoc")
+        if posthoc:
+            lines.append("- **%s** over %s pair(s)" % (posthoc.get("method"),
+                                                       posthoc.get("n_pairs")))
+            for pair in posthoc.get("comparisons", []):
+                if pair.get("status"):
+                    lines.append("  - %s vs %s: %s"
+                                 % tuple(pair["pair"] + [pair["status"]]))
+                    continue
+                effect = pair.get("effect_size") or {}
+                lines.append("  - %s vs %s: p=%s (adjusted %s), %s=%s, 95%% CI %s"
+                             % (pair["pair"][0], pair["pair"][1],
+                                _num(pair.get("p_value")),
+                                _num(pair.get("holm_adjusted_p")),
+                                effect.get("name"), _num(effect.get("value")),
+                                effect.get("ci_95")))
         lines.append("")
     lines.append("## Multiplicity control")
     lines.append("")
@@ -1601,14 +1814,33 @@ def render_report(substantive):
     lines.append("## Figure plan")
     lines.append("")
     for chart in substantive["figure_plan"]["charts"]:
-        lines.append("- `%s` for %s" % (chart["chart"], chart["id"]))
+        if chart.get("rendered"):
+            lines.append("- `%s` for %s -> `%s` (%s observation(s))"
+                         % (chart["chart"], chart["id"], chart.get("path"),
+                            chart.get("n_observations")))
+        else:
+            lines.append("- `%s` for %s -> not rendered (%s)"
+                         % (chart["chart"], chart["id"],
+                            chart.get("note") or chart.get("error")
+                            or "not requested"))
+    for rule in substantive["figure_plan"].get("rules", []):
+        lines.append("- rule: %s" % rule)
     lines.append("")
     lines.append("## Reproducibility")
     lines.append("")
     rep = substantive["reproducibility"]
+    lines.append("- engine `%s` %s on Python %s"
+                 % (rep.get("engine"), rep.get("engine_version"),
+                    (substantive.get("environment") or {}).get("python")))
     lines.append("- dataset sha256 `%s`" % rep.get("dataset_hash"))
     lines.append("- seed %s, bootstrap %s" % (rep.get("seed"), rep.get("bootstrap")))
     lines.append("- %s" % rep.get("determinism"))
+    for command in rep.get("reproduce_commands", []):
+        lines.append("- run: `%s`" % command)
+    if rep.get("input_files"):
+        for entry in rep["input_files"]:
+            lines.append("- input `%s` sha256 `%s`"
+                         % (entry.get("path"), entry.get("sha256")))
     lines.append("")
     if substantive["exceptions"]["refusals"]:
         lines.append("## Refusals")
@@ -1733,6 +1965,59 @@ def cmd_prepare(args):
     return 0
 
 
+def write_cleaned_table(output, table, records):
+    """Write the analysis-ready table the statistics were computed on.
+
+    The task asks for a *cleaned table* next to the numbers, not only a ledger
+    of how many rows moved.  The file is deterministic (declared column order,
+    ``\n`` line endings, no index column) and the hash is recorded in
+    ``result.json`` so a reader can confirm it is the same table.
+    """
+    if table is None or not records:
+        return None
+    headers = list(table.headers)
+    path = os.path.join(output, "cleaned_data.csv")
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(headers)
+    for record in records:
+        writer.writerow(["" if record.get(h) is None else record.get(h)
+                         for h in headers])
+    data = buffer.getvalue().encode("utf-8")
+    with open(path, "wb") as handle:
+        handle.write(data)
+    preview = []
+    for record in records[:3]:
+        preview.append({h: record.get(h) for h in headers})
+    return {
+        "path": "cleaned_data.csv",
+        "n_rows": len(records),
+        "n_columns": len(headers),
+        "columns": headers,
+        "bytes": len(data),
+        "sha256": dio.sha256_bytes(data),
+        "preview_rows": preview,
+        "note": "the analysis-ready rows after the declared cleaning rules; "
+                "one row is one record, no index column is added",
+    }
+
+
+def merge_figure_render(figure_plan, render_records):
+    """Attach each figure's real render result to its plan entry."""
+    by_id = {entry.get("id"): entry for entry in (render_records or [])}
+    for chart in figure_plan.get("charts", []):
+        record = by_id.get(chart.get("id"))
+        if record:
+            for key in ("rendered", "path", "bytes", "sha256", "n_observations",
+                        "note", "error"):
+                if key in record:
+                    chart[key] = record[key]
+    figure_plan["rendered_count"] = sum(1 for chart in figure_plan.get("charts", [])
+                                        if chart.get("rendered"))
+    figure_plan["renderer"] = "dependency-free SVG (scripts/figures.py)"
+    return figure_plan
+
+
 def cmd_analyze(args):
     input_dir, work, output = args.input, args.work, args.output
     os.makedirs(work, exist_ok=True)
@@ -1836,10 +2121,23 @@ def cmd_analyze(args):
     # ---- figure plan ----
     if spec.get("figure_plan", True) and table is not None:
         figure_plan = build_figure_plan(records, spec, profiles, comparisons)
+    render_records = []
+    if figure_plan.get("charts") and not args.no_figures:
+        render_records = fig.write_all(figure_plan["charts"], records,
+                                       comparisons, output)
+        merge_figure_render(figure_plan, render_records)
+        log.append({"step": "figures",
+                    "written": [entry.get("path") for entry in render_records
+                                if entry.get("rendered")],
+                    "not_rendered": [entry.get("id") for entry in render_records
+                                     if not entry.get("rendered")]})
+    clean_table = write_cleaned_table(output, table, records)
     substantive = build_substantive(
         spec, case, table, profiles, records, ledger, warnings, descriptives,
         comparisons, [e for _c, _r, e in raw_effects if e], assumptions_all,
-        multiplicity, dataset_meta, log, figure_plan, refusals)
+        multiplicity, dataset_meta, log, figure_plan, refusals,
+        clean_table=clean_table, input_dir=input_dir,
+        figure_render=render_records)
     result, mapping = build_result(substantive, contract, contract_ptr)
     write_json(os.path.join(output, "result.json"), result)
     write_json(os.path.join(output, "analysis_log.json"),
@@ -1850,9 +2148,6 @@ def cmd_analyze(args):
     write_json(os.path.join(work, "contract_mapping.json"), mapping)
     with open(os.path.join(output, "REPORT.md"), "w", encoding="utf-8") as handle:
         handle.write(render_report(substantive))
-    if args.write_figures:
-        written = fig.write_all(substantive, records, spec, output)
-        log.append({"step": "figures", "written": written})
     print(json.dumps({"status": substantive["status"]["state"],
                       "comparisons": len(comparisons),
                       "refusals": len(refusals),
@@ -1983,7 +2278,10 @@ def build_parser():
     p.add_argument("--work", required=True)
     p.add_argument("--output", required=True)
     p.add_argument("--spec")
-    p.add_argument("--write-figures", action="store_true")
+    p.add_argument("--write-figures", dest="write_figures", action="store_true",
+                   help="deprecated alias: figures are rendered by default")
+    p.add_argument("--no-figures", dest="no_figures", action="store_true",
+                   help="skip SVG figure rendering")
     p.set_defaults(func=cmd_analyze)
 
     p = sub.add_parser("validate")

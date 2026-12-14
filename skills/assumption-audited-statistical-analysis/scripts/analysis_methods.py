@@ -1066,6 +1066,91 @@ def paired_effect(x, y, conf=0.95):
             "direction": "positive means the first condition is larger"}
 
 
+def cohens_d_one_sample(values, mu=0.0, conf=0.95, hedges=False):
+    """Standardised one-sample mean difference with a non-central-t interval.
+
+    ``d = (mean - mu) / sd``; the interval inverts the same non-central t that
+    the paired/independent effect intervals use, so the calibre is analytic and
+    not a resample.
+    """
+    n = len(values)
+    if n < 2:
+        return {"name": "cohens_d_one_sample", "status": "need_two_observations"}
+    sd = _sd(values, 1)
+    diff = _mean(values) - mu
+    if not sd or sd <= 0:
+        return {"name": "cohens_d_one_sample", "status": "zero_variance",
+                "mean_difference": diff,
+                "note": "a zero standard deviation leaves the standardised "
+                        "difference undefined; the raw difference is reported"}
+    d = diff / sd
+    t_obs = diff / (sd / math.sqrt(n))
+    lo, hi = noncentral_t_interval(t_obs, n - 1, conf)
+    scale = math.sqrt(n)
+    j = 1.0 - 3.0 / (4.0 * n - 1.0) if hedges else 1.0
+    out = {"name": "hedges_g_one_sample" if hedges else "cohens_d_one_sample",
+           "value": d * j,
+           "ci_95": [lo / scale * j, hi / scale * j],
+           "mean_difference": diff, "sd": sd, "n": n, "df": n - 1,
+           "calibre": "one-sample standardised mean; interval from the exact "
+                      "non-central t",
+           "direction": "positive means the sample mean is above the null value"}
+    if hedges:
+        out["correction"] = "Hedges' small-sample factor J=%.6f" % j
+    return out
+
+
+def rank_epsilon_squared_ci(groups, conf=0.95, n_boot=2000, seed=20261213):
+    """epsilon-squared for Kruskal-Wallis with a deterministic seeded interval.
+
+    The point value is ``H / (N - 1)`` from the measured H.  The interval is a
+    percentile bootstrap that resamples **within** each group (the null-free
+    design of the observed groups is preserved) and recomputes H, so it carries
+    the same calibre statement as the other bootstrap intervals in this engine.
+    """
+    usable = [[v for v in g if v is not None] for g in groups]
+    usable = [g for g in usable if g]
+    if len(usable) < 2:
+        return {"name": "rank_epsilon_squared", "status": "fewer_than_two_groups"}
+    raw = kruskal_wallis(usable)
+    if "statistic" not in raw:
+        return {"name": "rank_epsilon_squared", "status": "not_computable"}
+    n_total = raw.get("n_total") or sum(len(g) for g in usable)
+    if n_total < 2:
+        return {"name": "rank_epsilon_squared", "status": "too_few_observations"}
+    point = raw["statistic"] / (n_total - 1)
+    out = {"name": "rank_epsilon_squared", "value": point,
+           "calibre": "epsilon-squared for Kruskal-Wallis (H/(N-1))"}
+    if n_total > 50000 or n_boot < 10:
+        out["ci_95"] = [None, None]
+        out["note"] = ("bootstrap interval skipped: N = %d is too large for a "
+                       "bounded within-group resample" % n_total)
+        return out
+    rng = random.Random(seed)
+    sizes = [len(g) for g in usable]
+    samples = []
+    for _ in range(n_boot):
+        resampled = [[g[rng.randrange(len(g))] for _ in range(size)]
+                     for g, size in zip(usable, sizes)]
+        boot = kruskal_wallis(resampled)
+        if "statistic" in boot:
+            samples.append(boot["statistic"] / (n_total - 1))
+    if len(samples) < 10:
+        out["ci_95"] = [None, None]
+        out["note"] = "bootstrap interval skipped: too few resamples returned H"
+        return out
+    samples.sort()
+    lo = samples[int((1.0 - conf) / 2.0 * (len(samples) - 1))]
+    hi = samples[int((1.0 - (1.0 - conf) / 2.0) * (len(samples) - 1))]
+    out["ci_95"] = [lo, hi]
+    out["n_boot"] = n_boot
+    out["seed"] = seed
+    out["n_total"] = n_total
+    out["calibre"] += ("; percentile bootstrap interval from a within-group "
+                       "resample (deterministic seeded)")
+    return out
+
+
 def eta_squared_ci(anova, conf=0.95):
     if "statistic" not in anova or "eta_squared" not in anova:
         return None

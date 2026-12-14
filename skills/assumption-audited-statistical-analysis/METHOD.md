@@ -141,7 +141,34 @@ descriptive statistic or comparison was computed; it is `refused` only when
 nothing at all could be computed (empty/unreadable table). `validate` reports
 contract problems in `validation.json` and always exits 0.
 
-## 8. Determinism
+## 8. Content artifacts
+
+Every run writes the artifacts the task names, not only the numbers:
+
+- **`cleaned_data.csv`** — the analysis-ready rows after the declared cleaning
+  rules, in the declared column order, hashed in `cleaning.clean_table` and
+  `reproducibility.clean_table_sha256`;
+- **`figures/*.svg`** — one dependency-free SVG per planned chart, rendered by
+  default (a bounded, deterministic, standard-library renderer).  The plan entry
+  for each chart records `rendered`, the path, byte size, sha256 and the number
+  of plotted observations; a chart whose data are not plottable is recorded
+  `rendered: false` with its reason, never shipped as an empty placeholder.
+  `--no-figures` skips only the SVG rendering;
+- **`analysis_log.json`** — the ordered machine-readable step record, including
+  the `figures` step;
+- **`REPORT.md`** — the human-readable rendering, now carrying the cleaned-table
+  hash, the per-pair post hoc table, the figure paths and the reproduction
+  commands.
+
+Effect intervals are complete: the one-sample standardised mean carries an exact
+non-central-t interval and Kruskal-Wallis epsilon-squared carries a deterministic
+seeded within-group bootstrap interval, so no estimate is reported as a bare
+point value.  A multi-group omnibus comparison is followed by a Holm-corrected
+pairwise table in which every pair carries its own effect size with a 95%
+interval (Hedges' g for the parametric branch; rank-biserial/Cliff's delta for
+the rank branch).
+
+## 9. Determinism
 
 The bootstrap uses a deterministic PRNG seeded by `spec.seed` (default
 20261213), so the same input and spec produce byte-identical `result.json`,

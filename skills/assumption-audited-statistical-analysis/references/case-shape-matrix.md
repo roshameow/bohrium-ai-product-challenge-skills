@@ -33,3 +33,4 @@
 | 26 | contract object that maps to no evidence | analysis kept; every declared field present; gap disclosed in `status.disclosures`; status stays complete |
 | 27 | CSV with a `#` provenance banner and an inline note | banner is not the header; note is not a row; skipped lines reported |
 | 28 | descriptives only | descriptives computed without comparisons |
+| 29 | unit-suffixed outcome, two groups | a real figure is rendered, `cleaned_data.csv` is written and hashed, and every effect carries an interval |

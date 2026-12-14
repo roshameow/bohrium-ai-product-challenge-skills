@@ -47,7 +47,7 @@ a paper; the topic explicitly excludes those.
 |---|---|
 | Input | `/input/case.json`, `/input/task.md`, and the data files they name |
 | Work area | `/app/work` (`inspection.json`, `spec.json`, `analysis_log.json`) |
-| Final artifacts | `/app/output` (`result.json`, `analysis_log.json`, `REPORT.md`, optional `figures/`) |
+| Final artifacts | `/app/output` (`result.json`, `analysis_log.json`, `REPORT.md`, `cleaned_data.csv`, `figures/*.svg`) |
 | Installed Skill path | `/skills/weekly-skill` |
 | Dependencies | Python 3.9+ standard library only (no NumPy, SciPy, pandas) |
 | Determinism | identical input + `spec.json` yield a byte-identical `result.json` |
@@ -77,9 +77,11 @@ python3 /skills/weekly-skill/scripts/stats.py prepare \
 #    entry per comparison with the ordered `test_candidates` and (when the case
 #    states one) a `practical_threshold`. Schema: OUTPUT_CONTRACT.md.
 
-# 4. analyze: clean, select tests from measured properties, run and interpret
+# 4. analyze: clean, select tests from measured properties, run and interpret.
+#    Every planned chart is rendered as SVG and the cleaned analysis table is
+#    written next to the numbers; --no-figures opts out of the figures only.
 python3 /skills/weekly-skill/scripts/stats.py analyze \
-  --input /input --work /app/work --output /app/output [--write-figures]
+  --input /input --work /app/work --output /app/output [--no-figures]
 
 # 5. validate: contract compliance + determinism
 python3 /skills/weekly-skill/scripts/stats.py validate \
@@ -115,9 +117,19 @@ records why each earlier candidate was rejected.
 
 `stats.py analyze` produces:
 
-- `result.json` — the contract-compliant structured result;
-- `analysis_log.json` — a machine-readable, ordered record of every step;
-- `REPORT.md` — the same numbers as a human-readable report.
+- `result.json` — the contract-compliant structured result, including the
+  cleaned-table hash, the render record of every figure and an interval for
+  every effect size;
+- `cleaned_data.csv` — the analysis-ready rows after the declared cleaning
+  rules (declared column order, hashed in `cleaning.clean_table`);
+- `figures/*.svg` — one dependency-free SVG per planned chart; the plan entry
+  records `rendered`, the path, the byte size, the sha256 and the number of
+  plotted observations, and a chart with no plottable data says so instead of
+  shipping an empty placeholder;
+- `analysis_log.json` — a machine-readable, ordered record of every step,
+  including the `figures` step;
+- `REPORT.md` — the same numbers as a human-readable report, with the pairwise
+  post hoc table, the figure paths and the reproduction commands.
 
 ### Step 5 — validate
 
@@ -152,7 +164,20 @@ records why each earlier candidate was rejected.
   against normality", never as "the data are normal".
 - **Effect size + interval.** Every estimate carries a point value, a 95%
   interval and a stated calibre (analytic non-central-t / non-central-F, Fisher
-  z, Wilson, or a deterministic seeded bootstrap).
+  z, Wilson, or a deterministic seeded bootstrap). This includes the one-sample
+  standardised mean (exact non-central t) and Kruskal-Wallis epsilon-squared
+  (deterministic seeded within-group bootstrap); a `confidence_intervals` entry
+  also reports the raw-scale difference and, for a rank test, the
+  Hodges-Lehmann shift interval.
+- **Post hoc carries the per-pair answer.** A multi-group omnibus test is
+  followed by a Holm-corrected pairwise table, and every pair reports its own
+  effect size with a 95% interval (Hedges' g with a non-central-t interval for
+  the parametric branch, rank-biserial/Cliff's delta with a bounded seeded
+  bootstrap for the rank branch), the pair sizes and the uncorrected and
+  adjusted p values.
+- **The cleaned table is an artifact, not only a ledger.** `cleaned_data.csv`
+  holds the exact rows the statistics were computed on, and its sha256 is
+  recorded in `cleaning.clean_table` and `reproducibility.clean_table_sha256`.
 - **Multiplicity.** Every comparison joins a declared family and receives an
   adjusted p value (Holm, Bonferroni, Hochberg, Benjamini-Hochberg, BY or none).
 - **Statistical vs practical significance.** When the case declares a practical

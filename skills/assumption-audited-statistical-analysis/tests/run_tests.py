@@ -842,6 +842,175 @@ def test_pruned_status_policy(tmp):
 
 
 # ---------------------------------------------------------------------------
+# 8. Content completeness (attempt-4 additions)
+# ---------------------------------------------------------------------------
+
+# Every check here pins one *deliverable* the task declares: a cleaned table, a
+# rendered figure for every planned chart, an interval on every effect size, a
+# pairwise effect size for post hoc, and a reproduction record that names the
+# environment.  None of these changes a status; they fill missing content.
+
+def test_content_completeness(tmp):
+    # -- numeric parsing used by the renderers --
+    eq(dio.to_number("25.27 MPa"), 25.27, "to_number strips an inline unit")
+    eq(dio.to_number("1,234.5"), 1234.5, "to_number parses valid thousands")
+    eq(dio.to_number("3,1"), None, "to_number refuses an ambiguous comma")
+    eq(dio.to_number("NA"), None, "to_number treats NA as missing")
+    eq(dio.to_number(2.5), 2.5, "to_number passes a real number through")
+
+    # -- one-sample and rank effect intervals --
+    values = [float(i) for i in range(1, 21)]
+    d1 = am.cohens_d_one_sample(values, mu=8.0)
+    close(d1["value"], (am._mean(values) - 8.0) / am._sd(values, 1),
+          "one-sample d equals the point formula")
+    check(d1["ci_95"][0] < d1["value"] < d1["ci_95"][1],
+          "one-sample d interval brackets its point value")
+    d2 = am.cohens_d_one_sample([4.0] * 5, mu=4.0)
+    eq(d2["status"], "zero_variance", "one-sample d refuses zero variance")
+
+    groups = [[1, 2, 3, 4, 5], [2, 3, 4, 5, 6, 7], [9, 10, 11, 12, 13]]
+    kw = am.kruskal_wallis(groups)
+    eps = am.rank_epsilon_squared_ci(groups, n_boot=200, seed=3)
+    close(eps["value"], kw["statistic"] / (kw["n_total"] - 1),
+          "epsilon-squared equals H/(N-1)")
+    check(eps["ci_95"][0] is not None and eps["ci_95"][0] <= eps["value"] <= eps["ci_95"][1],
+          "epsilon-squared interval brackets its point value")
+    eps2 = am.rank_epsilon_squared_ci(groups, n_boot=200, seed=3)
+    eq(eps["ci_95"], eps2["ci_95"], "epsilon-squared interval is deterministic")
+
+    # -- post hoc carries one effect size (with interval) per pair --
+    pv = engine.posthoc_pairs({"a": [1, 2, 3, 4, 5, 6], "b": [2, 3, 4, 5, 6, 7],
+                               "c": [9, 10, 11, 12, 13, 14]}, 0.05,
+                              "kruskal_wallis", seed=1, n_boot=200)
+    eq(pv["n_pairs"], 3, "post hoc reports every pair")
+    eq(pv["n_pairs_tested"], 3, "post hoc reports every tested pair")
+    for pair in pv["comparisons"]:
+        check(pair.get("effect_size") is not None, "post hoc pair effect size present")
+        check(pair["effect_size"].get("ci_95") is not None,
+              "post hoc pair effect size interval present")
+        check(pair.get("holm_adjusted_p") is not None,
+              "post hoc pair has a family-adjusted p value")
+    pv_t = engine.posthoc_pairs({"a": [1, 2, 3, 4, 5, 6], "b": [2, 3, 4, 5, 6, 7],
+                                 "c": [9, 10, 11, 12, 13, 14]}, 0.05,
+                                "one_way_anova", seed=1, n_boot=200)
+    for pair in pv_t["comparisons"]:
+        eq(pair["effect_size"]["name"], "hedges_g",
+           "ANOVA post hoc pair uses Hedges' g")
+
+    # -- end to end on a unit-suffixed numeric column (the concrete-like shape) --
+    case_dir = os.path.join(tmp, "cc_case")
+    rows = ["cement,water,strength_MPa"]
+    for i in range(1, 41):
+        rows.append("%s,%s,%s MPa" % (100 + i, 150 + (i % 5), 20 + (i % 7) + 0.5 * i))
+    write(os.path.join(case_dir, "table.csv"), "\n".join(rows) + "\n")
+    write_json(os.path.join(case_dir, "case.json"), {
+        "case_id": "cc-case",
+        "output_contract": {
+            "type": "object",
+            "required": ["analysis_result", "quality_and_reproduction_evidence",
+                         "exceptions"],
+            "properties": {"analysis_result": {"type": "object"},
+                           "quality_and_reproduction_evidence": {"type": "object"},
+                           "exceptions": {"type": "object"}}}})
+    spec = {
+        "spec_version": "1.0", "case_id": "cc-case",
+        "dataset": {"path": "table.csv"},
+        "field_roles": {"strength_MPa": "outcome", "cement": "group"},
+        "units": {"strength_MPa": "MPa"},
+        "cleaning": {"missing": {"policy": "complete_case", "columns": ["strength_MPa"]}},
+        "descriptives": [{"id": "d1", "column": "strength_MPa"}],
+        "comparisons": [
+            {"id": "c1", "design": "association", "x": "cement", "y": "strength_MPa",
+             "test_candidates": ["pearson_r", "spearman_rho"],
+             "multiplicity_family": "primary"},
+            {"id": "c2", "design": "one_sample", "outcome": "strength_MPa",
+             "null_value": 30.0, "test_candidates": ["one_sample_t",
+                                                     "wilcoxon_one_sample"],
+             "multiplicity_family": "primary"}],
+        "multiplicity": {"families": {"primary": {"method": "holm", "alpha": 0.05}}},
+        "alpha": 0.05, "seed": 20261213, "bootstrap": 500, "figure_plan": True,
+    }
+    work = os.path.join(tmp, "cc_work")
+    out = os.path.join(tmp, "cc_out")
+    os.makedirs(work)
+    write_json(os.path.join(work, "spec.json"), spec)
+    proc = run_cli(["analyze", "--input", case_dir, "--work", work, "--output", out])
+    check(proc.returncode == 0, "completeness case analyze exits 0 (%s)"
+          % proc.stderr[-200:])
+    result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    quality = result["quality_and_reproduction_evidence"]
+
+    # cleaned table artifact + hash
+    clean_table = quality["cleaning"].get("clean_table")
+    check(clean_table is not None, "cleaned table record written")
+    cleaned_path = os.path.join(out, clean_table["path"])
+    check(os.path.isfile(cleaned_path), "cleaned_data.csv exists")
+    eq(clean_table["sha256"], dio.sha256_file(cleaned_path),
+       "cleaned table hash matches the file")
+    eq(clean_table["n_rows"], quality["cleaning"]["n_rows_after"],
+       "cleaned table row count matches the ledger")
+    eq(clean_table["n_columns"], 3, "cleaned table keeps every column")
+
+    # every planned figure is really rendered with data
+    charts = quality["figure_plan"]["charts"]
+    check(len(charts) >= 2, "a chart is planned per declared design")
+    for chart in charts:
+        check(chart.get("rendered") is True, "chart rendered: %s" % chart["id"])
+        check(chart.get("n_observations", 0) > 0,
+              "chart has plottable observations: %s" % chart["id"])
+        svg = open(os.path.join(out, chart["path"]), encoding="utf-8").read()
+        check("<circle" in svg or "<rect" in svg,
+              "chart svg carries marks: %s" % chart["id"])
+        eq(chart["sha256"], dio.sha256_bytes(svg.encode("utf-8")),
+           "chart hash matches the file: %s" % chart["id"])
+    eq(quality["figure_plan"]["rendered_count"], len(charts),
+       "rendered_count equals the planned chart count")
+
+    # an interval on every comparison
+    for entry in result["analysis_result"]["confidence_intervals"]:
+        check(entry.get("ci_95") not in (None, [None, None])
+              or entry.get("mean_difference_ci_95") is not None,
+              "interval present for %s" % entry.get("id"))
+    for effect in result["analysis_result"]["effect_sizes"]:
+        check(effect.get("ci_95") not in (None, [None, None]),
+              "effect size has an interval: %s" % effect.get("name"))
+
+    # reproduction record names the environment, inputs and commands
+    rep = quality["reproducibility"]
+    for key in ("engine", "engine_version", "input_files", "reproduce_commands",
+                "clean_table_sha256", "figures", "dataset_status"):
+        check(key in rep, "reproducibility carries %s" % key)
+    eq(rep["clean_table_sha256"], clean_table["sha256"],
+       "reproducibility names the cleaned table hash")
+    check(any(f.get("path") == "table.csv" for f in rep["input_files"]),
+          "reproducibility lists the input file")
+    check(quality.get("code") is not None and quality.get("environment") is not None,
+          "quality block carries code and environment")
+
+    # -- --no-figures still writes result.json, just without figures --
+    out_nf = os.path.join(tmp, "cc_out_nofig")
+    proc_nf = run_cli(["analyze", "--input", case_dir, "--work", work,
+                       "--output", out_nf, "--no-figures"])
+    check(proc_nf.returncode == 0, "--no-figures exits 0")
+    result_nf = json.load(open(os.path.join(out_nf, "result.json"),
+                               encoding="utf-8"))
+    check(not os.path.isdir(os.path.join(out_nf, "figures")),
+          "--no-figures writes no figure directory")
+    chart_nf = result_nf["quality_and_reproduction_evidence"]["figure_plan"]["charts"]
+    check(all(not c.get("rendered") for c in chart_nf),
+          "--no-figures marks the charts unrendered")
+    check(result_nf["analysis_result"]["status"] == "complete",
+          "--no-figures does not change the status")
+
+    # cleaned table is deterministic
+    out_b = os.path.join(tmp, "cc_out_b")
+    run_cli(["analyze", "--input", case_dir, "--work", work, "--output", out_b])
+    eq(open(cleaned_path, encoding="utf-8").read(),
+       open(os.path.join(out_b, clean_table["path"]), encoding="utf-8").read(),
+       "cleaned table is byte-identical on re-run")
+
+
+# ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
 
@@ -866,6 +1035,7 @@ def main():
         test_pruned_status_policy(tmp)
         test_scalability()
         test_figures()
+        test_content_completeness(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("checks: %d passed, %d failed" % (PASS, FAIL))

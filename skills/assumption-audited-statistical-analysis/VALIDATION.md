@@ -4,8 +4,8 @@
 
 | Suite | Command | Result |
 |---|---|---|
-| Behaviour suite | `python3 tests/run_tests.py` | **224 / 224** checks pass, `self_test: PASS` |
-| Case-shape matrix | `python3 tests/case_shape_matrix.py` | **28 / 28** shapes, 46 checks pass |
+| Behaviour suite | `python3 tests/run_tests.py` | **288 / 288** checks pass, `self_test: PASS` |
+| Case-shape matrix | `python3 tests/case_shape_matrix.py` | **29 / 29** shapes, 54 checks pass |
 | Package audit | `python3 tests/validate_package.py` | `package_valid: PASS` |
 
 ## Reference agreement
@@ -70,5 +70,12 @@ Known, documented differences:
   a formal answer and must not be presented as one.
 - The platform's base-Agent comparison, model, runtime and any score are produced
   by the platform and are not claimed here.
-- Figures are deterministic SVG for the four supported layouts; other layouts are
-  described in the figure plan but not rendered.
+- Figures are deterministic SVG for the six supported layouts (box-strip,
+  scatter, histogram, grouped bar, paired slope, proportion bar).  A planned
+  chart whose data are not plottable is reported `rendered: false` with the
+  reason instead of shipping an empty SVG; nothing is drawn for a design that
+  has no declared chart.
+- The cleaned-table artifact and the figure render record are new content in
+  this build; the statistical values are unchanged from the previous build (the
+  equivalence check in `evidence/equivalence` proves every pre-existing leaf
+  value is byte-identical).

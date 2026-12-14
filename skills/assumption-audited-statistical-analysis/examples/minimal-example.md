@@ -82,7 +82,10 @@ python3 scripts/stats.py validate --input demo --work /tmp/work --output /tmp/ou
 `result.json` keeps `case_id` `demo-001` and the declared fields
 `analysis_result` and `exceptions`, and adds the cleaning ledger, the field
 dictionary, the effect sizes, intervals, the multiplicity family, the figure plan
-and the reproducibility record used to recompute the numbers.
+and the reproducibility record used to recompute the numbers.  The run also
+writes `cleaned_data.csv` (the analysis rows, hash recorded in
+`cleaning.clean_table`) and `figures/fig_c1.svg` (the rendered box-strip of the
+two groups); `REPORT.md` names both.
 
 The numbers above are illustrative only; run the commands on your own data to get
 real values.

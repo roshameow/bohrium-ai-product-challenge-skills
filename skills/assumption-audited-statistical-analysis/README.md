@@ -17,7 +17,12 @@ question, it produces:
   the condition that rejected it;
 - an **effect size with a 95% interval and a stated calibre** for each estimate
   (analytic non-central-t / non-central-F, Fisher z, Wilson, or a deterministic
-  seeded bootstrap);
+  seeded bootstrap) — including one-sample d and Kruskal-Wallis epsilon-squared;
+- a **cleaned analysis table** (`cleaned_data.csv`) whose hash is recorded in
+  the structured result, plus a **rendered SVG figure for every planned chart**
+  (written by default; `--no-figures` opts out);
+- a **Holm-corrected pairwise post hoc** in which every pair carries its own
+  effect size with a 95% interval;
 - **multiplicity control** inside declared families (Holm, Bonferroni, Hochberg,
   Benjamini-Hochberg, BY, none) with adjusted p values;
 - an **interpretation** that separates statistical detectability from the
@@ -42,7 +47,7 @@ python3 scripts/stats.py prepare  --input examples/synthetic-stats \
                                   --work /tmp/work --output /tmp/out
 cp examples/synthetic-stats/spec.json /tmp/work/spec.json   # authored
 python3 scripts/stats.py analyze  --input examples/synthetic-stats \
-                                  --work /tmp/work --output /tmp/out --write-figures
+                                  --work /tmp/work --output /tmp/out
 python3 scripts/stats.py validate --input examples/synthetic-stats \
                                   --work /tmp/work --output /tmp/out --check-determinism \
                                   --output-second /tmp/rerun
@@ -67,7 +72,7 @@ scripts/analysis_methods.py descriptive stats, tests, effect sizes, multiplicity
 scripts/data_io.py          CSV/TSV/JSON/JSONL/SQLite readers + field profiling
 scripts/cleaning.py         missing / duplicate / outlier ledger
 scripts/figures.py          dependency-free SVG figures
-tests/run_tests.py          deterministic behaviour suite (224 checks)
+tests/run_tests.py          deterministic behaviour suite (288 checks)
 tests/case_shape_matrix.py  28 synthetic case shapes
 tests/validate_package.py   packaging limits and hygiene
 references/                  selection, assumptions, effect sizes, multiplicity,
@@ -79,7 +84,7 @@ examples/                   a clearly-labelled synthetic example
 
 ```bash
 python3 tests/run_tests.py            # behaviour suite, pinned to a reference
-python3 tests/case_shape_matrix.py    # 28 case shapes end to end
+python3 tests/case_shape_matrix.py    # 29 case shapes end to end
 python3 tests/validate_package.py     # package limits and hygiene
 ```
 

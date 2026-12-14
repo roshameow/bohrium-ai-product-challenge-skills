@@ -21,7 +21,7 @@ numbers are not a formal answer.
 mkdir -p /tmp/work /tmp/out
 cp examples/synthetic-stats/spec.json /tmp/work/spec.json
 python3 scripts/stats.py analyze --input examples/synthetic-stats \
-        --work /tmp/work --output /tmp/out --write-figures
+        --work /tmp/work --output /tmp/out
 python3 scripts/stats.py validate --input examples/synthetic-stats \
         --work /tmp/work --output /tmp/out
 ```
@@ -54,8 +54,12 @@ The arm comparison's declared practical threshold is 0.5 SD; the Hedges' g
 interval spans it, so the report states that the practical importance is
 undetermined at this sample size rather than calling the effect meaningful.
 
-Four SVG figures are written under `/app/output/figures` (box-strip for the two
-grouped summaries, scatter for the association, grouped bar for the table).
+Seven SVG figures are written under `/app/output/figures` (box-strip for the two
+grouped summaries, scatter for the association, grouped bar for the table,
+paired slope for the within-subject comparison, histogram for the one-sample
+comparison and a proportion bar for the rate).  The cleaned analysis table is
+written to `/app/output/cleaned_data.csv` with its sha256 recorded in
+`result.json`.
 
 Running the analysis twice produces a byte-identical `result.json`, which
 `validate --check-determinism` confirms.
