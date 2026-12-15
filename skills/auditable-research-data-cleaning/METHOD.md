@@ -55,14 +55,7 @@ report    compact receipt
    that cannot be resolved from the dictionary are parsed with a recorded reading
    and raised as `AMBIGUOUS_*` issues. The disclosure is the product; it does not
    downgrade an otherwise complete result.
-9. **Downstream-readiness is recorded, not implied.** Besides the table, four
-   artefacts state what a subsequent analysis may assume: per-field statistical
-   assumptions (with censored fields explicitly excluding `mean`/`sd` and
-   population inference), a figure-selection record conditioned on type and
-   censoring, a portable DDL for loading the cleaned table, and a code/version
-   record. All four are derived from the delivered rows, so they cannot disagree
-   with `field_report.json`, and none of them can downgrade a status.
-10. **Status = deliverable completeness.** Only a gap in the declared contract
+9. **Status = deliverable completeness.** Only a gap in the declared contract
    (`NO_TABLES`, `UNMAPPED_REQUIRED_FIELD`) yields `partial`. Detecting a caveat
    is never a reason to withhold or downgrade a result a reviewer can use.
 
@@ -75,8 +68,6 @@ report    compact receipt
 
 ## Boundaries
 
-Not statistical modelling or hypothesis testing; not figure *production* (it
-records which chart is defensible and why, but renders none); not database
-administration (it emits a load schema, not a server); not experiment design;
-not writing. The Skill cleans and documents; it does not manufacture science
-from a summary table.
+Not statistical modelling or hypothesis testing; not figure production; not
+database administration; not experiment design; not writing. The Skill cleans
+and documents; it does not manufacture science from a summary table.

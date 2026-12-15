@@ -40,7 +40,7 @@ REQUIRED_FILES = [
     "SUBMISSION.md", "GITHUB_URL.txt", "MANIFEST.txt",
     "scripts/clean.py", "scripts/sc_codec.py", "scripts/sc_valueparse.py",
     "scripts/sc_units.py", "scripts/sc_discover.py", "scripts/sc_engine.py",
-    "scripts/sc_contract.py", "scripts/sc_deliverables.py",
+    "scripts/sc_contract.py",
     "references/cleaning-rules.md", "references/fault-catalog.md",
     "references/unit-and-qc.md", "references/contract-adaptation.md",
     "references/failure-policy.md",

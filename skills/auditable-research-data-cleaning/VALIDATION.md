@@ -14,8 +14,8 @@ the audited baseline; the status/gate logic was reduced. See
 
 | Check | Command | Result |
 |---|---|---|
-| Behaviour suite | `python3 tests/run_tests.py` | 81 / 81 pass — see `evidence/tests.stdout.txt` |
-| Resource guard | `python3 tests/resource_guard.py` | 10 files / 25 000 rows: ≈66 MB peak RSS, ≈2.3 s wall (< 200 MB / 30 s) |
+| Behaviour suite | `python3 tests/run_tests.py` | 73 / 73 pass — see `evidence/tests.stdout.txt` |
+| Resource guard | `python3 tests/resource_guard.py` | 10 files / 25 000 rows: 65.7 MB peak RSS, 2.41 s wall (< 200 MB / 30 s) |
 | Case-shape matrix | `python3 tests/case_shape_matrix.py` | 22 / 22 shapes pass — see `evidence/case-shape-matrix.json` |
 | Package validator | `python3 tests/validate_package.py` | limits, UTF-8, no `.jsonl`/`.ndjson`/`.sha256`, no symlinks, frontmatter, compile, secrets, MANIFEST hashes — see `evidence/package-audit.json` |
 | End-to-end example | `clean.py prepare/finalize/validate` on `examples/synthetic-cleaning` | `status = complete` with 1 disclosure, `validate = pass` |
@@ -44,12 +44,6 @@ the audited baseline; the status/gate logic was reduced. See
   yields `partial`.
 - **Status coherence**: `result.json.status`, the issue kinds and
   `evidence/inventory.json.status` always agree.
-- **Downstream-readiness artefacts**: the four sidecars are always written;
-  declared `statistical_assumptions`/`figure_plan`/`database_schema`/
-  `code_record` fields carry the real payload (no `BEST_EFFORT_FIELD`); a
-  censored numeric field lists `mean`/`sd` as unsupported; the figure plan covers
-  every column; the DDL is deterministic; an `array`-typed declaration receives
-  a list shape.
 - **Boundaries**: empty input declares its limit; malformed `case.json` is
   readable-parts-only; no dictionary raises `DICTIONARY_ABSENT`; all-null column
   reported; a 5 000-row table completes.
@@ -58,7 +52,7 @@ the audited baseline; the status/gate logic was reduced. See
 
 ```
 files=10  rows_in=25000  rows_out=25000
-seconds=2.16  wall_seconds=2.25  peak_rss_mb=65.7
+seconds=2.16  wall_seconds=2.41  peak_rss_mb=65.7
 limits: peak < 200 MB, wall < 30 s   → ok
 ```
 

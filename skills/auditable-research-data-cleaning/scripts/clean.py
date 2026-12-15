@@ -30,32 +30,8 @@ if HERE not in sys.path:
 import sc_discover  # noqa: E402
 import sc_engine  # noqa: E402
 import sc_contract  # noqa: E402
-import sc_deliverables  # noqa: E402
 
-VERSION = "1.1.0"
-
-# Sidecar artefacts this CLI lands in --output in addition to result.json.
-ARTIFACT_INDEX = {
-    "result.json": "contract-adapted result",
-    "cleaned_table.json": "analysis-ready rows",
-    "field_report.json": "recomputed per-field quality report",
-    "cleaning_log.json": "every applied operation",
-    "duplicates.json": "duplicate groups and keeper basis",
-    "unit_conversions.json": "lossless conversion provenance",
-    "qc_report.json": "outlier / QC flags and action",
-    "issues.json": "disclosures, policy conflicts and gaps",
-    "contract_mapping.json": "how each contract field was resolved",
-    "statistical_assumptions.json": "per-field downstream-statistics assumptions",
-    "figure_plan.json": "per-field chart selection record",
-    "database_schema.json": "portable DDL for the cleaned table",
-    "code_record.json": "scripts, version and phase commands",
-    "REPORT.md": "human-readable cleaning report",
-    "evidence/inventory.json": "table inventory and status",
-    "evidence/raw_snapshot.json": "unmodified input cells",
-    "evidence/cleaned_full.json": "all rows incl. dropped duplicates",
-    "evidence/validation.json": "advisory self-check receipt",
-    "MANIFEST.json": "sha256 of every emitted artefact",
-}
+VERSION = "1.0.0"
 
 
 # ---------------------------------------------------------------------------
@@ -68,36 +44,6 @@ def _write_json(path, obj):
         json.dump(obj, fh, ensure_ascii=False, indent=1, sort_keys=False,
                   default=str)
         fh.write("\n")
-
-
-def _input_inventory(input_dir):
-    """Identity (path, size, sha256) of every readable input file.
-
-    This is the "sources" half of the runtime contract: the reviewer can prove
-    which bytes were cleaned. Unreadable files are recorded, never skipped
-    silently.
-    """
-    entries = []
-    if not input_dir or not os.path.isdir(input_dir):
-        return entries
-    for root, dirs, names in os.walk(input_dir):
-        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-        for name in sorted(names):
-            fp = os.path.join(root, name)
-            rel = os.path.relpath(fp, input_dir)
-            if os.path.islink(fp):
-                entries.append({"path": rel, "symlink": True})
-                continue
-            try:
-                size = os.path.getsize(fp)
-                h = hashlib.sha256()
-                with open(fp, "rb") as fh:
-                    for chunk in iter(lambda: fh.read(65536), b""):
-                        h.update(chunk)
-                entries.append({"path": rel, "bytes": size, "sha256": h.hexdigest()})
-            except OSError as exc:
-                entries.append({"path": rel, "error": str(exc)})
-    return entries
 
 
 def _load_decisions(work):
@@ -195,9 +141,6 @@ def _run(args, write_partial=True):
     result["contract"] = d["contract"]
     result["contract_form"] = d["contract_form"]
     result["discovery_notes"] = d["notes"]
-    result["skill_version"] = VERSION
-    result["inputs"] = _input_inventory(args.input)
-    result["artifact_index"] = ARTIFACT_INDEX
     out_json, mapping = sc_contract.adapt(
         result, d["contract"], d["contract_form"], d["case_id"])
     result["_contract_mapping"] = mapping
@@ -221,14 +164,6 @@ def _emit_outputs(result, out_json, output_dir):
     _write_json(os.path.join(output_dir, "qc_report.json"),
                 {"flags": result["qc_flags"], "n_flags": len(result["qc_flags"])})
     _write_json(os.path.join(output_dir, "issues.json"), result["issues"])
-    _write_json(os.path.join(output_dir, "statistical_assumptions.json"),
-                sc_deliverables.statistical_assumptions(result))
-    _write_json(os.path.join(output_dir, "figure_plan.json"),
-                sc_deliverables.figure_plan(result))
-    _write_json(os.path.join(output_dir, "database_schema.json"),
-                sc_deliverables.database_schema(result))
-    _write_json(os.path.join(output_dir, "code_record.json"),
-                sc_deliverables.code_record(result, VERSION))
     _write_json(os.path.join(output_dir, "contract_mapping.json"),
                 result["_contract_mapping"])
     _write_json(os.path.join(output_dir, "evidence", "inventory.json"),
@@ -237,11 +172,9 @@ def _emit_outputs(result, out_json, output_dir):
                 _raw_snapshot_json(result))
     _write_json(os.path.join(output_dir, "evidence", "cleaned_full.json"),
                 sc_contract._flatten_all(result))
-    # The markdown report is written before the manifest so the manifest really
-    # covers every delivered artefact (the prune build omitted REPORT.md).
-    _write_markdown_report(result, out_json, output_dir)
     _write_json(os.path.join(output_dir, "MANIFEST.json"),
                 _manifest(output_dir))
+    _write_markdown_report(result, out_json, output_dir)
     return out_json
 
 
@@ -324,44 +257,6 @@ def _write_markdown_report(result, out_json, output_dir):
                             iss.get("reason")))
     lines.append("\n_All counts are recomputed from the cleaned table; "
                  "`validate` re-derives them and reports any disagreement._\n")
-
-    # --- appended deliverables: assumptions, chart selection, load schema ----
-    assumptions = sc_deliverables.statistical_assumptions(result)
-    lines.append("\n## Statistical assumptions (per field)\n")
-    lines.append("| table.field | kind | point obs | censored | missing rate | supported statistics |\n")
-    lines.append("|---|---|---|---|---|---|\n")
-    for tbl in assumptions["tables"]:
-        for rec in tbl["fields"]:
-            supported = ", ".join(
-                s if isinstance(s, str) else s.get("statistic", "")
-                for s in rec["supported_statistics"])
-            lines.append("| %s.%s | %s | %d | %d | %s | %s |\n" % (
-                tbl["table"], rec["field"], rec["kind"],
-                rec["n_point_observations"], rec["n_censored"],
-                rec["missing_rate"], supported))
-    lines.append("\n_No value is imputed; censored cells are limits, not point "
-                 "observations; population inference is not supported by an "
-                 "aggregate transcription._\n")
-
-    plan = sc_deliverables.figure_plan(result)
-    lines.append("\n## Figure selection (per field)\n")
-    lines.append("| table.field | kind | recommended chart | data dependency |\n")
-    lines.append("|---|---|---|---|\n")
-    for tbl in plan["tables"]:
-        for rec in tbl["fields"]:
-            dep = rec["data_dependencies"]
-            lines.append("| %s.%s | %s | %s | usable=%s of %s, censored=%s |\n" % (
-                tbl["table"], rec["field"], rec["kind"],
-                rec["recommended_chart"], dep.get("n_usable"), dep.get("n_rows"),
-                dep.get("n_censored")))
-    lines.append("\n_Chart choices are conditioned on field type and on the "
-                 "censoring/missing exposure listed above._\n")
-
-    schema = sc_deliverables.database_schema(result)
-    lines.append("\n## Load schema (portable DDL)\n")
-    for tbl in schema["tables"]:
-        lines.append("\n```sql\n%s\n```\n" % tbl["ddl"])
-
     os.makedirs(output_dir, exist_ok=True)
     with open(os.path.join(output_dir, "REPORT.md"), "w", encoding="utf-8") as fh:
         fh.writelines(lines)
@@ -401,14 +296,6 @@ def cmd_prepare(args):
                     {"flags": result["qc_flags"]})
         _write_json(os.path.join(args.work, "issues.json"), result["issues"])
         _write_json(os.path.join(args.work, "policy.json"), result["policy"])
-        _write_json(os.path.join(args.work, "statistical_assumptions.json"),
-                    sc_deliverables.statistical_assumptions(result))
-        _write_json(os.path.join(args.work, "figure_plan.json"),
-                    sc_deliverables.figure_plan(result))
-        _write_json(os.path.join(args.work, "database_schema.json"),
-                    sc_deliverables.database_schema(result))
-        _write_json(os.path.join(args.work, "code_record.json"),
-                    sc_deliverables.code_record(result, VERSION))
         if not os.path.isfile(os.path.join(args.work, "decisions.json")):
             _write_json(os.path.join(args.work, "decisions.json"), {
                 "_explain": ("Optional author overrides. Edit only values you can "
@@ -512,10 +399,6 @@ def cmd_validate(args):
         os.makedirs(os.path.join(args.output, "evidence"), exist_ok=True)
         _write_json(os.path.join(args.output, "evidence", "validation.json"),
                     report)
-        # Re-seal the manifest so the advisory receipt is covered too.
-        if os.path.isdir(args.output):
-            _write_json(os.path.join(args.output, "MANIFEST.json"),
-                        _manifest(args.output))
     print(json.dumps(report, ensure_ascii=False, indent=2, default=str))
     return 0
 

@@ -44,15 +44,6 @@ the explicit cleaning workorder, then performs all five required cleanings:
 - **quality report**: a field-level report whose counts are recomputed from the
   delivered rows; `validate` re-derives them and reports any disagreement.
 
-Beyond the table, four review artefacts make the result feed-forward:
-`statistical_assumptions.json` states, per field, which descriptive statistics
-the cleaned cells support (a censored field never claims `mean`/`sd`, and
-population inference is never claimed for an aggregate transcription),
-`figure_plan.json` records which chart is defensible and what it depends on,
-`database_schema.json` is a portable DDL for loading the table, and
-`code_record.json` pins the scripts and version. All four are derived from the
-delivered rows and cannot disagree with the field report.
-
 `result.json` keeps the exact `case_id` and every field of the case's own
 `output_contract` (json-schema, array-schema, fields-dict, field-list, flat or
 prose). An unpopulatable required field stays `null` with
@@ -79,7 +70,7 @@ the supplied fixture:
 | report | prose | 8 counts/field recomputed; `validate` re-derives and reports drift |
 | ambiguity | silently guessed | `AMBIGUOUS_*` disclosure with the applied reading |
 
-Verified locally (see `VALIDATION.md`): 81/81 behaviour checks, resource guard
+Verified locally (see `VALIDATION.md`): 73/73 behaviour checks, resource guard
 completing a 10-file / 25 000-row corpus at ≈65 MB peak RSS in ≈2 s under a
 200 MB / 30 s budget, package validator clean, and a `validate` pass that proves
 report↔table equality, conversion provenance, no imputation and byte-identical

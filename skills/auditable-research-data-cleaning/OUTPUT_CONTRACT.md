@@ -21,10 +21,6 @@ Standard artifacts (always written, regardless of contract):
 | `unit_conversions.json` | each conversion with original value, factor, rule source |
 | `qc_report.json` | QC flags with bound, violation and action |
 | `issues.json` | disclosures, policy conflicts and gaps, each with `kind` |
-| `statistical_assumptions.json` | per-field downstream-statistics assumptions (usable/censored/missing counts, supported and unsupported statistics) |
-| `figure_plan.json` | per-field chart selection with rationale, alternatives and data dependencies |
-| `database_schema.json` | portable DDL for the cleaned table (types, units, declared bounds) |
-| `code_record.json` | scripts, sha256, version and phase commands |
 | `contract_mapping.json` | per-field route/type/presence receipt |
 | `evidence/inventory.json` | tables, columns, storage faults, issue count |
 | `evidence/raw_snapshot.json` | the untouched source rows |
@@ -112,8 +108,7 @@ outcome in one sentence (`REPORT.md`, `evidence/inventory.json`).
 ## 4. Contract routing
 
 A contract field name is resolved to a semantic route (ordered, specific-first:
-`case_id`, `statistical_assumptions`, `figure_plan`, `database_schema`,
-`code_record`, `cleaning_log`, `field_report`, `cleaned_table`, `duplicates`,
+`case_id`, `cleaning_log`, `field_report`, `cleaned_table`, `duplicates`,
 `unit_conversions`, `qc_report`, `issues`, `provenance`, `status`, `notes`,
 `refusals`/`gaps`). `notes` yields a factual narrative built from the computed
 counts. A name with no route still gets content when its declared type allows
@@ -122,28 +117,3 @@ one (`string` → the narrative, `array` → `[]`, `object` → `{}`) and is fla
 `null`. A structured payload under a declared `string` key is serialised to
 faithful JSON text rather than dropped. `contract_mapping.json` records route,
 declared type, presence, `best_effort` and `type_ok` for every field.
-
-The four added routes fill a field the task text names ("统计假设", "图表选择",
-"数据库字段", "代码运行") with a real computed payload instead of a best-effort
-empty container. They read the *already cleaned* result, never change a cleaned
-value and never affect `status`:
-
-- `statistical_assumptions` — per `table.field`: kind, point-observation count,
-  censored/missing/sentinel counts, missing rate, `applied_actions` +
-  `n_affected_actions` (处理动作与影响范围, aggregated from `cleaning_log`), the
-  assumptions a downstream analysis may rely on, and
-  `supported_statistics` / `unsupported_statistics`
-  (with a reason). A censored field never lists `mean` or `standard_deviation`
-  as supported; population inference is never supported by an aggregate
-  transcription.
-- `figure_plan` — per `table.field`: recommended chart, alternatives and
-  rationale chosen from the field type, plus `data_dependencies` (usable / total
-  rows, censoring) and mandatory annotations (mark censored limits, do not clip
-  retained outliers).
-- `database_schema` — a portable ANSI/SQLite DDL (`types`, `PRIMARY KEY`,
-  declared `CHECK` bounds, unit comment) for each cleaned table, plus a load note.
-- `code_record` — the Skill name/version, entry point, `scripts/*.py` sha256
-  list, the five phase commands and the self-check list.
-
-If a contract declares these as `array` instead of `object`, the payload is
-reshaped to a list of the per-table records (never nested twice).

@@ -27,10 +27,6 @@ supplies its value. First match wins:
 | route | payload | patterns |
 |---|---|---|
 | `case_id` | exact case id | `case_id`, `case`, `id` |
-| `statistical_assumptions` | per-field assumptions + supported/unsupported statistics | `statistic`, `assumption`, `hypothes`, `distribution`, `analysis*plan`, `downstream` |
-| `figure_plan` | per-field chart selection record | `figure`, `chart`, `plot`, `plotting`, `visual`, `graph` |
-| `database_schema` | portable DDL for the cleaned table | `database`, `sql`, `ddl`, `query`, `db*schema`, `table*schema`, `schema` |
-| `code_record` | scripts + version + phase commands | `code`, `script`, `execution`, `runtime`, `program` |
 | `cleaned_table` | analysis-ready rows | `clean`, `data`, `rows`, `records`, `table`, `dataset`, `processed` |
 | `field_report` | merged field-level counts | `field*report`, `quality*report`, `report`, `summary`, `quality` |
 | `cleaning_log` | one entry per operation | `clean*log`, `log`, `operations`, `actions`, `changes`, `audit` |
@@ -55,13 +51,6 @@ actually produced (tables, rows kept of raw, fields reported, duplicate groups,
 conversions, QC flags, resolved policy, issue codes, evidence files). Every
 number in it is read from the computed result — nothing is invented, and it is
 never a substitute for a scientific value.
-
-The four added routes supply the deliverables the task text names explicitly
-("统计假设", "图表选择", "数据库字段", "代码运行") with a real computed payload.
-They are derived from the already-cleaned result and never change a value or the
-status; a censored numeric field reports `mean`/`standard_deviation` as
-*unsupported* rather than refusing the whole field. If the contract types one as
-`array`, the payload becomes a list of the per-table records.
 
 A field with no matching route still gets content when its declared type allows
 one: `string` → the narrative, `array` → `[]`, `object` → `{}`, all flagged

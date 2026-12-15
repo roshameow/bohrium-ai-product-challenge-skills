@@ -32,13 +32,12 @@ python3 "$CLEAN" report   --output /tmp/clean-out
 
 The output directory then contains `result.json` (exact `case_id` and exactly the
 declared contract fields), the cleaned table, the field report, the cleaning log, the
-duplicate and conversion reports, the statistical-assumptions / figure-selection /
-database-schema / code-record artefacts, `issues.json`, `REPORT.md` and `evidence/`.
+duplicate and conversion reports, `issues.json`, `REPORT.md` and `evidence/`.
 
 ## Tests
 
 ```bash
-python3 tests/run_tests.py          # 81 behaviour checks
+python3 tests/run_tests.py          # 73 behaviour checks
 python3 tests/resource_guard.py     # 10-file corpus, ≈65 MB / ≈2 s
 python3 tests/validate_package.py   # packaging limits and hygiene
 ```
@@ -54,7 +53,6 @@ python3 tests/validate_package.py   # packaging limits and hygiene
 | `scripts/sc_discover.py` | case discovery (dictionary, rules, workorder, contract) |
 | `scripts/sc_engine.py` | the cleaning pipeline |
 | `scripts/sc_contract.py` | output-contract adaptation |
-| `scripts/sc_deliverables.py` | assumptions / figure-selection / DDL / code-record artefacts |
 | `references/` | normative rule sheets |
 | `examples/synthetic-cleaning/` | a fully synthetic end-to-end case |
 | `tests/` | behaviour suite, resource guard, package validator |

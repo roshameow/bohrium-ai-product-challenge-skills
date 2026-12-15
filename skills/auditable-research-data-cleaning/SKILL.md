@@ -69,8 +69,6 @@ Skill never substitutes its own schema and never fabricates a value.
 5. **Quality report** — a field-level report (present/missing/sentinel/censored/
    unparseable/out-of-range/converted counts, missing rate) is recomputed from
    the cleaned table, and `validate` re-derives it and reports any disagreement.
-   The four downstream-readiness artefacts above are generated from the same
-   delivered rows, so their counts cannot drift from the report.
 
 ## Protocol (inspect → prepare → [author] → finalize → validate → report)
 
@@ -101,28 +99,10 @@ python3 "$CLEAN" report --output /app/output
 `prepare`/`finalize` write `discovery.json`, `raw_snapshot.json`, `cleaned.json`,
 `cleaned_full.json`, `cleaning_log.json`, `field_report.json`, `duplicates.json`,
 `unit_conversions.json`, `qc_report.json`, `issues.json`, `policy.json`,
-`decisions.json`, `statistical_assumptions.json`, `figure_plan.json`,
-`database_schema.json`, `code_record.json` and `EVIDENCE_BRIEF.md` under
-`--work`, and `result.json`, `REPORT.md`, `MANIFEST.json` plus per-artifact JSON
-(including the four review artefacts) and `evidence/` under `--output`. The
-contract is authoritative for `result.json`; the other artifacts are the
-machine-readable cleaning log and provenance.
-
-### Downstream-readiness artefacts
-
-Four artefacts answer "what may the next analysis assume?" without changing a
-cleaned value or the status:
-
-| File | Content |
-|---|---|
-| `statistical_assumptions.json` | per `table.field`: kind, point-observation / censored / missing counts, missing rate, `applied_actions` + impact count, assumptions, and `supported_statistics` vs `unsupported_statistics` with reasons. A censored field never lists `mean`/`sd` as supported; population inference is never supported by an aggregate transcription. |
-| `figure_plan.json` | per `table.field`: recommended chart, alternatives, rationale from the field type, `data_dependencies` (usable / total, censored) and annotations (mark censored limits, do not clip retained outliers). |
-| `database_schema.json` | portable ANSI/SQLite DDL per cleaned table: SQL types, `PRIMARY KEY`, declared `CHECK` bounds, units, plus a load note. Internal `_`-keys are not columns. |
-| `code_record.json` | Skill name/version, entry point, `scripts/*.py` sha256, the five phase commands and the self-check list. |
-
-A contract field named like one of these (e.g. `statistical_assumptions`,
-`figures`, `database_fields`, `code_execution`) receives the computed payload
-instead of an empty container; see `references/contract-adaptation.md`.
+`decisions.json` and `EVIDENCE_BRIEF.md` under `--work`, and `result.json`,
+`REPORT.md`, `MANIFEST.json` plus per-artifact JSON and `evidence/` under
+`--output`. The contract is authoritative for `result.json`; the other
+artifacts are the machine-readable cleaning log and provenance.
 
 ## Input discovery (key-synonym search, with pointers)
 
