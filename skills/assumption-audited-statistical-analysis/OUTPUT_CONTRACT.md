@@ -135,116 +135,8 @@ If `case.json` declares no contract, the documented default shape is used: a fla
 object with `case_id`, `status`, `summary`, `descriptive_statistics`,
 `comparisons`, `effect_sizes`, `confidence_intervals`, `assumption_checks`,
 `multiplicity`, `cleaning`, `field_dictionary`, `dataset`, `figure_plan`,
-`reproducibility`, `interpretation`, `uncertainty`, `exceptions`,
-`needs_human_confirmation`, `input`, `sources`, `code`, `environment`.
-
-`reproducibility` also carries `engine`, `engine_version`, `dataset_status`,
-`input_files` (path/size/sha256 of every data file), `clean_table_sha256`,
-`reproduce_commands` (the exact four CLI invocations) and `figures`
-(`written` / `not_rendered`). The `quality_and_reproduction_evidence` block
-also includes the raw `dataset` snapshot record, `code` and `environment`
-(Python version, implementation, platform, seed, bootstrap).
-
-`analysis_result` carries the case's own identity and evidence pointers as well
-as the numbers, so a consumer of the declared contract still has them:
-
-```jsonc
-"analysis_result": {
-  "summary": "...", "status": "complete", "units": { "value": "mg" },
-  "descriptive_statistics": [...], "comparisons": [...],
-  "effect_sizes": [...], "confidence_intervals": [...],
-  "assumption_checks": [...], "multiplicity": {...},
-  "interpretation": [...], "uncertainty": [ {...} ],
-  "exceptions": { ... }, "needs_human_confirmation": [ {...} ],
-  "input": { "dataset_path": "...", "sha256": "...", "n_rows": 49, ... },
-  "sources": [ { "id": "c1", "spec_pointer": "/comparisons/0",
-                 "columns": ["biomarker", "arm"], "dataset_sha256": "...",
-                 "n_analysis_rows": 46, "evidence": [ ... ] } ]
-}
-```
-
-`input` is the **输入标识** (requested path, resolved path, sha256, bytes, rows,
-columns, status, error). `sources` is the **来源定位**: one entry per comparison
-with the `/comparisons/<i>` spec pointer it came from, the declared data
-columns, the dataset hash, the analysed row count and where the p value and the
-effect size are recorded. `uncertainty` is 不确定性 (one entry per comparison with
-the point estimate, the interval and the calibre of each). `exceptions` is the
-异常说明 block described below.
-
-### `exceptions`
-
-The anomaly note covers every class the task names; the keys are always present,
-so a zero count is visible instead of implied:
-
-```jsonc
-"exceptions": {
-  "warnings": [], "refusals": [], "refusal_reasons": [],
-  "missing_values": { "policy": "complete_case", "n_missing_cells": 2,
-                      "rows_removed": 2,
-                      "columns": [ { "column": "value", "n_missing": 1 } ] },
-  "outliers": { "policy": ["flag_only"], "rule": ["iqr"],
-                "columns": ["value"], "n_flagged": 3, "rows_changed": 0,
-                "detail": [ { ... } ] },
-  "duplicates": { "policy": ["drop_exact"], "key_columns": [["subject_id"]],
-                  "n_duplicate_rows": 1, "rows_removed": 1 },
-  "unexplained": [ { "what": "...", "why": "...", "where": "..." } ],
-  "needs_human_confirmation": [ { "what": "...", "why": "...",
-                                  "where": "...", "action": "..." } ],
-  "manual_review_required": true,
-  "source_notes": [ "..." ]
-}
-```
-
-- `missing_values`, `outliers` and `duplicates` restate the cleaning ledger with
-explicit counts per class and per column; nothing is imputed and no flagged value
-is deleted silently.
-- `failed_query` appears **only** when the source could not be read (missing file,
-unreadable table, failing SQL), with the status, the path, the table, the query
-and the exception text.
-- `unexplained` lists facts the engine cannot settle from the supplied material
-(a unit conflict, a comparison whose every candidate was rejected, an unreadable
-source).
-- `needs_human_confirmation` is 需要人工确认的环节: an undeclared unit on a continuous
-column, a test substitution forced by a failed assumption check, kept extreme
-values, a column above the missing ceiling, an undetermined practical
-importance, a spec/case_id disagreement or an unreadable source. Every item
-states `what`, `why`, `where` and the `action` a person must take. An addition
-to this list never changes `status`.
-
-### `cleaning.clean_table`
-
-The cleaned analysis table is written to `cleaned_data.csv` and recorded as:
-
-```jsonc
-"clean_table": {
-  "path": "cleaned_data.csv", "n_rows": 46, "n_columns": 9,
-  "columns": ["..."], "bytes": 4100, "sha256": "...",
-  "preview_rows": [ { "col": "value" } ],      // first three analysis rows
-  "note": "the analysis-ready rows after the declared cleaning rules; ..."
-}
-```
-`reproducibility.clean_table_sha256` repeats the hash, and
-`reproducibility.input_files` lists every supplied data file with its sha256.
-
-### `figure_plan`
-
-```jsonc
-"charts": [
-  { "id": "fig_y_by_g", "chart": "box_strip", "rationale": "...",
-    "x": "g", "y": "y", "levels": ["a", "b"], "units": "mg",
-    "rendered": true, "path": "figures/fig_y_by_g.svg", "bytes": 4595,
-    "sha256": "...", "n_observations": 46 }
-],
-"rendered_count": 7,
-"renderer": "dependency-free SVG (scripts/figures.py)",
-"rules": [ "...", ]
-```
-
-`rendered: false` carries `note` or `error` explaining why nothing was drawn.
-Charts are produced for the descriptive blocks and for every declared
-association, categorical, two-group, multi-group, paired, one-sample and
-proportion comparison.  Figures are rendered by default; `--no-figures` skips
-them but still writes `result.json`.
+`reproducibility`, `interpretation`, `uncertainty`, `exceptions`, `code`,
+`environment`.
 
 ### `analysis_log.json`
 
@@ -258,7 +150,7 @@ them but still writes `result.json`.
 ```
 
 Step names: `load_case`, `load_dataset`, `clean`, `descriptives`, `multiplicity`
-and `figures` (which also lists the charts that were not rendered and why). When a delimited source contained
+(and `figures` when `--write-figures` is used). When a delimited source contained
 `#` comment lines the `load_dataset` step also carries `comment_lines`, and
 `dataset.comment_lines` / `dataset.comments` record the count and the first five
 skipped lines. The log contains no timestamps or
@@ -267,9 +159,7 @@ absolute paths, so it is byte-stable.
 ### `REPORT.md`
 
 A human-readable rendering of the same numbers: status and reasons, the data
-hash, the cleaning ledger, an **Exceptions and human confirmation** section
-(unexplained facts and the `confirm:` items with the action each needs), the
-descriptive tables, per-comparison selection candidates with rejection reasons,
-statistics, adjusted p values, effect sizes, intervals and interpretations, the
-multiplicity families, the pairwise post hoc table, the figure paths and the
-reproducibility record with the reproduction commands.
+hash, the cleaning ledger, the descriptive tables, per-comparison selection
+candidates with rejection reasons, statistics, adjusted p values, effect sizes,
+intervals and interpretations, the multiplicity families, the figure plan and the
+reproducibility record.

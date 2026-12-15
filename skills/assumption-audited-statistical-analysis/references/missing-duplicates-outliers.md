@@ -49,8 +49,3 @@ Policies:
 A remove/winsorise policy on an outcome column is required to carry a rationale;
 the ledger records the bounds, the flagged count, examples, and how many rows
 changed. When IQR or MAD are zero, no value is flagged (and that is stated).
-
-The rule reads a column that stores "number + unit" text (`"25.27 MPa"`) through
-the same parse the statistics use, so an outlier rule declared on a
-unit-suffixed measurement is not silently a no-op; a value the strict numeric
-parse already accepts is used unchanged.

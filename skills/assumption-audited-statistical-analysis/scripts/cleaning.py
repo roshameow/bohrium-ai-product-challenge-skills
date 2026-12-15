@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import math
 
-from data_io import is_missing, split_number_unit, to_float
+from data_io import is_missing, to_float
 
 DEFAULT_IQR_K = 1.5
 DEFAULT_MAD_Z = 3.5
@@ -44,18 +44,9 @@ def quantile(sorted_values, q):
 
 
 def numeric_values(records, column):
-    """The numeric values of a column, including "25.27 MPa"-style entries.
-
-    The strict parse is tried first (so a value the cleaning ledger already
-    accepted is used unchanged); a value that only parses as "number + unit"
-    text is read through the same split the statistics use, so an outlier rule
-    declared on a unit-suffixed measurement is not silently a no-op.
-    """
     out = []
     for record in records:
         value = to_float(record.get(column))
-        if value is None and not is_missing(record.get(column)):
-            value = split_number_unit(record.get(column))[0]
         if value is not None:
             out.append(value)
     return out

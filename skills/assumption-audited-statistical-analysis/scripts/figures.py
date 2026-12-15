@@ -192,75 +192,6 @@ def grouped_bar_svg(table, row_labels, col_labels, xlabel=""):
     return _svg(width, height, "\n".join(body))
 
 
-def paired_slope_svg(pairs, left_label, right_label, unit=None):
-    """Paired before/after values: one line per subject, both points visible."""
-    width, height = 560, 420
-    x0, y0, x1, y1 = 130, 30, 430, 360
-    body = ["<rect x='0' y='0' width='%d' height='%d' fill='white'/>" % (width, height)]
-    clean = [(a, b) for a, b in pairs if a is not None and b is not None]
-    if not clean:
-        body.append("<text x='280' y='200' font-size='14' text-anchor='middle'>"
-                    "no paired observations</text>")
-        return _svg(width, height, "\n".join(body))
-    values = [v for pair in clean for v in pair]
-    lo, hi = min(values), max(values)
-    pad = (hi - lo) * 0.08 or 1.0
-    lo, hi = lo - pad, hi + pad
-    xl, xr = x0 + 30, x1 - 30
-    ylabel_left = left_label + ((" (%s)" % unit) if unit else "")
-    body.append("<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='#333'/>"
-                % (x0, y0, x0, y1))
-    body.append("<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='#333'/>"
-                % (x0, y0, x1, y0))
-    body.append("<line x1='%d' y1='%d' x2='%d' y2='%d' stroke='#333'/>"
-                % (xr, y0, xr, y1))
-    for a, b in clean:
-        ya = _scale(a, lo, hi, y1, y0)
-        yb = _scale(b, lo, hi, y1, y0)
-        direction = "#D55E00" if b > a else "#0072B2"
-        body.append("<line x1='%d' y1='%.1f' x2='%d' y2='%.1f' stroke='%s' "
-                    "stroke-opacity='0.45'/>" % (xl, ya, xr, yb, direction))
-        body.append("<circle cx='%d' cy='%.1f' r='2.4' fill='%s' "
-                    "fill-opacity='0.7'/>" % (xl, ya, direction))
-        body.append("<circle cx='%d' cy='%.1f' r='2.4' fill='%s' "
-                    "fill-opacity='0.7'/>" % (xr, yb, direction))
-    body.append("<text x='%d' y='%d' font-size='12' text-anchor='middle'>%s</text>"
-                % (xl, y1 + 26, _esc(left_label)))
-    body.append("<text x='%d' y='%d' font-size='12' text-anchor='middle'>%s</text>"
-                % (xr, y1 + 26, _esc(right_label)))
-    body.append("<text x='%d' y='%d' font-size='11' fill='#444'>n=%d pairs"
-                "</text>" % (x1 - 60, y0 + 14, len(clean)))
-    return _svg(width, height, "\n".join(body))
-
-
-def proportion_bar_svg(successes, failures, success_label, fail_label, unit=None):
-    """Successes versus failures against the declared null proportion."""
-    width, height = 520, 380
-    x0, y0, x1, y1 = 90, 40, 470, 320
-    body = ["<rect x='0' y='0' width='%d' height='%d' fill='white'/>" % (width, height)]
-    total = (successes or 0) + (failures or 0)
-    if total <= 0:
-        body.append("<text x='260' y='180' font-size='14' text-anchor='middle'>"
-                    "no observations</text>")
-        return _svg(width, height, "\n".join(body))
-    body += _axis(x0, y0, x0, y1, "outcome", "count")
-    bars = [(success_label, successes, "#009E73"),
-            (fail_label, failures, "#D55E00")]
-    slot = (x1 - x0) / 2.0
-    cmax = max(successes, failures) or 1
-    for i, (label, value, color) in enumerate(bars):
-        bar_h = _scale(value, 0, cmax, 0, y1 - y0)
-        cx = x0 + slot * (i + 0.5)
-        body.append("<rect x='%.1f' y='%.1f' width='%.1f' height='%.1f' fill='%s' "
-                    "fill-opacity='0.8' stroke='#333'/>"
-                    % (cx - slot * 0.3, y1 - bar_h, slot * 0.6, bar_h, color))
-        body.append("<text x='%.1f' y='%d' font-size='11' text-anchor='middle'>"
-                    "%s (%.4g)</text>" % (cx, y1 + 16, _esc(label), value))
-    body.append("<text x='%d' y='%d' font-size='11' fill='#444'>n=%d observations"
-                "</text>" % (x1 - 120, y0 + 14, total))
-    return _svg(width, height, "\n".join(body))
-
-
 def _fmt(value):
     if value is None:
         return "NA"
@@ -269,138 +200,55 @@ def _fmt(value):
     return str(value)
 
 
-def _records_for_chart(chart, records):
-    """Records the chart should show: the comparison's levels when declared."""
-    levels = chart.get("levels")
-    if not levels:
-        return records
-    wanted = {str(level) for level in levels}
-    return [record for record in records
-            if record.get(chart.get("x")) is not None
-            and str(record.get(chart.get("x"))) in wanted]
-
-
-def _count_obs(chart, records):
-    """How many observations the chart actually plotted."""
-    kind = chart.get("chart")
-    n = 0
-    for record in _records_for_chart(chart, records):
-        if kind == "box_strip":
-            ok = (record.get(chart["x"]) is not None
-                  and dio.to_number(record.get(chart["y"])) is not None)
-        elif kind == "scatter":
-            ok = (dio.to_number(record.get(chart["x"])) is not None
-                  and dio.to_number(record.get(chart["y"])) is not None)
-        elif kind == "histogram":
-            ok = dio.to_number(record.get(chart["x"])) is not None
-        elif kind == "paired_slope":
-            ok = (dio.to_number(record.get(chart["left"])) is not None
-                  and dio.to_number(record.get(chart["right"])) is not None)
-        elif kind == "grouped_bar":
-            ok = (record.get(chart["rows"]) is not None
-                  and record.get(chart["cols"]) is not None)
-        elif kind == "proportion_bar":
-            ok = record.get(chart["x"]) is not None
-        else:
-            return None
-        n += 1 if ok else 0
-    return n
-
-
-def render_svg(chart, records, comparisons):
-    """Return the SVG text for one chart, or ``None`` when it has no data."""
-    kind = chart.get("chart")
-    if kind == "box_strip":
-        grouped = {}
-        for record in _records_for_chart(chart, records):
-            label = record.get(chart["x"])
-            value = dio.to_number(record.get(chart["y"]))
-            if label is None or value is None:
-                continue
-            grouped.setdefault(str(label), []).append(value)
-        return box_strip_svg(grouped, chart["x"], chart["y"])
-    if kind == "scatter":
-        xs, ys = [], []
-        for record in records:
-            x = dio.to_number(record.get(chart["x"]))
-            y = dio.to_number(record.get(chart["y"]))
-            if x is not None and y is not None:
-                xs.append(x)
-                ys.append(y)
-        if not xs:
-            return None
-        return scatter_svg(xs, ys, chart["x"], chart["y"])
-    if kind == "histogram":
-        values = [dio.to_number(r.get(chart["x"])) for r in records]
-        values = [v for v in values if v is not None]
-        if not values:
-            return None
-        return histogram_svg(values, chart["x"])
-    if kind == "paired_slope":
-        pairs = [(dio.to_number(r.get(chart["left"])),
-                  dio.to_number(r.get(chart["right"]))) for r in records]
-        if not any(a is not None and b is not None for a, b in pairs):
-            return None
-        return paired_slope_svg(pairs, chart["left"], chart["right"], chart.get("units"))
-    if kind == "grouped_bar":
-        comp = next((c for c in comparisons
-                     if c.get("id") == chart.get("comparison_id", chart["id"])), None)
-        if not comp or "contingency_table" not in comp:
-            return None
-        table = comp["contingency_table"]
-        rows = sorted({str(r.get(comp.get("rows"))) for r in records
-                       if r.get(comp.get("rows")) is not None})
-        cols = sorted({str(r.get(comp.get("cols"))) for r in records
-                       if r.get(comp.get("cols")) is not None})
-        return grouped_bar_svg(table, rows, cols)
-    if kind == "proportion_bar":
-        comp = next((c for c in comparisons
-                     if c.get("id") == chart.get("comparison_id", chart["id"])), None)
-        if not comp:
-            return None
-        positive = comp.get("n_successes")
-        negative = comp.get("n_trials") - positive if positive is not None and comp.get("n_trials") is not None else None
-        if positive is None or negative is None:
-            return None
-        return proportion_bar_svg(positive, negative,
-                                  str(comp.get("success_value") or "success"),
-                                  "other")
-    return None
-
-
-def write_all(plan, records, comparisons, output_dir):
-    """Render every planned chart and return one record per written figure.
-
-    Rendering never raises: a chart that cannot be drawn is reported with
-    ``rendered: false`` and the reason, and the rest of the figures are still
-    written.  The returned records are attached to the figure plan so the
-    structured result states exactly which files exist.
-    """
+def write_all(substantive, records, spec, output_dir):
     figures_dir = os.path.join(output_dir, "figures")
     os.makedirs(figures_dir, exist_ok=True)
     written = []
+    plan = substantive.get("figure_plan", {}).get("charts", [])
     for chart in plan:
-        entry = {"id": chart.get("id"), "chart": chart.get("chart"),
-                 "n_observations": _count_obs(chart, records)}
         try:
-            svg = render_svg(chart, records, comparisons)
-        except Exception as exc:  # noqa: BLE001 - a figure must never break the report
-            entry["rendered"] = False
-            entry["error"] = "%s: %s" % (type(exc).__name__, exc)
-            written.append(entry)
+            if chart["chart"] == "box_strip":
+                grouped = {}
+                for record in records:
+                    label = record.get(chart["x"])
+                    value = dio.to_float(record.get(chart["y"]))
+                    if label is None or value is None:
+                        continue
+                    grouped.setdefault(str(label), []).append(value)
+                svg = box_strip_svg(grouped, chart["x"], chart["y"])
+            elif chart["chart"] == "scatter":
+                xs, ys = [], []
+                for record in records:
+                    x = dio.to_float(record.get(chart["x"]))
+                    y = dio.to_float(record.get(chart["y"]))
+                    if x is not None and y is not None:
+                        xs.append(x)
+                        ys.append(y)
+                if not xs:
+                    continue
+                svg = scatter_svg(xs, ys, chart["x"], chart["y"])
+            elif chart["chart"] == "histogram":
+                values = [dio.to_float(r.get(chart["x"])) for r in records]
+                values = [v for v in values if v is not None]
+                svg = histogram_svg(values, chart["x"])
+            elif chart["chart"] == "grouped_bar":
+                comp = next((c for c in substantive["comparisons"]
+                             if c.get("id") == chart.get("comparison_id",
+                                                         chart["id"])), None)
+                if not comp or "contingency_table" not in comp:
+                    continue
+                table = comp["contingency_table"]
+                rows = sorted({str(r.get(comp.get("rows"))) for r in records
+                               if r.get(comp.get("rows")) is not None})
+                cols = sorted({str(r.get(comp.get("cols"))) for r in records
+                               if r.get(comp.get("cols")) is not None})
+                svg = grouped_bar_svg(table, rows, cols)
+            else:
+                continue
+            path = os.path.join(figures_dir, chart["id"] + ".svg")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(svg)
+            written.append(chart["id"] + ".svg")
+        except Exception:  # noqa: BLE001 - a figure must never break the report
             continue
-        if svg is None:
-            entry["rendered"] = False
-            entry["note"] = "no plottable observations for this chart"
-            written.append(entry)
-            continue
-        path = os.path.join(figures_dir, chart["id"] + ".svg")
-        data = svg.encode("utf-8")
-        with open(path, "wb") as handle:
-            handle.write(data)
-        entry["rendered"] = True
-        entry["path"] = "figures/" + chart["id"] + ".svg"
-        entry["bytes"] = len(data)
-        entry["sha256"] = dio.sha256_bytes(data)
-        written.append(entry)
     return written

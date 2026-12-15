@@ -43,10 +43,6 @@ _UNIT_ALIASES = {
 }
 
 
-def sha256_bytes(data):
-    return hashlib.sha256(data).hexdigest()
-
-
 def sha256_file(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -97,30 +93,8 @@ def to_float(value):
     return None
 
 
-def to_number(value):
-    """Numeric value of a cell that may carry an inline unit ("12.5 mg").
-
-    ``to_float`` is deliberately strict: it is the rule the cleaning ledger uses
-    and it must not silently accept an unparsed string.  Plotting and per-row
-    rendering, however, need the same value the statistics already parsed, so
-    this helper accepts ``to_float`` first and then a number plus unit suffix,
-    and still returns ``None`` for a genuinely ambiguous string such as ``3,1``.
-    """
-    number = to_float(value)
-    if number is not None:
-        return number
-    number, _unit = split_number_unit(value)
-    return number
-
-
 def split_number_unit(value):
-    """Return ``(float, unit)`` when ``value`` is ``"12.5 mg"``-like.
-
-    A purely numeric tail is part of the number, never a unit label: without
-    this guard the last digit of a long decimal (``"42.27311808441355"``) is
-    read as the unit ``"5"``, which truncates the value and invents a unit
-    conflict in every purely numeric column.
-    """
+    """Return ``(float, unit)`` when ``value`` is ``"12.5 mg"``-like."""
     if is_missing(value) or isinstance(value, (int, float)):
         return None, None
     text = str(value).strip()
@@ -128,11 +102,8 @@ def split_number_unit(value):
                      text)
     if not match:
         return None, None
-    token = match.group(2)
-    if token.isdigit():
-        return to_float(text), None
     number = to_float(match.group(1))
-    unit = canonical_unit(token)
+    unit = canonical_unit(match.group(2))
     return number, unit
 
 

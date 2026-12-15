@@ -82,22 +82,7 @@ python3 scripts/stats.py validate --input demo --work /tmp/work --output /tmp/ou
 `result.json` keeps `case_id` `demo-001` and the declared fields
 `analysis_result` and `exceptions`, and adds the cleaning ledger, the field
 dictionary, the effect sizes, intervals, the multiplicity family, the figure plan
-and the reproducibility record used to recompute the numbers.  The run also
-writes `cleaned_data.csv` (the analysis rows, hash recorded in
-`cleaning.clean_table`) and `figures/fig_c1.svg` (the rendered box-strip of the
-two groups); `REPORT.md` names both.
-
-Inside `analysis_result` the same run records `input` (`data.csv`, its sha256,
-7 rows x 2 columns) and `sources[0]` pointing at `/comparisons/0` with the
-columns `value`, `arm`, the dataset hash, the 6 analysed rows and where the p
-value and the effect size are recorded.  `exceptions` states the anomaly counts
-explicitly instead of leaving them implied: `missing_values.n_missing_cells: 1`
-(column `value`, `rows_removed: 1`), `duplicates.n_duplicate_rows: 0`,
-`outliers.n_flagged: 0`, `unexplained: []` and
-`needs_human_confirmation: []` with `manual_review_required: false` — this
-fixture declares the unit `mg`, so nothing is left for a person to settle.  Had
-the unit been missing, the same list would name the column and ask for the unit
-rather than inventing one.
+and the reproducibility record used to recompute the numbers.
 
 The numbers above are illustrative only; run the commands on your own data to get
 real values.

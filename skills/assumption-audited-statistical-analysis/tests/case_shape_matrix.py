@@ -395,43 +395,6 @@ def shape_string_numbers_with_units():
               expect)
 
 
-def shape_content_completeness():
-    """A unit-suffixed outcome must still produce a real figure and a table."""
-    rows = [["%s mpa" % (20 + i), "a" if i < 10 else "b"] for i in range(20)]
-    spec = base_spec("data.csv", [{"id": "c", "design": "independent",
-                                   "outcome": "strength", "group": "g",
-                                   "test_candidates": ["mann_whitney"],
-                                   "multiplicity_family": "primary"}])
-    spec["descriptives"] = [{"id": "d", "column": "strength", "by": "g"}]
-    spec["units"] = {"strength": "MPa"}
-    spec["cleaning"] = {"missing": {"policy": "complete_case",
-                                    "columns": ["strength"]}}
-
-    def expect(name, result):
-        quality = result.get("quality_and_reproduction_evidence") or {}
-        plan = (quality.get("figure_plan") or result.get("figure_plan") or {})
-        charts = plan.get("charts") or []
-        check(len(charts) >= 1, "completeness: a chart is planned")
-        check(all(c.get("rendered") for c in charts),
-              "completeness: every chart is rendered")
-        check(all((c.get("n_observations") or 0) > 0 for c in charts),
-              "completeness: no empty figure for a unit-suffixed column")
-        clean = cleaning_of(result).get("clean_table") or {}
-        check(clean.get("n_rows") == 20, "completeness: cleaned table has the rows")
-        check(bool(clean.get("sha256")), "completeness: cleaned table is hashed")
-        rep = repro_of(result)
-        check("engine_version" in rep, "completeness: engine version recorded")
-        check(bool(rep.get("reproduce_commands")),
-              "completeness: reproduce commands recorded")
-        ar = result.get("analysis_result") or result
-        for entry in ar.get("confidence_intervals") or []:
-            check(entry.get("ci_95") not in (None, [None, None]),
-                  "completeness: interval on %s" % entry.get("id"))
-
-    run_shape("shape_completeness", {"data.csv": csv(rows, ["strength", "g"])},
-              spec, expect)
-
-
 def shape_unit_conflict():
     spec = None
 
@@ -698,7 +661,6 @@ SHAPES = [
     shape_contract_unmappable_keeps_analysis,
     shape_csv_comment_banner,
     shape_served_by_descriptives_only,
-    shape_content_completeness,
 ]
 
 

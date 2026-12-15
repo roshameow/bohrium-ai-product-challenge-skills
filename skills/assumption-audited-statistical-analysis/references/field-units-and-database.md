@@ -57,17 +57,6 @@ values (`12.5 mg`), a unit lifted from the header (`strength (MPa)`,
 `unit_conflict` and both units are listed. A missing unit is reported as
 `unknown`, never guessed.
 
-A purely numeric tail is part of the number, **not** a unit: the reader only
-treats a trailing token as a unit when it contains a non-digit character, so
-`42.27311808441355` stays one number with no unit instead of being truncated to
-`42.2731180844135` with the invented unit `"5"`. A digit that belongs to a real
-unit (`10 m2`, `5 cm3`) is kept. This is what makes a `unit_conflict` flag
-meaningful: with the old rule every long decimal column was reported as a
-conflict and every unit-less numeric column inherited a fabricated unit label.
-When a conflict or an undeclared unit remains, it is listed in
-`exceptions.unexplained` and `exceptions.needs_human_confirmation` so the
-reader is asked to supply the unit instead of being given a guess.
-
 Units stay attached to every reported statistic (descriptive tables, effect
 sizes, axis labels) so a reader can check the calibre.
 
