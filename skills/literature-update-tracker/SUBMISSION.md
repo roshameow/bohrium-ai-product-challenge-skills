@@ -55,10 +55,7 @@ python3 /skills/weekly-skill/scripts/tracker.py replay   --out-dir /app/output
 | 重试幂等 | 两阶段提交（staging → 产物 → 提升），提交令牌由"前状态摘要+窗口+输入指纹"决定；同令牌可恢复，异令牌废弃并报告 |
 | 提醒抑制 | 最低严重度、类型抑制、按作品冷却 + 严重度升级、窗口内抑制、摘要分块；`delivery_key` 内容化，重跑/重算不会二次推送 |
 | 证据账本 | 一份 JSONL 串起：窗口 → 材料与 SHA-256 → 定位 → 原始行哈希 → 归一化（含作者/期刊/年份）→ 身份判定 → 查询计划 id → 变更事件 → 提醒决策 → 投递 → 水位迁移 |
-| 候选与遗漏 | `candidates.json` 把每条被提供的记录列成可追溯候选集：处理结果（新作品/版本更新/已知/待复核/未投递/畸形）、窗口内排序、词面相关性依据、稳定去重键与角色、归一化明细、关系目标与证据指针；`uncertainty.omissions` 逐窗列出未成为变更的记录及原因，不把“未报告”说成“不相关” |
-| 去重与归一化账目 | 每条记录带 `dedup_key`（DOI→arXiv 基号→PMID→PMCID→标题/年/作者）；同窗同键的行分 `primary` / `duplicate_source` 并给出主行指针。`dedup_report.json` 逐窗列出每个重复组（含跨来源标记），`normalization_report.json` 逐窗记录标识符改写/拒收、缺失字段、标题键冲突与日期精度 |
-| 覆盖与差异 | `coverage_matrix.json` 逐窗×来源记录状态（ok/failed/empty/absent）与窗口连续性缺口，并声明召回不可由本地快照单独衡量；`diffs.json` 逐窗给出作品新增/更新、状态迁移与快照/去重键差异，任何增量可独立复算；`diff` 命令只读检索单窗增量 |
-| 撤稿/勘误登记 | `notices.json` 把撤稿/勘误通告挂到其声明的目标 DOI 与被影响作品状态（retracted/corrected），通告永不并入正文记录、也不当作新文章 |
+| 候选与遗漏 | `candidates.json` 把每条被提供的记录列成可追溯候选集：处理结果（新作品/版本更新/已知/待复核/未投递/畸形）、窗口内排序、词面相关性依据与证据指针；`uncertainty.omissions` 逐窗列出未成为变更的记录及原因，不把“未报告”说成“不相关” |
 | 契约适配 | 解析 JSON-Schema / `fields` / 纯字段表；保留精确 `case_id` 与字段名类型；`case_id` 与运行状态按运行时约定必出，嵌套必填和枚举均校验；无法支持的 `$ref`/组合 schema、非空必填映射、`additionalProperties:false` 下的必要键一律"报告不降级"：写进 `contract_mapping.json` 与 `uncertainty`，不编造内容、不把已产出的结果改成 partial |
 | 覆盖率声明 | 任何缺口（来源失败、材料未解析、窗口推导/断档、记录无时间）进入 `uncertainty.completeness`（`level: complete_with_gaps` + `gaps` 列表）与 `status_note`；`status` 只描述"是否产出了契约完整的结果"，不因缺口降级 |
 | 诚实边界 | 零网络、零密钥；只读组织方提供的本地快照；失败源不隐藏；空窗口 ≠ 世界上没有论文 |
@@ -76,22 +73,19 @@ Europe PMC / PubMed / arXiv / 本地导入批次均可识别，PDF/XML 等只登
 
 **能证明的（本地可复现）**
 
-- `tests/run_tests.py`：100 项确定性检查全部通过。覆盖半开边界（记录恰好落在 `end`
+- `tests/run_tests.py`：83 项确定性检查全部通过。覆盖半开边界（记录恰好落在 `end`
   只属于后一窗口）、预印本与期刊版合并为一个作品族、勘误/撤稿关系链、延迟入库
   标注为 backfill 而非新发表、失败源在缺口清单中显式列出而 `status` 仍为 complete、
   显式重试清除对应欠账且未来正常行不误标、空窗口提交、跨窗口水位、
   DOI/arXiv/PMID/PMCID/日期/标题归一、冲突 ID 阻止错误合并、严格契约
   （JSON-Schema/fields/枚举/额外字段/别名/报告不降级）、重跑为零投递、`validate` 通过、
   冻结窗口 `replay` 逐 id 一致、核心产物逐字节确定，以及无网络客户端/无字节码的静态断言。
-  其中 7 项（M12–M18）验证上一轮内容补全（查询计划 id、相关性依据、作者、
-  候选表、遗漏清单、摘要作者行、状态不变）；新增 M19–M29 验证本轮补全：
-  每条记录带稳定去重键与角色、跨来源重复行点名主行、逐窗归一化账目、
-  逐窗机器可读差异（作品新增/更新/状态迁移/去重键）、逐窗×来源覆盖矩阵与
-  连续性缺口、撤稿/勘误登记（目标 DOI 与被影响状态）、契约内 `deliverable_accounting`
-  与产物一致、`diff`/`replay` 两个只读检索/回放命令单窗与全量均可用，状态仍为 `complete`。
+  其中 7 项（M12–M18）专项验证本次内容补全：每条证据行都带可解析的查询计划 id、
+  相关性依据与非空元数据，变更事件带作者，`candidates.json` 覆盖全部被提供记录且
+  有排序，遗漏清单点名重复提供的跨窗记录，摘要渲染作者行，状态仍为 `complete`。
 - `tests/resource_guard.py`：在 10 文件真实形态语料（Crossref 300 条 + CSV 120 条 +
   JSON 导出 200 条 + 单条 preprint/EuropePMC/publisher/retry + 文本）上跑通
-  `run → validate → replay`，峰值内存 **126.8 MB**（上限 150 MB）、耗时 **1.4 s**，
+  `run → validate → replay`，峰值内存 **104.8 MB**（上限 150 MB）、耗时 **1.2 s**，
   远低于平台 900 s 预算。
 - `tests/validate_package.py`：包体约束（≤50 文件、≤500 KB/文件、≤2 MB、UTF-8、
   无符号链接、无字节码）、必需文件、SKILL.md frontmatter、Python 内存编译、行为套件、

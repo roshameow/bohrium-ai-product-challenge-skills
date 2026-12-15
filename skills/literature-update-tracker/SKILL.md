@@ -87,11 +87,6 @@ Lifecycle control uses the same state file:
 python3 /skills/weekly-skill/scripts/tracker.py status  --work-dir /app/work
 python3 /skills/weekly-skill/scripts/tracker.py pause   --work-dir /app/work --reason "operator pause"
 python3 /skills/weekly-skill/scripts/tracker.py resume  --work-dir /app/work
-
-# retrieve one increment (read-only) or prove a window from its frozen ledger
-python3 /skills/weekly-skill/scripts/tracker.py diff   --out-dir /app/output \
-  --window-id w_20260112T000000Z_20260119T000000Z
-python3 /skills/weekly-skill/scripts/tracker.py replay --out-dir /app/output
 ```
 
 A paused subscription consumes no window. A resumed one starts from the
@@ -106,13 +101,8 @@ committed watermark; it does not re-deliver what was already delivered.
 | `change_events.jsonl` | one row per change with timing, chain and sources |
 | `alert_decisions.jsonl` | every alert or suppression with reason code and rule id |
 | `delivery_log.jsonl` | deterministic delivery/digest records and idempotency flags |
-| `candidates.json` | the traceable candidate set + omission notes (disposition, rank, relevance, dedup key/role, normalization detail, relations, evidence pointer) |
-| `evidence_ledger.jsonl` | the replayable chain: material → record (authors, locator, query plan, dedup key, relations) → identity → event → alert → delivery |
-| `dedup_report.json` | per-window deduplication accounting: stable keys, duplicate rows, primary pointer, cross-source groups |
-| `normalization_report.json` | per-window normalization accounting: identifier coercions/rejections, missing fields, title-key collisions, date precision |
-| `coverage_matrix.json` | window × source coverage matrix with explicit continuity gaps and a recall caveat |
-| `diffs.json` | one machine-readable delta per window: works added/updated, status transitions, change events and the snapshot/dedup keys behind them |
-| `notices.json` | retraction/erratum register: each notice, its declared target and the affected work status |
+| `candidates.json` | the traceable candidate set + omission notes (disposition, rank, relevance, evidence pointer) |
+| `evidence_ledger.jsonl` | the replayable chain: material → record (authors, locator, query plan) → identity → event → alert → delivery |
 | `windows.json` | half-open windows, watermarks, gaps/overlaps, display timezone |
 | `source_checkpoints.json` | per-source per-window status and open backfill ranges |
 | `subscription_state.json` | committed tracking memory (works, watermarks, deliveries) |
@@ -155,15 +145,7 @@ committed watermark; it does not re-deliver what was already delivered.
    Every suppression keeps its evidence row.
 10. **Replay is first class.** `replay` recomputes a window from its frozen
     snapshot + pre-window state + policy and compares event ids, delivery ids,
-    ledger row ids and the resulting state digest with what was recorded. A
-    separate read-only `diff` command retrieves the same window's increment
-    without recomputing anything.
-11. **Accounting is explicit.** Every supplied row carries a stable `dedup_key`
-    and a `dedup_role` (`primary` / `duplicate_source`) plus its normalization
-    decisions; each window records a dedup group list, a coverage matrix
-    (window × source, with continuity gaps) and a machine-readable state diff,
-    so duplication, normalization and coverage can be audited independently of
-    the change events.
+    ledger row ids and the resulting state digest with what was recorded.
 
 ## Accepted input shapes
 
@@ -192,7 +174,6 @@ observed indexing instants and says so in the status.
 | `pause` / `resume` | lifecycle control with audit entries |
 | `validate` | check `result.json` against the real contract |
 | `replay` | recompute one window or all windows from frozen ledgers |
-| `diff` | read-only retrieval of one window's increment, or every window (`--window-id`, `--out`) |
 
 Useful `run` flags: `--max-windows N` (bounded batch), `--window-id ID`
 (single window), `--force-recompute` (re-derive a committed window and prove no

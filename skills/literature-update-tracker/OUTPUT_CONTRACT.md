@@ -274,21 +274,15 @@ venue, year, identifiers, instants, type/version), `identifier_ledger`,
 `field_states`, `window_membership` (`member`, `lookback_overlap`,
 `outside_window`, `malformed_member`, `retry_batch`), `identity`, `change_event`,
 `alert_decision`, `delivery`, `state_transition`, `malformed`, `missing_fields`,
-`relations`/`relation_targets` (declared correction/retraction/version links),
-`dedup` (`key`, `key_kind`, `role`, `duplicate_of`, `group_size`) and
-`relevance` (the lexical selection basis for the row).
+and `relevance` (the lexical selection basis for the row).
 
 ### 2.8 Candidate ledger and omission notes
 
 `candidates.json` (also `substantive_result.candidates`) is the screening view of
 the supplied snapshot. Each row has `window_id`, `ledger_row_id`, `source_id`,
 `locator`, `material`, `title`, `authors`, `venue`, `year`, `doi`, `arxiv`,
-`pmid`, `pmcid`, `published_at`, `published_precision`, `indexed_at`,
-`indexed_basis`, `publication_type`, `version_label`, `work_uid`, `event_ids`,
-`disposition`, `selection_basis`, `dedup_key`, `dedup_key_kind`, `dedup_role`,
-`duplicate_of`, `dedup_group_size`, `normalization` (doi/arxiv/author keys,
-identifier rules, rejected identifiers, field states), `relations`,
-`relation_targets`, `relevance`, `query_plan_id`, `evidence_pointer` and a
+`published_at`, `indexed_at`, `work_uid`, `event_ids`, `disposition`,
+`selection_basis`, `relevance`, `query_plan_id`, `evidence_pointer` and a
 per-window `rank`.
 
 `disposition` is one of the emitted event types (`new_work`,
@@ -304,43 +298,6 @@ evidence pointer. `uncertainty.relevance_basis` documents the lexical method and
 its limits. This is the "omission notes" the challenge asks for: an unreported
 row is never silently dropped and never claimed to be unrelated.
 
-### 2.8b Deduplication, normalization and coverage accounting
-
-`dedup_key` is a stable, reproducible key (`doi:`, `arxiv:`, `pmid:`, `pmcid:`,
-otherwise a title/year/author key). Rows that share one key inside one window
-are grouped; one is `primary` and the rest are `duplicate_source` with a
-`duplicate_of` pointer. `dedup_report.json` lists every group per window
-(`dedup_key`, `dedup_key_kind`, `group_size`, `cross_source`, `sources`,
-`primary`, `duplicates`) and the totals. Nothing is removed from the candidate
-set: the group is an audit trail, not a filter.
-
-`normalization_report.json` records, per window, how the supplied metadata was
-normalized: identifier coercions, rejected identifiers (with raw value, rule and
-locator), missing-field counts, title-key collisions and publication-date
-precision. `coverage_matrix.json` records window × source status
-(`ok`, `failed`, `empty`, `absent_in_window`, `supplied_no_in_window_rows`),
-records supplied/in-window, the source's material relpaths and window-to-window
-continuity (`previous_window_end`, `gap_seconds`, `contiguous`), plus an explicit
-`recall_caveat` (recall cannot be measured from a supplied snapshot alone).
-
-`notices.json` is the retraction/erratum register: each notice's type, title,
-DOI, declared `target_dois`, the affected `work_uid`, the affected work status
-(`retracted` / `corrected`) and its alert decision.
-
-### 2.8c Machine-readable window diffs
-
-`diffs.json` carries one delta per committed window: `works_added`,
-`works_updated` (with `status_before`/`status_after` and new node
-fingerprints), `works_unchanged`, `status_transitions`, the change `events`,
-watermark and state-version before/after, and the snapshot membership
-(`records_supplied`/`in_window`/`lookback_only`/`outside_window`/`malformed`)
-with the `new_dedup_keys` and `re_supplied_dedup_keys`. It lets any increment be
-recomputed and compared without re-deriving the whole history.
-
-A compact projection of all four reports is carried in
-`result.json`/`substantive_result.uncertainty.deliverable_accounting`, so the
-accounting is visible even when the case contract declares only `uncertainty`.
-
 ### 2.9 Companion artifacts
 
 | File | Needed for |
@@ -349,12 +306,7 @@ accounting is visible even when the case contract declares only `uncertainty`.
 | `windows.json` | window ledger + `half_open: true` + `display_timezone` |
 | `source_checkpoints.json` | per-source failures and queued ranges |
 | `coverage_and_failures.json` | coverage statement, sources, uncertainty, counts |
-| `candidates.json` | the traceable candidate set + omission notes + dedup/normalization detail |
-| `dedup_report.json` | per-window deduplication groups (key, primary, duplicates, cross-source) |
-| `normalization_report.json` | per-window normalization accounting (coercions, rejections, missing fields, precision) |
-| `coverage_matrix.json` | window × source coverage matrix, continuity gaps, recall caveat |
-| `diffs.json` | machine-readable per-window state/snapshot delta |
-| `notices.json` | retraction/erratum register with declared targets and affected work status |
+| `candidates.json` | the traceable candidate set + omission notes |
 | `query_plans.json` | per-source descriptive plan, `executed_requests: 0`, plan ids used by evidence rows |
 | `materials.json` | every supplied file, checksum, status, warnings |
 | `contract_mapping.json` | field decisions, problems/advisories, runtime-required keys |

@@ -301,55 +301,6 @@ plan id, so the contract-shaped result alone is enough to review each candidate.
 No new status or exit-code gate is introduced: screening describes a produced
 deliverable, it never withholds one.
 
-## 10c. Deduplication, normalization and notice accounting
-
-Deduplication and normalization are computed once per window and reported three
-ways: inline on every evidence row and candidate, in dedicated artifacts, and in
-a compact projection inside `uncertainty.deliverable_accounting`.
-
-- `tracker.dedup_key_for` builds a stable key with the preference order
-  `doi:` → `arxiv:` (base, version dropped) → `pmid:` → `pmcid:` →
-  `title:<title_key>|year:<y>|author:<first author key>`. The key is a label, not
-  a filter.
-- `tracker.build_dedup_accounting` groups the rows of one window by that key.
-  The earliest-indexed row is `primary`; the others are `duplicate_source` with a
-  `duplicate_of` pointer to the primary and `cross_source: true` when the group
-  spans more than one source. Every group is written to `dedup_report.json`.
-  This makes a cross-source duplicate visible instead of merely counted.
-- `tracker.build_normalization_accounting` records, per window, identifier
-  coercions (only when the raw value actually differs from the normalized one),
-  rejected identifiers with their rule and locator, missing-field counts,
-  title-key collisions and publication-date precision. It is written to
-  `normalization_report.json`.
-- `tracker.build_notice_register` collects every row whose disposition is
-  `retraction` or `correction`, resolves the affected work from committed state
-  and reports the notice type, title, DOI, declared `target_dois`, affected work
-  status (`retracted` / `corrected`) and alert decision. It is written to
-  `notices.json`. A notice is never merged into the article record and never
-  counted as a new article.
-
-## 10d. Coverage matrix and machine-readable diffs
-
-- `tracker.build_coverage_matrix` emits `coverage_matrix.json`: for each window
-  and each requested/discovered source it records the checkpoint status
-  (`ok`, `failed`, `empty`, `absent_in_window`, `supplied_no_in_window_rows`),
-  records supplied and in-window, the source's material relpaths and the
-  window-to-window continuity (`previous_window_end`, `gap_seconds`,
-  `contiguous`). It states explicitly that recall cannot be measured from a
-  supplied snapshot alone.
-- `tracker.build_window_diff` emits one delta per committed window (also in
-  `diffs.json`): `works_added`, `works_updated` (with status before/after and new
-  node fingerprints), `works_unchanged`, `status_transitions`, change events,
-  watermark and state version before/after, and the snapshot membership with
-  `new_dedup_keys` and `re_supplied_dedup_keys`. This is the machine-readable
-  diff that lets any increment be recomputed and compared without re-deriving
-  the whole history. It is frozen per window in `ledger/<wid>/diff.json`.
-- `tracker.diff` command reads these artifacts back (`diff --out-dir ...
-  [--window-id ...]`) and returns a read-only increment view: events, works
-  added/updated, snapshot delta, candidate disposition counts and per-source
-  coverage for the selected window. It never recomputes state and never changes
-  a status.
-
 ## 11. State and two-phase commit
 
 State (`state/state.json`) holds: subscription spec, policy + digest, lifecycle,
@@ -390,7 +341,7 @@ open.
 
 `window.json`, `snapshot.json`, `state_before_full.json`, `events.json`,
 `decisions.json`, `deliveries.json`, `checkpoints.json`, `ledger_rows.jsonl`,
-`diff.json`, `bundle.json` (with per-artifact SHA-256).
+`bundle.json` (with per-artifact SHA-256).
 
 It re-runs `records_for_window → cluster_window → derive_events → decide_alerts →
 build_deliveries → build_ledger_rows → apply_window` with the recorded policy and

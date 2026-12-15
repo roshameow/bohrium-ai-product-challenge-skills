@@ -93,26 +93,11 @@ Start with `result.json` (contract) and `status.json` (state summary), then:
 2. `change_events.jsonl` — every event, including suppressed ones.
 3. `candidates.json` — the traceable candidate set: every supplied record with
    its disposition (reported change / already known / review / not delivered /
-   malformed), a per-window rank, the lexical relevance basis, a stable dedup
-   key and role, the normalization decisions and an evidence pointer.
-   `uncertainty.omissions` gives the per-window omission summary.
+   malformed), a per-window rank, the lexical relevance basis and an evidence
+   pointer. `uncertainty.omissions` gives the per-window omission summary.
 4. `evidence_ledger.jsonl` — join each record to material, locator, checksum,
-   authors, identity decision, query-plan id, dedup key, declared relations,
-   alert decision and delivery.
-5. `dedup_report.json` / `normalization_report.json` — per-window
-   deduplication groups and normalization accounting (identifier coercions and
-   rejections, missing fields, date precision).
-6. `diffs.json` / `coverage_matrix.json` / `notices.json` — the
-   machine-readable window delta, the window × source coverage matrix with
-   continuity gaps, and the retraction/erratum register with declared targets.
-7. `ledger/<window_id>/` — the frozen inputs that make replay possible.
-
-Retrieve one increment without recomputing anything:
-
-```bash
-python3 /skills/weekly-skill/scripts/tracker.py diff \
-  --out-dir /app/output --window-id w_20260112T000000Z_20260119T000000Z
-```
+   authors, identity decision, query-plan id, alert decision and delivery.
+5. `ledger/<window_id>/` — the frozen inputs that make replay possible.
 
 Replay a single window:
 
@@ -132,12 +117,10 @@ A mismatch is a real defect, not a warning to ignore.
 - **Membership uses an explicit indexing basis.** A record's own
   `indexed_at`/`imported_at` wins; otherwise the material's declared window or
   import time is used. `indexed_basis` names the rule.
-- **Deduplication is conservative and reported.** Shared persistent identifiers
-  merge; identical normalized title with author/year support merges; title
-  similarity alone only produces a review pair; corrections and retractions
-  remain separate records attached to the work by a declared relation. The
-  token `evidence_ledger.jsonl` records the dedup key and role for every row,
-  and `dedup_report.json` names each duplicate with its primary pointer.
+- **Deduplication is conservative.** Shared persistent identifiers merge;
+  identical normalized title with author/year support merges; title similarity
+  alone only produces a review pair; corrections and retractions remain separate
+  records attached to the work by a declared relation.
 - **Version chains stay visible.** `preprint v1 → v2 → published → correction →
   retraction` is emitted as ordered nodes and edges plus a `work_status`.
 - **Late indexing is labelled.** An old paper newly indexed becomes
@@ -154,10 +137,6 @@ A mismatch is a real defect, not a warning to ignore.
 - **Every decision is ledgered.** The evidence ledger row carries source,
   checksum, locator, raw hash, normalization, identity, event, alert and
   delivery references.
-- **Coverage and diffs are explicit.** `coverage_matrix.json` records window ×
-  source status and continuity gaps; `diffs.json` records each window's work
-  additions, status transitions and snapshot/dedup delta, so an increment can be
-  recomputed and audited independently.
 
 Details: `METHOD.md` (algorithm and every rule, with the normalization and
 source-profile reference tables in sections 16-17).
@@ -206,7 +185,7 @@ tests/        run_tests.py validate_package.py resource_guard.py
 ## Self-validation
 
 ```bash
-python3 tests/run_tests.py         # deterministic behaviour suite (100 checks)
+python3 tests/run_tests.py         # deterministic behaviour suite (83 checks)
 python3 tests/validate_package.py  # packaging limits and hygiene
 python3 tests/resource_guard.py    # 10-file corpus under a 150 MB / time cap
 ```
