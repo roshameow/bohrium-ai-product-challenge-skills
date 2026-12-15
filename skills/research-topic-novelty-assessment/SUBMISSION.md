@@ -60,17 +60,7 @@ The Skill turns `/input/case.json` plus its documents into
 9. **Keep gaps consistent with the matrix** — a "dimension not reported" gap is
    evaluated against the delivered comparison rows, so the result cannot
    contradict itself.
-10. **Publish the review surface** — `novelty_threats` ranks the nearest work
-    per claim with the reason; `search_trace` gives every query its provenance
-    and the passages it returns; `decision_thresholds` publishes every threshold
-    (marking a declared-but-unused one `applied: false`) and the rule table;
-    `counterfactuals` states the negative result with its denominators and the
-    condition that would flip a verdict; `coverage_accounting` reports every
-    ratio with its numerator and denominator; `proposal_evaluation` maps the
-    brief's sixteen scoring criteria onto locators and labels itself
-    self-assessed. `assess.py replay` recomputes the run and diffs it against
-    the stored result, so reproducibility is a check, not a claim.
-11. **Preserve the case contract** — every declared field and the `case_id`, with
+10. **Preserve the case contract** — every declared field and the `case_id`, with
     seven declaration shapes, bilingual synonyms and type coercion; an
     unmappable required field stays null, is declared, and (as before) leaves
     `status.state = "partial"`.
@@ -81,15 +71,13 @@ without editing.
 
 ## 好效果 / Evidence of effect
 
-- **Behaviour, not prose**: 397 behaviour checks, 29 adversarial checks and a
+- **Behaviour, not prose**: 340 behaviour checks, 29 adversarial checks and a
   22-shape matrix (213 checks) assert specific verdicts, refusals and locator
   integrity, including "empty corpus → refused", "single source → undetermined,
   never substantive", "negated mention is not coverage", "fabricated quote fails
   validation", and the new "9 sources / 10 declared records / declared protocol"
   case in which every declared record is located and every declared search
-  string is applied, plus the review-block suite that recomputes each threat
-  ranking, ratio and rule from the result it summarises and proves `replay`
-  detects a moved leaf.
+  string is applied.
 - **Auditability**: every evidence row is an exact substring of its source at a
   recorded offset; `validate` re-reads the files and rejects a one-character
   offset error. This is the part a base agent cannot do reliably: it cannot
@@ -109,10 +97,7 @@ without editing.
   synthetic declared-shape case the result carries 9 sources, 10 located
   records, 3 applied search strings with per-query coverage, 5 typed premises
   from grouped constraints, 8 comparison rows and the six content classes
-  reported present — all computed deterministically from the case files, plus
-  8 ranked per-claim novelty threats, 16 published scoring rows, a coverage
-  accounting table (10/10 records resolved, 8/9 sources compared, 24/40 matrix
-  cells reported) and a per-claim counterfactual.
+  reported present — all computed deterministically from the case files.
 
 The bundled synthetic fixture and its output excerpt are labelled as synthetic;
 no organizer case, hidden answer or scored result is included or claimed.

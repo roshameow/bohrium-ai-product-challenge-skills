@@ -810,10 +810,6 @@ def search_plan(case, spec, idea, claims, question):
         plan.setdefault("include", [])
         plan.setdefault("exclude", [])
         plan["source"] = "spec.json"
-        plan.setdefault(
-            "query_provenance",
-            [_provenance_row(q, "spec.json:search_plan", None, None)
-             for q in plan["queries"] if isinstance(q, str)])
         return plan
     plan = _engine_search_plan(idea, claims, question)
     protocol, protocol_path = declared_protocol(case)
@@ -822,40 +818,23 @@ def search_plan(case, spec, idea, claims, question):
     return plan
 
 
-def _provenance_row(query, origin, pointer, target_claim):
-    return {"query": query, "origin": origin, "pointer": pointer,
-            "target_claim": target_claim}
-
-
 def _engine_search_plan(idea, claims, question):
     queries = []
-    provenance = []
     if idea:
         queries.append(one_line(idea)[:240])
-        provenance.append(_provenance_row(queries[-1],
-                                          "engine:research_idea",
-                                          "$/research_idea", None))
     if question.get("testable_question"):
         queries.append(question["testable_question"][:240])
-        provenance.append(_provenance_row(queries[-1],
-                                          "engine:testable_question",
-                                          "$/research_question", None))
     for claim in claims[:5]:
         queries.append(claim["text"][:200])
-        provenance.append(_provenance_row(queries[-1], "engine:claim",
-                                          "$/claims", claim.get("claim_id")))
     terms = content_terms(" ".join([idea or ""] + [c["text"] for c in claims]),
                           limit=24)
     if terms:
         queries.append(" OR ".join(terms[:12]))
-        provenance.append(_provenance_row(queries[-1],
-                                          "engine:expansion_terms", None, None))
     include = []
     for claim in claims[:3]:
         include.extend(claim.get("elements", [])[:3])
     return {
         "queries": queries[:8],
-        "query_provenance": provenance[:8],
         "include": sorted(set(include))[:12],
         "exclude": [],
         "date_range": None,
@@ -993,23 +972,6 @@ def _apply_declared_protocol(plan, protocol, protocol_path):
         "exclude": "case-declared" if exclude else "none declared",
         "date_range": dates[0] if dates else "none declared",
     }
-    # Provenance: every applied query names where it came from, so the search
-    # trace is independently re-checkable rather than a bare string list.
-    provenance = []
-    for query in merged.get("queries", []):
-        if not isinstance(query, str):
-            continue
-        if query in [q for q in (queries or []) if isinstance(q, str)] and queries:
-            row = _provenance_row(query, "declared:search_protocol",
-                                  protocol_path, None)
-        else:
-            prior = next((p for p in plan.get("query_provenance", [])
-                          if p.get("query") == query), None)
-            row = (dict(prior) if prior else
-                   _provenance_row(query, "engine:augmentation",
-                                   protocol_path, None))
-        provenance.append(row)
-    merged["query_provenance"] = provenance
     merged["note"] = (
         "Offline retrieval over the supplied corpus only. The declared "
         "protocol is applied to this corpus; it is not a systematic database "

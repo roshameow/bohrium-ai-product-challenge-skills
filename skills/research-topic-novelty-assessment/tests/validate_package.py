@@ -105,7 +105,7 @@ def audit(root):
                                         % (module, name))
                     elif module not in STDLIB_OK and module not in (
                             "textutil", "lexicon", "sources", "decompose",
-                            "novelty", "feasibility", "contract", "review"):
+                            "novelty", "feasibility", "contract"):
                         problems.append("non-stdlib import %r in %s"
                                         % (module, name))
             try:
