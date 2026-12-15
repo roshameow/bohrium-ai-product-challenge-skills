@@ -118,10 +118,6 @@ python3 "$QA" finalize \
 python3 "$QA" validate --output /app/output
 ```
 
-`validate` only fails on structural breakage (missing/invalid `result.json`, no
-`case_id`, no `result` object, unknown status vocabulary). Citation and refusal
-completeness problems are printed as `warnings` and keep `valid: true`.
-
 Final outputs include:
 
 - `result.json` — original contract fields plus stable `result.library_qa` data;
@@ -129,21 +125,12 @@ Final outputs include:
 - `evidence/` — inventory, anchors, retrieval, validation;
 - `MANIFEST.json` — hashes of final artifacts.
 
-`finalize` completes best-effort. If an authored row or claim is imperfect — a
-stale anchor ID, a claim without an anchor, an undocumented refusal reason, a
-missing `missing`/`recovery_action` sentence, a duplicate row, or a detected
-question you did not answer — it keeps every usable piece of your answer, drops
-only the unusable fragment, and writes a non-blocking review note into
-`result.uncertainties` (`answer_review_note`, `question_not_addressed`) and into
-`evidence/validation.json.warnings`. The run still finishes `success` with exit
-code 0. Read the notes, fix what matters, and rerun `finalize` if you want the
-citation restored. Never lower the overall status yourself to hide a problem.
+Correct validation errors and rerun `finalize`. Never hide an invalid claim by changing the overall status to `partial`.
 
 ## Status policy
 
-- `success`: the best-effort deliverable is complete. Every detected question has an anchored answer or an honest `absent_in_library`/`out_of_scope` refusal, unrelated library gaps stay visible, and any remaining authored-answer imperfection is reported as a non-blocking review note.
-- `partial`: a requested answer is *blocked by the material itself* — access denied, scan without OCR, unsupported/encrypted format, or unresolved conflicting evidence. This is the only remaining downgrade, because the library really cannot support that answer.
-- Authored-answer imperfections never downgrade the whole case; they are recorded as notes so the reader still sees exactly what is weak.
+- `success`: every detected question has an anchored answer or an honest `absent_in_library`/`out_of_scope` refusal; unrelated library gaps remain visible but do not downgrade the entire case.
+- `partial`: a requested answer is blocked by access, scan/OCR, unsupported format, unresolved conflict, or authored validation error.
 - Never mark unread or unsupported material as completed.
 
 ## Supported inputs and limits

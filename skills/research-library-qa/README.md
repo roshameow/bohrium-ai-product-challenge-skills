@@ -30,8 +30,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py
 python3 scripts/library_qa.py audit-package .
 ```
 
-`scripts/library_qa.py validate` reports structural errors separately from content warnings, so inspecting a best-effort deliverable never turns it into a failure.
-
 The tests simulate three realistic official-case shapes:
 
 1. current vs superseded files, an exact duplicate, and cross-file synthesis;
@@ -42,9 +40,8 @@ The tests simulate three realistic official-case shapes:
 
 - SHA-256 equality is required for exact-copy grouping.
 - Filename version hints are labels only; precedence needs explicit evidence.
-- Every final claim should resolve to one or more indexed anchors; an anchor that does not resolve is dropped and reported as a non-blocking review note instead of failing the case.
-- Every refusal names the missing evidence and recovery action; a missing sentence is filled with a generic gap statement and reported as a note.
-- Content-level imperfections in authored answers are non-blocking notes (`result.uncertainties`, `evidence/validation.json.warnings`). Only material blocking gaps, such as an unreadable or scan-only source that a question depends on, produce an honest `partial`.
+- Every final claim must resolve to one or more indexed anchors.
+- Every refusal names the missing evidence and recovery action.
 - Unrelated unreadable/unsupported files remain visible as non-blocking uncertainties; only question-relevant blockers make the run partial.
 - `/input` is never modified and no network access is used.
 

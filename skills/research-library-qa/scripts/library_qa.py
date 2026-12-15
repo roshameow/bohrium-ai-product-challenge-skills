@@ -30,7 +30,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 
-VERSION = "2.1.0"
+VERSION = "2.0.0"
 TEXT_EXT = {".txt", ".md", ".rst", ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml", ".html", ".htm", ".xml", ".tex", ".log", ".unknownext"}
 OFFICE_EXT = {".docx", ".pptx", ".xlsx"}
 CONTROL_NAMES = {"case.json", "task.md", "resources.yaml"}
@@ -694,50 +694,32 @@ def finalize(args) -> int:
     rows = authored.get("answers") if isinstance(authored, dict) else authored
     if not isinstance(rows, list):
         raise SystemExit("answers file must contain an answers list")
-    # Best-effort completion policy: content-level imperfections in the
-    # Agent-authored answers are recorded as review notes and preserved, but
-    # they never downgrade a well-formed, best-effort answer to `partial` and
-    # never make this command exit non-zero. Only structural breakage (missing
-    # work index, non-list answers file) still stops the run.
-    notes, final_answers = [], []
+    errors, warnings, final_answers = [], [], []
     seen = set()
     refusal_reasons = {"absent_in_library", "unreadable_or_permission_blocked", "scan_or_ocr_required", "unparsed_format", "conflicting_evidence", "out_of_scope"}
-    default_missing = "The indexed library was checked and the supplied answer records no specific missing source."
-    default_recovery = "Provide the missing source or access, or narrow the question to indexed material."
-    for position, row in enumerate(rows, 1):
+    for row in rows:
         if not isinstance(row, dict):
-            notes.append(f"row {position}: answer row is not an object; kept out of the answer list")
+            errors.append("answer row is not an object")
             continue
         qid = str(row.get("question_id") or "")
         if not qid:
-            notes.append(f"row {position}: answer row has no question_id; kept out of the answer list")
+            errors.append("answer row missing question_id")
             continue
         if qid in seen:
-            notes.append(f"{qid}: duplicate answer row ignored; the first row for this question is kept")
+            errors.append(f"duplicate answer for {qid}")
             continue
         seen.add(qid)
         question = qmap.get(qid, {}).get("question") or str(row.get("question") or "")
         status = row.get("status") or row.get("answer_status")
-        raw_claims = row.get("claims")
-        if status not in {"answered", "refused"}:
-            notes.append(f"{qid}: status {status!r} is not answered/refused; recorded as answered from the supplied text")
-            status = "answered"
         if status == "refused":
             reason = str(row.get("reason") or (row.get("refusal") or {}).get("reason") or "")
-            if not reason:
-                reason = "absent_in_library"
-                notes.append(f"{qid}: refusal supplied no reason; recorded as absent_in_library")
-            elif reason not in refusal_reasons:
-                notes.append(f"{qid}: refusal reason {reason!r} is outside the documented set; recorded verbatim")
+            if reason not in refusal_reasons:
+                errors.append(f"{qid}: invalid refusal reason {reason!r}")
             refusal = row.get("refusal") if isinstance(row.get("refusal"), dict) else row
             missing = str(refusal.get("missing") or "").strip()
             recovery = str(refusal.get("recovery_action") or "").strip()
-            if not missing:
-                missing = default_missing
-                notes.append(f"{qid}: refusal supplied no missing-evidence text; a generic gap statement was recorded")
-            if not recovery:
-                recovery = default_recovery
-                notes.append(f"{qid}: refusal supplied no recovery_action; a generic recovery was recorded")
+            if not missing or not recovery:
+                errors.append(f"{qid}: refusal needs missing and recovery_action")
             packet = next((x for x in index["retrieval"] if x["question_id"] == qid), {})
             negative_evidence = []
             refusal_anchor_ids = refusal.get("anchor_ids") or []
@@ -746,63 +728,58 @@ def finalize(args) -> int:
             for aid in refusal_anchor_ids:
                 anchor = anchor_map.get(str(aid))
                 if not anchor:
-                    notes.append(f"{qid}: unknown refusal anchor {aid!r} dropped; the refusal text is kept")
+                    errors.append(f"{qid}: unknown refusal anchor {aid}")
                     continue
                 negative_evidence.append({"anchor_id": anchor["anchor_id"], "file": anchor["path"], "version": anchor["version_state"], "locator": anchor["locator"], "quote": anchor["quote"], "quote_sha256": anchor["quote_sha256"]})
             final_answers.append({"question_id": qid, "question": question, "status": "refused", "answer": None, "claims": [], "refusal": {"reason": reason, "missing": missing, "checked_scope": refusal.get("checked_scope") or ["all indexed files"], "query_terms": packet.get("query_terms", []), "negative_evidence": negative_evidence, "recovery_action": recovery}})
             continue
-        claims = raw_claims
+        if status != "answered":
+            errors.append(f"{qid}: status must be answered or refused")
+            continue
+        claims = row.get("claims")
         if not isinstance(claims, list) or not claims:
-            notes.append(f"{qid}: answered row has no claim objects; the answer text is kept without per-claim citations")
-            claims = []
+            errors.append(f"{qid}: answered row needs claims")
+            continue
         checked_claims = []
         for i, claim in enumerate(claims, 1):
-            if not isinstance(claim, dict):
-                notes.append(f"{qid} claim {i}: claim is not an object; dropped from the answer")
-                continue
-            text = clean_text(str(claim.get("text") or ""))
-            ids = claim.get("anchor_ids") or claim.get("evidence") or []
+            text = clean_text(str(claim.get("text") or "")) if isinstance(claim, dict) else ""
+            ids = claim.get("anchor_ids") or claim.get("evidence") or [] if isinstance(claim, dict) else []
             if isinstance(ids, str):
                 ids = [ids]
             if not text:
-                notes.append(f"{qid} claim {i}: claim has no text; dropped from the answer")
-                continue
+                errors.append(f"{qid} claim {i}: missing text")
             if not ids:
-                notes.append(f"{qid} claim {i}: claim cites no anchor; kept with an empty citation list")
+                errors.append(f"{qid} claim {i}: every claim needs at least one anchor")
             citations = []
             for aid in ids:
                 anchor = anchor_map.get(str(aid))
                 if not anchor:
-                    notes.append(f"{qid} claim {i}: unknown anchor {aid!r} dropped; remaining citations are kept")
+                    errors.append(f"{qid} claim {i}: unknown anchor {aid}")
                     continue
                 citations.append({"anchor_id": anchor["anchor_id"], "file": anchor["path"], "version": anchor["version_state"], "locator": anchor["locator"], "quote": anchor["quote"], "quote_sha256": anchor["quote_sha256"], "extraction": anchor["extraction"]})
             checked_claims.append({"claim_id": f"{qid}-C{i}", "text": text, "citations": citations, "confidence": claim.get("confidence", "high" if citations else "low"), "version_note": claim.get("version_note")})
         answer_text = clean_text(str(row.get("answer") or " ".join(c["text"] for c in checked_claims)))
         limitations = row.get("limitations") if isinstance(row.get("limitations"), list) else []
         final_answers.append({"question_id": qid, "question": question, "status": "answered", "answer": answer_text, "claims": checked_claims, "limitations": limitations})
-    unaddressed = [{"question_id": qid, "question": q.get("question"), "source": q.get("source")} for qid, q in qmap.items() if qid not in seen]
-    for item in unaddressed:
-        notes.append(f"{item['question_id']}: the supplied answers do not address this detected question; recorded as an open item")
+    for qid in qmap:
+        if qid not in seen:
+            errors.append(f"missing answer or refusal for {qid}")
     if not qmap and not final_answers:
-        notes.append("no questions were detected and no answer rows were supplied; the result reports the indexed library only")
+        errors.append("no questions and no Agent-authored answer rows")
 
     blocking_refusals = [a for a in final_answers if a["status"] == "refused" and a["refusal"]["reason"] in {"unreadable_or_permission_blocked", "scan_or_ocr_required", "unparsed_format", "conflicting_evidence"}]
-    state = "partial" if blocking_refusals else "success"
-    message = (f"Completed {len(final_answers)} question(s) with per-claim source anchors." if state == "success" else f"Usable partial result: {len(blocking_refusals)} evidence-blocked refusal(s).")
+    state = "partial" if errors or blocking_refusals else "success"
+    message = (f"Completed {len(final_answers)} question(s) with per-claim source anchors." if state == "success" else f"Usable partial result: {len(errors)} validation error(s), {len(blocking_refusals)} evidence-blocked refusal(s).")
     status_obj = {"state": state, "message": message}
-    uncertainties = [{"type": "answer_review_note", "detail": n, "blocking": False, "recovery_action": "Optionally tighten answers.json and rerun finalize; the deliverable is already complete."} for n in notes]
-    uncertainties += [{"type": "question_not_addressed", "question_id": item["question_id"], "question": item["question"], "source": item["source"], "blocking": False, "recovery_action": "Answer this question from the supplied anchors, or record an explicit refusal in answers.json."} for item in unaddressed]
+    uncertainties = [{"type": "validation_error", "detail": e, "recovery_action": "Correct answers.json and rerun finalize."} for e in errors]
     uncertainties += [{"type": "evidence_blocked_refusal", "question_id": a["question_id"], "reason": a["refusal"]["reason"], "recovery_action": a["refusal"]["recovery_action"]} for a in blocking_refusals]
     # Non-blocking library gaps stay visible without automatically downgrading a completed case.
     for gap in index["coverage"]["gaps"]:
         uncertainties.append({"type": "library_gap", "path": gap["path"], "issue": gap["status"], "recovery_action": gap.get("recovery_action"), "blocking": False})
-    finalize_op = {"action": "finalize", "answers": len(final_answers), "claims": sum(len(a.get("claims", [])) for a in final_answers), "validation_errors": 0, "input_modified": False}
-    if notes:
-        finalize_op["review_notes"] = len(notes)
-    operations = [{"action": "prepare", "tool_version": VERSION, "input_modified": False}, finalize_op]
+    operations = [{"action": "prepare", "tool_version": VERSION, "input_modified": False}, {"action": "finalize", "answers": len(final_answers), "claims": sum(len(a.get("claims", [])) for a in final_answers), "validation_errors": len(errors), "input_modified": False}]
     result = compose_result(case, index, final_answers, status_obj, uncertainties, operations)
     write_json(output / "result.json", result)
-    write_json(output / "evidence" / "validation.json", {"state": state, "errors": [], "warnings": notes, "answer_count": len(final_answers), "claim_count": sum(len(a.get("claims", [])) for a in final_answers)})
+    write_json(output / "evidence" / "validation.json", {"state": state, "errors": errors, "warnings": warnings, "answer_count": len(final_answers), "claim_count": sum(len(a.get("claims", [])) for a in final_answers)})
 
     md = ["# Source-linked answers", "", f"Status: **{state}** — {message}", ""]
     for answer in final_answers:
@@ -822,29 +799,20 @@ def finalize(args) -> int:
             for limitation in answer.get("limitations", []):
                 md.append(f"- **Limit:** {limitation}")
             md.append("")
-    if notes:
-        md += ["## Review notes (non-blocking)", ""] + [f"- {n}" for n in notes] + [""]
     (output / "ANSWER.md").write_text("\n".join(md).strip() + "\n", encoding="utf-8")
     manifest = []
     for path in sorted(p for p in output.rglob("*") if p.is_file() and p.name != "MANIFEST.json"):
         data = path.read_bytes()
         manifest.append({"path": path.relative_to(output).as_posix(), "bytes": len(data), "sha256": sha256_bytes(data)})
     write_json(output / "MANIFEST.json", {"schema": "lean-library-qa-manifest-1", "tool_version": VERSION, "case_id": index["case_id"], "input_modified": False, "files": manifest})
-    print(json.dumps({"status": state, "errors": [], "notes": len(notes), "answers": len(final_answers), "result": str(output / "result.json"), "human_answer": str(output / "ANSWER.md")}, ensure_ascii=False, indent=2))
-    return 0
+    print(json.dumps({"status": state, "errors": errors, "answers": len(final_answers), "result": str(output / "result.json"), "human_answer": str(output / "ANSWER.md")}, ensure_ascii=False, indent=2))
+    return 0 if not errors else 2
 
 
 def validate(args) -> int:
-    """Structural check of the delivered result.
-
-    Only structural breakage (unreadable/absent result, missing case_id, absent
-    result object, unknown status vocabulary) is fatal. Evidence-quality gaps in
-    Agent-authored content are reported as warnings so that inspecting a
-    best-effort deliverable never turns it into a failure.
-    """
     output = Path(args.output)
     result = load_json(output / "result.json")
-    errors, warnings = [], []
+    errors = []
     if not isinstance(result, dict):
         errors.append("result.json missing or invalid")
     else:
@@ -860,18 +828,18 @@ def validate(args) -> int:
             if answer.get("status") == "answered":
                 for claim in answer.get("claims", []):
                     if not claim.get("citations"):
-                        warnings.append(f"{answer.get('question_id')} claim lacks citations")
+                        errors.append(f"{answer.get('question_id')} claim lacks citations")
                     for cit in claim.get("citations", []):
                         if not all(cit.get(k) is not None for k in ("file", "version", "locator", "quote", "quote_sha256")):
-                            warnings.append(f"incomplete citation in {answer.get('question_id')}")
+                            errors.append(f"incomplete citation in {answer.get('question_id')}")
             elif answer.get("status") == "refused":
                 refusal = answer.get("refusal") or {}
                 if not refusal.get("reason") or not refusal.get("missing") or not refusal.get("recovery_action"):
-                    warnings.append(f"incomplete refusal in {answer.get('question_id')}")
+                    errors.append(f"incomplete refusal in {answer.get('question_id')}")
                 for cit in refusal.get("negative_evidence", []):
                     if not all(cit.get(k) is not None for k in ("file", "version", "locator", "quote", "quote_sha256")):
-                        warnings.append(f"incomplete refusal citation in {answer.get('question_id')}")
-    summary = {"valid": not errors, "errors": errors, "warnings": warnings}
+                        errors.append(f"incomplete refusal citation in {answer.get('question_id')}")
+    summary = {"valid": not errors, "errors": errors}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if not errors else 2
 
