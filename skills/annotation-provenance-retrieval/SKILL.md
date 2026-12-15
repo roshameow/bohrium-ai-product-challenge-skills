@@ -36,13 +36,9 @@ actual supplied materials; a filename or a domain label is not evidence.
 | Determinism | byte-identical anchors/index for identical input |
 
 `/app/output/result.json` keeps the exact `case_id` and **every field of the
-real `output_contract`**. A required contract field whose *name* the run cannot
-route is filled with the best faithful content for its declared type (a factual
-sentence built from the computed counts, `[]`, or an `available: false` object)
-and listed in `validation.best_effort_fields`; only a declared
-`number`/`integer`/`boolean` with no honest value stays `null` and forces
-`partial`, instead of invention. Read the actual `/input/case.json`; never
-assume content from a label.
+real `output_contract`**. A required contract field that no evidence can
+populate stays `null` and forces `partial` instead of invention. Read the actual
+`/input/case.json`; never assume content from a label.
 
 ## Supported carriers
 
@@ -105,40 +101,20 @@ python3 "$ANN" prepare --input /input --work /app/work/annotations --output /app
 # 3. build the index, links and the contract-adapted result
 python3 "$ANN" finalize --input /input --work /app/work/annotations --output /app/output
 
-# 4. re-resolve every claim against a real anchor; report findings, exit 0
+# 4. re-resolve every claim against a real anchor and fail closed
 python3 "$ANN" validate --input /input --work /app/work/annotations --output /app/output
 
 # 5. query the machine-readable index and save a receipt
 python3 "$ANN" retrieve --index /app/output/index.json \
   --query "ACTUAL TERMS" --field all --out /app/output/query-q1.json
-#    --field is one of all text topic tag entity source time author type
-#    colour colour_label page; use --match all to suppress an `any` false hit
 ```
 
-`prepare` writes `inventory.json` (files, duplicates and the **directory
-hierarchy**), `anchors.jsonl`, `documents.json`, `file_metadata.json`,
+`prepare` writes `inventory.json`, `anchors.jsonl`, `documents.json`,
 `operations.json`, `questions.json`, `legend.json`, the three authoring
 scaffolds, an `EVIDENCE_BRIEF.md`, and an early `partial` `result.json`.
 `finalize` writes `result.json`, `index.json`/`index.jsonl`,
 `annotations.jsonl`, `notes.jsonl`, `links.json`, `ANNOTATIONS.md`, `NOTES.md`,
-`REPORT.md`, `MANIFEST.json` and `evidence/` (including
-`evidence/file_metadata.json`, `evidence/change_log.json` and
-`evidence/relation_candidates.json`).
-
-### Declared deliverables (computed, not authored)
-
-| The task asks for | Where it is delivered |
-|---|---|
-| 目录层级 directory hierarchy | `inventory.directories` (parent, depth, files, bytes, carriers) |
-| 元数据字段 metadata fields | `evidence/file_metadata.json` (PDF `/Info`, OOXML core props, HTML head, sidecar top level, text front matter) |
-| 哈希/来源/权限/变更/日志 | `inventory`, `evidence/inventory.json`, `operations.jsonl`, and `evidence/change_log.json` (engine + input hashes and the authored-vs-scaffold diff) |
-| 关联 with over-connection control | `relations` (authored, with basis) plus `evidence/relation_candidates.json` (≥2 shared facets required; single-facet pairs counted as suppressed) |
-| 按主题/标签/实体/来源/时间检索 | `index.json` vocabulary + `retrieve --field topic|tag|entity|source|time|author` |
-| 召回不足与误召回处置 | every receipt carries `recall_caveat`, `precision_note` and `zero_hit_meaning` |
-
-These are content, not gates: a missing one is reported in
-`evidence/validation.json` → `deliverable_audit` and `REPORT.md`; it never
-changes `status`.
+`REPORT.md`, `MANIFEST.json` and `evidence/`.
 
 ## Hard rules
 
@@ -147,9 +123,8 @@ changes `status`.
 2. Preserve every original `output_contract` field and the exact `case_id`.
    Never substitute this Skill's schema for the case's.
 3. Every note must cite at least one real `anchor_id`. A note with no anchor,
-   or an excerpt that is not a real substring of the anchor's extracted text, is
-   delivered with its defect named in `validation` / `evidence_matrix.jsonl`
-   and repeated in `REPORT.md`; it is never silently dropped or rewritten.
+   or an excerpt that is not a real substring of the anchor's extracted text,
+   fails validation.
 4. A locator that cannot be resolved stays `null` with an uncertainty record.
    The engine never fabricates a page, a coordinate or a passage.
 5. Keep `highlight`, `underline`, `strikeout`, `squiggly`, `sticky_note`,
@@ -166,19 +141,15 @@ changes `status`.
 
 ## Status policy
 
-- `complete` — the deliverable is produced in full; every disclosure (an
-  unresolved note reference, an unverified excerpt, an open identity conflict,
-  a defaulted refusal field, a best-effort contract field) is stated in
-  `validation` and `evidence/evidence_matrix.jsonl`.
-- `partial` — nothing decision-useful could be produced: no anchor was
-  extracted from the supplied material, or a required numeric/boolean contract
-  field has no honest value.
+- `complete` — anchors extracted, every authored note resolves, every excerpt
+  verifies, and `validate` reports no problem.
+- `partial` — a file/carrier is unreadable or unsupported, a note cites a
+  missing anchor or an unverified excerpt, an identity conflict is open, or a
+  required contract field could not be mapped.
 - `failed` — no decision-useful result can be produced.
 
 A refusal is not a failure: a well-scoped refusal keeps `complete` when the
-question genuinely lies outside the supplied anchors. A produced deliverable is
-always returned with its defects attached, rather than withheld: the reader gets
-the artifact *and* the defect.
+question genuinely lies outside the supplied anchors.
 
 ## Failure policy (short form)
 
@@ -190,8 +161,8 @@ the artifact *and* the defect.
 | Sidecar page basis unknown | value copied, `page_numbering_basis_unverified` |
 | Duplicate download | SHA-256 duplicate group; no merge, no deletion |
 | Conflicting identity | reported conflict; claim stays unsupported |
-| Fabricated excerpt | validation finding; the note keeps the excerpt and `_anchor_verdict = unverified_excerpt`; `status` stays `complete`; `validate` exits 0 |
-| Empty or malformed input | no traceback; honest `partial` with every artifact still written |
+| Fabricated excerpt | validation error; `status = partial`; `validate` exits non-zero |
+| Empty or malformed input | fails closed without a traceback; honest `partial` |
 | Huge sidecar / PDF over the memory budget | extraction stops at the cap; run completes; `candidate_limit_reached` records the omitted count |
 
 Full rules: `references/anchor-model.md`, `references/annotation-types.md`,

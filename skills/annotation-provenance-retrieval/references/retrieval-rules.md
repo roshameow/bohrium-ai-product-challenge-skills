@@ -9,18 +9,11 @@ deterministic and offline; there is no service and no network call.
 One row per note and one per anchor. Searchable fields:
 
 `text`, `excerpt`, `topics`, `tags`, `entities`, `type`, `source_paths`,
-`authors`, `dates`, `year`, `years`, `page`, `colour_hex`, `colour_label`,
-`annotation_type`, `anchor_ids`, plus a joined `search_text` blob.
-
-`authors` and `dates` come from the annotation itself (`/T`, `/M` in a PDF;
-`author`, `date`/`created` in a sidecar; `w:author`, `w:date` in OOXML);
-`years`/`dates` also exist at the file level (`exported`, HTML `<meta
-name="date">`, front matter). Nothing is inferred from a filename.
+`year`, `page`, `colour_hex`, `colour_label`, `annotation_type`,
+`anchor_ids`, plus a joined `search_text` blob.
 
 The index also carries a `vocabulary` block (topics, tags, entities, types,
-colours, sources, pages, **authors, years, dates**) so a caller can enumerate
-what exists before querying, and a `retrieval_fields` list of the supported
-`--field` values.
+colours, sources, pages) so a caller can enumerate what exists before querying.
 
 ## Query CLI
 
@@ -32,9 +25,8 @@ python3 scripts/annotate.py retrieve \
   --out /app/output/query-q2.json
 ```
 
-- `--field` is one of `all text topic tag entity source time author type
-  colour colour_label page`. `time` matches `year`, `years` and `dates`;
-  `author` matches the annotation/export author.
+- `--field` is one of `all text topic tag entity source type colour
+  colour_label page`.
 - `--match any` (default) ranks by term coverage; `--match all` requires every
   term.
 - The receipt records the query, exact terms, field, match mode, index path,
@@ -42,15 +34,6 @@ python3 scripts/annotate.py retrieve \
 
 For an unsegmented Chinese question, pass several candidate terms with
 `--terms` and `--match any` rather than the whole sentence as one term.
-
-## Over-recall (false positives)
-
-Every receipt carries a `precision_note`. An `any` match on several terms can
-rank a row that shares only one term; the receipt exposes `matched_terms` and
-`score` (matched terms / query terms) so the caller can see why a row was
-returned. To suppress a false positive: narrow `--field` (e.g. `--field topic`
-instead of `all`) or require every term with `--match all`. A zero-hit result
-and a low-score result are different facts and the receipt distinguishes them.
 
 ## Recall and refusal
 

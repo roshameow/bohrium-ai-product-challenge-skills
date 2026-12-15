@@ -31,16 +31,6 @@ entry; a missing one is a warning in `identity_warnings`, and an unknown
 anchors**; they are never silently merged. A cross-version "same passage" claim
 must be an explicit `relations` entry with evidence.
 
-## 2b. Cross-version associations (candidate, not merge)
-
-`evidence/relation_candidates.json` lists note pairs that share **at least two
-independent facets** (topic, tag, entity, source file, anchor) with the shared
-values as the `basis`. A pair that shares a single term is counted in
-`suppressed_single_facet` instead of being emitted, which is the mechanical
-control on over-connection. A candidate is never auto-materialised as a
-`relations` entry: promoting one requires the author's own `basis`, and an
-already-authored relation is excluded from the candidate list.
-
 ## 3. Aliases (author + evidence)
 
 An alias points to a stable `work_id`; it is not a renamed file and never

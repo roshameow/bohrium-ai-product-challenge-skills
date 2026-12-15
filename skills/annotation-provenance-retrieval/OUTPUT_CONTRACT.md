@@ -78,52 +78,25 @@ A detected question left unanswered is reported as `unanswered`, never invented.
 | File | Meaning |
 |---|---|
 | `result.json` | contract-adapted result: exact `case_id`, every declared field |
-| `EVIDENCE_BRIEF.md` | files, directory hierarchy, document metadata, carriers, duplicates and anchors for authoring |
-| `index.json` / `index.jsonl` | machine-readable retrieval index + vocabulary (topics, tags, entities, sources, authors, years, dates, pages) |
+| `EVIDENCE_BRIEF.md` | files, carriers, duplicates and anchors for authoring |
+| `index.json` / `index.jsonl` | machine-readable retrieval index + vocabulary |
 | `annotations.jsonl` | one row per anchor with page, coordinates, colour, type |
 | `notes.jsonl` | normalised notes (authored + auto notes for unclaimed anchors) |
 | `links.json` | relations and version links with their basis and evidence |
 | `ANNOTATIONS.md` / `NOTES.md` / `REPORT.md` | human-readable views |
-| `evidence/inventory.json` | path, bytes, SHA-256, mode, carrier, duplicates, **directory hierarchy** |
-| `evidence/file_metadata.json` | per-file document metadata: PDF `/Info`, OOXML core properties, HTML head, sidecar top level, text front matter |
-| `evidence/change_log.json` | run-input and engine hashes plus the authoring change against the scaffolds (an edit leaves a diff) |
-| `evidence/relation_candidates.json` | evidence-based association candidates with the over-connection rule and the suppressed-pair count |
+| `evidence/inventory.json` | path, bytes, SHA-256, mode, carrier, duplicates |
 | `evidence/anchors.jsonl` | the anchors with their provenance rows |
 | `evidence/evidence_matrix.jsonl` | one verdict row per anchor/note evidence entry |
-| `evidence/validation.json` | the self-check record, including the declared-deliverable audit |
+| `evidence/validation.json` | the self-check record |
 | `operations.jsonl` | extraction/skip/fail/ocr operations |
 | `recovery.json` | recovery actions for every skipped or failed item |
 | `MANIFEST.json` | hashes of the emitted artifacts |
 
 ## 3. Status semantics
 
-- `complete` — the full deliverable is emitted. Every defect the self-check
-  finds (an unresolved note reference, an unverified excerpt, an open identity
-  conflict, a defaulted refusal field, a best-effort contract field) is a
-  **disclosure** in `evidence/validation.json` and `REPORT.md`, not a reason to
-  downgrade the result.
-- `partial` — nothing decision-useful could be delivered: no annotation could
-  be extracted from the supplied material, or a required `number`/`integer`/
-  `boolean` contract field has no honest value.
+- `complete` — extraction succeeded, notes resolve, excerpts verify, validate
+  passes;
+- `partial` — an unresolved file, an unverified excerpt, an identity conflict,
+  an unmapped required contract field, or an unclaimed annotation that could not
+  be text-recovered;
 - `failed` — no decision-useful result is possible.
-
-A refusal keeps `complete`: refusing an unsupported question *is* the correct
-deliverable for that question. Likewise `validate` reports its findings and
-exits 0 — the reader gets the artifact and the defect.
-
-## 4. Declared deliverables that are computed, not authored
-
-The task names specific deliverables. Each one is produced by real computation
-and routed to a contract field when the case declares a matching name.
-
-| Declared deliverable | Artifact | Contract name(s) routed |
-|---|---|---|
-| 目录层级 / directory hierarchy | `inventory.directories` (path, parent, depth, files, bytes, carriers) | `directories`, `directory_tree`, `folder_structure`, `directory_hierarchy` |
-| 元数据字段 / metadata fields | `evidence/file_metadata.json` + `evidence/documents.json` | `metadata`, `file_metadata`, `document_metadata`, `meta_fields` |
-| 变更 / change record (manual-edit diff) | `evidence/change_log.json` | `changes`, `diff_record`, `change_journal`, `audit_trail` |
-| 关联但控制过度连接 / association with over-connection control | `evidence/relation_candidates.json` (+ `relations` for authored links) | `relation_candidates`, `suggested_relations` |
-| 按主题/标签/实体/来源/时间检索 | `index.json` rows + `retrieve --field` | `index`, `retrieval`, `search_index` |
-
-None of these ever changes `status`: they are content, not gates. A missing
-artifact is reported in `evidence/validation.json` → `deliverable_audit` and in
-`REPORT.md`, never used to withhold the result.

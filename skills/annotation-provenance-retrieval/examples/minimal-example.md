@@ -20,11 +20,6 @@ A material directory with one sidecar export:
 
 and a `case.json` with a colour legend and one question.
 
-Since the sidecar is a JSON object, its top-level export fields are also
-recovered as document metadata (`title`, `author`, `exported`, `version`,
-`doi`), and the annotation `author`/`date` populate the retrieval facets
-`author`, `dates` and `years`.
-
 ## Calls
 
 ```bash
@@ -33,9 +28,6 @@ python3 scripts/annotate.py finalize --input input --work work --output out \
   --notes work/notes.json --identity work/identity.json --answers work/answers.json
 python3 scripts/annotate.py validate --input input --work work --output out
 python3 scripts/annotate.py retrieve --index out/index.json --query "capacity"
-python3 scripts/annotate.py retrieve --index out/index.json --query 2024 --field time
-python3 scripts/annotate.py retrieve --index out/index.json \
-  --query "A. Researcher" --field author
 ```
 
 ## Illustrative output (excerpt)
@@ -59,12 +51,6 @@ python3 scripts/annotate.py retrieve --index out/index.json \
                   "whether 'page' is 0- or 1-based"]
 }
 ```
-
-`out/` also carries `evidence/file_metadata.json` (the sidecar top level),
-`evidence/change_log.json`, `evidence/relation_candidates.json`, and an
-`inventory.directories` hierarchy (`papers` -> 1 file). The receipt for the
-`time` query records `field: "time"`, the matched years and a
-`precision_note`; it is illustrative output, not a case result.
 
 The full worked example (six files, two versions, one duplicate, a clipping, a
 Markdown note and a refused question) lives in

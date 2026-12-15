@@ -33,12 +33,6 @@ matched:
 | `operations` / `log` | operation log |
 | `validation` / `checks` | self-check record |
 | `legend` / `colorsemantics` | colour legend |
-| `metadata` / `filemetadata` / `documentmetadata` | per-file document metadata |
-| `directories` / `directorytree` / `directoryhierarchy` | the directory hierarchy |
-| `changes` / `diffrecord` | authoring change records (list) |
-| `changejournal` / `modifications` / `audittrail` | the full change log object |
-| `relationcandidates` / `suggestedrelations` | association candidates (list) |
-| `documents` / `documentindex` | PDF document records |
 
 ## Coercion and preservation
 
@@ -47,13 +41,9 @@ matched:
   `null`.
 - When `additionalProperties` is `false`, only declared fields (plus `case_id`)
   are emitted.
-- A required field whose **name** the run cannot route is *not* treated as
-  missing data: it gets the best faithful value for its declared type
-  (`string` -> a factual sentence built from the computed counts, `array` ->
-  `[]`, `object` -> `{"available": false, "reason": ...}`), recorded in
-  `validation.best_effort_fields`. Only a declared `number`, `integer` or
-  `boolean` has no honest empty value: it stays `null` and is the one
-  contract-level cause of `status = partial`. The run never invents a value.
+- A required field that cannot be mapped is recorded under
+  `_unmapped_required`, left `null`, and forces `status = partial`. The run
+  never invents a value to satisfy a contract.
 - A top-level `rubric`, `checklist`, `checks` or `output_contract` block in the
   case is copied through unchanged: ids, wording, order and thresholds are not
   rewritten.

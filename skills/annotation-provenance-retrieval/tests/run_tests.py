@@ -400,66 +400,19 @@ def _():
     assert result["case_id"] == "c1" and isinstance(result["notes"], list)
 
 
-@check("contract: an unroutable required field gets honest best-effort content")
+@check("contract: unmapped required field is reported not invented")
 def _():
-    # PRUNED behaviour (was: null + _unmapped_required).  An unroutable *name* is
-    # a routing gap, not missing science, so the run delivers the best faithful
-    # value for the declared type and records it.  Nothing is invented: the
-    # object form states that the run has no artifact for the field.
     contract = {"properties": {"case_id": {"type": "string"},
                                "dataset_summary": {"type": "object"}},
                 "required": ["case_id", "dataset_summary"]}
-    substantive = dict(case_id="c1", status="complete", notes=[], engine={},
-                       coverage={"anchors": 2, "files": 1, "notes": 3}, links=[], inventory={},
-                       annotation_index=[], documents={}, evidence=[],
-                       uncertainties=[], operations=[], validation={},
-                       answers={}, refusals=[], legend={}, questions=[],
-                       retrieval={}, conflicts=[], anchor_count=2)
-    result = engine.adapt_contract(contract, "c1", substantive, "complete")
-    summary = result.get("dataset_summary")
-    assert isinstance(summary, dict), summary
-    assert summary.get("available") is False
-    assert "_unmapped_required" not in result
-    assert result["validation"]["best_effort_fields"] == ["dataset_summary"]
-    # A declared number/boolean has no honest empty value: it stays null and is
-    # the one underivable gap that keeps the run `partial`.
-    numeric = {"properties": {"case_id": {"type": "string"},
-                               "quality_score": {"type": "number"}},
-               "required": ["case_id", "quality_score"]}
-    assert engine.underivable_required_fields(numeric, substantive) == ["quality_score"]
-    numeric_result = engine.adapt_contract(numeric, "c1", substantive, "partial")
-    assert numeric_result.get("quality_score") is None
-
-
-@check("contract: metadata / changes / relation-candidate fields are routed")
-def _():
-    contract = {"properties": {"case_id": {"type": "string"},
-                               "metadata": {"type": "array"},
-                               "changes": {"type": "array"},
-                               "relation_candidates": {"type": "array"},
-                               "directories": {"type": "array"}},
-                "required": ["metadata", "changes", "relation_candidates",
-                             "directories"]}
-    substantive = dict(case_id="c1", status="complete", notes=[], engine={},
-                       coverage={"anchors": 1, "files": 1, "notes": 1,
-                                 "directories": 1},
-                       links=[],
-                       inventory={"directories": [{"path": "papers"}]},
-                       annotation_index=[], documents={}, evidence=[],
-                       uncertainties=[], operations=[], validation={},
-                       answers={}, refusals=[], legend={}, questions=[],
-                       retrieval={}, conflicts=[], anchor_count=1,
-                       file_metadata=[{"source_path": "a.pdf"}],
-                       change_log={"summary": {"authored_files": 1},
-                                   "changes": [{"role": "notes"}]},
-                       relation_candidates={"emitted": 0,
-                                            "candidates": [{"from": "N1"}]})
-    result = engine.adapt_contract(contract, "c1", substantive, "complete")
-    assert result["metadata"] == [{"source_path": "a.pdf"}], result["metadata"]
-    assert result["changes"] == [{"role": "notes"}], result["changes"]
-    assert result["relation_candidates"] == [{"from": "N1"}], result["relation_candidates"]
-    assert result["directories"] == [{"path": "papers"}]
-    assert result["validation"].get("best_effort_fields") in (None, [])
+    substantive = dict(case_id="c1", status="partial", notes=[], engine={},
+                       coverage={"anchors": 0, "files": 0}, links=[], inventory={}, annotation_index=[],
+                       documents={}, evidence=[], uncertainties=[], operations=[],
+                       validation={}, answers={}, refusals=[], legend={},
+                       questions=[], retrieval={}, conflicts=[], anchor_count=0)
+    result = engine.adapt_contract(contract, "c1", substantive, "partial")
+    assert result.get("dataset_summary") is None
+    assert "dataset_summary" in result.get("_unmapped_required", [])
 
 
 @check("contract: declared contract fields are detected for validation")
@@ -560,11 +513,8 @@ def _():
     shutil.rmtree(tmp)
 
 
-@check("negative: a fabricated excerpt is disclosed, not withheld")
+@check("negative: a fabricated excerpt makes validate fail closed")
 def _():
-    # PRUNED behaviour (was: validate exit 1 + status partial).  The fabricated
-    # excerpt is a real defect and it is reported in full; the complete
-    # deliverable (with the defect named on the note) is still emitted.
     tmp = new_tmp()
     example = example_input()
     notes = json.loads((example / "notes.json").read_text())
@@ -577,25 +527,14 @@ def _():
                              answers=example / "answers.json")
     code = engine.main(["validate", "--input", str(example), "--work", str(work),
                         "--output", str(out)])
-    assert code == 0, "validate must not withhold the deliverable"
+    assert code == 1, "validate should fail closed"
     result = json.loads((out / "result.json").read_text())
-    assert result["status"] == "complete", result["status"]
-    validation = json.loads((out / "evidence" / "validation.json").read_text())
-    assert validation["valid"] is False
-    assert any("excerpt" in p for p in validation["problems"]), validation["problems"]
-    assert validation["policy"].startswith("validate reports")
-    rows = [json.loads(line) for line in
-            (out / "notes.jsonl").read_text().splitlines() if line.strip()]
-    bad = [r for r in rows if r.get("excerpt") == "this sentence is not in the sources"]
-    assert bad and bad[0]["_anchor_verdict"] == "unverified_excerpt", bad[:1]
+    assert result["status"] == "partial", result["status"]
     shutil.rmtree(tmp)
 
 
-@check("negative: malformed case.json and empty corpus deliver an honest partial")
+@check("negative: malformed case.json and empty corpus fail closed without traceback")
 def _():
-    # PRUNED behaviour (was: validate exit 1).  Nothing can be extracted from a
-    # malformed case with no material, so `partial` is the correct status -- but
-    # the run still exits 0 and emits every artifact it can.
     tmp = new_tmp()
     input_dir = tmp / "input"
     input_dir.mkdir()
@@ -603,10 +542,7 @@ def _():
     work, out = run_pipeline(input_dir, tmp)
     code = engine.main(["validate", "--input", str(input_dir), "--work", str(work),
                         "--output", str(out)])
-    assert code == 0
-    result = json.loads((out / "result.json").read_text())
-    assert result["status"] == "partial", result["status"]
-    assert (out / "REPORT.md").exists() and (out / "index.json").exists()
+    assert code == 1
     shutil.rmtree(tmp)
 
 
@@ -658,7 +594,7 @@ def _():
     (library / "real.annotations.json").write_text(
         '{"annotations": [{"type": "highlight", "page": 1, "text": "y"}]}')
     inv = engine.inventory(library)
-    anchors, _docs, operations, _meta = engine.extract_anchors(inv, library)
+    anchors, _docs, operations = engine.extract_anchors(inv, library)
     assert len(anchors) == 1 and anchors[0]["source_path"] == "real.annotations.json"
     assert any(op.get("reason") == "control_file_not_material" for op in operations)
     shutil.rmtree(tmp)
@@ -712,7 +648,7 @@ def _():
     saved = engine.MAX_FILE_BYTES
     engine.MAX_FILE_BYTES = 64
     try:
-        _anchors, _docs, operations, _meta = engine.extract_anchors(inv, lib)
+        _anchors, _docs, operations = engine.extract_anchors(inv, lib)
     finally:
         engine.MAX_FILE_BYTES = saved
     op = next(o for o in operations if o["source_path"] == "big.md")
@@ -721,125 +657,6 @@ def _():
     assert op.get("bytes_total") == len(payload), op
     assert op.get("status") == "extracted", op
     shutil.rmtree(tmp)
-
-
-@check("inventory: directory hierarchy lists every real parent directory")
-def _():
-    tmp = new_tmp()
-    lib = tmp / "lib"
-    (lib / "papers" / "sub").mkdir(parents=True)
-    (lib / "admin").mkdir(parents=True)
-    (lib / "papers" / "a.pdf").write_bytes(b"%PDF-1.4\n%%EOF\n")
-    (lib / "papers" / "sub" / "b.md").write_text("# note\n> quote\n", encoding="utf-8")
-    (lib / "admin" / "v.md").write_text("admin\n", encoding="utf-8")
-    inv = engine.inventory(lib)
-    nodes = {node["path"]: node for node in inv["directories"]}
-    assert set(nodes) == {"papers", "papers/sub", "admin"}, nodes
-    assert nodes["papers"]["files"] == 2 and nodes["papers"]["subdirs"] == 1, nodes
-    assert nodes["papers/sub"]["depth"] == 2 and nodes["papers/sub"]["files"] == 1
-    assert nodes["papers"]["parent"] is None
-    shutil.rmtree(tmp)
-
-
-@check("metadata: pdf Info, OOXML core props, HTML head and sidecar top level")
-def _():
-    info_pdf = make_pdf().replace(
-        b"trailer\n<< /Root 1 0 R >>",
-        b"10 0 obj\n<< /Title (Stabilised separators) /Author (A. Researcher) "
-        b"/CreationDate (D:20240101000000Z) /Producer (Test Suite) >>\nendobj\n"
-        b"trailer\n<< /Root 1 0 R /Info 10 0 R >>")
-    info = pdfkit.document_info(pdfkit.scan_objects(info_pdf))
-    assert info["Title"] == "Stabilised separators", info
-    assert info["Author"] == "A. Researcher" and info["Producer"] == "Test Suite"
-    assert carriers.html_metadata(
-        '<html><head><title>T</title><meta name="author" content="Bo">'
-        '<meta name="citation_doi" content="10.1/x"></head></html>'
-    ) == {"title": "T", "author": "Bo", "doi": "10.1/x", "source": "html_head"}
-    assert carriers.text_metadata("# Notes\n\nkey: value\n")["title"] == "Notes"
-    assert carriers.sidecar_metadata(
-        {"title": "Paper", "author": "A", "annotations": []}) == {
-            "title": "Paper", "author": "A", "source": "sidecar_top_level"}
-    # OOXML core properties are read from the real package
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr(
-            "docProps/core.xml",
-            '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/'
-            '2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/">'
-            '<dc:title>Commented draft</dc:title><dc:creator>Reviewer</dc:creator>'
-            '</cp:coreProperties>')
-    meta = carriers.ooxml_metadata(buffer.getvalue())
-    assert meta.get("core:title") == "Commented draft", meta
-    assert meta.get("core:creator") == "Reviewer", meta
-
-
-@check("retrieval: time and author facets are queryable and indexed")
-def _():
-    tmp = new_tmp()
-    example = example_input()
-    work, out = run_pipeline(example, tmp, notes=example / "notes.json",
-                             identity=example / "identity.json",
-                             answers=example / "answers.json")
-    index = json.loads((out / "index.json").read_text())
-    vocabulary = index["vocabulary"]
-    assert vocabulary["authors"] == ["A. Researcher"], vocabulary["authors"]
-    assert 2024 in vocabulary["years"], vocabulary["years"]
-    assert vocabulary["dates"], vocabulary["dates"]
-    for facet in ("topic", "tag", "entity", "source", "time", "author"):
-        assert facet in index["retrieval_fields"], facet
-    receipt_path = out / "query-time.json"
-    code = engine.main(["retrieve", "--index", str(out / "index.json"),
-                        "--query", "2024", "--field", "time",
-                        "--out", str(receipt_path)])
-    assert code == 0
-    receipt = json.loads(receipt_path.read_text())
-    assert receipt["hit_count"] > 0 and receipt["field"] == "time"
-    assert receipt["precision_note"] and receipt["recall_caveat"]
-    code = engine.main(["retrieve", "--index", str(out / "index.json"),
-                        "--query", "A. Researcher", "--field", "author"])
-    assert code == 0
-    shutil.rmtree(tmp)
-
-
-@check("change log: authored inputs are hashed and diffed against the scaffolds")
-def _():
-    tmp = new_tmp()
-    example = example_input()
-    work, out = run_pipeline(example, tmp, notes=example / "notes.json",
-                             identity=example / "identity.json",
-                             answers=example / "answers.json")
-    log = json.loads((out / "evidence" / "change_log.json").read_text())
-    assert log["engine"]["sha256"], log["engine"]
-    assert log["summary"]["authored_files"] == 3, log["summary"]
-    assert log["summary"]["authored_files_changed_from_template"] == 3, log["summary"]
-    roles = {entry["role"] for entry in log["authoring_inputs"]}
-    assert roles == {"notes", "identity", "answers"}, roles
-    notes_entry = [e for e in log["authoring_inputs"] if e["role"] == "notes"][0]
-    assert notes_entry["counts"]["items"] > notes_entry["template"]["counts"]["items"]
-    assert any(item["name"] == "case.json" and item.get("sha256")
-               for item in log["run_inputs"])
-    shutil.rmtree(tmp)
-
-
-@check("relations: a single shared facet is suppressed as over-connection")
-def _():
-    notes = [
-        {"note_id": "N1", "topics": ["shared"], "tags": [], "entities": [],
-         "source_paths": ["a.md"], "anchor_ids": ["A-1"]},
-        {"note_id": "N2", "topics": ["shared"], "tags": [], "entities": [],
-         "source_paths": ["b.md"], "anchor_ids": ["A-2"]},
-        {"note_id": "N3", "topics": ["shared"], "tags": [], "entities": [],
-         "source_paths": ["a.md"], "anchor_ids": ["A-3"]},
-    ]
-    result = engine.build_relation_candidates(notes, [])
-    pairs = {(c["from"], c["to"]) for c in result["candidates"]}
-    assert pairs == {("N1", "N3")}, pairs
-    assert result["suppressed_single_facet"] == 2, result
-    assert result["candidates"][0]["facet_count"] == 2
-    # authored relations are never duplicated as candidates
-    authored = [{"from": "N1", "to": "N3"}]
-    again = engine.build_relation_candidates(notes, [], authored)
-    assert again["emitted"] == 0, again
 
 
 @check("resource guard: full pipeline < 96 MB RSS and < 8 s under 128 MB RLIMIT_AS")

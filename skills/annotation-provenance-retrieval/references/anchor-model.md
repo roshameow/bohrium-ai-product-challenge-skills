@@ -23,13 +23,6 @@ resolvable anchor is unsupported and fails validation.
 | `locator` | JSON pointer, line number, PDF object summary or HTML element | a locator to a file that was not read |
 | `evidence` | the provenance row shown in the evidence matrix | empty |
 
-Beyond the anchor, two file-level facts back the note layer:
-`inventory.directories` (the real directory hierarchy: parent, depth, files,
-bytes, carriers) and `evidence/file_metadata.json` (document metadata read from
-PDF `/Info`, OOXML core properties, HTML head, sidecar top level or text front
-matter). Both are computed from the bytes; a missing value stays absent and a
-filename is never promoted to metadata.
-
 ## Resolution rules
 
 1. PDF annotations are read from the real objects: page membership comes from
@@ -51,11 +44,6 @@ filename is never promoted to metadata.
 - every cited `anchor_id` exists;
 - every excerpt is a whitespace-normalised substring of a text field the anchor
   actually contains (`annotation_contents`, `span`, or `page_text`);
-- a note with no anchors keeps its text and is delivered with the defect
-  recorded (`_anchor_verdict = no_anchor`), never silently skipped.
+- a note with no anchors is a validation error, not a silent skip.
 
-An unverifiable excerpt is a **disclosure**: the note is delivered with
-`_anchor_verdict = unverified_excerpt` and the finding appears in
-`evidence/validation.json` and `REPORT.md`, while `validate` still exits 0. The
-run is `partial` only when no anchor could be extracted at all, or when a
-required numeric contract field has no honest value.
+An unverifiable excerpt makes the run `partial` and `validate` exits non-zero.
