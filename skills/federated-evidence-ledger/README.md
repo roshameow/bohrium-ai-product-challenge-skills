@@ -10,7 +10,6 @@ A self-contained, offline Skill for reconciling organizer-supplied literature-se
 - Fuzzy duplicate components and `auto_merge`, `manual_review`, or `distinct` decisions.
 - Deterministic field winners with rejected alternatives retained.
 - Per-record, per-cluster and per-field provenance.
-- Query-term screening and ranking: declared weights/thresholds, per-term match evidence with the winning source pointer, `include`/`borderline`/`exclude`/`unscored` decisions, a ranked candidate view and `query_term_no_match` omissions. Excluded clusters stay in the ledger; nothing is dropped and the status never changes.
 - Unique-to-source sets, overlap matrix, field coverage, page/import accounting and bounded gaps.
 - Partial-source degradation and original `output_contract` adaptation.
 
@@ -49,7 +48,6 @@ The evaluator installs this directory at `/skills/weekly-skill`. Follow `SKILL.m
 - `contract_mapping.json` — field mapping confidence and unresolved mappings.
 - `query_plans.json` — per-source plans and accounting; descriptive, not executed.
 - `coverage_report.json` — source/field coverage, overlap and gaps.
-- `screening.json` — query definition, screening policy, per-cluster relevance, ranked candidate view, term coverage and omissions.
 - `source_records.jsonl` — all normalized source rows.
 - `clusters.jsonl` — canonical clusters with merge/conflict provenance.
 - `imports.json` and `run_manifest.json` — incremental import and run state.
@@ -61,4 +59,4 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/run_tests.py
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_package.py --root . --json
 ```
 
-The fixtures are explicitly synthetic and cover embedded sources plus the screening/ranking layer (declared terms, CJK terms, title-vs-abstract weighting, year windows, zero-hit omissions, no-query cases, contract passthrough). The shipped package contains no `.jsonl`/`.ndjson`/`.sha256` resource: the platform precheck rejects those suffixes, so the package remains free of them. See `METHOD.md`, `OUTPUT_CONTRACT.md` and `references/screening-and-ranking.md` for interpretation and boundaries.
+The fixtures are explicitly synthetic. See `METHOD.md` and `OUTPUT_CONTRACT.md` for interpretation and boundaries.

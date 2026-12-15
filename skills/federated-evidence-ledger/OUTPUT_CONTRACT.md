@@ -25,8 +25,6 @@
     "research_question": "...",
     "counts": {},
     "clusters": [],
-    "ranked_candidates": [],
-    "screening": {},
     "coverage_summary": {}
   },
   "evidence": [],
@@ -35,11 +33,6 @@
   "artifacts": {}
 }
 ```
-
-`result.ranked_candidates` is the ordered screening view (rank, cluster_id,
-score, decision, matched terms) and `result.screening` carries the query
-definition, policy, decision counts, term coverage and omissions.
-`result.clusters` keeps its stable dedup order.
 
 ## Substantive artifact
 
@@ -50,8 +43,6 @@ definition, policy, decision counts, term coverage and omissions.
 - normalized source records;
 - canonical summaries and detailed clusters;
 - pair-level dedup scores/reasons/thresholds;
-- per-cluster screening relevance (score components, decision, matched terms, term evidence with pointers, rank);
-- the screening policy, query definition, ranked view, term coverage and omissions;
 - field winners, alternatives and provenance;
 - coverage/gaps and import state;
 - failures, uncertainties, limitations and changes.
@@ -63,11 +54,10 @@ definition, policy, decision counts, term coverage and omissions.
 | `contract_mapping.json` | field-by-field adaptation confidence and unresolved mappings |
 | `query_plans.json` | source-specific descriptive plans and zero-request accounting |
 | `coverage_report.json` | source/field coverage, overlap, unique records and bounded gaps |
-| `screening.json` | query definition, screening policy, per-cluster relevance, ranked candidate view, term coverage and omissions |
 | `source_records.jsonl` | one normalized row per supplied source record |
 | `clusters.jsonl` | merged clusters and manual-review clusters |
 | `imports.json` | incremental batch/state ledger |
-| `run_manifest.json` | status, counts, screening counts, issues and artifact list |
+| `run_manifest.json` | status, counts, issues and artifact list |
 
 ## Status
 
@@ -76,5 +66,3 @@ definition, policy, decision counts, term coverage and omissions.
 - `failed`: the case could not be read or the pipeline aborted before a valid substantive result.
 
 Zero records can be `complete` if all requested supplied sources were successfully processed; it does not mean no relevant literature exists globally.
-
-Status is decided only from source/parsing/contract conditions. Screening and ranking never change it: a fully unmatched query, or a cluster decided `exclude`, leaves the status exactly as it was and is reported through `screening.omissions`, `excluded_or_unscored` and `uncertainty.screening` instead.

@@ -57,25 +57,14 @@ These are bounded observations, not recall estimates.
 
 Successful sources are still normalized and merged when another source fails. The run becomes `partial`, and each failure records impact and a retry/manual action. Malformed rows are retained and also cause partial status.
 
-## 8. Screening and ranking
-
-After merging, every cluster is screened against the query the case declares. The indexed fields, component weights, thresholds, matching rules and ranking tie-breaks are fixed in `references/screening-and-ranking.md`; the layer is deterministic and offline.
-
-- Terms come only from the case (`search_terms`/`keywords`/`concepts`) or, failing that, from the queries the case itself supplied or from question content tokens; the definition records which. No synonyms, expansion or outside knowledge are used.
-- Every matched term keeps the field it matched and the winning source pointer as evidence; `match_kind` distinguishes an exact phrase from partial token coverage; CJK text matches by character bigrams.
-- Decisions are `include`, `borderline`, `exclude` (retained with reason) or `unscored` (no query definition, or no indexable text). No cluster is ever dropped.
-- Ranking is score desc → year desc → `cluster_id`; equal scores share a rank and a tie group. The delivered candidate array keeps its stable dedup order, with the ranked view reported separately.
-- Terms that hit nothing become `query_term_no_match` omissions, and an entirely unmatched query reports `no_query_term_matched_snapshot` instead of returning a confident-looking candidate list.
-- The layer never changes dedup/merge decisions or the run status; with no usable query it reports `unscored` rather than inventing relevance.
-
-## 9. Output-contract adaptation
+## 8. Output-contract adaptation
 
 The rich substantive artifact is built before adaptation. The adapter maps known semantic field names and nested item schemas, preserves exact `case_id`, and writes a mapping ledger. Unknown/ambiguous fields are left honest and force partial mapping; they are not populated with scientific claims. A contract that cannot be parsed receives a default substantive result plus an explicit unsupported mapping report.
 
-## 10. Determinism
+## 9. Determinism
 
 Input order is the final tie-break. Stable IDs, sorted candidate generation and deterministic serialization make repeated runs over the same assembled input byte-identical for core outputs.
 
 ## Boundaries
 
-The method does not authenticate to services, bypass limits, infer unseen records, establish a paper's retraction status beyond supplied relations, or replace human adjudication for fuzzy duplicates, screening borderline items and unresolved metadata conflicts. Screening is a statement about this snapshot and the declared query only; it is not a global relevance or novelty judgement.
+The method does not authenticate to services, bypass limits, infer unseen records, establish a paper's retraction status beyond supplied relations, or replace human adjudication for fuzzy duplicates and unresolved metadata conflicts.

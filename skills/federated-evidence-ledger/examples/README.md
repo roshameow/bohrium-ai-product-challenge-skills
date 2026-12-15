@@ -21,8 +21,6 @@ Expected behavior, not a prewritten answer:
 - the second DOI remains a separate source-unique work;
 - the failed synthetic reference graph produces `partial` status and a bounded gap;
 - query plans differ for Crossref, Europe PMC, publisher and reference graph;
-- every merged field retains source candidates and pointers in `substantive_result.json`/`clusters.jsonl`;
-- `screening.json` shows the case-declared terms (`synthetic catalyst`, `cycling stability`) matching each cluster's title with its source pointer, their weighted score and `include` decision, and the ranked candidate view;
-- each cluster carries the same `relevance` block, and `result.evidence` gains appended `screening_decision` rows.
+- every merged field retains source candidates and pointers in `substantive_result.json`/`clusters.jsonl`.
 
 Inspect `contract_mapping.json` whenever the input contract differs from the default semantic fields.

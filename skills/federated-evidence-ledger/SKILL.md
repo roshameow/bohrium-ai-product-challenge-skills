@@ -106,33 +106,6 @@ Never infer missing metadata from general knowledge.
 5. Similar title alone is `distinct` or review, never automatic.
 6. Corrections, retractions, preprints and later versions stay visible as relations/flags.
 
-### Screening and ranking (candidate set and its basis)
-
-Deduplication says how many distinct works the snapshot contains; it does not
-say which of them address the research question. After merging, screen and rank
-the clusters against the query the case declares, and keep the basis auditable:
-
-- index only title, abstract, venue and authors, with the per-field weights in
-  `references/screening-and-ranking.md`;
-- use the case's declared terms (`search_terms`/`keywords`/`concepts`) only, or
-  the queries the case itself supplied, falling back to question content tokens;
-  **never** expand synonyms or add outside knowledge;
-- score = declared weighted sum of `query_match`, `metadata_completeness`,
-  `identity_strength`, `recency` and `corroboration`, with non-applicable
-  components dropped and the remaining weights renormalized;
-- decide `include` / `borderline` / `exclude` / `unscored` against the declared
-  thresholds, attaching the matched term, the field it matched and the winning
-  source `pointer` as evidence for every match;
-- if the case declares no usable query, every cluster is `unscored` with
-  `score: null` — never invent relevance;
-- rank `include`+`borderline` clusters by score, then year, then `cluster_id`;
-  excluded and unscored clusters keep their score and reason and are never
-  deleted;
-- report `query_term_no_match` omissions when a declared term hits nothing.
-
-This layer is a presentation of evidence: it never changes dedup/merge results,
-never drops a row, and never changes the run status.
-
 ### Conflict resolution
 
 Use deterministic source priority, support count, completeness and stable input order. Preserve losing alternatives and their provenance. A conflict is not resolved by dropping the inconvenient value.
@@ -146,8 +119,6 @@ If any requested source fails or is partial, retain successful records, mark `pa
 ## Contract adaptation
 
 The pipeline writes a rich `substantive_result.json` first, then adapts it into the original contract. Known semantic fields are mapped explicitly. Ambiguous fields are recorded in `contract_mapping.json`; unsupported mapping must remain `partial` rather than receiving invented scientific content. If strict typing and honest unknown values conflict, preserve the substantive artifact and identify the exact field needing manual mapping.
-
-Declared field names such as `ranking`, `ordered_candidates`, `screening`, `screening_rationale` or `relevance` resolve to the screening layer rather than to an invented value. When a contract declares an array item schema that permits additional properties, the item keeps its `relevance` block (screening decision, matched terms, pointers); an explicit `additionalProperties: false` is honoured and the block is left out.
 
 ## Validate
 
@@ -163,8 +134,6 @@ Then verify manually:
 - every supplied source/record accounted for;
 - no unsupported auto-merge;
 - field winner and alternatives trace to real source pointers;
-- every screening/ranking decision traces to a matched query term and a real source pointer (`screening.json`, the cluster `relevance` block, `result.evidence` screening rows);
-- excluded and unscored clusters are still present with a reason, and no declared term without a hit is silently dropped;
 - failed/empty sources are explicit;
 - no live/global/latest claim;
 - final paths exist under `/app/output`.
@@ -181,8 +150,6 @@ Then verify manually:
 | source timeout/rate/permission failure | preserve other sources, partial status, impact/action |
 | unknown source syntax | no guessed executable query |
 | unsupported output contract | substantive artifact + partial mapping report |
-| no query definition in the case | every cluster `unscored`; ranking empty; no invented relevance |
-| declared query term absent from the snapshot | `query_term_no_match` omission with impact and next action |
 | repeated run | same assembled input must produce byte-stable core outputs |
 
 ## Resources
@@ -192,7 +159,6 @@ Then verify manually:
 - `references/record-schema.json` — normalized record schema.
 - `references/source-profiles.json` — source planning profiles.
 - `references/dedup-and-merge-policy.md` — thresholds and merge rules.
-- `references/screening-and-ranking.md` — term matching, score, thresholds, ranking and omission rules.
 - `references/failure-and-coverage.md` — partial-source and gap policy.
 - `examples/` — explicitly synthetic runnable example.
-- `tests/run_tests.py` — synthetic behavior tests, including the screening/ranking layer.
+- `tests/run_tests.py` — synthetic behavior tests.

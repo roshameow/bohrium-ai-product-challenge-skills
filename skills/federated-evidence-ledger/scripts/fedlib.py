@@ -14,15 +14,9 @@ import difflib
 import json
 import os
 import re
-import sys
 import unicodedata
 
-if os.path.dirname(os.path.abspath(__file__)) not in sys.path:
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import relevance  # noqa: E402  (same-directory helper module)
-
-VERSION = "1.1.0"
-SCREENING_VERSION = "screening-1.0"
+VERSION = "1.0.0"
 
 # ---------------------------------------------------------------------------
 # Text helpers
@@ -2303,14 +2297,6 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
     summaries = [summary_from_cluster(c, merged_by_id[c["cluster_id"]])
                  for c in clusters]
 
-    # Screening/ranking is a presentation layer over the merged clusters: it
-    # adds evidence, never removes a cluster and never changes the status.
-    screening = relevance.build_screening(case, plans, summaries, merged_by_id)
-    for summary in summaries:
-        summary["relevance"] = screening["per_cluster"][summary["cluster_id"]]
-    for detail in clusters:
-        detail["relevance"] = screening["per_cluster"][detail["cluster_id"]]
-
     counts = {
         "source_records": len(records),
         "active_source_records": sum(1 for r in records if r.get("active", True)),
@@ -2389,14 +2375,6 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
         (sum(1 for c in clusters if c["decision"] == "auto_merge"),
          sum(1 for c in clusters if c["review_status"] == "manual_review")),
         "Computed bounded source/field coverage from the local snapshot.",
-        "Screened %d cluster(s) against the case-declared query terms: "
-        "%d include, %d borderline, %d exclude, %d unscored; excluded clusters "
-        "are retained with their reason and unmatched terms." % (
-            len(summaries),
-            screening["decisions"].get("include", 0),
-            screening["decisions"].get("borderline", 0),
-            screening["decisions"].get("exclude", 0),
-            screening["decisions"].get("unscored", 0)),
     ]
 
     return {
@@ -2430,7 +2408,6 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
             "review_pairs": dedup["review_pairs"],
         },
         "coverage": coverage,
-        "screening": screening,
         "query_plans": plans,
         "imports": imports,
         "failures": [u for u in uncertainties if u["type"] in
@@ -2442,9 +2419,6 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
             "Retraction/correction flags reflect source-provided relations only.",
             "A manual-review duplicate is intentionally not merged.",
             "Coverage rates are snapshot-relative, not global recall.",
-            "Screening and ranking reflect only the query terms the case declares, "
-            "matched against the supplied snapshot; they are not a global "
-            "relevance or novelty judgement.",
         ],
         "changes": changes,
         "contract": contract_info,
@@ -2533,7 +2507,6 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
     write_json(os.path.join(out_dir, "contract_mapping.json"), adapted["mapping"])
     write_json(os.path.join(out_dir, "query_plans.json"), plans)
     write_json(os.path.join(out_dir, "coverage_report.json"), coverage)
-    write_json(os.path.join(out_dir, "screening.json"), substantive["screening"])
     write_json(os.path.join(out_dir, "imports.json"), imports)
     write_jsonl(os.path.join(out_dir, "source_records.jsonl"),
                 substantive["source_records"])
@@ -2547,14 +2520,11 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         "source_count": len(sources),
         "source_record_count": len(records),
         "cluster_count": len(merged),
-        "screening_version": SCREENING_VERSION,
-        "screening_counts": substantive["screening"]["decisions"],
         "run_issues": substantive["run_issues"],
         "artifacts": ["result.json", "substantive_result.json",
                       "contract_mapping.json", "query_plans.json",
                       "coverage_report.json", "imports.json",
-                      "source_records.jsonl", "clusters.jsonl",
-                      "screening.json"],
+                      "source_records.jsonl", "clusters.jsonl"],
     })
     return {"result": adapted["result"], "substantive": substantive,
             "mapping": adapted["mapping"], "out_dir": out_dir}
