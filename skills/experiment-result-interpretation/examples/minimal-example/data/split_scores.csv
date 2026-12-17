@@ -1,0 +1,11 @@
+split,estimator,seed,accuracy,f1_macro
+1,linear_svm,0,0.9667,0.9667
+1,random_forest,0,0.9600,0.9583
+2,linear_svm,0,0.9778,0.9773
+2,random_forest,0,0.9556,0.9512
+3,linear_svm,0,0.9556,0.9545
+3,random_forest,0,0.9333,0.9298
+4,linear_svm,0,0.9889,0.9886
+4,random_forest,0,0.9778,0.9762
+5,linear_svm,1,0.6444,0.5917
+5,random_forest,1,0.9778,0.9762

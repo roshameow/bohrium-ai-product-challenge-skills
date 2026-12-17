@@ -1,0 +1,23 @@
+{
+  "case_id": "example-synthetic",
+  "question": "Two supplied experiment outputs (a set of bending sweeps and a 5-split x 2-estimator comparison) are delivered after the run. Which trend do they show, which objects are genuinely anomalous and by how much, what could cause it, and what must be re-checked next?",
+  "instrument": {"channel": "CH1/CH2", "declared_range": [0.0, 152.3]},
+  "physical_bounds": {"load_N": [0.0, 400.0], "displacement_mm": [0.0, 5.0]},
+  "unit_note": "load is reported in N, displacement in mm, accuracy and f1_macro as fractions (0-1)",
+  "output_contract": [
+    "quantitative_summary",
+    "trend_analysis",
+    "anomalies",
+    "possible_causes",
+    "recheck_steps",
+    "next_experiments",
+    "experimental_plan",
+    "evidence_and_risks",
+    "confirmations",
+    "cannot_determine",
+    "sources",
+    "status",
+    "case_id"
+  ],
+  "notes": "SYNTHETIC illustration case shipped with the Skill. It is not an organizer case and not a formal answer; it exists so the interface can be exercised in under a second."
+}

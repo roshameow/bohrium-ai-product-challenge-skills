@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0.0",
+  "config_id": "result-interpretation-thresholds",
+  "digits": {
+    "significant_figures": 4,
+    "max_decimals": 6,
+    "relative_change_digits": 3
+  },
+  "anomaly": {
+    "robust_z_threshold": 3.5,
+    "iqr_k_mild": 1.5,
+    "iqr_k_extreme": 3.0,
+    "missing_rate_max": 0.2,
+    "duplicate_rows_max": 0,
+    "saturation_repeat_min": 3,
+    "saturation_repeat_frac": 0.01,
+    "saturation_tolerance_rel": 1e-06,
+    "axis_reversal_frac_max": 0.01,
+    "cohort_z_threshold": 3.5,
+    "group_gap_sigma": 3.0,
+    "unit_scale_jump": 1000.0,
+    "cross_source_rel_tol": 0.01,
+    "min_replicates": 3,
+    "zero_variance_tol": 1e-12,
+    "severity_major_z": 5.0,
+    "severity_critical_z": 8.0,
+    "severity_group_gap_ratio_major": 2.0
+  },
+  "trend": {
+    "smooth_window_min": 3,
+    "smooth_window_max": 21,
+    "smooth_window_divisor": 50,
+    "head_frac": 0.3,
+    "tail_frac": 0.3,
+    "plateau_slope_ratio": 0.1,
+    "plateau_amplitude_frac": 0.05,
+    "monotone_fraction_min": 0.9,
+    "r2_linear_min": 0.9,
+    "knee_min_points": 5,
+    "change_point_min_jump_sigma": 3.0,
+    "min_points_for_trend": 5
+  },
+  "causes": {
+    "weight_support": 1.0,
+    "support_cap": 2.0,
+    "weight_contradiction": 1.5,
+    "weight_missing_requirement": 0.6,
+    "weight_specificity": 1.0,
+    "max_candidates": 6,
+    "min_score": 0.05
+  },
+  "recheck": {
+    "min_steps_per_major": 2,
+    "est_minutes_default": 30,
+    "est_minutes_control": 120
+  },
+  "resources": {
+    "max_rows_per_table": 200000,
+    "max_files": 400,
+    "max_columns": 400
+  }
+}
