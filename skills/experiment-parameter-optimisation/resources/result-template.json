@@ -1,0 +1,91 @@
+{
+  "_notice": "Generic skeleton, not a case answer. Every value here is a placeholder: fill it from the case sources, run scripts/param_optimizer.py, then let scripts/build_result.py assemble the real result.",
+  "case_id": "CASE-ID-FROM-INPUT",
+  "result": {
+    "optimisation_scope": {
+      "model_id": "",
+      "engine": "bounded-parameter-optimisation-engine",
+      "engine_version": "1.0.0",
+      "engine_constants": {},
+      "model_sha256": "",
+      "search_seed": 7,
+      "interpretation_limit": "arithmetic and surrogate prediction, not a bench result or an approval",
+      "plan_versions_compared": []
+    },
+    "problem_formulation": {
+      "hypothesis": "",
+      "estimand": "",
+      "objective": [],
+      "variables": [],
+      "controls": [],
+      "readouts": [],
+      "parameters_and_domains": [],
+      "hard_constraints": [],
+      "soft_constraints": [],
+      "budget_items": [],
+      "required_validation_charge": {}
+    },
+    "search_strategy": {
+      "chosen": "",
+      "why_this_strategy": "",
+      "initial_points": {},
+      "rounds": {"grid": {}, "coordinate_descent": {}, "bayes_lite": {}},
+      "stop_criteria": {},
+      "stop_decision": {}
+    },
+    "candidate_evaluations": [],
+    "feasibility_summary": {},
+    "rejection_ledger": [],
+    "unknown_ledger": [],
+    "sensitivity": {
+      "method": "one-at-a-time-at-recommendation",
+      "parameters": [],
+      "tornado": [],
+      "binding_constraints": [],
+      "cost_sensitivity": [],
+      "measurement_resolution": []
+    },
+    "relaxation_analysis": {},
+    "recommended_setting": {
+      "status": "recommended",
+      "candidate_id": "",
+      "setting": {},
+      "objectives": {},
+      "predicted_objective_interval": {},
+      "feasible_intervals": [],
+      "binding_check": "",
+      "binding_check_slack": "",
+      "budget_usage": [],
+      "evidence_ids": []
+    },
+    "plan_assessments": [],
+    "cost_and_time": {},
+    "execution_ready_protocol": {"steps": [], "blockers": [], "start_allowed": false},
+    "acceptance_criteria": {},
+    "risks_and_exceptions": [],
+    "confirmation_items": [],
+    "confirmation_summary": {},
+    "change_record": [],
+    "method_limits": []
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-...",
+      "source_type": "scientific_source | organizer_contract | candidate_plan | derived_calculation",
+      "title": "",
+      "locator": "file + section/table/page",
+      "version": "",
+      "quote_or_value": ""
+    }
+  ],
+  "status": "success",
+  "uncertainties": [
+    {
+      "id": "U-...",
+      "kind": "evaluation | transcription_gap | budget | search | evidence | contract",
+      "statement": "",
+      "affected": "",
+      "next_action": ""
+    }
+  ]
+}

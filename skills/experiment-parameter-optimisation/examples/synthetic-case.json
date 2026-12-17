@@ -1,0 +1,167 @@
+{
+  "case_id": "SYNTHETIC-EXAMPLE-001",
+  "notice": "FICTIONAL. Every source, contract, price, limit and plan below was authored to demonstrate the declared case shape and the Skill interface. It is not an organiser case, not a real instrument manual, not a real price list, not a booking and not a safety approval. No bench result is claimed.",
+  "topic": "bounded_parameter_optimisation, synthetic demonstration",
+  "task_md": [
+    "Optimise the plate-assay operating point (block temperature, incubation duration, enzyme load) for the declared readout.",
+    "The instrument range, sealing-film rating, enzyme lot mass, price list, plate capacity, instrument slot duration and the required confirmation run are prospective organiser contracts.",
+    "Candidate plans P1 (v1), P2 (v1) and P3 (v2) must each be assessed against the same declared domain and the same budget.",
+    "Report the recommended setting, its per-parameter feasible interval, the readout definition and acceptance rule, the search strategy with per-round evidence and the stop criterion, the cost and time arithmetic, every risk with its exception handling, and the confirmation items that stay open."
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "optimisation_scope",
+      "problem_formulation",
+      "search_strategy",
+      "candidate_evaluations",
+      "sensitivity",
+      "recommended_setting",
+      "risks_and_exceptions",
+      "confirmation_items"
+    ],
+    "properties": {
+      "optimisation_scope": "case id, model id, engine version, seed, plan versions",
+      "problem_formulation": "hypothesis, variables, controls, readouts, parameters and domains, constraints, budget, required validation",
+      "search_strategy": "chosen strategy, initial points, per-phase rounds, stop criteria and the stop decision",
+      "candidate_evaluations": "one row per evaluated candidate with its feasibility and failing checks",
+      "sensitivity": "one-at-a-time sweeps, feasible intervals, binding constraints, measurement resolution",
+      "recommended_setting": "setting, objective estimate with interval, budget usage, evidence ids",
+      "risks_and_exceptions": "risk, trigger, detection, containment, fallback, re-entry, owner",
+      "confirmation_items": "question, role, artifact, due-before step, consequence, state"
+    }
+  },
+  "scientific_sources": [
+    {
+      "evidence_id": "EV-DEMO-SCI-01",
+      "source_type": "scientific_source",
+      "title": "substrate handling note (fictional)",
+      "locator": "case.md section 2",
+      "version": "demo-1",
+      "quote_or_value": "substrate is supplied at a fixed working concentration; do not dilute between plates"
+    },
+    {
+      "evidence_id": "EV-DEMO-SCI-02",
+      "source_type": "scientific_source",
+      "title": "readout definition (fictional)",
+      "locator": "case.md section 3",
+      "version": "demo-1",
+      "quote_or_value": "blank-subtracted fluorescence normalised by total protein; triplicate CV at or below 4 percent"
+    },
+    {
+      "evidence_id": "EV-DEMO-HIST-01",
+      "source_type": "scientific_source",
+      "title": "historical run note (fictional)",
+      "locator": "case.md section 9",
+      "version": "demo-1",
+      "quote_or_value": "runs with equal (T - 24) x t products read alike; no single temperature is special"
+    }
+  ],
+  "organizer_contracts": [
+    {
+      "evidence_id": "EV-DEMO-EQUIP-01",
+      "source_type": "organizer_contract",
+      "title": "instrument range and booking (fictional, prospective)",
+      "locator": "case.md section 4",
+      "version": "demo-1",
+      "quote_or_value": "block operating range 25 to 60 degC; one slot of 3 h; setup 25 min per plate"
+    },
+    {
+      "evidence_id": "EV-DEMO-MAT-01",
+      "source_type": "organizer_contract",
+      "title": "sealing-film rating (fictional, prospective)",
+      "locator": "case.md section 5",
+      "version": "demo-1",
+      "quote_or_value": "film rated to 44 degC; above that the seal can deform and wells evaporate"
+    },
+    {
+      "evidence_id": "EV-DEMO-MAT-02",
+      "source_type": "organizer_contract",
+      "title": "enzyme lot mass (fictional, prospective)",
+      "locator": "case.md section 5",
+      "version": "demo-1",
+      "quote_or_value": "one lot covers at most 1200 ng total enzyme per plate"
+    },
+    {
+      "evidence_id": "EV-DEMO-SAFE-01",
+      "source_type": "organizer_contract",
+      "title": "safe handling bound (fictional, prospective)",
+      "locator": "case.md section 6",
+      "version": "demo-1",
+      "quote_or_value": "handling above 45 ng per well is outside the released range"
+    },
+    {
+      "evidence_id": "EV-DEMO-PRICE-01",
+      "source_type": "organizer_contract",
+      "title": "plate and consumable price list (fictional, prospective)",
+      "locator": "case.md section 7",
+      "version": "demo-1",
+      "quote_or_value": "plate 210 CNY; 96 wells per plate; consumables 180 CNY fixed plus 1.40 CNY per well"
+    },
+    {
+      "evidence_id": "EV-DEMO-PRICE-02",
+      "source_type": "organizer_contract",
+      "title": "enzyme unit price (fictional, prospective)",
+      "locator": "case.md section 7",
+      "version": "demo-1",
+      "quote_or_value": "0.03 CNY per ng per well"
+    },
+    {
+      "evidence_id": "EV-DEMO-TIME-01",
+      "source_type": "organizer_contract",
+      "title": "instrument slot duration (fictional, prospective)",
+      "locator": "case.md section 4",
+      "version": "demo-1",
+      "quote_or_value": "one booking slot of 3 h covering incubation, setup and read"
+    },
+    {
+      "evidence_id": "EV-DEMO-VALID-01",
+      "source_type": "organizer_contract",
+      "title": "required confirmation run (fictional, prospective)",
+      "locator": "case.md section 8",
+      "version": "demo-1",
+      "quote_or_value": "one confirmation run costs 60 CNY, 1.5 h and one plate and is charged before a setting is called executable"
+    }
+  ],
+  "candidate_plans": [
+    {
+      "evidence_id": "EV-DEMO-PLAN-01",
+      "source_type": "candidate_plan",
+      "title": "P1 v1 conservative low-dose run",
+      "locator": "case.md section 10",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PLAN-02",
+      "source_type": "candidate_plan",
+      "title": "P2 v1 literature midpoint with maximum load",
+      "locator": "case.md section 10",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PLAN-03",
+      "source_type": "candidate_plan",
+      "title": "P3 v2 cost-capped shifted midpoint",
+      "locator": "case.md section 10",
+      "version": "v2"
+    }
+  ],
+  "public_rubrics": [
+    {"id": "R01", "area": "hypothesis and variables", "class": "hard", "text": "testable question, estimand and variable roles are stated"},
+    {"id": "R02", "area": "hypothesis and variables", "class": "hard", "text": "independent levels come from declared finite domains"},
+    {"id": "R03", "area": "controls and readouts", "class": "hard", "text": "controls and their purpose are present"},
+    {"id": "R04", "area": "controls and readouts", "class": "hard", "text": "readout unit, method and acceptance rule are explicit"},
+    {"id": "R05", "area": "equipment and materials", "class": "hard", "text": "every parameter sits inside the instrument range and material ratings"},
+    {"id": "R06", "area": "equipment and materials", "class": "hard", "text": "material quantity and lot mass are checked against the plan"},
+    {"id": "R07", "area": "equipment and materials", "class": "hard", "text": "well and plate capacity are recomputed, not assumed"},
+    {"id": "R08", "area": "time and cost", "class": "hard", "text": "cost and instrument hours are recomputed with the required validation charged"},
+    {"id": "R09", "area": "time and cost", "class": "hard", "text": "the completion stays inside the declared slot"},
+    {"id": "R10", "area": "parameter ranges", "class": "hard", "text": "the finite domain is enumerated or a complete pruning is justified"},
+    {"id": "R11", "area": "parameter ranges", "class": "hard", "text": "each recommended value is inside the intersection of all declared limits"},
+    {"id": "R12", "area": "parameter ranges", "class": "soft", "text": "sensitivity and feasible intervals are reported"},
+    {"id": "R13", "area": "search strategy", "class": "hard", "text": "the search strategy, per-round evidence and stop criterion are auditable"},
+    {"id": "R14", "area": "risk and exceptions", "class": "hard", "text": "each consequential risk has trigger, detection, containment, fallback, re-entry and owner"},
+    {"id": "R15", "area": "ethics and safety", "class": "hard", "text": "safety and expert confirmations are named and left unconfirmed until closed"},
+    {"id": "R16", "area": "verifiability", "class": "hard", "text": "every decisive number and claim carries an evidence id"}
+  ]
+}

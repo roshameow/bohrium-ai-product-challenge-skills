@@ -1,0 +1,681 @@
+{
+  "model_id": "synthetic-plate-assay-v1",
+  "case_id": "SYNTHETIC-EXAMPLE-001",
+  "notice": "FICTIONAL. This model is authored to demonstrate the engine interface only. It is not an organizer case, not a real instrument manual, and not a prepared answer.",
+  "objective": {
+    "id": "O-SIGNAL",
+    "name": "normalised assay signal (thermal-dose window)",
+    "expression": "150 / (1 + ((((T - 24) * incubation_min) - 640)/120)**2) * (enzyme_ng / (enzyme_ng + 18))",
+    "direction": "maximize",
+    "unit": "RFU per ug protein",
+    "weight": 1,
+    "measurement": {
+      "method": "fluorescence plate read at 485/535 nm, blank-subtracted, normalised by total protein; the dose window reflects the historical note that equal (T-24)*t products read alike",
+      "replicates": 3,
+      "cv_pct": 4,
+      "evidence_ids": [
+        "EV-DEMO-SCI-02"
+      ]
+    },
+    "acceptance": {
+      "cv_pct": 4,
+      "replicates": 3,
+      "min_improvement_pct": 0.5
+    },
+    "evidence_ids": [
+      "EV-DEMO-SCI-02"
+    ]
+  },
+  "parameters": [
+    {
+      "name": "T",
+      "unit": "degC",
+      "values": [
+        34,
+        36,
+        38,
+        40,
+        42,
+        46
+      ],
+      "domain_source": "declared organiser domain: five block-temperature steps between instrument minimum 25 degC and the highest step the demonstration contract lists",
+      "equipment_range": {
+        "min": 25,
+        "max": 60,
+        "unit": "degC"
+      },
+      "material_limit": {
+        "value": 44,
+        "unit": "degC",
+        "meaning": "sealing film rated to 44 degC"
+      },
+      "evidence_ids": [
+        "EV-DEMO-EQUIP-01",
+        "EV-DEMO-MAT-01"
+      ]
+    },
+    {
+      "name": "incubation_min",
+      "unit": "min",
+      "values": [
+        25,
+        30,
+        35,
+        40,
+        45,
+        50
+      ],
+      "domain_source": "declared organiser domain: five incubation durations within the instrument booking slot",
+      "evidence_ids": [
+        "EV-DEMO-SCI-02",
+        "EV-DEMO-PRICE-01"
+      ]
+    },
+    {
+      "name": "enzyme_ng",
+      "unit": "ng per well",
+      "values": [
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40
+      ],
+      "domain_source": "declared organiser domain: four enzyme loads inside the supplied lot and the safe handling range",
+      "material_limit": {
+        "value": 45,
+        "unit": "ng per well",
+        "meaning": "declared safe handling upper bound"
+      },
+      "evidence_ids": [
+        "EV-DEMO-MAT-02",
+        "EV-DEMO-SAFE-01"
+      ]
+    }
+  ],
+  "constants": {
+    "groups": 6,
+    "replicates": 3,
+    "blanks": 6,
+    "controls": 2,
+    "setup_min": 25,
+    "cost_per_well": "1.4",
+    "cost_per_ng_well": "0.03",
+    "base_consumables": 180,
+    "plate_capacity_wells": 96,
+    "dose_target": 640,
+    "dose_scale": 120
+  },
+  "derived": [
+    {
+      "name": "wells_used",
+      "expression": "groups*replicates + blanks + controls",
+      "unit": "wells",
+      "evidence_ids": [
+        "EV-DEMO-PLAN-01"
+      ]
+    },
+    {
+      "name": "plates_used",
+      "expression": "ceil(wells_used / plate_capacity_wells)",
+      "unit": "plates",
+      "evidence_ids": [
+        "EV-DEMO-PRICE-01"
+      ]
+    },
+    {
+      "name": "reagent_cost",
+      "expression": "wells_used * enzyme_ng * cost_per_ng_well",
+      "unit": "CNY",
+      "evidence_ids": [
+        "EV-DEMO-PRICE-02"
+      ]
+    },
+    {
+      "name": "consumables_cost",
+      "expression": "base_consumables + wells_used * cost_per_well + reagent_cost",
+      "unit": "CNY",
+      "evidence_ids": [
+        "EV-DEMO-PRICE-01",
+        "EV-DEMO-PRICE-02"
+      ]
+    },
+    {
+      "name": "total_cost",
+      "expression": "consumables_cost + validation_cost",
+      "unit": "CNY",
+      "evidence_ids": [
+        "EV-DEMO-PRICE-01",
+        "EV-DEMO-VALID-01"
+      ]
+    },
+    {
+      "name": "handling_hours",
+      "expression": "(incubation_min + setup_min) / 60",
+      "unit": "h",
+      "evidence_ids": [
+        "EV-DEMO-TIME-01"
+      ]
+    },
+    {
+      "name": "total_hours",
+      "expression": "handling_hours + validation_hours",
+      "unit": "h",
+      "evidence_ids": [
+        "EV-DEMO-TIME-01",
+        "EV-DEMO-VALID-01"
+      ]
+    },
+    {
+      "name": "plates_total",
+      "expression": "plates_used + validation_consumables",
+      "unit": "plates",
+      "evidence_ids": [
+        "EV-DEMO-PRICE-01",
+        "EV-DEMO-VALID-01"
+      ]
+    }
+  ],
+  "hard_constraints": [
+    {
+      "id": "HC-T-MATERIAL",
+      "expression": "T <= 44",
+      "kind": "material",
+      "meaning": "sealing film is rated to 44 degC; a hotter block can deform the seal and evaporate wells",
+      "evidence_ids": [
+        "EV-DEMO-MAT-01"
+      ]
+    },
+    {
+      "id": "HC-T-EQUIP",
+      "expression": "T >= 25 and T <= 60",
+      "kind": "equipment",
+      "meaning": "instrument block operating range 25-60 degC",
+      "evidence_ids": [
+        "EV-DEMO-EQUIP-01"
+      ]
+    },
+    {
+      "id": "HC-ENZYME-SAFETY",
+      "expression": "enzyme_ng <= 45",
+      "kind": "safety",
+      "meaning": "declared safe handling upper bound for the supplied enzyme lot",
+      "evidence_ids": [
+        "EV-DEMO-SAFE-01"
+      ]
+    },
+    {
+      "id": "HC-LOT-MASS",
+      "expression": "enzyme_ng * wells_used <= 1200",
+      "kind": "material",
+      "meaning": "supplied lot mass limits total enzyme consumed per plate",
+      "evidence_ids": [
+        "EV-DEMO-MAT-02"
+      ]
+    }
+  ],
+  "soft_constraints": [
+    {
+      "id": "SC-PEAK-T",
+      "expression": "abs(T - 40) <= 4",
+      "kind": "preference",
+      "meaning": "historical runs read best close to 40 degC, but this is a preference, not a hard boundary",
+      "evidence_ids": [
+        "EV-DEMO-HIST-01"
+      ]
+    }
+  ],
+  "budget": {
+    "items": [
+      {
+        "id": "B-COST",
+        "quantity": "total_cost",
+        "limit": 300,
+        "unit": "CNY",
+        "kind": "cost",
+        "evidence_ids": [
+          "EV-DEMO-PRICE-01",
+          "EV-DEMO-PRICE-02"
+        ]
+      },
+      {
+        "id": "B-TIME",
+        "quantity": "total_hours",
+        "limit": "3",
+        "unit": "h",
+        "kind": "time",
+        "evidence_ids": [
+          "EV-DEMO-TIME-01"
+        ]
+      },
+      {
+        "id": "B-WELLS",
+        "quantity": "wells_used",
+        "limit": 96,
+        "unit": "wells",
+        "kind": "resource",
+        "evidence_ids": [
+          "EV-DEMO-PRICE-01"
+        ]
+      },
+      {
+        "id": "B-PLATES",
+        "quantity": "plates_total",
+        "limit": 3,
+        "unit": "plates",
+        "kind": "resource",
+        "evidence_ids": [
+          "EV-DEMO-PRICE-01",
+          "EV-DEMO-VALID-01"
+        ]
+      }
+    ]
+  },
+  "required_validation": {
+    "id": "VAL-01",
+    "description": "one confirmation run of every recommended setting, charged to the same budget before the setting is called executable",
+    "extra_runs": 1,
+    "extra_cost": 60,
+    "extra_hours": "1.5",
+    "extra_consumables": 1,
+    "evidence_ids": [
+      "EV-DEMO-VALID-01"
+    ]
+  },
+  "search": {
+    "strategy": "grid_then_coordinate_descent_then_bayes_lite",
+    "seed": 7,
+    "max_evaluations": 120,
+    "coordinate_descent": {
+      "passes": 3,
+      "accept_min_improvement": "0",
+      "enabled": true
+    },
+    "bayes_lite": {
+      "iterations": 8,
+      "init_points": 4,
+      "exploration": "0.15",
+      "enabled": true
+    },
+    "stop": {
+      "min_improvement_pct": "0.5",
+      "patience_rounds": 3,
+      "budget_limited": true,
+      "rationale": "stop when a sequential round improves the best feasible point by less than 0.5 percent twice in a row, or when the declared evaluation cap is reached"
+    },
+    "grid": {
+      "max_points": 40,
+      "rule": "auto"
+    }
+  },
+  "plans": [
+    {
+      "plan_id": "P1",
+      "version": "v1",
+      "label": "conservative low-load run",
+      "setting": {
+        "T": 34,
+        "incubation_min": 30,
+        "enzyme_ng": 20
+      },
+      "evidence_ids": [
+        "EV-DEMO-PLAN-01"
+      ]
+    },
+    {
+      "plan_id": "P2",
+      "version": "v1",
+      "label": "literature midpoint with maximum load",
+      "setting": {
+        "T": 40,
+        "incubation_min": 45,
+        "enzyme_ng": 40
+      },
+      "evidence_ids": [
+        "EV-DEMO-PLAN-02"
+      ]
+    },
+    {
+      "plan_id": "P3",
+      "version": "v2",
+      "label": "cost-capped shifted midpoint",
+      "setting": {
+        "T": 42,
+        "incubation_min": 40,
+        "enzyme_ng": 30
+      },
+      "evidence_ids": [
+        "EV-DEMO-PLAN-03"
+      ]
+    }
+  ],
+  "context": {
+    "hypothesis": "Assay signal per microgram of protein increases with block temperature, incubation time and enzyme load, but the cost and instrument-hour budget binds before the signal maximum.",
+    "estimand": "blank-subtracted fluorescence per microgram of total protein at the recommended setting, measured in triplicate.",
+    "variables": [
+      {
+        "role": "independent",
+        "name": "T",
+        "levels": "30, 34, 38, 42, 46 degC",
+        "evidence_ids": [
+          "EV-DEMO-EQUIP-01"
+        ]
+      },
+      {
+        "role": "independent",
+        "name": "incubation_min",
+        "levels": "20, 30, 40, 50, 60 min",
+        "evidence_ids": [
+          "EV-DEMO-SCI-02"
+        ]
+      },
+      {
+        "role": "independent",
+        "name": "enzyme_ng",
+        "levels": "10, 20, 30, 40 ng per well",
+        "evidence_ids": [
+          "EV-DEMO-MAT-02"
+        ]
+      },
+      {
+        "role": "dependent",
+        "name": "O-SIGNAL",
+        "levels": "RFU per ug protein",
+        "evidence_ids": [
+          "EV-DEMO-SCI-02"
+        ]
+      },
+      {
+        "role": "controlled",
+        "name": "substrate concentration",
+        "levels": "fixed at the supplied kit concentration",
+        "evidence_ids": [
+          "EV-DEMO-SCI-01"
+        ]
+      },
+      {
+        "role": "nuisance",
+        "name": "plate edge evaporation",
+        "levels": "edge wells excluded; blanks on every plate",
+        "evidence_ids": [
+          "EV-DEMO-HIST-01"
+        ]
+      }
+    ],
+    "controls": [
+      {
+        "id": "CTRL-BLANK",
+        "kind": "negative",
+        "purpose": "subtract substrate autofluorescence",
+        "setting": "6 blank wells per plate",
+        "evidence_ids": [
+          "EV-DEMO-PLAN-01"
+        ]
+      },
+      {
+        "id": "CTRL-POS",
+        "kind": "positive",
+        "purpose": "confirm the plate reader and reagent lot are live",
+        "setting": "2 reference wells per plate",
+        "evidence_ids": [
+          "EV-DEMO-PLAN-01"
+        ]
+      }
+    ],
+    "readouts": [
+      {
+        "id": "RO-SIGNAL",
+        "quantity": "O-SIGNAL",
+        "unit": "RFU per ug protein",
+        "method": "fluorescence read, blank-subtracted, normalised by total protein",
+        "acceptance": "triplicate CV at or below 4 percent",
+        "evidence_ids": [
+          "EV-DEMO-SCI-02"
+        ]
+      }
+    ],
+    "protocol_steps": [
+      {
+        "step_id": "S1",
+        "order": 1,
+        "action": "prepare plates and equilibrate the block to the recommended temperature",
+        "resource": "plate reader",
+        "duration": "15 min",
+        "owner": "operator",
+        "gate": "block reaches the recommended temperature within the instrument tolerance",
+        "evidence_ids": [
+          "EV-DEMO-EQUIP-01"
+        ]
+      },
+      {
+        "step_id": "S2",
+        "order": 2,
+        "action": "load blanks, reference wells and triplicate samples at the recommended enzyme load",
+        "resource": "96-well plate",
+        "duration": "25 min",
+        "owner": "operator",
+        "gate": "well count within the declared capacity",
+        "evidence_ids": [
+          "EV-DEMO-PLAN-01"
+        ]
+      },
+      {
+        "step_id": "S3",
+        "order": 3,
+        "action": "incubate for the recommended duration",
+        "resource": "plate reader block",
+        "duration": "recommended incubation_min",
+        "owner": "operator",
+        "gate": "temperature stays below the sealing-film rating",
+        "evidence_ids": [
+          "EV-DEMO-MAT-01"
+        ]
+      },
+      {
+        "step_id": "S4",
+        "order": 4,
+        "action": "read and compute blank-subtracted signal with the acceptance rule",
+        "resource": "plate reader",
+        "duration": "10 min",
+        "owner": "operator",
+        "gate": "triplicate CV at or below 4 percent",
+        "evidence_ids": [
+          "EV-DEMO-SCI-02"
+        ]
+      },
+      {
+        "step_id": "S5",
+        "order": 5,
+        "action": "run the required confirmation run before the setting is treated as executable",
+        "resource": "plate reader",
+        "duration": "charged 1.5 h",
+        "owner": "operator",
+        "gate": "confirmation run reproduces the predicted interval",
+        "evidence_ids": [
+          "EV-DEMO-VALID-01"
+        ]
+      }
+    ],
+    "risks": [
+      {
+        "id": "R1",
+        "risk": "block overshoot deforms the seal",
+        "trigger": "block temperature above 44 degC",
+        "detection": "instrument log",
+        "containment": "abort the run and discard the plate",
+        "fallback": "re-run at the last feasible temperature",
+        "re_entry": "seal integrity confirmed",
+        "owner": "operator",
+        "evidence_ids": [
+          "EV-DEMO-MAT-01"
+        ]
+      },
+      {
+        "id": "R2",
+        "risk": "triplicate CV above the acceptance rule",
+        "trigger": "CV above 4 percent",
+        "detection": "readout QC",
+        "containment": "hold the result, inspect edge wells",
+        "fallback": "repeat the readout once without changing parameters",
+        "re_entry": "CV inside the rule",
+        "owner": "operator",
+        "evidence_ids": [
+          "EV-DEMO-SCI-02"
+        ]
+      },
+      {
+        "id": "R3",
+        "risk": "budget overrun when the enzyme load rises",
+        "trigger": "total cost above the declared limit",
+        "detection": "cost model in this trace",
+        "containment": "do not run",
+        "fallback": "step down one declared enzyme level",
+        "re_entry": "cost model inside the limit",
+        "owner": "budget holder",
+        "evidence_ids": [
+          "EV-DEMO-PRICE-02"
+        ]
+      }
+    ],
+    "confirmation_items": [
+      {
+        "id": "CF1",
+        "question": "is the sealing-film temperature rating valid for this lot?",
+        "role": "lab safety officer",
+        "artifact": "film datasheet for the lot in hand",
+        "due_before_step": "S1",
+        "consequence": "a wrong rating risks seal failure and sample loss",
+        "state": "unconfirmed",
+        "evidence_ids": [
+          "EV-DEMO-MAT-01"
+        ]
+      },
+      {
+        "id": "CF2",
+        "question": "is the instrument block calibrated at the recommended temperature?",
+        "role": "instrument custodian",
+        "artifact": "calibration record within its validity window",
+        "due_before_step": "S1",
+        "consequence": "an uncalibrated block invalidates the temperature claim",
+        "state": "unconfirmed",
+        "evidence_ids": [
+          "EV-DEMO-EQUIP-01"
+        ]
+      },
+      {
+        "id": "CF3",
+        "question": "is the enzyme lot released for this concentration range?",
+        "role": "biosafety officer",
+        "artifact": "lot release note",
+        "due_before_step": "S2",
+        "consequence": "handling above the released range is not authorised",
+        "state": "unconfirmed",
+        "evidence_ids": [
+          "EV-DEMO-SAFE-01"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "evidence_id": "EV-DEMO-SCI-01",
+      "source_type": "scientific_source",
+      "title": "FICTIONAL substrate handling note",
+      "locator": "synthetic-case.md section 2",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-SCI-02",
+      "source_type": "scientific_source",
+      "title": "FICTIONAL readout definition",
+      "locator": "synthetic-case.md section 3",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-EQUIP-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL instrument range and booking contract",
+      "locator": "synthetic-case.md section 4",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-MAT-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL sealing-film rating",
+      "locator": "synthetic-case.md section 5",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-MAT-02",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL enzyme lot mass",
+      "locator": "synthetic-case.md section 5",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-SAFE-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL safe handling bound",
+      "locator": "synthetic-case.md section 6",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PRICE-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL plate and consumable price list",
+      "locator": "synthetic-case.md section 7",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PRICE-02",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL enzyme unit price",
+      "locator": "synthetic-case.md section 7",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-TIME-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL instrument slot duration",
+      "locator": "synthetic-case.md section 4",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-VALID-01",
+      "source_type": "organizer_contract",
+      "title": "FICTIONAL required confirmation run",
+      "locator": "synthetic-case.md section 8",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-HIST-01",
+      "source_type": "scientific_source",
+      "title": "FICTIONAL historical run note",
+      "locator": "synthetic-case.md section 9",
+      "version": "demo-1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PLAN-01",
+      "source_type": "candidate_plan",
+      "title": "FICTIONAL candidate plan P1",
+      "locator": "synthetic-case.md section 10",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PLAN-02",
+      "source_type": "candidate_plan",
+      "title": "FICTIONAL candidate plan P2",
+      "locator": "synthetic-case.md section 10",
+      "version": "v1"
+    },
+    {
+      "evidence_id": "EV-DEMO-PLAN-03",
+      "source_type": "candidate_plan",
+      "title": "FICTIONAL candidate plan P3",
+      "locator": "synthetic-case.md section 10",
+      "version": "v2"
+    }
+  ]
+}
