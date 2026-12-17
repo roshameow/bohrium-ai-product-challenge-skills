@@ -25,7 +25,18 @@
         },
         "calculations": [],
         "risks_and_exceptions": [],
-        "expert_confirmations": []
+        "expert_confirmations": [
+          {
+            "confirmation_id": "CF-PLAN-EXAMPLE",
+            "category": "expert_confirmation|safety|ethics|equipment_availability",
+            "question": "One bounded question an expert must answer.",
+            "role": "Who is qualified to answer it.",
+            "artifact": "Which signed/holdable artifact closes it.",
+            "due_before": "Step id or date before which it must close.",
+            "consequence_if_unresolved": "What stays blocked, and how the decision is downgraded.",
+            "evidence_ids": []
+          }
+        ]
       }
     ],
     "comparison": {
@@ -37,8 +48,34 @@
     "conditions_to_start": [],
     "execution_ready_protocol": {
       "state": "blocked",
-      "blocking_items": []
+      "blocking_items": [],
+      "steps": [
+        {
+          "step_id": "S1",
+          "order": 1,
+          "action": "The concrete action an experimenter performs.",
+          "predecessor": null,
+          "resource": "Resource, instrument, or role this step occupies.",
+          "duration_hours": "0",
+          "owner": "Who runs the step.",
+          "gate": "Confirmation, QC, or condition that must hold before the next step.",
+          "evidence_ids": []
+        }
+      ]
     },
+    "confirmation_items": [
+      {
+        "item_id": "CF-EXAMPLE",
+        "category": "safety|ethics|equipment_availability|expert_confirmation",
+        "question": "One bounded question that must be closed or explicitly marked not applicable.",
+        "role": "Who is qualified to answer it.",
+        "required_artifact": "Which signed, held, or released artifact closes it.",
+        "due_before": "Step id or date before which it must close.",
+        "consequence_if_unresolved": "What must not be written as an executable fact.",
+        "state": "open",
+        "evidence_ids": []
+      }
+    ],
     "change_record": []
   },
   "evidence": [

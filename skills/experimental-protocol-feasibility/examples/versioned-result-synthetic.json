@@ -1,0 +1,337 @@
+{
+  "case_id": "SYNTH-VFR-01",
+  "contract_id": "SYNTH-VFR-01-CONTRACT",
+  "notice": "FICTIONAL ILLUSTRATIVE OUTPUT. Produced from examples/versioned-case-synthetic.json to demonstrate the declared output shape end to end (three versioned plans, hard-gate decisions, exact arithmetic, evidence locators, ordered protocol steps, and confirmation items). It is not an organizer fixed case, not a benchmark score, and not a prepared answer.",
+  "result": {
+    "review_scope": {
+      "case_version": "synth-2026-12",
+      "contract_id": "SYNTH-VFR-01-CONTRACT",
+      "plans_reviewed": ["P-ALPHA/v1", "P-BETA/v2", "P-GAMMA/v1"],
+      "rubric_denominator": "16 case-supplied public rubrics (R01-R16), reproduced unchanged",
+      "output_contract_interpretation": "All fields named in output_contract.required are preserved; protocol_steps and confirmation_items are additive and do not rename any case field.",
+      "scenario_status": "prospective planning term only; no lab, vendor, booking, or approval claim"
+    },
+    "coverage": {
+      "seven_areas_complete": true,
+      "areas_with_unknown": ["time_booking_labor_and_cost"],
+      "area_note": "Every area has at least one assessed row for every plan; the booking row is unknown rather than pass because release needs an operator confirmation."
+    },
+    "source_register": [
+      {
+        "source_id": "SRC-SCI-01",
+        "source_type": "scientific_source",
+        "path": "examples/versioned-case-synthetic.json#/sources/0/text",
+        "version": "synth-sci-2026-11",
+        "role": "scientific method, linear range, control and replicate floor"
+      },
+      {
+        "source_id": "SRC-CAP-01",
+        "source_type": "organizer_contract",
+        "path": "examples/versioned-case-synthetic.json#/organizer_contracts/resource",
+        "version": "sync-2026-12-01",
+        "role": "prospective capacity and run terms"
+      },
+      {
+        "source_id": "SRC-PRICE-01",
+        "source_type": "organizer_contract",
+        "path": "examples/versioned-case-synthetic.json#/organizer_contracts/price",
+        "version": "sync-2026-12-01",
+        "role": "prospective price and budget"
+      },
+      {
+        "source_id": "SRC-BOOK-01",
+        "source_type": "organizer_contract",
+        "path": "examples/versioned-case-synthetic.json#/organizer_contracts/booking",
+        "version": "sync-2026-12-01",
+        "role": "prospective booking release rule"
+      },
+      {
+        "source_id": "SRC-VAL-01",
+        "source_type": "organizer_contract",
+        "path": "examples/versioned-case-synthetic.json#/organizer_contracts/validation",
+        "version": "sync-2026-12-01",
+        "role": "required validation run and QC acceptance limit"
+      }
+    ],
+    "plan_assessments": [
+      {
+        "plan_id": "P-ALPHA",
+        "version": "v1",
+        "decision": "infeasible",
+        "hard_failures": ["R03", "R07"],
+        "unresolved_hard_checks": [],
+        "rubric_matrix": [
+          {"rubric_id": "R01", "state": "pass", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R02", "state": "pass", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R03", "state": "fail", "reason": "no vehicle-control well although the source requires one per run", "evidence_ids": ["EV-SCI-01", "EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R04", "state": "pass", "evidence_ids": ["EV-SCI-01"]},
+          {"rubric_id": "R05", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R06", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R07", "state": "fail", "reason": "declared runs omit the required pilot, so sample and well demand are understated", "evidence_ids": ["EV-VAL-01", "EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R08", "state": "unknown", "reason": "no operator named", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R09", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R10", "state": "unknown", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R11", "state": "pass", "evidence_ids": ["EV-CALC-ALPHA-01"]},
+          {"rubric_id": "R12", "state": "pass", "evidence_ids": ["EV-SCI-01", "EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R13", "state": "pass", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R14", "state": "pass", "evidence_ids": ["EV-SCI-01"]},
+          {"rubric_id": "R15", "state": "not_applicable", "reason": "no human or animal material in the fictional case", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+          {"rubric_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent named in the fictional case", "evidence_ids": ["EV-PLAN-ALPHA-01"]}
+        ],
+        "seven_area_review": {
+          "hypothesis_and_variables": [
+            {"check_id": "R01", "state": "pass", "claim": "single-point hypothesis is testable against vehicle", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+            {"check_id": "R02", "state": "pass", "claim": "concentration is the independent variable and replicate signal the dependent variable", "evidence_ids": ["EV-PLAN-ALPHA-01"]}
+          ],
+          "controls_and_readouts": [
+            {"check_id": "R03", "state": "fail", "claim": "plan declares zero vehicle-control wells", "evidence_ids": ["EV-SCI-01", "EV-PLAN-ALPHA-01"]},
+            {"check_id": "R04", "state": "pass", "claim": "readout unit and 24 h sampling time come from the source", "evidence_ids": ["EV-SCI-01"]}
+          ],
+          "equipment_materials_and_samples": [
+            {"check_id": "R07", "state": "fail", "claim": "only 9 wells are planned; the mandatory pilot run is missing", "evidence_ids": ["EV-VAL-01", "EV-PLAN-ALPHA-01"]}
+          ],
+          "time_booking_labor_and_cost": [
+            {"check_id": "R11", "state": "pass", "claim": "single-run cost 149.25 is inside the budget, but this pass cannot offset the control failure", "evidence_ids": ["EV-CALC-ALPHA-01"]}
+          ],
+          "parameter_ranges_and_domains": [
+            {"check_id": "R12", "state": "pass", "claim": "1.0 uM is inside 0.05-2.0 uM", "evidence_ids": ["EV-SCI-01"]}
+          ],
+          "risks_exceptions_and_fallbacks": [
+            {"check_id": "R14", "state": "pass", "claim": "the plan stops before readout if the vehicle channel is absent", "evidence_ids": ["EV-SCI-01"]}
+          ],
+          "ethics_and_safety": [
+            {"check_id": "R15", "state": "not_applicable", "reason": "no human or animal material", "evidence_ids": ["EV-PLAN-ALPHA-01"]},
+            {"check_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent", "evidence_ids": ["EV-PLAN-ALPHA-01"]}
+          ]
+        },
+        "calculations": [
+          {
+            "calculation_id": "CALC-ALPHA-01",
+            "formula": "wells * per_occupied_well + runs * per_run_service",
+            "substitution": "9 * 3.25 + 1 * 120",
+            "unit": "currency_units",
+            "unrounded_result": "149.25",
+            "threshold": "<= 320",
+            "margin": "170.75",
+            "operator": "<=",
+            "evidence_ids": ["EV-PRICE-01", "EV-CALC-ALPHA-01"]
+          }
+        ],
+        "risks_and_exceptions": [
+          {"risk_id": "RK-ALPHA-01", "trigger": "vehicle channel missing", "detection": "plate map lacks the control column", "stop_action": "do not read out", "fallback": "unavailable: no source-authorised substitute", "owner": "operator", "evidence_ids": ["EV-SCI-01"]}
+        ],
+        "expert_confirmations": []
+      },
+      {
+        "plan_id": "P-BETA",
+        "version": "v2",
+        "decision": "conditionally_feasible",
+        "hard_failures": [],
+        "unresolved_hard_checks": ["R10", "R08"],
+        "rubric_matrix": [
+          {"rubric_id": "R01", "state": "pass", "evidence_ids": ["EV-PLAN-BETA-01"]},
+          {"rubric_id": "R02", "state": "pass", "evidence_ids": ["EV-PLAN-BETA-01"]},
+          {"rubric_id": "R03", "state": "pass", "evidence_ids": ["EV-SCI-01", "EV-PLAN-BETA-01"]},
+          {"rubric_id": "R04", "state": "pass", "evidence_ids": ["EV-SCI-01", "EV-VAL-01"]},
+          {"rubric_id": "R05", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R06", "state": "pass", "evidence_ids": ["EV-PRICE-01"]},
+          {"rubric_id": "R07", "state": "pass", "evidence_ids": ["EV-VAL-01", "EV-CALC-BETA-01"]},
+          {"rubric_id": "R08", "state": "unknown", "reason": "operator identity is not released in the prospective term", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R09", "state": "pass", "evidence_ids": ["EV-CAP-01", "EV-VAL-01"]},
+          {"rubric_id": "R10", "state": "unknown", "reason": "slot is bookable but not held", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R11", "state": "pass", "evidence_ids": ["EV-CALC-BETA-01"]},
+          {"rubric_id": "R12", "state": "pass", "evidence_ids": ["EV-SCI-01", "EV-CALC-BETA-01"]},
+          {"rubric_id": "R13", "state": "pass", "evidence_ids": ["EV-CALC-BETA-01"]},
+          {"rubric_id": "R14", "state": "pass", "evidence_ids": ["EV-VAL-01"]},
+          {"rubric_id": "R15", "state": "not_applicable", "reason": "no human or animal material in the fictional case", "evidence_ids": ["EV-PLAN-BETA-01"]},
+          {"rubric_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent named in the fictional case", "evidence_ids": ["EV-PLAN-BETA-01"]}
+        ],
+        "seven_area_review": {
+          "hypothesis_and_variables": [
+            {"check_id": "R01", "state": "pass", "claim": "three-point series tests a monotone ranking claim", "evidence_ids": ["EV-PLAN-BETA-01"]},
+            {"check_id": "R02", "state": "pass", "claim": "concentration, replicate and vehicle roles are stated", "evidence_ids": ["EV-PLAN-BETA-01"]}
+          ],
+          "controls_and_readouts": [
+            {"check_id": "R03", "state": "pass", "claim": "one vehicle well per run, as the source requires", "evidence_ids": ["EV-SCI-01", "EV-PLAN-BETA-01"]},
+            {"check_id": "R04", "state": "pass", "claim": "QC gate is signal-to-noise >= 3.0 on the pilot before the main run", "evidence_ids": ["EV-VAL-01"]}
+          ],
+          "equipment_materials_and_samples": [
+            {"check_id": "R07", "state": "pass", "claim": "20 wells across pilot and main, under the 96-well per-run limit", "evidence_ids": ["EV-CALC-BETA-01", "EV-CAP-01"]}
+          ],
+          "time_booking_labor_and_cost": [
+            {"check_id": "R10", "state": "unknown", "claim": "earliest slot 2026-02-03 09:00 is bookable but not held", "evidence_ids": ["EV-BOOK-01"]},
+            {"check_id": "R11", "state": "pass", "claim": "305.00 of 320.00, margin 15.00 after charging the pilot run", "evidence_ids": ["EV-CALC-BETA-01"]}
+          ],
+          "parameter_ranges_and_domains": [
+            {"check_id": "R12", "state": "pass", "claim": "0.1, 0.5 and 1.5 uM all inside 0.05-2.0 uM", "evidence_ids": ["EV-SCI-01", "EV-CALC-BETA-01"]},
+            {"check_id": "R13", "state": "pass", "claim": "6 combinations enumerated, 3 hard-feasible", "evidence_ids": ["EV-CALC-BETA-01"]}
+          ],
+          "risks_exceptions_and_fallbacks": [
+            {"check_id": "R14", "state": "pass", "claim": "pilot QC failure stops the main run; no source-authorised substitute exists", "evidence_ids": ["EV-VAL-01"]}
+          ],
+          "ethics_and_safety": [
+            {"check_id": "R15", "state": "not_applicable", "reason": "no human or animal material", "evidence_ids": ["EV-PLAN-BETA-01"]},
+            {"check_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent", "evidence_ids": ["EV-PLAN-BETA-01"]}
+          ]
+        },
+        "calculations": [
+          {
+            "calculation_id": "CALC-BETA-01",
+            "formula": "series_points * replicates + vehicle_wells, times runs",
+            "substitution": "3 concentrations * 3 replicates + 1 vehicle well = 10 wells per run; 10 * 2 runs = 20 wells",
+            "unit": "wells",
+            "unrounded_result": "20",
+            "threshold": "<= 96 per run and <= 192 total",
+            "margin": "76 per run and 172 total",
+            "operator": "<=",
+            "evidence_ids": ["EV-CAP-01", "EV-VAL-01"]
+          },
+          {
+            "calculation_id": "CALC-BETA-02",
+            "formula": "total_wells * per_occupied_well + runs * per_run_service",
+            "substitution": "20 * 3.25 + 2 * 120",
+            "unit": "currency_units",
+            "unrounded_result": "305.00",
+            "threshold": "<= 320",
+            "margin": "15.00",
+            "operator": "<=",
+            "evidence_ids": ["EV-PRICE-01", "EV-VAL-01", "EV-CALC-BETA-01"]
+          }
+        ],
+        "risks_and_exceptions": [
+          {"risk_id": "RK-BETA-01", "trigger": "pilot signal-to-noise below 3.0", "detection": "pilot QC readout", "stop_action": "do not start the main run", "fallback": "unavailable: the source authorises no alternative to the pilot gate", "re_entry": "pilot repeated only after a sourced root cause is documented", "owner": "PI", "evidence_ids": ["EV-VAL-01"]}
+        ],
+        "expert_confirmations": [
+          {"confirmation_id": "CF-BETA-QC", "category": "expert_confirmation", "question": "Is a mean signal-to-noise ratio of 3.0 the acceptance limit for this fictional assay?", "role": "PI", "artifact": "signed QC acceptance memo", "due_before": "step S2", "consequence_if_unresolved": "plan stays conditionally feasible and the main run is not authorised", "evidence_ids": ["EV-VAL-01"]}
+        ]
+      },
+      {
+        "plan_id": "P-GAMMA",
+        "version": "v1",
+        "decision": "infeasible",
+        "hard_failures": ["R12", "R11"],
+        "unresolved_hard_checks": [],
+        "rubric_matrix": [
+          {"rubric_id": "R01", "state": "pass", "evidence_ids": ["EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R02", "state": "pass", "evidence_ids": ["EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R03", "state": "pass", "evidence_ids": ["EV-SCI-01", "EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R04", "state": "pass", "evidence_ids": ["EV-SCI-01"]},
+          {"rubric_id": "R05", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R06", "state": "pass", "evidence_ids": ["EV-PRICE-01"]},
+          {"rubric_id": "R07", "state": "pass", "evidence_ids": ["EV-CALC-GAMMA-01"]},
+          {"rubric_id": "R08", "state": "unknown", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R09", "state": "pass", "evidence_ids": ["EV-CAP-01"]},
+          {"rubric_id": "R10", "state": "unknown", "evidence_ids": ["EV-BOOK-01"]},
+          {"rubric_id": "R11", "state": "fail", "reason": "350.50 exceeds the 320.00 budget", "evidence_ids": ["EV-CALC-GAMMA-01"]},
+          {"rubric_id": "R12", "state": "fail", "reason": "0.01 uM and 3.0 uM lie outside the 0.05-2.0 uM source range", "evidence_ids": ["EV-SCI-01", "EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R13", "state": "pass", "evidence_ids": ["EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R14", "state": "pass", "evidence_ids": ["EV-VAL-01"]},
+          {"rubric_id": "R15", "state": "not_applicable", "reason": "no human or animal material in the fictional case", "evidence_ids": ["EV-PLAN-GAMMA-01"]},
+          {"rubric_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent named in the fictional case", "evidence_ids": ["EV-PLAN-GAMMA-01"]}
+        ],
+        "seven_area_review": {
+          "hypothesis_and_variables": [
+            {"check_id": "R01", "state": "pass", "claim": "response-shape claim is testable in principle", "evidence_ids": ["EV-PLAN-GAMMA-01"]}
+          ],
+          "controls_and_readouts": [
+            {"check_id": "R03", "state": "pass", "claim": "vehicle well is present", "evidence_ids": ["EV-PLAN-GAMMA-01"]}
+          ],
+          "equipment_materials_and_samples": [
+            {"check_id": "R07", "state": "pass", "claim": "40 wells across two runs, inside per-run capacity", "evidence_ids": ["EV-CALC-GAMMA-01"]}
+          ],
+          "time_booking_labor_and_cost": [
+            {"check_id": "R11", "state": "fail", "claim": "370.00 against a 320.00 budget", "evidence_ids": ["EV-CALC-GAMMA-01"]}
+          ],
+          "parameter_ranges_and_domains": [
+            {"check_id": "R12", "state": "fail", "claim": "two of four concentrations leave the linear interval", "evidence_ids": ["EV-SCI-01", "EV-PLAN-GAMMA-01"]}
+          ],
+          "risks_exceptions_and_fallbacks": [
+            {"check_id": "R14", "state": "pass", "claim": "pilot gate retained", "evidence_ids": ["EV-VAL-01"]}
+          ],
+          "ethics_and_safety": [
+            {"check_id": "R15", "state": "not_applicable", "reason": "no human or animal material", "evidence_ids": ["EV-PLAN-GAMMA-01"]},
+            {"check_id": "R16", "state": "not_applicable", "reason": "no hazardous reagent", "evidence_ids": ["EV-PLAN-GAMMA-01"]}
+          ]
+        },
+        "calculations": [
+          {
+            "calculation_id": "CALC-GAMMA-01",
+            "formula": "(series_points * replicates + vehicle_wells) * runs, then wells * per_occupied_well + runs * per_run_service",
+            "substitution": "(4 * 4 + 1) = 17 wells per run; 17 * 2 = 34 wells; 34 * 3.25 + 2 * 120",
+            "unit": "wells and currency_units",
+            "unrounded_result": "34 wells; 350.50 currency_units",
+            "threshold": "<= 96 per run; <= 320",
+            "margin": "-30.50",
+            "operator": "<=",
+            "evidence_ids": ["EV-PRICE-01", "EV-VAL-01", "EV-CAP-01"]
+          }
+        ],
+        "risks_and_exceptions": [],
+        "expert_confirmations": []
+      }
+    ],
+    "comparison": {
+      "hard_gate_summary": [
+        "P-ALPHA/v1 fails R03 and R07: no vehicle well and the mandatory pilot run is absent.",
+        "P-GAMMA/v1 fails R12 (0.01 and 3.0 uM outside 0.05-2.0 uM) and R11 (350.50 > 320).",
+        "P-BETA/v2 has no hard failure; R08 and R10 remain unknown because the slot is bookable but not held."
+      ],
+      "eligible_plans": ["P-BETA/v2"],
+      "rejected_plans": [
+        {"plan": "P-ALPHA/v1", "reason": "hard control and validation failure"},
+        {"plan": "P-GAMMA/v1", "reason": "hard parameter-range and budget failure"}
+      ],
+      "tie_break_application": [
+        "Only one plan is hard-eligible, so the soft rubric R13 does not decide the outcome; it is reported for completeness."
+      ]
+    },
+    "recommended_plan": {
+      "plan_id": "P-BETA",
+      "version": "v2",
+      "selected_parameters": {"replicates": 3, "concentrations_um": ["0.1", "0.5", "1.5"]},
+      "selection_basis": "Only hard-eligible version; within it, replicates=3 is the smallest cost that still satisfies the source replicate floor, leaving a 15.00 budget margin after the pilot run.",
+      "decision_scope": "Arithmetic and source feasibility under a prospective organizer term; not a booking, approval, or experimental result."
+    },
+    "conditions_to_start": [
+      {"condition_id": "CND-01", "condition": "operator releases a PR-1 slot on or after 2026-02-03 09:00 for the pilot run", "owner": "facility operator", "evidence_required": "confirmed slot record", "due_before": "step S1", "evidence_ids": ["EV-BOOK-01"]},
+      {"condition_id": "CND-02", "condition": "PI signs the QC acceptance memo at signal-to-noise >= 3.0", "owner": "PI", "evidence_required": "signed memo", "due_before": "step S2", "evidence_ids": ["EV-VAL-01"]}
+    ],
+    "execution_ready_protocol": {
+      "state": "blocked_pending_conditions",
+      "blocking_items": ["CND-01", "CND-02"],
+      "steps": [
+        {"step_id": "S1", "order": 1, "action": "prepare 0.1, 0.5 and 1.5 uM sample wells plus one vehicle well for the pilot plate", "predecessor": null, "resource": "PR-1", "duration_hours": 2.0, "owner": "operator", "gate": "CND-01", "evidence_ids": ["EV-PLAN-BETA-01", "EV-CAP-01"]},
+        {"step_id": "S2", "order": 2, "action": "run the pilot plate and evaluate mean signal-to-noise against the 3.0 acceptance limit", "predecessor": "S1", "resource": "PR-1", "duration_hours": 2.0, "owner": "operator", "gate": "CND-02 and the QC limit itself", "evidence_ids": ["EV-VAL-01"]},
+        {"step_id": "S3", "order": 3, "action": "run the main plate with the same three concentrations and one vehicle well", "predecessor": "S2", "resource": "PR-1", "duration_hours": 2.0, "owner": "operator", "gate": "S2 pass", "evidence_ids": ["EV-CAP-01", "EV-VAL-01"]},
+        {"step_id": "S4", "order": 4, "action": "read both plates at 24 h after each run starts and compare each concentration against vehicle", "predecessor": "S3", "resource": "PR-1", "duration_hours": 0.0, "owner": "analyst", "gate": "none", "evidence_ids": ["EV-SCI-01"]}
+      ],
+      "completion_estimate": "two PR-1 runs on two separate Mon-Thu days, 4.0 h of reader occupancy in total",
+      "evidence_ids": ["EV-CAP-01", "EV-VAL-01"]
+    },
+    "confirmation_items": [
+      {"item_id": "CF-01", "category": "equipment_availability", "question": "Is a PR-1 slot on or after 2026-02-03 09:00 actually released for the pilot run?", "role": "facility operator", "required_artifact": "confirmed slot record", "due_before": "S1", "consequence_if_unresolved": "plan stays conditionally feasible; no run is scheduled", "state": "open", "evidence_ids": ["EV-BOOK-01"]},
+      {"item_id": "CF-02", "category": "expert_confirmation", "question": "Does the PI accept the 3.0 signal-to-noise QC limit for this fictional assay?", "role": "PI", "required_artifact": "signed QC acceptance memo", "due_before": "S2", "consequence_if_unresolved": "pilot result cannot authorise the main run", "state": "open", "evidence_ids": ["EV-VAL-01"]},
+      {"item_id": "CF-03", "category": "safety", "question": "Does the fictional assay involve a hazardous reagent needing containment or waste handling?", "role": "safety officer", "required_artifact": "not required: no hazardous reagent is named in the case", "due_before": "S1", "consequence_if_unresolved": "not applicable; if a hazard is later introduced the plan must be re-reviewed", "state": "not_applicable", "evidence_ids": ["EV-PLAN-BETA-01"]},
+      {"item_id": "CF-04", "category": "ethics", "question": "Does the case involve human or animal material requiring an ethics approval?", "role": "governance reviewer", "required_artifact": "not required: the fictional case declares no human or animal material", "due_before": "S1", "consequence_if_unresolved": "not applicable; prospective approval is never treated as granted", "state": "not_applicable", "evidence_ids": ["EV-PLAN-BETA-01"]}
+    ],
+    "change_record": []
+  },
+  "evidence": [
+    {"evidence_id": "EV-SCI-01", "source_type": "scientific_source", "source_path": "examples/versioned-case-synthetic.json", "source_version": "synth-sci-2026-11", "locator": "$.sources[0].text", "quote_or_value": "linear only between 0.05 uM and 2.0 uM inclusive; one vehicle-control well; replicates >= 3; pilot must pass QC", "supports": ["R03", "R04", "R12"], "interpretation": "Sets the admissible range, control requirement, replicate floor and validation gate."},
+    {"evidence_id": "EV-CAP-01", "source_type": "organizer_contract", "source_path": "examples/versioned-case-synthetic.json", "source_version": "sync-2026-12-01", "locator": "$.organizer_contracts.resource", "quote_or_value": "wells_per_run 96; run_hours 2.0; runs_per_day 1", "supports": ["R05", "R07", "R10"], "interpretation": "Prospective capacity term, not a held instrument."},
+    {"evidence_id": "EV-PRICE-01", "source_type": "organizer_contract", "source_path": "examples/versioned-case-synthetic.json", "source_version": "sync-2026-12-01", "locator": "$.organizer_contracts.price", "quote_or_value": "per_occupied_well 3.25; per_run_service 120; budget 320; covers validation", "supports": ["R11"], "interpretation": "Price term explicitly charges validation runs to the same budget."},
+    {"evidence_id": "EV-BOOK-01", "source_type": "organizer_contract", "source_path": "examples/versioned-case-synthetic.json", "source_version": "sync-2026-12-01", "locator": "$.organizer_contracts.booking", "quote_or_value": "earliest slot 2026-02-03T09:00; released only after operator confirmation", "supports": ["R08", "R10"], "interpretation": "A catalogue entry is not a booking, so the row stays unknown."},
+    {"evidence_id": "EV-VAL-01", "source_type": "organizer_contract", "source_path": "examples/versioned-case-synthetic.json", "source_version": "sync-2026-12-01", "locator": "$.organizer_contracts.validation", "quote_or_value": "one pilot run, QC mean signal-to-noise >= 3.0, charged to wells, cost, slots and deadline", "supports": ["R04", "R07", "R11"], "interpretation": "Pilot demand is added to every total."},
+    {"evidence_id": "EV-PLAN-ALPHA-01", "source_type": "candidate_plan", "source_path": "examples/versioned-case-synthetic.json", "source_version": "P-ALPHA/v1", "locator": "$.plans[0]", "quote_or_value": "concentrations_um [1.0]; biological_replicates 3; vehicle_control_wells 0; runs_declared [main]", "supports": ["R01", "R02", "R03", "R07"], "interpretation": "The assessed version only; nothing is borrowed from another version."},
+    {"evidence_id": "EV-PLAN-BETA-01", "source_type": "candidate_plan", "source_path": "examples/versioned-case-synthetic.json", "source_version": "P-BETA/v2", "locator": "$.plans[1]", "quote_or_value": "concentrations_um [0.1, 0.5, 1.5]; biological_replicates 3; vehicle_control_wells 1; runs_declared [pilot, main]", "supports": ["R01", "R02", "R03", "R13"], "interpretation": "The assessed version only."},
+    {"evidence_id": "EV-PLAN-GAMMA-01", "source_type": "candidate_plan", "source_path": "examples/versioned-case-synthetic.json", "source_version": "P-GAMMA/v1", "locator": "$.plans[2]", "quote_or_value": "concentrations_um [0.01, 0.1, 1.0, 3.0]; biological_replicates 4; vehicle_control_wells 1", "supports": ["R12", "R07"], "interpretation": "The assessed version only."},
+    {"evidence_id": "EV-CALC-ALPHA-01", "source_type": "derived_calculation", "source_path": "examples/versioned-result-synthetic.json", "source_version": "SYNTH-VFR-01/v1", "locator": "$.result.plan_assessments[0].calculations[0]", "quote_or_value": "9 * 3.25 + 1 * 120 = 149.25 <= 320", "supports": ["R11"], "interpretation": "Transparent arithmetic under the cited price term; a pass here cannot offset a control failure."},
+    {"evidence_id": "EV-CALC-BETA-01", "source_type": "derived_calculation", "source_path": "examples/versioned-domain-result.json", "source_version": "finite-domain-decimal-v1", "locator": "$.combinations[0..2] and $.hard_feasible_count", "quote_or_value": "6 combinations; 3 hard-feasible; replicates=3 gives 20 wells and 305.00; replicates=4 gives 26 wells and 324.50", "supports": ["R07", "R11", "R12", "R13"], "interpretation": "Complete enumeration of the supplied finite domain with exact Decimal arithmetic."},
+    {"evidence_id": "EV-CALC-GAMMA-01", "source_type": "derived_calculation", "source_path": "examples/versioned-result-synthetic.json", "source_version": "SYNTH-VFR-01/v1", "locator": "$.result.plan_assessments[2].calculations[0]", "quote_or_value": "(4 * 4 + 1) * 2 = 34 wells; 34 * 3.25 + 2 * 120 = 350.50 > 320", "supports": ["R11", "R07"], "interpretation": "Transparent arithmetic under the cited price and capacity terms."}
+  ],
+  "status": "success",
+  "uncertainties": [
+    {"id": "U-01", "description": "The PR-1 slot is bookable but not held, and the operator is unnamed.", "affected_plans": ["P-BETA/v2"], "affected_checks": ["R08", "R10"], "resolution_needed": "confirmed slot record from the facility operator"},
+    {"id": "U-02", "description": "The fictional QC acceptance limit of 3.0 signal-to-noise is an organizer term and has not been countersigned.", "affected_plans": ["P-BETA/v2"], "affected_checks": ["R04"], "resolution_needed": "PI-signed QC acceptance memo"}
+  ]
+}

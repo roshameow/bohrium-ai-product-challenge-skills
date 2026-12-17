@@ -1,0 +1,87 @@
+{
+  "model_id": "SYNTH-VFR-01-DOM-BETA",
+  "notice": "FICTIONAL ILLUSTRATIVE MODEL. Transcribed from examples/versioned-case-synthetic.json only; not an organizer fixed case.",
+  "case_id": "SYNTH-VFR-01",
+  "plan_id": "P-BETA",
+  "version": "v2",
+  "variables": [
+    {
+      "name": "replicates",
+      "values": [3, 4],
+      "unit": "count",
+      "evidence_ids": ["EV-PLAN-BETA-01", "EV-SCI-01"]
+    },
+    {
+      "name": "concentration_um",
+      "values": ["0.1", "0.5", "1.5"],
+      "unit": "uM",
+      "evidence_ids": ["EV-PLAN-BETA-01", "EV-SCI-01"]
+    }
+  ],
+  "constants": {
+    "series_points": "3",
+    "vehicle_wells": "1",
+    "runs": "2",
+    "wells_per_run_limit": "96",
+    "per_well_cost": "3.25",
+    "per_run_service": "120",
+    "budget": "320",
+    "linear_low_um": "0.05",
+    "linear_high_um": "2.0"
+  },
+  "derived": [
+    {
+      "name": "wells_per_run",
+      "expression": "series_points * replicates + vehicle_wells",
+      "unit": "wells",
+      "evidence_ids": ["EV-SCI-01", "EV-PLAN-BETA-01"]
+    },
+    {
+      "name": "total_wells",
+      "expression": "wells_per_run * runs",
+      "unit": "wells",
+      "evidence_ids": ["EV-VAL-01", "EV-CAP-01"]
+    },
+    {
+      "name": "total_cost",
+      "expression": "total_wells * per_well_cost + runs * per_run_service",
+      "unit": "currency_units",
+      "evidence_ids": ["EV-PRICE-01", "EV-VAL-01"]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-CAPACITY",
+      "expression": "wells_per_run <= wells_per_run_limit",
+      "severity": "hard",
+      "evidence_ids": ["EV-CAP-01"]
+    },
+    {
+      "id": "C-BUDGET",
+      "expression": "total_cost <= budget",
+      "severity": "hard",
+      "evidence_ids": ["EV-PRICE-01", "EV-VAL-01"]
+    },
+    {
+      "id": "C-RANGE-LOW",
+      "expression": "concentration_um >= linear_low_um",
+      "severity": "hard",
+      "evidence_ids": ["EV-SCI-01"]
+    },
+    {
+      "id": "C-RANGE-HIGH",
+      "expression": "concentration_um <= linear_high_um",
+      "severity": "hard",
+      "evidence_ids": ["EV-SCI-01"]
+    },
+    {
+      "id": "C-REPLICATES",
+      "expression": "replicates >= 3",
+      "severity": "hard",
+      "evidence_ids": ["EV-SCI-01"]
+    }
+  ],
+  "objectives": [
+    {"id": "O-WELLS", "expression": "total_wells", "direction": "min"}
+  ]
+}

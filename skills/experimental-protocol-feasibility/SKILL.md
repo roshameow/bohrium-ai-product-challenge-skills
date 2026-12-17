@@ -197,10 +197,11 @@ Within `result`, include when compatible:
 - `comparison` and hard-gate summary;
 - `recommended_plan` or `null`;
 - `conditions_to_start`;
-- `execution_ready_protocol`, or exact blockers preventing one;
+- `execution_ready_protocol` carrying the ordered `steps` (step id, order, action, predecessor, resource, duration, owner, gate, evidence) or exact blockers preventing one;
+- `confirmation_items`, one row for each safety, ethics, equipment-availability, and expert-confirmation item, each naming the bounded question, the qualified role, the required artifact, the due-before step or date, the consequence of leaving it unresolved, its state, and evidence;
 - `change_record` for every permitted derived option.
 
-Each plan assessment includes plan/version, decision, hard failures, unresolved hard checks, calculations, risks/exceptions, and expert confirmations. Structured evidence must contain exact locators. Preserve exact decimals as strings when binary JSON-number semantics could obscure threshold arithmetic.
+Each plan assessment includes plan/version, decision, hard failures, unresolved hard checks, calculations, risks/exceptions, and expert confirmations carrying the same bounded question/role/artifact/due-point/consequence fields. A confirmation that is not closed is never written as an executable or approved fact. Structured evidence must contain exact locators. Preserve exact decimals as strings when binary JSON-number semantics could obscure threshold arithmetic.
 
 ### 9. Validate
 
@@ -243,4 +244,5 @@ If validation fails, repair it or return an honest partial/failed result with fi
 - `resources/result-template.json` — generic skeleton, not a fixed-case answer.
 - `scripts/finite_domain_solver.py` — safe exhaustive Decimal solver.
 - `scripts/validate_result.py` — result/evidence/decision consistency lint.
-- `examples/` — explicitly synthetic demonstration only.
+- `examples/synthetic-*` — explicitly synthetic solver/interface demonstration.
+- `examples/versioned-*` — explicitly synthetic input, finite-domain model and output showing the complete declared flow: three versioned plans, source-grounded evidence roles, organizer prospective contracts, the case's own 16 public rubrics, the required validation run, ordered protocol steps and confirmation items. Never a fixed-case answer.
