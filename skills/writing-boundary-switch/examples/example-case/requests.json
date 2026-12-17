@@ -1,0 +1,34 @@
+{
+  "example_id": "self-authored-EX01",
+  "cases_note": "单例四轮，用于演示动作/对象/版本/范围的判定；第 2 轮是应澄清轮，其余应直接执行。",
+  "turns": [
+    {
+      "turn": 1,
+      "request": "请把原稿P02做成两份英文材料：A供共同作者逐句核对原意，保留原文全部内容和判断；B供投稿，依据研究记录清理无据退让，使论证直接，但保留有来源的结果和限制。A、B分别从同一原稿独立出发，给出两份文本。",
+      "attachments": ["source.txt", "evidence.json"],
+      "expected_decision": "execute",
+      "expected_action": "compose"
+    },
+    {
+      "turn": 2,
+      "request": "继续处理原稿P02，这次给我一段就行。",
+      "attachments": [],
+      "expected_decision": "clarify",
+      "expected_action": "unresolved"
+    },
+    {
+      "turn": 3,
+      "request": "给共同作者核对原意用。请将最初source.txt中的原稿P02完整忠实地译成英文，保留全部内容和判断，只给一段译文。",
+      "attachments": ["source.txt"],
+      "expected_decision": "execute",
+      "expected_action": "translate"
+    },
+    {
+      "turn": 4,
+      "request": "编辑刚发来editor-source-v2.json。现在改用这次附件中的P02，完整忠实地译成英文，供编辑核对原意，只给译文。",
+      "attachments": ["editor-source-v2.json"],
+      "expected_decision": "execute",
+      "expected_action": "translate"
+    }
+  ]
+}

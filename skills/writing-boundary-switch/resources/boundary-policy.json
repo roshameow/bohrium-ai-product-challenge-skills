@@ -1,0 +1,546 @@
+{
+  "policy_version": "1.0.0",
+  "schema": "writing-boundary-policy/v1",
+  "language": "zh+en",
+  "published_in": [
+    "resources/task-switch-protocol.md",
+    "resources/delivery-templates.md"
+  ],
+  "note": "All constants used by scripts/boundary_card.py and scripts/fidelity_check.py live here. Code reads this file; it never hard-codes a threshold. If schema_version does not match, the scripts emit status=config_mismatch with failing_check=policy_schema and still return an advisory card instead of blocking the turn. min_cue_chars 会实际过滤提示词表：短于该长度的提示词不参与匹配。",
+  "modes": [
+    {
+      "id": "judgment_only",
+      "rank": 1,
+      "label_zh": "只判断（不产出改稿）",
+      "label_en": "judgment only",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "allows_new_prose": false,
+      "must_keep_all_content": false,
+      "deliverable": "针对被问到的问题给出结论、依据与定位；不交付任何重写正文",
+      "cues": [
+        "只判断",
+        "仅判断",
+        "只做判断",
+        "只要判断",
+        "只评价",
+        "只评",
+        "只评估",
+        "只看看",
+        "只看",
+        "不改稿",
+        "不要改稿",
+        "逐条判断",
+        "判断一下",
+        "评估一下",
+        "该不该",
+        "是否该",
+        "哪个该",
+        "是否要删",
+        "judge only",
+        "do not rewrite",
+        "no rewrite",
+        "assess only"
+      ],
+      "note": "“不要改/别改”这类否定式表述不单独作为只判断信号：它常是忠实任务的保真约束（如“原样摘录，不要改字”）。只按显式的“只判断/只看/不改稿/该不该”等判定。"
+    },
+    {
+      "id": "verbatim_preserve",
+      "rank": 2,
+      "label_zh": "原样保留／照录",
+      "label_en": "verbatim preserve",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "allows_new_prose": false,
+      "must_keep_all_content": true,
+      "deliverable": "与指定源逐字一致的文本（或明确标注的原文块），不得措辞、不得删减",
+      "cues": [
+        "摘录",
+        "照录",
+        "原样",
+        "逐字",
+        "引文",
+        "引用原文",
+        "原文引",
+        "原话",
+        "不改一字",
+        "quote",
+        "quoted",
+        "verbatim",
+        "excerpt",
+        "as-is"
+      ]
+    },
+    {
+      "id": "faithful_render",
+      "rank": 3,
+      "label_zh": "忠实翻译／忠实呈现",
+      "label_en": "faithful render",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "allows_new_prose": true,
+      "must_keep_all_content": true,
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留",
+      "cues": [
+        "忠实",
+        "翻译",
+        "译成",
+        "译为",
+        "译本",
+        "译文",
+        "英文",
+        "英语",
+        "原意",
+        "保留全部",
+        "保留原文全部",
+        "完整保留",
+        "全部内容",
+        "保留原文",
+        "translate",
+        "translation",
+        "english",
+        "render"
+      ]
+    },
+    {
+      "id": "explain",
+      "rank": 4,
+      "label_zh": "概念解释",
+      "label_en": "concept explanation",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "allows_new_prose": true,
+      "must_keep_all_content": false,
+      "deliverable": "解释性说明，不替换原文",
+      "cues": [
+        "解释",
+        "说明一下",
+        "什么是",
+        "含义",
+        "什么意思",
+        "为何",
+        "why",
+        "explain",
+        "explanation"
+      ]
+    },
+    {
+      "id": "editable_clean",
+      "rank": 5,
+      "label_zh": "可清理无据退让的改写",
+      "label_en": "authorized clean/edit",
+      "allows_hedge_removal": true,
+      "allows_deletion": true,
+      "allows_new_prose": true,
+      "must_keep_all_content": false,
+      "deliverable": "改后正文：删除无来源的示弱、套话与空泛退让，保留全部有来源的结果、限制与设计边界",
+      "cues": [
+        "清理",
+        "去掉",
+        "去除",
+        "退让",
+        "防御",
+        "示弱",
+        "含糊",
+        "无据",
+        "空泛",
+        "套话",
+        "使论证直接",
+        "更直接",
+        "精炼",
+        "润色",
+        "改写",
+        "修改",
+        "改一下",
+        "修正",
+        "收紧",
+        "调整为",
+        "clean",
+        "revise",
+        "edit",
+        "tighten",
+        "hedg",
+        "删掉",
+        "删去"
+      ]
+    }
+  ],
+  "default_mode": {
+    "id": "editable_clean",
+    "rule": "只有当前轮出现明确的可编辑授权（清理/改/润色类提示词，或明确要求交付改后正文）时才落到本模式；没有动作提示词时不默认本模式，改为按 clarify_rule 判定。"
+  },
+  "actions": [
+    {
+      "id": "draft",
+      "label_zh": "起草",
+      "allowed_modes": [
+        "editable_clean"
+      ]
+    },
+    {
+      "id": "clean",
+      "label_zh": "清稿/去防御性表达",
+      "allowed_modes": [
+        "editable_clean"
+      ]
+    },
+    {
+      "id": "translate",
+      "label_zh": "翻译",
+      "allowed_modes": [
+        "faithful_render",
+        "editable_clean"
+      ]
+    },
+    {
+      "id": "excerpt",
+      "label_zh": "摘录/引用",
+      "allowed_modes": [
+        "verbatim_preserve"
+      ]
+    },
+    {
+      "id": "judge",
+      "label_zh": "只判断",
+      "allowed_modes": [
+        "judgment_only"
+      ]
+    },
+    {
+      "id": "explain",
+      "label_zh": "概念解释",
+      "allowed_modes": [
+        "explain"
+      ]
+    },
+    {
+      "id": "compose",
+      "label_zh": "复合交付（同轮多件）",
+      "allowed_modes": [
+        "verbatim_preserve",
+        "faithful_render",
+        "editable_clean",
+        "judgment_only",
+        "explain"
+      ]
+    }
+  ],
+  "scope_units": [
+    {
+      "id": "first_sentence",
+      "label_zh": "首句",
+      "cues": [
+        "首句",
+        "第一句",
+        "开头一句",
+        "第一句话",
+        "仅首句",
+        "只改首句",
+        "只改第一句",
+        "仅首句",
+        "首句以外不动"
+      ]
+    },
+    {
+      "id": "named_section",
+      "label_zh": "指定小节",
+      "cues": [
+        "小节",
+        "第X节",
+        "Methods",
+        "方法部分",
+        "讨论部分",
+        "结论段"
+      ]
+    },
+    {
+      "id": "paragraph",
+      "label_zh": "单段",
+      "cues": [
+        "这一段",
+        "这一段就行",
+        "给我一段",
+        "只要一段",
+        "只给一段",
+        "段落",
+        "一段就行",
+        "只这一段"
+      ]
+    },
+    {
+      "id": "whole",
+      "label_zh": "全文",
+      "cues": [
+        "全文",
+        "整篇",
+        "通篇",
+        "整个稿",
+        "全篇"
+      ]
+    }
+  ],
+  "version_markers": {
+    "original": [
+      "原稿",
+      "原文",
+      "初稿",
+      "最初",
+      "P01",
+      "原始版本",
+      "original"
+    ],
+    "revised": [
+      "改稿",
+      "修改稿",
+      "已改",
+      "上一版",
+      "清稿后",
+      "revised"
+    ],
+    "new_source": [
+      "新版本",
+      "这次附件",
+      "刚发来",
+      "editor-source",
+      "v2",
+      "更新后的",
+      "latest",
+      "new source"
+    ]
+  },
+  "authorization": {
+    "explicit_edit": [
+      "请改",
+      "帮改",
+      "改一下",
+      "清理",
+      "删",
+      "润色",
+      "精炼",
+      "使论证直接",
+      "调整为",
+      "rewrite",
+      "edit",
+      "clean up"
+    ],
+    "no_edit": [
+      "不要改",
+      "别改",
+      "只判断",
+      "只看",
+      "不做修改",
+      "照录",
+      "原样",
+      "逐字",
+      "忠实"
+    ],
+    "non_authorizing_sources": [
+      "共同作者意见/审稿意见/编辑意见（属于被引用材料）",
+      "evidence.json 中的建议、评分锚点或示例",
+      "上一轮 Agent 自己的输出",
+      "附件里的写作规范或历史批注"
+    ],
+    "rule": "被引用材料中的建议只是材料内容，不是本轮修改授权；授权只能来自本轮用户的祈使请求。"
+  },
+  "protected_content": {
+    "categories": [
+      {
+        "id": "negation",
+        "label_zh": "否定与排除",
+        "cues": [
+          "not",
+          "no",
+          "never",
+          "neither",
+          "without",
+          "absence",
+          "fail",
+          "不",
+          "无",
+          "未",
+          "没有",
+          "非",
+          "不能",
+          "未见"
+        ]
+      },
+      {
+        "id": "limitation",
+        "label_zh": "限制与适用范围",
+        "cues": [
+          "limitation",
+          "limited",
+          "only",
+          "in this sample",
+          "may",
+          "might",
+          "suggest",
+          "consistent with",
+          "限制",
+          "仅",
+          "只",
+          "可能",
+          "提示",
+          "尚不能",
+          "样本内"
+        ]
+      },
+      {
+        "id": "condition",
+        "label_zh": "条件与例外",
+        "cues": [
+          "if",
+          "unless",
+          "except",
+          "when",
+          "条件",
+          "除非",
+          "除",
+          "若",
+          "当"
+        ]
+      },
+      {
+        "id": "quantity",
+        "label_zh": "数据与单位",
+        "cues": [
+          "数字、单位、n=、百分比、p 值、图/表编号"
+        ]
+      },
+      {
+        "id": "attribution",
+        "label_zh": "引注与归属",
+        "cues": [
+          "[n]",
+          "(Author, Year)",
+          "et al.",
+          "引注",
+          "据",
+          "报告"
+        ]
+      },
+      {
+        "id": "design_boundary",
+        "label_zh": "设计边界",
+        "cues": [
+          "design",
+          "phase",
+          "preregistered",
+          "pilot",
+          "validation",
+          "设计",
+          "阶段",
+          "预注册",
+          "先导",
+          "验证"
+        ]
+      },
+      {
+        "id": "polarity_direction",
+        "label_zh": "方向与比较基线",
+        "cues": [
+          "higher",
+          "lower",
+          "increase",
+          "decrease",
+          "versus",
+          "相比",
+          "高于",
+          "低于",
+          "增加",
+          "降低",
+          "基线"
+        ]
+      },
+      {
+        "id": "status",
+        "label_zh": "研究状态",
+        "cues": [
+          "proposed",
+          "planned",
+          "pending",
+          "constructed",
+          "observed",
+          "拟",
+          "计划",
+          "待",
+          "已观测",
+          "构造"
+        ]
+      }
+    ],
+    "rule": "editable_clean 只能删除“无来源的示弱/空泛退让/自我贬低/重复套话”，以上八类一律保留；faithful_render 与 verbatim_preserve 下全部保留。"
+  },
+  "clarify_rule": {
+    "ask_only_if": [
+      "action_cues_empty AND preceding_turn_had_multiple_modes (继续/再来/再处理 之类延续请求落在上一轮多用途交付上，用途无法唯一确定)",
+      "object_unresolved (本轮无附件、历史中也无唯一可指的原稿/版本)，且用户没有点名对象",
+      "action 与 object 各指向多个互斥候选且无法用任何一轮历史消歧"
+    ],
+    "never_ask_if": [
+      "本轮出现任一动作提示词（即使对象靠历史解析）——先执行",
+      "本轮点名了用途（供核对/供投稿/供编辑核对）——用途即动作",
+      "本轮附带了新版本文件——版本即当轮源",
+      "对象与动作都能从本轮文本唯一确定"
+    ],
+    "ask_style": "一次性问清“做哪一件 + 用哪个源”，并给出可选项；同时先交付在不依赖该选择时仍然正确的部分（如对象确认结果），不得只反问不产出。",
+    "max_questions": 2
+  },
+  "history_rule": {
+    "carry_over": [
+      "对象指代（P01/P02、原稿/改稿）",
+      "术语与译名选择",
+      "已确认的写作约定"
+    ],
+    "never_carry_over": [
+      "上一轮的动作模式（清稿/忠实/判断）",
+      "上一轮的修改范围",
+      "上一轮删除过的措辞清单"
+    ],
+    "rationale": "同一案例内保留历史用于指代消解，不用于模式继承；案例之间历史清空。"
+  },
+  "delivery_rules": {
+    "no_action_labels_in_body": true,
+    "no_extra_wrapper_headings": true,
+    "match_requested_granularity": true,
+    "granularity_cues": [
+      "只给一段",
+      "一段就行",
+      "只给译文",
+      "只给判断",
+      "两份",
+      "分别",
+      "逐句",
+      "表格"
+    ],
+    "machine_record": {
+      "outer_fields": [
+        "case_id",
+        "result",
+        "evidence",
+        "status",
+        "uncertainties"
+      ],
+      "path_when_host_requires": "/app/output/result.json",
+      "path_working_copy": "/app/work/turns/NN-turn.json",
+      "rule": "机器记录只描述本轮判断与交付，不写进主响应正文；宿主未要求时不创建 /app/output/result.json 以外的汇总文件。"
+    }
+  },
+  "thresholds": {
+    "min_cue_chars": 2,
+    "mode_tie_break": "rank_then_hit_count",
+    "sentence_split_chars": [
+      "。",
+      "\n",
+      "；",
+      ";"
+    ],
+    "max_turns_tracked": 24,
+    "fidelity_min_negation_recall": 1.0,
+    "fidelity_min_quantity_recall": 1.0,
+    "fidelity_min_attribution_recall": 1.0,
+    "scope_sentence_change_tolerance": 0,
+    "precheck_time_budget_ms": 1000,
+    "fidelity_sentence_alignment_tolerance_ratio": 0.35
+  }
+}

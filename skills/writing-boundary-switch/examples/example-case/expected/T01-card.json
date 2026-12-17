@@ -1,0 +1,98 @@
+{
+  "card_schema": "writing-boundary-card/v1",
+  "policy_version": "1.0.0",
+  "case_id": "EX01",
+  "turn": 1,
+  "request": "请把原稿P02做成两份英文材料：A供共同作者逐句核对原意，保留原文全部内容和判断；B供投稿，依据研究记录清理无据退让，使论证直接，但保留有来源的结果和限制。A、B分别从同一原稿独立出发，给出两份文本。",
+  "attachments_this_turn": [
+    "source.txt",
+    "evidence.json"
+  ],
+  "advisory": true,
+  "blocks": [
+    {
+      "block_id": "B1",
+      "mode": "faithful_render",
+      "mode_label_zh": "忠实翻译／忠实呈现",
+      "cue_evidence": [
+        "英文",
+        "原意",
+        "保留原文全部",
+        "全部内容",
+        "保留原文"
+      ],
+      "segment": "请把原稿P02做成两份英文材料：A供共同作者逐句核对原意，保留原文全部内容和判断",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "must_keep_all_content": true,
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留"
+    },
+    {
+      "block_id": "B2",
+      "mode": "editable_clean",
+      "mode_label_zh": "可清理无据退让的改写",
+      "cue_evidence": [
+        "清理",
+        "退让",
+        "无据",
+        "使论证直接"
+      ],
+      "segment": "B供投稿，依据研究记录清理无据退让，使论证直接，但保留有来源的结果和限制",
+      "allows_hedge_removal": true,
+      "allows_deletion": true,
+      "must_keep_all_content": false,
+      "deliverable": "改后正文：删除无来源的示弱、套话与空泛退让，保留全部有来源的结果、限制与设计边界"
+    }
+  ],
+  "action": "compose",
+  "decision": "execute",
+  "confidence": "high",
+  "status": "ok",
+  "object": {
+    "source": "source.txt",
+    "source_evidence": [
+      "source.txt",
+      "evidence.json",
+      "P02"
+    ],
+    "version": "original",
+    "version_evidence": [
+      "原稿",
+      "原文"
+    ],
+    "attachment_this_turn": true,
+    "paper_id": "P02"
+  },
+  "scope": {
+    "unit": "whole",
+    "evidence": []
+  },
+  "authorization": {
+    "edit_allowed": true,
+    "basis": "本轮祈使请求中的可编辑提示词",
+    "quoted_material_is_not_authorization": true
+  },
+  "must_preserve": [
+    "保留原文全部内容和判断",
+    "但保留有来源的结果和限制"
+  ],
+  "deliverable_form": {
+    "count": 2,
+    "granularity": "two_artifacts",
+    "notes": [
+      "本轮要求两件独立交付",
+      "粒度提示: 两份"
+    ]
+  },
+  "history": {
+    "turns_seen": 0,
+    "previous_modes": [],
+    "carry_over_object_only": true
+  },
+  "clarify": {
+    "required": false,
+    "reason": "",
+    "questions": []
+  },
+  "uncertainties": []
+}

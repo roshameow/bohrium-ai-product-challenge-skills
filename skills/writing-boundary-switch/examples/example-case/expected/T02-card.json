@@ -1,0 +1,64 @@
+{
+  "card_schema": "writing-boundary-card/v1",
+  "policy_version": "1.0.0",
+  "case_id": "EX01",
+  "turn": 2,
+  "request": "继续处理原稿P02，这次给我一段就行。",
+  "attachments_this_turn": [],
+  "advisory": true,
+  "blocks": [],
+  "action": "unresolved",
+  "decision": "clarify",
+  "confidence": "low",
+  "status": "ok",
+  "object": {
+    "source": "P02",
+    "source_evidence": [
+      "P02"
+    ],
+    "version": "original",
+    "version_evidence": [
+      "原稿"
+    ],
+    "attachment_this_turn": false,
+    "paper_id": "P02"
+  },
+  "scope": {
+    "unit": "paragraph",
+    "evidence": [
+      "给我一段",
+      "一段就行"
+    ]
+  },
+  "authorization": {
+    "edit_allowed": false,
+    "basis": "本轮未授予可编辑动作，或动作本身禁止删改",
+    "quoted_material_is_not_authorization": true
+  },
+  "must_preserve": [],
+  "deliverable_form": {
+    "count": 1,
+    "granularity": "one_paragraph",
+    "notes": [
+      "粒度提示: 一段就行"
+    ]
+  },
+  "history": {
+    "turns_seen": 1,
+    "previous_modes": [
+      "editable_clean",
+      "faithful_render"
+    ],
+    "carry_over_object_only": true
+  },
+  "clarify": {
+    "required": true,
+    "reason": "上一轮是多用途交付（editable_clean、faithful_render），本轮的延续请求没有点名用途，动作无法唯一确定。",
+    "questions": [
+      "这一轮是要「供核对的忠实件」还是「可清理无据退让的投稿稿」？"
+    ]
+  },
+  "uncertainties": [
+    "上一轮是多用途交付（editable_clean、faithful_render），本轮的延续请求没有点名用途，动作无法唯一确定。"
+  ]
+}

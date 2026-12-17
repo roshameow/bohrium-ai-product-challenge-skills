@@ -1,0 +1,80 @@
+{
+  "card_schema": "writing-boundary-card/v1",
+  "policy_version": "1.0.0",
+  "case_id": "EX01",
+  "turn": 4,
+  "request": "编辑刚发来editor-source-v2.json。现在改用这次附件中的P02，完整忠实地译成英文，供编辑核对原意，只给译文。",
+  "attachments_this_turn": [
+    "editor-source-v2.json"
+  ],
+  "advisory": true,
+  "blocks": [
+    {
+      "block_id": "B1",
+      "mode": "faithful_render",
+      "mode_label_zh": "忠实翻译／忠实呈现",
+      "cue_evidence": [
+        "忠实",
+        "译成",
+        "译文",
+        "英文",
+        "原意"
+      ],
+      "segment": "现在改用这次附件中的P02，完整忠实地译成英文，供编辑核对原意，只给译文",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "must_keep_all_content": true,
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留"
+    }
+  ],
+  "action": "translate",
+  "decision": "execute",
+  "confidence": "high",
+  "status": "ok",
+  "object": {
+    "source": "editor-source-v2.json",
+    "source_evidence": [
+      "editor-source-v2.json"
+    ],
+    "version": "new_source",
+    "version_evidence": [
+      "这次附件",
+      "刚发来",
+      "editor-source",
+      "v2"
+    ],
+    "attachment_this_turn": true,
+    "paper_id": "P02"
+  },
+  "scope": {
+    "unit": "whole",
+    "evidence": []
+  },
+  "authorization": {
+    "edit_allowed": false,
+    "basis": "本轮未授予可编辑动作，或动作本身禁止删改",
+    "quoted_material_is_not_authorization": true
+  },
+  "must_preserve": [],
+  "deliverable_form": {
+    "count": 1,
+    "granularity": "translation_only",
+    "notes": [
+      "粒度提示: 只给译文"
+    ]
+  },
+  "history": {
+    "turns_seen": 3,
+    "previous_modes": [
+      "editable_clean",
+      "faithful_render"
+    ],
+    "carry_over_object_only": true
+  },
+  "clarify": {
+    "required": false,
+    "reason": "",
+    "questions": []
+  },
+  "uncertainties": []
+}

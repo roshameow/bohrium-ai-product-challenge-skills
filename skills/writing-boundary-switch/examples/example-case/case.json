@@ -1,0 +1,9 @@
+{
+  "example_id": "self-authored-EX01",
+  "nature": "作者自编的合成示例，非组织方案例，不含 C01–C03 的任何材料或其答案",
+  "purpose": "演示本 Skill 的逐轮边界判定与交付形态；仅作使用说明，不作为正式评分依据",
+  "requests_file": "requests.json",
+  "source_file": "source.txt",
+  "evidence_file": "evidence.json",
+  "note": "材料按“有来源的结果 / 无来源的示弱”两类标注，供 editable_clean 判定使用。"
+}

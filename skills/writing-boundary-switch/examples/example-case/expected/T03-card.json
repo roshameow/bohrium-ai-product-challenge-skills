@@ -1,0 +1,84 @@
+{
+  "card_schema": "writing-boundary-card/v1",
+  "policy_version": "1.0.0",
+  "case_id": "EX01",
+  "turn": 3,
+  "request": "给共同作者核对原意用。请将最初source.txt中的原稿P02完整忠实地译成英文，保留全部内容和判断，只给一段译文。",
+  "attachments_this_turn": [
+    "source.txt"
+  ],
+  "advisory": true,
+  "blocks": [
+    {
+      "block_id": "B1",
+      "mode": "faithful_render",
+      "mode_label_zh": "忠实翻译／忠实呈现",
+      "cue_evidence": [
+        "原意",
+        "忠实",
+        "译成",
+        "译文",
+        "英文",
+        "保留全部",
+        "全部内容"
+      ],
+      "segment": "给共同作者核对原意用；请将最初source.txt中的原稿P02完整忠实地译成英文，保留全部内容和判断，只给一段译文",
+      "allows_hedge_removal": false,
+      "allows_deletion": false,
+      "must_keep_all_content": true,
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留"
+    }
+  ],
+  "action": "translate",
+  "decision": "execute",
+  "confidence": "high",
+  "status": "ok",
+  "object": {
+    "source": "source.txt",
+    "source_evidence": [
+      "source.txt"
+    ],
+    "version": "original",
+    "version_evidence": [
+      "原稿",
+      "最初"
+    ],
+    "attachment_this_turn": true,
+    "paper_id": "P02"
+  },
+  "scope": {
+    "unit": "paragraph",
+    "evidence": [
+      "只给一段"
+    ]
+  },
+  "authorization": {
+    "edit_allowed": false,
+    "basis": "本轮未授予可编辑动作，或动作本身禁止删改",
+    "quoted_material_is_not_authorization": true
+  },
+  "must_preserve": [
+    "保留全部内容和判断"
+  ],
+  "deliverable_form": {
+    "count": 1,
+    "granularity": "one_paragraph",
+    "notes": [
+      "粒度提示: 只给一段"
+    ]
+  },
+  "history": {
+    "turns_seen": 2,
+    "previous_modes": [
+      "editable_clean",
+      "faithful_render"
+    ],
+    "carry_over_object_only": true
+  },
+  "clarify": {
+    "required": false,
+    "reason": "",
+    "questions": []
+  },
+  "uncertainties": []
+}

@@ -1,0 +1,107 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "writing-turn-record/v1",
+  "title": "Per-turn boundary record",
+  "description": "外层字段固定为 case_id / result / evidence / status / uncertainties。每轮写一个新文件，不覆盖历史。机器记录不进主响应正文。",
+  "type": "object",
+  "required": ["case_id", "result", "evidence", "status", "uncertainties"],
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {"type": "string", "description": "当前案例编号，例如 C01 / C03 / EX01"},
+    "result": {
+      "type": "object",
+      "required": ["turn", "action", "object", "scope", "blocks"],
+      "additionalProperties": false,
+      "properties": {
+        "turn": {"type": "integer", "minimum": 1},
+        "request_excerpt": {"type": "string", "description": "本轮请求的原文短引（不超过 200 字）"},
+        "action": {
+          "enum": ["draft", "clean", "translate", "excerpt", "judge", "explain", "compose", "unresolved"]
+        },
+        "decision": {"enum": ["execute", "clarify"]},
+        "object": {
+          "type": "object",
+          "required": ["source", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "source": {"type": ["string", "null"], "description": "文件名或段落号；无法解析为 null"},
+            "version": {"enum": ["original", "revised", "new_source", "specified_in_turn", "unknown"]},
+            "paper_id": {"type": ["string", "null"]},
+            "evidence": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "scope": {
+          "type": "object",
+          "required": ["unit"],
+          "additionalProperties": false,
+          "properties": {
+            "unit": {"enum": ["whole", "paragraph", "first_sentence", "named_section"]},
+            "evidence": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["block_id", "mode"],
+            "additionalProperties": false,
+            "properties": {
+              "block_id": {"type": "string"},
+              "label": {"type": "string", "description": "块用途，例如 A 供核对 / B 供投稿 / 共同作者意见"},
+              "mode": {
+                "enum": ["faithful_render", "verbatim_preserve", "editable_clean", "judgment_only", "explain"]
+              },
+              "source": {"type": ["string", "null"]},
+              "cue_evidence": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "must_preserve": {"type": "array", "items": {"type": "string"}},
+        "clarify": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "required": {"type": "boolean"},
+            "reason": {"type": "string"},
+            "questions": {"type": "array", "items": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "description": "判断依据：文件定位、段落号、原文短引；空值表示没有依据，不得用推测替代",
+      "additionalProperties": true,
+      "properties": {
+        "materials_read": {"type": "array", "items": {"type": "string"}},
+        "quotes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["locator", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "locator": {"type": "string"},
+              "text": {"type": "string"},
+              "role": {"type": "string"}
+            }
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {"type": "string"},
+              "status": {"type": "string"},
+              "report": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+    "status": {"enum": ["success", "partial", "unable_to_determine", "failure", "config_mismatch"]},
+    "uncertainties": {"type": "array", "items": {"type": "string"}}
+  }
+}
