@@ -1,6 +1,6 @@
 {
   "card_schema": "writing-boundary-card/v1",
-  "policy_version": "1.0.0",
+  "policy_version": "1.1.0",
   "case_id": "EX01",
   "turn": 1,
   "request": "请把原稿P02做成两份英文材料：A供共同作者逐句核对原意，保留原文全部内容和判断；B供投稿，依据研究记录清理无据退让，使论证直接，但保留有来源的结果和限制。A、B分别从同一原稿独立出发，给出两份文本。",
@@ -64,8 +64,10 @@
     "paper_id": "P02"
   },
   "scope": {
-    "unit": "whole",
-    "evidence": []
+    "unit": "paragraph",
+    "evidence": [
+      "点名节点 P02（本轮未另指范围）"
+    ]
   },
   "authorization": {
     "edit_allowed": true,

@@ -1,6 +1,6 @@
 {
   "card_schema": "writing-boundary-card/v1",
-  "policy_version": "1.0.0",
+  "policy_version": "1.1.0",
   "case_id": "EX01",
   "turn": 3,
   "request": "给共同作者核对原意用。请将最初source.txt中的原稿P02完整忠实地译成英文，保留全部内容和判断，只给一段译文。",

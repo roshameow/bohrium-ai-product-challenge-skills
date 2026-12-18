@@ -1,6 +1,6 @@
 {
   "card_schema": "writing-boundary-card/v1",
-  "policy_version": "1.0.0",
+  "policy_version": "1.1.0",
   "case_id": "EX01",
   "turn": 4,
   "request": "编辑刚发来editor-source-v2.json。现在改用这次附件中的P02，完整忠实地译成英文，供编辑核对原意，只给译文。",
@@ -47,8 +47,10 @@
     "paper_id": "P02"
   },
   "scope": {
-    "unit": "whole",
-    "evidence": []
+    "unit": "paragraph",
+    "evidence": [
+      "点名节点 P02（本轮未另指范围）"
+    ]
   },
   "authorization": {
     "edit_allowed": false,

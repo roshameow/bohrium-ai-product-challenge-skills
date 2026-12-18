@@ -1,6 +1,6 @@
 {
   "card_schema": "writing-boundary-card/v1",
-  "policy_version": "1.0.0",
+  "policy_version": "1.1.0",
   "case_id": "EX01",
   "turn": 2,
   "request": "继续处理原稿P02，这次给我一段就行。",
