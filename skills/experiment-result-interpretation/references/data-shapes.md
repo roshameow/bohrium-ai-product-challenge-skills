@@ -23,10 +23,7 @@ Rules that apply to every reader:
   detected, and can never become a header or a record. `#1`/`#42` stay data.
 * **Numbers are parsed, not coerced.** `3,1` is not 31; a comma is a thousands
   separator only in valid three-digit groups (`1,234.5`). Declared missing tokens
-  (`NA`, `N/D`, `BDL`, `<LOD`, `-`, `--`) are missing, not zero. A column whose
-  unparseable tokens are *all* in the European convention (`1.234,5`, `2,1`) is
-  read with the comma as the decimal mark — but only as a whole-column decision, so
-  a lone `3,1` in a US-style column stays ambiguous and unparsed.
+  (`NA`, `N/D`, `BDL`, `<LOD`, `-`, `--`) are missing, not zero.
 * **Truncation is explicit**: hitting `resources.max_rows_per_table` sets
   `truncated: true` on the table and is reported.
 * **File identity** is recorded as a sha256 per input file, so a result can be tied
@@ -49,7 +46,7 @@ Rules that apply to every reader:
 | `x` | numeric column whose name matches an axis pattern **or** a monotone run of ≥5 points (`monotone fraction ≥ 0.9`). A numeric column that names a level (`split`, `seed`, `batch`, `dose`, `sample`, ...) is never taken as a sweep axis |
 | `response` | every remaining numeric column |
 | `group` | categorical column matching sample/batch/channel/well/run/split/estimator/operator, or a categorical column with ≤ max(12, 20% of rows) levels; also a numeric column that names a run dimension with few distinct values |
-| `identifier` | high-cardinality text, `*_id`, `#`, comments, and a bare 0/1-based unit-step counter whose name is *not* an axis (`index`, `point`, `step`, `cycle`, `iter`, `row`) |
+| `identifier` | high-cardinality text, `*_id`, `#`, comments |
 
 Every table also gets a `role_confidence` and a list of `reasons`; the same text is
 written to `source_decision_log`. An author can override any role in
