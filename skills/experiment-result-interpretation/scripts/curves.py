@@ -295,9 +295,10 @@ def metric_trends(tbl, roles, cfg):
     ordered = all(parsed)
     for y in roles["responses"]:
         rows_by_level = {lv: [] for lv in levels}
+        ynum = tbl.numeric(y)
         for r in range(tbl.n_rows):
             lv = str(tbl.raw(level_idx)[r]).strip()
-            val = parse_number(tbl.raw(y)[r])[0]
+            val = ynum[r]
             if lv in rows_by_level and val is not None:
                 rows_by_level[lv].append((r, val))
         series_vals = []
@@ -387,7 +388,8 @@ def group_cells(tbl, roles, cfg, max_cells=400):
         group_keys = {tbl.columns[i].strip(): key[j] for j, i in enumerate(gidx) if key[j] != ""}
         for y in roles["responses"]:
             idx = tbl.col_index(y)
-            vals = [(r, parse_number(tbl.raw(y)[r])[0]) for r in rows]
+            ynum = tbl.numeric(y)
+            vals = [(r, ynum[r]) for r in rows]
             vals = [(r, v) for r, v in vals if v is not None]
             if not vals:
                 continue

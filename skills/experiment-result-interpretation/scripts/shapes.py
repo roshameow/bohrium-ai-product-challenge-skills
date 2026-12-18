@@ -83,6 +83,12 @@ LEVEL_PATTERNS = [
     r"channel", r"well", r"plate", r"operator", r"day", r"week", r"month",
 ]
 
+# names that denote a pure row/index counter even though they also read as axis
+# names: a column called exactly this with 0/1,1,1,... is a counter, not an axis
+COUNTER_PATTERNS = [
+    r"^index$", r"^idx$", r"^i$", r"^point$", r"load_?point", r"^step$",
+    r"^cycle$", r"^epoch$", r"^iter", r"^row$",
+]
 
 def _match(name, patterns):
     low = str(name).strip().lower()
@@ -117,7 +123,7 @@ def infer_roles(tbl, case_text=""):
                "reasons": [...], "confidence": float, "kinds": {idx: kind}}"""
     kinds, reasons = {}, []
     for i, c in enumerate(tbl.columns):
-        kinds[i] = column_kind(tbl.raw(i))
+        kinds[i] = column_kind(tbl.raw(i), euro=(i in getattr(tbl, "euro_columns", ())))
 
     groups, ids, responses = [], [], []
     for i, c in enumerate(tbl.columns):
@@ -150,8 +156,15 @@ def infer_roles(tbl, case_text=""):
                 continue
             vals = tbl.numeric(i)
             clean = [v for v in vals if v is not None]
-            if len(clean) >= 5 and clean[0] in (0.0, 1.0) and all(
-                    abs(b - a - 1.0) < 1e-9 for a, b in zip(clean[:-1], clean[1:])):
+            # a plain 0/1-based unit-step counter is demoted to an id only when it
+            # is not a measurement axis: a column literally called x/time/dose with
+            # 0,1,2,... IS the independent axis, not a row counter.  Names that read
+            # as an axis but are really counters (index, point, step, cycle, iter)
+            # keep the original demotion.
+            if (len(clean) >= 5 and clean[0] in (0.0, 1.0)
+                    and all(abs(b - a - 1.0) < 1e-9 for a, b in zip(clean[:-1], clean[1:]))
+                    and (_match(base, COUNTER_PATTERNS) is not None
+                         or _match(base, X_PATTERNS) is None)):
                 ids.append(i)
                 reasons.append("column %r is a 1-based row counter, not a measurement" % base)
                 continue
@@ -266,16 +279,17 @@ def build_series(tbl, roles, max_points=200000):
             order.append(key)
         rows_by_key[key].append(r)
     series = []
+    xnum = tbl.numeric(x_idx)
     for key in order:
         idxs = rows_by_key[key]
-        xs = [parse_number(tbl.raw(x_idx)[r])[0] for r in idxs]
+        xs = [xnum[r] for r in idxs]
         points = []
         for j, r in enumerate(idxs):
             if xs[j] is None:
                 continue
             yvals = {}
             for y in roles["responses"]:
-                v = parse_number(tbl.raw(y)[r])[0]
+                v = tbl.numeric(y)[r]
                 if v is not None:
                     yvals[tbl.columns[y].strip()] = v
             if yvals:

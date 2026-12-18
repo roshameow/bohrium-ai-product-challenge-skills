@@ -124,14 +124,21 @@ def split_unit(header: str) -> tuple:
     return (h, None)
 
 
-def effective_decimals(tokens) -> int:
+def effective_decimals(tokens, euro=False) -> int:
     """Max number of decimal places seen in the raw numeric tokens (resolution)."""
     best = 0
     for t in tokens:
         v, ok = parse_number(t)
+        s = str(t).strip().replace("\u2212", "-")
+        if not ok and euro:
+            v, ok = euro_number(t)
+            if ok:
+                # European decimal: the comma carries the fractional digits
+                if "," in s and "e" not in s.lower():
+                    best = max(best, len(s.rsplit(",", 1)[1]))
+                continue
         if not ok:
             continue
-        s = str(t).strip().replace("\u2212", "-")
         if "e" in s.lower():
             continue
         if "." in s:
@@ -139,13 +146,15 @@ def effective_decimals(tokens) -> int:
     return best
 
 
-def column_kind(values) -> str:
+def column_kind(values, euro=False) -> str:
     """numeric | categorical | empty (ignoring blank and declared missing tokens)."""
     n_num = n_txt = 0
     for v in values:
         if v is None or (isinstance(v, str) and not v.strip()):
             continue
         _, ok = parse_number(v)
+        if not ok and euro:
+            _, ok = euro_number(v)
         if ok:
             n_num += 1
         else:
@@ -241,7 +250,7 @@ class Table(object):
             self._columns_labels[i] = [str(v).strip() if v is not None else "" for v in raw]
             base, unit = split_unit(name)
             self.columns_units[i] = unit
-            self.columns_decimals[i] = effective_decimals(raw)
+            self.columns_decimals[i] = effective_decimals(raw, euro=euro)
 
     # -- access ----------------------------------------------------------- #
     @property

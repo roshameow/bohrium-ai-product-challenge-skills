@@ -751,16 +751,18 @@ def cross_source_pairs(tables, roles_by_name, cfg, max_pairs=40):
                 unit_a = sig_a[key][0][1]
                 unit_b = sig_b[key][0][1]
                 map_a = {}
+                a_num = ta.numeric(ia)
                 for r in range(ta.n_rows):
-                    v = parse_number(ta.raw(ia)[r])[0]
+                    v = a_num[r]
                     if v is not None:
                         map_a.setdefault(str(ta.raw(ea)[r]).strip(), (v, r))
                 count = 0
+                b_num = tb.numeric(ib)
                 for r in range(tb.n_rows):
                     ent = str(tb.raw(eb)[r]).strip()
                     if ent not in map_a:
                         continue
-                    vb = parse_number(tb.raw(ib)[r])[0]
+                    vb = b_num[r]
                     if vb is None:
                         continue
                     va, ra_row = map_a[ent]

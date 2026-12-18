@@ -15,7 +15,7 @@ python3 scripts/interpret.py precheck      # <1 s package + live-run check
 |---|---|
 | readers | `#` banner counting and header offset, BOM, semicolon/pipe/space delimiters, quoted commas and escaped quotes, US thousands vs European decimals (`1.234,5` vs `1,234.5`), ambiguous `3,1` left unparsed, unicode minus, xlsx shared/inline strings with sheet order and comment rows, MATLAB level-5 compressed and uncompressed with column-major semantics, JSON records, binary refusal with a reason |
 | statistics | median/quantile/MAD/robust-sigma/OLS against hand-checked values, zero dispersion, significant-figure rounding and scientific notation below 1e-4 |
-| roles | axis by name, level axis not treated as a sweep, 1..n counter dropped, grouping vs identity keys, comparability guard, entity column, series split |
+| roles | axis by name, level axis not treated as a sweep, a bare `index`/`point`/`step` 1..n counter dropped while a named axis (`x`, `time_s`) running 0..n is kept, grouping vs identity keys, comparability guard, entity column, series split |
 | curve features | knee of a bilinear sweep, plateau yes/no, repeated maximum vs confirmed clipping, peak-then-decline, axis reversals counted on x (a falling tail is not a reversal) |
 | rules | each of R01-R16 fires on its constructed case and **does not** fire on clean data; R13 counts replicates per cell (two estimators are not two replicates); R12 refuses an identity level dimension; R09 yields one finding per object with corroborating features; row pointers are 1-based |
 | causes | deterministic ranking, context requirements (computational vs physical), missing-requirement penalty, saturation contradiction, falsifiable measurement present for every candidate |

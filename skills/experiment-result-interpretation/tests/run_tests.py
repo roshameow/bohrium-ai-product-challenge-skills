@@ -121,6 +121,82 @@ def test_effective_decimals_and_kind():
     eq(IO.column_kind(["a", "b"]), "categorical")
     eq(IO.column_kind(["", "", ""]), "empty")
     eq(IO.column_kind(["1", "2", "3", "x"]), "numeric", "80% rule")
+    # a consistent European-decimal column is numeric once its euro flag is set,
+    # and stays unparsed/categorical when it is not (the documented rule)
+    eq(IO.effective_decimals(["1.234,5", "2.000,0", "3.100,5"], euro=True), 1,
+       "euro decimals come from the comma")
+    eq(IO.column_kind(["1,5", "2,5", "3,5"], euro=True), "numeric",
+       "euro column is numeric")
+    eq(IO.column_kind(["1,5", "2,5", "3,5"], euro=False), "categorical",
+       "euro column stays unparsed without the euro flag")
+
+
+@test
+def test_euro_decimal_columns_are_not_dropped(ctx):
+    """DEFECT D2: a comma-decimal column was parsed by the Table but never used.
+
+    Before the fix, role inference classified the column as categorical (it only
+    asked ``parse_number``), so the whole table produced no quantitative summary,
+    no trend and no anomaly.  The failing input is a semicolon CSV whose only
+    measurement column is written in the European convention.
+    """
+    rows = ["sample;x;value_N"]
+    for i in range(13):
+        x = "%.1f" % (0.5 * i)
+        y = "%.1f" % (2.0 * i + 0.1)
+        if i == 6:
+            y = "%.1f" % 50.1
+        rows.append("A;%s;%s" % (x.replace(".", ","), y.replace(".", ",")))
+    root = ctx.sub("d2-euro")
+    FX.write_text(os.path.join(root, "data", "t.csv"), "\n".join(rows) + "\n")
+    FX.write_text(os.path.join(root, "case.json"), '{"case_id": "d2-euro"}\n')
+    result, _log = I.analyze(root, os.path.join(ctx.dir, "d2-w"),
+                             os.path.join(ctx.dir, "d2-o"), cfg=CFG)
+    items = result["quantitative_summary"]["items"]
+    true(len(items) == 1, "the euro response is summarised")
+    eq(items[0]["response"], "value_N", "response is the euro column")
+    close(items[0]["baseline"], 3.35, 1e-6, "baseline from euro-parsed values")
+    close(items[0]["endpoint"], 20.85, 1e-6, "endpoint from euro-parsed values")
+    true(any(a["rule_id"] == "R11" for a in result["anomalies"]["items"]),
+         "the spike in the euro column is found")
+
+
+@test
+def test_unit_step_axis_is_not_demoted(ctx):
+    """DEFECT D1: a column named like an axis, running 0,1,2,...,N, was demoted to
+    an id, so the response was used as its own axis (R05 fired on the wrong axis and
+    the excursion was reported at a y-value).
+
+    The fix keeps a bare counter (index/point/step/...) demoted but lets a column
+    whose name IS an axis (x, time_s, dose, ...) stay the independent axis.
+    """
+    rows = [[str(i), "A", 2.0 * i + 0.1] for i in range(13)]
+    rows[6][2] = 50.1
+    t = _table(rows, ["x", "sample", "y"])
+    r = S.infer_roles(t)
+    eq(t.columns[r["x"]], "x", "the named unit-step axis stays the axis")
+    eq([t.columns[i] for i in r["responses"]], ["y"], "only y is the response")
+
+    # a bare counter keeps its original treatment
+    rows2 = [[i + 1, "A", 2.0 * i] for i in range(13)]
+    t2 = _table(rows2, ["index", "sample", "y"])
+    r2 = S.infer_roles(t2)
+    true(r2["x"] is None or t2.columns[r2["x"]] != "index",
+         "an index column is not taken as the sweep axis")
+    eq([t2.columns[i] for i in r2["responses"]], ["y"],
+       "the index column is not a response")
+
+    root = ctx.sub("d1-unitstep")
+    csv = ["sample,x,y"] + ["%s,%d,%.1f" % ("A", i, 50.1 if i == 6 else 2.0 * i + 0.1)
+                            for i in range(13)]
+    FX.write_text(os.path.join(root, "data", "t.csv"), "\n".join(csv) + "\n")
+    FX.write_text(os.path.join(root, "case.json"), '{"case_id": "d1-unitstep"}\n')
+    result, _log = I.analyze(root, os.path.join(ctx.dir, "d1-w"),
+                             os.path.join(ctx.dir, "d1-o"), cfg=CFG)
+    titles = [a["title"] for a in result["anomalies"]["items"]]
+    true(any("at x=6" in t for t in titles), "excursion located at x=6, not a y value")
+    true(not any("axis 'y' reverses" in t for t in titles),
+         "no spurious axis-reversal finding on the response")
 
 
 @test
