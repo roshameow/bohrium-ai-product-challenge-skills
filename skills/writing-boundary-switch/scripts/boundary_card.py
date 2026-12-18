@@ -129,53 +129,6 @@ def match_modes(seg: str, policy: dict) -> list[tuple[str, int, list[str]]]:
     return hits
 
 
-def refine_with_connectors(seg: str, policy: dict, depth: int = 0) -> list[str]:
-    """Split one clause at an additive/sequential connector when BOTH sides
-    independently carry mode cues. Two coexisting purposes inside one clause must
-    become two blocks; otherwise the higher-ranked mode would swallow the whole
-    clause (mode_conflict_rules)."""
-    patterns = policy.get("mode_conflict_rules", {}).get("additive_connectors", [])
-    if not patterns or depth > 3:
-        return [seg]
-    rx = re.compile("|".join(patterns))
-    for m in rx.finditer(seg):
-        left = seg[: m.start()].strip(" ，,：:；;。")
-        right = seg[m.start():].strip(" ，,：:；;。")
-        if left and right and match_modes(left, policy) and match_modes(right, policy):
-            return (refine_with_connectors(left, policy, depth + 1)
-                    + refine_with_connectors(right, policy, depth + 1))
-    return [seg]
-
-
-def drop_preserve_constraints(seg: str, hits: list[tuple[str, int, list[str]]],
-                             policy: dict) -> list[tuple[str, int, list[str]]]:
-    """A "keep it verbatim" phrase that governs text OUTSIDE the authorized edit
-    scope is a constraint on the rest, not the action of the turn. Only when the
-    phrase itself is the requested deliverable does verbatim_preserve stand as
-    the block mode."""
-    rules = policy.get("mode_conflict_rules", {})
-    markers = rules.get("preserve_constraint_markers", [])
-    if not markers or not any(h[0] == "editable_clean" for h in hits):
-        return hits
-    verbatim = [h for h in hits if h[0] == "verbatim_preserve"]
-    if not verbatim:
-        return hits
-    low = seg.lower()
-    positions = [low.find(c.lower()) for c in verbatim[0][2] if low.find(c.lower()) >= 0]
-    if not positions:
-        return hits
-    cue_pos = min(positions)
-    gap_budget = rules.get("constraint_gap_chars", 2)
-    rx = re.compile("|".join(markers))
-    for m in rx.finditer(seg):
-        if m.end() > cue_pos:
-            continue
-        gap = re.sub(r"[，,：:、\s]", "", seg[m.end():cue_pos])
-        if len(gap) <= gap_budget:
-            return [h for h in hits if h[0] != "verbatim_preserve"]
-    return hits
-
-
 def pick_mode(hits: list[tuple[str, int, list[str]]], policy: dict) -> tuple[str | None, list[str]]:
     if not hits:
         return None, []
@@ -191,18 +144,11 @@ def pick_mode(hits: list[tuple[str, int, list[str]]], policy: dict) -> tuple[str
 
 
 def detect_scope(text: str, policy: dict) -> tuple[str, list[str]]:
-    """Explicit scope cues win. When the turn names no scope, the unit is the
-    object the turn points at (a node such as P02 is a paragraph), never the
-    whole document -- scope narrows, it does not expand (scope_default)."""
     low = text.lower()
     for unit in policy["scope_units"]:
         found = [c for c in unit.get("cues", []) if cue_hit(c, low)]
         if found:
             return unit["id"], found
-    node = PAPER_RE.findall(text)
-    if node:
-        unit = policy.get("scope_default", {}).get("named_node_unit", "paragraph")
-        return unit, [f"点名节点 {node[0]}（本轮未另指范围）"]
     return "whole", []
 
 
@@ -336,13 +282,9 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
 
     thresholds = policy["thresholds"]
     segments = split_segments(request, thresholds)
-    # one clause can name two purposes joined by a connector: split those first
-    refined: list[str] = []
-    for seg in segments:
-        refined.extend(refine_with_connectors(seg, policy))
     cued, framing = [], []
-    for seg in refined:
-        hits = drop_preserve_constraints(seg, match_modes(seg, policy), policy)
+    for seg in segments:
+        hits = match_modes(seg, policy)
         mode, cues = pick_mode(hits, policy)
         if mode:
             cued.append({"text": seg, "mode": mode, "cues": cues})
