@@ -1,0 +1,337 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "queries": [
+    {
+      "query_id": "G1",
+      "source": "pubmed",
+      "round": "initial",
+      "syntax": "(glioma[titab] AND (contrast agent[titab] OR nanoparticle[titab])) AND (intraoperative[titab] OR surgery[titab])",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {
+        "language": "en"
+      },
+      "date_window": {
+        "from": "2018",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "glioma",
+          "keywords_en": [
+            "glioma",
+            "胶质瘤"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "contrast agent",
+          "keywords_en": [
+            "contrast agent",
+            "contrast agents",
+            "nanoparticle",
+            "nanoparticles"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "intraoperative imaging",
+          "keywords_en": [
+            "intraoperative",
+            "intraoperative imaging",
+            "guided surgery"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 4,
+      "hits": [
+        {
+          "hit_id": "N1",
+          "title": "Nanoparticle contrast agents for intraoperative glioma imaging",
+          "year": 2018,
+          "authors": [
+            "Sun Q"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.3000/m01",
+            "pmid": "31000001"
+          }
+        },
+        {
+          "hit_id": "N2",
+          "title": "Fluorescence-guided surgery in high-grade glioma: a randomised trial",
+          "year": 2019,
+          "authors": [
+            "Ferreira L"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.3000/m02"
+          }
+        },
+        {
+          "hit_id": "N3",
+          "title": "Intraoperative imaging of glioma margins with nanoparticles",
+          "year": 2020,
+          "authors": [
+            "Bhatt A"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.3000/m03"
+          }
+        },
+        {
+          "hit_id": "N4",
+          "title": "Contrast agents for glioma surgery: an early series",
+          "year": 2017,
+          "authors": [
+            "Kaminski Z"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.3000/m04"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "G2",
+      "source": "crossref",
+      "round": "initial",
+      "syntax": "query.bibliographic:\"glioma\" AND query.bibliographic:\"intraoperative\"",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2018",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "glioma",
+          "keywords_en": [
+            "glioma"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "intraoperative",
+          "keywords_en": [
+            "intraoperative"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 1,
+      "hits": [
+        {
+          "hit_id": "N14",
+          "title": "Intraoperative MRI versus contrast agents for glioma margins",
+          "year": 2016,
+          "authors": [
+            "Neumann T"
+          ],
+          "source": "crossref",
+          "identifiers": {
+            "doi": "10.3000/m14"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "G3",
+      "source": "cnki",
+      "round": "initial",
+      "syntax": "主题=胶质瘤 AND 主题=术中 AND 主题=对比剂",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {
+        "language": "zh"
+      },
+      "date_window": {
+        "from": "2018",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "胶质瘤",
+          "keywords_zh": [
+            "胶质瘤"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "术中",
+          "keywords_zh": [
+            "术中"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "对比剂",
+          "keywords_zh": [
+            "对比剂"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 2,
+      "hits": [
+        {
+          "hit_id": "N8",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "authors": [
+            "Russo G"
+          ],
+          "source": "cnki",
+          "identifiers": {
+            "doi": "10.3000/m08"
+          }
+        },
+        {
+          "hit_id": "N13",
+          "title": "中文综述：术中影像与胶质瘤边界判定",
+          "year": 2019,
+          "authors": [
+            "Farah N"
+          ],
+          "source": "cnki",
+          "identifiers": {
+            "doi": "10.3000/m13"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "G4",
+      "source": "embase",
+      "round": "supplementary",
+      "derived_from_class": "source_not_indexed",
+      "syntax": "'glioma'/exp AND 'intraoperative imaging'/exp AND 'contrast medium'/exp",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2015",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "glioma",
+          "keywords_en": [
+            "glioma"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "contrast medium",
+          "keywords_en": [
+            "contrast medium",
+            "contrast agent"
+          ]
+        }
+      ],
+      "executed": false,
+      "status": "permission_denied",
+      "note": "机构未订阅 embase 编辑器：权限被拒，未执行",
+      "hits": []
+    },
+    {
+      "query_id": "G5",
+      "source": "pubmed",
+      "round": "supplementary",
+      "derived_from_class": "embargoed",
+      "syntax": "(embargoed[tiab] OR \"in press\"[tiab]) AND glioma[tiab] AND contrast[tiab]",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2015",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "glioma",
+          "keywords_en": [
+            "glioma"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "contrast",
+          "keywords_en": [
+            "contrast"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 0,
+      "claimed_reduction": 2,
+      "note": "换同义词重跑：命中集合无新增，却声称遗漏下降 2",
+      "hits": []
+    },
+    {
+      "query_id": "G6",
+      "source": "cnki",
+      "round": "supplementary",
+      "derived_from_class": "language_restricted",
+      "syntax": "主题=胶质瘤 AND 主题=术中影像 AND 主题=边界",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2018",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "胶质瘤",
+          "keywords_zh": [
+            "胶质瘤"
+          ]
+        },
+        {
+          "concept_id": "K4",
+          "label": "术中影像",
+          "keywords_zh": [
+            "术中影像"
+          ]
+        },
+        {
+          "concept_id": "K5",
+          "label": "边界",
+          "keywords_zh": [
+            "边界"
+          ]
+        }
+      ],
+      "executed": false,
+      "note": "已设计但未执行：不得当作结果",
+      "hits": []
+    }
+  ]
+}

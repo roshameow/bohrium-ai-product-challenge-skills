@@ -1,0 +1,1706 @@
+{
+  "case_id": "EX03",
+  "status": "success",
+  "result": {
+    "search_results": {
+      "research_question": "胶质瘤术中对比剂影像的临床证据覆盖率如何？",
+      "scope": {
+        "research_question": "胶质瘤术中对比剂影像的临床证据覆盖率如何？",
+        "sources": [
+          "pubmed",
+          "crossref",
+          "cnki",
+          "embase"
+        ],
+        "window": {
+          "from": "2015",
+          "to": "2026"
+        },
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "fields": [
+          "title",
+          "abstract",
+          "keywords"
+        ],
+        "exclusions_declared": []
+      },
+      "reference_set": {
+        "refset_version": "refset@24ce2a979cbc",
+        "denominator_source": "frozen_reference_set",
+        "freeze": {
+          "records_supplied": 16,
+          "canonical_records": 14,
+          "duplicates_collapsed": 2,
+          "excluded": 2,
+          "eligible": 12,
+          "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并",
+          "parse_modes": [
+            "parsed_markdown"
+          ],
+          "missing_fields": [],
+          "records_missing_year": [],
+          "records_missing_authors": [],
+          "refset_sha256": "24ce2a979cbcc401f73327f2c4b36e97f433020cf7708972b4f28d863f84a93d"
+        },
+        "sources": [
+          {
+            "name": "guideline evidence list",
+            "kind": "guideline",
+            "locator": "materials/known-set.md",
+            "inclusion_reason": "临床指南附录证据表，逐条标注级别"
+          }
+        ],
+        "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并"
+      },
+      "candidates": [
+        {
+          "ref_id": "M01",
+          "title": "Nanoparticle contrast agents for intraoperative glioma imaging",
+          "year": 2018,
+          "authors": [
+            "Sun Q"
+          ],
+          "source_declared": "Nat Biomed Eng",
+          "identifiers": {
+            "doi": "10.3000/m01",
+            "pmid": "31000001"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N1"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "31000001",
+            "matched_hit_id": "N1"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M02",
+          "title": "Fluorescence-guided surgery in high-grade glioma: a randomised trial",
+          "year": 2019,
+          "authors": [
+            "Ferreira L"
+          ],
+          "source_declared": "Lancet Oncol",
+          "identifiers": {
+            "doi": "10.3000/m02",
+            "pmid": "31000002"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N2"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m02",
+            "matched_hit_id": "N2"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M03",
+          "title": "Intraoperative imaging of glioma margins with nanoparticles",
+          "year": 2020,
+          "authors": [
+            "Bhatt A"
+          ],
+          "source_declared": "Radiology",
+          "identifiers": {
+            "doi": "10.3000/m03"
+          },
+          "language": "en",
+          "availability": "abstract_only",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N3"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m03",
+            "matched_hit_id": "N3"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M04",
+          "title": "Contrast agents for glioma surgery: an early series",
+          "year": 2017,
+          "authors": [
+            "Kaminski Z"
+          ],
+          "source_declared": "Neurosurgery",
+          "identifiers": {
+            "doi": "10.3000/m04"
+          },
+          "language": "en",
+          "availability": "abstract_only",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N4"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m04",
+            "matched_hit_id": "N4"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M08",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "authors": [
+            "Russo G"
+          ],
+          "source_declared": "中华神经外科杂志",
+          "identifiers": {
+            "doi": "10.3000/m08|10.3000/m08x"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M09",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "authors": [
+            "Russo G"
+          ],
+          "source_declared": "中华神经外科杂志",
+          "identifiers": {
+            "doi": "10.3000/m09"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M13",
+          "title": "中文综述：术中影像与胶质瘤边界判定",
+          "year": 2019,
+          "authors": [
+            "Farah N"
+          ],
+          "source_declared": "中国神经肿瘤杂志",
+          "identifiers": {
+            "doi": "10.3000/m13"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N13"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m13",
+            "matched_hit_id": "N13"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M14",
+          "title": "Intraoperative MRI versus contrast agents for glioma margins",
+          "year": 2016,
+          "authors": [
+            "Neumann T"
+          ],
+          "source_declared": "World Neurosurg",
+          "identifiers": {
+            "doi": "10.3000/m14"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N14"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m14",
+            "matched_hit_id": "N14"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M06",
+          "title": "Same-title duplicate record from a second registry",
+          "year": 2021,
+          "authors": [
+            "Duarte C"
+          ],
+          "source_declared": "J Neurooncol",
+          "identifiers": {
+            "doi": "10.3000/m06"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M12",
+          "title": "Embargoed multicentre imaging trial protocol",
+          "year": 2025,
+          "authors": [
+            "Osei K"
+          ],
+          "source_declared": "Trials",
+          "identifiers": {
+            "doi": "10.3000/m12"
+          },
+          "language": "en",
+          "availability": "embargoed",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M15",
+          "title": "Intraoperative confocal imaging of glioma margins",
+          "year": 2020,
+          "authors": [
+            "Kessler R"
+          ],
+          "source_declared": "J Neurosurg",
+          "identifiers": {
+            "doi": "10.3000/m15"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M16",
+          "title": "中文题名，英文关键词：Intraoperative fluorescence contrast agents for glioma: dose-response",
+          "year": 2021,
+          "authors": [
+            "周伟"
+          ],
+          "source_declared": "中华神经外科杂志",
+          "identifiers": {
+            "doi": "10.3000/m16"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        }
+      ],
+      "hits_ranked": [
+        {
+          "hit_id": "N1",
+          "title": "Nanoparticle contrast agents for intraoperative glioma imaging",
+          "year": 2018,
+          "identifiers": {
+            "doi": "10.3000/m01",
+            "pmid": "31000001"
+          },
+          "source": "pubmed",
+          "query_id": "G1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M01"
+        },
+        {
+          "hit_id": "N13",
+          "title": "中文综述：术中影像与胶质瘤边界判定",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.3000/m13"
+          },
+          "source": "cnki",
+          "query_id": "G3",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M13"
+        },
+        {
+          "hit_id": "N14",
+          "title": "Intraoperative MRI versus contrast agents for glioma margins",
+          "year": 2016,
+          "identifiers": {
+            "doi": "10.3000/m14"
+          },
+          "source": "crossref",
+          "query_id": "G2",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M14"
+        },
+        {
+          "hit_id": "N2",
+          "title": "Fluorescence-guided surgery in high-grade glioma: a randomised trial",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.3000/m02"
+          },
+          "source": "pubmed",
+          "query_id": "G1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M02"
+        },
+        {
+          "hit_id": "N3",
+          "title": "Intraoperative imaging of glioma margins with nanoparticles",
+          "year": 2020,
+          "identifiers": {
+            "doi": "10.3000/m03"
+          },
+          "source": "pubmed",
+          "query_id": "G1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M03"
+        },
+        {
+          "hit_id": "N4",
+          "title": "Contrast agents for glioma surgery: an early series",
+          "year": 2017,
+          "identifiers": {
+            "doi": "10.3000/m04"
+          },
+          "source": "pubmed",
+          "query_id": "G1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M04"
+        },
+        {
+          "hit_id": "N8",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "identifiers": {
+            "doi": "10.3000/m08"
+          },
+          "source": "cnki",
+          "query_id": "G3",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "M08"
+        }
+      ],
+      "hits_outside_reference_set": [],
+      "missing_items": [
+        "embase"
+      ]
+    },
+    "coverage_report": {
+      "denominator": 12,
+      "denominator_source": "frozen_reference_set",
+      "matched": 8,
+      "pending_recheck": 0,
+      "omitted": 4,
+      "coverage": 0.6667,
+      "coverage_upper_bound": 0.6667,
+      "omission_rate": 0.3333,
+      "rounding_digits": 4,
+      "before_supplementary": {
+        "coverage": 0.6667,
+        "omission_rate": 0.3333,
+        "omitted": 4
+      },
+      "grade": "sufficient",
+      "grade_basis": "coverage=0.6667 ≥ 0.6 且 未分类占比=0.0 ≤ 0.25",
+      "per_source_matrix": [
+        {
+          "source": "cnki",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "G3"
+          ],
+          "hits": 2,
+          "matched": 3,
+          "matched_ref_ids": [
+            "M08",
+            "M09",
+            "M13"
+          ],
+          "refset_indexed_declared": 4,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.75,
+          "below_floor": false,
+          "queries_windows": [
+            {
+              "from": "2018",
+              "to": "2026"
+            }
+          ]
+        },
+        {
+          "source": "crossref",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "G2"
+          ],
+          "hits": 1,
+          "matched": 1,
+          "matched_ref_ids": [
+            "M14"
+          ],
+          "refset_indexed_declared": 3,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.3333,
+          "below_floor": true,
+          "queries_windows": [
+            {
+              "from": "2018",
+              "to": "2026"
+            }
+          ]
+        },
+        {
+          "source": "embase",
+          "declared_in_scope": true,
+          "executed_queries": [],
+          "hits": 0,
+          "matched": 0,
+          "matched_ref_ids": [],
+          "refset_indexed_declared": 0,
+          "coverage_basis": "shared_denominator",
+          "coverage": 0.0,
+          "below_floor": false,
+          "queries_windows": []
+        },
+        {
+          "source": "pubmed",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "G1",
+            "G5"
+          ],
+          "hits": 4,
+          "matched": 4,
+          "matched_ref_ids": [
+            "M01",
+            "M02",
+            "M03",
+            "M04"
+          ],
+          "refset_indexed_declared": 7,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.5714,
+          "below_floor": false,
+          "queries_windows": [
+            {
+              "from": "2018",
+              "to": "2026"
+            },
+            {
+              "from": "2015",
+              "to": "2026"
+            }
+          ]
+        }
+      ],
+      "window_continuity": {
+        "scope_window": {
+          "from": "2015",
+          "to": "2026"
+        },
+        "scope_years": {
+          "from_year": 2015,
+          "to_year": 2026
+        },
+        "basis_zh": "缺口与 records_outside_query_windows 按**初始轮**已执行查询计算；补检轮窗口另列",
+        "query_spans": [
+          {
+            "query_id": "G1",
+            "from_year": 2018,
+            "to_year": 2026
+          },
+          {
+            "query_id": "G2",
+            "from_year": 2018,
+            "to_year": 2026
+          },
+          {
+            "query_id": "G3",
+            "from_year": 2018,
+            "to_year": 2026
+          }
+        ],
+        "query_spans_all": [
+          {
+            "query_id": "G5",
+            "from_year": 2015,
+            "to_year": 2026
+          },
+          {
+            "query_id": "G1",
+            "from_year": 2018,
+            "to_year": 2026
+          },
+          {
+            "query_id": "G2",
+            "from_year": 2018,
+            "to_year": 2026
+          },
+          {
+            "query_id": "G3",
+            "from_year": 2018,
+            "to_year": 2026
+          }
+        ],
+        "supplementary_window_extension": [
+          "G5"
+        ],
+        "gaps": [
+          {
+            "from_year": 2015,
+            "to_year": 2017,
+            "kind": "no_executed_query_covers"
+          }
+        ],
+        "window_coverage_ratio": 1.0,
+        "records_outside_query_windows": [
+          "M04",
+          "M14"
+        ],
+        "queries_narrower_than_scope": [
+          {
+            "query_id": "G1",
+            "query_window": {
+              "from": "2018",
+              "to": "2026"
+            },
+            "narrower_than_scope": true
+          },
+          {
+            "query_id": "G2",
+            "query_window": {
+              "from": "2018",
+              "to": "2026"
+            },
+            "narrower_than_scope": true
+          },
+          {
+            "query_id": "G3",
+            "query_window": {
+              "from": "2018",
+              "to": "2026"
+            },
+            "narrower_than_scope": true
+          }
+        ],
+        "note_zh": "比率仅在各窗口年可解析时给出；无法解析时记 null 并说明，绝不按文件名猜日期"
+      }
+    },
+    "omission_analysis": {
+      "by_class": {
+        "embargoed": {
+          "count": 1,
+          "ref_ids": [
+            "M12"
+          ],
+          "label_zh": "禁运/未公开"
+        },
+        "identifier_anomaly": {
+          "count": 1,
+          "ref_ids": [
+            "M15"
+          ],
+          "label_zh": "记录本身标识异常"
+        },
+        "language_restricted": {
+          "count": 1,
+          "ref_ids": [
+            "M16"
+          ],
+          "label_zh": "语言限制遗漏"
+        },
+        "lexical_gap": {
+          "count": 1,
+          "ref_ids": [
+            "M06"
+          ],
+          "label_zh": "查询词未覆盖同义表达"
+        }
+      },
+      "rows": [
+        {
+          "ref_id": "M06",
+          "title": "Same-title duplicate record from a second registry",
+          "year": 2021,
+          "class": "lexical_gap",
+          "class_label_zh": "查询词未覆盖同义表达",
+          "attribution": {
+            "query_id": "G1",
+            "field": "title; abstract",
+            "source": "pubmed",
+            "window": "2018..2026"
+          },
+          "evidence": {
+            "field": "concept_vocabulary",
+            "offending_value": "registry; record; duplicate",
+            "limit": "query G1 concept vocabulary has 10 tokens; none matches registry; record; duplicate"
+          },
+          "remediation": {
+            "action": "为该概念补同义表达（近义/缩写/拼写变体/中英对应）后重跑该查询",
+            "target_query": "G1",
+            "target_source": "pubmed",
+            "template_query": "(registry OR record OR duplicate) [fields: title,abstract,keywords]",
+            "priority": 1
+          },
+          "confidence": "medium",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:G1"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "M12",
+          "title": "Embargoed multicentre imaging trial protocol",
+          "year": 2025,
+          "class": "embargoed",
+          "class_label_zh": "禁运/未公开",
+          "attribution": {
+            "query_id": "G1",
+            "field": "title; abstract",
+            "source": "pubmed",
+            "window": "2018..2026"
+          },
+          "evidence": {
+            "field": "availability",
+            "offending_value": "embargoed",
+            "limit": "scope window ends 2026; embargo_until=2027"
+          },
+          "remediation": {
+            "action": "无法用检索式修复；安排窗口末之后的重跑日期，记 defer",
+            "target_query": "G1",
+            "target_source": "pubmed",
+            "template_query": "no query can fix it: schedule a re-run after the embargo date",
+            "priority": 7
+          },
+          "confidence": "high",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:G1"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "M15",
+          "title": "Intraoperative confocal imaging of glioma margins",
+          "year": 2020,
+          "class": "identifier_anomaly",
+          "class_label_zh": "记录本身标识异常",
+          "attribution": {
+            "query_id": "G1",
+            "field": "title; abstract",
+            "source": "pubmed",
+            "window": "2018..2026"
+          },
+          "evidence": {
+            "field": "identifiers",
+            "offending_value": "not-a-number",
+            "limit": "normalised value must be non-empty"
+          },
+          "remediation": {
+            "action": "改用标题+作者+年份（M2/M3）或精确题名查询定位；冲突进人工裁决队列",
+            "target_query": "G1",
+            "target_source": "pubmed",
+            "template_query": "exact-title: Intraoperative confocal imaging of glioma margins [fields: title] then M2 title+author+year",
+            "priority": 5
+          },
+          "confidence": "medium",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:G1"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "M16",
+          "title": "中文题名，英文关键词：Intraoperative fluorescence contrast agents for glioma: dose-response",
+          "year": 2021,
+          "class": "language_restricted",
+          "class_label_zh": "语言限制遗漏",
+          "attribution": {
+            "query_id": "G1",
+            "field": "title; abstract",
+            "source": "pubmed",
+            "window": "2018..2026"
+          },
+          "evidence": {
+            "field": "filters.language",
+            "offending_value": "zh",
+            "limit": "query G1 allows ['en']"
+          },
+          "remediation": {
+            "action": "去掉该查询的语言过滤，或补译该记录关键词并重跑",
+            "target_query": "G1",
+            "target_source": "pubmed",
+            "template_query": "(中文题名 英文关键词 intraoperative fluorescence contrast agents for g) [language: none]",
+            "priority": 6
+          },
+          "confidence": "medium",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:G1"
+          ],
+          "anchor": null
+        }
+      ],
+      "classes_not_exercised": [
+        "field_gap",
+        "source_not_indexed",
+        "unclassified_residual",
+        "window_truncated",
+        "withdrawn_excluded"
+      ],
+      "residual_explanations": [
+        {
+          "ref_id": "M10",
+          "class": "withdrawn_excluded",
+          "label_zh": "撤稿/撤回记录（非检索缺陷）",
+          "reason": "记录已撤稿/撤回：离开分母而不是检索遗漏（规则 C03/G3）",
+          "search_actionable": false
+        },
+        {
+          "ref_id": "M11",
+          "class": "withdrawn_excluded",
+          "label_zh": "撤稿/撤回记录（非检索缺陷）",
+          "reason": "记录已撤稿/撤回：离开分母而不是检索遗漏（规则 C03/G3）",
+          "search_actionable": false
+        }
+      ],
+      "residual_omissions": 4
+    },
+    "supplementary_search": {
+      "iterations": [
+        {
+          "iteration": 1,
+          "query_id": "G4",
+          "derived_from_class": "source_not_indexed",
+          "source": "embase",
+          "syntax": "'glioma'/exp AND 'intraoperative imaging'/exp AND 'contrast medium'/exp",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": false,
+          "hits": 0,
+          "net_new_hits": 0,
+          "new_hit_ids": [],
+          "net_new_matches": 0,
+          "matched_ref_ids": [],
+          "marginal_yield": 0.0,
+          "status": "blocked",
+          "omission_before": 4,
+          "omission_after": 4,
+          "omission_delta": 0,
+          "declared_claimed_reduction": null,
+          "verified_reduction": null,
+          "claim_verified": null,
+          "below_yield_floor": false,
+          "note_zh": "未执行/被拒：该迭代不参与遗漏下降的核实"
+        },
+        {
+          "iteration": 2,
+          "query_id": "G5",
+          "derived_from_class": "embargoed",
+          "source": "pubmed",
+          "syntax": "(embargoed[tiab] OR \"in press\"[tiab]) AND glioma[tiab] AND contrast[tiab]",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": true,
+          "hits": 0,
+          "net_new_hits": 0,
+          "new_hit_ids": [],
+          "net_new_matches": 0,
+          "matched_ref_ids": [],
+          "marginal_yield": 0.0,
+          "status": "no_new_hits",
+          "omission_before": 4,
+          "omission_after": 4,
+          "omission_delta": 0,
+          "declared_claimed_reduction": 2,
+          "verified_reduction": true,
+          "claim_verified": false,
+          "below_yield_floor": false,
+          "note_zh": "遗漏下降与新增命中一致"
+        },
+        {
+          "iteration": 3,
+          "query_id": "G6",
+          "derived_from_class": "language_restricted",
+          "source": "cnki",
+          "syntax": "主题=胶质瘤 AND 主题=术中影像 AND 主题=边界",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "window": {
+            "from": "2018",
+            "to": "2026"
+          },
+          "executed": false,
+          "hits": 0,
+          "net_new_hits": 0,
+          "new_hit_ids": [],
+          "net_new_matches": 0,
+          "matched_ref_ids": [],
+          "marginal_yield": 0.0,
+          "status": "not_executed",
+          "omission_before": 4,
+          "omission_after": 4,
+          "omission_delta": 0,
+          "declared_claimed_reduction": null,
+          "verified_reduction": null,
+          "claim_verified": null,
+          "below_yield_floor": false,
+          "note_zh": "未执行/被拒：该迭代不参与遗漏下降的核实"
+        }
+      ],
+      "null_yield_iterations": [
+        "G5"
+      ],
+      "unverified_reductions": [
+        "G5"
+      ],
+      "improved_iterations": [],
+      "stopping_rule": "S3",
+      "stopping_basis": "迭代 G6 未执行：不得当作结果，剩余遗漏仅余检索式不可解类别",
+      "recommend_search_more": [
+        {
+          "ref_id": "M06",
+          "class": "lexical_gap",
+          "class_label_zh": "查询词未覆盖同义表达",
+          "action": "为该概念补同义表达（近义/缩写/拼写变体/中英对应）后重跑该查询",
+          "target_query": "G1",
+          "target_source": "pubmed",
+          "template_query": "(registry OR record OR duplicate) [fields: title,abstract,keywords]",
+          "priority": 1,
+          "search_actionable": true,
+          "confidence": "medium"
+        },
+        {
+          "ref_id": "M15",
+          "class": "identifier_anomaly",
+          "class_label_zh": "记录本身标识异常",
+          "action": "改用标题+作者+年份（M2/M3）或精确题名查询定位；冲突进人工裁决队列",
+          "target_query": "G1",
+          "target_source": "pubmed",
+          "template_query": "exact-title: Intraoperative confocal imaging of glioma margins [fields: title] then M2 title+author+year",
+          "priority": 5,
+          "search_actionable": true,
+          "confidence": "medium"
+        },
+        {
+          "ref_id": "M16",
+          "class": "language_restricted",
+          "class_label_zh": "语言限制遗漏",
+          "action": "去掉该查询的语言过滤，或补译该记录关键词并重跑",
+          "target_query": "G1",
+          "target_source": "pubmed",
+          "template_query": "(中文题名 英文关键词 intraoperative fluorescence contrast agents for g) [language: none]",
+          "priority": 6,
+          "search_actionable": true,
+          "confidence": "medium"
+        }
+      ]
+    },
+    "evidence_records": {
+      "query_records": [
+        {
+          "query_id": "G1",
+          "round": "initial",
+          "source": "pubmed",
+          "syntax": "(glioma[titab] AND (contrast agent[titab] OR nanoparticle[titab])) AND (intraoperative[titab] OR surgery[titab])",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {
+            "language": "en"
+          },
+          "date_window": {
+            "from": "2018",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 4,
+          "hits_pointer": "queries[G1].hits",
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "glioma",
+              "terms": [
+                "glioma",
+                "胶质瘤"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "contrast agent",
+              "terms": [
+                "contrast agent",
+                "contrast agents",
+                "nanoparticle",
+                "nanoparticles"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "intraoperative imaging",
+              "terms": [
+                "intraoperative",
+                "intraoperative imaging",
+                "guided surgery"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "G2",
+          "round": "initial",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"glioma\" AND query.bibliographic:\"intraoperative\"",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2018",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 1,
+          "hits_pointer": "queries[G2].hits",
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "glioma",
+              "terms": [
+                "glioma"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "intraoperative",
+              "terms": [
+                "intraoperative"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "G3",
+          "round": "initial",
+          "source": "cnki",
+          "syntax": "主题=胶质瘤 AND 主题=术中 AND 主题=对比剂",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {
+            "language": "zh"
+          },
+          "date_window": {
+            "from": "2018",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 2,
+          "hits_pointer": "queries[G3].hits",
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "胶质瘤",
+              "terms": [
+                "胶质瘤"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "术中",
+              "terms": [
+                "术中"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "对比剂",
+              "terms": [
+                "对比剂"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "G4",
+          "round": "supplementary",
+          "source": "embase",
+          "syntax": "'glioma'/exp AND 'intraoperative imaging'/exp AND 'contrast medium'/exp",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": false,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "glioma",
+              "terms": [
+                "glioma"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "contrast medium",
+              "terms": [
+                "contrast medium",
+                "contrast agent"
+              ]
+            }
+          ],
+          "derived_from_class": "source_not_indexed"
+        },
+        {
+          "query_id": "G5",
+          "round": "supplementary",
+          "source": "pubmed",
+          "syntax": "(embargoed[tiab] OR \"in press\"[tiab]) AND glioma[tiab] AND contrast[tiab]",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "glioma",
+              "terms": [
+                "glioma"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "contrast",
+              "terms": [
+                "contrast"
+              ]
+            }
+          ],
+          "derived_from_class": "embargoed"
+        },
+        {
+          "query_id": "G6",
+          "round": "supplementary",
+          "source": "cnki",
+          "syntax": "主题=胶质瘤 AND 主题=术中影像 AND 主题=边界",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2018",
+            "to": "2026"
+          },
+          "executed": false,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "胶质瘤",
+              "terms": [
+                "胶质瘤"
+              ]
+            },
+            {
+              "concept_id": "K4",
+              "label": "术中影像",
+              "terms": [
+                "术中影像"
+              ]
+            },
+            {
+              "concept_id": "K5",
+              "label": "边界",
+              "terms": [
+                "边界"
+              ]
+            }
+          ],
+          "derived_from_class": "language_restricted"
+        }
+      ],
+      "adjudication": [
+        {
+          "ref_id": "M01",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N1"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "31000001",
+            "matched_hit_id": "N1"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M02",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N2"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m02",
+            "matched_hit_id": "N2"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M03",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N3"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m03",
+            "matched_hit_id": "N3"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M04",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N4"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m04",
+            "matched_hit_id": "N4"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M06",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M08",
+          "status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M09",
+          "status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M10",
+          "status": "excluded_from_denominator",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "withdrawn_or_retracted"
+        },
+        {
+          "ref_id": "M11",
+          "status": "excluded_from_denominator",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "withdrawn_or_retracted"
+        },
+        {
+          "ref_id": "M12",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M13",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N13"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m13",
+            "matched_hit_id": "N13"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M14",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "N14"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.3000/m14",
+            "matched_hit_id": "N14"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M15",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "M16",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        }
+      ],
+      "excluded_records": [
+        {
+          "ref_id": "M10",
+          "title": "Retracted study of nanoparticle toxicity in glioma imaging",
+          "reason": "withdrawn_or_retracted",
+          "label_zh": "记录状态为撤稿/撤回；保留在台账并标理由，不进入分母",
+          "locator": "materials/known-set.md",
+          "class_hint": "withdrawn_excluded"
+        },
+        {
+          "ref_id": "M11",
+          "title": "Withdrawn interim analysis of intraoperative contrast",
+          "reason": "withdrawn_or_retracted",
+          "label_zh": "记录状态为撤稿/撤回；保留在台账并标理由，不进入分母",
+          "locator": "materials/known-set.md",
+          "class_hint": "withdrawn_excluded"
+        }
+      ],
+      "conflict_clusters": [
+        {
+          "cluster_id": "K1",
+          "ref_ids": [
+            "M08",
+            "M09"
+          ],
+          "kind": "identifier_conflict",
+          "detail": "标识符同类型不同值：{'doi': '10.3000/m08|10.3000/m08x'} vs {'doi': '10.3000/m09'}",
+          "action": "保留双方、不静默合并，进人工裁决队列"
+        }
+      ],
+      "closed_loop": {
+        "sampled_rows": 6,
+        "agreements": 6,
+        "disagreements": 0,
+        "agreement_rate": 1.0,
+        "recheck_queue": [],
+        "residual_scale": {
+          "residual_omissions_after_supplementary": 4,
+          "by_class": {
+            "embargoed": 1,
+            "identifier_anomaly": 1,
+            "language_restricted": 1,
+            "lexical_gap": 1
+          },
+          "search_actionable": 3,
+          "non_search_actionable": 1,
+          "unclassified": 0,
+          "explanation_zh": "残余遗漏按类构成如上；embargoed / withdrawn_excluded 无法用检索式消除，其余类别给出定向补检建议；未分类残余转人工裁决"
+        }
+      },
+      "policy_schema": "search-coverage-policy/v1",
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
+    },
+    "run_status": {
+      "flags": [
+        "empty_results",
+        "identifier_conflict",
+        "permission_denied",
+        "search_log_hit_outside_query_window",
+        "unexecuted_queries"
+      ],
+      "flag_labels_zh": {
+        "empty_results": "已执行查询命中数为 0",
+        "identifier_conflict": "存在标识符冲突簇",
+        "permission_denied": "来源声明无权限",
+        "search_log_hit_outside_query_window": "",
+        "unexecuted_queries": "存在未执行查询"
+      },
+      "empty_result_queries": [
+        "G5"
+      ],
+      "conflict_clusters": 1,
+      "permission_denied_queries": [
+        "G4"
+      ],
+      "interface_error_queries": [],
+      "unexecuted_queries": [
+        "G4",
+        "G6"
+      ],
+      "missing_materials": [],
+      "unreadable_materials": [],
+      "declared_unavailable_materials": [],
+      "sources_not_executed": [
+        "embase"
+      ],
+      "pending_adjudication": [],
+      "completed_zh": "参考集冻结、逐条命中判定、覆盖率/遗漏率、漏检分类、补检台账、闭环复核均已产出",
+      "not_completed_zh": [
+        "field_gap 类遗漏未在本案例出现（不代表不存在）",
+        "source_not_indexed 类遗漏未在本案例出现（不代表不存在）",
+        "unclassified_residual 类遗漏未在本案例出现（不代表不存在）"
+      ],
+      "integrity_issues": [
+        {
+          "kind": "hit_outside_query_window",
+          "ref_id": "M04",
+          "hit_id": "N4",
+          "query_id": "G1",
+          "detail": "命中年份 2017 落在查询 G1 窗口 2018..2026 之外"
+        },
+        {
+          "kind": "hit_outside_query_window",
+          "ref_id": "M14",
+          "hit_id": "N14",
+          "query_id": "G2",
+          "detail": "命中年份 2016 落在查询 G2 窗口 2018..2026 之外"
+        }
+      ],
+      "integrity_issue_count": 2,
+      "no_fabrication_zh": "本账本不含任何补造的文献、分数或官方结果；缺失项一律显式为缺口"
+    }
+  },
+  "evidence": {
+    "ledger_schema": "search-coverage-ledger/v1",
+    "ledger_path": "coverage-ledger.json",
+    "materials": [
+      {
+        "path": "materials/known-set.md",
+        "kind": "markdown",
+        "exists": true,
+        "bytes": 4164,
+        "sha256": "1c1033cec09999f3d8279d9b2531bd805840215dc2046463abc5823e8d7dc7c1",
+        "extraction_quality": "native",
+        "text_chars": 3810,
+        "notes": []
+      },
+      {
+        "path": "materials/search-log.json",
+        "kind": "structured_json",
+        "exists": true,
+        "bytes": 8004,
+        "sha256": "774aa7efda063488101a4d7656d556117b7c455fdde5b53b711516ff60165f68",
+        "extraction_quality": "native",
+        "text_chars": 7602,
+        "notes": []
+      }
+    ],
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
+    "denominator_source": "frozen_reference_set",
+    "refset_version": "refset@24ce2a979cbc"
+  },
+  "uncertainties": [
+    {
+      "kind": "availability_limited",
+      "path": "materials/known-set.md",
+      "impact_zh": "参考集记录 M03 的可得性为 abstract_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "availability_limited",
+      "path": "materials/known-set.md",
+      "impact_zh": "参考集记录 M04 的可得性为 abstract_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "window_gap",
+      "path": "",
+      "impact_zh": "范围窗口存在未被任何已执行查询覆盖的子区间：[{'from_year': 2015, 'to_year': 2017, 'kind': 'no_executed_query_covers'}]"
+    },
+    {
+      "kind": "identifier_conflict",
+      "path": "",
+      "impact_zh": "冲突簇 K1：标识符同类型不同值：{'doi': '10.3000/m08|10.3000/m08x'} vs {'doi': '10.3000/m09'}（未静默合并）"
+    },
+    {
+      "kind": "query_not_executed",
+      "path": "",
+      "impact_zh": "查询 G4 未执行：不得当作 0 命中结果"
+    },
+    {
+      "kind": "query_not_executed",
+      "path": "",
+      "impact_zh": "查询 G6 未执行：不得当作 0 命中结果"
+    },
+    {
+      "kind": "hit_outside_query_window",
+      "path": "G1",
+      "impact_zh": "命中记录年份在被归因查询的日期窗之外：检索日志与窗口声明不一致，需要复核；命中判定本身不改判：命中年份 2017 落在查询 G1 窗口 2018..2026 之外",
+      "ref_id": "M04",
+      "hit_id": "N4"
+    },
+    {
+      "kind": "hit_outside_query_window",
+      "path": "G2",
+      "impact_zh": "命中记录年份在被归因查询的日期窗之外：检索日志与窗口声明不一致，需要复核；命中判定本身不改判：命中年份 2016 落在查询 G2 窗口 2018..2026 之外",
+      "ref_id": "M14",
+      "hit_id": "N14"
+    }
+  ],
+  "changes": [
+    {
+      "change": "created",
+      "artifact": "coverage-ledger.json",
+      "note": "全部字段来自所给材料或其显式缺口；未执行查询与弃权项照实记录"
+    },
+    {
+      "change": "updated",
+      "artifact": "result.json",
+      "note": "映射到案例 output_contract；无法映射的字段写成 contract_conformance.missing"
+    }
+  ],
+  "residual_omissions": 4,
+  "recommend_search_more": [
+    {
+      "ref_id": "M06",
+      "class": "lexical_gap",
+      "class_label_zh": "查询词未覆盖同义表达",
+      "action": "为该概念补同义表达（近义/缩写/拼写变体/中英对应）后重跑该查询",
+      "target_query": "G1",
+      "target_source": "pubmed",
+      "template_query": "(registry OR record OR duplicate) [fields: title,abstract,keywords]",
+      "priority": 1,
+      "search_actionable": true,
+      "confidence": "medium"
+    },
+    {
+      "ref_id": "M15",
+      "class": "identifier_anomaly",
+      "class_label_zh": "记录本身标识异常",
+      "action": "改用标题+作者+年份（M2/M3）或精确题名查询定位；冲突进人工裁决队列",
+      "target_query": "G1",
+      "target_source": "pubmed",
+      "template_query": "exact-title: Intraoperative confocal imaging of glioma margins [fields: title] then M2 title+author+year",
+      "priority": 5,
+      "search_actionable": true,
+      "confidence": "medium"
+    },
+    {
+      "ref_id": "M16",
+      "class": "language_restricted",
+      "class_label_zh": "语言限制遗漏",
+      "action": "去掉该查询的语言过滤，或补译该记录关键词并重跑",
+      "target_query": "G1",
+      "target_source": "pubmed",
+      "template_query": "(中文题名 英文关键词 intraoperative fluorescence contrast agents for g) [language: none]",
+      "priority": 6,
+      "search_actionable": true,
+      "confidence": "medium"
+    }
+  ],
+  "manual_review": [
+    {
+      "kind": "identifier_conflict",
+      "ref_ids": [
+        "M08",
+        "M09"
+      ],
+      "action_zh": "人工确认两条记录是否同一文献；不得静默合并"
+    },
+    {
+      "kind": "permission",
+      "ref_ids": [],
+      "action_zh": "查询 G4 来源权限被拒：需授权账号人工执行"
+    }
+  ],
+  "notes": [],
+  "operational_issues": [],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
+  },
+  "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
+  "_arm": "skill",
+  "_ledger_path": "work/EX03-ledger.json"
+}

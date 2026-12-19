@@ -1,0 +1,53 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "derived_by_hand_before_running": true,
+  "denominator": 10,
+  "matched": 6,
+  "pending_recheck": 1,
+  "omitted": 3,
+  "coverage": 0.6,
+  "omission_rate": 0.3,
+  "coverage_before_supplementary": 0.5,
+  "omitted_before_supplementary": 4,
+  "duplicates_collapsed": 1,
+  "excluded": 1,
+  "grade": "sufficient",
+  "classes_exercised_final": [
+    "field_gap",
+    "source_not_indexed",
+    "window_truncated"
+  ],
+  "classes_exercised_before_supplementary": [
+    "field_gap",
+    "lexical_gap",
+    "source_not_indexed",
+    "window_truncated"
+  ],
+  "improved_iterations": [
+    "Q4"
+  ],
+  "null_yield_iterations": [
+    "Q5"
+  ],
+  "unverified_reductions": [
+    "Q5"
+  ],
+  "residual_omissions": 3,
+  "residual_by_class": {
+    "field_gap": 1,
+    "source_not_indexed": 1,
+    "window_truncated": 1
+  },
+  "expected_flags": [
+    "empty_results",
+    "pending_adjudication",
+    "unexecuted_queries"
+  ],
+  "expected_status": "success",
+  "expected_stopping_rule": "S2",
+  "corrections_after_run": [
+    "手写期望里列了 unclassified_residual——运行发现 K10 是 M3 弱匹配，属于匹配层面的弃权（pending_recheck），不是遗漏，故不出现在遗漏台账（该判定与 policy.hit_statuses 一致，期望值已改）。",
+    "手写期望把 lexical_gap 算作最终类别——实际 K06 由 Q4 补检命中，故 lexical_gap 只出现在补检前的遗漏台账里。"
+  ],
+  "note": "EX01 的 lexical_gap（K06）由 Q4 补检解决（net_new_hits=1, net_new_matches=1, delta=1 已核实）；Q5 为补检空转且声称下降 1 未被核实。"
+}

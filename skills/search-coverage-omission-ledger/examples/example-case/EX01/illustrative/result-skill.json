@@ -1,0 +1,1448 @@
+{
+  "case_id": "EX01",
+  "status": "success",
+  "result": {
+    "search_results": {
+      "research_question": "口服铁剂治疗缺铁性贫血时，肠道菌群与铁吸收/疗效之间有何相互作用？",
+      "scope": {
+        "research_question": "口服铁剂治疗缺铁性贫血时，肠道菌群与铁吸收/疗效之间有何相互作用？",
+        "sources": [
+          "pubmed",
+          "crossref",
+          "embase"
+        ],
+        "window": {
+          "from": "2015",
+          "to": "2026"
+        },
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "fields": [
+          "title",
+          "abstract",
+          "keywords"
+        ],
+        "exclusions_declared": [
+          "K11"
+        ]
+      },
+      "reference_set": {
+        "refset_version": "refset@33a898996b9e",
+        "denominator_source": "frozen_reference_set",
+        "freeze": {
+          "records_supplied": 12,
+          "canonical_records": 11,
+          "duplicates_collapsed": 1,
+          "excluded": 1,
+          "eligible": 10,
+          "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并",
+          "parse_modes": [
+            "parsed_markdown"
+          ],
+          "missing_fields": [],
+          "records_missing_year": [],
+          "records_missing_authors": [],
+          "refset_sha256": "33a898996b9e9e18598dc6c7bf5a6fd495c32b29860d32c979ff2aa2498d3798"
+        },
+        "sources": [
+          {
+            "name": "2021 SR reference list",
+            "kind": "systematic_review",
+            "locator": "materials/known-set.md",
+            "inclusion_reason": "该系统综述以同一研究问题检索并逐条记录了纳入理由"
+          }
+        ],
+        "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并"
+      },
+      "candidates": [
+        {
+          "ref_id": "K01",
+          "title": "Oral iron supplementation and gut microbiota composition in women with iron deficiency anaemia",
+          "year": 2016,
+          "authors": [
+            "Ramirez M",
+            "Ito K"
+          ],
+          "source_declared": "Br J Haematol",
+          "identifiers": {
+            "doi": "10.1000/abc001",
+            "pmid": "26000001"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H1"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000001",
+            "matched_hit_id": "H1"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K02",
+          "title": "Iron therapy shifts the gut microbiome in iron-deficient adults",
+          "year": 2017,
+          "authors": [
+            "Novak P"
+          ],
+          "source_declared": "Gut Microbes",
+          "identifiers": {
+            "doi": "10.1000/abc002",
+            "pmid": "26000002"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H2"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000002",
+            "matched_hit_id": "H2"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K03",
+          "title": "Oral ferrous sulphate alters colonic microbiota in anaemia of pregnancy",
+          "year": 2018,
+          "authors": [
+            "Alvarez P",
+            "Dutta R"
+          ],
+          "source_declared": "Am J Obstet Gynecol",
+          "identifiers": {
+            "doi": "10.1000/abc003"
+          },
+          "language": "en",
+          "availability": "abstract_only",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H3"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc003",
+            "matched_hit_id": "H3"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K04",
+          "title": "Randomised trial of oral iron dose and intestinal microbiota in iron deficiency",
+          "year": 2019,
+          "authors": [
+            "Bergström A"
+          ],
+          "source_declared": "Lancet Haematol",
+          "identifiers": {
+            "doi": "10.1000/abc004",
+            "pmid": "26000004"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H4"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000004",
+            "matched_hit_id": "H4"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K05",
+          "title": "Gut microbiome response to oral iron in children with anaemia",
+          "year": 2020,
+          "authors": [
+            "Okonkwo T"
+          ],
+          "source_declared": "Pediatr Blood Cancer",
+          "identifiers": {
+            "doi": "10.1000/abc005"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H5"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc005",
+            "matched_hit_id": "H5"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K06",
+          "title": "Short-chain fatty acid production declines under oral iron therapy",
+          "year": 2019,
+          "authors": [
+            "Haddad S"
+          ],
+          "source_declared": "mSystems",
+          "identifiers": {
+            "doi": "10.1000/abc006"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H6"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc006",
+            "matched_hit_id": "H6"
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K10",
+          "title": "Iron deficiency anaemia and the gut microbiome",
+          "year": 2019,
+          "authors": [
+            "Smith J"
+          ],
+          "source_declared": "Nutrients",
+          "identifiers": {
+            "doi": "10.1000/abc010"
+          },
+          "language": "en",
+          "availability": "metadata_only",
+          "hit_status": "pending_recheck",
+          "match_level": "title_only",
+          "match_rule": "M3",
+          "matched_hit_ids": [
+            "H10"
+          ],
+          "evidence": {
+            "field": "title",
+            "value": "iron deficiency anaemia and the gut microbiome",
+            "matched_hit_id": "H10",
+            "similarity": 1.0
+          },
+          "pending_reason": "标题相似但作者/年份缺失或不一致，无法确认同一文献：author_ok=False, year_ok=False",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K07",
+          "title": "Colonic microbiota and iron absorption in early anaemia studies",
+          "year": 2012,
+          "authors": [
+            "Lindqvist E"
+          ],
+          "source_declared": "Scand J Gastroenterol",
+          "identifiers": {
+            "doi": "10.1000/abc007"
+          },
+          "language": "en",
+          "availability": "abstract_only",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K08",
+          "title": "Anaemia management in inflammatory bowel disease: a microbiome perspective",
+          "year": 2018,
+          "authors": [
+            "Marchetti G"
+          ],
+          "source_declared": "Dig Liver Dis",
+          "identifiers": {
+            "doi": "10.1000/abc008"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "K09",
+          "title": "Oral iron and intestinal permeability markers",
+          "year": 2021,
+          "authors": [
+            "Oyelaran B"
+          ],
+          "source_declared": "Clin Nutr ESPEN",
+          "identifiers": {
+            "doi": "10.1000/abc009"
+          },
+          "language": "en",
+          "availability": "full_text",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        }
+      ],
+      "hits_ranked": [
+        {
+          "hit_id": "H1",
+          "title": "Oral iron supplementation and gut microbiota composition in women with iron deficiency anaemia",
+          "year": 2016,
+          "identifiers": {
+            "doi": "10.1000/abc001",
+            "pmid": "26000001"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K01"
+        },
+        {
+          "hit_id": "H10",
+          "title": "Iron deficiency anaemia and the gut microbiome",
+          "year": 2022,
+          "identifiers": {
+            "doi": "10.1000/xyz010"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K10"
+        },
+        {
+          "hit_id": "H2",
+          "title": "Iron therapy shifts the gut microbiome in iron-deficient adults",
+          "year": 2017,
+          "identifiers": {
+            "doi": "10.1000/abc002",
+            "pmid": "26000002"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K02"
+        },
+        {
+          "hit_id": "H3",
+          "title": "Oral ferrous sulphate alters colonic microbiota in anaemia of pregnancy",
+          "year": 2018,
+          "identifiers": {
+            "doi": "10.1000/abc003"
+          },
+          "source": "crossref",
+          "query_id": "Q2",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K03"
+        },
+        {
+          "hit_id": "H4",
+          "title": "Randomised trial of oral iron dose and intestinal microbiota in iron deficiency",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.1000/abc004",
+            "pmid": "26000004"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K04"
+        },
+        {
+          "hit_id": "H5",
+          "title": "Gut microbiome response to oral iron in children with anaemia",
+          "year": 2020,
+          "identifiers": {
+            "doi": "10.1000/abc005"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K05"
+        },
+        {
+          "hit_id": "H6",
+          "title": "Short-chain fatty acid production declines under oral iron therapy",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.1000/abc006"
+          },
+          "source": "pubmed",
+          "query_id": "Q4",
+          "locator": "",
+          "role": "supports_reference_record",
+          "matched_ref_id": "K06"
+        },
+        {
+          "hit_id": "H20",
+          "title": "Dietary iron and gut microbiota in healthy adults",
+          "year": 2023,
+          "identifiers": {
+            "doi": "10.1000/xyz020"
+          },
+          "source": "pubmed",
+          "query_id": "Q1",
+          "locator": "",
+          "role": "outside_reference_set",
+          "matched_ref_id": null
+        },
+        {
+          "hit_id": "H21",
+          "title": "Ferrous sulphate and the microbiome: a 2024 update",
+          "year": 2024,
+          "identifiers": {
+            "doi": "10.1000/xyz021"
+          },
+          "source": "crossref",
+          "query_id": "Q2",
+          "locator": "",
+          "role": "outside_reference_set",
+          "matched_ref_id": null
+        }
+      ],
+      "hits_outside_reference_set": [
+        "H20",
+        "H21"
+      ],
+      "missing_items": [
+        "embase"
+      ]
+    },
+    "coverage_report": {
+      "denominator": 10,
+      "denominator_source": "frozen_reference_set",
+      "matched": 6,
+      "pending_recheck": 1,
+      "omitted": 3,
+      "coverage": 0.6,
+      "coverage_upper_bound": 0.7,
+      "omission_rate": 0.3,
+      "rounding_digits": 4,
+      "before_supplementary": {
+        "coverage": 0.5,
+        "omission_rate": 0.4,
+        "omitted": 4
+      },
+      "grade": "sufficient",
+      "grade_basis": "coverage=0.6 ≥ 0.6 且 未分类占比=0.0 ≤ 0.25",
+      "per_source_matrix": [
+        {
+          "source": "crossref",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "Q2"
+          ],
+          "hits": 2,
+          "matched": 1,
+          "matched_ref_ids": [
+            "K03"
+          ],
+          "refset_indexed_declared": 4,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.25,
+          "below_floor": true,
+          "queries_windows": [
+            {
+              "from": "2016",
+              "to": "2026"
+            }
+          ]
+        },
+        {
+          "source": "embase",
+          "declared_in_scope": true,
+          "executed_queries": [],
+          "hits": 0,
+          "matched": 0,
+          "matched_ref_ids": [],
+          "refset_indexed_declared": 1,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.0,
+          "below_floor": false,
+          "queries_windows": []
+        },
+        {
+          "source": "pubmed",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "Q1",
+            "Q4",
+            "Q5"
+          ],
+          "hits": 7,
+          "matched": 4,
+          "matched_ref_ids": [
+            "K01",
+            "K02",
+            "K04",
+            "K05"
+          ],
+          "refset_indexed_declared": 9,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.4444,
+          "below_floor": true,
+          "queries_windows": [
+            {
+              "from": "2015",
+              "to": "2026"
+            },
+            {
+              "from": "2012",
+              "to": "2026"
+            },
+            {
+              "from": "2012",
+              "to": "2026"
+            }
+          ]
+        }
+      ],
+      "window_continuity": {
+        "scope_window": {
+          "from": "2015",
+          "to": "2026"
+        },
+        "scope_years": {
+          "from_year": 2015,
+          "to_year": 2026
+        },
+        "basis_zh": "缺口与 records_outside_query_windows 按**初始轮**已执行查询计算；补检轮窗口另列",
+        "query_spans": [
+          {
+            "query_id": "Q1",
+            "from_year": 2015,
+            "to_year": 2026
+          },
+          {
+            "query_id": "Q2",
+            "from_year": 2016,
+            "to_year": 2026
+          }
+        ],
+        "query_spans_all": [
+          {
+            "query_id": "Q4",
+            "from_year": 2012,
+            "to_year": 2026
+          },
+          {
+            "query_id": "Q5",
+            "from_year": 2012,
+            "to_year": 2026
+          },
+          {
+            "query_id": "Q1",
+            "from_year": 2015,
+            "to_year": 2026
+          },
+          {
+            "query_id": "Q2",
+            "from_year": 2016,
+            "to_year": 2026
+          }
+        ],
+        "supplementary_window_extension": [
+          "Q4",
+          "Q5"
+        ],
+        "gaps": [],
+        "window_coverage_ratio": 1.0,
+        "records_outside_query_windows": [
+          "K07"
+        ],
+        "queries_narrower_than_scope": [
+          {
+            "query_id": "Q1",
+            "query_window": {
+              "from": "2015",
+              "to": "2026"
+            },
+            "narrower_than_scope": false
+          },
+          {
+            "query_id": "Q2",
+            "query_window": {
+              "from": "2016",
+              "to": "2026"
+            },
+            "narrower_than_scope": true
+          }
+        ],
+        "note_zh": "比率仅在各窗口年可解析时给出；无法解析时记 null 并说明，绝不按文件名猜日期"
+      }
+    },
+    "omission_analysis": {
+      "by_class": {
+        "field_gap": {
+          "count": 1,
+          "ref_ids": [
+            "K09"
+          ],
+          "label_zh": "检索字段限制过窄"
+        },
+        "source_not_indexed": {
+          "count": 1,
+          "ref_ids": [
+            "K08"
+          ],
+          "label_zh": "来源库未收录"
+        },
+        "window_truncated": {
+          "count": 1,
+          "ref_ids": [
+            "K07"
+          ],
+          "label_zh": "时间窗截断"
+        }
+      },
+      "rows": [
+        {
+          "ref_id": "K07",
+          "title": "Colonic microbiota and iron absorption in early anaemia studies",
+          "year": 2012,
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "attribution": {
+            "query_id": "Q1",
+            "field": "title",
+            "source": "pubmed",
+            "window": "2015..2026"
+          },
+          "evidence": {
+            "field": "date_window",
+            "offending_value": "2012",
+            "limit": "query Q1 window 2015..2026"
+          },
+          "remediation": {
+            "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+            "target_query": "Q1",
+            "target_source": "pubmed",
+            "template_query": "(colonic microbiota and iron absorption in early anaemia stud) [window: 2012..]",
+            "priority": 3
+          },
+          "confidence": "high",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:Q1"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "K08",
+          "title": "Anaemia management in inflammatory bowel disease: a microbiome perspective",
+          "year": 2018,
+          "class": "source_not_indexed",
+          "class_label_zh": "来源库未收录",
+          "attribution": {
+            "query_id": "Q1",
+            "field": "title",
+            "source": "pubmed",
+            "window": "2015..2026"
+          },
+          "evidence": {
+            "field": "indexed_in",
+            "offending_value": "embase",
+            "limit": "executed sources = ['crossref', 'pubmed']; declared but not executed = ['embase']"
+          },
+          "remediation": {
+            "action": "把记录声明的来源加入 query plan 并重跑；无该来源权限时记 blocked",
+            "target_query": "Q1",
+            "target_source": "embase",
+            "template_query": "(anaemia management in inflammatory bowel disease a microbiom) [source: embase]",
+            "priority": 4
+          },
+          "confidence": "high",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:Q1"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "K09",
+          "title": "Oral iron and intestinal permeability markers",
+          "year": 2021,
+          "class": "field_gap",
+          "class_label_zh": "检索字段限制过窄",
+          "attribution": {
+            "query_id": "Q1",
+            "field": "title",
+            "source": "pubmed",
+            "window": "2015..2026"
+          },
+          "evidence": {
+            "field": "query_fields",
+            "offending_value": "intestinal permeability",
+            "limit": "query fields = ['title']; token occurs in abstract"
+          },
+          "remediation": {
+            "action": "把该查询字段扩到 title+abstract+keywords，或另立一条字段限定不同的查询",
+            "target_query": "Q1",
+            "target_source": "pubmed",
+            "template_query": "(oral iron and intestinal permeability markers) [fields: title,abstract,keywords]",
+            "priority": 2
+          },
+          "confidence": "medium",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "materials/known-set.md",
+            "query:Q1"
+          ],
+          "anchor": null
+        }
+      ],
+      "classes_not_exercised": [
+        "embargoed",
+        "identifier_anomaly",
+        "language_restricted",
+        "lexical_gap",
+        "unclassified_residual",
+        "withdrawn_excluded"
+      ],
+      "residual_explanations": [
+        {
+          "ref_id": "K11",
+          "class": "withdrawn_excluded",
+          "label_zh": "撤稿/撤回记录（非检索缺陷）",
+          "reason": "记录已撤稿/撤回：离开分母而不是检索遗漏（规则 C03/G3）",
+          "search_actionable": false
+        }
+      ],
+      "residual_omissions": 3
+    },
+    "supplementary_search": {
+      "iterations": [
+        {
+          "iteration": 1,
+          "query_id": "Q4",
+          "derived_from_class": "lexical_gap",
+          "source": "pubmed",
+          "syntax": "(\"short-chain fatty acid\"[tiab] OR SCFA[tiab]) AND (\"oral iron\"[tiab] OR ferrous[tiab]) AND (microbiota[tiab] OR microbiome[tiab])",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "window": {
+            "from": "2012",
+            "to": "2026"
+          },
+          "executed": true,
+          "hits": 1,
+          "net_new_hits": 1,
+          "new_hit_ids": [
+            "H6"
+          ],
+          "net_new_matches": 1,
+          "matched_ref_ids": [
+            "K06"
+          ],
+          "marginal_yield": 1.0,
+          "status": "improved",
+          "omission_before": 4,
+          "omission_after": 3,
+          "omission_delta": 1,
+          "declared_claimed_reduction": null,
+          "verified_reduction": true,
+          "claim_verified": true,
+          "below_yield_floor": false,
+          "note_zh": "遗漏下降与新增命中一致"
+        },
+        {
+          "iteration": 2,
+          "query_id": "Q5",
+          "derived_from_class": "lexical_gap",
+          "source": "pubmed",
+          "syntax": "(SCFA[tiab] OR \"short chain fatty acid\"[tiab]) AND iron[tiab] AND gut[tiab]",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "window": {
+            "from": "2012",
+            "to": "2026"
+          },
+          "executed": true,
+          "hits": 0,
+          "net_new_hits": 0,
+          "new_hit_ids": [],
+          "net_new_matches": 0,
+          "matched_ref_ids": [],
+          "marginal_yield": 0.0,
+          "status": "no_new_hits",
+          "omission_before": 3,
+          "omission_after": 3,
+          "omission_delta": 0,
+          "declared_claimed_reduction": 1,
+          "verified_reduction": true,
+          "claim_verified": false,
+          "below_yield_floor": false,
+          "note_zh": "遗漏下降与新增命中一致"
+        }
+      ],
+      "null_yield_iterations": [
+        "Q5"
+      ],
+      "unverified_reductions": [
+        "Q5"
+      ],
+      "improved_iterations": [
+        "Q4"
+      ],
+      "stopping_rule": "S2",
+      "stopping_basis": "迭代 Q5 未带来任何新命中（补检空转）",
+      "recommend_search_more": [
+        {
+          "ref_id": "K09",
+          "class": "field_gap",
+          "class_label_zh": "检索字段限制过窄",
+          "action": "把该查询字段扩到 title+abstract+keywords，或另立一条字段限定不同的查询",
+          "target_query": "Q1",
+          "target_source": "pubmed",
+          "template_query": "(oral iron and intestinal permeability markers) [fields: title,abstract,keywords]",
+          "priority": 2,
+          "search_actionable": true,
+          "confidence": "medium"
+        },
+        {
+          "ref_id": "K07",
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+          "target_query": "Q1",
+          "target_source": "pubmed",
+          "template_query": "(colonic microbiota and iron absorption in early anaemia stud) [window: 2012..]",
+          "priority": 3,
+          "search_actionable": true,
+          "confidence": "high"
+        },
+        {
+          "ref_id": "K08",
+          "class": "source_not_indexed",
+          "class_label_zh": "来源库未收录",
+          "action": "把记录声明的来源加入 query plan 并重跑；无该来源权限时记 blocked",
+          "target_query": "Q1",
+          "target_source": "embase",
+          "template_query": "(anaemia management in inflammatory bowel disease a microbiom) [source: embase]",
+          "priority": 4,
+          "search_actionable": true,
+          "confidence": "high"
+        }
+      ]
+    },
+    "evidence_records": {
+      "query_records": [
+        {
+          "query_id": "Q1",
+          "round": "initial",
+          "source": "pubmed",
+          "syntax": "\"iron deficiency anaemia\"[ti] AND (microbiota[ti] OR microbiome[ti]) AND (\"oral iron\"[ti] OR \"ferrous sulphate\"[ti])",
+          "fields": [
+            "title"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 6,
+          "hits_pointer": "queries[Q1].hits",
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "iron deficiency anaemia",
+              "terms": [
+                "iron deficiency anaemia",
+                "iron deficiency",
+                "anaemia"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "gut microbiota",
+              "terms": [
+                "gut microbiota",
+                "gut microbiome",
+                "microbiota",
+                "microbiome"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "oral iron therapy",
+              "terms": [
+                "oral iron",
+                "oral iron therapy",
+                "ferrous sulphate",
+                "iron therapy"
+              ]
+            },
+            {
+              "concept_id": "K4",
+              "label": "intestinal permeability",
+              "terms": [
+                "intestinal permeability",
+                "permeability"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "Q2",
+          "round": "initial",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"oral iron\" AND query.bibliographic:anaemia AND query.bibliographic:microbiota",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2016",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 2,
+          "hits_pointer": "queries[Q2].hits",
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "anaemia",
+              "terms": [
+                "anaemia",
+                "iron deficiency"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "oral iron",
+              "terms": [
+                "oral iron",
+                "ferrous sulphate"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "Q3",
+          "round": "initial",
+          "source": "embase",
+          "syntax": "'iron deficiency anaemia'/exp AND 'intestine flora'/exp AND 'oral drug administration'/exp",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2015",
+            "to": "2026"
+          },
+          "executed": false,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K2",
+              "label": "intestine flora",
+              "terms": [
+                "intestine flora",
+                "microbiota"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "Q4",
+          "round": "supplementary",
+          "source": "pubmed",
+          "syntax": "(\"short-chain fatty acid\"[tiab] OR SCFA[tiab]) AND (\"oral iron\"[tiab] OR ferrous[tiab]) AND (microbiota[tiab] OR microbiome[tiab])",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2012",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 1,
+          "hits_pointer": "queries[Q4].hits",
+          "concepts": [
+            {
+              "concept_id": "K5",
+              "label": "short-chain fatty acid",
+              "terms": [
+                "short-chain fatty acid",
+                "scfa",
+                "short chain fatty acid"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "gut microbiota",
+              "terms": [
+                "microbiota",
+                "microbiome"
+              ]
+            },
+            {
+              "concept_id": "K3",
+              "label": "oral iron",
+              "terms": [
+                "oral iron",
+                "ferrous"
+              ]
+            }
+          ],
+          "derived_from_class": "lexical_gap"
+        },
+        {
+          "query_id": "Q5",
+          "round": "supplementary",
+          "source": "pubmed",
+          "syntax": "(SCFA[tiab] OR \"short chain fatty acid\"[tiab]) AND iron[tiab] AND gut[tiab]",
+          "fields": [
+            "title",
+            "abstract",
+            "keywords"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2012",
+            "to": "2026"
+          },
+          "executed": true,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K5",
+              "label": "scfa",
+              "terms": [
+                "scfa",
+                "short chain fatty acid"
+              ]
+            }
+          ],
+          "derived_from_class": "lexical_gap"
+        }
+      ],
+      "adjudication": [
+        {
+          "ref_id": "K01",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H1"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000001",
+            "matched_hit_id": "H1"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K02",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H2"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000002",
+            "matched_hit_id": "H2"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K03",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H3"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc003",
+            "matched_hit_id": "H3"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K04",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H4"
+          ],
+          "evidence": {
+            "field": "identifier.pmid",
+            "value": "26000004",
+            "matched_hit_id": "H4"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K05",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H5"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc005",
+            "matched_hit_id": "H5"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K06",
+          "status": "matched",
+          "match_level": "identifier_exact",
+          "match_rule": "M1",
+          "matched_hit_ids": [
+            "H6"
+          ],
+          "evidence": {
+            "field": "identifier.doi",
+            "value": "10.1000/abc006",
+            "matched_hit_id": "H6"
+          },
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K07",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K08",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K09",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "K10",
+          "status": "pending_recheck",
+          "match_level": "title_only",
+          "match_rule": "M3",
+          "matched_hit_ids": [
+            "H10"
+          ],
+          "evidence": {
+            "field": "title",
+            "value": "iron deficiency anaemia and the gut microbiome",
+            "matched_hit_id": "H10",
+            "similarity": 1.0
+          },
+          "pending_reason": "标题相似但作者/年份缺失或不一致，无法确认同一文献：author_ok=False, year_ok=False"
+        },
+        {
+          "ref_id": "K11",
+          "status": "excluded_from_denominator",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "withdrawn_or_retracted"
+        }
+      ],
+      "excluded_records": [
+        {
+          "ref_id": "K11",
+          "title": "Long-term iron therapy: safety outcomes",
+          "reason": "withdrawn_or_retracted",
+          "label_zh": "记录状态为撤稿/撤回；保留在台账并标理由，不进入分母",
+          "locator": "materials/known-set.md",
+          "class_hint": "withdrawn_excluded"
+        }
+      ],
+      "conflict_clusters": [],
+      "closed_loop": {
+        "sampled_rows": 5,
+        "agreements": 5,
+        "disagreements": 0,
+        "agreement_rate": 1.0,
+        "recheck_queue": [],
+        "residual_scale": {
+          "residual_omissions_after_supplementary": 3,
+          "by_class": {
+            "field_gap": 1,
+            "source_not_indexed": 1,
+            "window_truncated": 1
+          },
+          "search_actionable": 3,
+          "non_search_actionable": 0,
+          "unclassified": 0,
+          "explanation_zh": "残余遗漏按类构成如上；embargoed / withdrawn_excluded 无法用检索式消除，其余类别给出定向补检建议；未分类残余转人工裁决"
+        }
+      },
+      "policy_schema": "search-coverage-policy/v1",
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
+    },
+    "run_status": {
+      "flags": [
+        "empty_results",
+        "pending_adjudication",
+        "unexecuted_queries"
+      ],
+      "flag_labels_zh": {
+        "empty_results": "已执行查询命中数为 0",
+        "pending_adjudication": "存在待人工裁决行",
+        "unexecuted_queries": "存在未执行查询"
+      },
+      "empty_result_queries": [
+        "Q5"
+      ],
+      "conflict_clusters": 0,
+      "permission_denied_queries": [],
+      "interface_error_queries": [],
+      "unexecuted_queries": [
+        "Q3"
+      ],
+      "missing_materials": [],
+      "unreadable_materials": [],
+      "declared_unavailable_materials": [],
+      "sources_not_executed": [
+        "embase"
+      ],
+      "pending_adjudication": [
+        "K10"
+      ],
+      "completed_zh": "参考集冻结、逐条命中判定、覆盖率/遗漏率、漏检分类、补检台账、闭环复核均已产出",
+      "not_completed_zh": [
+        "embargoed 类遗漏未在本案例出现（不代表不存在）",
+        "identifier_anomaly 类遗漏未在本案例出现（不代表不存在）",
+        "language_restricted 类遗漏未在本案例出现（不代表不存在）"
+      ],
+      "integrity_issues": [],
+      "integrity_issue_count": 0,
+      "no_fabrication_zh": "本账本不含任何补造的文献、分数或官方结果；缺失项一律显式为缺口"
+    }
+  },
+  "evidence": {
+    "ledger_schema": "search-coverage-ledger/v1",
+    "ledger_path": "coverage-ledger.json",
+    "materials": [
+      {
+        "path": "materials/scope-brief.md",
+        "kind": "markdown",
+        "exists": true,
+        "bytes": 701,
+        "sha256": "317f9f64be1bacfacc9a0956a5c5cc70354f9c699fcd6edc1d5408d38c3dc05a",
+        "extraction_quality": "native",
+        "text_chars": 307,
+        "notes": []
+      },
+      {
+        "path": "materials/known-set.md",
+        "kind": "markdown",
+        "exists": true,
+        "bytes": 3871,
+        "sha256": "2be6bd00cff84387bff44014892c42bf43f355c35766d6c365e85397f07b316b",
+        "extraction_quality": "native",
+        "text_chars": 3670,
+        "notes": []
+      },
+      {
+        "path": "materials/search-log.json",
+        "kind": "structured_json",
+        "exists": true,
+        "bytes": 8313,
+        "sha256": "74b275562fcce14ad2ea28a96bca612edc119e30974863c3449c3a5500f1e84d",
+        "extraction_quality": "native",
+        "text_chars": 8106,
+        "notes": []
+      }
+    ],
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
+    "denominator_source": "frozen_reference_set",
+    "refset_version": "refset@33a898996b9e"
+  },
+  "uncertainties": [
+    {
+      "kind": "availability_limited",
+      "path": "materials/known-set.md",
+      "impact_zh": "参考集记录 K03 的可得性为 abstract_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "availability_limited",
+      "path": "materials/known-set.md",
+      "impact_zh": "参考集记录 K07 的可得性为 abstract_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "availability_limited",
+      "path": "materials/known-set.md",
+      "impact_zh": "参考集记录 K10 的可得性为 metadata_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "query_not_executed",
+      "path": "",
+      "impact_zh": "查询 Q3 未执行：不得当作 0 命中结果"
+    }
+  ],
+  "changes": [
+    {
+      "change": "created",
+      "artifact": "coverage-ledger.json",
+      "note": "全部字段来自所给材料或其显式缺口；未执行查询与弃权项照实记录"
+    },
+    {
+      "change": "updated",
+      "artifact": "result.json",
+      "note": "映射到案例 output_contract；无法映射的字段写成 contract_conformance.missing"
+    }
+  ],
+  "residual_omissions": 3,
+  "recommend_search_more": [
+    {
+      "ref_id": "K09",
+      "class": "field_gap",
+      "class_label_zh": "检索字段限制过窄",
+      "action": "把该查询字段扩到 title+abstract+keywords，或另立一条字段限定不同的查询",
+      "target_query": "Q1",
+      "target_source": "pubmed",
+      "template_query": "(oral iron and intestinal permeability markers) [fields: title,abstract,keywords]",
+      "priority": 2,
+      "search_actionable": true,
+      "confidence": "medium"
+    },
+    {
+      "ref_id": "K07",
+      "class": "window_truncated",
+      "class_label_zh": "时间窗截断",
+      "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+      "target_query": "Q1",
+      "target_source": "pubmed",
+      "template_query": "(colonic microbiota and iron absorption in early anaemia stud) [window: 2012..]",
+      "priority": 3,
+      "search_actionable": true,
+      "confidence": "high"
+    },
+    {
+      "ref_id": "K08",
+      "class": "source_not_indexed",
+      "class_label_zh": "来源库未收录",
+      "action": "把记录声明的来源加入 query plan 并重跑；无该来源权限时记 blocked",
+      "target_query": "Q1",
+      "target_source": "embase",
+      "template_query": "(anaemia management in inflammatory bowel disease a microbiom) [source: embase]",
+      "priority": 4,
+      "search_actionable": true,
+      "confidence": "high"
+    }
+  ],
+  "manual_review": [
+    {
+      "kind": "pending_adjudication",
+      "ref_ids": [
+        "K10"
+      ],
+      "action_zh": "标题弱匹配：人工核对作者/年份/摘要"
+    }
+  ],
+  "notes": [],
+  "operational_issues": [],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
+  },
+  "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
+  "_arm": "skill",
+  "_ledger_path": "work/EX01-ledger.json"
+}

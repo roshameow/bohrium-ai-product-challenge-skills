@@ -1,0 +1,187 @@
+{
+  "_notice": "TEMPLATE ONLY — 空壳模板，不是答案，也不是任何官方结果。占位符用 <...>；实际填写由 scripts/coverage_ledger.py 从所给材料生成。",
+  "template_schema": "search-coverage-report-template/v1",
+  "case_id": "<case id>",
+  "status": "<success | partial | unable_to_determine | failed>",
+  "result": {
+    "search_results": {
+      "_row_zh": "题面输出表第 1 行：检索结果（候选文献/排序筛选/元数据/来源定位）",
+      "research_question": "<研究问题>",
+      "scope": {
+        "sources": ["<范围来源>"],
+        "window": {"from": "<年月或年份>", "to": "<年月或年份>"},
+        "languages": ["<语言>"],
+        "fields": ["<字段口径>"]
+      },
+      "reference_set": {
+        "refset_version": "<refset@sha 前缀>",
+        "denominator_source": "frozen_reference_set",
+        "freeze": {
+          "records_supplied": "<整数>",
+          "duplicates_collapsed": "<整数>",
+          "excluded": "<整数>",
+          "eligible": "<整数>",
+          "merge_rule": "<公开的归并规则文本>"
+        },
+        "sources": [{"name": "<来源>", "kind": "<systematic_review|guideline|expert_list|review>", "locator": "<材料路径>", "inclusion_reason": "<纳入理由>"}]
+      },
+      "candidates": [
+        {
+          "ref_id": "<参考集 id>",
+          "title": "<题名>",
+          "year": "<年份>",
+          "authors": ["<作者>"],
+          "source_declared": "<来源>",
+          "identifiers": {"doi": "<doi>", "pmid": "<pmid>"},
+          "hit_status": "<matched | pending_recheck | omitted | excluded_from_denominator | not_in_scope>",
+          "match_level": "<identifier_exact | title_author_year | title_only | none>",
+          "match_rule": "<M1 | M2 | M3 | M4>",
+          "matched_hit_ids": ["<hit id>"],
+          "evidence": {"field": "<字段>", "value": "<值>", "matched_hit_id": "<hit id>"},
+          "locator": "<参考集材料路径>"
+        }
+      ],
+      "hits_ranked": [
+        {"hit_id": "<hit id>", "title": "<题名>", "year": "<年份>", "identifiers": {"doi": "<doi>"},
+         "source": "<来源>", "query_id": "<查询 id>", "locator": "<命中条目定位>",
+         "role": "<supports_reference_record | outside_reference_set>", "matched_ref_id": "<ref id 或 null>"}
+      ],
+      "hits_outside_reference_set": ["<hit id>"],
+      "missing_items": ["<缺失的材料/未执行的来源>"]
+    },
+    "coverage_report": {
+      "denominator": "<eligible 整数>",
+      "denominator_source": "frozen_reference_set",
+      "matched": "<整数>",
+      "pending_recheck": "<整数>",
+      "omitted": "<整数>",
+      "coverage": "<matched/eligible，4 位>",
+      "coverage_upper_bound": "<(matched+pending)/eligible，4 位>",
+      "omission_rate": "<omitted/eligible，4 位>",
+      "before_supplementary": {"coverage": "<4 位>", "omission_rate": "<4 位>", "omitted": "<整数>"},
+      "percent": "<如 60.0% 之类的展示值（参考集与命中口径一致）>",
+      "grade": "<sufficient | insufficient_evidence | no_reference_set>",
+      "grade_basis": "<公开分级依据文本>",
+      "per_source_matrix": [
+        {"source": "<来源>", "executed_queries": ["<查询 id>"], "hits": "<整数>", "matched": "<整数>",
+         "refset_indexed_declared": "<整数>", "coverage_basis": "<declared_indexed_in | shared_denominator>",
+         "coverage": "<4 位>", "below_floor": "<布尔>", "queries_windows": [{"from": "<>", "to": "<>"}]}
+      ],
+      "window_continuity": {
+        "scope_window": {"from": "<>", "to": "<>"},
+        "query_spans": [{"query_id": "<查询 id>", "from_year": "<>", "to_year": "<>"}],
+        "gaps": [{"from_year": "<>", "to_year": "<>", "kind": "no_executed_query_covers"}],
+        "window_coverage_ratio": "<0–1 或 null>",
+        "records_outside_query_windows": ["<ref id>"]
+      }
+    },
+    "omission_analysis": {
+      "by_class": {"<class>": {"count": "<整数>", "ref_ids": ["<ref id>"], "label_zh": "<中文标签>"}},
+      "rows": [
+        {"ref_id": "<ref id>", "class": "<9 类之一>", "class_label_zh": "<中文标签>",
+         "attribution": {"query_id": "<查询 id 或 unknown>", "field": "<字段或 unknown>",
+                         "source": "<来源或 unknown>", "window": "<窗口或 unknown>"},
+         "evidence": {"field": "<字段>", "offending_value": "<值>", "limit": "<限值/对照>"},
+         "remediation": {"action": "<补救动作>", "target_query": "<查询 id>", "target_source": "<来源>",
+                         "template_query": "<新查询式>", "priority": "<1–9>"},
+         "confidence": "<high | medium | low>", "status": "<open | resolved>",
+         "abstain_reason": "<未分类残余的原因；其他类别留空>",
+         "locator_chain": ["<材料路径>", "query:<查询 id>"]}
+      ],
+      "classes_exercised": ["<本案例出现的类别>"],
+      "classes_not_exercised": ["<未出现的类别：不代表不存在>"],
+      "residual_explanations": [
+        {"ref_id": "<ref id>", "class": "<embargoed | withdrawn_excluded>", "reason": "<为何检索式不可解>",
+         "search_actionable": "<布尔>"}
+      ],
+      "residual_omissions": "<整数>"
+    },
+    "supplementary_search": {
+      "iterations": [
+        {"iteration": "<序号>", "query_id": "<查询 id>", "derived_from_class": "<由哪类遗漏派生>",
+         "source": "<来源>", "syntax": "<新查询式>", "fields": ["<字段>"], "window": {"from": "<>", "to": "<>"},
+         "executed": "<布尔>", "hits": "<命中数>", "net_new_hits": "<新增命中数>",
+         "net_new_matches": "<新增命中参考集数>", "marginal_yield": "<4 位>",
+         "status": "<improved | no_new_hits | no_new_matches | blocked | not_executed>",
+         "omission_before": "<整数>", "omission_after": "<整数>", "omission_delta": "<整数>",
+         "declared_claimed_reduction": "<声明的下降或 null>",
+         "verified_reduction": "<true | false | null>", "claim_verified": "<true | false | null>"}
+      ],
+      "null_yield_iterations": ["<零新增命中的查询 id>"],
+      "unverified_reductions": ["<声称下降但未核实的查询 id>"],
+      "improved_iterations": ["<确实减少遗漏的查询 id>"],
+      "blocked_iterations": ["<权限被拒/异常的查询 id>"],
+      "not_executed_iterations": ["<已设计但未执行的查询 id>"],
+      "stopping_rule": "<S0–S4>",
+      "stopping_basis": "<为何在此停止>",
+      "recommend_search_more": [
+        {"ref_id": "<ref id>", "class": "<类别>", "action": "<补救动作>", "target_query": "<查询 id>",
+         "target_source": "<来源>", "template_query": "<新查询式>", "priority": "<1–9>",
+         "search_actionable": "<布尔>", "confidence": "<high | medium | low>"}
+      ]
+    },
+    "evidence_records": {
+      "_row_zh": "题面输出表第 2 行：查询/筛选/排序/追踪依据，可按记录复核",
+      "query_records": [
+        {"query_id": "<查询 id>", "round": "<initial | supplementary>", "source": "<来源>",
+         "syntax": "<查询式>", "fields": ["<字段>"], "filters": {"language": "<语言>"},
+         "date_window": {"from": "<>", "to": "<>"}, "executed": "<布尔>", "hit_count": "<整数>",
+         "hits_pointer": "<命中清单指针或 null>", "concepts": [{"concept_id": "<>", "label": "<>", "terms": ["<>"]}],
+         "derived_from_class": "<补检派生类别或空>"}
+      ],
+      "adjudication": [
+        {"ref_id": "<ref id>", "status": "<命中状态>", "match_level": "<层级>", "match_rule": "<M1–M4>",
+         "matched_hit_ids": ["<hit id>"], "evidence": {"field": "<>", "value": "<>"},
+         "pending_reason": "<待复核原因或空>"}
+      ],
+      "excluded_records": [{"ref_id": "<ref id>", "reason": "<排除理由>", "label_zh": "<中文>", "locator": "<材料路径>"}],
+      "conflict_clusters": [{"cluster_id": "<>", "ref_ids": ["<>"], "kind": "<>", "detail": "<>", "action": "<>"}],
+      "closed_loop": {
+        "sampled_rows": "<整数>", "agreements": "<整数>", "disagreements": "<整数>",
+        "agreement_rate": "<0–1>", "recheck_queue": ["<ref id>"],
+        "residual_scale": {"residual_omissions_after_supplementary": "<整数>", "by_class": {"<class>": "<整数>"},
+                           "search_actionable": "<整数>", "non_search_actionable": "<整数>", "unclassified": "<整数>"}
+      },
+      "policy_schema": "search-coverage-policy/v1",
+      "policy_sha256": "<policy 文件 SHA-256>"
+    },
+    "run_status": {
+      "_row_zh": "题面输出表第 3 行：空结果/冲突/权限或接口异常，已完成与未完成",
+      "flags": ["<empty_results | identifier_conflict | permission_denied | interface_error | material_missing | material_unreadable | unexecuted_queries | no_reference_set | pending_adjudication | search_log_*>"],
+      "empty_result_queries": ["<查询 id>"],
+      "conflict_clusters": "<整数>",
+      "permission_denied_queries": ["<查询 id>"],
+      "interface_error_queries": ["<查询 id>"],
+      "unexecuted_queries": ["<查询 id>"],
+      "missing_materials": ["<材料路径>"],
+      "pending_adjudication": ["<ref id>"],
+      "completed_zh": "<已完成到哪一步>",
+      "not_completed_zh": ["<未完成/不适用>"],
+      "integrity_issues": [{"kind": "<search_log_* 类>", "ref_id": "<ref id>", "query_id": "<查询 id>", "detail": "<说明>"}],
+      "no_fabrication_zh": "本账本不含任何补造的文献、分数或官方结果；缺失项一律显式为缺口"
+    }
+  },
+  "evidence": {
+    "ledger_schema": "search-coverage-ledger/v1",
+    "ledger_path": "coverage-ledger.json",
+    "materials": [{"path": "<材料路径>", "kind": "<类型>", "bytes": "<字节>", "sha256": "<SHA-256>",
+                   "extraction_quality": "<native | ocr_uncertain | metadata_only | requires_ocr | missing>"}],
+    "policy_sha256": "<policy 文件 SHA-256>",
+    "denominator_source": "frozen_reference_set",
+    "refset_version": "<refset@sha 前缀>"
+  },
+  "uncertainties": [
+    {"kind": "<no_reference_set | material_missing | window_unparsable | window_gap | identifier_conflict | availability_limited | attribution_unknown | query_not_executed | search_log_* | refset_metadata_gap>",
+     "path": "<相关路径或空>", "impact_zh": "<影响说明>"}
+  ],
+  "changes": [
+    {"change": "created", "artifact": "coverage-ledger.json", "note": "<说明>"},
+    {"change": "updated", "artifact": "result.json", "note": "<契约映射说明>"}
+  ],
+  "residual_omissions": "<整数>",
+  "recommend_search_more": ["<同 supplementary_search.recommend_search_more>"],
+  "manual_review": [{"kind": "<identifier_conflict | pending_adjudication | unclassified_residual | second_pass_disagreement | permission>",
+                     "ref_ids": ["<ref id>"], "action_zh": "<人工动作>"}],
+  "notes": ["<开源说明：所有条目为作者自编合成，非官方结果>"],
+  "operational_issues": ["<运行性问题：材料缺失/不可读/契约字段无法映射>"]
+}

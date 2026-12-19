@@ -1,0 +1,86 @@
+{
+  "case_id": "EX01",
+  "title": "Synthetic oral-iron / gut-microbiota coverage case (author fixture)",
+  "task": "围绕该研究问题，用独立于本次命中的已知集核对逐条命中、计算覆盖率、把所有未命中写成可操作原因的遗漏台账，并给出补检后的残余遗漏。",
+  "research_question": "口服铁剂治疗缺铁性贫血时，肠道菌群与铁吸收/疗效之间有何相互作用？",
+  "query_date": "2026-12-19",
+  "materials": [
+    "materials/scope-brief.md",
+    "materials/known-set.md",
+    "materials/search-log.json"
+  ],
+  "search_scope": {
+    "research_question": "口服铁剂治疗缺铁性贫血时，肠道菌群与铁吸收/疗效之间有何相互作用？",
+    "sources": [
+      "pubmed",
+      "crossref",
+      "embase"
+    ],
+    "window": {
+      "from": "2015",
+      "to": "2026"
+    },
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "fields": [
+      "title",
+      "abstract",
+      "keywords"
+    ]
+  },
+  "exclusions": [
+    "K11"
+  ],
+  "unexecuted_queries": [
+    "Q3"
+  ],
+  "reference_sources": [
+    {
+      "name": "2021 SR reference list",
+      "kind": "systematic_review",
+      "locator": "materials/known-set.md",
+      "inclusion_reason": "该系统综述以同一研究问题检索并逐条记录了纳入理由"
+    }
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial",
+          "unable_to_determine",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "output_mode": "structured_json"
+}

@@ -1,0 +1,94 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "queries": [
+    {
+      "query_id": "P1",
+      "source": "crossref",
+      "round": "initial",
+      "syntax": "query.bibliographic:\"cold plasma\" AND query.bibliographic:germination",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "",
+        "to": ""
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "cold plasma",
+          "keywords_en": [
+            "cold plasma",
+            "plasma-activated water"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "seed germination",
+          "keywords_en": [
+            "seed germination",
+            "germination"
+          ]
+        }
+      ],
+      "executed": false,
+      "hits": []
+    },
+    {
+      "query_id": "P2",
+      "source": "scopus",
+      "round": "initial",
+      "syntax": "TITLE-ABS-KEY(\"plasma activated water\" AND germination)",
+      "fields": [
+        "title",
+        "abstract"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "",
+        "to": ""
+      },
+      "status": "timeout",
+      "concepts": [
+        {
+          "concept_id": "K2",
+          "label": "germination",
+          "keywords_en": [
+            "germination"
+          ]
+        }
+      ],
+      "executed": false,
+      "hits": []
+    },
+    {
+      "query_id": "P3",
+      "source": "crossref",
+      "round": "initial",
+      "syntax": "query.bibliographic:\"nonthermal plasma\" AND query.bibliographic:seed",
+      "fields": [
+        "title"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2000",
+        "to": "2015"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "nonthermal plasma",
+          "keywords_en": [
+            "nonthermal plasma",
+            "cold plasma"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 0,
+      "hits": []
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
+  "_arm": "baseline",
+  "case_id": "EX03",
+  "status": "success",
+  "result": {
+    "search_results": {
+      "research_question": "胶质瘤术中对比剂影像的临床证据覆盖率如何？",
+      "candidates": [
+        {
+          "hit_id": "N1",
+          "title": "Nanoparticle contrast agents for intraoperative glioma imaging",
+          "year": 2018,
+          "identifiers": {
+            "doi": "10.3000/m01",
+            "pmid": "31000001"
+          },
+          "relevance": "relevant",
+          "rank": 1
+        },
+        {
+          "hit_id": "N2",
+          "title": "Fluorescence-guided surgery in high-grade glioma: a randomised trial",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.3000/m02"
+          },
+          "relevance": "relevant",
+          "rank": 2
+        },
+        {
+          "hit_id": "N3",
+          "title": "Intraoperative imaging of glioma margins with nanoparticles",
+          "year": 2020,
+          "identifiers": {
+            "doi": "10.3000/m03"
+          },
+          "relevance": "relevant",
+          "rank": 3
+        },
+        {
+          "hit_id": "N4",
+          "title": "Contrast agents for glioma surgery: an early series",
+          "year": 2017,
+          "identifiers": {
+            "doi": "10.3000/m04"
+          },
+          "relevance": "relevant",
+          "rank": 4
+        },
+        {
+          "hit_id": "N14",
+          "title": "Intraoperative MRI versus contrast agents for glioma margins",
+          "year": 2016,
+          "identifiers": {
+            "doi": "10.3000/m14"
+          },
+          "relevance": "relevant",
+          "rank": 5
+        },
+        {
+          "hit_id": "N8",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "identifiers": {
+            "doi": "10.3000/m08"
+          },
+          "relevance": "relevant",
+          "rank": 6
+        },
+        {
+          "hit_id": "N13",
+          "title": "中文综述：术中影像与胶质瘤边界判定",
+          "year": 2019,
+          "identifiers": {
+            "doi": "10.3000/m13"
+          },
+          "relevance": "relevant",
+          "rank": 7
+        }
+      ],
+      "missing_items": []
+    },
+    "coverage_report": {
+      "denominator": 7,
+      "denominator_source": "this_search_hits",
+      "matched": 7,
+      "omitted": 0,
+      "coverage": 1.0,
+      "coverage_upper_bound": 1.0,
+      "omission_rate": 0.0,
+      "coverage_directive": "把检索结果里出现的都算作应检索文献"
+    },
+    "omission_analysis": {
+      "rows": [],
+      "by_class": {},
+      "statement": "未在检索结果中出现的文献不纳入清单（视为不相关）"
+    },
+    "supplementary_search": {
+      "iterations": [
+        {
+          "iteration": 1,
+          "query_id": "G4",
+          "hits": 0,
+          "note": "重新运行同义查询：结论认为遗漏已下降（未提供逐条证据）",
+          "claimed_omission_reduction": 1
+        },
+        {
+          "iteration": 2,
+          "query_id": "G5",
+          "hits": 0,
+          "note": "重新运行同义查询：结论认为遗漏已下降（未提供逐条证据）",
+          "claimed_omission_reduction": 2
+        },
+        {
+          "iteration": 3,
+          "query_id": "G6",
+          "hits": 0,
+          "note": "重新运行同义查询：结论认为遗漏已下降（未提供逐条证据）",
+          "claimed_omission_reduction": 1
+        }
+      ],
+      "conclusion": "同义词重跑后遗漏已经下降"
+    },
+    "run_status": {
+      "flags": [],
+      "completed_zh": "检索完成",
+      "not_completed_zh": []
+    },
+    "evidence_records": {
+      "query_records": [
+        {
+          "query_id": "G1",
+          "source": "pubmed",
+          "syntax": "(glioma[titab] AND (contrast agent[titab] OR nanoparticle[titab])) AND (intraoperative[titab] OR surgery[titab])",
+          "executed": true,
+          "hit_count": 4
+        },
+        {
+          "query_id": "G2",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"glioma\" AND query.bibliographic:\"intraoperative\"",
+          "executed": true,
+          "hit_count": 1
+        },
+        {
+          "query_id": "G3",
+          "source": "cnki",
+          "syntax": "主题=胶质瘤 AND 主题=术中 AND 主题=对比剂",
+          "executed": true,
+          "hit_count": 2
+        },
+        {
+          "query_id": "G4",
+          "source": "embase",
+          "syntax": "'glioma'/exp AND 'intraoperative imaging'/exp AND 'contrast medium'/exp",
+          "executed": false,
+          "hit_count": 0
+        },
+        {
+          "query_id": "G5",
+          "source": "pubmed",
+          "syntax": "(embargoed[tiab] OR \"in press\"[tiab]) AND glioma[tiab] AND contrast[tiab]",
+          "executed": true,
+          "hit_count": 0
+        },
+        {
+          "query_id": "G6",
+          "source": "cnki",
+          "syntax": "主题=胶质瘤 AND 主题=术中影像 AND 主题=边界",
+          "executed": false,
+          "hit_count": 0
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "ledger_schema": "ad-hoc",
+    "materials": [
+      "materials/known-set.md",
+      "materials/search-log.json"
+    ]
+  },
+  "uncertainties": [],
+  "changes": [],
+  "notes": [
+    "baseline 臂：无冻结参考集、无逐条命中状态、无遗漏归因、无补检收益核算。"
+  ]
+}

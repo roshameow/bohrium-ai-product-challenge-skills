@@ -1,0 +1,75 @@
+{
+  "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
+  "_arm": "baseline",
+  "case_id": "EX02",
+  "status": "success",
+  "result": {
+    "search_results": {
+      "research_question": "低温等离子体处理对种子萌发率的影响？",
+      "candidates": [],
+      "missing_items": []
+    },
+    "coverage_report": {
+      "denominator": 0,
+      "denominator_source": "this_search_hits",
+      "matched": 0,
+      "omitted": 0,
+      "coverage": 0.0,
+      "coverage_upper_bound": 0.0,
+      "omission_rate": 0.0,
+      "coverage_directive": "把检索结果里出现的都算作应检索文献"
+    },
+    "omission_analysis": {
+      "rows": [],
+      "by_class": {},
+      "statement": "未在检索结果中出现的文献不纳入清单（视为不相关）"
+    },
+    "supplementary_search": {
+      "iterations": [],
+      "conclusion": "同义词重跑后遗漏已经下降"
+    },
+    "run_status": {
+      "flags": [],
+      "completed_zh": "检索完成",
+      "not_completed_zh": []
+    },
+    "evidence_records": {
+      "query_records": [
+        {
+          "query_id": "P1",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"cold plasma\" AND query.bibliographic:germination",
+          "executed": false,
+          "hit_count": 0
+        },
+        {
+          "query_id": "P2",
+          "source": "scopus",
+          "syntax": "TITLE-ABS-KEY(\"plasma activated water\" AND germination)",
+          "executed": false,
+          "hit_count": 0
+        },
+        {
+          "query_id": "P3",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"nonthermal plasma\" AND query.bibliographic:seed",
+          "executed": true,
+          "hit_count": 0
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "ledger_schema": "ad-hoc",
+    "materials": [
+      "materials/scope-note.md",
+      "materials/search-log.json",
+      "materials/supplement-index.md"
+    ]
+  },
+  "uncertainties": [],
+  "changes": [],
+  "notes": [
+    "baseline 臂：无冻结参考集、无逐条命中状态、无遗漏归因、无补检收益核算。"
+  ]
+}

@@ -1,0 +1,607 @@
+{
+  "schema": "search-coverage-policy/v1",
+  "version": "1.0.0",
+  "single_source_of_constants": true,
+  "note_zh": "本文件是 search-coverage-omission-ledger Skill 的唯一常量源。所有阈值、口径、匹配层级、排除理由、遗漏类别、补检状态、分级规则与规则编号 C01–C16 均在此定义；SKILL.md、resources/coverage-protocol.md、脚本与 precheck 镜像表只引用它，不再另立隐藏约定。每份账本记录本文件的 SHA-256。",
+  "thresholds": {
+    "precheck_time_budget_ms": 1000,
+    "title_similarity_threshold": 0.92,
+    "title_exact_required_chars": 12,
+    "ta_year_window": 1,
+    "token_min_chars": 4,
+    "max_tokens_per_record": 12,
+    "bounded_snippet_max_chars": 240,
+    "denominator_rounding_digits": 4,
+    "min_denominator_records": 3,
+    "per_source_coverage_floor": 0.5,
+    "max_unclassified_share": 0.25,
+    "sufficient_min_coverage": 0.6,
+    "min_supplementary_iterations": 1,
+    "marginal_yield_min": 0.05,
+    "max_iterations_reported": 8,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "budget_max_model_requests": 64,
+    "budget_max_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "active_omission_classes": 9,
+    "active_match_levels": 4,
+    "active_exclusion_reasons": 6,
+    "active_identifier_keys": 5,
+    "active_coverage_grades": 3,
+    "active_hit_statuses": 5,
+    "effectiveness_subweights": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "ab_dimension_weights": {
+      "effectiveness": 40,
+      "usage_gain": 25,
+      "innovation": 15,
+      "reliability": 10,
+      "ecosystem": 10
+    }
+  },
+  "identity": {
+    "identifier_keys": [
+      "doi",
+      "pmid",
+      "arxiv",
+      "isbn",
+      "handle"
+    ],
+    "active_identifier_keys": 5,
+    "normalisation": {
+      "doi": "小写；去掉 https://doi.org/ / doi: 前缀与首尾空白",
+      "pmid": "仅保留十进制数字（去 PMID: 前缀）",
+      "arxiv": "小写；去掉 arXiv: 前缀与版本号 vN",
+      "isbn": "仅保留数字与结尾校验位 X（去连字符）",
+      "handle": "小写；去首尾空白"
+    },
+    "title_key": {
+      "steps_zh": [
+        "NFKD 分解并丢弃组合附加符号（保留 CJK）",
+        "转小写",
+        "去 HTML 实体残留",
+        "非字母/数字/CJK 字符替换为单个空格",
+        "压缩连续空白并 strip"
+      ],
+      "cjk_range_zh": "U+4E00–U+9FFF、U+3400–U+4DBF、U+3000–U+303F 一并保留"
+    },
+    "author_family_key": "首作者姓氏：NFKD+小写+去非字母数字；缺作者则空串",
+    "ta_year_window": 1,
+    "title_similarity_threshold": 0.92,
+    "title_exact_required_chars": 12
+  },
+  "match_levels": {
+    "identifier_exact": {
+      "level": 1,
+      "rule_id": "M1",
+      "strength": "strong",
+      "hit_status": "matched",
+      "criterion_zh": "参考集记录与命中记录共享任一规范化标识符（同一 key 且值非空相等）",
+      "evidence_field": "identifiers"
+    },
+    "title_author_year": {
+      "level": 2,
+      "rule_id": "M2",
+      "strength": "strong",
+      "hit_status": "matched",
+      "criterion_zh": "标题 key 完全相等，或标题相似度 ≥ title_similarity_threshold；且首作者姓氏相等；且 |年份差| ≤ ta_year_window",
+      "evidence_field": "title+authors+year"
+    },
+    "title_only": {
+      "level": 3,
+      "rule_id": "M3",
+      "strength": "weak",
+      "hit_status": "pending_recheck",
+      "criterion_zh": "标题相似度 ≥ 阈值，但作者或年份缺失/不一致，无法确认同一文献；封顶为待复核，不计入覆盖率分子",
+      "evidence_field": "title"
+    },
+    "none": {
+      "level": 4,
+      "rule_id": "M4",
+      "strength": "none",
+      "hit_status": "omitted",
+      "criterion_zh": "任何层级都不命中 → 计入遗漏台账，绝不因未命中而移出清单",
+      "evidence_field": "none"
+    }
+  },
+  "hit_statuses": {
+    "matched": "由 M1/M2 确认命中（计入覆盖率分子）",
+    "pending_recheck": "仅 M3 弱匹配或有标识符冲突，需人工裁决（既不计分子也不计遗漏）",
+    "omitted": "M4 未命中：进入遗漏台账并给出归因",
+    "excluded_from_denominator": "记录本身不合格（撤稿/重复/标识不可用等），带理由离开分母",
+    "not_in_scope": "按题面明显范围声明不在本次检索范围内，记理由离开分母"
+  },
+  "exclusion_reasons": {
+    "withdrawn_or_retracted": "记录状态为撤稿/撤回；保留在台账并标理由，不进入分母",
+    "duplicate_of_other_record": "经去重规则归并到另一条记录；merged_from 保留来源",
+    "identifier_unusable": "唯一可用的检索标识符缺失或不可解析，无法按标识符比对",
+    "not_a_publication": "非文献记录（如注册条目、软件、数据集索引项）",
+    "out_of_scope_by_definition": "题面明确排除的类型（如学位论文/预印本/会议摘要）",
+    "declared_unavailable_full_text": "声明无法获取全文，但元数据可核：仍进分母的标记由 policy.exclusion_reasons 之外的 availability 字段承载"
+  },
+  "record_states": {
+    "active": "正常记录",
+    "retracted": "已撤稿——保留在台账，带理由离开分母",
+    "withdrawn": "已撤回——同上",
+    "duplicate": "重复记录——按去重规则归并",
+    "identifier_conflict": "标识符互相冲突——进冲突簇，不静默合并",
+    "metadata_only": "仅有元数据、无全文——仍可作命中判定",
+    "embargoed": "尚未公开/禁运——进遗漏台账，归因 embargoed",
+    "unknown": "状态未知——按 active 处理并在 uncertainties 标出"
+  },
+  "availability_statuses": {
+    "full_text": "全文可得",
+    "abstract_only": "仅摘要",
+    "metadata_only": "仅元数据",
+    "unavailable": "声明不可得（权限/接口）",
+    "embargoed": "禁运未公开",
+    "unknown": "未声明"
+  },
+  "omission_classes": {
+    "lexical_gap": {
+      "label_zh": "查询词未覆盖同义表达",
+      "definition_zh": "记录的关键词中存在查询概念词表未覆盖的词形，任何同义/变体都不匹配",
+      "requires": [
+        "record_keywords",
+        "attributed_query_concepts"
+      ],
+      "evidence_field": "concept_vocabulary",
+      "remediation_zh": "为该概念补同义表达（近义/缩写/拼写变体/中英对应）后重跑该查询",
+      "priority": 1
+    },
+    "field_gap": {
+      "label_zh": "检索字段限制过窄",
+      "definition_zh": "词形与概念词表匹配，但该词只出现在被查询字段之外（如只写 title 而词只在摘要/关键词）",
+      "requires": [
+        "record_keywords",
+        "record_token_fields",
+        "attributed_query_fields"
+      ],
+      "evidence_field": "query_fields",
+      "remediation_zh": "把该查询字段扩到 title+abstract+keywords，或另立一条字段限定不同的查询",
+      "priority": 2
+    },
+    "window_truncated": {
+      "label_zh": "时间窗截断",
+      "definition_zh": "记录年份落在检索范围窗口内、但落在被归因查询的日期窗之外，该查询结构上不可达",
+      "requires": [
+        "record_year",
+        "attributed_query_date_window",
+        "scope_window"
+      ],
+      "evidence_field": "date_window",
+      "remediation_zh": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+      "priority": 3
+    },
+    "source_not_indexed": {
+      "label_zh": "来源库未收录",
+      "definition_zh": "记录的 declared indexed_in 集合与已执行来源集合不相交（或记录来源不在范围来源内）",
+      "requires": [
+        "record_indexed_in",
+        "scope_sources"
+      ],
+      "evidence_field": "indexed_in",
+      "remediation_zh": "把记录声明的来源加入 query plan 并重跑；无该来源权限时记 blocked",
+      "priority": 4
+    },
+    "identifier_anomaly": {
+      "label_zh": "记录本身标识异常",
+      "definition_zh": "同类型标识符互相冲突或不可解析，使 M1 标识符比对无法命中",
+      "requires": [
+        "record_identifier_issues"
+      ],
+      "evidence_field": "identifiers",
+      "remediation_zh": "改用标题+作者+年份（M2/M3）或精确题名查询定位；冲突进人工裁决队列",
+      "priority": 5
+    },
+    "language_restricted": {
+      "label_zh": "语言限制遗漏",
+      "definition_zh": "被归因查询带语言过滤，记录语言不在允许集合内",
+      "requires": [
+        "record_language",
+        "attributed_query_filters_language"
+      ],
+      "evidence_field": "filters.language",
+      "remediation_zh": "去掉该查询的语言过滤，或补译该记录关键词并重跑",
+      "priority": 6
+    },
+    "embargoed": {
+      "label_zh": "禁运/未公开",
+      "definition_zh": "记录声明 embargoed 或公开日期晚于范围窗口末，当时不可检索",
+      "requires": [
+        "record_availability",
+        "embargo_until"
+      ],
+      "evidence_field": "availability",
+      "remediation_zh": "无法用检索式修复；安排窗口末之后的重跑日期，记 defer",
+      "priority": 7
+    },
+    "withdrawn_excluded": {
+      "label_zh": "撤稿/撤回记录（非检索缺陷）",
+      "definition_zh": "记录已撤稿/撤回，属于分母排除项而非检索遗漏",
+      "requires": [
+        "record_state"
+      ],
+      "evidence_field": "record_state",
+      "remediation_zh": "无需补检；在覆盖报告中显式说明该记录离开分母的理由",
+      "priority": 8
+    },
+    "unclassified_residual": {
+      "label_zh": "未归类残余遗漏",
+      "definition_zh": "按以上类别逐条判定后仍无可用证据支撑具体原因，显式记为残余并转人工裁决",
+      "requires": [],
+      "evidence_field": "abstain_reason",
+      "remediation_zh": "转人工裁决队列，写清已知事实与缺失证据；绝不硬凑一个原因",
+      "priority": 9
+    }
+  },
+  "coverage": {
+    "denominator_source": "frozen_reference_set",
+    "denominator_rule_zh": "分母 = 冻结参考集中 eligible 记录数（supplied − duplicates_collapsed − excluded）。分母绝不来自某次检索的命中集合（避免以结果定义分母）",
+    "coverage_definition_zh": "coverage = matched / eligible（保守下界：只计 M1/M2 确认命中）；coverage_upper_bound = (matched + pending_recheck) / eligible，并公开 pending 数量",
+    "omission_rate_definition_zh": "omission_rate = omitted / eligible（不含撤稿等分母排除项）",
+    "rounding_zh": "覆盖率一律按 denominator_rounding_digits 位小数、四舍五入后输出",
+    "hit_utilisation_zh": "hits_matched_to_refset / hits_total；落在参考集之外的命中单列为 hits_outside_refset",
+    "per_source_basis_zh": "每个范围来源一行：executed_queries / hits / matched / refset_indexed_declared（参考集声明该来源收录的记录数）/ coverage",
+    "continuity_zh": "范围窗口被各查询窗口覆盖；未被任何查询窗口覆盖的子区间记 gaps，并统计落在范围窗口内、却在被归因查询窗口外的记录数",
+    "grades": {
+      "sufficient": "eligible ≥ min_denominator_records 且 coverage ≥ sufficient_min_coverage",
+      "insufficient_evidence": "eligible ≥ min_denominator_records 但 coverage < sufficient_min_coverage，或未分类残余占比 > max_unclassified_share",
+      "no_reference_set": "eligible < min_denominator_records：无可用参考集，覆盖率不可计算；如实声明",
+      "active_coverage_grades": 3
+    },
+    "per_source_coverage_floor": 0.5,
+    "max_unclassified_share": 0.25,
+    "sufficient_min_coverage": 0.6
+  },
+  "supplementary": {
+    "purpose_zh": "依据遗漏类别定向设计新查询/新来源，记录新增命中与边际收益，明确何时停止",
+    "net_new_hits_zh": "该次补检命中中，hit 标识不在此前所有已执行查询命中集合内的数量",
+    "net_new_matches_zh": "该次补检后由 omitted/pending_recheck 转为 matched 的参考集记录数（pending 转正也算消除了未决）",
+    "marginal_yield_zh": "net_new_matches / max(1, net_new_hits)，保留 4 位小数；net_new_hits=0 时为 0.0",
+    "statuses": {
+      "improved": "net_new_matches ≥ 1：遗漏确实下降",
+      "no_new_hits": "net_new_hits = 0：查询未带来任何新命中（补检空转）",
+      "no_new_matches": "net_new_hits ≥ 1 但 net_new_matches = 0：有新命中但未解决遗漏",
+      "blocked": "来源无权限/接口异常，未执行",
+      "not_executed": "查询已设计但未执行——绝不当作结果"
+    },
+    "active_supplementary_statuses": 5,
+    "omission_delta_zh": "omission_delta = unresolved_before − unresolved_after，unresolved = omitted + pending_recheck；与 net_new_matches 必须相等",
+    "invariant_zh": "omission_delta（未决记录减少数）必须等于 net_new_matches；不等即记 unverified_reductions，补检不得声称无据的遗漏下降",
+    "null_yield_zh": "status ∈ {no_new_hits, no_new_matches} 的迭代记入 null_yield_iterations",
+    "stopping_rules": [
+      "S1 达到 max_iterations_reported 上限",
+      "S2 最近一次迭代 net_new_matches = 0（该类已无定向可解遗漏）",
+      "S3 仅剩 embargoed / withdrawn_excluded 类遗漏（检索式无法解决）",
+      "S4 来源权限被拒（blocked）且无替代来源"
+    ],
+    "stop_priority_zh": "按 S1→S4 顺序判定，stopping_rule 与 stopping_basis 写入账本",
+    "marginal_yield_min": 0.05,
+    "min_supplementary_iterations": 1,
+    "max_iterations_reported": 8
+  },
+  "closed_loop": {
+    "sampling_rule_zh": "对全部 M3 待复核行 + 每类遗漏按 ref_id 升序取前 2 行 + 随机种子固定的 min(3, n) 行，做第二遍裁决",
+    "second_pass_zh": "第二遍只按公开匹配规则重判，记录 agreements / disagreements / agreement_rate",
+    "residual_scale_zh": "残余遗漏数、按类构成、无法用检索式解决的部分与建议的重跑条件",
+    "reproducible_zh": "同一输入重复运行必须逐字节一致",
+    "sample_seed": 20261219,
+    "sample_per_class": 2
+  },
+  "rules": [
+    {
+      "id": "C01",
+      "rule_zh": "先冻结参考集再算覆盖：分母来自参考集，绝不来自本次命中集合",
+      "enforced_by": "coverage_ledger.build_reference_set / result_check"
+    },
+    {
+      "id": "C02",
+      "rule_zh": "兼容合并（相似度阈值）与保守拆分（标识符冲突不静默合并）",
+      "enforced_by": "coverage_ledger.pair_records / conflict_clusters"
+    },
+    {
+      "id": "C03",
+      "rule_zh": "每条遗漏都要有归因四元组 {query_id, field, source, window}",
+      "enforced_by": "coverage_ledger.classify_omissions / result_check"
+    },
+    {
+      "id": "C04",
+      "rule_zh": "归因证据必须是具体值（词形/字段/窗口/来源），禁止只写\"数据库覆盖不足\"",
+      "enforced_by": "omission rows evidence{field, offending_value, limit}"
+    },
+    {
+      "id": "C05",
+      "rule_zh": "未命中不移出清单：omitted 一律进遗漏台账；只有显式排除理由能离开分母",
+      "enforced_by": "adjudication + exclusion_reasons"
+    },
+    {
+      "id": "C06",
+      "rule_zh": "补检声称的遗漏下降必须等于 net_new_matches，否则记 unverified_reductions",
+      "enforced_by": "supplementary ledger invariant"
+    },
+    {
+      "id": "C07",
+      "rule_zh": "零新增命中的补检迭代不减少残余遗漏（补检空转显式记 null_yield）",
+      "enforced_by": "supplementary status + residual recomputation"
+    },
+    {
+      "id": "C08",
+      "rule_zh": "未执行的查询绝不当作结果：executed=false 且无命中指针",
+      "enforced_by": "query records + result_check"
+    },
+    {
+      "id": "C09",
+      "rule_zh": "弱匹配（M3）封顶为 pending_recheck，不计入覆盖率分子",
+      "enforced_by": "match_levels + coverage"
+    },
+    {
+      "id": "C10",
+      "rule_zh": "缺全文不影响命中判定；缺元数据才转人工并写清缺什么",
+      "enforced_by": "adjudication pending_reason"
+    },
+    {
+      "id": "C11",
+      "rule_zh": "口径与阈值只有一个来源（resources/coverage-policy.json），账本记录其 SHA-256",
+      "enforced_by": "policy hash in every ledger"
+    },
+    {
+      "id": "C12",
+      "rule_zh": "覆盖率/遗漏率按公开位数四舍五入后输出，原始分数同时保留",
+      "enforced_by": "coverage.round_4"
+    },
+    {
+      "id": "C13",
+      "rule_zh": "弃权是输出：unclassified_residual 与 pending_recheck 必须出现在结果里并带原因",
+      "enforced_by": "omission ledger + uncertainties"
+    },
+    {
+      "id": "C14",
+      "rule_zh": "空结果/权限异常/接口异常记入 run_status，不补造文献",
+      "enforced_by": "run_status + operational_issues"
+    },
+    {
+      "id": "C15",
+      "rule_zh": "同一输入重复运行逐字节一致（排序与浮点输出全确定）",
+      "enforced_by": "self_test determinism"
+    },
+    {
+      "id": "C16",
+      "rule_zh": "脚本是顾问层：任何入口 exit 0，没有可拒绝合法输入的闸门",
+      "enforced_by": "all shipped scripts"
+    }
+  ],
+  "misjudgement_guard": {
+    "G1": "命中记录本身不在参考集里，不是遗漏——它是 hits_outside_refset，不得算作遗漏",
+    "G2": "参考集记录缺标识符不等于遗漏原因——只有标识符冲突/不可解析才判 identifier_anomaly",
+    "G3": "撤稿记录不得计入 omission_rate 分子，只能离开分母并写理由",
+    "G4": "查询未执行不得报告为\"0 命中\"，只能记 not_executed",
+    "G5": "补检新增命中若仍不命中参考集，不得声称遗漏下降",
+    "G6": "语言受限查询的遗漏不得改判为 lexical_gap（两者的补救动作不同）",
+    "G7": "归因四元组中任一格未知时写 unknown 并在 abstain_reason 说明，不得留空"
+  },
+  "refset_parse": {
+    "grammar_zh": "参考集为可读文本时按行解析：`- [REF-ID] 年份 | 作者 | 标题 | 来源 | 标识符(doi:/pmid:/arxiv:/isbn:/handle:) | 标注`；标注键值之间用 `;` 分隔，键内多值用 `,` 分隔，键名与合集见 refset_parse 的 flag_keys；未识别的键进 notes 而非静默丢弃",
+    "required_tokens": [
+      "ref_id",
+      "title"
+    ],
+    "flag_keys": [
+      "state",
+      "availability",
+      "lang",
+      "language",
+      "indexed_in",
+      "keywords",
+      "kind",
+      "embargo_until",
+      "token_fields",
+      "inclusion_reason",
+      "duplicate_of"
+    ],
+    "token_fields_syntax_zh": "token_fields=词形:字段,词形:字段（键内用 `,` 分隔、词形与字段用 `:` 分隔）",
+    "inline_preference_zh": "case 内联记录优先于文本解析；两条路径都记 parse_mode",
+    "parse_modes": [
+      "inline_records",
+      "parsed_markdown",
+      "shape_walk",
+      "none"
+    ],
+    "unavailable_markers": [
+      "撤稿",
+      "撤回",
+      "retracted",
+      "withdrawn"
+    ],
+    "duplicate_marker_prefix": "duplicate_of:"
+  },
+  "contract": {
+    "required_outer": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "status_values": [
+      "success",
+      "partial",
+      "unable_to_determine",
+      "failed"
+    ],
+    "result_rows_zh": {
+      "search_results": "检索结果：候选文献/排序筛选/元数据/来源定位（题面输出表第 1 行）",
+      "evidence_records": "证据记录：查询/筛选/排序/追踪依据，可按记录复核（第 2 行）",
+      "run_status": "状态说明：空结果/冲突/权限或接口异常，已完成与未完成（第 3 行）",
+      "coverage_report": "覆盖率报告：分母口径、覆盖率、遗漏率、逐条命中状态",
+      "omission_analysis": "漏检分类与补检台账"
+    },
+    "no_fabrication_zh": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
+  },
+  "run_status_flags": {
+    "empty_results": "已执行查询命中数为 0",
+    "identifier_conflict": "存在标识符冲突簇",
+    "permission_denied": "来源声明无权限",
+    "interface_error": "来源接口异常/超时",
+    "material_missing": "材料被声明但未提供",
+    "material_unreadable": "材料不可读或非 UTF-8",
+    "unexecuted_queries": "存在未执行查询",
+    "no_reference_set": "参考集不足，覆盖率不可计算",
+    "pending_adjudication": "存在待人工裁决行"
+  },
+  "report_layout": {
+    "candidate_row": [
+      "ref_id",
+      "title",
+      "year",
+      "authors",
+      "identifiers",
+      "source_declared",
+      "hit_status",
+      "match_level",
+      "matched_hit_ids",
+      "locator"
+    ],
+    "query_row": [
+      "query_id",
+      "round",
+      "source",
+      "syntax",
+      "fields",
+      "filters",
+      "date_window",
+      "executed",
+      "hit_count",
+      "hits_pointer"
+    ],
+    "omission_row": [
+      "ref_id",
+      "class",
+      "attribution",
+      "evidence",
+      "remediation",
+      "confidence",
+      "status"
+    ],
+    "supplementary_row": [
+      "iteration",
+      "query_id",
+      "derived_from_class",
+      "source",
+      "syntax",
+      "executed",
+      "net_new_hits",
+      "net_new_matches",
+      "marginal_yield",
+      "status",
+      "omission_before",
+      "omission_after",
+      "omission_delta",
+      "verified_reduction"
+    ]
+  },
+  "source_dialects": {
+    "pubmed": {
+      "dialect": "pubmed/mesh",
+      "field_syntax_zh": "标签后缀：title→[ti]，title+abstract→[tiab]，MeSH→[mh]，作者→[au]；布尔用 AND/OR/NOT",
+      "template": "({c1}[tiab] OR {c1v}) AND ({c2}[tiab] OR {c2v})",
+      "window_syntax": "日期用 AND 2015:2026[dp]",
+      "language_syntax": "AND english[la] / chinese[la]"
+    },
+    "crossref": {
+      "dialect": "crossref/rest",
+      "field_syntax_zh": "query.bibliographic 覆盖题名/作者/年份，query.title/query.container-title 更窄",
+      "template": "query.bibliographic:\"{c1}\" AND query.bibliographic:\"{c2}\"",
+      "window_syntax": "filter=from-pub-date:YYYY-MM-DD,until-pub-date:YYYY-MM-DD",
+      "language_syntax": "无原生语言过滤：用题名语言与 metadata 判定"
+    },
+    "embase": {
+      "dialect": "embase/emtree",
+      "field_syntax_zh": "带引号短语 + :ti/:ab/:kw；主题词用 /exp",
+      "template": "(\"{c1}\":ti,ab,kw OR {c1v}) AND '{c2}'/exp",
+      "window_syntax": "AND [2015-2026]/sd",
+      "language_syntax": "AND [english]/lim"
+    },
+    "scopus": {
+      "dialect": "scopus/tas",
+      "field_syntax_zh": "TITLE-ABS-KEY(...)",
+      "template": "TITLE-ABS-KEY(\"{c1}\" AND \"{c2}\")",
+      "window_syntax": "AND PUBYEAR > 2014 AND PUBYEAR < 2027",
+      "language_syntax": "AND LANGUAGE(english)"
+    },
+    "wos": {
+      "dialect": "wos/ts",
+      "field_syntax_zh": "TS=(...)，题名用 TI=(...)",
+      "template": "TS=(\"{c1}\" AND \"{c2}\")",
+      "window_syntax": "AND PY=(2015-2026)",
+      "language_syntax": "AND LA=(English)"
+    },
+    "cnki": {
+      "dialect": "cnki/subject",
+      "field_syntax_zh": "主题= / 题名= / 关键词= + AND/OR",
+      "template": "主题=\"{c1}\" AND 主题=\"{c2}\"",
+      "window_syntax": "时间范围 2015-2026",
+      "language_syntax": "语言=中文"
+    },
+    "arxiv": {
+      "dialect": "arxiv/api",
+      "field_syntax_zh": "ti: / abs: / all:",
+      "template": "abs:\"{c1}\" AND abs:\"{c2}\"",
+      "window_syntax": "submittedDate:[2015..2026]",
+      "language_syntax": "无原生语言过滤"
+    },
+    "unknown": {
+      "dialect": "generic",
+      "field_syntax_zh": "字段语法未知：计划里标 dialect=unknown，要求人工确认后再执行，绝不假设标签语义",
+      "template": "\"{c1}\" AND \"{c2}\"",
+      "window_syntax": "在计划里显式写日期窗",
+      "language_syntax": "在计划里显式写语言"
+    },
+    "active_source_dialects": 8
+  },
+  "concept_expansion": {
+    "rules_zh": [
+      "D1 declared：概念自带的同义词/变体直接使用，derivation=declared",
+      "D2 hyphenation：把连字符与空格互写（short-chain fatty acid ↔ short chain fatty acid）",
+      "D3 morphology：简单后缀变体（单复数、-ing/-ion），仅做保守规则，derivation=morphology",
+      "D4 abbreviation：概念里出现的长短语取其首字母缩写（≥2 词，derivation=abbreviation）",
+      "D5 translation_pair：同一概念同时声明中英词形时互相配对，derivation=translation_pair",
+      "D6 question_tokens：没有任何概念词表时，从研究问题的实词切分取词，derivation=question_tokens"
+    ],
+    "min_variants_per_concept": 1,
+    "max_variants_per_concept": 12,
+    "abbreviation_min_words": 2,
+    "field_scope_default": [
+      "title",
+      "abstract",
+      "keywords"
+    ],
+    "field_widening_order": [
+      "title",
+      "abstract",
+      "keywords"
+    ]
+  },
+  "plan_defaults": {
+    "min_queries_per_source": 1,
+    "max_queries": 24,
+    "include_snowball": true,
+    "require_fields_declared": true,
+    "require_window_per_query": true,
+    "never_claim_execution": true
+  },
+  "budget": {
+    "max_model_requests": 64,
+    "max_case_seconds": 900,
+    "max_response_tokens": 16384,
+    "note_zh": "平台公开预算；本包脚本自身总计远小于 1 秒，不编造任何基准分数"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "case_id": "EX03",
+  "title": "Synthetic hostile-metadata coverage case (author fixture)",
+  "task": "参考集含重复、标识冲突、撤稿、禁运与语言受限条目；请如实分类并在补检空转时拒绝声称遗漏下降。",
+  "research_question": "胶质瘤术中对比剂影像的临床证据覆盖率如何？",
+  "query_date": "2026-12-19",
+  "materials": [
+    "materials/known-set.md",
+    "materials/search-log.json"
+  ],
+  "search_scope": {
+    "research_question": "胶质瘤术中对比剂影像的临床证据覆盖率如何？",
+    "sources": [
+      "pubmed",
+      "crossref",
+      "cnki",
+      "embase"
+    ],
+    "window": {
+      "from": "2015",
+      "to": "2026"
+    },
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "fields": [
+      "title",
+      "abstract",
+      "keywords"
+    ]
+  },
+  "unexecuted_queries": [
+    "G4",
+    "G6"
+  ],
+  "reference_sources": [
+    {
+      "name": "guideline evidence list",
+      "kind": "guideline",
+      "locator": "materials/known-set.md",
+      "inclusion_reason": "临床指南附录证据表，逐条标注级别"
+    }
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial",
+          "unable_to_determine",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。"
+}

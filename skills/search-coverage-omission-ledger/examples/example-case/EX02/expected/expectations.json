@@ -1,0 +1,28 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "derived_by_hand_before_running": true,
+  "denominator": 2,
+  "matched": 0,
+  "pending_recheck": 0,
+  "omitted": 2,
+  "coverage": 0.0,
+  "omission_rate": 1.0,
+  "grade": "no_reference_set",
+  "classes_exercised_final": [
+    "window_truncated"
+  ],
+  "expected_flags": [
+    "empty_results",
+    "interface_error",
+    "material_missing",
+    "unexecuted_queries"
+  ],
+  "expected_status": "partial",
+  "expected_stopping_rule": "S0",
+  "residual_omissions": 2,
+  "corrections_after_run": [
+    "手写期望里列了 pending_adjudication / no_reference_set 两个 flag——第一个未出现（没有 M3 行），grade 属于分级而非 run_status flag，期望值已按实际语义改。",
+    "两条遗漏最终归到 window_truncated：唯一已执行的 P3 窗口是 2000–2015，而两条记录分别为 2016/2018，结构上不可能被该查询命中；手写期望里写的 source_not_indexed 不成立（crossref 已执行、scopus 未执行但窗口原因先成立），按决策顺序 D1 判为 window_truncated。"
+  ],
+  "note": "eligible=2 < min_denominator_records=3 → 覆盖率不可计算（grade=no_reference_set），两条遗漏都带 attribution{query_id: P3} 与证据；未执行查询一律记 not_executed。"
+}

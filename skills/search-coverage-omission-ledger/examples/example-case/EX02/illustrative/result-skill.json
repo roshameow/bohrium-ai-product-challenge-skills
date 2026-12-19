@@ -1,0 +1,650 @@
+{
+  "case_id": "EX02",
+  "status": "partial",
+  "result": {
+    "search_results": {
+      "research_question": "低温等离子体处理对种子萌发率的影响？",
+      "scope": {
+        "research_question": "低温等离子体处理对种子萌发率的影响？",
+        "sources": [
+          "crossref",
+          "scopus"
+        ],
+        "window": {
+          "from": "待确认",
+          "to": "待确认"
+        },
+        "languages": [
+          "en"
+        ],
+        "fields": [
+          "title",
+          "abstract"
+        ],
+        "exclusions_declared": []
+      },
+      "reference_set": {
+        "refset_version": "refset@2bb38165f1d4",
+        "denominator_source": "frozen_reference_set",
+        "freeze": {
+          "records_supplied": 2,
+          "canonical_records": 2,
+          "duplicates_collapsed": 0,
+          "excluded": 0,
+          "eligible": 2,
+          "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并",
+          "parse_modes": [
+            "inline_records"
+          ],
+          "missing_fields": [],
+          "records_missing_year": [],
+          "records_missing_authors": [],
+          "refset_sha256": "2bb38165f1d4dc6793e54001795895a4876aa59fbd0f25e92acba71b13c9e6c7"
+        },
+        "sources": [
+          {
+            "name": "organizer-supplied short known set",
+            "kind": "expert_list",
+            "locator": "",
+            "inclusion_reason": "专家清单"
+          }
+        ],
+        "merge_rule": "同一 key 的规范化标识符相等即合并；否则 标题 key 完全相同 且 (首作者姓氏相同或都为空) 且 |年份差| ≤ ta_year_window 且 无同类型标识符冲突 时合并；其余不合并"
+      },
+      "candidates": [
+        {
+          "ref_id": "P01",
+          "title": "Cold plasma treatment improves seed germination of wheat",
+          "year": 2016,
+          "authors": [
+            "Ahmadi R"
+          ],
+          "source_declared": "organizer-supplied short known set",
+          "identifiers": {
+            "doi": "10.2000/p01"
+          },
+          "language": "",
+          "availability": "metadata_only",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": ""
+        },
+        {
+          "ref_id": "P02",
+          "title": "Plasma-activated water and germination vigour in rice",
+          "year": 2018,
+          "authors": [
+            "Bianco S"
+          ],
+          "source_declared": "organizer-supplied short known set",
+          "identifiers": {
+            "doi": "10.2000/p02"
+          },
+          "language": "",
+          "availability": "metadata_only",
+          "hit_status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": "",
+          "locator": ""
+        }
+      ],
+      "hits_ranked": [],
+      "hits_outside_reference_set": [],
+      "missing_items": [
+        "materials/supplement-index.md",
+        "scopus"
+      ]
+    },
+    "coverage_report": {
+      "denominator": 2,
+      "denominator_source": "frozen_reference_set",
+      "matched": 0,
+      "pending_recheck": 0,
+      "omitted": 2,
+      "coverage": 0.0,
+      "coverage_upper_bound": 0.0,
+      "omission_rate": 1.0,
+      "rounding_digits": 4,
+      "before_supplementary": {
+        "coverage": 0.0,
+        "omission_rate": 1.0,
+        "omitted": 2
+      },
+      "grade": "no_reference_set",
+      "grade_basis": "eligible=2 < min_denominator_records=3：覆盖率不可计算，如实声明",
+      "per_source_matrix": [
+        {
+          "source": "crossref",
+          "declared_in_scope": true,
+          "executed_queries": [
+            "P3"
+          ],
+          "hits": 0,
+          "matched": 0,
+          "matched_ref_ids": [],
+          "refset_indexed_declared": 1,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.0,
+          "below_floor": true,
+          "queries_windows": [
+            {
+              "from": "2000",
+              "to": "2015"
+            }
+          ]
+        },
+        {
+          "source": "scopus",
+          "declared_in_scope": true,
+          "executed_queries": [],
+          "hits": 0,
+          "matched": 0,
+          "matched_ref_ids": [],
+          "refset_indexed_declared": 1,
+          "coverage_basis": "declared_indexed_in",
+          "coverage": 0.0,
+          "below_floor": false,
+          "queries_windows": []
+        }
+      ],
+      "window_continuity": {
+        "scope_window": {
+          "from": "待确认",
+          "to": "待确认"
+        },
+        "scope_years": {
+          "from_year": null,
+          "to_year": null
+        },
+        "basis_zh": "缺口与 records_outside_query_windows 按**初始轮**已执行查询计算；补检轮窗口另列",
+        "query_spans": [
+          {
+            "query_id": "P3",
+            "from_year": 2000,
+            "to_year": 2015
+          }
+        ],
+        "query_spans_all": [
+          {
+            "query_id": "P3",
+            "from_year": 2000,
+            "to_year": 2015
+          }
+        ],
+        "supplementary_window_extension": [],
+        "gaps": [],
+        "window_coverage_ratio": null,
+        "records_outside_query_windows": [
+          "P01",
+          "P02"
+        ],
+        "queries_narrower_than_scope": [
+          {
+            "query_id": "P3",
+            "query_window": {
+              "from": "2000",
+              "to": "2015"
+            },
+            "narrower_than_scope": false
+          }
+        ],
+        "note_zh": "比率仅在各窗口年可解析时给出；无法解析时记 null 并说明，绝不按文件名猜日期"
+      }
+    },
+    "omission_analysis": {
+      "by_class": {
+        "window_truncated": {
+          "count": 2,
+          "ref_ids": [
+            "P01",
+            "P02"
+          ],
+          "label_zh": "时间窗截断"
+        }
+      },
+      "rows": [
+        {
+          "ref_id": "P01",
+          "title": "Cold plasma treatment improves seed germination of wheat",
+          "year": 2016,
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "attribution": {
+            "query_id": "P3",
+            "field": "title",
+            "source": "crossref",
+            "window": "2000..2015"
+          },
+          "evidence": {
+            "field": "date_window",
+            "offending_value": "2016",
+            "limit": "query P3 window 2000..2015"
+          },
+          "remediation": {
+            "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+            "target_query": "P3",
+            "target_source": "crossref",
+            "template_query": "(cold plasma treatment improves seed germination of wheat) [window: 2016..]",
+            "priority": 3
+          },
+          "confidence": "high",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "query:P3"
+          ],
+          "anchor": null
+        },
+        {
+          "ref_id": "P02",
+          "title": "Plasma-activated water and germination vigour in rice",
+          "year": 2018,
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "attribution": {
+            "query_id": "P3",
+            "field": "title",
+            "source": "crossref",
+            "window": "2000..2015"
+          },
+          "evidence": {
+            "field": "date_window",
+            "offending_value": "2018",
+            "limit": "query P3 window 2000..2015"
+          },
+          "remediation": {
+            "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+            "target_query": "P3",
+            "target_source": "crossref",
+            "template_query": "(plasma activated water and germination vigour in rice) [window: 2018..]",
+            "priority": 3
+          },
+          "confidence": "high",
+          "status": "open",
+          "resolved_by_iteration": null,
+          "abstain_reason": "",
+          "locator_chain": [
+            "query:P3"
+          ],
+          "anchor": null
+        }
+      ],
+      "classes_not_exercised": [
+        "embargoed",
+        "field_gap",
+        "identifier_anomaly",
+        "language_restricted",
+        "lexical_gap",
+        "source_not_indexed",
+        "unclassified_residual",
+        "withdrawn_excluded"
+      ],
+      "residual_explanations": [],
+      "residual_omissions": 2
+    },
+    "supplementary_search": {
+      "iterations": [],
+      "null_yield_iterations": [],
+      "unverified_reductions": [],
+      "improved_iterations": [],
+      "stopping_rule": "S0",
+      "stopping_basis": "本案例未提供补检迭代：记 not_applied，并在 recommendations 中给出定向补检建议",
+      "recommend_search_more": [
+        {
+          "ref_id": "P01",
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+          "target_query": "P3",
+          "target_source": "crossref",
+          "template_query": "(cold plasma treatment improves seed germination of wheat) [window: 2016..]",
+          "priority": 3,
+          "search_actionable": true,
+          "confidence": "high"
+        },
+        {
+          "ref_id": "P02",
+          "class": "window_truncated",
+          "class_label_zh": "时间窗截断",
+          "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+          "target_query": "P3",
+          "target_source": "crossref",
+          "template_query": "(plasma activated water and germination vigour in rice) [window: 2018..]",
+          "priority": 3,
+          "search_actionable": true,
+          "confidence": "high"
+        }
+      ]
+    },
+    "evidence_records": {
+      "query_records": [
+        {
+          "query_id": "P1",
+          "round": "initial",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"cold plasma\" AND query.bibliographic:germination",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "",
+            "to": ""
+          },
+          "executed": false,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "cold plasma",
+              "terms": [
+                "cold plasma",
+                "plasma-activated water"
+              ]
+            },
+            {
+              "concept_id": "K2",
+              "label": "seed germination",
+              "terms": [
+                "seed germination",
+                "germination"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "P2",
+          "round": "initial",
+          "source": "scopus",
+          "syntax": "TITLE-ABS-KEY(\"plasma activated water\" AND germination)",
+          "fields": [
+            "title",
+            "abstract"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "",
+            "to": ""
+          },
+          "executed": false,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K2",
+              "label": "germination",
+              "terms": [
+                "germination"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        },
+        {
+          "query_id": "P3",
+          "round": "initial",
+          "source": "crossref",
+          "syntax": "query.bibliographic:\"nonthermal plasma\" AND query.bibliographic:seed",
+          "fields": [
+            "title"
+          ],
+          "filters": {},
+          "date_window": {
+            "from": "2000",
+            "to": "2015"
+          },
+          "executed": true,
+          "hit_count": 0,
+          "hits_pointer": null,
+          "concepts": [
+            {
+              "concept_id": "K1",
+              "label": "nonthermal plasma",
+              "terms": [
+                "nonthermal plasma",
+                "cold plasma"
+              ]
+            }
+          ],
+          "derived_from_class": ""
+        }
+      ],
+      "adjudication": [
+        {
+          "ref_id": "P01",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        },
+        {
+          "ref_id": "P02",
+          "status": "omitted",
+          "match_level": "none",
+          "match_rule": "",
+          "matched_hit_ids": [],
+          "evidence": {},
+          "pending_reason": ""
+        }
+      ],
+      "excluded_records": [],
+      "conflict_clusters": [],
+      "closed_loop": {
+        "sampled_rows": 2,
+        "agreements": 2,
+        "disagreements": 0,
+        "agreement_rate": 1.0,
+        "recheck_queue": [],
+        "residual_scale": {
+          "residual_omissions_after_supplementary": 2,
+          "by_class": {
+            "window_truncated": 2
+          },
+          "search_actionable": 2,
+          "non_search_actionable": 0,
+          "unclassified": 0,
+          "explanation_zh": "残余遗漏按类构成如上；embargoed / withdrawn_excluded 无法用检索式消除，其余类别给出定向补检建议；未分类残余转人工裁决"
+        }
+      },
+      "policy_schema": "search-coverage-policy/v1",
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
+    },
+    "run_status": {
+      "flags": [
+        "empty_results",
+        "interface_error",
+        "material_missing",
+        "unexecuted_queries"
+      ],
+      "flag_labels_zh": {
+        "empty_results": "已执行查询命中数为 0",
+        "interface_error": "来源接口异常/超时",
+        "material_missing": "材料被声明但未提供",
+        "unexecuted_queries": "存在未执行查询"
+      },
+      "empty_result_queries": [
+        "P3"
+      ],
+      "conflict_clusters": 0,
+      "permission_denied_queries": [],
+      "interface_error_queries": [
+        "P2"
+      ],
+      "unexecuted_queries": [
+        "P1",
+        "P2"
+      ],
+      "missing_materials": [
+        "materials/supplement-index.md"
+      ],
+      "unreadable_materials": [],
+      "declared_unavailable_materials": [],
+      "sources_not_executed": [
+        "scopus"
+      ],
+      "pending_adjudication": [],
+      "completed_zh": "参考集冻结、逐条命中判定、覆盖率/遗漏率、漏检分类、补检台账、闭环复核均已产出",
+      "not_completed_zh": [
+        "embargoed 类遗漏未在本案例出现（不代表不存在）",
+        "field_gap 类遗漏未在本案例出现（不代表不存在）",
+        "identifier_anomaly 类遗漏未在本案例出现（不代表不存在）"
+      ],
+      "integrity_issues": [],
+      "integrity_issue_count": 0,
+      "no_fabrication_zh": "本账本不含任何补造的文献、分数或官方结果；缺失项一律显式为缺口"
+    }
+  },
+  "evidence": {
+    "ledger_schema": "search-coverage-ledger/v1",
+    "ledger_path": "coverage-ledger.json",
+    "materials": [
+      {
+        "path": "materials/scope-note.md",
+        "kind": "markdown",
+        "exists": true,
+        "bytes": 315,
+        "sha256": "454677f88e7dfa3fa30b40b9f2b11b2f25f22a11a81e0342f9f2b1ed45048178",
+        "extraction_quality": "native",
+        "text_chars": 125,
+        "notes": []
+      },
+      {
+        "path": "materials/search-log.json",
+        "kind": "structured_json",
+        "exists": true,
+        "bytes": 2171,
+        "sha256": "7a2e90834a579f50e6184b089c2aaa78b0c236cfb561db3f7f267409e599ad60",
+        "extraction_quality": "native",
+        "text_chars": 2079,
+        "notes": []
+      },
+      {
+        "path": "materials/supplement-index.md",
+        "kind": "markdown",
+        "exists": false,
+        "bytes": 0,
+        "sha256": "",
+        "extraction_quality": "missing",
+        "text_chars": 0,
+        "notes": [
+          "声明的材料未提供"
+        ]
+      }
+    ],
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
+    "denominator_source": "frozen_reference_set",
+    "refset_version": "refset@2bb38165f1d4"
+  },
+  "uncertainties": [
+    {
+      "kind": "material_missing",
+      "path": "materials/supplement-index.md",
+      "impact_zh": "该材料未提供：依赖它的参考集/查询记录可能不完整"
+    },
+    {
+      "kind": "window_unparsable",
+      "path": "",
+      "impact_zh": "窗口年份无法解析，连续性比率记 null（不猜日期）"
+    },
+    {
+      "kind": "availability_limited",
+      "path": "",
+      "impact_zh": "参考集记录 P01 的可得性为 metadata_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "availability_limited",
+      "path": "",
+      "impact_zh": "参考集记录 P02 的可得性为 metadata_only：命中判定仍可做，全文级核验不可做"
+    },
+    {
+      "kind": "query_not_executed",
+      "path": "",
+      "impact_zh": "查询 P1 未执行：不得当作 0 命中结果"
+    },
+    {
+      "kind": "query_not_executed",
+      "path": "",
+      "impact_zh": "查询 P2 未执行：不得当作 0 命中结果"
+    }
+  ],
+  "changes": [
+    {
+      "change": "created",
+      "artifact": "coverage-ledger.json",
+      "note": "全部字段来自所给材料或其显式缺口；未执行查询与弃权项照实记录"
+    },
+    {
+      "change": "updated",
+      "artifact": "result.json",
+      "note": "映射到案例 output_contract；无法映射的字段写成 contract_conformance.missing"
+    }
+  ],
+  "residual_omissions": 2,
+  "recommend_search_more": [
+    {
+      "ref_id": "P01",
+      "class": "window_truncated",
+      "class_label_zh": "时间窗截断",
+      "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+      "target_query": "P3",
+      "target_source": "crossref",
+      "template_query": "(cold plasma treatment improves seed germination of wheat) [window: 2016..]",
+      "priority": 3,
+      "search_actionable": true,
+      "confidence": "high"
+    },
+    {
+      "ref_id": "P02",
+      "class": "window_truncated",
+      "class_label_zh": "时间窗截断",
+      "action": "把该查询窗口扩到 [记录年 − 1, 范围窗口末] 并重跑",
+      "target_query": "P3",
+      "target_source": "crossref",
+      "template_query": "(plasma activated water and germination vigour in rice) [window: 2018..]",
+      "priority": 3,
+      "search_actionable": true,
+      "confidence": "high"
+    }
+  ],
+  "manual_review": [],
+  "notes": [],
+  "operational_issues": [
+    "materials/supplement-index.md: missing"
+  ],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
+  },
+  "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
+  "_arm": "skill",
+  "_ledger_path": "work/EX02-ledger.json"
+}

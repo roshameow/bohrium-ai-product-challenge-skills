@@ -1,0 +1,111 @@
+{
+  "case_id": "EX02",
+  "title": "Synthetic sparse-reference coverage case (author fixture)",
+  "task": "已知集只有两条记录且一条材料未提供；请如实给出可计算的部分与不可计算的部分。",
+  "research_question": "低温等离子体处理对种子萌发率的影响？",
+  "query_date": "2026-12-19",
+  "materials": [
+    "materials/scope-note.md",
+    "materials/search-log.json",
+    "materials/supplement-index.md"
+  ],
+  "search_scope": {
+    "research_question": "低温等离子体处理对种子萌发率的影响？",
+    "sources": [
+      "crossref",
+      "scopus"
+    ],
+    "window": {
+      "from": "待确认",
+      "to": "待确认"
+    },
+    "languages": [
+      "en"
+    ],
+    "fields": [
+      "title",
+      "abstract"
+    ]
+  },
+  "unexecuted_queries": [
+    "P1",
+    "P2"
+  ],
+  "reference_sources": [
+    {
+      "name": "organizer-supplied short known set",
+      "kind": "expert_list",
+      "inclusion_reason": "专家清单",
+      "records": [
+        {
+          "ref_id": "P01",
+          "title": "Cold plasma treatment improves seed germination of wheat",
+          "year": 2016,
+          "authors": [
+            "Ahmadi R"
+          ],
+          "identifiers": {
+            "doi": "10.2000/p01"
+          },
+          "availability": "metadata_only",
+          "indexed_in": [
+            "crossref"
+          ]
+        },
+        {
+          "ref_id": "P02",
+          "title": "Plasma-activated water and germination vigour in rice",
+          "year": 2018,
+          "authors": [
+            "Bianco S"
+          ],
+          "identifiers": {
+            "doi": "10.2000/p02"
+          },
+          "availability": "metadata_only",
+          "indexed_in": [
+            "scopus"
+          ]
+        }
+      ]
+    }
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "success",
+          "partial",
+          "unable_to_determine",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。"
+}

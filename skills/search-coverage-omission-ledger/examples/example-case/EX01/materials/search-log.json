@@ -1,0 +1,330 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "run_manifest": {
+    "window": {
+      "from": "2015",
+      "to": "2026"
+    },
+    "languages": [
+      "en",
+      "zh"
+    ]
+  },
+  "queries": [
+    {
+      "query_id": "Q1",
+      "source": "pubmed",
+      "round": "initial",
+      "syntax": "\"iron deficiency anaemia\"[ti] AND (microbiota[ti] OR microbiome[ti]) AND (\"oral iron\"[ti] OR \"ferrous sulphate\"[ti])",
+      "fields": [
+        "title"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2015",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "iron deficiency anaemia",
+          "keywords_en": [
+            "iron deficiency anaemia",
+            "iron deficiency",
+            "anaemia"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "gut microbiota",
+          "keywords_en": [
+            "gut microbiota",
+            "gut microbiome",
+            "microbiota",
+            "microbiome"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "oral iron therapy",
+          "keywords_en": [
+            "oral iron",
+            "oral iron therapy",
+            "ferrous sulphate",
+            "iron therapy"
+          ]
+        },
+        {
+          "concept_id": "K4",
+          "label": "intestinal permeability",
+          "keywords_en": [
+            "intestinal permeability",
+            "permeability"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 6,
+      "hits": [
+        {
+          "hit_id": "H1",
+          "title": "Oral iron supplementation and gut microbiota composition in women with iron deficiency anaemia",
+          "year": 2016,
+          "authors": [
+            "Ramirez M"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/abc001",
+            "pmid": "26000001"
+          }
+        },
+        {
+          "hit_id": "H2",
+          "title": "Iron therapy shifts the gut microbiome in iron-deficient adults",
+          "year": 2017,
+          "authors": [
+            "Novak P"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/abc002",
+            "pmid": "26000002"
+          }
+        },
+        {
+          "hit_id": "H4",
+          "title": "Randomised trial of oral iron dose and intestinal microbiota in iron deficiency",
+          "year": 2019,
+          "authors": [
+            "Bergström A"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/abc004",
+            "pmid": "26000004"
+          }
+        },
+        {
+          "hit_id": "H5",
+          "title": "Gut microbiome response to oral iron in children with anaemia",
+          "year": 2020,
+          "authors": [
+            "Okonkwo T"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/abc005"
+          }
+        },
+        {
+          "hit_id": "H10",
+          "title": "Iron deficiency anaemia and the gut microbiome",
+          "year": 2022,
+          "authors": [
+            "Chen L"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/xyz010"
+          }
+        },
+        {
+          "hit_id": "H20",
+          "title": "Dietary iron and gut microbiota in healthy adults",
+          "year": 2023,
+          "authors": [
+            "Kaur S"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/xyz020"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "Q2",
+      "source": "crossref",
+      "round": "initial",
+      "syntax": "query.bibliographic:\"oral iron\" AND query.bibliographic:anaemia AND query.bibliographic:microbiota",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2016",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K1",
+          "label": "anaemia",
+          "keywords_en": [
+            "anaemia",
+            "iron deficiency"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "oral iron",
+          "keywords_en": [
+            "oral iron",
+            "ferrous sulphate"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 2,
+      "hits": [
+        {
+          "hit_id": "H3",
+          "title": "Oral ferrous sulphate alters colonic microbiota in anaemia of pregnancy",
+          "year": 2018,
+          "authors": [
+            "Alvarez P"
+          ],
+          "source": "crossref",
+          "identifiers": {
+            "doi": "10.1000/abc003"
+          }
+        },
+        {
+          "hit_id": "H21",
+          "title": "Ferrous sulphate and the microbiome: a 2024 update",
+          "year": 2024,
+          "authors": [
+            "Weber D"
+          ],
+          "source": "crossref",
+          "identifiers": {
+            "doi": "10.1000/xyz021"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "Q3",
+      "source": "embase",
+      "round": "initial",
+      "syntax": "'iron deficiency anaemia'/exp AND 'intestine flora'/exp AND 'oral drug administration'/exp",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2015",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K2",
+          "label": "intestine flora",
+          "keywords_en": [
+            "intestine flora",
+            "microbiota"
+          ]
+        }
+      ],
+      "executed": false,
+      "note": "embase 授权未到位：本轮未执行，不得当作 0 命中结果",
+      "hits": []
+    },
+    {
+      "query_id": "Q4",
+      "source": "pubmed",
+      "round": "supplementary",
+      "derived_from_class": "lexical_gap",
+      "syntax": "(\"short-chain fatty acid\"[tiab] OR SCFA[tiab]) AND (\"oral iron\"[tiab] OR ferrous[tiab]) AND (microbiota[tiab] OR microbiome[tiab])",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2012",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K5",
+          "label": "short-chain fatty acid",
+          "keywords_en": [
+            "short-chain fatty acid",
+            "scfa",
+            "short chain fatty acid"
+          ]
+        },
+        {
+          "concept_id": "K2",
+          "label": "gut microbiota",
+          "keywords_en": [
+            "microbiota",
+            "microbiome"
+          ]
+        },
+        {
+          "concept_id": "K3",
+          "label": "oral iron",
+          "keywords_en": [
+            "oral iron",
+            "ferrous"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 1,
+      "hits": [
+        {
+          "hit_id": "H6",
+          "title": "Short-chain fatty acid production declines under oral iron therapy",
+          "year": 2019,
+          "authors": [
+            "Haddad S"
+          ],
+          "source": "pubmed",
+          "identifiers": {
+            "doi": "10.1000/abc006"
+          }
+        }
+      ]
+    },
+    {
+      "query_id": "Q5",
+      "source": "pubmed",
+      "round": "supplementary",
+      "derived_from_class": "lexical_gap",
+      "syntax": "(SCFA[tiab] OR \"short chain fatty acid\"[tiab]) AND iron[tiab] AND gut[tiab]",
+      "fields": [
+        "title",
+        "abstract",
+        "keywords"
+      ],
+      "filters": {},
+      "date_window": {
+        "from": "2012",
+        "to": "2026"
+      },
+      "concepts": [
+        {
+          "concept_id": "K5",
+          "label": "scfa",
+          "keywords_en": [
+            "scfa",
+            "short chain fatty acid"
+          ]
+        }
+      ],
+      "executed": true,
+      "hit_count": 0,
+      "claimed_reduction": 1,
+      "note": "同义词换序重跑：命中集合没有新增（补检空转），却声称遗漏下降 1 —— 台账必须记 unverified",
+      "hits": []
+    }
+  ]
+}

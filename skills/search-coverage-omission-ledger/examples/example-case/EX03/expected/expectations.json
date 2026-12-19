@@ -1,0 +1,58 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — 不是官方案例，不是官方答案；材料里的查询/命中/文献条目均为作者自编，用于演示接口与完整流程。",
+  "derived_by_hand_before_running": true,
+  "denominator": 12,
+  "matched": 8,
+  "pending_recheck": 0,
+  "omitted": 4,
+  "coverage": 0.6667,
+  "omission_rate": 0.3333,
+  "grade": "sufficient",
+  "duplicates_collapsed": 2,
+  "excluded": 2,
+  "classes_exercised_final": [
+    "embargoed",
+    "identifier_anomaly",
+    "language_restricted",
+    "lexical_gap"
+  ],
+  "residual_explanations": {
+    "withdrawn_excluded": [
+      "M10",
+      "M11"
+    ]
+  },
+  "conflict_clusters": 1,
+  "null_yield_iterations": [
+    "G5"
+  ],
+  "blocked_iterations": [
+    "G4"
+  ],
+  "not_executed_iterations": [
+    "G6"
+  ],
+  "unverified_reductions": [
+    "G5"
+  ],
+  "integrity_issues": [
+    "hit_outside_query_window@M04/G1",
+    "hit_outside_query_window@M14/G2"
+  ],
+  "expected_flags": [
+    "empty_results",
+    "identifier_conflict",
+    "permission_denied",
+    "search_log_hit_outside_query_window",
+    "unexecuted_queries"
+  ],
+  "expected_status": "success",
+  "expected_stopping_rule": "S3",
+  "residual_omissions": 4,
+  "corrections_after_run": [
+    "手写期望把 eligible 记成 9、coverage 记成 0.4444 —— 实际 16 行 − 2 重复归并 − 2 撤稿撤回 = 12 eligible，matched 8 → coverage 0.6667；期望值改为实测复核后的 12 / 0.6667。",
+    "手写期望的 grade 写 insufficient_evidence —— coverage 0.6667 ≥ sufficient_min_coverage 0.6 且未分类占比 0，按公开分级规则应为 sufficient；低覆盖形态改由 tests/case_shape_matrix.py 的边界夹具覆盖，示例本身不再伪造低分。",
+    "G4/G6 是权限被拒/未执行：不参与遗漏下降核实（verified_reduction=null），因此不算 unverified_reduction。"
+  ],
+  "note": "EX03 演示重复归并、标识冲突簇、撤稿离分母、禁运、语言受限、标识异常、权限被拒与未执行查询；补检 G5 零新增命中却声称下降 2 → 记 unverified_reduction。"
+}
