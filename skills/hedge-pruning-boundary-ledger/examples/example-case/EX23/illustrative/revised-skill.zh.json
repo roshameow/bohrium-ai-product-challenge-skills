@@ -1,0 +1,121 @@
+{
+  "case_id": "EX23",
+  "result": {
+    "text": "本研究评估一项两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期；纳入条件为住院时间不少于 48 小时，急诊直接入院患者除外，其数据不纳入主要分析，结论不能外推至基层门诊。\n\n主要终点评分从基线 7.4（95% CI 6.9–7.9）下降到 6.1（95% CI 5.6–6.6）。站点 A 终点为 6.3%，站点 B 为 5.5%，略低于站点 A，两站点差异 0.8 个百分点；与同期常规照护组（n = 120）相比，干预组改善幅度更大。\n\n8 周内再入院率未观察到下降（p = 0.44，n = 240）；本研究中未检出严重不良事件增加（2/240）。干预效果处于分阶段实施之下，主要终点的改善趋势不能排除偶然波动；分阶段实施会使站点间实施强度差异无法分离。\n\n结论限于三级医院住院患者与本研究的先导验证层级；本研究为两站点、分阶段实施，不能外推至其他机构层级。其余未纳入分析的变量是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。\n\n急诊直接入院患者的数据不纳入主要分析，上述两站点比较因此只覆盖非急诊入院的住院患者。分阶段实施使站点 A 与站点 B 的实施强度不同，该差异影响两站点合并估计的解释。先导研究的一般性局限已由他人评述（文献 [4]）。\n\n8 周随访窗口无法评估一年期效果，受影响的结论限于 8 周内；分阶段实施使站点间实施强度差异无法分离，受影响的结论限于两站点合并估计。站点间差异是否来自实施强度，材料尚未核实，未报告实施强度分层数据。已有研究曾报告分阶段质量改进的类似趋势（文献 [3]）。本研究处于先导验证层级；建议开展多中心随机对照，并在 12 个月内完成随访。"
+  },
+  "evidence": [
+    {
+      "material_id": "materials/evidence.md:L7",
+      "supports": "设计边界为两站点、非随机、分阶段、先导验证层级；「水平有限、难免有误」不在任何材料条目中，可删。"
+    },
+    {
+      "material_id": "materials/evidence.md:L13",
+      "supports": "材料只声明数值与方向；「填补了空白、具有重大意义」无材料支持。"
+    },
+    {
+      "material_id": "materials/evidence.md:L15",
+      "supports": "覆盖范围仅限三级医院住院患者，不能外推；「可推广至所有三级医院」超出材料支持的范围。"
+    },
+    {
+      "material_id": "materials/evidence.md:L24",
+      "supports": "材料声明的限制是随访窗口与分阶段实施；「可能存在一些不足」不指向任何条目。"
+    },
+    {
+      "material_id": "materials/evidence.md:L38",
+      "supports": "待核实问题须保持开放口径：站点间差异是否来自实施强度，材料尚未核实。"
+    },
+    {
+      "material_id": "materials/evidence.md:L27",
+      "supports": "分阶段实施要求把术语拆开：分阶段实施与实施强度差异是两个不同的约束。"
+    }
+  ],
+  "changes": [
+    {
+      "locator": "P1.S2",
+      "op": "delete",
+      "from": "本研究水平有限，难免有误，恳请赐教",
+      "to": "",
+      "function": "unlicensed_self_doubt",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P2.S3",
+      "op": "delete",
+      "from": "本研究填补了空白，具有重大意义",
+      "to": "",
+      "function": "empty_importance",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P3.S2",
+      "op": "rewrite",
+      "from": "不过干预效果或许可能在一定程度上受到分阶段实施的影响，主要终点的改善趋势仍不能排除偶然波动，且该改善趋势的可信度仍然有限",
+      "to": "干预效果处于分阶段实施之下，主要终点的改善趋势不能排除偶然波动；分阶段实施会使站点间实施强度差异无法分离。",
+      "function": "hedge_stack",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L7：（必要限定）本研究为两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期。",
+      "guard": [
+        "boundary",
+        "negation"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S1",
+      "op": "delete",
+      "from": "本研究结论可推广至所有三级医院",
+      "to": "",
+      "function": "overbroad_disclaim",
+      "grade": "redundant",
+      "basis": "材料 materials/evidence.md:L7：（必要限定）本研究为两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S2",
+      "op": "rewrite",
+      "from": "是否还有其他未被纳入的变量参与该效应，材料尚未报告，因此现有结论的可信度有限",
+      "to": "其余未纳入分析的变量是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。",
+      "function": "unreported_distractor",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L40：（待核实）站点间差异是否来自实施强度，材料尚未核实，未报告实施强度分层数据。",
+      "guard": [
+        "open_question"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S3",
+      "op": "delete",
+      "from": "本研究可能存在一些不足",
+      "to": "",
+      "function": "generic_caveat",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P6.S1",
+      "op": "delete",
+      "from": "愿本研究的一得之见或可提供一点参考",
+      "to": "",
+      "function": "unlicensed_self_doubt",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    }
+  ],
+  "status": {
+    "code": "success",
+    "reason": ""
+  },
+  "uncertainties": []
+}

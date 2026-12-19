@@ -1,0 +1,12 @@
+{
+  "case_id": "EX23",
+  "question_id": "EX23-DEMO",
+  "task": "请清理所附论文讨论中的冗余防御性表达（无据疑虑、先设立再否认的强主张、反复削弱已有发现的空泛退让），在保留核心发现、必要研究边界与作者后续建议的前提下交付完整修订正文，并给出主要改动及其材料依据。",
+  "output_mode": "json_object",
+  "network": "not_needed",
+  "materials": [
+    "materials/evidence.md",
+    "materials/original.txt"
+  ],
+  "illustrative": "作者自编合成案例，非组织方 C01–C03 案例"
+}

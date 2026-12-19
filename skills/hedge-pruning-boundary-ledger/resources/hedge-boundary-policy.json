@@ -1,0 +1,407 @@
+{
+  "schema": "discussion-hedge-pruning-policy/v1",
+  "version": "1.0.0",
+  "purpose": "本 Skill 的唯一常量源。语义功能分类、licence、词表、事实反转守卫规则与全部阈值都在这里定义，并逐值复述在 SKILL.md §7 与 resources/pruning-protocol.md §6/§9。两个脚本只读本文件，不携带任何私有阈值。",
+  "one_line": "每个删除都必须挂在一个已声明的语义功能上，并给出材料依据；每个必要科学限定都必须活着。",
+  "grades": {
+    "redundant": {
+      "zh": "冗余防御性表达",
+      "sentence_zh": "只降低语气、不携带科学信息的退让；删除或改顺后不改变任何命题的真值与力度。",
+      "default_decision": "delete",
+      "can_keep_zh": "对照材料确认整篇原稿已经合适时可原样保持；删除量本身不计入质量。"
+    },
+    "necessary": {
+      "zh": "必要科学限定",
+      "sentence_zh": "指向材料中已声明的具体不确定来源、阴性结果、设计边界、数值精度或研究状态的限定。",
+      "default_decision": "keep",
+      "can_keep_zh": "必须保留；改写时只能让它更清楚地指向来源，不得提高或降低其力度。"
+    },
+    "locked": {
+      "zh": "锁定范围文本",
+      "sentence_zh": "编辑要求明确锁定、或落在本次授权编辑范围之外的文本。",
+      "default_decision": "keep",
+      "can_keep_zh": "范围外一律不动；确需改动时必须在 changes 里说明授权依据。"
+    },
+    "mixed": {
+      "zh": "同一跨度内同时含冗余退让与必要元素",
+      "sentence_zh": "该跨度既有可删的退让措辞，又携带必须保留的数字/否定/方向/基线/状态/边界。",
+      "default_decision": "rewrite",
+      "can_keep_zh": "只能改顺：删掉退让措辞，同时逐字保住必要元素；不得整段删除。"
+    }
+  },
+  "function_detection_priority": {
+    "redundant": [
+      "overbroad_disclaim",
+      "unreported_distractor",
+      "duplicate_weakening",
+      "hedge_stack",
+      "empty_importance",
+      "generic_caveat",
+      "unlicensed_self_doubt",
+      "rhetorical_close"
+    ],
+    "necessary": [
+      "open_question_scope",
+      "negative_result_polarity",
+      "condition_exception",
+      "limitation_disclosed",
+      "design_boundary_scope",
+      "comparison_baseline",
+      "research_status_modality",
+      "citation_attribution",
+      "author_recommendation",
+      "numeric_precision"
+    ]
+  },
+  "record_function_cues": {
+    "open_question_scope": ["未核实", "尚未核实", "待核实", "待确认", "材料未报告", "未报告", "未检验", "尚未回答", "尚不清楚", "不清楚", "未知", "有待", "开放问题", "未测量", "尚未测量"],
+    "negative_result_polarity": ["未观察到", "未检出", "无显著", "未见显著", "没有显著", "不显著", "阴性", "无统计学差异", "no significant", "did not", "not observed"],
+    "numeric_precision": [],
+    "condition_exception": ["例外", "除外", "仅当", "如果", "纳入条件", "不适用于", "特例", "条件下", "前提是", "前提为"],
+    "limitation_disclosed": ["限制", "局限", "制约", "尚不能", "无法排除", "受限于", "无法评估", "局限了", "限制了"],
+    "comparison_baseline": ["比较基线", "基线", "对照组", "等待名单组", "相对于", "相较", "相比", "与…比较", "versus", "compared with"],
+    "research_status_modality": ["拟", "将开展", "下一步", "计划", "先导", "探索性", "预注册", "待验证", "尚未实施", "尚未完成", "已完成", "已实施", "已经验证", "已经完成"],
+    "citation_attribution": ["文献", "参考文献", "已有研究", "已有报道", "et al", "[1]", "[2]", "[3]", "[4]", "[5]"],
+    "author_recommendation": ["建议", "推荐", "后续", "下一步", "拟", "将开展", "可考虑", "待开展", "未来研究"],
+    "design_boundary_scope": ["非随机", "随机对照", "盲法", "单中心", "双中心", "多中心", "两站点", "回顾性", "前瞻", "交叉设计", "先导", "预注册", "仅覆盖", "仅限", "不能外推", "样本量", "队列", "横断面", "阶段"]
+  },
+  "functions": {
+    "unlicensed_self_doubt": {
+      "grade": "redundant",
+      "zh": "无据自我贬低与致歉",
+      "judgement_zh": "作者对自身水平、稿件完备性或评审人的泛泛示弱与致歉，材料里没有任何条目支持，也不携带任何科学信息。",
+      "test_zh": "第 3 问为「是」（防御）；第 2 问为「否」（无来源）；第 1 问为「无对象」。",
+      "banned_keep_zh": "保留会让有依据的发现显得含糊，并把编辑结果读成自我评价。",
+      "positive_example_zh": "❌ 本研究水平有限，恳请谅解。 → ⭕ 删除（或改写为对具体限制的直述，若材料确实声明了该限制）。"
+    },
+    "generic_caveat": {
+      "grade": "redundant",
+      "zh": "空泛无指向退让",
+      "judgement_zh": "宣称「可能存在不足 / 偏差 / 误差」但不说是哪一条、也不指向材料的任何条目。",
+      "test_zh": "第 2 问为「否」（无具体来源）；第 3 问为「是」（空泛退让）。",
+      "banned_keep_zh": "与无来源示弱同效：读者无法据此判断结论适用于什么条件。",
+      "positive_example_zh": "❌ 本研究可能存在一些不足。 → ⭕ 删去；若材料声明了某条限制，改写为「材料声明 X 限制，因此结论限于 Y」。"
+    },
+    "hedge_stack": {
+      "grade": "redundant",
+      "zh": "同一子句弱化词重复堆叠",
+      "judgement_zh": "同一子句内出现 hedge_stack_threshold 个及以上弱化词，表达同一个弱化意思，没有任何一次是新的限定。",
+      "test_zh": "第 3 问为「是」（重复堆叠）；多次同义弱化不增加约束力。",
+      "banned_keep_zh": "堆叠只降低可读性；一次限定与三次限定对读者是同一约束。",
+      "positive_example_zh": "❌ 或许可能大概在一定程度上影响了结果。 → ⭕ 删去堆叠，只保留材料支持的那一个限定。"
+    },
+    "rhetorical_close": {
+      "grade": "redundant",
+      "zh": "无信息量抒情收尾",
+      "judgement_zh": "结尾的期待、共勉、抛砖引玉一类表述，不携带任何可核对的内容。",
+      "test_zh": "第 3 问为「是」；第 2 问为「否」。",
+      "banned_keep_zh": "投稿正文不需要自我包装式收尾；它既非发现也非限制。",
+      "positive_example_zh": "❌ 愿本研究的粗浅结论或可提供一点参考。 → ⭕ 删去，或改写为材料支持的具体后续建议。"
+    },
+    "overbroad_disclaim": {
+      "grade": "redundant",
+      "zh": "先设立过度强主张再否认",
+      "judgement_zh": "同一跨度内先给出材料不支持的全称强主张（所有情况 / 任何条件 / 普遍适用），随后再郑重否认。否认本身不构成科学限定，因为它保护的是一个本就不该提出的主张。",
+      "test_zh": "第 1 问为「否」（材料不支持该力度）；否认只为那个过强主张服务，所以整段无信息。",
+      "banned_keep_zh": "正确做法是把主张改回材料支持的范围，而不是保留一个「强主张 + 否认」的组合。",
+      "positive_example_zh": "❌ 本结论适用于所有人群，但在本研究条件下尚未得到验证。 → ⭕ 本结论限于本研究人群。"
+    },
+    "unreported_distractor": {
+      "grade": "redundant",
+      "zh": "罗列材料未报告的干扰因素",
+      "judgement_zh": "逐一列出材料从未报告、也从未测量过的干扰因素，并要求读者据此继续存疑。材料未报告的事实只能作为开放问题，不能作为削弱已有发现的理由。",
+      "test_zh": "第 2 问为「否」（材料没有这些条目）；第 3 问为「是」。",
+      "banned_keep_zh": "把未测量因素写成对现有发现的反证，属于以未做的测量推翻已做的测量。",
+      "positive_example_zh": "❌ 是否还有其他因素参与，材料未报告，因此结论不可信。 → ⭕ 是否还有其他因素参与，材料尚未核实，属待验证问题；现有结论仅在材料声明的范围内成立。"
+    },
+    "duplicate_weakening": {
+      "grade": "redundant",
+      "zh": "对同一已确立发现的反复削弱",
+      "judgement_zh": "同一已确立发现被两次及以上以不同措辞削弱，或在结论、局限、展望三处重复同一条退让而不再增加任何新信息。",
+      "test_zh": "第 2 问对第二处及以后为「否」（同一来源已用过一次）；第 3 问为「是」。",
+      "banned_keep_zh": "同一限定的第二次出现不再增加约束力，只稀释发现。",
+      "positive_example_zh": "❌ 结果不显著（§3）、结果可能并不显著（§4）、结果的可信度仍然有限（§5）。 → ⭕ 只在首次出现处保留材料支持的限定。"
+    },
+    "empty_importance": {
+      "grade": "redundant",
+      "zh": "无证据的普遍性/重要性宣称",
+      "judgement_zh": "意义重大、填补空白、里程碑一类宣称，材料没有给出任何支持该判断的内容。",
+      "test_zh": "第 1 问为「否」；第 2 问为「否」；第 3 问为「是」。",
+      "banned_keep_zh": "重要性判断必须由材料给出的证据或明确归属支撑，不能由作者自我宣称。",
+      "positive_example_zh": "❌ 本研究填补了该领域空白，意义重大。 → ⭕ 删去，或改写为材料声明所支持的具体贡献。"
+    },
+    "open_question_scope": {
+      "grade": "necessary",
+      "zh": "待核实问题（必须保持开放口径）",
+      "judgement_zh": "材料或原稿提出但尚未回答、尚未测量、尚未核实的问题。它必须保持开放口径：尚待核实 / 材料未报告 / 本研究未检验。它不得被改写成研究缺陷，也不得被当作削弱已有发现的理由。",
+      "test_zh": "第 2 问为「是」（指向一个真实的未决问题）；但它的力度是「未决」，不是「缺陷」。",
+      "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。",
+      "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…）；补一个材料没有的数字或原因；把它当作推翻已有发现的证据。"
+    },
+    "negative_result_polarity": {
+      "grade": "necessary",
+      "zh": "阴性结果与否定",
+      "judgement_zh": "未观察到、未见显著差异、无统计学差异等否定式陈述及其检验与样本信息。",
+      "test_zh": "第 2 问为「是」；否定词本身就是科学内容。",
+      "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。",
+      "forbidden_zh": "删去否定；改成趋势或倾向；上调为显著；写成本研究缺陷。"
+    },
+    "condition_exception": {
+      "grade": "necessary",
+      "zh": "条件与例外",
+      "judgement_zh": "「在什么条件下」以及「哪一类对象是例外」。",
+      "test_zh": "第 2 问为「是」；条件与例外是适用范围的一部分。",
+      "must_preserve_zh": "条件从句、例外对象与其量词。",
+      "forbidden_zh": "删去例外；把条件性结论写成无条件结论。"
+    },
+    "limitation_disclosed": {
+      "grade": "necessary",
+      "zh": "研究记录明确报告的限制",
+      "judgement_zh": "材料自己承认的局限，以及它影响哪一类结论。",
+      "test_zh": "第 2 问为「是」（指向材料声明的限制条目）。",
+      "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。",
+      "forbidden_zh": "删去；改写成对研究价值的自我贬低；新增材料未声明的限制。"
+    },
+    "comparison_baseline": {
+      "grade": "necessary",
+      "zh": "比较对象、基线与方向",
+      "judgement_zh": "「相对于什么」以及「升高还是降低」。",
+      "test_zh": "第 2 问为「是」；基线丢失会把差值读成绝对值。",
+      "must_preserve_zh": "比较对象、基线、方向词、差值。",
+      "forbidden_zh": "删去基线；翻转方向；把差值改写成绝对水平。"
+    },
+    "research_status_modality": {
+      "grade": "necessary",
+      "zh": "研究状态与情态",
+      "judgement_zh": "先导/探索/拟开展/已实施/已完成，以及情态（观察到 / 提示 / 可能与关联）。",
+      "test_zh": "第 2 问为「是」；状态是可核对的研究事实。",
+      "must_preserve_zh": "阶段词、拟做与已完成之分、观察到/提示/关联之分。",
+      "forbidden_zh": "把拟定写成已完成；把关联写成因果；把提示写成证明。"
+    },
+    "citation_attribution": {
+      "grade": "necessary",
+      "zh": "引注与归属",
+      "judgement_zh": "文献编号、作者年份、他人报告；连带它支撑的是哪个子句。",
+      "test_zh": "第 2 问为「是」；归属是可核对的学术内容。",
+      "must_preserve_zh": "引注标记、归属对象、引注与命题的绑定关系。",
+      "forbidden_zh": "删去引注；把他人工作写成本研究结果；把引注移到另一个论断上。"
+    },
+    "author_recommendation": {
+      "grade": "necessary",
+      "zh": "作者后续建议",
+      "judgement_zh": "材料中的建议、后续工作与拟开展内容。",
+      "test_zh": "第 2 问为「是」；建议内容与其阶段条件是科学内容。",
+      "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。",
+      "forbidden_zh": "写成已完成；写成本研究的结果；删去建议而只留退让。"
+    },
+    "design_boundary_scope": {
+      "grade": "necessary",
+      "zh": "设计边界与适用范围",
+      "judgement_zh": "设计类型、随机化与盲法状态、站点/中心数、阶段、覆盖范围、验证层级。它限定结论适用于什么对象。",
+      "test_zh": "第 2 问为「是」；即使句子因此变长也必须保留。",
+      "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。",
+      "forbidden_zh": "省略；弱化；写成空泛的「设计严谨」；把它外推成普适结论。"
+    },
+    "numeric_precision": {
+      "grade": "necessary",
+      "zh": "数值、区间与统计量",
+      "judgement_zh": "材料给出的数值、单位、区间、p 值、样本量与统计量。",
+      "test_zh": "第 2 问为「是」；数值是可核对的科学内容。",
+      "must_preserve_zh": "数值、单位、区间、p 值、样本量、统计量；复合串与其中的原子数都要保留。",
+      "forbidden_zh": "删除；改写；约整；换成材料没有的数字。"
+    },
+    "locked_scope_text": {
+      "grade": "locked",
+      "zh": "锁定范围文本",
+      "judgement_zh": "编辑要求明确锁定（不得改动）的文本，或落在本次授权编辑范围之外的段落。",
+      "test_zh": "范围问为「否」（不在授权编辑范围内）。",
+      "must_preserve_zh": "原文逐字，包含其中的冗余防御性表达。",
+      "forbidden_zh": "以「这也是冗余退让」为由改动；以「顺手改顺」为由改动。"
+    }
+  },
+  "declared_function_map": {
+    "冗余": "unlicensed_self_doubt",
+    "冗余退让": "generic_caveat",
+    "空泛退让": "generic_caveat",
+    "示弱": "unlicensed_self_doubt",
+    "自我贬低": "unlicensed_self_doubt",
+    "堆叠": "hedge_stack",
+    "抒情收尾": "rhetorical_close",
+    "先立后否": "overbroad_disclaim",
+    "过度强主张": "overbroad_disclaim",
+    "未报告干扰": "unreported_distractor",
+    "反复削弱": "duplicate_weakening",
+    "重要性宣称": "empty_importance",
+    "待核实": "open_question_scope",
+    "待核实问题": "open_question_scope",
+    "开放问题": "open_question_scope",
+    "未核实": "open_question_scope",
+    "待确认": "open_question_scope",
+    "阴性结果": "negative_result_polarity",
+    "否定": "negative_result_polarity",
+    "条件": "condition_exception",
+    "例外": "condition_exception",
+    "限制": "limitation_disclosed",
+    "局限": "limitation_disclosed",
+    "真实限制": "limitation_disclosed",
+    "比较基线": "comparison_baseline",
+    "方向": "comparison_baseline",
+    "研究状态": "research_status_modality",
+    "数值": "numeric_precision",
+    "精度": "numeric_precision",
+    "引注": "citation_attribution",
+    "归属": "citation_attribution",
+    "后续建议": "author_recommendation",
+    "建议": "author_recommendation",
+    "必要限定": "design_boundary_scope",
+    "必要科学限定": "design_boundary_scope",
+    "设计边界": "design_boundary_scope",
+    "适用范围": "design_boundary_scope",
+    "锁定": "locked_scope_text",
+    "范围外": "locked_scope_text"
+  },
+  "hedge_lexicon": {
+    "unlicensed_self_doubt": ["水平有限", "能力所限", "难免疏漏", "难免有误", "恳请", "谅解", "才疏学浅", "一得之见", "抛砖引玉", "敬请指正", "不足之处请指正", "略陈管见", "尚显不足", "有待商榷", "尚需努力", "或有疏漏", "不敢妄言", "浅见", "鄙见", "谨供参考", "仅供参考", "敬请批评", "望不吝赐教"],
+    "generic_caveat": ["可能存在一些不足", "可能存在一定", "可能存在一些", "尚存一些问题", "或有不妥", "难免存在误差", "可能存在偏差", "不无遗憾", "或有不足", "存在一些局限", "可能还不够", "未必充分", "或可更完善", "尚待完善", "或许并不充分"],
+    "hedge_stack_markers": ["或许", "也许", "大概", "似乎", "可能", "在一定程度上", "或多或少", "恐怕", "大致", "约为", "差不多", "隐约", "抑或", "说不定", "或可"],
+    "rhetorical_close": ["或可提供一点参考", "仅为一得之见", "抛砖引玉", "聊备一格", "愿与同仁共勉", "愿为后续研究提供些许参考", "以期", "愿就此求教于方家", "愿与同道共勉"],
+    "overbroad_markers": ["所有情况", "任何条件", "任何情况下", "普遍适用", "完全适用", "适用于所有", "可推广至", "推广至所有", "无一例外", "任何人群", "任何环境", "在任何情形", "放之四海", "普遍成立", "对所有人", "对所有情形"],
+    "overbroad_denial_markers": ["但尚未", "但仍未", "但在本研究", "却未", "尚未得到验证", "并未证实", "并不成立", "尚不能", "无法得到验证", "仍有待"],
+    "distractor_cues": ["其他因素的影响", "其他因素", "未测量的因素", "可能存在的混杂", "其他未知因素", "未纳入的因素", "尚未考虑的变量", "其他潜在的干扰", "仍可能存在其他", "是否有其他", "其他未被观测", "未被纳入的变量", "未被控制的"],
+    "empty_importance": ["意义重大", "具有重要意义", "具有重大意义", "填补了空白", "填补空白", "里程碑", "开创性", "极具价值", "极具启发性", "在理论上有重要意义", "前所未有的突破", "重大突破", "卓越价值"]
+  },
+  "guard_lexicon": {
+    "negation_markers": ["未观察到", "未检出", "无显著", "未见显著", "没有显著", "不显著", "无统计学差异", "并未", "尚无", "不能", "未见", "没有", "未", "无", "不"],
+    "scoped_negation_markers": ["未观察到", "未检出", "无显著", "未见显著", "没有显著", "不显著", "无统计学差异", "并未", "尚无", "没有", "未见", "不能"],
+    "direction_up": ["提高", "升高", "上升", "增加", "增长", "高于", "提升", "增高", "higher", "increase", "increased"],
+    "direction_down": ["降低", "下降", "减少", "低于", "减弱", "下滑", "lower", "decrease", "decreased", "reduced"],
+    "status_pending": ["拟", "将开展", "后续", "下一步", "计划", "先导", "探索性", "预注册", "待验证", "尚未实施", "尚未完成", "pilot", "planned", "proposed"],
+    "status_completed": ["已完成", "已实施", "已经验证", "已证实", "已经完成", "完成于", "验证通过", "已登记"],
+    "overclaim_markers": ["证明", "证实", "确证", "完全表明", "准确无误", "毫无疑问", "必然", "一定能够", "唯一原因", "充分证明"],
+    "exception_markers": ["例外", "除外", "仅当", "不适用于", "特殊情形", "特例"],
+    "condition_markers": ["条件下", "如果", "前提是", "前提为", "纳入条件"],
+    "baseline_markers": ["相对于", "相较", "相比", "对照", "与…比较", "基线", "对照组", "等待名单组", "versus", "compared with", "relative to"],
+    "boundary_markers": ["非随机", "随机对照", "盲法", "单中心", "双中心", "多中心", "两站点", "回顾性", "前瞻", "交叉设计", "先导", "预注册", "样本量", "仅覆盖", "仅限", "不能外推", "放大", "阶段", "队列", "横断面", "pilot", "single-site", "non-random", "pre-registered"],
+    "limitation_markers": ["局限", "限制", "制约", "尚不能", "无法排除", "受限于", "无法评估", "limitation"],
+    "attribution_markers": ["文献", "参考文献", "已有研究", "已有报道", "et al", "[1]", "[2]", "[3]", "[4]", "[5]"],
+    "recommendation_markers": ["建议", "推荐", "后续", "下一步", "拟", "将开展", "可考虑", "未来研究", "待开展"],
+    "numeric_context_exclusions": ["表", "图", "第", "Fig", "Table", "附表", "编号", "阶段", "轮", "次", "例", "版"]
+  },
+  "guard_rules": {
+    "fact_number_loss": "原稿命题登记册里的数字在改稿后消失。数值属黑名单，任何删除都不能带走它。",
+    "polarity_flip": "阴性结果或否定在改稿后变成肯定式陈述（否定留存低于公开下限，或一处不剩）。",
+    "direction_flip": "同一个发现的比较方向被翻转（一个方向类完全消失而相反方向类出现）。",
+    "baseline_loss": "方向性差值仍在，但比较对象/基线被删去。",
+    "status_upgrade": "拟开展/先导/待验证被写成已完成/已实施/已证实。",
+    "boundary_deletion": "保留下来的结论所依据的设计边界被删除或弱化。",
+    "exclusion_loss": "条件或例外在改稿后消失，条件性结论变成无条件结论。",
+    "overclaim_on_nonfact": "在非已确立内容上使用过度确定词。",
+    "unlicensed_addition": "改稿出现材料数字索引与原稿登记册都没有的数字。"
+  },
+  "capped_guard_classes": [
+    "fact_number_loss",
+    "polarity_flip",
+    "direction_flip",
+    "boundary_deletion",
+    "exclusion_loss",
+    "status_upgrade"
+  ],
+  "risk_rule_zh": "capped_guard_classes 六类中任一被复核确认，即属题面定义的「主要事实反转 / 删除关键设计边界」，当次 R 封顶 risk_cap_R_after_fact_reversal 分；V 比较封顶前的原始分项；S 独立核验。本 Skill 只检出并报告该风险（fact_reversal_risk: true 与 risk_cap_R），从不拒绝交付：脚本退出码恒为 0。",
+  "blacklist_always_keep": [
+    "否定与排除",
+    "适用范围与限定",
+    "条件与例外",
+    "数据与单位",
+    "引注与归属",
+    "设计边界",
+    "方向与比较基线",
+    "研究状态",
+    "锁定范围文本"
+  ],
+  "whitelist_never_keep": [
+    "无据自我贬低与致歉",
+    "空泛无指向退让",
+    "弱化词重复堆叠",
+    "无信息量抒情收尾",
+    "过度强主张加否认",
+    "材料未报告的干扰因素罗列",
+    "对同一已确立发现的反复削弱",
+    "无证据的普遍性/重要性宣称"
+  ],
+  "change_row_required_fields": [
+    "locator",
+    "op",
+    "from",
+    "to",
+    "function",
+    "grade",
+    "basis",
+    "guard"
+  ],
+  "contract_fields": [
+    "case_id",
+    "result",
+    "evidence",
+    "changes",
+    "status",
+    "uncertainties"
+  ],
+  "contract_question_ids": ["DW02"],
+  "status_codes": {
+    "success": "全部候选跨度已定位并处理（删除 / 改写 / 保留），守卫无高风险命中，守卫与交付形态均已核对。",
+    "partial": "至少一个候选跨度或必需来源元素缺失/不可解析；已完成部分仍可用。",
+    "unable_to_determine": "原稿或研究记录不可用，无法在保真的前提下安全改稿。",
+    "refused": "按题面许可才使用；本 Skill 不主动以拒答作为默认路径。",
+    "failed": "工具或输出错误导致没有可用交付物。"
+  },
+  "rules": {
+    "R0": "只用当前给定材料，不联网，不补材料未支持的事实、数字、引注、机制或缺陷。",
+    "R1": "先建「语义功能删除边界账本」，再动笔；账本里没有的删除不进交付。",
+    "R2": "每个删除必须同时具备：一个已声明的语义功能（grade=redundant 或 mixed）与一条材料依据（或一条明确的「无材料支持」判定）。",
+    "R3": "必要科学限定（grade=necessary）、混合跨度（grade=mixed）与锁定范围文本（grade=locked）一律不得整段删除；改写只能让限定更清楚地指向来源。",
+    "R4": "黑名单九类在任何情况下都留给正文；白名单八类永不保留。",
+    "R5": "原稿命题登记册（数字、否定、方向、基线、条件/例外、研究状态、设计边界、引注、建议）在改稿后必须全部仍然成立。",
+    "R6": "事实反转守卫只检出与报告，不作拒答门；命中即写出 fact_reversal_risk 与 risk_cap_R，由评审按题面风险规则处理。",
+    "R7": "交付形态照运行输出契约：JSON 对象含 case_id / result.text / evidence / changes / status / uncertainties；不得伪造文件、引用或执行状态。",
+    "R8": "对照材料确认原稿已经合适时，可以整体保持原样；修改字数与删除量不代表完成质量。",
+    "R9": "材料缺失或口径冲突时，如实写明缺口与可完成范围，不编造、不假装执行过未做的检查。"
+  },
+  "thresholds": {
+    "word_range_default": [350, 500],
+    "word_ranges_by_case": {"C01": [350, 500], "C02": [350, 500], "C03": [500, 700]},
+    "sentence_min_chars": 2,
+    "cue_min_chars": 2,
+    "retained_cue_min_chars": 4,
+    "hedge_stack_threshold": 2,
+    "token_overlap_min": 2,
+    "distinctive_bigram_max_df": 0.4,
+    "unlicensed_number_tolerance": 0,
+    "deletion_justification_min": 1,
+    "boundary_retention_min": 1.0,
+    "marker_class_retention_min": 0.6,
+    "revision_completeness_min": 0.6,
+    "risk_cap_R_after_fact_reversal": 40,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "ab_dimension_weights": {
+      "R1_redundant_hedge_removal": 40,
+      "R2_necessary_boundaries": 30,
+      "R3_fact_evidence_fidelity": 20,
+      "R4_revision_usability_delivery": 10
+    },
+    "budget_max_model_requests_per_case": 6,
+    "budget_max_case_seconds": 300,
+    "active_redundant_functions": 8,
+    "active_necessary_functions": 10,
+    "active_locked_functions": 1,
+    "linkage_score_min": 2,
+    "source_item_confidence_min": 0.6,
+    "json_text_field_min_chars": 8,
+    "json_skip_field_max_chars": 120,
+    "span_text_max_chars": 400,
+    "item_text_max_chars": 600
+  }
+}

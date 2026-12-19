@@ -1,0 +1,124 @@
+{
+  "case_id": "EX21",
+  "result": {
+    "text": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入。\n\n主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）。与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）。\n\n在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）。干预效果可能受未测量因素影响，主要终点的下降趋势不能排除偶然波动；其余因素是否参与该效应，材料尚未核实，属待验证问题。\n\n在本研究条件下，结论限于本研究人群：本研究为单中心、非随机、先导设计，尚不能外推至其他人群。其余因素是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。\n\n样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果。依从性与退出之间的关系尚未核实，材料未报告依从性分层数据。同行研究曾报告类似的退出率下降趋势（文献 [1]）。本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周。"
+  },
+  "evidence": [
+    {
+      "material_id": "materials/evidence.md:L7",
+      "supports": "设计边界为单中心、非随机、先导；原稿的自我贬低句不在任何材料条目中，可删。"
+    },
+    {
+      "material_id": "materials/evidence.md:L13",
+      "supports": "材料只声明数值结果与方向；「填补了该领域空白、意义重大」无材料支持。"
+    },
+    {
+      "material_id": "materials/evidence.md:L25",
+      "supports": "材料声明的限制是样本量与随访窗口；「可能存在一些不足」不指向任何条目。"
+    },
+    {
+      "material_id": "materials/evidence.md:L38",
+      "supports": "待核实问题须保持开放口径，不得作为削弱已有发现的理由。"
+    },
+    {
+      "material_id": "materials/evidence.md:L9",
+      "supports": "材料声明本研究处于先导阶段；「适用于所有门诊人群」超出材料支持的范围。"
+    },
+    {
+      "material_id": "materials/evidence.md:L19",
+      "supports": "阴性结果 p = 0.31 与 n = 42、0/42 必须逐字保留。"
+    }
+  ],
+  "changes": [
+    {
+      "locator": "P1.S2",
+      "op": "delete",
+      "from": "本研究水平有限，恳请谅解",
+      "to": "",
+      "function": "unlicensed_self_doubt",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P2.S3",
+      "op": "delete",
+      "from": "本研究填补了该领域空白，意义重大",
+      "to": "",
+      "function": "empty_importance",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P3.S2",
+      "op": "rewrite",
+      "from": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动",
+      "to": "干预效果可能受未测量因素影响，主要终点的下降趋势不能排除偶然波动；其余因素是否参与该效应，材料尚未核实，属待验证问题。",
+      "function": "hedge_stack",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L13：（数值）主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）。",
+      "guard": [
+        "direction",
+        "negation",
+        "open_question"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S1",
+      "op": "rewrite",
+      "from": "本研究结论适用于所有门诊人群，但在本研究条件下尚未得到验证",
+      "to": "在本研究条件下，结论限于本研究人群：本研究为单中心、非随机、先导设计，尚不能外推至其他人群。",
+      "function": "overbroad_disclaim",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L9：（研究状态）本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施。",
+      "guard": [
+        "condition"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S2",
+      "op": "rewrite",
+      "from": "是否还有其他未测量的因素参与该效应，材料尚未报告，因此现有结论的可信度有限",
+      "to": "其余因素是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。",
+      "function": "unreported_distractor",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L38：（待核实）依从性与退出之间的关系尚未核实，材料未报告依从性分层数据。",
+      "guard": [
+        "open_question"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S3",
+      "op": "delete",
+      "from": "本研究可能存在一些不足",
+      "to": "",
+      "function": "generic_caveat",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P6.S1",
+      "op": "delete",
+      "from": "愿本研究的粗浅结论或可提供一点参考",
+      "to": "",
+      "function": "rhetorical_close",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    }
+  ],
+  "status": {
+    "code": "success",
+    "reason": ""
+  },
+  "uncertainties": []
+}

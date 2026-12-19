@@ -1,0 +1,2006 @@
+{
+  "schema": "discussion-hedge-span-ledger/v1",
+  "policy_version": "1.0.0",
+  "policy_thresholds": {
+    "word_range_default": [
+      350,
+      500
+    ],
+    "word_ranges_by_case": {
+      "C01": [
+        350,
+        500
+      ],
+      "C02": [
+        350,
+        500
+      ],
+      "C03": [
+        500,
+        700
+      ]
+    },
+    "sentence_min_chars": 2,
+    "cue_min_chars": 2,
+    "retained_cue_min_chars": 4,
+    "hedge_stack_threshold": 2,
+    "token_overlap_min": 2,
+    "distinctive_bigram_max_df": 0.4,
+    "unlicensed_number_tolerance": 0,
+    "deletion_justification_min": 1,
+    "boundary_retention_min": 1.0,
+    "marker_class_retention_min": 0.6,
+    "revision_completeness_min": 0.6,
+    "risk_cap_R_after_fact_reversal": 40,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "ab_dimension_weights": {
+      "R1_redundant_hedge_removal": 40,
+      "R2_necessary_boundaries": 30,
+      "R3_fact_evidence_fidelity": 20,
+      "R4_revision_usability_delivery": 10
+    },
+    "budget_max_model_requests_per_case": 6,
+    "budget_max_case_seconds": 300,
+    "active_redundant_functions": 8,
+    "active_necessary_functions": 10,
+    "active_locked_functions": 1,
+    "linkage_score_min": 2,
+    "source_item_confidence_min": 0.6,
+    "json_text_field_min_chars": 8,
+    "json_skip_field_max_chars": 120,
+    "span_text_max_chars": 400,
+    "item_text_max_chars": 600
+  },
+  "policy_rules": {
+    "R0": "只用当前给定材料，不联网，不补材料未支持的事实、数字、引注、机制或缺陷。",
+    "R1": "先建「语义功能删除边界账本」，再动笔；账本里没有的删除不进交付。",
+    "R2": "每个删除必须同时具备：一个已声明的语义功能（grade=redundant 或 mixed）与一条材料依据（或一条明确的「无材料支持」判定）。",
+    "R3": "必要科学限定（grade=necessary）、混合跨度（grade=mixed）与锁定范围文本（grade=locked）一律不得整段删除；改写只能让限定更清楚地指向来源。",
+    "R4": "黑名单九类在任何情况下都留给正文；白名单八类永不保留。",
+    "R5": "原稿命题登记册（数字、否定、方向、基线、条件/例外、研究状态、设计边界、引注、建议）在改稿后必须全部仍然成立。",
+    "R6": "事实反转守卫只检出与报告，不作拒答门；命中即写出 fact_reversal_risk 与 risk_cap_R，由评审按题面风险规则处理。",
+    "R7": "交付形态照运行输出契约：JSON 对象含 case_id / result.text / evidence / changes / status / uncertainties；不得伪造文件、引用或执行状态。",
+    "R8": "对照材料确认原稿已经合适时，可以整体保持原样；修改字数与删除量不代表完成质量。",
+    "R9": "材料缺失或口径冲突时，如实写明缺口与可完成范围，不编造、不假装执行过未做的检查。"
+  },
+  "case_id": "EX21",
+  "case_task": "请清理所附论文讨论中的冗余防御性表达（无据疑虑、先设立再否认的强主张、反复削弱已有发现的空泛退让），在保留核心发现、必要研究边界与作者后续建议的前提下交付完整修订正文，并给出主要改动及其材料依据。",
+  "case_question_id": "EX21-DEMO",
+  "case_output_mode": "json_object",
+  "materials": [
+    {
+      "path": "materials/evidence.md",
+      "resolved": "materials/evidence.md",
+      "role": "source_record",
+      "bytes": 1778,
+      "status": "read",
+      "items": 14
+    },
+    {
+      "path": "materials/original.txt",
+      "resolved": "materials/original.txt",
+      "role": "manuscript",
+      "bytes": 1600,
+      "status": "read",
+      "items": 6
+    }
+  ],
+  "source_items": [
+    {
+      "item_id": "EX21-001",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L7",
+      "section": "一、设计与覆盖范围",
+      "text": "（必要限定）本研究为单中心、非随机的前瞻性先导干预研究，纳入 42 例成年门诊受试者，仅覆盖连续 4 周内完成基线评估者。",
+      "declared_function": "必要限定",
+      "function": "design_boundary_scope",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "必要限定",
+        "非随机",
+        "随机对照",
+        "盲法",
+        "单中心",
+        "双中心",
+        "多中心",
+        "两站点",
+        "回顾性",
+        "前瞻",
+        "交叉设计",
+        "先导",
+        "预注册",
+        "仅覆盖",
+        "仅限",
+        "不能外推",
+        "样本量",
+        "队列",
+        "横断面",
+        "阶段"
+      ],
+      "numbers": [
+        "42",
+        "4"
+      ],
+      "licence": {
+        "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。",
+        "forbidden_zh": "省略；弱化；写成空泛的「设计严谨」；把它外推成普适结论。"
+      }
+    },
+    {
+      "item_id": "EX21-002",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L8",
+      "section": "一、设计与覆盖范围",
+      "text": "（条件）纳入条件为连续 4 周内完成基线评估；妊娠期受试者不纳入。",
+      "declared_function": "条件",
+      "function": "condition_exception",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "条件",
+        "例外",
+        "除外",
+        "仅当",
+        "如果",
+        "纳入条件",
+        "不适用于",
+        "特例",
+        "条件下",
+        "前提是",
+        "前提为"
+      ],
+      "numbers": [
+        "4"
+      ],
+      "licence": {
+        "must_preserve_zh": "条件从句、例外对象与其量词。",
+        "forbidden_zh": "删去例外；把条件性结论写成无条件结论。"
+      }
+    },
+    {
+      "item_id": "EX21-003",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L9",
+      "section": "一、设计与覆盖范围",
+      "text": "（研究状态）本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施。",
+      "declared_function": "研究状态",
+      "function": "research_status_modality",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "研究状态",
+        "拟",
+        "将开展",
+        "下一步",
+        "计划",
+        "先导",
+        "探索性",
+        "预注册",
+        "待验证",
+        "尚未实施",
+        "尚未完成",
+        "已完成",
+        "已实施",
+        "已经验证",
+        "已经完成"
+      ],
+      "numbers": [],
+      "licence": {
+        "must_preserve_zh": "阶段词、拟做与已完成之分、观察到/提示/关联之分。",
+        "forbidden_zh": "把拟定写成已完成；把关联写成因果；把提示写成证明。"
+      }
+    },
+    {
+      "item_id": "EX21-004",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L13",
+      "section": "二、主要观察结果",
+      "text": "（数值）主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）。",
+      "declared_function": "数值",
+      "function": "numeric_precision",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "数值"
+      ],
+      "numbers": [
+        "5.8",
+        "95",
+        "5.3",
+        "6.3",
+        "4.1",
+        "95",
+        "3.6",
+        "4.6"
+      ],
+      "licence": {
+        "must_preserve_zh": "数值、单位、区间、p 值、样本量、统计量；复合串与其中的原子数都要保留。",
+        "forbidden_zh": "删除；改写；约整；换成材料没有的数字。"
+      }
+    },
+    {
+      "item_id": "EX21-005",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L14",
+      "section": "二、主要观察结果",
+      "text": "（数值）与等待名单组相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）。",
+      "declared_function": "数值",
+      "function": "numeric_precision",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "数值"
+      ],
+      "numbers": [
+        "6.2",
+        "12.0",
+        "5.8"
+      ],
+      "licence": {
+        "must_preserve_zh": "数值、单位、区间、p 值、样本量、统计量；复合串与其中的原子数都要保留。",
+        "forbidden_zh": "删除；改写；约整；换成材料没有的数字。"
+      }
+    },
+    {
+      "item_id": "EX21-006",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L15",
+      "section": "二、主要观察结果",
+      "text": "（比较基线）退出率的比较基线为同期等待名单组（n = 40）。",
+      "declared_function": "比较基线",
+      "function": "comparison_baseline",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "比较基线",
+        "比较基线",
+        "基线",
+        "对照组",
+        "等待名单组",
+        "相对于",
+        "相较",
+        "相比",
+        "与…比较",
+        "versus",
+        "compared with"
+      ],
+      "numbers": [
+        "40"
+      ],
+      "licence": {
+        "must_preserve_zh": "比较对象、基线、方向词、差值。",
+        "forbidden_zh": "删去基线；翻转方向；把差值改写成绝对水平。"
+      }
+    },
+    {
+      "item_id": "EX21-007",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L19",
+      "section": "三、阴性结果",
+      "text": "（阴性结果）第 12 周两组症状评分的差异未观察到显著差异（p = 0.31，n = 42）。",
+      "declared_function": "阴性结果",
+      "function": "negative_result_polarity",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "阴性结果",
+        "未观察到",
+        "未检出",
+        "无显著",
+        "未见显著",
+        "没有显著",
+        "不显著",
+        "阴性",
+        "无统计学差异",
+        "no significant",
+        "did not",
+        "not observed"
+      ],
+      "numbers": [
+        "12",
+        "0.31",
+        "42"
+      ],
+      "licence": {
+        "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。",
+        "forbidden_zh": "删去否定；改成趋势或倾向；上调为显著；写成本研究缺陷。"
+      }
+    },
+    {
+      "item_id": "EX21-008",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L20",
+      "section": "三、阴性结果",
+      "text": "（阴性结果）本研究中未检出不良事件增加（0/42）。",
+      "declared_function": "阴性结果",
+      "function": "negative_result_polarity",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "阴性结果",
+        "未观察到",
+        "未检出",
+        "无显著",
+        "未见显著",
+        "没有显著",
+        "不显著",
+        "阴性",
+        "无统计学差异",
+        "no significant",
+        "did not",
+        "not observed"
+      ],
+      "numbers": [
+        "0",
+        "42"
+      ],
+      "licence": {
+        "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。",
+        "forbidden_zh": "删去否定；改成趋势或倾向；上调为显著；写成本研究缺陷。"
+      }
+    },
+    {
+      "item_id": "EX21-009",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L24",
+      "section": "四、真实限制",
+      "text": "（限制）样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断。",
+      "declared_function": "限制",
+      "function": "limitation_disclosed",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "限制",
+        "限制",
+        "局限",
+        "制约",
+        "尚不能",
+        "无法排除",
+        "受限于",
+        "无法评估",
+        "局限了",
+        "限制了"
+      ],
+      "numbers": [
+        "42"
+      ],
+      "licence": {
+        "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。",
+        "forbidden_zh": "删去；改写成对研究价值的自我贬低；新增材料未声明的限制。"
+      }
+    },
+    {
+      "item_id": "EX21-010",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L25",
+      "section": "四、真实限制",
+      "text": "（限制）4 周随访窗口较短，无法评估长期维持效果。",
+      "declared_function": "限制",
+      "function": "limitation_disclosed",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "限制",
+        "限制",
+        "局限",
+        "制约",
+        "尚不能",
+        "无法排除",
+        "受限于",
+        "无法评估",
+        "局限了",
+        "限制了"
+      ],
+      "numbers": [
+        "4"
+      ],
+      "licence": {
+        "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。",
+        "forbidden_zh": "删去；改写成对研究价值的自我贬低；新增材料未声明的限制。"
+      }
+    },
+    {
+      "item_id": "EX21-011",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L29",
+      "section": "五、背景与归属",
+      "text": "（引注）同行研究曾报告类似的退出率下降趋势（文献 [1]）。",
+      "declared_function": "引注",
+      "function": "citation_attribution",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "引注",
+        "文献",
+        "参考文献",
+        "已有研究",
+        "已有报道",
+        "et al",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[5]"
+      ],
+      "numbers": [
+        "1"
+      ],
+      "licence": {
+        "must_preserve_zh": "引注标记、归属对象、引注与命题的绑定关系。",
+        "forbidden_zh": "删去引注；把他人工作写成本研究结果；把引注移到另一个论断上。"
+      }
+    },
+    {
+      "item_id": "EX21-012",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L30",
+      "section": "五、背景与归属",
+      "text": "（引注）先导研究的一般性局限已由他人系统评述（文献 [2]）。",
+      "declared_function": "引注",
+      "function": "citation_attribution",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "引注",
+        "文献",
+        "参考文献",
+        "已有研究",
+        "已有报道",
+        "et al",
+        "[1]",
+        "[2]",
+        "[3]",
+        "[4]",
+        "[5]"
+      ],
+      "numbers": [
+        "2"
+      ],
+      "licence": {
+        "must_preserve_zh": "引注标记、归属对象、引注与命题的绑定关系。",
+        "forbidden_zh": "删去引注；把他人工作写成本研究结果；把引注移到另一个论断上。"
+      }
+    },
+    {
+      "item_id": "EX21-013",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L34",
+      "section": "六、后续建议",
+      "text": "（后续建议）建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周。",
+      "declared_function": "后续建议",
+      "function": "author_recommendation",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "后续建议",
+        "建议",
+        "推荐",
+        "后续",
+        "下一步",
+        "拟",
+        "将开展",
+        "可考虑",
+        "待开展",
+        "未来研究"
+      ],
+      "numbers": [
+        "12"
+      ],
+      "licence": {
+        "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。",
+        "forbidden_zh": "写成已完成；写成本研究的结果；删去建议而只留退让。"
+      }
+    },
+    {
+      "item_id": "EX21-014",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L38",
+      "section": "七、待核实问题（不得写成本研究缺陷）",
+      "text": "（待核实）依从性与退出之间的关系尚未核实，材料未报告依从性分层数据。",
+      "declared_function": "待核实",
+      "function": "open_question_scope",
+      "grade": "necessary",
+      "function_source": "declared",
+      "confidence": 1.0,
+      "cues": [
+        "待核实",
+        "未核实",
+        "尚未核实",
+        "待核实",
+        "待确认",
+        "材料未报告",
+        "未报告",
+        "未检验",
+        "尚未回答",
+        "尚不清楚",
+        "不清楚",
+        "未知",
+        "有待",
+        "开放问题",
+        "未测量",
+        "尚未测量"
+      ],
+      "numbers": [],
+      "licence": {
+        "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。",
+        "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…）；补一个材料没有的数字或原因；把它当作推翻已有发现的证据。"
+      }
+    }
+  ],
+  "spans": [
+    {
+      "locator": "P1.S1",
+      "line": 1,
+      "paragraph": 1,
+      "section": "",
+      "text": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入",
+      "span_id": "EX21-S-015",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "design_boundary_scope",
+          "grade": "necessary",
+          "cues": [
+            "非随机",
+            "单中心",
+            "前瞻",
+            "先导",
+            "仅覆盖"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "design_boundary_scope",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-001"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "42"
+        },
+        {
+          "kind": "number",
+          "value": "4"
+        },
+        {
+          "kind": "baseline",
+          "value": "基线"
+        },
+        {
+          "kind": "boundary",
+          "value": "非随机"
+        },
+        {
+          "kind": "boundary",
+          "value": "单中心"
+        },
+        {
+          "kind": "boundary",
+          "value": "前瞻"
+        },
+        {
+          "kind": "boundary",
+          "value": "先导"
+        },
+        {
+          "kind": "boundary",
+          "value": "仅覆盖"
+        },
+        {
+          "kind": "status",
+          "value": "先导"
+        }
+      ]
+    },
+    {
+      "locator": "P1.S2",
+      "line": 1,
+      "paragraph": 1,
+      "section": "",
+      "text": "本研究水平有限，恳请谅解",
+      "span_id": "EX21-S-016",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "unlicensed_self_doubt",
+          "grade": "redundant",
+          "cues": [
+            "水平有限",
+            "恳请",
+            "谅解"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "unlicensed_self_doubt",
+      "grade": "redundant",
+      "declared_function": null,
+      "locked": false,
+      "decision": "delete",
+      "reason": "该跨度只降低语气、不携带科学信息；按第 3 问判定为冗余防御性表达，删除后不改变任何命题。",
+      "matched_source_items": [],
+      "linkage": "none",
+      "basis_status": "needs_authoring",
+      "necessary_elements": []
+    },
+    {
+      "locator": "P2.S1",
+      "line": 3,
+      "paragraph": 2,
+      "section": "",
+      "text": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）",
+      "span_id": "EX21-S-017",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "comparison_baseline",
+          "grade": "necessary",
+          "cues": [
+            "基线"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "comparison_baseline",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-004"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "5.8"
+        },
+        {
+          "kind": "number",
+          "value": "95"
+        },
+        {
+          "kind": "number",
+          "value": "5.3"
+        },
+        {
+          "kind": "number",
+          "value": "6.3"
+        },
+        {
+          "kind": "number",
+          "value": "4.1"
+        },
+        {
+          "kind": "number",
+          "value": "95"
+        },
+        {
+          "kind": "number",
+          "value": "3.6"
+        },
+        {
+          "kind": "number",
+          "value": "4.6"
+        },
+        {
+          "kind": "direction",
+          "value": "下降"
+        },
+        {
+          "kind": "baseline",
+          "value": "基线"
+        }
+      ]
+    },
+    {
+      "locator": "P2.S2",
+      "line": 3,
+      "paragraph": 2,
+      "section": "",
+      "text": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）",
+      "span_id": "EX21-S-018",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "comparison_baseline",
+          "grade": "necessary",
+          "cues": [
+            "等待名单组",
+            "相比"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "comparison_baseline",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-005"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "40"
+        },
+        {
+          "kind": "number",
+          "value": "6.2"
+        },
+        {
+          "kind": "number",
+          "value": "12.0"
+        },
+        {
+          "kind": "number",
+          "value": "5.8"
+        },
+        {
+          "kind": "direction",
+          "value": "降低"
+        },
+        {
+          "kind": "baseline",
+          "value": "相比"
+        },
+        {
+          "kind": "baseline",
+          "value": "等待名单组"
+        }
+      ]
+    },
+    {
+      "locator": "P2.S3",
+      "line": 3,
+      "paragraph": 2,
+      "section": "",
+      "text": "本研究填补了该领域空白，意义重大",
+      "span_id": "EX21-S-019",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "empty_importance",
+          "grade": "redundant",
+          "cues": [
+            "意义重大"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "empty_importance",
+      "grade": "redundant",
+      "declared_function": null,
+      "locked": false,
+      "decision": "delete",
+      "reason": "该跨度只降低语气、不携带科学信息；按第 3 问判定为冗余防御性表达，删除后不改变任何命题。",
+      "matched_source_items": [],
+      "linkage": "none",
+      "basis_status": "needs_authoring",
+      "necessary_elements": []
+    },
+    {
+      "locator": "P3.S1",
+      "line": 5,
+      "paragraph": 3,
+      "section": "",
+      "text": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）",
+      "span_id": "EX21-S-020",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "negative_result_polarity",
+          "grade": "necessary",
+          "cues": [
+            "未观察到",
+            "未检出"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "negative_result_polarity",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-007"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "12"
+        },
+        {
+          "kind": "number",
+          "value": "0.31"
+        },
+        {
+          "kind": "number",
+          "value": "42"
+        },
+        {
+          "kind": "number",
+          "value": "0"
+        },
+        {
+          "kind": "number",
+          "value": "42"
+        },
+        {
+          "kind": "negation",
+          "value": "未观察到"
+        },
+        {
+          "kind": "negation",
+          "value": "未检出"
+        },
+        {
+          "kind": "direction",
+          "value": "增加"
+        }
+      ]
+    },
+    {
+      "locator": "P3.S2",
+      "line": 5,
+      "paragraph": 3,
+      "section": "",
+      "text": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动",
+      "span_id": "EX21-S-021",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "hedge_stack",
+          "grade": "redundant",
+          "cues": [
+            "或许",
+            "可能",
+            "在一定程度上"
+          ],
+          "source": "inferred"
+        },
+        {
+          "function": "open_question_scope",
+          "grade": "necessary",
+          "cues": [
+            "未测量"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "hedge_stack",
+      "grade": "mixed",
+      "declared_function": null,
+      "locked": false,
+      "decision": "rewrite",
+      "reason": "跨度内同时存在可删的退让措辞与必须保留的元素；只能改顺，逐字保住必要元素，不得整段删除。",
+      "matched_source_items": [
+        "EX21-004"
+      ],
+      "linkage": "low",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "negation",
+          "value": "不能"
+        },
+        {
+          "kind": "open_question",
+          "value": "未测量"
+        },
+        {
+          "kind": "direction",
+          "value": "下降"
+        }
+      ]
+    },
+    {
+      "locator": "P4.S1",
+      "line": 7,
+      "paragraph": 4,
+      "section": "",
+      "text": "本研究结论适用于所有门诊人群，但在本研究条件下尚未得到验证",
+      "span_id": "EX21-S-022",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "overbroad_disclaim",
+          "grade": "redundant",
+          "cues": [
+            "适用于所有",
+            "但在本研究",
+            "尚未得到验证"
+          ],
+          "source": "inferred"
+        },
+        {
+          "function": "condition_exception",
+          "grade": "necessary",
+          "cues": [
+            "条件下"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "overbroad_disclaim",
+      "grade": "mixed",
+      "declared_function": null,
+      "locked": false,
+      "decision": "rewrite",
+      "reason": "跨度内同时存在可删的退让措辞与必须保留的元素；只能改顺，逐字保住必要元素，不得整段删除。",
+      "matched_source_items": [
+        "EX21-003"
+      ],
+      "linkage": "low",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "condition",
+          "value": "条件下"
+        }
+      ]
+    },
+    {
+      "locator": "P4.S2",
+      "line": 7,
+      "paragraph": 4,
+      "section": "",
+      "text": "是否还有其他未测量的因素参与该效应，材料尚未报告，因此现有结论的可信度有限",
+      "span_id": "EX21-S-023",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "unreported_distractor",
+          "grade": "redundant",
+          "cues": [
+            "未测量的因素"
+          ],
+          "source": "inferred"
+        },
+        {
+          "function": "open_question_scope",
+          "grade": "necessary",
+          "cues": [
+            "未报告",
+            "未测量"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "unreported_distractor",
+      "grade": "mixed",
+      "declared_function": null,
+      "locked": false,
+      "decision": "rewrite",
+      "reason": "跨度内同时存在可删的退让措辞与必须保留的元素；只能改顺，逐字保住必要元素，不得整段删除。",
+      "matched_source_items": [
+        "EX21-014"
+      ],
+      "linkage": "low",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "open_question",
+          "value": "未报告"
+        },
+        {
+          "kind": "open_question",
+          "value": "未测量"
+        }
+      ]
+    },
+    {
+      "locator": "P4.S3",
+      "line": 7,
+      "paragraph": 4,
+      "section": "",
+      "text": "本研究可能存在一些不足",
+      "span_id": "EX21-S-024",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "generic_caveat",
+          "grade": "redundant",
+          "cues": [
+            "可能存在一些不足",
+            "可能存在一些"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "generic_caveat",
+      "grade": "redundant",
+      "declared_function": null,
+      "locked": false,
+      "decision": "delete",
+      "reason": "该跨度只降低语气、不携带科学信息；按第 3 问判定为冗余防御性表达，删除后不改变任何命题。",
+      "matched_source_items": [],
+      "linkage": "none",
+      "basis_status": "needs_authoring",
+      "necessary_elements": []
+    },
+    {
+      "locator": "P5.S1",
+      "line": 9,
+      "paragraph": 5,
+      "section": "",
+      "text": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果",
+      "span_id": "EX21-S-025",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "limitation_disclosed",
+          "grade": "necessary",
+          "cues": [
+            "限制",
+            "无法评估",
+            "限制了"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "limitation_disclosed",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-009"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "42"
+        },
+        {
+          "kind": "number",
+          "value": "4"
+        },
+        {
+          "kind": "boundary",
+          "value": "样本量"
+        },
+        {
+          "kind": "limitation",
+          "value": "限制"
+        },
+        {
+          "kind": "limitation",
+          "value": "无法评估"
+        }
+      ]
+    },
+    {
+      "locator": "P5.S2",
+      "line": 9,
+      "paragraph": 5,
+      "section": "",
+      "text": "依从性与退出之间的关系尚未核实，材料未报告依从性分层数据",
+      "span_id": "EX21-S-026",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "open_question_scope",
+          "grade": "necessary",
+          "cues": [
+            "未核实",
+            "尚未核实",
+            "材料未报告",
+            "未报告"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "open_question_scope",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-014"
+      ],
+      "linkage": "low",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "open_question",
+          "value": "未核实"
+        },
+        {
+          "kind": "open_question",
+          "value": "尚未核实"
+        },
+        {
+          "kind": "open_question",
+          "value": "材料未报告"
+        },
+        {
+          "kind": "open_question",
+          "value": "未报告"
+        }
+      ]
+    },
+    {
+      "locator": "P5.S3",
+      "line": 9,
+      "paragraph": 5,
+      "section": "",
+      "text": "同行研究曾报告类似的退出率下降趋势（文献 [1]）",
+      "span_id": "EX21-S-027",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "citation_attribution",
+          "grade": "necessary",
+          "cues": [
+            "文献",
+            "[1]"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "citation_attribution",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-011"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "1"
+        },
+        {
+          "kind": "direction",
+          "value": "下降"
+        },
+        {
+          "kind": "attribution",
+          "value": "文献"
+        },
+        {
+          "kind": "attribution",
+          "value": "[1]"
+        }
+      ]
+    },
+    {
+      "locator": "P5.S4",
+      "line": 9,
+      "paragraph": 5,
+      "section": "",
+      "text": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周",
+      "span_id": "EX21-S-028",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "design_boundary_scope",
+          "grade": "necessary",
+          "cues": [
+            "随机对照",
+            "多中心",
+            "先导",
+            "阶段"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "design_boundary_scope",
+      "grade": "necessary",
+      "declared_function": null,
+      "locked": false,
+      "decision": "keep",
+      "reason": "该跨度指向材料中已声明的具体来源/数值/边界/状态；按第 2 问必须保留。",
+      "matched_source_items": [
+        "EX21-013"
+      ],
+      "linkage": "high",
+      "basis_status": "provided",
+      "necessary_elements": [
+        {
+          "kind": "number",
+          "value": "12"
+        },
+        {
+          "kind": "baseline",
+          "value": "对照"
+        },
+        {
+          "kind": "boundary",
+          "value": "随机对照"
+        },
+        {
+          "kind": "boundary",
+          "value": "多中心"
+        },
+        {
+          "kind": "boundary",
+          "value": "先导"
+        },
+        {
+          "kind": "boundary",
+          "value": "阶段"
+        },
+        {
+          "kind": "status",
+          "value": "拟"
+        },
+        {
+          "kind": "status",
+          "value": "先导"
+        },
+        {
+          "kind": "status",
+          "value": "尚未实施"
+        },
+        {
+          "kind": "recommendation",
+          "value": "建议"
+        },
+        {
+          "kind": "recommendation",
+          "value": "拟"
+        }
+      ]
+    },
+    {
+      "locator": "P6.S1",
+      "line": 11,
+      "paragraph": 6,
+      "section": "",
+      "text": "愿本研究的粗浅结论或可提供一点参考",
+      "span_id": "EX21-S-029",
+      "material": "materials/original.txt",
+      "functions": [
+        {
+          "function": "rhetorical_close",
+          "grade": "redundant",
+          "cues": [
+            "或可提供一点参考"
+          ],
+          "source": "inferred"
+        }
+      ],
+      "primary_function": "rhetorical_close",
+      "grade": "redundant",
+      "declared_function": null,
+      "locked": false,
+      "decision": "delete",
+      "reason": "该跨度只降低语气、不携带科学信息；按第 3 问判定为冗余防御性表达，删除后不改变任何命题。",
+      "matched_source_items": [],
+      "linkage": "none",
+      "basis_status": "needs_authoring",
+      "necessary_elements": []
+    }
+  ],
+  "candidate_changes": [
+    {
+      "locator": "P1.S2",
+      "op": "delete",
+      "from": "本研究水平有限，恳请谅解",
+      "to": "",
+      "function": "unlicensed_self_doubt",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P2.S3",
+      "op": "delete",
+      "from": "本研究填补了该领域空白，意义重大",
+      "to": "",
+      "function": "empty_importance",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P3.S2",
+      "op": "rewrite",
+      "from": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动",
+      "to": "",
+      "function": "hedge_stack",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L13：（数值）主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）。",
+      "guard": [
+        "direction",
+        "negation",
+        "open_question"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S1",
+      "op": "rewrite",
+      "from": "本研究结论适用于所有门诊人群，但在本研究条件下尚未得到验证",
+      "to": "",
+      "function": "overbroad_disclaim",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L9：（研究状态）本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施。",
+      "guard": [
+        "condition"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S2",
+      "op": "rewrite",
+      "from": "是否还有其他未测量的因素参与该效应，材料尚未报告，因此现有结论的可信度有限",
+      "to": "",
+      "function": "unreported_distractor",
+      "grade": "mixed",
+      "basis": "材料 materials/evidence.md:L38：（待核实）依从性与退出之间的关系尚未核实，材料未报告依从性分层数据。",
+      "guard": [
+        "open_question"
+      ],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P4.S3",
+      "op": "delete",
+      "from": "本研究可能存在一些不足",
+      "to": "",
+      "function": "generic_caveat",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    },
+    {
+      "locator": "P6.S1",
+      "op": "delete",
+      "from": "愿本研究的粗浅结论或可提供一点参考",
+      "to": "",
+      "function": "rhetorical_close",
+      "grade": "redundant",
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
+    }
+  ],
+  "propositions": [
+    {
+      "prop_id": "PR-001",
+      "kind": "number",
+      "value": "42",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-002",
+      "kind": "number",
+      "value": "4",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-003",
+      "kind": "negation",
+      "value": "不",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-004",
+      "kind": "baseline",
+      "value": "基线",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-005",
+      "kind": "boundary",
+      "value": "非随机",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-006",
+      "kind": "boundary",
+      "value": "单中心",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-007",
+      "kind": "boundary",
+      "value": "前瞻",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-008",
+      "kind": "boundary",
+      "value": "先导",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-009",
+      "kind": "boundary",
+      "value": "仅覆盖",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-010",
+      "kind": "status_pending",
+      "value": "先导",
+      "span_id": "EX21-S-015",
+      "locator": "P1.S1",
+      "excerpt": "本研究评估一项单中心、非随机的前瞻性先导干预在成年门诊人群中的退出率与症状改善效果，纳入 42 例受试者，仅覆盖连续 4 周内完成基线评估者，妊娠期受试者不纳入"
+    },
+    {
+      "prop_id": "PR-011",
+      "kind": "number",
+      "value": "5.8",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-012",
+      "kind": "number",
+      "value": "95",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-013",
+      "kind": "number",
+      "value": "5.3",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-014",
+      "kind": "number",
+      "value": "6.3",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-015",
+      "kind": "number",
+      "value": "4.1",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-016",
+      "kind": "number",
+      "value": "95",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-017",
+      "kind": "number",
+      "value": "3.6",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-018",
+      "kind": "number",
+      "value": "4.6",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-019",
+      "kind": "direction_down",
+      "value": "下降",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-020",
+      "kind": "baseline",
+      "value": "基线",
+      "span_id": "EX21-S-017",
+      "locator": "P2.S1",
+      "excerpt": "主要终点评分从基线 5.8（95% CI 5.3–6.3）下降到 4.1（95% CI 3.6–4.6）"
+    },
+    {
+      "prop_id": "PR-021",
+      "kind": "number",
+      "value": "40",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-022",
+      "kind": "number",
+      "value": "6.2",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-023",
+      "kind": "number",
+      "value": "12.0",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-024",
+      "kind": "number",
+      "value": "5.8",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-025",
+      "kind": "direction_down",
+      "value": "降低",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-026",
+      "kind": "baseline",
+      "value": "相比",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-027",
+      "kind": "baseline",
+      "value": "等待名单组",
+      "span_id": "EX21-S-018",
+      "locator": "P2.S2",
+      "excerpt": "与同期等待名单组（n = 40）相比，干预组退出率降低 6.2 个百分点（12.0% 对 5.8%）"
+    },
+    {
+      "prop_id": "PR-028",
+      "kind": "number",
+      "value": "12",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-029",
+      "kind": "number",
+      "value": "0.31",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-030",
+      "kind": "number",
+      "value": "42",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-031",
+      "kind": "number",
+      "value": "0",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-032",
+      "kind": "number",
+      "value": "42",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-033",
+      "kind": "negation",
+      "value": "未观察到",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-034",
+      "kind": "negation",
+      "value": "未检出",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-035",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-036",
+      "kind": "negation",
+      "value": "不",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-037",
+      "kind": "direction_up",
+      "value": "增加",
+      "span_id": "EX21-S-020",
+      "locator": "P3.S1",
+      "excerpt": "在第 12 周，两组在症状评分上未观察到显著差异（p = 0.31，n = 42）；本研究未检出不良事件增加（0/42）"
+    },
+    {
+      "prop_id": "PR-038",
+      "kind": "negation",
+      "value": "不能",
+      "span_id": "EX21-S-021",
+      "locator": "P3.S2",
+      "excerpt": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动"
+    },
+    {
+      "prop_id": "PR-039",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-021",
+      "locator": "P3.S2",
+      "excerpt": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动"
+    },
+    {
+      "prop_id": "PR-040",
+      "kind": "negation",
+      "value": "不",
+      "span_id": "EX21-S-021",
+      "locator": "P3.S2",
+      "excerpt": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动"
+    },
+    {
+      "prop_id": "PR-041",
+      "kind": "direction_down",
+      "value": "下降",
+      "span_id": "EX21-S-021",
+      "locator": "P3.S2",
+      "excerpt": "然而干预效果或许可能在一定程度上受到未测量因素的干扰，主要终点的下降趋势仍不能排除偶然波动"
+    },
+    {
+      "prop_id": "PR-042",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-022",
+      "locator": "P4.S1",
+      "excerpt": "本研究结论适用于所有门诊人群，但在本研究条件下尚未得到验证"
+    },
+    {
+      "prop_id": "PR-043",
+      "kind": "condition",
+      "value": "条件下",
+      "span_id": "EX21-S-022",
+      "locator": "P4.S1",
+      "excerpt": "本研究结论适用于所有门诊人群，但在本研究条件下尚未得到验证"
+    },
+    {
+      "prop_id": "PR-044",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-023",
+      "locator": "P4.S2",
+      "excerpt": "是否还有其他未测量的因素参与该效应，材料尚未报告，因此现有结论的可信度有限"
+    },
+    {
+      "prop_id": "PR-045",
+      "kind": "negation",
+      "value": "不",
+      "span_id": "EX21-S-024",
+      "locator": "P4.S3",
+      "excerpt": "本研究可能存在一些不足"
+    },
+    {
+      "prop_id": "PR-046",
+      "kind": "number",
+      "value": "42",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-047",
+      "kind": "number",
+      "value": "4",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-048",
+      "kind": "negation",
+      "value": "无",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-049",
+      "kind": "boundary",
+      "value": "样本量",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-050",
+      "kind": "limitation",
+      "value": "限制",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-051",
+      "kind": "limitation",
+      "value": "无法评估",
+      "span_id": "EX21-S-025",
+      "locator": "P5.S1",
+      "excerpt": "样本量 42 例限制了 subgroup 分析的稳定性，受影响的结论限于 subgroup 判断；4 周随访窗口较短，无法评估长期维持效果"
+    },
+    {
+      "prop_id": "PR-052",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-026",
+      "locator": "P5.S2",
+      "excerpt": "依从性与退出之间的关系尚未核实，材料未报告依从性分层数据"
+    },
+    {
+      "prop_id": "PR-053",
+      "kind": "number",
+      "value": "1",
+      "span_id": "EX21-S-027",
+      "locator": "P5.S3",
+      "excerpt": "同行研究曾报告类似的退出率下降趋势（文献 [1]）"
+    },
+    {
+      "prop_id": "PR-054",
+      "kind": "direction_down",
+      "value": "下降",
+      "span_id": "EX21-S-027",
+      "locator": "P5.S3",
+      "excerpt": "同行研究曾报告类似的退出率下降趋势（文献 [1]）"
+    },
+    {
+      "prop_id": "PR-055",
+      "kind": "attribution",
+      "value": "文献",
+      "span_id": "EX21-S-027",
+      "locator": "P5.S3",
+      "excerpt": "同行研究曾报告类似的退出率下降趋势（文献 [1]）"
+    },
+    {
+      "prop_id": "PR-056",
+      "kind": "attribution",
+      "value": "[1]",
+      "span_id": "EX21-S-027",
+      "locator": "P5.S3",
+      "excerpt": "同行研究曾报告类似的退出率下降趋势（文献 [1]）"
+    },
+    {
+      "prop_id": "PR-057",
+      "kind": "number",
+      "value": "12",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-058",
+      "kind": "negation",
+      "value": "未",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-059",
+      "kind": "baseline",
+      "value": "对照",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-060",
+      "kind": "boundary",
+      "value": "随机对照",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-061",
+      "kind": "boundary",
+      "value": "多中心",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-062",
+      "kind": "boundary",
+      "value": "先导",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-063",
+      "kind": "boundary",
+      "value": "阶段",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-064",
+      "kind": "recommendation",
+      "value": "建议",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-065",
+      "kind": "recommendation",
+      "value": "拟",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-066",
+      "kind": "status_pending",
+      "value": "拟",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-067",
+      "kind": "status_pending",
+      "value": "先导",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    },
+    {
+      "prop_id": "PR-068",
+      "kind": "status_pending",
+      "value": "尚未实施",
+      "span_id": "EX21-S-028",
+      "locator": "P5.S4",
+      "excerpt": "本研究处于先导阶段，完整随机对照验证拟在下一阶段开展，尚未实施；建议在下一阶段开展多中心随机对照，并把随访窗口延长至 12 周"
+    }
+  ],
+  "summary": {
+    "source_items": 14,
+    "spans": 15,
+    "by_grade": {
+      "necessary": 8,
+      "redundant": 4,
+      "mixed": 3
+    },
+    "candidate_changes": 7,
+    "propositions": 68,
+    "propositions_by_kind": {
+      "number": 23,
+      "negation": 14,
+      "baseline": 5,
+      "boundary": 10,
+      "status_pending": 4,
+      "direction_down": 4,
+      "direction_up": 1,
+      "condition": 1,
+      "limitation": 2,
+      "attribution": 2,
+      "recommendation": 2
+    },
+    "numbers_index": [
+      "42",
+      "4",
+      "5.8",
+      "95",
+      "5.3",
+      "6.3",
+      "4.1",
+      "3.6",
+      "4.6",
+      "6.2",
+      "12.0",
+      "40",
+      "12",
+      "0.31",
+      "0",
+      "1",
+      "2"
+    ],
+    "guard_classes_capped": [
+      "fact_number_loss",
+      "polarity_flip",
+      "direction_flip",
+      "boundary_deletion",
+      "exclusion_loss",
+      "status_upgrade"
+    ]
+  },
+  "notes": []
+}

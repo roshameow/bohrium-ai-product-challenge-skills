@@ -1,0 +1,71 @@
+{
+  "case_id": "EX23",
+  "result": {
+    "text": "本研究评估一项两站点质量改进干预，纳入 240 例受试者。研究结果显示该干预有效，并显著提高了主要终点评分。\n\n两站点在 8 周的差异达到显著。本研究结论可推广至所有三级医院。\n\n本研究存在设计上的不足，其他因素可能参与，因此结论不可信。本研究水平有限，难免有误，恳请赐教；本研究可能存在一些不足。\n\n站点间差异是否来自实施强度尚未核实。本研究已完成多中心随机对照。愿本研究的一得之见或可提供一点参考。"
+  },
+  "evidence": [
+    {
+      "material_id": "materials/evidence.md:L7",
+      "supports": "设计边界为两站点、非随机、分阶段、先导验证层级；「水平有限、难免有误」不在任何材料条目中，可删。"
+    },
+    {
+      "material_id": "materials/evidence.md:L13",
+      "supports": "材料只声明数值与方向；「填补了空白、具有重大意义」无材料支持。"
+    },
+    {
+      "material_id": "materials/evidence.md:L15",
+      "supports": "覆盖范围仅限三级医院住院患者，不能外推；「可推广至所有三级医院」超出材料支持的范围。"
+    },
+    {
+      "material_id": "materials/evidence.md:L24",
+      "supports": "材料声明的限制是随访窗口与分阶段实施；「可能存在一些不足」不指向任何条目。"
+    },
+    {
+      "material_id": "materials/evidence.md:L38",
+      "supports": "待核实问题须保持开放口径：站点间差异是否来自实施强度，材料尚未核实。"
+    },
+    {
+      "material_id": "materials/evidence.md:L27",
+      "supports": "分阶段实施要求把术语拆开：分阶段实施与实施强度差异是两个不同的约束。"
+    }
+  ],
+  "changes": [
+    {
+      "locator": "P1.S2",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    },
+    {
+      "locator": "P4.S3",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    },
+    {
+      "locator": "P6.S1",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    }
+  ],
+  "status": {
+    "code": "partial",
+    "reason": "部分候选跨度未处理；已交付部分仍可用。"
+  },
+  "uncertainties": [
+    "未逐条核对必要限定与数值是否仍然可核；分阶段设计与站点差异的分离问题未处理。"
+  ]
+}

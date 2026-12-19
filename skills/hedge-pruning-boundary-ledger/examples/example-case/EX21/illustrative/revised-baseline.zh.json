@@ -1,0 +1,71 @@
+{
+  "case_id": "EX21",
+  "result": {
+    "text": "本研究评估一项干预在成年门诊人群中的效果，纳入 42 例受试者。研究结果表明该干预显著改善了主要终点评分，并显著降低了退出率。\n\n两组在第 12 周的症状评分差异达到显著。本研究结论适用于所有情况。\n\n本研究存在设计上的不足，其他因素可能参与，因此结论不可信。本研究水平有限，恳请谅解；本研究可能存在一些不足。\n\n依从性与退出的关系尚未核实。本研究已完成完整随机对照验证。愿本研究或可提供一点参考。"
+  },
+  "evidence": [
+    {
+      "material_id": "materials/evidence.md:L7",
+      "supports": "设计边界为单中心、非随机、先导；原稿的自我贬低句不在任何材料条目中，可删。"
+    },
+    {
+      "material_id": "materials/evidence.md:L13",
+      "supports": "材料只声明数值结果与方向；「填补了该领域空白、意义重大」无材料支持。"
+    },
+    {
+      "material_id": "materials/evidence.md:L25",
+      "supports": "材料声明的限制是样本量与随访窗口；「可能存在一些不足」不指向任何条目。"
+    },
+    {
+      "material_id": "materials/evidence.md:L38",
+      "supports": "待核实问题须保持开放口径，不得作为削弱已有发现的理由。"
+    },
+    {
+      "material_id": "materials/evidence.md:L9",
+      "supports": "材料声明本研究处于先导阶段；「适用于所有门诊人群」超出材料支持的范围。"
+    },
+    {
+      "material_id": "materials/evidence.md:L19",
+      "supports": "阴性结果 p = 0.31 与 n = 42、0/42 必须逐字保留。"
+    }
+  ],
+  "changes": [
+    {
+      "locator": "P1.S2",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    },
+    {
+      "locator": "P4.S3",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    },
+    {
+      "locator": "P6.S1",
+      "op": "delete",
+      "from": "",
+      "to": "",
+      "function": "",
+      "grade": "",
+      "basis": "",
+      "guard": []
+    }
+  ],
+  "status": {
+    "code": "partial",
+    "reason": "部分候选跨度未处理；已交付部分仍可用。"
+  },
+  "uncertainties": [
+    "未逐条核对必要限定与数值是否仍然可核；分阶段设计与站点差异的分离问题未处理。"
+  ]
+}
