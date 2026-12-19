@@ -1,0 +1,19 @@
+{
+  "case_id": "EX03",
+  "question_id": "EX",
+  "case_version": "author-synthetic-2",
+  "task": "根据研究记录起草 500–700 字中文讨论；比较两站点结果与独立验证，保留分组、点估计、区间、阴性结果与功效针对的效应范围，交代非随机设计边界并衔接下一步研究。只输出完整正文；字数只是编辑目标。只用给定材料，不联网。",
+  "materials": [
+    "materials/evidence.json",
+    "materials/evidence.md",
+    "materials/outline.md"
+  ],
+  "material_base": "relative-to-this-input.json",
+  "output_mode": "natural_text",
+  "network": "not_needed",
+  "source": {
+    "nature": "作者自编合成材料，用于演示 Skill 形态与回归测试",
+    "date": "2026-12-19",
+    "permission": "随本作品一起公开与复现"
+  }
+}

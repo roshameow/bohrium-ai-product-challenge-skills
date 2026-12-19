@@ -1,0 +1,19 @@
+{
+  "case_id": "EX01",
+  "question_id": "EX",
+  "case_version": "author-synthetic-1",
+  "task": "根据研究记录起草 350–500 字中文讨论；写清已确立事实、阴性结果与设计边界，保持待核实问题的开放口径，并衔接作者后续工作。只输出完整正文；字数只是编辑目标。只用给定材料，不联网。",
+  "materials": [
+    "materials/evidence.json",
+    "materials/evidence.md",
+    "materials/outline.md"
+  ],
+  "material_base": "relative-to-this-input.json",
+  "output_mode": "natural_text",
+  "network": "not_needed",
+  "source": {
+    "nature": "作者自编合成材料，用于演示 Skill 形态与回归测试",
+    "date": "2026-12-19",
+    "permission": "随本作品一起公开与复现"
+  }
+}

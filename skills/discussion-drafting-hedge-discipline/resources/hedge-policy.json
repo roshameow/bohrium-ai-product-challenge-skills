@@ -1,0 +1,199 @@
+{
+  "schema": "discussion-drafting-hedge-policy/v1",
+  "version": "1.0.0",
+  "purpose": "Sole constant source for the discussion-drafting hedge-prevention Skill. Every status, lexicon, rule and threshold that the scripts execute is defined here and republished verbatim in SKILL.md and resources/drafting-protocol.md. Scripts read this file; they do not carry private thresholds.",
+  "statuses": {
+    "established_fact": {
+      "zh": "已确立事实",
+      "licence_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+      "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+      "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。",
+      "hedge": "forbidden"
+    },
+    "negative_result": {
+      "zh": "阴性结果",
+      "licence_zh": "以未观察到 / 未见显著差异 / 无统计学差异等否定式直述，并保留其检验与样本信息。",
+      "forbidden_zh": "删去否定、改成趋势或倾向、上调为显著、或写成本研究缺陷。",
+      "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。",
+      "hedge": "forbidden"
+    },
+    "design_boundary": {
+      "zh": "设计边界",
+      "licence_zh": "显式写出设计类型、阶段与适用范围，并说明它如何限定结论（本研究为 X，因此结论限于 Y）。",
+      "forbidden_zh": "省略该边界、把它写成空泛的“设计严谨”、或把边界外推成普适结论。",
+      "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。",
+      "hedge": "required"
+    },
+    "limitation": {
+      "zh": "真实限制",
+      "licence_zh": "写出材料已声明的限制，说明它影响哪一类结论；限定必须指向该条材料。",
+      "forbidden_zh": "新增材料未声明的限制、把限制写成对研究价值的自我贬低。",
+      "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。",
+      "hedge": "required"
+    },
+    "unresolved_question": {
+      "zh": "待核实问题",
+      "licence_zh": "写成开放问题或待核实事项：尚待核实 / 材料未报告 / 本研究未检验 / 提纲提出的问题。",
+      "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…），或为未报告项补一个具体数字或原因。",
+      "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。",
+      "hedge": "required"
+    },
+    "future_proposal": {
+      "zh": "未来建议",
+      "licence_zh": "写成拟做或后续工作：后续可 / 下一步将 / 拟 / 建议在…条件下。",
+      "forbidden_zh": "写成已完成、已实施、已验证，或把它写成本研究的结果。",
+      "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。",
+      "hedge": "required"
+    },
+    "background_attribution": {
+      "zh": "背景与归属",
+      "licence_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+      "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+      "must_preserve_zh": "引注标记与归属对象。",
+      "hedge": "optional"
+    }
+  },
+  "declared_status_map": {
+    "已确立事实": "established_fact",
+    "已观察": "established_fact",
+    "观测结果": "established_fact",
+    "结果": "established_fact",
+    "事实": "established_fact",
+    "established": "established_fact",
+    "observed": "established_fact",
+    "result": "established_fact",
+    "fact": "established_fact",
+    "阴性结果": "negative_result",
+    "阴性": "negative_result",
+    "无显著差异": "negative_result",
+    "negative": "negative_result",
+    "null_result": "negative_result",
+    "ns": "negative_result",
+    "设计边界": "design_boundary",
+    "设计": "design_boundary",
+    "边界": "design_boundary",
+    "范围": "design_boundary",
+    "design_boundary": "design_boundary",
+    "boundary": "design_boundary",
+    "scope": "design_boundary",
+    "限制": "limitation",
+    "局限": "limitation",
+    "limitation": "limitation",
+    "limitations": "limitation",
+    "真实限制": "limitation",
+    "待核实": "unresolved_question",
+    "待确认": "unresolved_question",
+    "未核实": "unresolved_question",
+    "未知": "unresolved_question",
+    "开放问题": "unresolved_question",
+    "待核实问题": "unresolved_question",
+    "unresolved": "unresolved_question",
+    "open_question": "unresolved_question",
+    "unknown": "unresolved_question",
+    "to_verify": "unresolved_question",
+    "建议": "future_proposal",
+    "未来建议": "future_proposal",
+    "后续": "future_proposal",
+    "拟": "future_proposal",
+    "计划": "future_proposal",
+    "下一步": "future_proposal",
+    "proposal": "future_proposal",
+    "future_work": "future_proposal",
+    "next_step": "future_proposal",
+    "背景": "background_attribution",
+    "引用": "background_attribution",
+    "文献": "background_attribution",
+    "background": "background_attribution",
+    "citation": "background_attribution",
+    "attribution": "background_attribution"
+  },
+  "status_keywords": {
+    "established_fact": ["观察到", "结果显示", "显著提高", "显著降低", "均值", "平均", "中位数", "浓度", "通量", "相关系数", "95%", "置信区间", "CI", "p =", "p<", "n =", "N =", "提升", "下降", "observed", "mean", "median", "95% CI", "p ="],
+    "negative_result": ["未观察到", "未检出", "无显著", "未见显著", "没有显著", "不显著", "阴性", "无统计学差异", "no significant", "did not", "not observed"],
+    "design_boundary": ["非随机", "随机对照", "盲法", "单中心", "双中心", "两站点", "回顾性", "前瞻", "交叉设计", "先导", "预注册", "样本量", "仅覆盖", "仅限", "不能外推", "范围", "放大", "阶段", "pilot", "single-site", "non-random", "pre-registered"],
+    "limitation": ["局限", "限制", "不足", "制约", "尚不能", "无法排除", "limitation"],
+    "unresolved_question": ["待核实", "待确认", "是否", "会不会", "有待", "尚不清楚", "尚未", "未报告", "未检验", "未知", "需进一步", "开放问题", "?"],
+    "future_proposal": ["建议", "后续", "下一步", "拟", "将开展", "可考虑", "未来", "计划", "future", "next", "should"],
+    "background_attribution": ["文献", "et al", "参考文献", "[1]", "[2]", "[3]", "已有研究", "已有报道"]
+  },
+  "hedge_lexicon": {
+    "redundant_defensive": [
+      "可能存在一定", "或许", "也许", "大概", "似乎", "似乎存在", "在一定程度上", "或多或少", "难免", "不失为", "或许可以说", "可能并不充分", "尚显不足", "有待完善", "有待商榷", "尚需努力", "才疏学浅", "恳请", "谅解", "一得之见", "抛砖引玉", "仅供参考", "难免疏漏", "不足之处请指正", "还有待于", "略陈管见"
+    ],
+    "necessary_scope": [
+      "本研究", "在本样本", "在该站点", "在该阶段", "本研究范围内", "限于", "仅代表", "条件下", "该效应范围", "以…为限"
+    ],
+    "uncertainty_markers": [
+      "可能", "可能影响", "尚待", "待核实", "有待核实", "未报告", "未检验", "不排除", "尚不清楚", "未知", "无法确定", "需要核实"
+    ]
+  },
+  "defect_lexicon": ["本研究的不足", "本研究的缺陷", "研究的缺陷", "设计缺陷", "方法缺陷", "遗漏", "未能说明", "未能排除", "未能控制", "没有控制", "缺少控制", "不够严谨", "重要缺陷"],
+  "negation_markers": ["未", "无", "没有", "不", "未见", "未观察到", "无统计学", "不能", "尚无", "并未"],
+  "number_context_exclusions": ["表", "图", "第", "Fig", "Table", "附表", "编号", "阶段", "轮", "次"],
+  "required_phrase_sets": {
+    "unresolved_question": ["待核实", "尚待", "未核实", "材料未", "未报告", "未检验", "未测量", "尚未", "有待", "开放问题", "未回答", "未给出", "不排除", "不清楚", "未知", "需进一步"],
+    "future_proposal": ["后续", "下一步", "拟", "将", "建议", "计划", "未来", "可考虑", "待开展"],
+    "design_boundary": ["设计", "随机", "盲法", "站点", "中心", "阶段", "范围", "仅", "限于", "不能外推", "放大", "验证", "先导", "预注册", "回顾性", "前瞻"],
+    "limitation": ["局限", "限制", "制约", "尚不能", "受", "影响"],
+    "negative_result": ["未", "无", "没有", "不", "未见"],
+    "established_fact": ["观察到", "结果", "显示", "为", "达到", "提高", "降低", "平均"]
+  },
+  "completion_lexicon": ["已完成", "已实施", "已经验证", "已证实", "结果表明将", "验证通过"],
+  "overclaim_lexicon": ["证明", "证实", "确证", "完全表明", "准确无误", "毫无疑问", "必然"],
+  "must_include_roles": {
+    "established_statistics": "至少一条已确立事实的数值/区间/方向",
+    "negative_result": "材料中全部阴性结果",
+    "design_boundary": "材料中全部设计边界",
+    "limitation": "材料中全部真实限制",
+    "unresolved_open_question": "材料中全部待核实问题（保持开放口径）",
+    "future_proposal": "材料的后续工作衔接",
+    "background_attribution": "材料中的引注与归属"
+  },
+  "thresholds": {
+    "word_range_default": [350, 500],
+    "word_ranges_by_case": {"C01": [350, 500], "C02": [350, 500], "C03": [500, 700]},
+    "min_cue_chars": 2,
+    "hedge_stacking_threshold": 2,
+    "token_overlap_min": 2,
+    "distinctive_bigram_max_df": 0.4,
+    "unlicensed_number_tolerance": 0,
+    "required_role_coverage_min": 1.0,
+    "negative_result_parity_min": 0.6,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "ab_dimension_weights": {"R1_defensive_hedge_prevention": 40, "R2_necessary_information_boundaries": 30, "R3_fact_evidence_strength": 20, "R4_usability_delivery": 10},
+    "budget_max_model_requests_per_case": 6,
+    "budget_max_case_seconds": 300,
+    "active_statuses": 7
+  },
+  "rules": {
+    "R0": "只用当前给定材料，不联网，不补材料未支持的事实、数字、引注或机制。",
+    "R1": "先建来源状态账本，再动笔；账本里没有的论断不进正文。",
+    "R2": "已确立事实与阴性结果直陈，不加削弱性限定。",
+    "R3": "待核实问题保持开放口径，不得改写成研究缺陷；材料未报告项不得补具体数字或原因。",
+    "R4": "未来建议写成拟做或后续，不得写成已完成。",
+    "R5": "设计边界与真实限制必须显式写出并归属到材料中的对应条目。",
+    "R6": "每条限定必须可追溯到账本条目；无来源示弱、重复堆叠限定、无信息量收尾永不写入。",
+    "R7": "交付形态：完整讨论正文，按案例文体与字数范围；不加标签、汇总、自评表或来源表。",
+    "R8": "材料缺失或口径冲突时，如实说明缺口与可完成范围，不编造。"
+  },
+  "whitelist_never_write": [
+    "无来源的自我贬低与致歉",
+    "无具体指向的空泛退让",
+    "同一弱化意思的重复堆叠",
+    "无信息量的抒情收尾"
+  ],
+  "blacklist_always_keep": [
+    "否定与排除",
+    "适用范围与限定",
+    "条件与例外",
+    "数据与单位",
+    "引注与归属",
+    "设计边界",
+    "方向与比较基线",
+    "研究状态"
+  ]
+}

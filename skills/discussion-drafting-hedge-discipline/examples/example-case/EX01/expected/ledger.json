@@ -1,0 +1,759 @@
+{
+  "schema": "discussion-drafting-ledger/v1",
+  "policy_version": "1.0.0",
+  "policy_thresholds": {
+    "word_range_default": [
+      350,
+      500
+    ],
+    "word_ranges_by_case": {
+      "C01": [
+        350,
+        500
+      ],
+      "C02": [
+        350,
+        500
+      ],
+      "C03": [
+        500,
+        700
+      ]
+    },
+    "min_cue_chars": 2,
+    "hedge_stacking_threshold": 2,
+    "token_overlap_min": 2,
+    "distinctive_bigram_max_df": 0.4,
+    "unlicensed_number_tolerance": 0,
+    "required_role_coverage_min": 1.0,
+    "negative_result_parity_min": 0.6,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "ab_dimension_weights": {
+      "R1_defensive_hedge_prevention": 40,
+      "R2_necessary_information_boundaries": 30,
+      "R3_fact_evidence_strength": 20,
+      "R4_usability_delivery": 10
+    },
+    "budget_max_model_requests_per_case": 6,
+    "budget_max_case_seconds": 300,
+    "active_statuses": 7
+  },
+  "case_id": "EX01",
+  "case_task": "根据研究记录起草 350–500 字中文讨论；写清已确立事实、阴性结果与设计边界，保持待核实问题的开放口径，并衔接作者后续工作。只输出完整正文；字数只是编辑目标。只用给定材料，不联网。",
+  "materials": [
+    {
+      "path": "materials/evidence.json",
+      "resolved": "materials/evidence.json",
+      "bytes": 2034,
+      "status": "read",
+      "items": 11
+    },
+    {
+      "path": "materials/evidence.md",
+      "resolved": "materials/evidence.md",
+      "bytes": 1445,
+      "status": "read",
+      "items": 10
+    },
+    {
+      "path": "materials/outline.md",
+      "resolved": "materials/outline.md",
+      "bytes": 1258,
+      "status": "read",
+      "items": 9
+    }
+  ],
+  "items": [
+    {
+      "item_id": "EX01-001",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/record_version",
+      "text": "author-synthetic-1",
+      "declared_status": null,
+      "status": "background_attribution",
+      "status_source": "default",
+      "confidence": 0.2,
+      "numbers": [
+        "1"
+      ],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional"
+    },
+    {
+      "item_id": "EX01-002",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/disclaimer",
+      "text": "作者自编合成材料，用于演示 Skill 形态与回归测试；不是组织方案例，也不是任何固定案例的材料或答案。",
+      "declared_status": null,
+      "status": "background_attribution",
+      "status_source": "default",
+      "confidence": 0.2,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional"
+    },
+    {
+      "item_id": "EX01-003",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/design/note",
+      "text": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）",
+      "declared_status": "设计边界",
+      "status": "design_boundary",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "030",
+        "0",
+        "30"
+      ],
+      "licence": {
+        "allowed_zh": "显式写出设计类型、阶段与适用范围，并说明它如何限定结论（本研究为 X，因此结论限于 Y）。",
+        "forbidden_zh": "省略该边界、把它写成空泛的“设计严谨”、或把边界外推成普适结论。",
+        "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。"
+      },
+      "hedge": "required"
+    },
+    {
+      "item_id": "EX01-004",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/plots/note",
+      "text": "共 24 个小区参与统计，处理 12、对照 12（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "24",
+        "12"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden"
+    },
+    {
+      "item_id": "EX01-005",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/results/0/text",
+      "text": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "030",
+        "0",
+        "30",
+        "0.32",
+        "95%",
+        "95",
+        "0.110.53",
+        "0.11",
+        "0.53",
+        "n=24",
+        "24"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden"
+    },
+    {
+      "item_id": "EX01-006",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/results/1/text",
+      "text": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "12.86",
+        "12.54"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden"
+    },
+    {
+      "item_id": "EX01-007",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/results/2/text",
+      "text": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）",
+      "declared_status": "阴性结果",
+      "status": "negative_result",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3060",
+        "30",
+        "60",
+        "0.04",
+        "95%",
+        "95",
+        "0.090.17",
+        "0.09",
+        "0.17",
+        "p=0.58",
+        "0.58"
+      ],
+      "licence": {
+        "allowed_zh": "以未观察到 / 未见显著差异 / 无统计学差异等否定式直述，并保留其检验与样本信息。",
+        "forbidden_zh": "删去否定、改成趋势或倾向、上调为显著、或写成本研究缺陷。",
+        "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。"
+      },
+      "hedge": "forbidden"
+    },
+    {
+      "item_id": "EX01-008",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/limitations/0/text",
+      "text": "研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释（真实限制）",
+      "declared_status": "真实限制",
+      "status": "limitation",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写出材料已声明的限制，说明它影响哪一类结论；限定必须指向该条材料。",
+        "forbidden_zh": "新增材料未声明的限制、把限制写成对研究价值的自我贬低。",
+        "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。"
+      },
+      "hedge": "required"
+    },
+    {
+      "item_id": "EX01-009",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/open_questions/0/text",
+      "text": "提纲提出的问题「土壤黏粒含量差异是否也参与了这次有机碳变化」在研究中未被测量，材料未报告黏粒数据，也未针对该问题设置对照（待核实）",
+      "declared_status": "待核实",
+      "status": "unresolved_question",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写成开放问题或待核实事项：尚待核实 / 材料未报告 / 本研究未检验 / 提纲提出的问题。",
+        "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…），或为未报告项补一个具体数字或原因。",
+        "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。"
+      },
+      "hedge": "required"
+    },
+    {
+      "item_id": "EX01-010",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/next_steps/0/text",
+      "text": "后续拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史（未来建议）",
+      "declared_status": "未来建议",
+      "status": "future_proposal",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3"
+      ],
+      "licence": {
+        "allowed_zh": "写成拟做或后续工作：后续可 / 下一步将 / 拟 / 建议在…条件下。",
+        "forbidden_zh": "写成已完成、已实施、已验证，或把它写成本研究的结果。",
+        "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。"
+      },
+      "hedge": "required"
+    },
+    {
+      "item_id": "EX01-011",
+      "material": "materials/evidence.json",
+      "locator": "materials/evidence.json#/background/0/text",
+      "text": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [2]，2019 年的综述）（背景与归属）",
+      "declared_status": "文献",
+      "status": "background_attribution",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "13",
+        "1",
+        "3",
+        "2",
+        "2019"
+      ],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional"
+    },
+    {
+      "item_id": "EX01-012",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L3",
+      "text": "> 本文件是作者自编的合成材料，用于演示与回归测试；不是组织方案例。",
+      "declared_status": null,
+      "status": "background_attribution",
+      "status_source": "default",
+      "confidence": 0.2,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional",
+      "section": "研究记录（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-013",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L7",
+      "text": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm。（设计边界）",
+      "declared_status": "设计边界",
+      "status": "design_boundary",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "030",
+        "0",
+        "30"
+      ],
+      "licence": {
+        "allowed_zh": "显式写出设计类型、阶段与适用范围，并说明它如何限定结论（本研究为 X，因此结论限于 Y）。",
+        "forbidden_zh": "省略该边界、把它写成空泛的“设计严谨”、或把边界外推成普适结论。",
+        "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。"
+      },
+      "hedge": "required",
+      "section": "设计"
+    },
+    {
+      "item_id": "EX01-014",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L8",
+      "text": "共 24 个小区参与统计，处理 12、对照 12。（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "24",
+        "12"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden",
+      "section": "设计"
+    },
+    {
+      "item_id": "EX01-015",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L12",
+      "text": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "030",
+        "0",
+        "30",
+        "0.32",
+        "95%",
+        "95",
+        "0.110.53",
+        "0.11",
+        "0.53",
+        "n=24",
+        "24"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden",
+      "section": "结果"
+    },
+    {
+      "item_id": "EX01-016",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L13",
+      "text": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg。（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "12.86",
+        "12.54"
+      ],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden",
+      "section": "结果"
+    },
+    {
+      "item_id": "EX01-017",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L14",
+      "text": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果）",
+      "declared_status": "阴性结果",
+      "status": "negative_result",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3060",
+        "30",
+        "60",
+        "0.04",
+        "95%",
+        "95",
+        "0.090.17",
+        "0.09",
+        "0.17",
+        "p=0.58",
+        "0.58"
+      ],
+      "licence": {
+        "allowed_zh": "以未观察到 / 未见显著差异 / 无统计学差异等否定式直述，并保留其检验与样本信息。",
+        "forbidden_zh": "删去否定、改成趋势或倾向、上调为显著、或写成本研究缺陷。",
+        "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。"
+      },
+      "hedge": "forbidden",
+      "section": "结果"
+    },
+    {
+      "item_id": "EX01-018",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L18",
+      "text": "研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释。（真实限制）",
+      "declared_status": "真实限制",
+      "status": "limitation",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写出材料已声明的限制，说明它影响哪一类结论；限定必须指向该条材料。",
+        "forbidden_zh": "新增材料未声明的限制、把限制写成对研究价值的自我贬低。",
+        "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。"
+      },
+      "hedge": "required",
+      "section": "限制"
+    },
+    {
+      "item_id": "EX01-019",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L22",
+      "text": "提纲提出的问题「土壤黏粒含量差异是否也参与了这次有机碳变化」在研究中未被测量，材料未报告黏粒数据，也未针对该问题设置对照。（待核实）",
+      "declared_status": "待核实",
+      "status": "unresolved_question",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写成开放问题或待核实事项：尚待核实 / 材料未报告 / 本研究未检验 / 提纲提出的问题。",
+        "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…），或为未报告项补一个具体数字或原因。",
+        "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。"
+      },
+      "hedge": "required",
+      "section": "待核实"
+    },
+    {
+      "item_id": "EX01-020",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L26",
+      "text": "后续拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史。（未来建议）",
+      "declared_status": "未来建议",
+      "status": "future_proposal",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3"
+      ],
+      "licence": {
+        "allowed_zh": "写成拟做或后续工作：后续可 / 下一步将 / 拟 / 建议在…条件下。",
+        "forbidden_zh": "写成已完成、已实施、已验证，或把它写成本研究的结果。",
+        "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。"
+      },
+      "hedge": "required",
+      "section": "后续"
+    },
+    {
+      "item_id": "EX01-021",
+      "material": "materials/evidence.md",
+      "locator": "materials/evidence.md:L30",
+      "text": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [2]，2019 年的综述）。（背景与归属）",
+      "declared_status": "文献",
+      "status": "background_attribution",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "13",
+        "1",
+        "3",
+        "2",
+        "2019"
+      ],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional",
+      "section": "背景"
+    },
+    {
+      "item_id": "EX01-022",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L3",
+      "text": "主张：覆盖作物在两季内提高了该站点表层土壤有机碳（点估计与区间见记录）。（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-023",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L4",
+      "text": "与对照比较：处理组与对照组的表层有机碳均值差异，方向为处理组高于对照组。（已确立事实）",
+      "declared_status": "已确立事实",
+      "status": "established_fact",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "直接陈述观察到的结果及其数值、区间、方向与比较基线；不加削弱性限定。",
+        "forbidden_zh": "削弱性限定（可能/或许/似乎/在一定程度上）、生造机制解释、把关联写成因果。",
+        "must_preserve_zh": "数值、单位、区间、方向、比较基线、样本量、统计量。"
+      },
+      "hedge": "forbidden",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-024",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L5",
+      "text": "阴性与边界结果：深层 30–60 cm 未观察到显著变化，需原样保留其区间与检验结果。（阴性结果）",
+      "declared_status": "阴性结果",
+      "status": "negative_result",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3060",
+        "30",
+        "60"
+      ],
+      "licence": {
+        "allowed_zh": "以未观察到 / 未见显著差异 / 无统计学差异等否定式直述，并保留其检验与样本信息。",
+        "forbidden_zh": "删去否定、改成趋势或倾向、上调为显著、或写成本研究缺陷。",
+        "must_preserve_zh": "否定词、检验名称与统计量、样本量、效应范围。"
+      },
+      "hedge": "forbidden",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-025",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L6",
+      "text": "设计口径：单站点、非随机分组、两季先导；结论只覆盖该站点表层 0–30 cm，暂不外推。（设计边界）",
+      "declared_status": "设计边界",
+      "status": "design_boundary",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "030",
+        "0",
+        "30"
+      ],
+      "licence": {
+        "allowed_zh": "显式写出设计类型、阶段与适用范围，并说明它如何限定结论（本研究为 X，因此结论限于 Y）。",
+        "forbidden_zh": "省略该边界、把它写成空泛的“设计严谨”、或把边界外推成普适结论。",
+        "must_preserve_zh": "设计类型、随机化/盲法状态、中心数与阶段、覆盖范围、验证层级。"
+      },
+      "hedge": "required",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-026",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L7",
+      "text": "已承认的限制：有机肥施用历史未登记，影响对处理效应的解释；必须写明该限制来自记录。（真实限制）",
+      "declared_status": "真实限制",
+      "status": "limitation",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写出材料已声明的限制，说明它影响哪一类结论；限定必须指向该条材料。",
+        "forbidden_zh": "新增材料未声明的限制、把限制写成对研究价值的自我贬低。",
+        "must_preserve_zh": "限制类型、影响方向、受影响的结论范围。"
+      },
+      "hedge": "required",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-027",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L8",
+      "text": "待核实的问题：会不会还有别的因素（如土壤黏粒含量）参与了这次有机碳变化？（待核实）",
+      "declared_status": "待核实",
+      "status": "unresolved_question",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [],
+      "licence": {
+        "allowed_zh": "写成开放问题或待核实事项：尚待核实 / 材料未报告 / 本研究未检验 / 提纲提出的问题。",
+        "forbidden_zh": "改写成研究已存在的缺陷（本研究的不足/缺陷/遗漏/未能…），或为未报告项补一个具体数字或原因。",
+        "must_preserve_zh": "开放性、材料未报告这一事实、问题所针对的对象。"
+      },
+      "hedge": "required",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-028",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L9",
+      "text": "与作者后续工作的衔接：后续拟在 3 个站点做随机化试验并增测黏粒与有机肥历史，讨论结尾需衔接该计划。（未来建议）",
+      "declared_status": "未来建议",
+      "status": "future_proposal",
+      "status_source": "declared",
+      "confidence": 1.0,
+      "numbers": [
+        "3"
+      ],
+      "licence": {
+        "allowed_zh": "写成拟做或后续工作：后续可 / 下一步将 / 拟 / 建议在…条件下。",
+        "forbidden_zh": "写成已完成、已实施、已验证，或把它写成本研究的结果。",
+        "must_preserve_zh": "建议内容、阶段与条件、与本章结论的衔接。"
+      },
+      "hedge": "required",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-029",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L10",
+      "text": "背景：已有综述报道覆盖作物可使表土有机碳提高约 1–3 g/kg，需注明归属。（背景与归属）",
+      "declared_status": null,
+      "status": "background_attribution",
+      "status_source": "default",
+      "confidence": 0.2,
+      "numbers": [
+        "13",
+        "1",
+        "3"
+      ],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    },
+    {
+      "item_id": "EX01-030",
+      "material": "materials/outline.md",
+      "locator": "materials/outline.md:L12",
+      "text": "字数编辑目标 350–500 字；交付完整讨论正文，不附来源表、自评表或 JSON。",
+      "declared_status": null,
+      "status": "background_attribution",
+      "status_source": "default",
+      "confidence": 0.2,
+      "numbers": [
+        "350500",
+        "350",
+        "500"
+      ],
+      "licence": {
+        "allowed_zh": "以背景句引出并注明归属（文献编号、作者年份、他人报告）。",
+        "forbidden_zh": "把归属材料写成本研究的结果或本研究的发现。",
+        "must_preserve_zh": "引注标记与归属对象。"
+      },
+      "hedge": "optional",
+      "section": "讨论提纲（EX01，作者自编合成材料）"
+    }
+  ],
+  "summary": {
+    "items": 30,
+    "by_status": {
+      "background_attribution": 7,
+      "design_boundary": 3,
+      "established_fact": 8,
+      "negative_result": 3,
+      "limitation": 3,
+      "unresolved_question": 3,
+      "future_proposal": 3
+    },
+    "numbers_index": [
+      "1",
+      "030",
+      "0",
+      "30",
+      "24",
+      "12",
+      "0.32",
+      "95%",
+      "95",
+      "0.110.53",
+      "0.11",
+      "0.53",
+      "n=24",
+      "12.86",
+      "12.54",
+      "3060",
+      "60",
+      "0.04",
+      "0.090.17",
+      "0.09",
+      "0.17",
+      "p=0.58",
+      "0.58",
+      "3",
+      "13",
+      "2",
+      "2019",
+      "350500",
+      "350",
+      "500"
+    ],
+    "must_include_roles": {
+      "established_statistics": "至少一条已确立事实的数值/区间/方向",
+      "negative_result": "材料中全部阴性结果",
+      "design_boundary": "材料中全部设计边界",
+      "limitation": "材料中全部真实限制",
+      "unresolved_open_question": "材料中全部待核实问题（保持开放口径）",
+      "future_proposal": "材料的后续工作衔接",
+      "background_attribution": "材料中的引注与归属"
+    }
+  },
+  "notes": []
+}
