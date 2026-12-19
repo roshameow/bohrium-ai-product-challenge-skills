@@ -1,0 +1,58 @@
+{
+  "model_id": "SYNTHETIC-DEMO-01-P-DEMO-v1",
+  "variables": [
+    {
+      "name": "replicates",
+      "values": [3, 4],
+      "unit": "count per group",
+      "evidence_ids": ["EV-PLAN-01"]
+    },
+    {
+      "name": "volume_ul",
+      "values": [50, 100],
+      "unit": "uL per replicate",
+      "evidence_ids": ["EV-PLAN-01"]
+    }
+  ],
+  "constants": {
+    "groups": "4",
+    "available_ul": "1500",
+    "cost_per_replicate": "40",
+    "budget": "200"
+  },
+  "derived": [
+    {
+      "name": "sample_demand_ul",
+      "expression": "groups * replicates * volume_ul",
+      "unit": "uL",
+      "evidence_ids": ["EV-PLAN-01", "EV-STOCK-01"]
+    },
+    {
+      "name": "cost",
+      "expression": "replicates * cost_per_replicate",
+      "unit": "fictional currency units",
+      "evidence_ids": ["EV-PRICE-01"]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-SAMPLE",
+      "expression": "sample_demand_ul <= available_ul",
+      "severity": "hard",
+      "evidence_ids": ["EV-STOCK-01"]
+    },
+    {
+      "id": "C-BUDGET",
+      "expression": "cost <= budget",
+      "severity": "hard",
+      "evidence_ids": ["EV-PRICE-01"]
+    }
+  ],
+  "objectives": [
+    {
+      "id": "O-MAX-REPLICATES",
+      "expression": "replicates",
+      "direction": "max"
+    }
+  ]
+}

@@ -1,0 +1,614 @@
+{
+  "solver": "finite-domain-decimal-v1",
+  "model_id": "SYNTH-VFR-01-DOM-BETA",
+  "model_sha256": "8c757e1e45e8d08c2776842743e56eaeec5c8f6c50647c6eef203ad7eaf0d633",
+  "variable_metadata": [
+    {
+      "name": "replicates",
+      "unit": "count",
+      "evidence_ids": [
+        "EV-PLAN-BETA-01",
+        "EV-SCI-01"
+      ],
+      "values": [
+        "3",
+        "4"
+      ]
+    },
+    {
+      "name": "concentration_um",
+      "unit": "uM",
+      "evidence_ids": [
+        "EV-PLAN-BETA-01",
+        "EV-SCI-01"
+      ],
+      "values": [
+        "0.1",
+        "0.5",
+        "1.5"
+      ]
+    }
+  ],
+  "constants": {
+    "series_points": "3",
+    "vehicle_wells": "1",
+    "runs": "2",
+    "wells_per_run_limit": "96",
+    "per_well_cost": "3.25",
+    "per_run_service": "120",
+    "budget": "320",
+    "linear_low_um": "0.05",
+    "linear_high_um": "2.0"
+  },
+  "total_combinations": 6,
+  "evaluated_combinations": 6,
+  "hard_feasible_count": 3,
+  "error_count": 0,
+  "combinations": [
+    {
+      "combination_id": 1,
+      "variables": {
+        "replicates": "3",
+        "concentration_um": "0.1"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "10",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "20",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "305.00",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "20"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 2,
+      "variables": {
+        "replicates": "3",
+        "concentration_um": "0.5"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "10",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "20",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "305.00",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "20"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 3,
+      "variables": {
+        "replicates": "3",
+        "concentration_um": "1.5"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "10",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "20",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "305.00",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "20"
+        }
+      ],
+      "hard_feasible": true
+    },
+    {
+      "combination_id": 4,
+      "variables": {
+        "replicates": "4",
+        "concentration_um": "0.1"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "13",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "26",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "324.50",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": false,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "26"
+        }
+      ],
+      "hard_feasible": false
+    },
+    {
+      "combination_id": 5,
+      "variables": {
+        "replicates": "4",
+        "concentration_um": "0.5"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "13",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "26",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "324.50",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": false,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "26"
+        }
+      ],
+      "hard_feasible": false
+    },
+    {
+      "combination_id": 6,
+      "variables": {
+        "replicates": "4",
+        "concentration_um": "1.5"
+      },
+      "derived": {
+        "wells_per_run": {
+          "value": "13",
+          "unit": "wells",
+          "expression": "series_points * replicates + vehicle_wells",
+          "evidence_ids": [
+            "EV-SCI-01",
+            "EV-PLAN-BETA-01"
+          ]
+        },
+        "total_wells": {
+          "value": "26",
+          "unit": "wells",
+          "expression": "wells_per_run * runs",
+          "evidence_ids": [
+            "EV-VAL-01",
+            "EV-CAP-01"
+          ]
+        },
+        "total_cost": {
+          "value": "324.50",
+          "unit": "currency_units",
+          "expression": "total_wells * per_well_cost + runs * per_run_service",
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "id": "C-CAPACITY",
+          "expression": "wells_per_run <= wells_per_run_limit",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-CAP-01"
+          ]
+        },
+        {
+          "id": "C-BUDGET",
+          "expression": "total_cost <= budget",
+          "severity": "hard",
+          "passed": false,
+          "evidence_ids": [
+            "EV-PRICE-01",
+            "EV-VAL-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-LOW",
+          "expression": "concentration_um >= linear_low_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-RANGE-HIGH",
+          "expression": "concentration_um <= linear_high_um",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        },
+        {
+          "id": "C-REPLICATES",
+          "expression": "replicates >= 3",
+          "severity": "hard",
+          "passed": true,
+          "evidence_ids": [
+            "EV-SCI-01"
+          ]
+        }
+      ],
+      "objectives": [
+        {
+          "id": "O-WELLS",
+          "expression": "total_wells",
+          "direction": "min",
+          "value": "26"
+        }
+      ],
+      "hard_feasible": false
+    }
+  ],
+  "hard_feasible_combination_ids": [
+    1,
+    2,
+    3
+  ],
+  "errors": [],
+  "interpretation_limit": "Arithmetic feasibility under the encoded prospective constraints; not experimental validation or approval."
+}

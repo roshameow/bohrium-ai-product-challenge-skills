@@ -1,0 +1,316 @@
+{
+  "case_id": "CASE_ID_FROM_INPUT",
+  "contract_id": "CONTRACT_ID_FROM_INPUT",
+  "notice": "Template only. Replace every placeholder with a computed fact or a declared case field. This skeleton is not a fixed-case answer.",
+  "result": {
+    "review_scope": {
+      "case_version": "VERSION_FROM_INPUT",
+      "contract_id": "CONTRACT_ID_FROM_INPUT",
+      "task": "TASK_TEXT_FROM_INPUT",
+      "versions_assessed": [
+        {"plan_id": "PLAN_ID", "version": "VERSION", "decision": "indeterminate"}
+      ],
+      "generation_enabled": true,
+      "revision_states": [],
+      "output_contract_interpretation": "Preserve all case-required fields; this result is additive only."
+    },
+    "coverage": {
+      "case_public_rubrics_supplied": false,
+      "rubric_ids": [],
+      "generic_checks": "resources/checklist.md F01-F16",
+      "note": "Reproduce the case's own rubric ids, labels, requirements and thresholds unchanged when it supplies them; otherwise label the generic checks supplemental.",
+      "seven_areas_covered": [
+        "hypothesis_and_variables",
+        "controls_and_readouts",
+        "equipment_materials_and_samples",
+        "time_booking_labor_and_cost",
+        "parameter_ranges_and_domains",
+        "risks_exceptions_and_fallbacks",
+        "ethics_and_safety"
+      ]
+    },
+    "source_register": [
+      {
+        "evidence_id": "EV-EXAMPLE",
+        "source_type": "scientific_source|organizer_contract|candidate_plan|derived_calculation|expert_confirmation",
+        "title": "Where the value comes from.",
+        "version": "Supplied version or date.",
+        "locator": "JSON pointer, lines, CSV row/key, or PDF page plus section/table/figure.",
+        "quote_or_value": "Exact short quote or value.",
+        "supports": ["check or calculation id"],
+        "interpretation": "A claim no broader than the source."
+      }
+    ],
+    "problem_formulation": {
+      "goal": {
+        "goal_statement": "The research goal as the case states it.",
+        "estimand": "The measurable quantity the claim rests on.",
+        "primary_comparison": "Which wells/arms are compared.",
+        "claim_scope": "What the claim may and may not cover.",
+        "evidence_ids": []
+      },
+      "variables": [
+        {
+          "name": "PARAMETER_NAME",
+          "role": "independent|dependent|controlled|nuisance|blocking",
+          "unit": "unit",
+          "values": ["declared level"],
+          "domain_source": "where the declared domain comes from",
+          "evidence_ids": []
+        }
+      ],
+      "controls": [
+        {
+          "control_id": "C-EXAMPLE",
+          "kind": "vehicle|blank|positive|negative|dose_gradient|baseline",
+          "required_by": "which source requires it",
+          "excludes": "which confounding it removes",
+          "indicator": "the 0/1 variable that carries it",
+          "evidence_ids": []
+        }
+      ],
+      "readouts": [
+        {
+          "readout_id": "RD-EXAMPLE",
+          "unit": "unit",
+          "sampling_time": "when the readout is taken",
+          "acceptance_rule": "the rule that decides success",
+          "evidence_ids": []
+        }
+      ],
+      "equipment": [
+        {
+          "equipment_id": "EQ-EXAMPLE",
+          "label": "identifier",
+          "capacity_per_run": "capacity",
+          "run_hours": "hours",
+          "availability": "available|bookable|procurement_required|outsourcable|unavailable|unknown",
+          "limits": [{"id": "C-EXAMPLE", "expression": "PARAMETER <= LIMIT", "evidence_ids": []}],
+          "evidence_ids": []
+        }
+      ],
+      "objective": [
+        {"id": "O-EXAMPLE", "expression": "DERIVED_NAME", "direction": "min|max", "unit": "unit", "evidence_ids": []}
+      ],
+      "required_validation": {
+        "required": true,
+        "runs": 1,
+        "charge_names": ["pilot_wells", "validation_cost"],
+        "charged_to": ["wells", "cost", "reader_slots", "deadline"],
+        "qc_acceptance": "the QC rule",
+        "evidence_ids": []
+      },
+      "validation_charge": {
+        "charged": true,
+        "checks": [{"name": "pilot_wells", "present": true, "strictly_positive": true}]
+      }
+    },
+    "domain": {
+      "variables": [],
+      "cartesian_size": 0
+    },
+    "generation": {
+      "rule": "the generation rule the case's own terms support",
+      "selection_order": ["higher_objective", "lower_cost", "lower_runs", "lower_candidate_index"],
+      "max_generated_versions": 3,
+      "generated_versions": [
+        {
+          "plan_id": "GEN-1",
+          "version": "g1",
+          "values": {},
+          "objective": {},
+          "schedule": {"completion": null, "slack_days": null, "verdict": "unknown"},
+          "source_candidate_id": 0,
+          "evidence_ids": []
+        }
+      ],
+      "stop_decision": {"criterion": "exhaustive enumeration completed", "exhaustive": true, "optimality_certified": true}
+    },
+    "revision": {
+      "rule": "append_new_label_never_mutate_assessed_version",
+      "change_record": [],
+      "states": [
+        {
+          "state_id": "rev1",
+          "applied_changes": [],
+          "feasible_before": 0,
+          "feasible_after": 0,
+          "scope_state": "scope_preserved|scope_narrowed|scope_closed|scope_widened|unchanged_no_feasible_set",
+          "effect_on_conclusion_scope": "what each change does to the range of conclusions the plan may support"
+        }
+      ],
+      "recommendation_after_last_state": "available|none|not_applicable"
+    },
+    "feasibility": {
+      "cartesian_size": 0,
+      "counts": {"feasible": 0, "infeasible": 0, "unknown": 0},
+      "failing_check_histogram": {},
+      "rejection_ledger_sample": [],
+      "unknown_ledger": [],
+      "interpretation_limit": "Arithmetic feasibility under the encoded prospective constraints; not experimental validation, a held booking, a vendor quote, or an approval."
+    },
+    "cost_and_time": {},
+    "sensitivity": {
+      "parameter_intervals": {},
+      "measurement_resolution": {"declared": "the case's acceptance rule", "note": "declared values only; no interpolation"}
+    },
+    "plan_assessments": [
+      {
+        "plan_id": "PLAN_ID",
+        "version": "VERSION",
+        "label": "supplied or generated",
+        "origin": "supplied_candidate_plan|generated_from_goal",
+        "revision_state": "base|rev1",
+        "case_candidate_status": "feasible|infeasible|unknown|indeterminate",
+        "decision": "feasible|conditionally_feasible|infeasible|indeterminate",
+        "hard_failures": [
+          {
+            "check_id": "C-EXAMPLE",
+            "kind": "scientific|equipment|control|material|sample|staffing|deadline|booking|cost|resource|parameter|ethics|safety",
+            "requirement": "the wording a reviewer checks",
+            "expression": "PARAMETER <= LIMIT",
+            "field": "PARAMETER",
+            "offending_value": "value",
+            "limit": "limit",
+            "slack": "unrounded slack, positive means inside the limit",
+            "unit": "unit",
+            "reason": "why this combination is rejected",
+            "evidence_ids": []
+          }
+        ],
+        "unresolved_hard_checks": [],
+        "selected_values": {},
+        "declared_claims": [],
+        "objective": {},
+        "derived_totals": {},
+        "schedule_check": {"completion": null, "slack_days": null, "verdict": "unknown", "reason": null},
+        "checks": [{"id": "C-EXAMPLE", "kind": "kind", "expression": "expr", "state": "pass|fail|unknown", "evidence_ids": []}],
+        "selection_rules": [],
+        "rubric_matrix": [
+          {"rubric_id": "R01", "label": "hard|soft", "requirement": "case wording unchanged", "area": "one of the seven areas", "state": "pass|fail|unknown"}
+        ],
+        "seven_area_review": {
+          "hypothesis_and_variables": [],
+          "controls_and_readouts": [],
+          "equipment_materials_and_samples": [],
+          "time_booking_labor_and_cost": [],
+          "parameter_ranges_and_domains": [],
+          "risks_exceptions_and_fallbacks": [],
+          "ethics_and_safety": []
+        },
+        "calculations": [
+          {"name": "DERIVED_NAME", "expression": "expr", "value": "value", "unit": "unit", "evidence_ids": []}
+        ],
+        "risks_and_exceptions": [],
+        "expert_confirmations": [],
+        "evidence_ids": []
+      }
+    ],
+    "comparison": {
+      "hard_gate_summary": [],
+      "eligible_plans": [],
+      "tie_break_application": "Only plans without a hard failure are compared, using the published selection order; a hard failure is never averaged away and a near miss is never relabelled feasible."
+    },
+    "recommended_plan": {
+      "plan_id": "GEN-1",
+      "version": "g1",
+      "origin": "generated_from_goal",
+      "decision": "conditionally_feasible",
+      "selected_parameters": {},
+      "selection_basis": "Highest-ranked feasible combination under the published selection order.",
+      "derived_totals": {},
+      "schedule_check": {},
+      "decision_scope": "Arithmetic and source feasibility under a prospective organizer term; not a booking, an approval, a vendor quote, or an experimental result.",
+      "open_conditions": []
+    },
+    "recommendation_after_revision": null,
+    "conditions_to_start": [
+      {
+        "condition_id": "CF-EXAMPLE",
+        "category": "safety|ethics|equipment_availability|expert_confirmation",
+        "question": "One bounded question that must be closed or explicitly marked not applicable.",
+        "role": "Who is qualified to answer it.",
+        "required_artifact": "Which signed, held, or released artifact closes it.",
+        "due_before": "Step id or date before which it must close.",
+        "consequence_if_unresolved": "What must not be written as an executable fact.",
+        "state": "open|requested|confirmed|not_applicable",
+        "evidence_ids": []
+      }
+    ],
+    "execution_ready_protocol": {
+      "state": "conditional|blocked",
+      "blocking_items": [],
+      "steps": [
+        {
+          "step_id": "S1",
+          "order": 1,
+          "action": "The concrete action an experimenter performs.",
+          "predecessor": null,
+          "resource": "Resource, instrument, or role this step occupies.",
+          "duration_hours": "0",
+          "owner": "Who runs the step.",
+          "gate": "Confirmation, QC, or condition that must hold before the next step.",
+          "occupies_instrument": false,
+          "evidence_ids": []
+        }
+      ],
+      "note": "Steps are ordered by their declared dependency chain and are executable only once their gated confirmation items are closed."
+    },
+    "confirmation_items": [],
+    "risks_and_exceptions": [
+      {
+        "risk_id": "RK-EXAMPLE",
+        "trigger": "What starts the failure mode.",
+        "detection": "How it is detected.",
+        "stop_or_containment": "What is stopped or contained immediately.",
+        "fallback": "The allowed alternative path, or a statement that none is pre-authorised.",
+        "reentry": "What has to hold before work resumes.",
+        "owner": "Who owns the decision.",
+        "evidence_ids": []
+      }
+    ],
+    "change_record": [
+      {
+        "change_id": "CH-EXAMPLE",
+        "state_id": "rev1",
+        "term": "which term changed",
+        "kind": "override_constant|remove_domain_value|restrict_schedule|override_limit",
+        "from": "old value",
+        "to": "new value",
+        "detail": "the applied detail",
+        "reason": "why the term changed",
+        "evidence_ids": [],
+        "effect_on_conclusion_scope": "how the range of supported conclusions changed",
+        "derived_option": true
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "evidence_id": "EV-EXAMPLE",
+      "source_type": "scientific_source|organizer_contract|candidate_plan|derived_calculation|expert_confirmation",
+      "source_path": "path from the input",
+      "source_version": "version",
+      "locator": "JSON pointer, lines, row, or PDF page/section",
+      "quote_or_value": "exact short quote or value",
+      "supports": ["check or calculation id"],
+      "interpretation": "claim no broader than the source"
+    }
+  ],
+  "status": "success|partial|cannot_determine|failed",
+  "uncertainties": [
+    {
+      "id": "U-EXAMPLE",
+      "description": "A real unresolved item.",
+      "affected_plans": [],
+      "affected_checks": [],
+      "resolution_needed": "the specific evidence or expert decision that closes it"
+    }
+  ],
+  "contract_conformance": {
+    "required_fields_from_case": ["case_id", "result", "evidence", "status", "uncertainties"],
+    "required_fields_present": [],
+    "missing": [],
+    "additive_fields_note": "Every additional field is computed from the model and the engine trace."
+  }
+}

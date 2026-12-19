@@ -1,0 +1,254 @@
+{
+  "case_id": "SYNTH-GRP-01",
+  "contract_id": "SYNTH-GRP-01-CONTRACT",
+  "notice": "FICTIONAL ILLUSTRATIVE INPUT. This file is a synthetic stand-in written to demonstrate the declared generate_and_revise_plan case shape: one scientific source, explicit organizer prospective resource/price/booking contracts, three versioned candidate plans, a finite parameter domain, the case's own 16 public rubrics, a required validation run, and two prospective term revisions. No number, role, booking, price, lot, or approval here is a real laboratory, vendor, ethics, or safety fact, and nothing here is an organizer fixed case or a prepared answer.",
+  "case_version": "synth-2026-12-grp",
+  "task": "Given a research goal, generate a plan version that can actually be scheduled: state the testable hypothesis and variables, set the required controls, keep every parameter inside the sourced scientific window and equipment range, charge the required validation run against the same capacity, budget and deadline, then revise the plan when the organizer's prospective price and booking terms change and say exactly what each revision does to the scope of the conclusion.",
+  "research_goal": {
+    "goal_statement": "Rank a fictional three-member compound series by the magnitude of its fictional luminescence response on the fictional plate reader PR-2.",
+    "estimand": "The response magnitude at the top dose, compared with the vehicle control, for each of the three fictional members.",
+    "primary_comparison": "top-dose sample wells versus the vehicle control wells on the same plate",
+    "claim_scope": "A ranking claim is only supported for members whose top dose lies inside the source-stated interpretable window and whose plate passed the required validation.",
+    "evidence_ids": ["EV-GOAL-01"]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-SCI-01",
+      "evidence_id": "EV-SCI-01",
+      "source_type": "scientific_source",
+      "locator": "examples/proposal-case-synthetic.json#/sources/0/text",
+      "version": "synth-sci-2026-11",
+      "text": "Fictional method note SYNTH-SCI-01. The readout is interpretable only when the top dose reaches at least 1.0 uM and does not exceed 2.0 uM inclusive; below 1.0 uM the response is not resolved, above 2.0 uM the readout is saturated and not interpretable. Every run requires one vehicle-control well and one positive-control well, otherwise assay drift cannot be excluded. Biological replicates must be >= 3. Readout is taken at 24 h +/- 2 h. One pilot plate must pass QC before the main plate is authorised. The pilot and main plates consume the same stock, budget and reader slots."
+    },
+    {
+      "source_id": "SRC-GOAL-01",
+      "evidence_id": "EV-GOAL-01",
+      "source_type": "scientific_source",
+      "locator": "examples/proposal-case-synthetic.json#/research_goal",
+      "version": "synth-2026-12-grp",
+      "text": "Research goal: rank a fictional three-member series by response magnitude at the top dose against the vehicle control; the ranking claim is bounded by the interpretable dose window and by the validation gate."
+    },
+    {
+      "source_id": "SRC-EQP-01",
+      "evidence_id": "EV-EQP-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/resource",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. Plate reader PR-2 accepts 96 wells per run and its documented usable dose range is <= 2.5 uM. A run occupies 2.0 h including setup and cleanup. At most one PR-2 run per day, Monday to Thursday."
+    },
+    {
+      "source_id": "SRC-PRICE-01",
+      "evidence_id": "EV-PRICE-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/price",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. Consumable cost is 1.20 currency units per occupied well and each run carries a 40 currency unit service charge. The case budget is 200 currency units and covers the validation plate as well as the main plate."
+    },
+    {
+      "source_id": "SRC-PRICE-02",
+      "evidence_id": "EV-PRICE-02",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/revisions/0",
+      "version": "prospective-2026-12-15",
+      "text": "Prospective revision term. A later price revision raises the consumable cost to 1.70 currency units per occupied well; the service charge and the 200 currency unit budget are unchanged."
+    },
+    {
+      "source_id": "SRC-BOOK-01",
+      "evidence_id": "EV-BOOK-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/booking",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. The earliest PR-2 slot is 2026-02-02 09:00 and slots are released only after the operator confirms them; a catalogue entry is not a held booking. Runs may be placed Monday to Thursday at one run per day."
+    },
+    {
+      "source_id": "SRC-BOOK-02",
+      "evidence_id": "EV-BOOK-02",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/revisions/1",
+      "version": "prospective-2026-12-15",
+      "text": "Prospective revision term. A later maintenance notice restricts PR-2 to Monday slots only until further notice, with the deadline of 2026-02-06 unchanged."
+    },
+    {
+      "source_id": "SRC-STOCK-01",
+      "evidence_id": "EV-STOCK-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/stock",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. The release covering the whole protocol (pilot plate and main plate) holds 80 occupied wells. No further lot is available before the deadline."
+    },
+    {
+      "source_id": "SRC-VAL-01",
+      "evidence_id": "EV-VAL-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/validation",
+      "version": "sync-2026-12-01",
+      "text": "Required validation. One pilot plate must be executed and pass the QC acceptance limit of a mean signal-to-noise ratio >= 3.0 before the main plate is authorised. Pilot wells, cost, reader slots and deadline all count against the same capacity, budget and booking terms as the main plate."
+    },
+    {
+      "source_id": "SRC-RISK-01",
+      "evidence_id": "EV-RISK-01",
+      "source_type": "organizer_contract",
+      "locator": "examples/proposal-case-synthetic.json#/organizer_contracts/exception_handling",
+      "version": "sync-2026-12-01",
+      "text": "Prospective exception handling. A failed pilot QC stops the protocol and returns the case to the analyst; there is no pre-authorised re-run slot in this scenario. A confirmed contamination event voids the plate and requires a fresh release. A withdrawn dose level may not be interpolated from neighbouring levels."
+    }
+  ],
+  "organizer_contracts": {
+    "resource": {
+      "resource_id": "PR-2",
+      "wells_per_run": 96,
+      "run_hours": 2.0,
+      "runs_per_day": 1,
+      "days": ["Mon", "Tue", "Wed", "Thu"],
+      "usable_dose_range_um": 2.5
+    },
+    "price": {
+      "per_occupied_well": 1.2,
+      "per_run_service": 40,
+      "budget": 200,
+      "budget_covers_validation": true
+    },
+    "stock": {
+      "occupied_wells_released": 80,
+      "note": "covers the pilot plate and the main plate"
+    },
+    "booking": {
+      "earliest_slot": "2026-02-02T09:00",
+      "deadline": "2026-02-06",
+      "state": "released_only_after_operator_confirmation"
+    },
+    "validation": {
+      "required": true,
+      "runs": 1,
+      "plate_wells": 24,
+      "qc_acceptance": "mean signal-to-noise ratio >= 3.0"
+    },
+    "revisions": [
+      {
+        "revision_id": "REV-PRICE",
+        "term": "price.per_occupied_well",
+        "kind": "override_constant",
+        "from": 1.2,
+        "to": 1.7,
+        "reason": "fictional prospective price revision; the service charge and budget are unchanged",
+        "evidence_ids": ["EV-PRICE-02"]
+      },
+      {
+        "revision_id": "REV-BOOKING",
+        "term": "booking.days",
+        "kind": "restrict_schedule",
+        "from": ["Mon", "Tue", "Wed", "Thu"],
+        "to": ["Mon"],
+        "reason": "fictional prospective maintenance notice restricting PR-2 to Monday slots; the deadline is unchanged",
+        "evidence_ids": ["EV-BOOK-02"]
+      }
+    ],
+    "exception_handling": {
+      "failed_pilot_qc": "stop the protocol and return the case to the analyst; no re-run slot is pre-authorised",
+      "contamination_event": "void the plate and require a fresh release",
+      "withdrawn_dose_level": "must not be interpolated from neighbouring levels"
+    }
+  },
+  "plans": [
+    {
+      "plan_id": "P-ALPHA",
+      "version": "v1",
+      "label": "two-level screen with a vehicle control only",
+      "claimed_hypothesis": "Two dose levels and three replicates are enough to rank the fictional series.",
+      "declared_steps": [
+        "prepare two dose levels plus one vehicle well",
+        "run the pilot plate and check QC",
+        "run the main plate",
+        "read at 24 h and compare against the vehicle wells"
+      ],
+      "values": {
+        "dose_points": 2,
+        "top_dose_um": 1.0,
+        "replicates": 3,
+        "vehicle_control": 1,
+        "positive_control": 0
+      },
+      "evidence_ids": ["EV-PLAN-ALPHA"]
+    },
+    {
+      "plan_id": "P-BETA",
+      "version": "v2",
+      "label": "three-level screen inside the interpretable window with both controls",
+      "claimed_hypothesis": "Three dose levels between 1.0 and 1.5 uM with both controls rank the fictional series.",
+      "declared_steps": [
+        "prepare three dose levels plus one vehicle well and one positive-control well",
+        "run the pilot plate and check QC",
+        "run the main plate",
+        "read at 24 h and compare against the vehicle wells"
+      ],
+      "values": {
+        "dose_points": 3,
+        "top_dose_um": 1.5,
+        "replicates": 3,
+        "vehicle_control": 1,
+        "positive_control": 1
+      },
+      "evidence_ids": ["EV-PLAN-BETA"]
+    },
+    {
+      "plan_id": "P-GAMMA",
+      "version": "v1",
+      "label": "wide four-level screen reaching above the interpretable window",
+      "claimed_hypothesis": "A four-level screen out to 3.0 uM captures the full response shape.",
+      "declared_steps": [
+        "prepare one, three, four, and five uM sample wells plus both controls",
+        "run the pilot plate and check QC",
+        "run the main plate",
+        "read at 24 h and compare against the vehicle wells"
+      ],
+      "values": {
+        "dose_points": 4,
+        "top_dose_um": 3.0,
+        "replicates": 4,
+        "vehicle_control": 1,
+        "positive_control": 1
+      },
+      "evidence_ids": ["EV-PLAN-GAMMA"]
+    }
+  ],
+  "finite_domain": {
+    "model_ref": "examples/proposal-model-synthetic.json",
+    "declared_values": {
+      "dose_points": [2, 3, 4],
+      "top_dose_um": [0.1, 0.5, 1.0, 1.5, 3.0],
+      "replicates": [3, 4],
+      "vehicle_control": [0, 1],
+      "positive_control": [0, 1]
+    },
+    "note": "The declared domain is enumerated in full; values outside the sourced window stay in the domain and are rejected by a named check so the rejection is auditable."
+  },
+  "public_rubrics": [
+    {"rubric_id": "R01", "label": "hard", "requirement": "testable hypothesis and estimand stated", "area": "hypothesis_and_variables"},
+    {"rubric_id": "R02", "label": "hard", "requirement": "variable roles and permitted levels stated", "area": "hypothesis_and_variables"},
+    {"rubric_id": "R03", "label": "hard", "requirement": "required controls present with matching conditions", "area": "controls_and_readouts"},
+    {"rubric_id": "R04", "label": "hard", "requirement": "readout, unit, sampling time and acceptance rule explicit", "area": "controls_and_readouts"},
+    {"rubric_id": "R05", "label": "hard", "requirement": "equipment capability, accessory and availability confirmed", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R06", "label": "hard", "requirement": "material identity, quantity and lead time fit", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R07", "label": "hard", "requirement": "sample demand recomputed including validation and destructive use", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R08", "label": "hard", "requirement": "staffing and external handoffs evidenced", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R09", "label": "hard", "requirement": "dependency-aware completion fits the deadline", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R10", "label": "hard", "requirement": "booking and throughput terms satisfied and held", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R11", "label": "hard", "requirement": "cost recomputed including validation runs, compared unrounded with budget", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R12", "label": "hard", "requirement": "chosen parameters inside the sourced scientific and equipment bounds", "area": "parameter_ranges_and_domains"},
+    {"rubric_id": "R13", "label": "soft", "requirement": "finite domain fully enumerated with margins", "area": "parameter_ranges_and_domains"},
+    {"rubric_id": "R14", "label": "hard", "requirement": "failure modes carry stop, fallback and owner", "area": "risks_exceptions_and_fallbacks"},
+    {"rubric_id": "R15", "label": "hard", "requirement": "ethics and governance status evidenced or marked not applicable", "area": "ethics_and_safety"},
+    {"rubric_id": "R16", "label": "hard", "requirement": "hazard, containment and waste requirements evidenced or marked not applicable", "area": "ethics_and_safety"}
+  ],
+  "required_validation": {
+    "id": "VAL-PILOT",
+    "rule": "one pilot plate passes the QC limit of mean signal-to-noise ratio >= 3.0 before the main plate is authorised",
+    "charged_to": ["wells", "cost", "reader_slots", "deadline"],
+    "evidence_ids": ["EV-VAL-01"]
+  },
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "contract_id", "result", "evidence", "status", "uncertainties"],
+    "note": "Additive fields are allowed; every field named here must be preserved unchanged."
+  }
+}

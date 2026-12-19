@@ -1,0 +1,202 @@
+{
+  "model_id": "SYNTH-GRP-01-model",
+  "case_id": "SYNTH-GRP-01",
+  "notice": "FICTIONAL ILLUSTRATIVE TRANSCRIPTION. This model is the single evidence-linked transcription of examples/proposal-case-synthetic.json. Every constant and domain value carries the evidence id of the exact place it came from. It is not an organizer case and not a prepared answer.",
+  "goal": {
+    "goal_statement": "Rank a fictional three-member compound series by the magnitude of its fictional luminescence response on the fictional plate reader PR-2.",
+    "estimand": "The response magnitude at the top dose, compared with the vehicle control, for each of the three fictional members.",
+    "primary_comparison": "top-dose sample wells versus the vehicle control wells on the same plate",
+    "claim_scope": "A ranking claim is only supported for members whose top dose lies inside the source-stated interpretable window and whose plate passed the required validation.",
+    "evidence_ids": ["EV-GOAL-01"]
+  },
+  "variables": [
+    {
+      "name": "dose_points",
+      "role": "independent",
+      "unit": "count",
+      "values": [2, 3, 4],
+      "domain_source": "case finite_domain.declared_values.dose_points",
+      "evidence_ids": ["EV-SCI-01", "EV-GOAL-01"],
+      "notes": "number of dose levels occupied per member"
+    },
+    {
+      "name": "top_dose_um",
+      "role": "independent",
+      "unit": "uM",
+      "values": [0.1, 0.5, 1.0, 1.5, 3.0],
+      "domain_source": "case finite_domain.declared_values.top_dose_um",
+      "evidence_ids": ["EV-SCI-01", "EV-EQP-01"],
+      "notes": "the declared domain keeps the out-of-window values so the rejection is auditable"
+    },
+    {
+      "name": "replicates",
+      "role": "blocking",
+      "unit": "count",
+      "values": [3, 4],
+      "domain_source": "case finite_domain.declared_values.replicates",
+      "evidence_ids": ["EV-SCI-01"]
+    },
+    {
+      "name": "vehicle_control",
+      "role": "controlled",
+      "unit": "wells",
+      "values": [0, 1],
+      "domain_source": "case finite_domain.declared_values.vehicle_control",
+      "evidence_ids": ["EV-SCI-01"],
+      "notes": "1 = the required vehicle-control well is present on the plate"
+    },
+    {
+      "name": "positive_control",
+      "role": "controlled",
+      "unit": "wells",
+      "values": [0, 1],
+      "domain_source": "case finite_domain.declared_values.positive_control",
+      "evidence_ids": ["EV-SCI-01"],
+      "notes": "1 = the required positive-control well is present on the plate"
+    }
+  ],
+  "constants": {
+    "groups": "3",
+    "pilot_plate_wells": "24",
+    "validation_runs": "1",
+    "main_runs": "1",
+    "per_occupied_well": "1.2",
+    "per_run_service": "40",
+    "budget": "200",
+    "released_occupied_wells": "80",
+    "usable_dose_range_um": "2.5",
+    "interpretable_dose_min_um": "1",
+    "interpretable_dose_max_um": "2",
+    "min_replicates": "3",
+    "qc_min_snr": "3"
+  },
+  "controls": [
+    {"control_id": "C-VEH", "kind": "vehicle", "required_by": "scientific source requires one vehicle-control well per run", "excludes": "solvent-only wells cannot be compared without a vehicle baseline", "evidence_ids": ["EV-SCI-01"], "indicator": "vehicle_control"},
+    {"control_id": "C-POS", "kind": "positive", "required_by": "scientific source requires one positive-control well per run", "excludes": "assay drift cannot be excluded without a positive control", "evidence_ids": ["EV-SCI-01"], "indicator": "positive_control"}
+  ],
+  "readouts": [
+    {"readout_id": "RD-LUM", "unit": "relative luminescence units", "sampling_time": "24 h +/- 2 h after plating", "acceptance_rule": "a ranking claim requires the pilot plate to pass mean signal-to-noise ratio >= 3.0", "evidence_ids": ["EV-SCI-01", "EV-VAL-01"]}
+  ],
+  "equipment": [
+    {"equipment_id": "PR-2", "label": "fictional plate reader PR-2", "capacity_per_run": "96 wells", "run_hours": "2.0", "limits": [{"id": "C-EQP-RANGE", "expression": "top_dose_um <= usable_dose_range_um", "evidence_ids": ["EV-EQP-01"]}], "availability": "bookable", "evidence_ids": ["EV-EQP-01", "EV-BOOK-01"]}
+  ],
+  "derived": [
+    {"name": "pilot_wells", "expression": "validation_runs * pilot_plate_wells", "unit": "wells", "evidence_ids": ["EV-VAL-01"]},
+    {"name": "sample_wells", "expression": "groups * dose_points * replicates", "unit": "wells", "evidence_ids": ["EV-GOAL-01", "EV-SCI-01"]},
+    {"name": "control_wells", "expression": "vehicle_control + positive_control", "unit": "wells", "evidence_ids": ["EV-SCI-01"]},
+    {"name": "main_wells", "expression": "sample_wells + control_wells", "unit": "wells", "evidence_ids": ["EV-GOAL-01"]},
+    {"name": "total_wells", "expression": "pilot_wells + main_wells", "unit": "wells", "evidence_ids": ["EV-VAL-01", "EV-STOCK-01"]},
+    {"name": "total_runs", "expression": "validation_runs + main_runs", "unit": "runs", "evidence_ids": ["EV-VAL-01", "EV-BOOK-01"]},
+    {"name": "consumables_cost", "expression": "total_wells * per_occupied_well", "unit": "currency", "evidence_ids": ["EV-PRICE-01"]},
+    {"name": "service_cost", "expression": "total_runs * per_run_service", "unit": "currency", "evidence_ids": ["EV-PRICE-01"]},
+    {"name": "validation_cost", "expression": "pilot_wells * per_occupied_well + validation_runs * per_run_service", "unit": "currency", "evidence_ids": ["EV-VAL-01", "EV-PRICE-01"]},
+    {"name": "total_cost", "expression": "consumables_cost + service_cost", "unit": "currency", "evidence_ids": ["EV-PRICE-01"]},
+    {"name": "information_per_currency", "expression": "(dose_points * replicates) / total_cost", "unit": "levels_per_currency", "evidence_ids": ["EV-GOAL-01", "EV-PRICE-01"], "note": "declared design-efficiency surrogate: occupied design levels per currency unit; it is arithmetic over declared quantities, never a measurement"}
+  ],
+  "hard_constraints": [
+    {"id": "C-SCI-WINDOW-MIN", "expression": "top_dose_um >= interpretable_dose_min_um", "kind": "scientific", "requirement": "the top dose must reach at least 1.0 uM or the response is not resolved", "field": "top_dose_um", "limit_expression": "interpretable_dose_min_um", "slack_expression": "top_dose_um - interpretable_dose_min_um", "unit": "uM", "evidence_ids": ["EV-SCI-01"]},
+    {"id": "C-SCI-WINDOW-MAX", "expression": "top_dose_um <= interpretable_dose_max_um", "kind": "scientific", "requirement": "the top dose must not exceed 2.0 uM or the readout saturates", "field": "top_dose_um", "limit_expression": "interpretable_dose_max_um", "slack_expression": "interpretable_dose_max_um - top_dose_um", "unit": "uM", "evidence_ids": ["EV-SCI-01"]},
+    {"id": "C-EQP-RANGE", "expression": "top_dose_um <= usable_dose_range_um", "kind": "equipment", "requirement": "the chosen top dose must stay inside the PR-2 documented usable range", "field": "top_dose_um", "limit_expression": "usable_dose_range_um", "slack_expression": "usable_dose_range_um - top_dose_um", "unit": "uM", "evidence_ids": ["EV-EQP-01"]},
+    {"id": "C-CTRL-VEH", "expression": "vehicle_control == 1", "kind": "control", "requirement": "one vehicle-control well must be present on every run", "field": "vehicle_control", "limit_expression": "1", "slack_expression": "vehicle_control - 1", "unit": "wells", "evidence_ids": ["EV-SCI-01"]},
+    {"id": "C-CTRL-POS", "expression": "positive_control == 1", "kind": "control", "requirement": "one positive-control well must be present on every run", "field": "positive_control", "limit_expression": "1", "slack_expression": "positive_control - 1", "unit": "wells", "evidence_ids": ["EV-SCI-01"]},
+    {"id": "C-REPLICATES", "expression": "replicates >= min_replicates", "kind": "scientific", "requirement": "biological replicates must be >= 3", "field": "replicates", "limit_expression": "min_replicates", "slack_expression": "replicates - min_replicates", "unit": "count", "evidence_ids": ["EV-SCI-01"]},
+    {"id": "C-PLATE-CAPACITY", "expression": "main_wells <= 96", "kind": "equipment", "requirement": "the main plate must fit the 96-well PR-2 capacity in one run", "field": "main_wells", "limit_expression": "96", "slack_expression": "96 - main_wells", "unit": "wells", "evidence_ids": ["EV-EQP-01"]}
+  ],
+  "budget": {
+    "items": [
+      {"id": "B-BUDGET", "quantity": "total_cost", "limit": "200", "unit": "currency", "kind": "cost", "requirement": "recomputed cost including the validation plate <= 200 currency units", "evidence_ids": ["EV-PRICE-01"]},
+      {"id": "B-STOCK", "quantity": "total_wells", "limit": "released_occupied_wells", "unit": "wells", "kind": "resource", "requirement": "pilot plus main plate occupied wells fit the released 80-well release", "evidence_ids": ["EV-STOCK-01"]}
+    ]
+  },
+  "objectives": [
+    {"id": "O-DESIGN-EFFICIENCY", "expression": "information_per_currency", "direction": "max", "unit": "levels_per_currency", "evidence_ids": ["EV-GOAL-01"]}
+  ],
+  "required_validation": {
+    "required": true,
+    "runs": 1,
+    "charge_names": ["pilot_wells", "validation_cost", "total_wells"],
+    "charged_to": ["wells", "cost", "reader_slots", "deadline"],
+    "qc_acceptance": "mean signal-to-noise ratio >= 3.0",
+    "evidence_ids": ["EV-VAL-01"]
+  },
+  "schedule": {
+    "earliest_slot": "2026-02-02T09:00",
+    "days": ["Mon", "Tue", "Wed", "Thu"],
+    "runs_per_day": "1",
+    "run_hours": "2",
+    "runs_expression": "total_runs",
+    "deadline": "2026-02-06",
+    "deadline_constraint_id": "C-DEADLINE",
+    "evidence_ids": ["EV-BOOK-01"]
+  },
+  "steps": {
+    "template": [
+      {"step_id": "S1", "action": "prepare the pilot plate (vehicle, positive and blank wells) and label the dose columns", "depends_on": null, "resource": "bench + pipetting station", "hours": "3", "owner": "operator", "gate": "plate map signed off", "occupies_instrument": false, "evidence_ids": ["EV-SCI-01"]},
+      {"step_id": "S2", "action": "run the pilot plate on PR-2 and read the QC plate", "depends_on": "S1", "resource": "PR-2", "hours": "2", "owner": "operator", "gate": "QC mean signal-to-noise ratio >= 3.0 passes before the main plate is authorised", "occupies_instrument": true, "evidence_ids": ["EV-VAL-01", "EV-EQP-01"]},
+      {"step_id": "S3", "action": "prepare the main plate with the generated dose levels and both controls", "depends_on": "S2", "resource": "bench + pipetting station", "hours": "3", "owner": "operator", "gate": "every chosen dose level present in the released stock", "occupies_instrument": false, "evidence_ids": ["EV-STOCK-01"]},
+      {"step_id": "S4", "action": "run the main plate on PR-2 and read at 24 h +/- 2 h", "depends_on": "S3", "resource": "PR-2", "hours": "2", "owner": "operator", "gate": "readout within the 24 h +/- 2 h window", "occupies_instrument": true, "evidence_ids": ["EV-SCI-01"]},
+      {"step_id": "S5", "action": "reduce the plate and compare each member against the vehicle wells, then record the ranking and its scope", "depends_on": "S4", "resource": "analysis workstation", "hours": "4", "owner": "analyst", "gate": "conclusion scope statement written before any ranking claim", "occupies_instrument": false, "evidence_ids": ["EV-GOAL-01"]}
+    ]
+  },
+  "risks": [
+    {"risk_id": "RK-CONTAM", "trigger": "a well shows a signal outside the plate-wide pattern", "detection": "blank-well reading flagged during plate reduction", "stop_or_containment": "stop the run, seal and discard the plate", "fallback": "no pre-authorised re-run slot exists in this prospect; a fresh release must be requested", "reentry": "only after a fresh release and a re-planned plate", "owner": "operator + analyst", "evidence_ids": ["EV-RISK-01"]},
+    {"risk_id": "RK-NOSIGNAL", "trigger": "the pilot QC mean signal-to-noise ratio is below 3.0", "detection": "pilot QC result", "stop_or_containment": "stop before the main plate is prepared", "fallback": "return the case to the analyst; no main-plate slot is consumed", "reentry": "a revised plan version with a re-justified window", "owner": "analyst", "evidence_ids": ["EV-VAL-01", "EV-RISK-01"]},
+    {"risk_id": "RK-REPEAT", "trigger": "replicate-to-replicate spread exceeds the pre-declared tolerance", "detection": "within-plate replicate spread at plate reduction", "stop_or_containment": "withhold the ranking claim for the affected member", "fallback": "report an interval instead of a ranking for that member", "reentry": "only with a new plate, which the current schedule does not hold", "owner": "analyst", "evidence_ids": ["EV-SCI-01"]},
+    {"risk_id": "RK-SAMPLE", "trigger": "the released 80-well stock is exhausted before the main plate", "detection": "well count at plate preparation", "stop_or_containment": "stop and re-plan within the remaining released wells", "fallback": "reduce dose levels rather than replicates, because replicates are a hard requirement", "reentry": "after re-planning inside the released well count", "owner": "analyst + operator", "evidence_ids": ["EV-STOCK-01", "EV-RISK-01"]}
+  ],
+  "confirmation_items": [
+    {"item_id": "CF-WASTE", "category": "safety", "question": "Is the fictional luminescence substrate waste stream acceptable for the local drain under the site rule?", "role": "site safety officer", "required_artifact": "signed waste-disposal record", "due_before": "S1", "consequence_if_unresolved": "plate preparation must not be written as executable", "state": "open", "evidence_ids": ["EV-SCI-01"]},
+    {"item_id": "CF-ETHICS", "category": "ethics", "question": "Does this fictional compound screen require an institutional review given that no human or animal material is involved?", "role": "institutional review office", "required_artifact": "written not-applicable determination or approval id", "due_before": "S1", "consequence_if_unresolved": "the protocol stays conditional; no approval may be asserted", "state": "open", "evidence_ids": ["EV-SCI-01"]},
+    {"item_id": "CF-PR2", "category": "equipment_availability", "question": "Has the operator actually released the PR-2 slot chain from the earliest slot to the computed completion?", "role": "instrument operator", "required_artifact": "released booking confirmation", "due_before": "S2", "consequence_if_unresolved": "the schedule stays prospective; completion is arithmetic, not a held booking", "state": "open", "evidence_ids": ["EV-BOOK-01", "EV-BOOK-02"]},
+    {"item_id": "CF-WINDOW", "category": "expert_confirmation", "question": "Does the domain expert accept that the 1.0-2.0 uM interpretable window is the binding scientific range for the ranking claim?", "role": "assay domain expert", "required_artifact": "signed range determination", "due_before": "S3", "consequence_if_unresolved": "the chosen dose levels stay conditional and the ranking claim scope stays bounded to the prospective window", "state": "open", "evidence_ids": ["EV-SCI-01"]}
+  ],
+  "supplied_versions": [
+    {"plan_id": "P-ALPHA", "version": "v1", "label": "two-level screen with a vehicle control only", "values": {"dose_points": 2, "top_dose_um": 1.0, "replicates": 3, "vehicle_control": 1, "positive_control": 0}, "claims": ["two dose levels and three replicates are enough to rank the fictional series"], "evidence_ids": ["EV-PLAN-ALPHA"]},
+    {"plan_id": "P-BETA", "version": "v2", "label": "three-level screen inside the interpretable window with both controls", "values": {"dose_points": 3, "top_dose_um": 1.5, "replicates": 3, "vehicle_control": 1, "positive_control": 1}, "claims": ["three dose levels between 1.0 and 1.5 uM with both controls rank the fictional series"], "evidence_ids": ["EV-PLAN-BETA"]},
+    {"plan_id": "P-GAMMA", "version": "v1", "label": "wide four-level screen reaching above the interpretable window", "values": {"dose_points": 4, "top_dose_um": 3.0, "replicates": 4, "vehicle_control": 1, "positive_control": 1}, "claims": ["a four-level screen out to 3.0 uM captures the full response shape"], "evidence_ids": ["EV-PLAN-GAMMA"]}
+  ],
+  "generation": {
+    "enabled": true,
+    "max_generated_versions": 3,
+    "selection": ["higher_objective", "lower_cost", "lower_runs", "lower_candidate_index"],
+    "rule": "generate from the research goal: keep every declared value, reject the values outside the sourced scientific window or equipment range with a named check, require the controls the source declares, charge the required validation plate against wells, cost, slots and deadline, then rank the surviving combinations by the declared design-efficiency objective",
+    "evidence_ids": ["EV-GOAL-01", "EV-SCI-01"]
+  },
+  "revision": [
+    {
+      "state_id": "rev1",
+      "label": "prospective price revision plus a withdrawn replicate level",
+      "changes": [
+        {"change_id": "CH-PRICE", "term": "price.per_occupied_well", "kind": "override_constant", "constant": "per_occupied_well", "value": "1.7", "reason": "fictional prospective price revision: consumable cost rises from 1.20 to 1.70 per occupied well; the service charge and the 200 currency unit budget are unchanged", "evidence_ids": ["EV-PRICE-02"]},
+        {"change_id": "CH-REPLICATE-WITHDRAWN", "term": "replicates=4", "kind": "remove_domain_value", "variable": "replicates", "value": "4", "reason": "fictional prospective unavailability of the four-replicate plate lot; the withdrawn level must not be interpolated or borrowed from another version", "evidence_ids": ["EV-RISK-01"]}
+      ]
+    },
+    {
+      "state_id": "rev2",
+      "label": "prospective booking restriction to Monday slots",
+      "changes": [
+        {"change_id": "CH-BOOKING", "term": "booking.days", "kind": "restrict_schedule", "field": "days", "value": ["Mon"], "reason": "fictional prospective maintenance notice restricting PR-2 to Monday slots only; the deadline 2026-02-06 is unchanged and the required validation still needs its own slot", "evidence_ids": ["EV-BOOK-02"]}
+      ]
+    }
+  ],
+  "sources": [
+    {"evidence_id": "EV-SCI-01", "source_type": "scientific_source", "title": "fictional method note SYNTH-SCI-01", "locator": "proposal-case-synthetic.json#/sources/0/text", "version": "synth-sci-2026-11", "quote_or_value": "interpretable only when the top dose reaches at least 1.0 uM and does not exceed 2.0 uM inclusive; one vehicle-control well and one positive-control well; biological replicates >= 3", "interpretation": "supports the dose window, the two required controls and the replicate floor", "supports": ["C-SCI-WINDOW-MIN", "C-SCI-WINDOW-MAX", "C-CTRL-VEH", "C-CTRL-POS", "C-REPLICATES", "R01", "R03", "R04"]},
+    {"evidence_id": "EV-GOAL-01", "source_type": "scientific_source", "title": "research goal block", "locator": "proposal-case-synthetic.json#/research_goal", "version": "synth-2026-12-grp", "quote_or_value": "rank a fictional three-member series by the response magnitude at the top dose against the vehicle control", "interpretation": "supports the estimand, the primary comparison and the bounded claim scope", "supports": ["R01", "R02"]},
+    {"evidence_id": "EV-EQP-01", "source_type": "organizer_contract", "title": "prospective PR-2 resource term", "locator": "proposal-case-synthetic.json#/organizer_contracts/resource", "version": "sync-2026-12-01", "quote_or_value": "PR-2 accepts 96 wells per run; documented usable dose range <= 2.5 uM; one run occupies 2.0 h", "interpretation": "prospective planning term, not a held booking or an approval", "supports": ["C-EQP-RANGE", "C-PLATE-CAPACITY", "R05"]},
+    {"evidence_id": "EV-PRICE-01", "source_type": "organizer_contract", "title": "prospective PR-2 price term", "locator": "proposal-case-synthetic.json#/organizer_contracts/price", "version": "sync-2026-12-01", "quote_or_value": "1.20 currency units per occupied well; 40 currency units service charge per run; budget 200 covering the validation plate", "interpretation": "supports the cost arithmetic and the budget ceiling", "supports": ["B-BUDGET", "R11"]},
+    {"evidence_id": "EV-PRICE-02", "source_type": "organizer_contract", "title": "prospective price revision term", "locator": "proposal-case-synthetic.json#/organizer_contracts/revisions/0", "version": "prospective-2026-12-15", "quote_or_value": "a later price revision raises the consumable cost to 1.70 currency units per occupied well", "interpretation": "prospective revision term; it does not restate the budget", "supports": ["CH-PRICE"]},
+    {"evidence_id": "EV-BOOK-01", "source_type": "organizer_contract", "title": "prospective PR-2 booking term", "locator": "proposal-case-synthetic.json#/organizer_contracts/booking", "version": "sync-2026-12-01", "quote_or_value": "earliest PR-2 slot 2026-02-02 09:00; released only after operator confirmation; Monday to Thursday, one run per day", "interpretation": "supports the schedule computation and the release confirmation item", "supports": ["C-DEADLINE", "R09", "R10", "CF-PR2"]},
+    {"evidence_id": "EV-BOOK-02", "source_type": "organizer_contract", "title": "prospective booking revision term", "locator": "proposal-case-synthetic.json#/organizer_contracts/revisions/1", "version": "prospective-2026-12-15", "quote_or_value": "a later maintenance notice restricts PR-2 to Monday slots only, with the deadline 2026-02-06 unchanged", "interpretation": "prospective revision term creating a slot-window conflict with the unchanged deadline", "supports": ["CH-BOOKING"]},
+    {"evidence_id": "EV-STOCK-01", "source_type": "organizer_contract", "title": "prospective release term", "locator": "proposal-case-synthetic.json#/organizer_contracts/stock", "version": "sync-2026-12-01", "quote_or_value": "the release covering the whole protocol holds 80 occupied wells", "interpretation": "supports the stock ceiling covering the pilot and main plates", "supports": ["B-STOCK", "R06", "R07"]},
+    {"evidence_id": "EV-VAL-01", "source_type": "organizer_contract", "title": "required validation term", "locator": "proposal-case-synthetic.json#/organizer_contracts/validation", "version": "sync-2026-12-01", "quote_or_value": "one pilot plate must pass mean signal-to-noise ratio >= 3.0 before the main plate is authorised; pilot wells, cost, slots and deadline count against the same terms", "interpretation": "supports the validation charge and the QC gate", "supports": ["VAL-PILOT", "S2", "R07", "R09"]},
+    {"evidence_id": "EV-RISK-01", "source_type": "organizer_contract", "title": "prospective exception-handling term", "locator": "proposal-case-synthetic.json#/organizer_contracts/exception_handling", "version": "sync-2026-12-01", "quote_or_value": "a failed pilot QC stops the protocol and returns the case to the analyst; a withdrawn dose level may not be interpolated", "interpretation": "supports the stop/fallback rules and the no-interpolation rule", "supports": ["RK-NOSIGNAL", "RK-SAMPLE", "CH-REPLICATE-WITHDRAWN", "R14"]},
+    {"evidence_id": "EV-PLAN-ALPHA", "source_type": "candidate_plan", "title": "supplied plan P-ALPHA v1", "locator": "proposal-case-synthetic.json#/plans/0", "version": "v1", "quote_or_value": "two dose levels plus one vehicle well; no positive control", "interpretation": "states a proposal; it is not evidence that the design works", "supports": ["P-ALPHA"]},
+    {"evidence_id": "EV-PLAN-BETA", "source_type": "candidate_plan", "title": "supplied plan P-BETA v2", "locator": "proposal-case-synthetic.json#/plans/1", "version": "v2", "quote_or_value": "three dose levels inside the window plus one vehicle well and one positive-control well", "interpretation": "states a proposal; it is not evidence that the design works", "supports": ["P-BETA"]},
+    {"evidence_id": "EV-PLAN-GAMMA", "source_type": "candidate_plan", "title": "supplied plan P-GAMMA v1", "locator": "proposal-case-synthetic.json#/plans/2", "version": "v1", "quote_or_value": "four dose levels out to 3.0 uM plus both controls", "interpretation": "states a proposal; the 3.0 uM top dose is outside the interpretable window", "supports": ["P-GAMMA"]}
+  ],
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "contract_id", "result", "evidence", "status", "uncertainties"],
+    "note": "Additive fields are allowed; every field named here must be preserved unchanged."
+  }
+}

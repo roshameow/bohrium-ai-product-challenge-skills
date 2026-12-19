@@ -1,0 +1,23 @@
+{
+  "case_id": "SYNTHETIC-DEMO-01",
+  "notice": "Illustrative input only; not an organizer fixed case or formal result.",
+  "task": "Choose a replicate/volume combination for a fictional colorimetric pilot under stated stock and budget constraints.",
+  "plans": [
+    {
+      "plan_id": "P-DEMO",
+      "version": "v1",
+      "replicate_domain": [3, 4],
+      "volume_ul_domain": [50, 100]
+    }
+  ],
+  "constraints": {
+    "groups": 4,
+    "available_ul": 1500,
+    "cost_per_replicate": 40,
+    "budget": 200
+  },
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "result", "evidence", "status", "uncertainties"]
+  }
+}

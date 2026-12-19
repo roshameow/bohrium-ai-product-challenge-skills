@@ -1,0 +1,149 @@
+{
+  "case_id": "SYNTH-VFR-01",
+  "contract_id": "SYNTH-VFR-01-CONTRACT",
+  "notice": "FICTIONAL ILLUSTRATIVE INPUT. This file is a synthetic stand-in written to demonstrate the declared case shape (one scientific source, organizer prospective contracts, three versioned candidate plans, a finite parameter domain, 16 public rubrics, and a required validation run). No number, role, booking, price, or approval here is a real laboratory, vendor, or ethics fact, and nothing here is an organizer fixed case or a prepared answer.",
+  "case_version": "synth-2026-12",
+  "task": "Select at most one version of a fictional 96-well fluorescence assay plan that can actually start on the organizer's prospective plate-reader capacity, price, and booking terms without leaving the source-stated linear range, and report every blocker for the versions that cannot start.",
+  "sources": [
+    {
+      "source_id": "SRC-SCI-01",
+      "source_type": "scientific_source",
+      "path": "examples/versioned-case-synthetic.json#/sources/0/text",
+      "version": "synth-sci-2026-11",
+      "text": "Fictional method note SYNTH-SCI-01. Signal is linear only between 0.05 uM and 2.0 uM inclusive; outside that interval the readout is not interpretable. Every run requires one vehicle-control well in addition to the sample wells. Biological replicates must be >= 3. Readout is taken at 24 h +/- 2 h. One pilot run must pass QC before the main run is authorised; pilot and main runs each consume a full plate."
+    },
+    {
+      "source_id": "SRC-CAP-01",
+      "source_type": "organizer_contract",
+      "path": "examples/versioned-case-synthetic.json#/organizer_contracts/resource",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. Plate reader PR-1 accepts 96 wells per run. A run occupies 2.0 h including setup and cleanup. At most one PR-1 run per day, Monday to Thursday."
+    },
+    {
+      "source_id": "SRC-PRICE-01",
+      "source_type": "organizer_contract",
+      "path": "examples/versioned-case-synthetic.json#/organizer_contracts/price",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. Consumable cost is 3.25 currency units per occupied well. Each run also carries a 120 currency unit service charge. The case budget is 320 currency units and covers validation runs as well as main runs."
+    },
+    {
+      "source_id": "SRC-BOOK-01",
+      "source_type": "organizer_contract",
+      "path": "examples/versioned-case-synthetic.json#/organizer_contracts/booking",
+      "version": "sync-2026-12-01",
+      "text": "Prospective planning term. The earliest PR-1 slot is 2026-02-03 09:00. A slot is released only after the operator confirms it; a catalogue entry is not a held booking."
+    },
+    {
+      "source_id": "SRC-VAL-01",
+      "source_type": "organizer_contract",
+      "path": "examples/versioned-case-synthetic.json#/organizer_contracts/validation",
+      "version": "sync-2026-12-01",
+      "text": "Required validation. One pilot run must be executed and pass the QC acceptance limit of a mean signal-to-noise ratio >= 3.0 before the main run is authorised. Pilot wells, wells, cost, and reader slots count against the same capacity, budget, and deadline as the main run."
+    }
+  ],
+  "organizer_contracts": {
+    "resource": {
+      "resource_id": "PR-1",
+      "wells_per_run": 96,
+      "run_hours": 2.0,
+      "runs_per_day": 1,
+      "days": ["Mon", "Tue", "Wed", "Thu"]
+    },
+    "price": {
+      "per_occupied_well": 3.25,
+      "per_run_service": 120,
+      "budget": 320,
+      "budget_covers_validation": true
+    },
+    "booking": {
+      "earliest_slot": "2026-02-03T09:00",
+      "state": "released_only_after_operator_confirmation"
+    },
+    "validation": {
+      "required": true,
+      "runs": 1,
+      "qc_acceptance": "mean signal-to-noise ratio >= 3.0"
+    }
+  },
+  "plans": [
+    {
+      "plan_id": "P-ALPHA",
+      "version": "v1",
+      "claimed_hypothesis": "A single 1.0 uM point is enough to rank the fictional compound series.",
+      "declared_steps": [
+        "prepare 1.0 uM sample wells",
+        "run one plate",
+        "read at 24 h"
+      ],
+      "concentrations_um": [1.0],
+      "biological_replicates": 3,
+      "vehicle_control_wells": 0,
+      "runs_declared": ["main"],
+      "calculator_domain_ref": "DOM-ALPHA"
+    },
+    {
+      "plan_id": "P-BETA",
+      "version": "v2",
+      "claimed_hypothesis": "A three-point dose series inside the linear range ranks the fictional compound series.",
+      "declared_steps": [
+        "prepare 0.1, 0.5, and 1.5 uM sample wells plus one vehicle well",
+        "run the pilot plate and check QC",
+        "run the main plate",
+        "read at 24 h and compare against vehicle"
+      ],
+      "concentrations_um": [0.1, 0.5, 1.5],
+      "biological_replicates": 3,
+      "vehicle_control_wells": 1,
+      "runs_declared": ["pilot", "main"],
+      "calculator_domain_ref": "DOM-BETA"
+    },
+    {
+      "plan_id": "P-GAMMA",
+      "version": "v1",
+      "claimed_hypothesis": "A wide four-point series with four replicates captures the full response shape.",
+      "declared_steps": [
+        "prepare 0.01, 0.1, 1.0, and 3.0 uM sample wells plus one vehicle well",
+        "run the pilot plate and check QC",
+        "run the main plate",
+        "read at 24 h"
+      ],
+      "concentrations_um": [0.01, 0.1, 1.0, 3.0],
+      "biological_replicates": 4,
+      "vehicle_control_wells": 1,
+      "runs_declared": ["pilot", "main"],
+      "calculator_domain_ref": "DOM-GAMMA"
+    }
+  ],
+  "finite_domain": {
+    "model_ref": "examples/versioned-domain-model.json",
+    "note": "Only P-BETA's admissible alternative is enumerated; the other two versions fail a hard scientific or control gate before arithmetic matters."
+  },
+  "public_rubrics": [
+    {"rubric_id": "R01", "label": "hard", "requirement": "testable hypothesis and estimand stated", "area": "hypothesis_and_variables"},
+    {"rubric_id": "R02", "label": "hard", "requirement": "variable roles and permitted levels stated", "area": "hypothesis_and_variables"},
+    {"rubric_id": "R03", "label": "hard", "requirement": "required controls present with matching conditions", "area": "controls_and_readouts"},
+    {"rubric_id": "R04", "label": "hard", "requirement": "readout, unit, sampling time and acceptance rule explicit", "area": "controls_and_readouts"},
+    {"rubric_id": "R05", "label": "hard", "requirement": "equipment capability, accessory and availability confirmed", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R06", "label": "hard", "requirement": "material identity, quantity and lead time fit", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R07", "label": "hard", "requirement": "sample demand recomputed including validation and destructive use", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R08", "label": "hard", "requirement": "staffing and external handoffs evidenced", "area": "equipment_materials_and_samples"},
+    {"rubric_id": "R09", "label": "hard", "requirement": "dependency-aware completion fits the deadline", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R10", "label": "hard", "requirement": "booking and throughput terms satisfied and held", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R11", "label": "hard", "requirement": "cost recomputed including validation runs, compared unrounded with budget", "area": "time_booking_labor_and_cost"},
+    {"rubric_id": "R12", "label": "hard", "requirement": "chosen parameters inside the sourced scientific and equipment bounds", "area": "parameter_ranges_and_domains"},
+    {"rubric_id": "R13", "label": "soft", "requirement": "finite domain fully enumerated with margins", "area": "parameter_ranges_and_domains"},
+    {"rubric_id": "R14", "label": "hard", "requirement": "failure modes carry stop, fallback and owner", "area": "risks_exceptions_and_fallbacks"},
+    {"rubric_id": "R15", "label": "hard", "requirement": "ethics and governance status evidenced or marked not applicable", "area": "ethics_and_safety"},
+    {"rubric_id": "R16", "label": "hard", "requirement": "hazard, containment and waste requirements evidenced or marked not applicable", "area": "ethics_and_safety"}
+  ],
+  "required_validation": {
+    "id": "VAL-PILOT",
+    "rule": "pilot run passes QC before the main run is authorised",
+    "charged_to": ["wells", "cost", "reader_slots", "deadline"]
+  },
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "contract_id", "result", "evidence", "status", "uncertainties"],
+    "note": "Additive fields are allowed; every field named here must be preserved unchanged."
+  }
+}
