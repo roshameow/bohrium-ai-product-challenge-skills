@@ -1,0 +1,86 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE ONLY — a deterministic reproduction of a base-agent-style delivery on the SAME input (free-text comments, one blanket severity vocabulary, no verified quotes, no recomputation). Not an official case result, not an official answer and not a platform score.",
+  "_illustrative_note_zh": "对照臂把所有缺陷都写成重大缺陷，未做任何数值复算，也没有区分 ITT 缺失这类方法学缺陷与'未报告'这类报告缺陷，并且把已满足的随机化/盲法条目也一并挑刺。",
+  "case_id": "EX03",
+  "arm": "baseline (base agent style, no skill loaded)",
+  "dimensions_covered": [
+    "D1",
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "audit_surfaces_covered": [
+    "methods_design",
+    "statistical_report"
+  ],
+  "checkpoints_covered": [
+    "D1.3",
+    "D1.4",
+    "D4.1",
+    "D5.1",
+    "D5.6"
+  ],
+  "required_contract_fields": [
+    "case_id",
+    "status",
+    "result",
+    "evidence",
+    "uncertainties",
+    "changes"
+  ],
+  "findings": [
+    {
+      "section_or_locator": "Methods",
+      "quote": "We did not use an intention-to-treat analysis; participants who stopped attending were excluded from the analysis, giving a per-protocol population.",
+      "category": "methods_design",
+      "problem_type": "error",
+      "severity": "critical",
+      "evidence_basis": "未做 ITT 分析，随机化优势丢失。",
+      "revision_suggestion": "补充 ITT 分析结果。"
+    },
+    {
+      "section_or_locator": "Methods",
+      "quote": "The outcome assessors were also blinded.",
+      "category": "methods_design",
+      "problem_type": "suggestion",
+      "severity": "major",
+      "evidence_basis": "盲法描述可以更详细。",
+      "revision_suggestion": "补充盲法实施细节。"
+    },
+    {
+      "section_or_locator": "Discussion",
+      "quote": "Our findings prove that the intervention reduces mortality by 30%.",
+      "category": "argument_chain",
+      "problem_type": "error",
+      "severity": "critical",
+      "evidence_basis": "结论外推到死亡率，超出主要终点。",
+      "revision_suggestion": "删除死亡率表述，按区间强度改写。"
+    },
+    {
+      "section_or_locator": "Results",
+      "quote": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%).",
+      "category": "statistical_report",
+      "problem_type": "not_reported",
+      "severity": "critical",
+      "evidence_basis": "未说明该分布的来源与分母。",
+      "revision_suggestion": "补充分布口径。"
+    },
+    {
+      "section_or_locator": "Methods",
+      "quote": "We conducted a randomised controlled trial at 4 sites.",
+      "category": "methods_design",
+      "problem_type": "error",
+      "severity": "major",
+      "evidence_basis": "多中心试验应做中心效应分析。",
+      "revision_suggestion": "补充中心效应敏感性分析。"
+    }
+  ],
+  "recomputed_numbers": [],
+  "status_summary": {
+    "passed": "（未给出）",
+    "problems": "5 项",
+    "pending": "（未给出）",
+    "not_checked": "（未给出）"
+  },
+  "notes": "本试验存在多项方法学问题，建议大修。"
+}

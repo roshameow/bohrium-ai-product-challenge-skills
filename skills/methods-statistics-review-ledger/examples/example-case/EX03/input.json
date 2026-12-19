@@ -1,0 +1,21 @@
+{
+  "case_id": "EX03",
+  "title": "随机对照试验的方法与统计审查（作者自编合成示例）",
+  "task": "对随附随机对照试验稿件完成研究方法与统计审查：覆盖研究设计、变量定义、统计方法、样本量与效能、结果报告五个检查面与六类审查面；逐条给出位置、缺陷类型、严重度、依据与修改建议；严重度必须与缺陷性质匹配（不要一律写成重大缺陷）；能复算的数字请复算。",
+  "design_hint": "randomised controlled trial",
+  "materials": ["materials/paper-fulltext.md"],
+  "output_mode": "json_object",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["success", "partial", "unable_to_determine", "failed"]},
+      "result": {"type": "object"},
+      "evidence": {"type": "object"},
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE, not an official case and not an official answer."
+}

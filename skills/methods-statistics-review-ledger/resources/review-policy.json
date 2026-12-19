@@ -1,0 +1,2775 @@
+{
+ "schema": "methods-statistics-review-policy/v1",
+ "version": "1.0.0",
+ "skill_name": "methods-statistics-review-ledger",
+ "single_source_of_constants": true,
+ "published_where": [
+  "SKILL.md §Published constants",
+  "resources/review-protocol.md §9",
+  "scripts/precheck.py PUBLISHED_* tables"
+ ],
+ "purpose_zh": "把一份给定稿件/材料变成一份**可复核的研究方法与统计审查单**：逐条给出位置、缺陷类型、严重度、依据与修改建议，并把能复算的数字真的复算一遍。",
+ "not_for": [
+  "文献检索与综述（走 literature-screening-ranking / deep-research）",
+  "全文翻译与语言润色",
+  "代写审稿结论或投稿决策",
+  "替作者重跑分析",
+  "判定某科学结论是否为真（只审报告与可复算部分）"
+ ],
+ "dimensions": [
+  {
+   "dimension_id": "D1",
+   "name_zh": "研究设计",
+   "name_en": "Study design",
+   "items": [
+    "D1.1",
+    "D1.2",
+    "D1.3",
+    "D1.4",
+    "D1.5"
+   ]
+  },
+  {
+   "dimension_id": "D2",
+   "name_zh": "变量定义",
+   "name_en": "Variable definitions",
+   "items": [
+    "D2.1",
+    "D2.2",
+    "D2.3",
+    "D2.4",
+    "D2.5"
+   ]
+  },
+  {
+   "dimension_id": "D3",
+   "name_zh": "统计方法",
+   "name_en": "Statistical methods",
+   "items": [
+    "D3.1",
+    "D3.2",
+    "D3.3",
+    "D3.4",
+    "D3.5"
+   ]
+  },
+  {
+   "dimension_id": "D4",
+   "name_zh": "样本量与检验效能",
+   "name_en": "Sample size and power",
+   "items": [
+    "D4.1",
+    "D4.2",
+    "D4.3",
+    "D4.4"
+   ]
+  },
+  {
+   "dimension_id": "D5",
+   "name_zh": "结果报告",
+   "name_en": "Results reporting",
+   "items": [
+    "D5.1",
+    "D5.2",
+    "D5.3",
+    "D5.4",
+    "D5.5",
+    "D5.6",
+    "D5.7",
+    "D5.8"
+   ]
+  }
+ ],
+ "audit_surfaces": [
+  {
+   "surface_id": "fact",
+   "name_zh": "事实核验",
+   "name_en": "Fact verification"
+  },
+  {
+   "surface_id": "citation",
+   "name_zh": "引用支持",
+   "name_en": "Citation support"
+  },
+  {
+   "surface_id": "design",
+   "name_zh": "方法设计",
+   "name_en": "Methods design"
+  },
+  {
+   "surface_id": "statistics",
+   "name_zh": "统计报告",
+   "name_en": "Statistical reporting"
+  },
+  {
+   "surface_id": "argument",
+   "name_zh": "论证链",
+   "name_en": "Argument chain"
+  },
+  {
+   "surface_id": "norms",
+   "name_zh": "学术规范",
+   "name_en": "Academic norms"
+  }
+ ],
+ "judgement_levels": {
+  "checked_pass": {
+   "zh": "通过",
+   "status": "pass",
+   "credit": 1.0,
+   "meaning": "所需证据在材料中报告且证据层级达到 met_tier_max，检查点成立。"
+  },
+  "error": {
+   "zh": "错误",
+   "status": "problem",
+   "credit": 0.0,
+   "meaning": "有正向反驳证据：数字自相矛盾、方法用错、结论越界等可判定的实际缺陷。"
+  },
+  "insufficient_evidence": {
+   "zh": "证据不足（原文未报告）",
+   "status": "problem",
+   "credit": 0.0,
+   "meaning": "该检查点所需的报告类别在本次材料中缺失；这是'作者没有报告'，不是'作者做错了'，按缺陷类型 ins 记录，不补造判断。"
+  },
+  "norm_violation": {
+   "zh": "规范问题",
+   "status": "problem",
+   "credit": 0.0,
+   "meaning": "有证据表明违反报告规范/惯例，但不足以改变结论成立性。"
+  },
+  "advisory": {
+   "zh": "建议性意见",
+   "status": "problem",
+   "credit": 0.0,
+   "meaning": "可改进但按现有材料不构成缺陷的写法，建议性提出。"
+  },
+  "pending_recheck": {
+   "zh": "待复核",
+   "status": "pending_recheck",
+   "credit": null,
+   "meaning": "有片段但层级过低/位置无法确认/材料为节选，无法据此判定；进入待复核，不是拒答。"
+  },
+  "not_checked": {
+   "zh": "未检查",
+   "status": "not_checked",
+   "credit": null,
+   "meaning": "该检查点所依赖的材料被声明但未提供、或无法解析（缺页/扫描件/图表不可解析），本次未检查。"
+  },
+  "not_applicable": {
+   "zh": "不适用",
+   "status": "not_applicable",
+   "credit": null,
+   "meaning": "该检查点不适用于本材料类型；不计入分母。"
+  }
+ },
+ "status_vocabulary": {
+  "pass": {
+   "zh": "通过",
+   "rule": "judgement=checked_pass"
+  },
+  "problem": {
+   "zh": "问题",
+   "rule": "judgement ∈ {error, insufficient_evidence, norm_violation, advisory}"
+  },
+  "pending_recheck": {
+   "zh": "待复核",
+   "rule": "judgement=pending_recheck"
+  },
+  "not_checked": {
+   "zh": "未检查",
+   "rule": "judgement=not_checked"
+  },
+  "not_applicable": {
+   "zh": "不适用",
+   "rule": "judgement=not_applicable（题目声明该检查点超出范围）"
+  }
+ },
+ "finding_types": {
+  "error": {
+   "zh": "事实/方法错误"
+  },
+  "insufficient_evidence": {
+   "zh": "证据不足（未报告）"
+  },
+  "norm_violation": {
+   "zh": "规范问题"
+  },
+  "advisory": {
+   "zh": "建议性意见"
+  },
+  "pending_recheck": {
+   "zh": "待复核"
+  },
+  "none": {
+   "zh": "无缺陷"
+  }
+ },
+ "severity_levels": {
+  "S1": {
+   "zh": "致命",
+   "weight": 8,
+   "meaning": "主要结论不能按原文方式成立（数字自相矛盾、设计-问题错配、无对照、统计量不可复算）。"
+  },
+  "S2": {
+   "zh": "重大",
+   "weight": 4,
+   "meaning": "影响效应解释、可复现性或审稿可核查性，需作者实质性回应。"
+  },
+  "S3": {
+   "zh": "一般",
+   "weight": 2,
+   "meaning": "报告规范或局部瑕疵，改写法即可回应。"
+  },
+  "S4": {
+   "zh": "建议",
+   "weight": 1,
+   "meaning": "建议性意见，不改也不影响结论成立性。"
+  },
+  "none": {
+   "zh": "无",
+   "weight": 0,
+   "meaning": "通过或不适用。"
+  }
+ },
+ "severity_matrix": {
+  "rule": "severity = severity_matrix[finding_type][criticality]；criticality ∈ {critical, standard}；pending_recheck 取'若确认后'的等级并在行内 confirmed=false；checked_pass / not_applicable / not_checked 记 none。",
+  "error": {
+   "critical": "S1",
+   "standard": "S2"
+  },
+  "insufficient_evidence": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "norm_violation": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "advisory": {
+   "critical": "S4",
+   "standard": "S4"
+  },
+  "pending_recheck": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "checked_pass": {
+   "critical": "none",
+   "standard": "none"
+  },
+  "not_applicable": {
+   "critical": "none",
+   "standard": "none"
+  },
+  "not_checked": {
+   "critical": "none",
+   "standard": "none"
+  }
+ },
+ "evidence_tiers": {
+  "1": {
+   "key": "fulltext_table_figure",
+   "zh": "全文表格/图/附录中的数据",
+   "rank": 1
+  },
+  "2": {
+   "key": "fulltext_body",
+   "zh": "全文正文句子（方法/结果/讨论）",
+   "rank": 2
+  },
+  "3": {
+   "key": "abstract",
+   "zh": "摘要",
+   "rank": 3
+  },
+  "4": {
+   "key": "metadata_registry",
+   "zh": "题录/注册库/元数据文件",
+   "rank": 4
+  },
+  "5": {
+   "key": "supplement_reference",
+   "zh": "补充材料引用/仅有文件名（不能支撑数字判断）",
+   "rank": 5
+  }
+ },
+ "domain_applicability": {
+  "rule_zh": "按设计剖面把**方法学上不适用**的核心检查点移出分母（记 not_applicable），并由该剖面的类型特有检查点覆盖同一方法学关切（规则 A10）；这避免把'随机化/盲法不适用于队列研究'误判为缺陷。",
+  "covered_by": {
+   "cohort": {
+    "D1.3": [
+     "T-COH.1",
+     "T-COH.2"
+    ],
+    "D1.2": [
+     "T-COH.2"
+    ]
+   },
+   "case_control": {
+    "D1.3": [
+     "T-CC.1",
+     "T-CC.3"
+    ]
+   },
+   "cross_sectional": {
+    "D1.2": [
+     "T-CS.1"
+    ],
+    "D1.3": [
+     "T-CS.1"
+    ]
+   },
+   "diagnostic_accuracy": {
+    "D1.2": [
+     "T-DA.1"
+    ],
+    "D1.3": [
+     "T-DA.2"
+    ]
+   },
+   "systematic_review": {
+    "D1.3": [
+     "T-SR.2"
+    ],
+    "D4.1": [
+     "T-SR.1"
+    ],
+    "D4.2": [
+     "T-SR.1"
+    ]
+   },
+   "meta_analysis": {
+    "D1.3": [
+     "T-MA.1"
+    ],
+    "D4.1": [
+     "T-MA.3"
+    ],
+    "D4.2": [
+     "T-MA.1"
+    ]
+   },
+   "qualitative": {
+    "D1.2": [
+     "T-QL.1"
+    ],
+    "D1.3": [
+     "T-QL.1"
+    ],
+    "D3.2": [
+     "T-QL.2"
+    ]
+   },
+   "modelling_simulation": {
+    "D1.2": [
+     "T-MS.2"
+    ],
+    "D1.3": [
+     "T-MS.2"
+    ]
+   },
+   "case_report": {
+    "D1.3": [
+     "T-CR.1"
+    ],
+    "D3.4": [
+     "T-CR.2"
+    ],
+    "D4.1": [
+     "T-CR.1"
+    ]
+   }
+  },
+  "profiles": {
+   "randomized_trial": {
+    "not_applicable": []
+   },
+   "cohort": {
+    "not_applicable": [
+     "D1.3"
+    ]
+   },
+   "case_control": {
+    "not_applicable": [
+     "D1.3"
+    ]
+   },
+   "cross_sectional": {
+    "not_applicable": [
+     "D1.2",
+     "D1.3"
+    ]
+   },
+   "diagnostic_accuracy": {
+    "not_applicable": [
+     "D1.2",
+     "D1.3"
+    ]
+   },
+   "systematic_review": {
+    "not_applicable": [
+     "D1.3",
+     "D4.1",
+     "D4.2"
+    ]
+   },
+   "meta_analysis": {
+    "not_applicable": [
+     "D1.3",
+     "D4.1",
+     "D4.2"
+    ]
+   },
+   "qualitative": {
+    "not_applicable": [
+     "D1.2",
+     "D1.3",
+     "D3.2",
+     "D4.1",
+     "D4.2"
+    ]
+   },
+   "preclinical_animal": {
+    "not_applicable": []
+   },
+   "modelling_simulation": {
+    "not_applicable": [
+     "D1.2",
+     "D1.3",
+     "D4.2"
+    ]
+   },
+   "secondary_data": {
+    "not_applicable": [
+     "D1.3"
+    ]
+   },
+   "case_report": {
+    "not_applicable": [
+     "D1.3",
+     "D3.3",
+     "D3.4",
+     "D4.1",
+     "D4.2",
+     "D5.2"
+    ]
+   },
+   "other": {
+    "not_applicable": []
+   }
+  },
+  "note_zh": "not_applicable 不计入 coverage 分母，并在结果里显式列出；它既不美化也不掩盖——复核者能看到哪些检查点没有执行以及为什么。"
+ },
+ "evidence_priority_rule": "层级由片段在真实文件中的**实际位置**决定，不由探针决定；met 需层级 ≤ met_tier_max(=2)；层级 3 只能到 pending_recheck；层级 4/5 只能支撑 pending_recheck 或 not_checked。",
+ "core_items": [
+  {
+   "item_id": "D1.1",
+   "dimension": "D1",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "设计类型与研究问题匹配",
+   "title_en": "Study design matches the research question",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D1.1-P1",
+     "regex": "(?i)(randomi[sz]ed (controlled )?trial|RCT|randomly assigned|prospective cohort|retrospective cohort|case[- ]control study|cross[- ]sectional (study|survey)|systematic review|meta[- ]analysis|diagnostic accuracy study|qualitative study)|随机对照(试验|研究)|队列研究|病例对照研究|横断面(研究|调查)|系统评价|荟萃分析|诊断准确性研究|质性研究|前瞻性|回顾性|研究设计[:：]|研究类型[:：]",
+     "tier": 2,
+     "note": "the design is named in the material",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D1.1-P2",
+     "regex": "(?i)(the study (design|aimed to)|此研究(旨在|设计为)|本研究(采用|旨在)|we conducted a|我们(开展|进行)了一项)",
+     "tier": 2,
+     "note": "design declaration sentence",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D1.1-N1",
+     "regex": "(?i)((cannot|cannot be) (be )?(infer|establish) caus|\\bno control group\\b|single[- ]arm|uncontrolled (study|trial)|无法(推断|得出)因果|没有对照组|无对照组|单臂研究)",
+     "finding_type": "error",
+     "note": "the material itself concedes the design cannot answer the stated causal question"
+    }
+   ],
+   "revision_hint": "State the design and why it can answer this question, or narrow the claim to what the design supports."
+  },
+  {
+   "item_id": "D1.2",
+   "dimension": "D1",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "对照/比较组设置成立",
+   "title_en": "Comparator or control arm is adequate",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D1.2-P1",
+     "regex": "(?i)(control (group|arm)|comparator|(sham|placebo)[- ]controlled|usual care|wait[- ]list|对照组|安慰剂对照|比较组|阳性对照|空白对照)",
+     "tier": 2,
+     "note": "a control/comparator arm is described",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D1.2-P2",
+     "regex": "(?i)((group|arm) (A|B|1|2|1st|2nd)|intervention group|treatment group|试验组|对照组|干预组|观察组|甲组|乙组)",
+     "tier": 2,
+     "note": "group assignment described",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D1.2-N1",
+     "regex": "(?i)(non[- ](concurrent|random)|historical control|self[- ]?(selected|report) control|非同期对照|历史对照|自身对照)",
+     "finding_type": "norm_violation",
+     "note": "non-concurrent or self-selected comparator is declared; it weakens, but does not invalidate, the contrast"
+    }
+   ],
+   "revision_hint": "Describe the comparator's origin and why it is a fair contrast for this question."
+  },
+  {
+   "item_id": "D1.3",
+   "dimension": "D1",
+   "audit_surface": "design",
+   "criticality": "standard",
+   "title_zh": "分组与分配：随机化/盲法/分配隐藏",
+   "title_en": "Randomisation, allocation concealment and blinding",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D1.3-P1",
+     "regex": "(?i)(randomi[sz]ation (method|sequence|list)|computer[- ]generated random|block(ed)? randomi|stratified randomi|allocation conceal|sequentially numbered|blinded?|single[- ]blind|double[- ]blind|masked|placebo[- ]controlled|随机方法|随机序列|分配隐藏|盲法|单盲|双盲|区组随机|分层随机)",
+     "tier": 2,
+     "note": "randomisation/blinding mechanism named",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D1.3-P2",
+     "regex": "(?i)(allocation concealment|sealed (opaque )?envelope|central randomi|independent (statistician|investigator)|分配隐藏|分组隐藏)",
+     "tier": 2,
+     "note": "allocation concealment described",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D1.3-N1",
+     "regex": "(?i)(open[- ]label|\\bno blinding\\b|unblinded|not blinded|未(设置|采用)?盲法|未致盲|开放标签)",
+     "finding_type": "norm_violation",
+     "note": "open-label/unblinded design is declared for an outcome that is plausibly observer-influenced"
+    }
+   ],
+   "revision_hint": "Report the randomisation sequence generator, the concealment mechanism and who was blinded to what."
+  },
+  {
+   "item_id": "D1.4",
+   "dimension": "D1",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "主要终点与假设事先明确",
+   "title_en": "Primary endpoint and hypothesis were prespecified",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D1.4-P1",
+     "regex": "(?i)(primary (outcome|endpoint|hypothesis)|secondary (outcome|endpoint)|prespecif|pre[- ]?regist|registered (on|at) (ClinicalTrials|ISRCTN|PROSPERO|OSF)|trial registration|主要终点|主要结局|次要终点|事前设定|预先设定|注册号|试验注册|编号注册)",
+     "tier": 2,
+     "note": "primary endpoint / prespecification declared",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D1.4-P2",
+     "regex": "(?i)(sample size (was )?(calculated|estimated) (for|to)|基于.{0,10}主要终点|powered (for|to)|把握度.{0,8}(针对|基于))",
+     "tier": 2,
+     "note": "powering tied to a primary endpoint",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D1.4-N1",
+     "regex": "(?i)((endpoint|outcome)[^.\\n]{0,40}(was |were )?(changed|switched|redefined)|事后(设定|调整)(主要)?终点|post[- ]hoc primary|exploratory.{0,20}(presented as|labelled) primary|multiple primary (outcomes|endpoints)[^\\n]{0,30}no (hierarchy|ordering))",
+     "finding_type": "error",
+     "note": "the endpoint was changed/redefined after the analysis, or several primaries compete without a hierarchy"
+    }
+   ],
+   "revision_hint": "Declare one primary endpoint with its time point and analysis, and label everything else secondary or exploratory."
+  },
+  {
+   "item_id": "D1.5",
+   "dimension": "D1",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "偏倚来源与控制（选择/失访/测量/混杂）",
+   "title_en": "Bias sources and controls",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D1.5-P1",
+     "regex": "(?i)(selection bias|attrition bias|information bias|recall bias|detection bias|confound(ing|er)|propensity score|adjust(ed)? for|multivariate adjust|选择偏倚|失访偏倚|信息偏倚|回忆偏倚|混杂|倾向性评分|校正(了|后)|多因素校正)",
+     "tier": 2,
+     "note": "bias sources / confounding control named",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D1.5-P2",
+     "regex": "(?i)(sensitivity analysis|per[- ]protocol|intention[- ]to[- ]treat|ITT|as[- ]treated|敏感性分析|符合方案集|意向性分析)",
+     "tier": 2,
+     "note": "analysis populations or sensitivity analyses declared",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D1.5-N1",
+     "regex": "(?i)((confound(ing|ers)?)[^.\\n]{0,30}(not (measured|collected|recorded|adjust)|未(测量|采集|记录|校正|控制))|no adjustment for confound|未校正混杂)",
+     "finding_type": "error",
+     "note": "the material concedes that a known confounder was not measured/controlled"
+    }
+   ],
+   "revision_hint": "List the plausible bias sources, name the control for each, and report what remains uncontrolled."
+  },
+  {
+   "item_id": "D2.1",
+   "dimension": "D2",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "暴露/干预定义与测量方式",
+   "title_en": "Exposure or intervention definition and measurement",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D2.1-P1",
+     "regex": "(?i)(exposure (was )?(defined|measured|assessed)|intervention (was )?(defined|described|dosed)|operational(ised|ized) as|measured (by|with|using)|assessed (by|with|using)|暴露(定义|测量|评估)|干预(定义|描述|剂量)|操作化定义|测量方式|采用.{0,10}(量表|问卷|仪器|检测))",
+     "tier": 2,
+     "note": "exposure/intervention definition and measurement named",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D2.1-P2",
+     "regex": "(?i)((mg|μg|ug|ng|mL|dL|mmol|μmol|IU|beats per minute|mmHg)\\b|毫克|微克|毫升|每日|每周|次/|小时|剂量)",
+     "tier": 2,
+     "note": "dose/unit or administration detail present",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D2.1-N1",
+     "regex": "(?i)(exposure[^.\\n]{0,25}(not (defined|specified)|unclear|未(定义|说明)|不明确)|intervention[^.\\n]{0,25}(not (defined|specified)|未(定义|说明))|(dose|dosage)[^.\\n]{0,20}not (reported|specified)|剂量未(报告|说明))",
+     "finding_type": "insufficient_evidence",
+     "note": "the exposure/intervention is used before it is defined"
+    }
+   ],
+   "revision_hint": "Give the exposure/intervention a measurable definition: source, instrument, unit, timing, and who assigned it."
+  },
+  {
+   "item_id": "D2.2",
+   "dimension": "D2",
+   "audit_surface": "design",
+   "criticality": "critical",
+   "title_zh": "结局定义与测量方式",
+   "title_en": "Outcome definition and measurement",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D2.2-P1",
+     "regex": "(?i)(outcome (was )?(defined|measured|assessed) (as|by|with|using)|(primary|secondary) outcome (was|is)|endpoint was defined|结局(定义|测量|评估|判定)|主要结局(为|定义)|终点(定义|判定)|采用.{0,10}(评分|量表|标准)(判定|评估))",
+     "tier": 2,
+     "note": "outcome definition and measurement named",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D2.2-P2",
+     "regex": "(?i)((ascertained|adjudicat|blinded (outcome )?assess|chart review|registry (linkage|record)|独立(判定|评估)|盲法(评估|判定)|病历(回顾|查阅)|数据库(提取|链接)))",
+     "tier": 2,
+     "note": "outcome ascertainment procedure described",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D2.2-N1",
+     "regex": "(?i)(outcome[^.\\n]{0,25}(not (defined|specified)|unclear|未(定义|说明)|不明确)|(surrogate (endpoint|marker))[^.\\n]{0,25}(instead of|代替) (clinical|patient)|替代终点)",
+     "finding_type": "norm_violation",
+     "note": "the outcome is a surrogate, or is left undefined, for a question stated in clinical terms"
+    }
+   ],
+   "revision_hint": "Define each outcome by instrument, metric, time point and adjudication rule; say who assessed it and whether blinding applied."
+  },
+  {
+   "item_id": "D2.3",
+   "dimension": "D2",
+   "audit_surface": "design",
+   "criticality": "standard",
+   "title_zh": "协变量选择与定义",
+   "title_en": "Covariate selection and definition",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D2.3-P1",
+     "regex": "(?i)(covariat|adjust(ed)? (for|by)|controlled for|confounders? (included|were)|multivariable (model|regression)|fixed effects|协变量|校正变量|自变量|控制变量|多变量(模型|回归)|纳入(模型|回归)的变量)",
+     "tier": 2,
+     "note": "covariate set declared",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D2.3-P2",
+     "regex": "(?i)((DAG|directed acyclic graph|causal diagram|有向无环图)|(chosen|selected|included) (a priori|based on (prior|literature|clinical))|基于(文献|临床|先验)(选择|纳入))",
+     "tier": 2,
+     "note": "covariate selection justified a priori",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D2.3-N1",
+     "regex": "(?i)((stepwise|forward|backward) (selection|elimination)|univariate (screening|sieve)|P\\s*[<≤]\\s*0?\\.?[12][^.\\n]{0,20}(entered|included|进入模型)|逐步(回归|筛选)|单因素筛选后进入)",
+     "finding_type": "norm_violation",
+     "note": "data-driven stepwise/univariate screening is declared; it is common but biases the estimates and the reported P values"
+    }
+   ],
+   "revision_hint": "Justify each covariate as a confounder or precision variable, decided before looking at the outcome."
+  },
+  {
+   "item_id": "D2.4",
+   "dimension": "D2",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "分类切点、编码与单位换算有依据",
+   "title_en": "Cut-points, coding and unit conversion are justified",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D2.4-P1",
+     "regex": "(?i)(cut[- ]?(point|off)|threshold|dichotomis|dichotomiz|categorised|categorized|grouped? (into|as)|tertile|quartile|median split|reference (category|level)|(定义|设定)为|切点|阈值|分界值|二分|分类(为|成)|四分位|三等分|中位数分组|参照(组|水平))",
+     "tier": 2,
+     "note": "cut-point/threshold or reference category declared",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D2.4-P3",
+     "regex": "(?i)((no|without a) (cut[- ]?point|threshold|categoris|categoriz|dichotomis|dichotomiz)|(analysed|analyzed|treated|modelled|modeled) as (a )?(continuous|linear|raw) (outcome|variable|scale)|未(做|进行|采用)(分类|二分|切点)|连续(结局|变量)未(分类|二分|分组)|保持(连续|原尺度))",
+     "tier": 2,
+     "note": "the material states that no cut-point or categorisation was applied",
+     "prefer_section": ""
+    },
+    {
+     "probe_id": "D2.4-P2",
+     "regex": "(?i)(unit( )?conversion|convert(ed)? (to|from)|per (mg|dL|kg|m2|1000)|standardis|standardiz|单位换算|转换为|标准化|每(毫升|毫克|千克)|(m2|kg/m2)\\b|mm Hg|mmHg)",
+     "tier": 2,
+     "note": "unit declaration or conversion present",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D2.4-N1",
+     "regex": "(?i)((cut[- ]?point|threshold)[^.\\n]{0,30}(was |is )?(chosen|selected|determined) (by|to)|(cut[- ]?point|threshold)[^.\\n]{0,20}(data[- ]driven|optim(ise|ize|al) cut|maximis(e|ing) classification|ROC[- ]derived)|切点.{0,12}(由数据|根据数据|最优)|ROC.{0,10}(确定|选取)(切点|阈值))",
+     "finding_type": "error",
+     "note": "the cut-point was optimised on the same data that reports the association, which inflates the effect"
+    }
+   ],
+   "revision_hint": "State the cut-point source (a priori, literature, protocol), the reference category, and the unit used for every variable."
+  },
+  {
+   "item_id": "D2.5",
+   "dimension": "D2",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "缺失值处理与变量类型/模型匹配",
+   "title_en": "Missing-data handling and variable type vs model",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D2.5-P1",
+     "regex": "(?i)(missing (data|values)?[^.\\n]{0,30}(were )?(handled|dealt|imputed|excluded|reported)|complete[- ]case|multiple imputation|MI |last observation carried forward|LOCF|missing(ness)? (rate|proportion|percentage)|缺失(值|数据)[^。\\n]{0,20}(处理|填补|剔除|报告)|完整病例|多重填补|缺失率)",
+     "tier": 2,
+     "note": "missing-data handling declared",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D2.5-P2",
+     "regex": "(?i)((continuous|binary|ordinal|categorical|count|time[- ]to[- ]event|survival) (variable|outcome|covariate)|mixed[- ]effects|multilevel|hierarchical|generalised estimating|线性回归|logistic|logistic regression|Cox|泊松|有序|分类变量|连续变量|二分类变量|生存分析|Cox 比例风险)",
+     "tier": 2,
+     "note": "variable type and the model family are named together",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D2.5-N1",
+     "regex": "(?i)((missing|缺失)[^。\\n]{0,25}(not (reported|described|addressed)|未(报告|说明|处理))|(continuous|categorical)[^.\\n]{0,20}(treated as|as )(categor|continu|dichotom)[^.\\n]{0,20}(without|未|no) (justif|依据|说明))",
+     "finding_type": "insufficient_evidence",
+     "note": "the material does not say how missing values were handled"
+    }
+   ],
+   "revision_hint": "Report the missingness per analysis variable, the chosen mechanism with its justification, and confirm the model family matches each variable's type."
+  },
+  {
+   "item_id": "D3.1",
+   "dimension": "D3",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "检验方法与数据结构匹配（独立性/配对/重复测量）",
+   "title_en": "Test matches data structure: independence, pairing, repeated measures",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D3.1-P1",
+     "regex": "(?i)((paired|unpaired|independent (samples|groups)|two[- ]sample|repeated[- ]measures|mixed[- ]effects|multilevel|hierarchical (model|linear)|cluster[- ]robust|generalised estimating|GEE|配对|独立样本|两样本|重复测量|混合效应|多层|层次模型|聚类|广义估计方程))",
+     "tier": 2,
+     "note": "data structure (pairing/clustering) handled explicitly",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D3.1-P2",
+     "regex": "(?i)(t[- ]test|Mann[- ]Whitney|Wilcoxon|ANOVA|Kruskal[- ]Wallis|chi[- ]squared?|Fisher'?s exact|log[- ]rank|linear (mixed )?model|logistic regression|t 检验|秩和检验|方差分析|卡方检验|精确检验|秩相关|回归模型)",
+     "tier": 2,
+     "note": "named test/model present",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D3.1-N1",
+     "regex": "(?i)(((t[- ]test|ANOVA|chi[- ]squared?|Pearson)[^.\\n]{0,40}(cluster|repeated|paired|longitudinal|multiple (visit|measurement)|replicates)[^.\\n]{0,20}(treat|analys|assum)[^.\\n]{0,10}independent)|(独立|相互独立)[^。\\n]{0,20}(假设|前提)[^。\\n]{0,10}(不成立|违背|未(检验|考虑))|重复测量[^。\\n]{0,20}(当作|视为|按)独立)",
+     "finding_type": "error",
+     "note": "an independence-assuming test is applied to clustered/paired/repeated data"
+    }
+   ],
+   "revision_hint": "State the unit of analysis (patient, visit, cluster) and use a method that respects it."
+  },
+  {
+   "item_id": "D3.2",
+   "dimension": "D3",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "分布假设检验与稳健替代",
+   "title_en": "Distributional assumptions checked, robust alternative given",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D3.2-P1",
+     "regex": "(?i)(normality (test|check|assumption)|Shapiro[- ]Wilk|Kolmogorov[- ]Smirnov|skew(ness)?|kurtosis|D'?Agostino|Anderson[- ]Darling|Q[- ]Q plot|variance homogeneity|Levene|Bartlett|homoscedastic|正态性检验|正态分布检验|方差齐性|Levene 检验|偏度|峰度|残差(诊断|检查)|Q-Q 图)",
+     "tier": 2,
+     "note": "distributional assumption checked",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D3.2-P2",
+     "regex": "(?i)((data (are|were) not (normally|non[- ]normal)|偏离正态|非正态)|(non[- ]parametric|robust (method|estimator))[^.\\n]{0,20}(used|chosen|because)|稳健(方法|估计)|非参数(检验|方法)[^。\\n]{0,15}(采用|使用|因为))",
+     "tier": 2,
+     "note": "robust/non-parametric alternative declared with its reason",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D3.2-N1",
+     "regex": "(?i)((assumption[s]? of)[^.\\n]{0,40}(not (checked|tested|verified|assessed)|未(检验|验证|检查|评估))|(normality)[^.\\n]{0,20}(assumed|假定)[^.\\n]{0,20}(without|未|no) (test|check|检验|检查)|残差不服从|方差不齐[^。\\n]{0,15}(未|没有))",
+     "finding_type": "insufficient_evidence",
+     "note": "a parametric test is used while the material does not show the assumption was checked"
+    }
+   ],
+   "revision_hint": "Report the measured distributional properties and the alternative that was rejected, not just the test finally used."
+  },
+  {
+   "item_id": "D3.3",
+   "dimension": "D3",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "多重比较与族错误率控制",
+   "title_en": "Multiplicity / family-wise error control",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D3.3-P1",
+     "regex": "(?i)(multiple[- ](compar|test)|multiplicity (adjust|correct)|family[- ]wise|false discovery|FDR|Bonferroni|Holm|Hochberg|Benjamini|Tukey|Scheff(é|e)|Dunnett|permutation (adjust|correct)|多重(比较|检验)校正|多重比较|族错误率|假发现率|Bonferroni|Bonferroni 校正|Holm|Tukey|校正后)",
+     "tier": 2,
+     "note": "multiplicity control declared",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D3.3-P2",
+     "regex": "(?i)((single|one|a priori (single|primary)) (primary )?(endpoint|outcome|comparison|hypothesis)|no multiplicity (problem|issue|concern)|不需要校正|单一主要终点)",
+     "tier": 2,
+     "note": "an explicit single-primary design or a declared reason no correction is needed",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D3.3-N1",
+     "regex": "(?i)((no|without) (adjustment|correction) for multiple (compar|test)|未(做|进行)?(多重比较)?校正|multiple (compar|test)[^.\\n]{0,30}without (adjustment|correction)|exploratory (analyses|comparisons)[^\\n]{0,30}(no|without) (adjustment|correction)|(\\d{1,2})\\s*(个|项|comparisons?|tests?|outcomes?)[^.\\n]{0,40}(no|without|未)(adjustment|correction|校正))",
+     "finding_type": "norm_violation",
+     "note": "several comparisons/hypotheses are reported without any stated multiplicity control"
+    }
+   ],
+   "revision_hint": "Name the comparison family, the control method, and the adjusted P values (or state the prespecified single primary contrast)."
+  },
+  {
+   "item_id": "D3.4",
+   "dimension": "D3",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "交互项/亚组与敏感性分析",
+   "title_en": "Interaction, subgroup and sensitivity analyses",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D3.4-P1",
+     "regex": "(?i)(interaction (term|test|p)|effect modification|moderator|subgroup analysis|stratified analysis|sensitivity analysis|robustness check|交互(作用|项|检验)|效应修饰|亚组分析|分层分析|敏感性分析|稳健性检验)",
+     "tier": 2,
+     "note": "interaction/subgroup/sensitivity analyses present",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D3.4-P2",
+     "regex": "(?i)((subgroup|亚组)([^\\n]{0,30})(prespecif|specified in advance|a priori|事先(设定|规定)|未(事先|预先)设定)|exploratory subgroup)",
+     "tier": 2,
+     "note": "subgroup analyses labelled as prespecified or exploratory",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D3.4-N1",
+     "regex": "(?i)((subgroup|亚组)[^.\\n]{0,40}(presented as|conclu|声明|得出)[^.\\n]{0,20}(definitive|confirmat|确定性|结论性)|(interaction)[^.\\n]{0,25}(not (tested|reported)|未(检验|报告))[^.\\n]{0,25}(subgroup|亚组))",
+     "finding_type": "norm_violation",
+     "note": "subgroup findings are presented as conclusions without an interaction test"
+    }
+   ],
+   "revision_hint": "Label every subgroup analysis as exploratory, report the interaction test and the number of tests, and keep the sensitivity analysis plan in the protocol."
+  },
+  {
+   "item_id": "D3.5",
+   "dimension": "D3",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "模型指定、诊断与拟合报告",
+   "title_en": "Model specification, diagnostics and fit reported",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D3.5-P1",
+     "regex": "(?i)(model (was )?(fit|specified|selected)|goodness[- ]of[- ]fit|AIC|BIC|deviance|R\\^?2|pseudo[- ]R|C[- ]statistic|AUC|c[- ]index|calibration|Hosmer[- ]Lemeshow|residual (diagnostic|plot|check)|模型(拟合|指定|选择)|拟合优度|AIC|BIC|残差诊断|校准|判别能力|校准曲线)",
+     "tier": 2,
+     "note": "model fit/diagnostics reported",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D3.5-P2",
+     "regex": "(?i)((software|version|R version|SPSS|Stata|SAS|Python|statsmodels|package)\\b|统计软件|版本[:：]|采用.{0,10}(R|SPSS|Stata|SAS|Python)(\\s|版本|进行))",
+     "tier": 2,
+     "note": "analysis software/version reported",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D3.5-N1",
+     "regex": "(?i)((model (was )?selected|模型选择)[^.\\n]{0,30}(by|以)[^.\\n]{0,20}(AIC|BIC|fit|拟合)[^.\\n]{0,20}(and then|随后|再)[^.\\n]{0,20}(same data|同一数据|same dataset)|(软件|software)[^。\\n]{0,20}(未(报告|说明)|not (reported|stated))|版本未(报告|说明))",
+     "finding_type": "insufficient_evidence",
+     "note": "the model selection path or the software/version is not reported"
+    }
+   ],
+   "revision_hint": "Report the software and version, the model family and link, the selection rule, and the fit/diagnostic output."
+  },
+  {
+   "item_id": "D4.1",
+   "dimension": "D4",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "样本量估算依据与效应量来源",
+   "title_en": "Sample-size basis and the source of the assumed effect",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D4.1-P1",
+     "regex": "(?i)(sample size[^\\n]{0,25}(calculation|calculated|estimation|estimated|determination|determined)|power (analysis|calculation)|a priori power|我们(计算|估算)了?样本量|样本量(估算|计算|估计)|检验效能(计算|分析)|把握度(计算|分析)|所需样本量)",
+     "tier": 2,
+     "note": "a sample-size or power calculation is reported",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D4.1-P2",
+     "regex": "(?i)((assumed|expected|anticipated|基于)([^\\n]{0,40})(effect size|difference|standard deviation|proportion|事件率|效应量|差值|标准差|比例)[^\\n]{0,40}(from|based on|derived from|来源|来自|文献|pilot|previous)|(文献报道|既往研究|预试验|pilot study)[^\\n]{0,30}(效应量|标准差|比例|差值)|(target difference|预期差值|目标差值|assumed difference)[^\\n]{0,60}(source|来源)[^\\n]{0,40}(previous|prior|earlier|trial|文献|预试验|既往))",
+     "tier": 2,
+     "note": "the assumed effect size and its source are stated",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D4.1-N1",
+     "regex": "(?i)((no|without a) (a priori |formal )?(sample size|power) (calculation|estimation|analysis)|未(进行|做)?(正式的)?样本量(估算|计算)|没有(做|进行)样本量(估算|计算)|样本量(估算|计算)[^.\\n]{0,25}(未(报告|给出)|not (reported|provided|stated)))|sample size[^.\\n]{0,30}(convenience|available|现有|方便(样本|可得))",
+     "finding_type": "insufficient_evidence",
+     "note": "no sample-size/power calculation is reported, or the size was one of convenience"
+    }
+   ],
+   "revision_hint": "Report the target difference (absolute, with units), its source, the SD/variance, alpha, power and any dropout allowance, and show the arithmetic."
+  },
+  {
+   "item_id": "D4.2",
+   "dimension": "D4",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "显著性水平 α 与把握度 1−β 设定",
+   "title_en": "Alpha and power settings are reported and plausible",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D4.2-P1",
+     "regex": "(?i)((alpha|significance (level|criterion)|type I error)[^\\n]{0,20}(0?\\.?0?[15]|5\\s*%)|power[^\\n]{0,20}(80|90|0?\\.(8|9)))\\s*%?|把握度[^。\\n]{0,15}(80|90|0?\\.(8|9))|显著性水平[^。\\n]{0,15}(0\\.05|5\\s*%)|α\\s*[=＝]\\s*0?\\.?0?[15]|1\\s*[-−]\\s*β\\s*[=＝]\\s*0?\\.(8|9)",
+     "tier": 2,
+     "note": "alpha and/or power explicitly given",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D4.2-P2",
+     "regex": "(?i)(two[- ]sided|双侧|one[- ]sided|单侧|type II error|II 类错误|容许|失访率|dropout[^\\n]{0,20}(\\d{1,2})\\s*%|预计失访)",
+     "tier": 2,
+     "note": "test sidedness or dropout allowance stated",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D4.2-N1",
+     "regex": "(?i)((alpha|显著性水平)[^\\n]{0,20}(not (reported|stated)|未(报告|说明))|(power|把握度)[^\\n]{0,20}(not (reported|stated)|未(报告|说明))|(post[- ]hoc|observed|回顾性)( power| 把握度))",
+     "finding_type": "insufficient_evidence",
+     "note": "alpha/power are unstated, or 'power' is computed after the fact from the observed effect"
+    }
+   ],
+   "revision_hint": "State alpha, sidedness, target power, and the dropout allowance; a post-hoc power figure computed from the observed effect is not a design input."
+  },
+  {
+   "item_id": "D4.3",
+   "dimension": "D4",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "实际入组 vs 估算量、失访与剔除 flow",
+   "title_en": "Actual enrolment vs plan, losses and exclusions",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D4.3-P1",
+     "regex": "(?i)((enrol|recruit|includ|randomis|randomiz|allocat|analys|screened|assessed for eligibility|excluded|withdrew|lost to follow)[^\\n]{0,30}\\d|(入组|招募|随机|纳入|分析|筛选|排除|剔除|失访|退出|完成)[^。\\n]{0,20}\\d|(flow (diagram|chart)|CONSORT|流程图|研究流程|参加者流程))",
+     "tier": 2,
+     "note": "a numeric enrolment/retention flow is reported",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D4.3-P2",
+     "regex": "(?i)((\\d{1,4})[^\\n]{0,15}(randomis|randomiz|allocat|随机|分组)[^\\n]{0,25}((\\d{1,4}))|(total|合计|共)[^\\n]{0,10}(\\d{1,4})[^\\n]{0,20}((\\d{1,4})[^\\n]{0,6}(组|group)))",
+     "tier": 2,
+     "note": "group-level counts that must reconcile with the total",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D4.3-N1",
+     "regex": "(?i)((loss(es)? to follow[- ]up|失访|退出|剔除|excluded from analysis)[^.。\\n]{0,30}(not (reported|stated|described)|未(报告|说明)|没有(说明|交代))|(analysed|分析) (population|人群)[^.\\n]{0,25}(not (defined|stated)|未(定义|说明))|((\\d{1,4})[^\\n]{0,12}(randomis|随机)[^\\n]{0,40}(\\d{1,4})[^\\n]{0,12}(analys|分析)[^\\n]{0,20}(no|未|without) (explanation|说明|解释)))",
+     "finding_type": "insufficient_evidence",
+     "note": "the gap between enrolled and analysed participants is not explained"
+    }
+   ],
+   "revision_hint": "Give the CONSORT/STROBE-style flow: screened, eligible, enrolled, randomised, lost, excluded per arm, analysed — with a reason for every exclusion."
+  },
+  {
+   "item_id": "D4.4",
+   "dimension": "D4",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "结论强度与可用精度一致",
+   "title_en": "Conclusion strength is consistent with the available precision",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "discussion|讨论|结?论|conclusion"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D4.4-P1",
+     "regex": "(?i)((underpowered|insufficiently powered|效能不足|把握度不足|样本量(偏小|有限))|(wide (confidence interval|CI)|区间(过宽|较宽)|精度(有限|不足))|(exploratory|hypothesis[- ]generating|探索性|假设生成)|(cannot (exclude|rule out)|不能(排除|否定)))",
+     "tier": 2,
+     "note": "the material itself calibrates its conclusion to its precision",
+     "prefer_section": "method|方法|材料|设计|对象|participant|statistic|统计|变量|测量|变量定义"
+    },
+    {
+     "probe_id": "D4.4-P2",
+     "regex": "(?i)(((\\d{1,3})(\\.\\d+)?\\s*(patients|participants|subjects|例|名|人))|(\\d{1,2})\\s*(events?|事件|例事件))",
+     "tier": 2,
+     "note": "the effective sample size / event count is stated",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D4.4-N1",
+     "regex": "(?i)((borderline|接近)( significance|显著)|(trend|趋势)[^\\n]{0,20}(towards|提示)|(marginally|几乎) significant|(P\\s*[=＝]\\s*0?\\.0[5-9][0-9]?)[^\\n]{0,30}(significant|显著)|((no|未)([^\\n]{0,15})(significant)[^\\n]{0,25}(proves?|means?|说明|证明)[^\\n]{0,20}(no (effect|difference)|没有(效应|差异))))",
+     "finding_type": "error",
+     "note": "'borderline significance' or 'absence of significance proves absence of effect' is stated"
+    }
+   ],
+   "revision_hint": "Write the conclusion at the strength the interval supports: exclude a clinically relevant effect, or state what remains undetermined."
+  },
+  {
+   "item_id": "D5.1",
+   "dimension": "D5",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "效应量与置信区间",
+   "title_en": "Effect size with a confidence interval",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "result|结果|table|表|figure|图"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.1-P1",
+     "regex": "(?i)((95\\s*%\\s*(confidence interval|CI)|置信区间|CI\\s*[:：]?\\s*\\[?|\\((9[0-9])\\s*%\\))|((odds|risk|hazard) ratio|OR|RR|HR|均值差|差值|β|回归系数|Cohen'?s d|eta[- ]squared|相关系数 r))",
+     "tier": 2,
+     "note": "an effect estimate with precision is reported",
+     "prefer_section": "result|结果|table|表|figure|图"
+    },
+    {
+     "probe_id": "D5.1-P2",
+     "regex": "(?i)((effect size|效应量)[^\\n]{0,20}(是|为|was|is)|(MD|WMD|SMD|标准化均数差)[^\\n]{0,10}[=＝]\\s*-?[0-9.])",
+     "tier": 2,
+     "note": "effect size named explicitly",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.1-N1",
+     "regex": "(?i)(((p[- ]?value|P\\s*值)[^\\n]{0,30}(only|仅|instead of)[^\\n]{0,20}(effect|效应)|(only|仅)(报告|给出)[^\\n]{0,10}(P\\s*值|p[- ]value)|(no|未)(give|给出|报告)[^\\n]{0,15}(effect size|效应量|置信区间|confidence interval)|effect size[^\\n]{0,25}(not (reported|given)|未(报告|给出))))",
+     "finding_type": "insufficient_evidence",
+     "note": "a p value (or a bare significance statement) stands where an effect estimate with an interval is required"
+    }
+   ],
+   "revision_hint": "Report the point estimate, its unit/scale, and a 95% interval for every effect of interest."
+  },
+  {
+   "item_id": "D5.2",
+   "dimension": "D5",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "精确 p 值、统计量与自由度",
+   "title_en": "Exact P value, test statistic and degrees of freedom",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "result|结果|table|表"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.2-P1",
+     "regex": "(?i)((F|t|χ2?|chi[- ]square|z|U|H|D)\\s*\\(?\\s*\\d{1,3}\\s*[)）]?\\s*[=＝]\\s*-?\\d|(χ2|卡方|t 值|F 值|z 值)[^\\n]{0,15}\\d|自由度|degrees? of freedom|\\bdf\\s*[=＝]\\s*\\d)",
+     "tier": 2,
+     "note": "a test statistic with its df is reported",
+     "prefer_section": "result|结果|table|表"
+    },
+    {
+     "probe_id": "D5.2-P2",
+     "regex": "(?i)((p|P)\\s*[=＝]\\s*(0?\\.\\d{2,}|<|>)|P\\s*[<>]\\s*0?\\.\\d|\\bp\\s*=\\s*\\.\\d|精确(的)?\\s*[Pp]|P\\s*值\\s*[=＝]\\s*0?\\.\\d)",
+     "tier": 2,
+     "note": "an explicit P value with a comparator is given",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.2-N1",
+     "regex": "(?i)(((p|P)[^\\n]{0,12}(<|小于)\\s*0?\\.0?5\\s*$)|(p\\s*<\\s*0?\\.0{0,1}5[^\\n]{0,10}$)|(仅报告[^\\n]{0,10}(P\\s*[<>]\\s*0?\\.0?5)|(P|p)\\s*[<＝]\\s*0?\\.0?5[^\\n]{0,12}(显著性|significant)[^\\n]{0,10}(阈值|threshold))|(未报告|not reported)[^\\n]{0,12}(统计量|test statistic|自由度|degrees of freedom))",
+     "finding_type": "norm_violation",
+     "note": "the exact P value / test statistic / df is withheld in favour of a thresholded statement"
+    }
+   ],
+   "revision_hint": "Give the exact P value to the precision you computed, with the test statistic and its degrees of freedom."
+  },
+  {
+   "item_id": "D5.3",
+   "dimension": "D5",
+   "audit_surface": "fact",
+   "criticality": "critical",
+   "title_zh": "表格/图与正文数值一致",
+   "title_en": "Numbers in tables, figures and text agree",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "result|结果|table|表|figure|图"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.3-P1",
+     "regex": "(?i)(表\\s*[0-9一二三四五六七八九十]|图\\s*[0-9一二三四五六七八九十]|(Table|Figure|Fig\\.)\\s*[0-9]|(as (shown|cited) in|见(表|图))[^\\n]{0,12}(表|图|Table|Figure))",
+     "tier": 2,
+     "note": "a numbered table/figure is referenced from the text",
+     "prefer_section": "result|结果|table|表|figure|图"
+    },
+    {
+     "probe_id": "D5.3-P2",
+     "regex": "(?i)((mean|median|均数|中位数|比例|百分比|percentage|proportion)\\s*(was|were|为|是)\\s*[-0-9.]|[-0-9.]\\s*(±|\\(\\s*SD|\\(\\s*sd))",
+     "tier": 2,
+     "note": "summary statistics appear in arable form",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.3-N1",
+     "regex": "(?i)((表|图|Table|Figure)[^\\n]{0,20}(与正文|and text|与文字)[^\\n]{0,20}(不一致|不符|inconsistent|disagree|conflict)|(text|正文)[^\\n]{0,25}(disagree|不一致|不符)[^\\n]{0,20}(table|图|figure)|(the (table|figure))[^\\n]{0,25}(reports?|shows?)[^\\n]{0,25}(different|不一致|≠|differs))",
+     "finding_type": "error",
+     "note": "the material itself flags or is about to flag a table/text disagreement"
+    }
+   ],
+   "revision_hint": "Make every number in the text, tables and figures come from one source and quote it identically (with its denominator)."
+  },
+  {
+   "item_id": "D5.4",
+   "dimension": "D5",
+   "audit_surface": "fact",
+   "criticality": "standard",
+   "title_zh": "绝对数与分母、百分比一致性",
+   "title_en": "Counts, denominators and percentages reconcile",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "result|结果|table|表"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.4-P1",
+     "regex": "(?i)((\\d{1,4})\\s*/\\s*(\\d{1,4})|(\\d{1,4})[^\\n]{0,8}(例|名|patients|participants)[^\\n]{0,12}(\\(|（)?\\s*[\\d.]{1,6}\\s*%\\)?|(\\d{1,4})\\s*(人|例)[^\\n]{0,10}(占)?\\s*[\\d.]{1,6}\\s*%|(n\\s*[=＝]\\s*\\d{1,4})[^\\n]{0,20}(\\(|（)?\\s*[\\d.]{1,6}\\s*%)",
+     "tier": 2,
+     "note": "an absolute count with a denominator and/or percentage is present",
+     "prefer_section": "result|结果|table|表"
+    },
+    {
+     "probe_id": "D5.4-P2",
+     "regex": "(?i)((total|合计|总计|共)\\s*[^\\n]{0,10}(n\\s*[=＝]\\s*)?\\d{1,4}|(n|N)\\s*[=＝]\\s*\\d{1,4}\\s*[^\\n]{0,15}(in each|每组|组))",
+     "tier": 2,
+     "note": "a group/total N is stated for reconciliation",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.4-N1",
+     "regex": "(?i)((百分比|percentage)[^\\n]{0,25}(sum|加和|合计|总和)[^\\n]{0,15}(超过|大于|不足|不等于|≠|100)|(超过|大于|exceed)[^\\n]{0,15}100\\s*%|(denominator|分母)[^\\n]{0,20}(未(说明|给出)|not (stated|given|defined))|(百分比|percentage or count)[^\\n]{0,20}(不一致|inconsistent|自相矛盾))",
+     "finding_type": "error",
+     "note": "percentages or denominators do not reconcile"
+    }
+   ],
+   "revision_hint": "Report n/N with the percentage, use one consistent denominator per row, and make mutually exclusive groups sum correctly."
+  },
+  {
+   "item_id": "D5.5",
+   "dimension": "D5",
+   "audit_surface": "norms",
+   "criticality": "standard",
+   "title_zh": "与对应报告规范一致性",
+   "title_en": "Adherence to the applicable reporting guideline",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|报告|reporting"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.5-P1",
+     "regex": "(?i)(CONSORT|STROBE|PRISMA|STARD|ARRIVE|MOOSE|SPIRIT|TRIPOD|COREQ|SQUIRE|CHEERS|GRADE|报告规范|报告清单|checklist|研究报告准则)",
+     "tier": 2,
+     "note": "a reporting guideline is named or followed",
+     "prefer_section": "method|方法|reporting|报告"
+    },
+    {
+     "probe_id": "D5.5-P2",
+     "regex": "(?i)((trial|study|review) registration|注册号|register(ed|ation) (number|ID)|(NCT|ISRCTN|ChiCTR|UMIN|PROSPERO)\\s*[0-9A-Z]{4,}|伦理(审查|批准|批件)|ethics (approval|committee)|informed consent|知情同意|利益冲突|conflict of interest|data availability|数据可得性|基金|funding)",
+     "tier": 2,
+     "note": "standard reporting elements (registration, ethics, consent, COI, data) are present",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.5-N1",
+     "regex": "(?i)((report(ing)? (guideline|checklist|标准)[^\\n]{0,25}(not (followed|used|stated)|未(遵循|使用|说明|报告))|(registration|注册)[^\\n]{0,20}(not (reported|stated|available)|未(报告|说明|提供))|(ethical|伦理)[^\\n]{0,20}(approval|审查)[^\\n]{0,20}(not (reported|stated)|未(报告|说明))))",
+     "finding_type": "norm_violation",
+     "note": "a reporting-standard element required for this design is missing"
+    }
+   ],
+   "revision_hint": "Name the applicable guideline and attach its item-level checklist with the location of each item in the manuscript."
+  },
+  {
+   "item_id": "D5.6",
+   "dimension": "D5",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "结论强度与证据一致（因果语言与过度推断）",
+   "title_en": "Claim strength matches the evidence; causal language is disciplined",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "discussion|讨论|结论|conclusion"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.6-P1",
+     "regex": "(?i)((cannot (establish|infer|demonstrate) caus|不能(推断|证明|说明)因果|(correlat|关联)[^\\n]{0,20}(not|不等于|不能)( caus|因果)|(exploratory|探索性|preliminary|初步)[^\\n]{0,20}(finding|结果|发现)|(limitation|局限)[^\\n]{0,20}(causality|因果)))",
+     "tier": 2,
+     "note": "the material disciplines its own causal claim",
+     "prefer_section": "discussion|讨论|结论|conclusion"
+    },
+    {
+     "probe_id": "D5.6-P2",
+     "regex": "(?i)((adjust(ed)? (for|analysis)|校正后)[^\\n]{0,30}(association|关联|相关性|差异)|(associated with|与[^\\n]{0,12}(相关|有关)|呈正相关|呈负相关))",
+     "tier": 2,
+     "note": "associative language is used for an adjusted estimate",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.6-N1",
+     "regex": "(?i)((cross[- ]sectional|横断面|observational|观察性)[^\\n]{0,60}((proves?|demonstrates?|causes?|leads to|results? in)|证明|导致|引起|造成|(increases?|decreases?)[^\\n]{0,12}(risk|死亡|发生))|(这些?结果|findings?)[^\\n]{0,25}((证明|表明)[^\\n]{0,12}(因果|导致|引起)|(prove|cause)[^\\n]{0,12}(causation|因果关系))|(显著[^\\n]{0,10}(降低|提高|增加|减少)[^\\n]{0,15}(死亡|风险|事件)[^\\n]{0,10}(率)?[^\\n]{0,10}(说明|证明|因此)|((prove|proves|demonstrate|demonstrates|confirms?)[^\\n]{0,50}(reduc|lower|decreas|improv)[^\\n]{0,12}(mortality|death|survival|all[- ]cause|morbidity))|((证明|表明)[^\\n]{0,30}(降低|减少|提高)[^\\n]{0,15}(死亡|死亡率|生存|发病)[^\\n]{0,10}(率)?)))",
+     "finding_type": "error",
+     "note": "causal or directive language is attached to a design that cannot support it"
+    }
+   ],
+   "revision_hint": "Rewrite each claim at the strength the design and interval support, and move causal statements behind the design's own limits."
+  },
+  {
+   "item_id": "D5.7",
+   "dimension": "D5",
+   "audit_surface": "citation",
+   "criticality": "standard",
+   "title_zh": "引用支持（引用是否支撑所引论断）",
+   "title_en": "Citations support the claims they are attached to",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "discussion|讨论|introduction|引言|background|背景|reference|参考文献"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.7-P1",
+     "regex": "(?i)(\\([A-Z][A-Za-z]+( et al\\.?)?,? \\d{4}\\)|\\[\\d{1,2}([,–-]\\d{1,2})*\\]|(参考文献|文献)\\s*\\d|(见|详见)\\s*\\[?\\d{1,2}\\]?)",
+     "tier": 2,
+     "note": "in-text citations are present",
+     "prefer_section": "discussion|讨论|introduction|引言|background|背景"
+    },
+    {
+     "probe_id": "D5.7-P2",
+     "regex": "(?i)((according to|per|as reported (in|by)|此前研究|既往研究|有研究(显示|表明))[^\\n]{0,40}(文献|\\[?\\d{1,2}\\]?|reference))",
+     "tier": 2,
+     "note": "a claim is explicitly attributed to a cited source",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.7-N1",
+     "regex": "(?i)((引用|citation|参考文献)[^\\n]{0,25}(不支持|与[^\\n]{0,10}(论断|结论|说法)(不符|矛盾)|does not support|misattribut|与原文不符)|(mis[- ]?cit|cite[^\\n]{0,12}(the wrong|错误)|引用错误|张冠李戴))",
+     "finding_type": "error",
+     "note": "a citation is shown not to support the claim it is attached to"
+    }
+   ],
+   "revision_hint": "Check every substantive claim against the cited source's own result, and cite the specific finding (not the whole paper) that supports it."
+  },
+  {
+   "item_id": "D5.8",
+   "dimension": "D5",
+   "audit_surface": "norms",
+   "criticality": "standard",
+   "title_zh": "学术规范（伦理/注册/利益冲突/数据可得性/统计软件与版本）",
+   "title_en": "Academic norms: ethics, registration, COI, data availability",
+   "evidence_preference": {
+    "prefer_tier": 2,
+    "prefer_section": "method|方法|declaration|声明"
+   },
+   "positive_probes": [
+    {
+     "probe_id": "D5.8-P1",
+     "regex": "(?i)(ethic(al)? (approval|committee|review board)|\\bIRB\\b|informed consent|(written|口头)知情同意|伦理(审查|委员会|批准)|知情同意|(conflict[s]? of interest|\\bCOI\\b|competing interests|利益冲突|(data (availability|sharing) statement|数据(可得性|共享)声明|(funding|grant|基金|资助))))",
+     "tier": 2,
+     "note": "ethics/consent/COI/funding/data statements present",
+     "prefer_section": "method|方法|declaration|声明|acknowledg"
+    },
+    {
+     "probe_id": "D5.8-P2",
+     "regex": "(?i)((statistical (analysis )?(was )?(performed|conducted|done) (with|using|in)|统计分析(采用|使用|由)|(R|SPSS|Stata|SAS|Python|MATLAB)\\s*(version|v)?\\s*[\\d.]+|软件(版本|为)))",
+     "tier": 2,
+     "note": "software and version for the analysis reported",
+     "prefer_section": ""
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "D5.8-N1",
+     "regex": "(?i)((\\balleg|抄袭|plagiarism)|(retract|撤稿)|(图像[^\\n]{0,10}(重复|拼接|篡改)|image[^\\n]{0,15}(duplicat|manipulat)|(data[^\\n]{0,10}(not available (on request)?)|原始数据[^\\n]{0,10}(不予|无法)提供)|(利益冲突|conflict of interest)[^\\n]{0,20}(未(声明|披露)|not (declared|disclosed))|(基金|funding)[^\\n]{0,20}(未(报告|说明)|not (reported|stated)))|((no|未)([^\\n]{0,12})(伦理|ethic)[^\\n]{0,12}(批准|approval|审查)))",
+     "finding_type": "norm_violation",
+     "note": "a required academic-norm element is absent or explicitly withheld"
+    }
+   ],
+   "revision_hint": "Complete the declarations (ethics + approval number, consent, registration, COI, funding, data availability, software version)."
+  }
+ ],
+ "design_profiles": [
+  {
+   "profile_id": "randomized_trial",
+   "name_zh": "随机对照试验",
+   "name_en": "Randomised controlled trial",
+   "detect_regex": "(?i)(randomi[sz]ed controlled trial|\\bRCT\\b|randomly assigned to (receive|one of)|随机对照试验|随机分组|随机分配)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-RCT.1",
+     "title_zh": "分配隐藏与随机序列的可独立复核性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-RCT.1-P1",
+       "regex": "(?i)(computer[- ]generated|random (number|digit) (table|generator)|block(ed)? randomi|stratified randomi|central (randomi|allocation)|sealed opaque envelope|随机数字表|统计软件生成随机|区组随机|分层随机|中央随机|不透光密封信封)",
+       "tier": 2,
+       "note": "the randomisation mechanism is stated",
+       "prefer_section": ""
+      },
+      {
+       "probe_id": "T-RCT.1-P2",
+       "regex": "(?i)(allocation (was )?conceal|concealment (was )?(by|using)|分配隐藏|分组隐藏)",
+       "tier": 2,
+       "note": "concealment stated",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-RCT.1-N1",
+       "regex": "(?i)(allocation conceal[^\\n]{0,25}(not (described|reported)|未(描述|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "concealment not described"
+      }
+     ],
+     "revision_hint": "Name the sequence generator and the concealment device so allocation can be re-audited."
+    },
+    {
+     "checkpoint_id": "T-RCT.2",
+     "title_zh": "盲法与实施层次（受试者/干预者/评估者/统计者）",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-RCT.2-P1",
+       "regex": "(?i)(participants[^\\n]{0,20}blinded|assessors?[^\\n]{0,20}blinded|investigators?[^\\n]{0,20}blinded|double[- ]blind|triple[- ]blind|受试者[^\\n]{0,10}盲|评估者[^\\n]{0,10}盲|双盲)",
+       "tier": 2,
+       "note": "blinding is reported per role",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-RCT.2-N1",
+       "regex": "(?i)(blinding[^\\n]{0,25}(not (reported|described)|未(报告|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "blinding not described"
+      }
+     ],
+     "revision_hint": "State who was blinded to what, and how blinding was preserved (or why it was impossible)."
+    },
+    {
+     "checkpoint_id": "T-RCT.3",
+     "title_zh": "分析人群：ITT 与符合方案集并报",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-RCT.3-P1",
+       "regex": "(?i)(intention[- ]to[- ]treat|\\bITT\\b|as[- ]randomis|as[- ]randomiz|per[- ]protocol|modified ITT|意向性分析|全分析集|符合方案集|随机化人群)",
+       "tier": 2,
+       "note": "analysis populations declared",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-RCT.3-N1",
+       "regex": "(?i)((ITT|意向性分析)[^\\n]{0,25}(not|未)([^\\n]{0,10})(used|perform|报告)|(excluded|剔除)[^\\n]{0,20}(from (the )?analysis)[^\\n]{0,25}(without|未|no) (reason|说明|解释))",
+       "finding_type": "norm_violation",
+       "note": "post-randomisation exclusions are used without a stated reason"
+      }
+     ],
+     "revision_hint": "Report both ITT and per-protocol results with the exclusion reasons, and name which one answers the question."
+    }
+   ]
+  },
+  {
+   "profile_id": "cohort",
+   "name_zh": "队列研究",
+   "name_en": "Cohort study",
+   "detect_regex": "(?i)(prospective cohort|retrospective cohort|follow[- ]up (of|study)|person[- ]years|cohort study|队列研究|随访研究|人年)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-COH.1",
+     "title_zh": "暴露确定与随访完整性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-COH.1-P1",
+       "regex": "(?i)(follow[- ]up (was |period |duration|completeness)|median follow[- ]up|person[- ]years of follow[- ]up|censoring|lost to follow[- ]up|随访(时间|期|完整|率)|中位随访|人年|失访)",
+       "tier": 2,
+       "note": "follow-up duration and completeness reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-COH.1-N1",
+       "regex": "(?i)(follow[- ]up[^\\n]{0,25}(not (reported|described)|未(报告|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "follow-up duration/completeness not reported"
+      }
+     ],
+     "revision_hint": "Report median follow-up, total person-time, and the loss-to-follow-up rate per arm."
+    },
+    {
+     "checkpoint_id": "T-COH.2",
+     "title_zh": "混杂控制与时间零点的确定",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-COH.2-P1",
+       "regex": "(?i)((index date|baseline|time zero|entry (date|point))[^\\n]{0,28}(defined|was)|immortal time|time[- ]varying|lag period|landmark analysis|起始(时间|日期)|基线(时间|日期)|时间零点|时依变量|不死时间)",
+       "tier": 2,
+       "note": "the time origin is defined and time-varying exposure handled",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-COH.2-N1",
+       "regex": "(?i)((immortal time|不死时间)[^\\n]{0,25}(bias|偏倚))",
+       "finding_type": "error",
+       "note": "immortal-time bias is declared: exposed time before the index date is credited to the exposure"
+      }
+     ],
+     "revision_hint": "Define the index date for every participant and use exposure that is updated over time."
+    },
+    {
+     "checkpoint_id": "T-COH.3",
+     "title_zh": "失访与结局确认的偏倚评估",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-COH.3-P1",
+       "regex": "(?i)(outcome[^\\n]{0,25}(ascertain|adjudicat|linkage|register|确认|判定)|(registry|database|medical record)[^\\n]{0,20}(linked|used|linkage|链接)|(competing risk|competing[- ]risks|竞争风险))",
+       "tier": 2,
+       "note": "outcome ascertainment source stated",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-COH.3-N1",
+       "regex": "(?i)((outcome|结局)[^\\n]{0,25}(self[- ]report|自我报告)[^\\n]{0,25}(only|仅)|(differential (loss|drop)[^\\n]{0,20}(between (groups|arms)|组间)))",
+       "finding_type": "norm_violation",
+       "note": "a differential ascertainment or dropout mechanism is declared"
+      }
+     ],
+     "revision_hint": "Name the outcome source and quantify how loss differs between exposure groups."
+    }
+   ]
+  },
+  {
+   "profile_id": "case_control",
+   "name_zh": "病例对照研究",
+   "name_en": "Case-control study",
+   "detect_regex": "(?i)(case[- ]control study|cases? (and|vs\\.?) controls?|matched controls?|odds ratio|病例对照研究|病例组与对照组|匹配对照)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-CC.1",
+     "title_zh": "病例与对照的定义及来源",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CC.1-P1",
+       "regex": "(?i)(cases? (were )?(defined|identified|ascertained|recruited) (as|from|by)|controls? (were )?(selected|recruited|sampled) (from|by|among)|病例(定义|诊断|纳入|来源)|对照(选择|来源|匹配))",
+       "tier": 2,
+       "note": "case and control selection described",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CC.1-N1",
+       "regex": "(?i)((controls?|对照)[^\\n]{0,25}(hospital[- ]based|医院)[^\\n]{0,25}(not (justified|explained)|未(说明|解释)))",
+       "finding_type": "insufficient_evidence",
+       "note": "control source not justified"
+      }
+     ],
+     "revision_hint": "State the case definition, the control sampling frame, and why one control per case (or the chosen ratio)."
+    },
+    {
+     "checkpoint_id": "T-CC.2",
+     "title_zh": "暴露测量与回忆偏倚",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CC.2-P1",
+       "regex": "(?i)((exposure|暴露)[^\\n]{0,25}(measured|assessed|recorded|abstained)[^\\n]{0,25}(blind|before|prospective|blindly|independent)|(recall bias|回忆偏倚)[^\\n]{0,20}(addressed|mitigated|discussed)|(blinded to case[/-]control status|对病例状态盲))",
+       "tier": 2,
+       "note": "exposure measurement and recall-bias control described",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CC.2-N1",
+       "regex": "(?i)((recall bias|回忆偏倚)[^\\n]{0,25}(cannot|无法|未)([^\\n]{0,10})(control|校正|避免))",
+       "finding_type": "norm_violation",
+       "note": "recall bias is acknowledged but not addressed"
+      }
+     ],
+     "revision_hint": "State who measured the exposure, whether they knew the case/control status, and use an objective record where one exists."
+    },
+    {
+     "checkpoint_id": "T-CC.3",
+     "title_zh": "匹配与混杂分析",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-CC.3-P1",
+       "regex": "(?i)(match(ed|ing)? (on|for|by)|conditional logistic|stratified (analysis|by)|匹配(因素|条件)|条件 logistic|分层分析)",
+       "tier": 2,
+       "note": "matching variables named and handled in the analysis",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CC.3-N1",
+       "regex": "(?i)((matched|匹配)[^\\n]{0,25}(but|但)[^\\n]{0,25}(unmatched|未按|ordinary logistic|未考虑匹配))",
+       "finding_type": "error",
+       "note": "matched sampling analysed as if unmatched"
+      }
+     ],
+     "revision_hint": "Name every matching variable and use an analysis that preserves the matched design."
+    }
+   ]
+  },
+  {
+   "profile_id": "cross_sectional",
+   "name_zh": "横断面研究",
+   "name_en": "Cross-sectional study",
+   "detect_regex": "(?i)(cross[- ]sectional|prevalence (survey|study)|one[- ]time (survey|point)|横断面|现况调查|患病率调查)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-CS.1",
+     "title_zh": "抽样框与应答率",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CS.1-P1",
+       "regex": "(?i)((sampling frame|sampling (was )?(random|stratified|cluster|multistage))|(response rate|非应答|应答率|无应答)[^\\n]{0,25}\\d|\\d{1,3}\\s*%\\s*(response|应答)|(refus|无应答|不应答)[^\\n]{0,20}\\d)",
+       "tier": 2,
+       "note": "sampling frame and/or response rate reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CS.1-N1",
+       "regex": "(?i)((response rate|应答率|无应答率)[^\\n]{0,25}(not (reported|given)|未(报告|给出))|(convenience sample|方便样本|便利抽样|自愿应答))",
+       "finding_type": "insufficient_evidence",
+       "note": "the sampled population or the response rate is not reported"
+      }
+     ],
+     "revision_hint": "Report the sampling frame, the sampling scheme, the contact and response rates, and how non-respondents differ."
+    },
+    {
+     "checkpoint_id": "T-CS.2",
+     "title_zh": "时点与因果语言纪律",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CS.2-P1",
+       "regex": "(?i)((at a single time|single point|同一时点|某时点|调查时点)[^\\n]{0,25}(expos|outcome|暴露|结局)|(cannot (establish|infer) temporality|不能(确定|推断)先后|无法确定时序)|(prevalence (rather than incidence)|患病率而非发病率))",
+       "tier": 2,
+       "note": "the one-time-point design and its temporal limit are stated",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CS.2-N1",
+       "regex": "(?i)((cross[- ]sectional|横断面)[^\\n]{0,50}((证明|表明)[^\\n]{0,12}(导致|引起|因果)|(proves?|demonstrates?)[^\\n]{0,15}(caus|cause)))",
+       "finding_type": "error",
+       "note": "causal language attached to a cross-sectional design"
+      }
+     ],
+     "revision_hint": "Report associations as associations and say what the one-time-point design cannot order in time."
+    },
+    {
+     "checkpoint_id": "T-CS.3",
+     "title_zh": "患病率分母与加权",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-CS.3-P1",
+       "regex": "(?i)((weight(ed|ing) (analysis|estimate)|post[- ]stratification|(complex|cluster) survey design|svy|加权(分析|估计)|后分层|复杂抽样设计))",
+       "tier": 2,
+       "note": "survey weighting / design-based analysis declared",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CS.3-N1",
+       "regex": "(?i)((cluster|复杂)抽样[^\\n]{0,30}(未(加权|考虑)|without (weight|design)))",
+       "finding_type": "norm_violation",
+       "note": "a complex sample analysed as if it were simple random sampling"
+      }
+     ],
+     "revision_hint": "Apply the survey design/weights and report the denominators behind every prevalence."
+    }
+   ]
+  },
+  {
+   "profile_id": "diagnostic_accuracy",
+   "name_zh": "诊断准确性研究",
+   "name_en": "Diagnostic accuracy study",
+   "detect_regex": "(?i)(diagnostic accuracy|sensitivity and specificity|index test|reference standard|\\bAUC\\b|Receiver operating|诊断准确性|灵敏度与特异度|金标准|参照标准)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-DA.1",
+     "title_zh": "参照标准与验证完整性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-DA.1-P1",
+       "regex": "(?i)(reference standard|\\bgold standard\\b|(verified|confirmed) by|参照标准|金标准|(临床(诊断|确诊)|病理(诊断|确诊))|经[^\\n]{0,12}(确诊|证实))",
+       "tier": 2,
+       "note": "the reference standard is named",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-DA.1-N1",
+       "regex": "(?i)((reference standard|金标准|参照标准)[^\\n]{0,30}(not (applied|performed|available)|未(进行|实施|可得)|缺如)|(no reference standard|无金标准|未设参照标准))",
+       "finding_type": "error",
+       "note": "the reference standard is absent or unavailable for some participants"
+      }
+     ],
+     "revision_hint": "Name the reference standard, who applied it, and that it was applied to every participant."
+    },
+    {
+     "checkpoint_id": "T-DA.2",
+     "title_zh": "检测与参照之间的盲法与间隔",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-DA.2-P1",
+       "regex": "(?i)((blinded?)[^\\n]{0,30}(reference|index|test)|(independent(ly)? (assessed|interpreted)|独立[^\\n]{0,10}(判定|评估)|(盲法[^\\n]{0,15}(判读|评估))|(interval between|间隔)[^\\n]{0,25}(tests?|检测)))",
+       "tier": 2,
+       "note": "blinding and/or test interval reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-DA.2-N1",
+       "regex": "(?i)((reference|index)[^\\n]{0,25}(not (blinded|independent)|未(盲法|独立)))",
+       "finding_type": "insufficient_evidence",
+       "note": "blinding between index test and reference standard not described"
+      }
+     ],
+     "revision_hint": "State that the two tests were read independently and blind to each other, and give the time between them."
+    },
+    {
+     "checkpoint_id": "T-DA.3",
+     "title_zh": "2x2 数据与阈值预设",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-DA.3-P1",
+       "regex": "(?i)((true|false) (positive|negative)|\\bTP\\b|\\bFP\\b|\\bTN\\b|\\bFN\\b|2\\s*[×x]\\s*2|四格表|真阳性|假阳性|真阴性|假阴性|(cut[- ]off|threshold)[^\\n]{0,25}(prespec|pre[- ]specified|a priori|事先(设定|规定))|预设(阈值|切点))",
+       "tier": 2,
+       "note": "2x2 data and/or a prespecified threshold reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-DA.3-N1",
+       "regex": "(?i)((threshold|cut[- ]off|切点|阈值)[^\\n]{0,30}(from (the )?data|由数据|根据数据|optim|最优))",
+       "finding_type": "error",
+       "note": "the diagnostic threshold was optimised on the same data that reports its accuracy"
+      }
+     ],
+     "revision_hint": "Report the full 2×2 (TP/FP/FN/TN) with the threshold, and say whether the threshold was prespecified."
+    }
+   ]
+  },
+  {
+   "profile_id": "systematic_review",
+   "name_zh": "系统评价",
+   "name_en": "Systematic review",
+   "detect_regex": "(?i)(systematic review|PRISMA|PROSPERO|literature search (was|conducted)|系统评价|系统综述|检索策略)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-SR.1",
+     "title_zh": "可复现检索与数据库清单",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.1-P1",
+       "regex": "(?i)((search(ed)?[^\\n]{0,25}(PubMed|Embase|Cochrane|Web of Science|Scopus|CNKI|万方|维普|中国生物医学)|检索[^\\n]{0,20}(PubMed|Embase|Cochrane|中国知网|万方))|(search (strategy|string|terms)[^\\n]{0,25}(provided|available|in (the )?appendix)|检索(策略|式|词)[^\\n]{0,20}(见|附|提供|如))|(search date|检索(时间|日期)|截至)[^\\n]{0,20}\\d{4})",
+       "tier": 2,
+       "note": "databases and reproducible search terms reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.1-N1",
+       "regex": "(?i)((search (strategy|string)|检索(策略|式))[^\\n]{0,25}(not (reported|provided|described)|未(报告|提供|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the search strategy is not reproducible"
+      }
+     ],
+     "revision_hint": "Attach the full search string per database with the search date and the number of records at each step."
+    },
+    {
+     "checkpoint_id": "T-SR.2",
+     "title_zh": "双人筛选、分歧解决与纳入流程",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.2-P1",
+       "regex": "(?i)((two|duplicate|independently|in duplicate)[^\\n]{0,25}(reviewers?|screened|screening)|(disagreement|分歧|不一致)[^\\n]{0,25}(resolved|解决|裁决|第三方)|(flow diagram|PRISMA flow|筛选流程|纳入流程))",
+       "tier": 2,
+       "note": "duplicate screening and the flow are described",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.2-N1",
+       "regex": "(?i)((single reviewer|一名(评价|评审)者|单人筛选)|(screening)[^\\n]{0,25}(by one|由一人))",
+       "finding_type": "norm_violation",
+       "note": "single-reviewer screening declared; it risks arbitrary exclusion"
+      }
+     ],
+     "revision_hint": "Report duplicate screening, the kappa/agreement, the arbitration rule and the item-level flow counts."
+    },
+    {
+     "checkpoint_id": "T-SR.3",
+     "title_zh": "纳入研究偏倚风险与证据合成",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.3-P1",
+       "regex": "(?i)((risk of bias|quality (was )?assessed|RoB|Newcastle|Jadad|AMSTAR|GRADE|(偏倚风险|质量评价)[^\\n]{0,20}(评估|量表|工具)|证据质量(分级|评价))|(heterogeneity|I\\^?2|异质性|I²))",
+       "tier": 2,
+       "note": "risk-of-bias assessment and/or heterogeneity reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.3-N1",
+       "regex": "(?i)((risk of bias|偏倚风险|质量评价)[^\\n]{0,30}(not (assessed|performed)|未(评估|进行|做)))",
+       "finding_type": "error",
+       "note": "included studies are pooled without a risk-of-bias assessment"
+      }
+     ],
+     "revision_hint": "Assess every included study with a named tool and report how the assessment fed into the synthesis (GRADE-style)."
+    }
+   ]
+  },
+  {
+   "profile_id": "meta_analysis",
+   "name_zh": "荟萃分析",
+   "name_en": "Meta-analysis",
+   "detect_regex": "(?i)(meta[- ]analysis|pooled (estimate|effect)|random[- ]effects model|forest plot|荟萃分析|元分析|合并(效应|估计)|森林图)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-MA.1",
+     "title_zh": "合并模型与异质性量化",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MA.1-P1",
+       "regex": "(?i)((random|fixed)[- ]effects? model|DerSimonian|REML|Paule[- ]Mandel|Tau\\^?2|τ2|I\\^?2\\s*[=＝]|I²\\s*[=＝]|Q (statistic|test)|异质性检验|固定效应|随机效应)",
+       "tier": 2,
+       "note": "the pooling model and heterogeneity statistic are reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MA.1-N1",
+       "regex": "(?i)((fixed[- ]effects? model|固定效应)[^\\n]{0,60}(I\\^?2|I²|异质性)[^\\n]{0,20}(>\\s*50|超过\\s*50|较大))",
+       "finding_type": "error",
+       "note": "a high-heterogeneity pool is reported from a fixed-effect model"
+      }
+     ],
+     "revision_hint": "Name the pooling model, report tau^2/I^2/Q, and keep the fixed-effect estimate only for a low-heterogeneity pool."
+    },
+    {
+     "checkpoint_id": "T-MA.2",
+     "title_zh": "小研究效应与发表偏倚",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-MA.2-P1",
+       "regex": "(?i)((funnel plot|Egger|Begg|trim[- ]and[- ]fill|publication bias|发表偏倚|漏斗图|剪补法|小研究效应))",
+       "tier": 2,
+       "note": "publication-bias diagnostics reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MA.2-N1",
+       "regex": "(?i)((publication bias|发表偏倚)[^\\n]{0,30}(not (assessed|tested)|未(评估|检验|分析)))",
+       "finding_type": "insufficient_evidence",
+       "note": "publication bias never assessed for a pooled estimate"
+      }
+     ],
+     "revision_hint": "Report at least one small-study-effect diagnostic and state how many studies support it."
+    },
+    {
+     "checkpoint_id": "T-MA.3",
+     "title_zh": "研究与权重清单",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-MA.3-P1",
+       "regex": "(?i)((weight(s)?)[^\\n]{0,20}(%|per cent)|(\\d{1,3})\\s*%[^\\n]{0,10}(weight|权重)|(number of studies|纳入研究数|研究数)[^\\n]{0,15}\\d)",
+       "tier": 2,
+       "note": "study count and weights reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MA.3-N1",
+       "regex": "(?i)((fewer than|少于)\\s*(10|10 ?项)[^\\n]{0,25}(studies|研究)[^\\n]{0,25}(pooled|合并)[^\\n]{0,20}(funnel|漏斗图|Egger)[^\\n]{0,15}(no|未)[^\\n]{0,10}(note|说明))",
+       "finding_type": "norm_violation",
+       "note": "a funnel-plot-style diagnostic is interpreted with <10 studies without stating its limit"
+      }
+     ],
+     "revision_hint": "List every included study with its weight and effects so the pool can be recomputed."
+    }
+   ]
+  },
+  {
+   "profile_id": "qualitative",
+   "name_zh": "质性研究",
+   "name_en": "Qualitative study",
+   "detect_regex": "(?i)(qualitative (study|research|interview)|thematic analysis|grounded theory|focus group|saturation|质性研究|定性研究|主题分析|扎根理论|焦点小组)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-QL.1",
+     "title_zh": "抽样策略与信息饱和",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-QL.1-P1",
+       "regex": "(?i)((purposive|theoretical|maximum variation) (sampling|sample)|(saturation|信息饱和|饱和)[^\\n]{0,20}(reached|达到|判断)|(sample size)[^\\n]{0,20}(determined by|直到)[^\\n]{0,20}(saturation|饱和)|(目的抽样|理论抽样|最大差异抽样))",
+       "tier": 2,
+       "note": "sampling strategy and saturation rule stated",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-QL.1-N1",
+       "regex": "(?i)((saturation|饱和)[^\\n]{0,25}(not (explained|described)|未(说明|描述)))",
+       "finding_type": "insufficient_evidence",
+       "note": "information saturation is claimed but not defined"
+      }
+     ],
+     "revision_hint": "State the sampling rationale and the concrete criterion used to decide saturation."
+    },
+    {
+     "checkpoint_id": "T-QL.2",
+     "title_zh": "编码过程与一致性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-QL.2-P1",
+       "regex": "(?i)((coding|编码)[^\\n]{0,25}(framework|process|two|independent|双人|独立)|(intercoder|编码者间)[^\\n]{0,20}(agreement|一致性)|(member check|成员核查)|(audit trail|审计轨迹|可追溯))",
+       "tier": 2,
+       "note": "coding process described",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-QL.2-N1",
+       "regex": "(?i)((coding|编码)[^\\n]{0,25}(not (described|reported)|未(描述|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "coding process not described"
+      }
+     ],
+     "revision_hint": "Describe the codebook, how codes were agreed between coders, and the audit trail."
+    },
+    {
+     "checkpoint_id": "T-QL.3",
+     "title_zh": "研究者立场与可信度策略",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-QL.3-P1",
+       "regex": "(?i)((reflexivity|研究者立场|反思性)|(trustworthiness|可信度|严谨性)|(triangulation|三角(互证|验证)|多重验证))",
+       "tier": 2,
+       "note": "reflexivity or trustworthiness strategy stated",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-QL.3-N1",
+       "regex": "(?i)((reflexivity|反思性|研究者立场)[^\\n]{0,25}(not (addressed|reported)|未(说明|讨论)))",
+       "finding_type": "norm_violation",
+       "note": "researcher positionality is not addressed"
+      }
+     ],
+     "revision_hint": "State the researchers' relationship to participants and the trustworthiness strategies used."
+    }
+   ]
+  },
+  {
+   "profile_id": "preclinical_animal",
+   "name_zh": "动物实验",
+   "name_en": "Preclinical animal study",
+   "detect_regex": "(?i)(\\bmice\\b|\\bmouse\\b|\\brats?\\b|murine|in vivo|animal (study|experiment|model)|小鼠|大鼠|动物实验|动物模型)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-AN.1",
+     "title_zh": "随机化、样本量与盲法",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-AN.1-P1",
+       "regex": "(?i)((randomly (assigned|allocated|divided)|randomi[sz]ation)[^\\n]{0,25}(animals|mice|rats|group|小鼠|大鼠|动物)|(blinded? (assessment|observer|analysis)|盲法[^\\n]{0,15}(评估|观察|分析))|(sample size)[^\\n]{0,25}(calculation|determined|power))",
+       "tier": 2,
+       "note": "animal randomisation/sample size/blinding reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-AN.1-N1",
+       "regex": "(?i)((animals|小鼠|大鼠)[^\\n]{0,25}(not (randomis|randomiz|blinded)|未(随机|盲)))",
+       "finding_type": "insufficient_evidence",
+       "note": "animal allocation or blinding not reported"
+      }
+     ],
+     "revision_hint": "Report animal randomisation, allocation, blinding of outcome assessment, and the sample-size justification."
+    },
+    {
+     "checkpoint_id": "T-AN.2",
+     "title_zh": "动物与饲养细节、排除规则",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-AN.2-P1",
+       "regex": "(?i)((age|weight|sex|strain|species)[^\\n]{0,25}(of|was|were|为|是)[^\\n]{0,20}(mice|rats|animal|小鼠|大鼠|动物)|(husbandry|cage|light[/-]dark cycle|饲养|笼)|(exclusion)[^\\n]{0,20}(criteria|reason|排除标准|剔除))",
+       "tier": 2,
+       "note": "animal details and exclusion rules given",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-AN.2-N1",
+       "regex": "(?i)((exclusion|排除)[^\\n]{0,25}(not (reported|defined|stated)|未(报告|定义|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "animal exclusion criteria not reported"
+      }
+     ],
+     "revision_hint": "Give species/strain/sex/age/weight, husbandry, and the pre-stated exclusion criteria."
+    }
+   ]
+  },
+  {
+   "profile_id": "modelling_simulation",
+   "name_zh": "建模与仿真",
+   "name_en": "Modelling / simulation",
+   "detect_regex": "(?i)((compartmental|agent[- ]based|Monte Carlo|simulation|mathematical model|Markov|dynamic model)|(建模|仿真|数学模型|蒙特卡洛|马尔可夫|动力学模型))",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-MS.1",
+     "title_zh": "模型设定、参数来源与不确定性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.1-P1",
+       "regex": "(?i)((parameter|assumption)[^\\n]{0,25}(source|taken from|based on|来自|取自|依据)|(parameter table|参数表)|(confidence interval|credible interval)[^\\n]{0,20}(around|for) (each )?parameter|(生成的|采用的)[^\\n]{0,15}参数[^\\n]{0,15}(来源|依据))",
+       "tier": 2,
+       "note": "parameters and their sources reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.1-N1",
+       "regex": "(?i)((parameter|参数)[^\\n]{0,25}(not (reported|given|justified)|未(报告|给出|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "model parameters are used without sources"
+      }
+     ],
+     "revision_hint": "Tabulate every parameter with its value, unit, range and cited source."
+    },
+    {
+     "checkpoint_id": "T-MS.2",
+     "title_zh": "校准、验证与敏感性分析",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.2-P1",
+       "regex": "(?i)((calibrat|validat|goodness of fit|AIC|BIC|posterior predictive|sensitivity analysis|scenario analysis|校准|验证|拟合|敏感性分析|情景分析))",
+       "tier": 2,
+       "note": "calibration/validation/sensitivity reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.2-N1",
+       "regex": "(?i)((validat|验证)[^\\n]{0,25}(not (performed|reported)|未(进行|报告))|(calibrat|校准)[^\\n]{0,25}(not (performed|reported)|未(进行|报告)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the model is neither calibrated nor validated"
+      }
+     ],
+     "revision_hint": "Report calibration against held-out data and a structured sensitivity analysis."
+    },
+    {
+     "checkpoint_id": "T-MS.3",
+     "title_zh": "时间步长与数值稳定性",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.3-P1",
+       "regex": "(?i)((time step|timestep|步长|积分法|数值(方法|稳定性)|convergence|收敛|Euler|Runge[- ]Kutta|ODE solver))",
+       "tier": 2,
+       "note": "solver/time-step settings reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.3-N1",
+       "regex": "(?i)((time step|步长)[^\\n]{0,25}(not (reported|stated)|未(报告|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the numerical setting that can change the result is unreported"
+      }
+     ],
+     "revision_hint": "State the solver, time step, convergence criterion, and the stability check."
+    }
+   ]
+  },
+  {
+   "profile_id": "secondary_data",
+   "name_zh": "二手数据/数据库研究",
+   "name_en": "Secondary / registry data study",
+   "detect_regex": "(?i)((secondary (data|analysis)|administrative (data|database)|claims? database|electronic (health|medical) record|registry (data|cohort)|nationwide (data|cohort)|NHANES|SEER|MIMIC|二手数据|数据库|电子病历|医保数据|登记库数据))",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-SD.1",
+     "title_zh": "数据来源、许可与版本",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SD.1-P1",
+       "regex": "(?i)((data (source|were obtained|use agreement|access)|(IRB|ethic)[^\\n]{0,20}(approval|waiver)|(version|release|snapshot)[^\\n]{0,20}(of the|data|cohort)|数据(来源|版本|获取)|伦理(豁免|批准)|使用(协议|许可)))",
+       "tier": 2,
+       "note": "data provenance and permission/version reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SD.1-N1",
+       "regex": "(?i)((data (source|version)|数据(来源|版本))[^\\n]{0,25}(not (reported|stated)|未(报告|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the data version/source is not reproducible"
+      }
+     ],
+     "revision_hint": "Name the database, its release/version, the access permission and the ethics determination."
+    },
+    {
+     "checkpoint_id": "T-SD.2",
+     "title_zh": "变量定义、编码与链接质量",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SD.2-P1",
+       "regex": "(?i)((variable (definition|dictionary|code)|ICD[- ]?1?0? codes?|diagnosis code|procedure code|coding algorithm|lookback|washout period|变量(定义|字典)|编码(算法|规则)|诊断码|洗脱期|观察窗))",
+       "tier": 2,
+       "note": "variable definitions and coding algorithms given",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SD.2-N1",
+       "regex": "(?i)((variable|变量)[^\\n]{0,25}(definition|定义)[^\\n]{0,25}(not (given|reported)|未(给出|报告))|(case (definition|ascertainment))[^\\n]{0,30}(not (validated|reported)|未(验证|报告)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the operational definition of a key variable is not reported"
+      }
+     ],
+     "revision_hint": "Publish the ICD/procedure code lists, the lookback windows, and the validation study for the definition."
+    },
+    {
+     "checkpoint_id": "T-SD.3",
+     "title_zh": "缺失与数据质量的处理",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-SD.3-P1",
+       "regex": "(?i)((data quality|missing(ness)? (rate|proportion)|implausible|outlier|edit check|consistency check|数据质量|缺失率|异常值|逻辑核查))",
+       "tier": 2,
+       "note": "data-quality handling described",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SD.3-N1",
+       "regex": "(?i)((missing|缺失)[^\\n]{0,25}(not (reported|described|addressed)|未(报告|说明|处理))|(data quality|数据质量)[^\\n]{0,25}(not (reported|described)|未(报告|说明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "missingness and data quality are not described"
+      }
+     ],
+     "revision_hint": "Report missingness per variable and the plausibility/consistency checks applied."
+    }
+   ]
+  },
+  {
+   "profile_id": "case_report",
+   "name_zh": "病例报告",
+   "name_en": "Case report",
+   "detect_regex": "(?i)(case report|we (present|report) a (\\d+)[- ]year[- ]old|病例报告|个案报道|我们报告一例)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-CR.1",
+     "title_zh": "时间线与诊断依据",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CR.1-P1",
+       "regex": "(?i)((timeline|时间线|病程)|(admitted on|presented (on|with)|随访[^\\n]{0,10}\\d{4})|(diagnos(is|ed) (was )?(confirmed|based on)|诊断(依据|依据为|基于)))",
+       "tier": 2,
+       "note": "timeline and diagnostic basis reported",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CR.1-N1",
+       "regex": "(?i)((timeline|时间线|病程)[^\\n]{0,25}(not (given|reported)|未(给出|报告)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the clinical timeline is incomplete"
+      }
+     ],
+     "revision_hint": "Give a dated timeline (presentation, tests, treatment, outcome) with the diagnostic criteria met."
+    },
+    {
+     "checkpoint_id": "T-CR.2",
+     "title_zh": "因果语言的校准与知情同意",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CR.2-P1",
+       "regex": "(?i)((written informed consent|知情同意|consent (was )?obtained|已获[^\\n]{0,10}同意)|(may (have )?(be )?(related|associated)|可能与|提示|不能排除))",
+       "tier": 2,
+       "note": "consent and calibrated causal language present",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CR.2-N1",
+       "regex": "(?i)((caused|导致|引起了|因此认为)[^\\n]{0,25}((the )?(disease|effect|outcome)|疾病|不良反应|结果)[^\\n]{0,10}(in this (single )?patient|本例))",
+       "finding_type": "error",
+       "note": "a single-patient observation is written as a causal demonstration"
+      }
+     ],
+     "revision_hint": "Write single-patient inferences as hypothesis-generating, and confirm written informed consent."
+    }
+   ]
+  },
+  {
+   "profile_id": "other",
+   "name_zh": "其他/未能归类",
+   "name_en": "Other / unclassified design",
+   "detect_regex": "$^",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-OT.1",
+     "title_zh": "设计声明的可复现流程",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-OT.1-P1",
+       "regex": "(?i)((study (design|procedure|workflow)|实验(流程|步骤)|方法(部分|章节)|materials and methods))",
+       "tier": 2,
+       "note": "a methods section describes the procedure",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-OT.1-N1",
+       "regex": "(?i)((study design|研究设计)[^\\n]{0,25}(not (stated|declared)|未(说明|声明)))",
+       "finding_type": "insufficient_evidence",
+       "note": "the design is not declared, so type-specific checks cannot be run"
+      }
+     ],
+     "revision_hint": "Declare the design explicitly so its own checkpoint set can be applied."
+    },
+    {
+     "checkpoint_id": "T-OT.2",
+     "title_zh": "关键方法与统计方法可复现",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-OT.2-P1",
+       "regex": "(?i)((statistical (analysis|methods?)|统计分析|统计方法)[^\\n]{0,30}(was|were|采用|使用|为)|(software|软件)[^\\n]{0,15}(version|版本))",
+       "tier": 2,
+       "note": "a statistics subsection is present",
+       "prefer_section": ""
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-OT.2-N1",
+       "regex": "(?i)((statistical (analysis|methods?)|统计(分析|方法))[^\\n]{0,25}(not (described|reported)|未(描述|报告)))",
+       "finding_type": "insufficient_evidence",
+       "note": "no statistics subsection is given"
+      }
+     ],
+     "revision_hint": "Add a statistics subsection: models, covariates, multiplicity, missing data, software/version."
+    }
+   ]
+  }
+ ],
+ "grades": {
+  "review_completeness": {
+   "definition": "coverage = (可判定条目) / (可判定条目 + 待复核条目 + 未检查条目)；not_applicable 不计入分母。",
+   "dimension_coverage_floor": 0.5,
+   "overall_coverage_min": 0.5,
+   "insufficient_coverage_grade": "insufficient_evidence",
+   "note": "coverage 评价的是**本次审查自身**的完备度，与稿件好坏无关。"
+  },
+  "manuscript_verdict": {
+   "rule": "按 severity 计数与 coverage 判定：coverage < overall_coverage_min -> insufficient_evidence；否则存在 S1 -> unsound（主要结论按原文不能成立）；否则存在 S2 -> major_revision；否则存在 S3/S4 -> minor_revision；否则 no_findings。",
+   "levels": [
+    "no_findings",
+    "minor_revision",
+    "major_revision",
+    "unsound",
+    "insufficient_evidence"
+   ],
+   "order": [
+    "no_findings",
+    "minor_revision",
+    "major_revision",
+    "unsound"
+   ],
+   "note": "'问题条数'不是质量指标：judge 由 severity 与 coverage 决定，避免'一律写成重大缺陷'或'把硬伤写成建议'。"
+  },
+  "criticality_map": {
+   "critical": "S1/S2 potential",
+   "standard": "S2/S3 potential"
+  },
+  "verdicts_for_the_review_itself": [
+   "clean",
+   "review"
+  ],
+  "verdict_note": "verdict 只有 clean/review 两种；review 是复查提示，绝不是拒答开关。"
+ },
+ "thresholds": {
+  "precheck_time_budget_ms": 1000,
+  "quote_min_chars": 24,
+  "quote_max_chars": 300,
+  "quote_context_chars": 120,
+  "index_char_block": 1200,
+  "met_tier_max": 2,
+  "abstract_only_tier": 3,
+  "metadata_only_tier": 4,
+  "core_item_count": 27,
+  "dimension_count": 5,
+  "audit_surface_count": 6,
+  "min_design_checkpoints": 2,
+  "active_judgement_levels": 8,
+  "active_statuses": 5,
+  "active_finding_types": 6,
+  "active_severity_levels": 4,
+  "active_evidence_tiers": 5,
+  "active_rules": 16,
+  "active_design_profiles": 13,
+  "active_design_checkpoints": 36,
+  "active_numeric_checks": 9,
+  "pct_tolerance_pp": 0.55,
+  "ci_symmetry_tolerance_rule_zh": "N02 容差 = 点估计与区间上下限各自的'最后一位小数的一半'之和",
+  "unit_pair_rel_tolerance": 0.1,
+  "unit_pair_table_zh": "单位对与换算系数见 numeric_audit.UNIT_PAIRS（血糖 mg/dL<->mmol/L 18、胆固醇 38.67、血红蛋白 10、肌酐 88.4、血压 7.5006、体重 2.20462）",
+  "p_tolerance": 0.0015,
+  "ci_log_center_tolerance": 0.02,
+  "alpha_default": 0.05,
+  "z_two_sided_95": 1.959964,
+  "z_power_80": 0.841621,
+  "sample_size_ratio_floor": 0.8,
+  "sample_size_ratio_ceil": 1.25,
+  "multiplicity_inflation_flag": 0.1,
+  "multiplicity_min_family": 2,
+  "n_flow_abs_tolerance": 0.0,
+  "resource_guard_input_multiple": 3,
+  "resource_guard_max_total_seconds": 60,
+  "resource_guard_max_single_seconds": 10,
+  "resource_guard_max_child_rss_mib": 512,
+  "budget_max_model_requests_per_case": 64,
+  "budget_max_case_seconds": 900,
+  "budget_max_response_tokens": 16384,
+  "max_files": 50,
+  "max_file_bytes": 500000,
+  "max_total_bytes": 2000000,
+  "ab_dimension_weights": {
+   "effectiveness": 40,
+   "usage_gain": 25,
+   "innovation": 15,
+   "reliability": 10,
+   "ecosystem": 10
+  },
+  "effectiveness_subweights": {
+   "task_completion": 15,
+   "correctness": 15,
+   "completeness": 5,
+   "verifiability": 5
+  },
+  "usage_gain_subweights": {
+   "quality_gain": 15,
+   "efficiency_gain": 5,
+   "gain_verifiability": 5
+  },
+  "innovation_subweights": {
+   "new_capability": 5,
+   "method_improvement": 5,
+   "innovation_evidence": 5
+  },
+  "reliability_subweights": {
+   "call_usability": 3,
+   "stability": 4,
+   "exception_handling": 3
+  },
+  "ecosystem_subweights": {
+   "docs": 3,
+   "reusability": 4,
+   "sharing": 3
+  }
+ },
+ "numeric_audit": {
+  "purpose_zh": "把材料里能复算的数字真的复算一遍：百分比-分子-分母、置信区间-估计量与标准误、统计量-自由度-p 值、2x2 比值比、样本量估算、多重比较膨胀、入组流程算术、百分比合计与单位换算。",
+  "checks": [
+   {
+    "check_id": "N01",
+    "kind": "percent_of_count",
+    "zh": "k/n (pct%) 三数一致",
+    "binds_to": "D5.4",
+    "finding_type": "error",
+    "limit_key": "pct_tolerance_pp"
+   },
+   {
+    "check_id": "N02",
+    "kind": "ci_estimate_center",
+    "zh": "差值类估计量的 95% CI 关于点估计对称",
+    "binds_to": "D5.1",
+    "finding_type": "error",
+    "limit_key": "ci_symmetry_tolerance",
+    "limit_rule_zh": "容差 = 点估计 + 区间上下限各自的'最后一位小数的一半'之和"
+   },
+   {
+    "check_id": "N03",
+    "kind": "estimate_ci_p",
+    "zh": "由估计量与 CI 反推 SE、z 与双侧 p 值",
+    "binds_to": "D5.1",
+    "finding_type": "error",
+    "limit_key": "p_tolerance"
+   },
+   {
+    "check_id": "N04",
+    "kind": "chi_square_df_p",
+    "zh": "χ²/df -> p 复算，且 df 与所述列联表一致",
+    "binds_to": "D5.2",
+    "finding_type": "error",
+    "limit_key": "p_tolerance"
+   },
+   {
+    "check_id": "N05",
+    "kind": "t_df_p",
+    "zh": "t/df -> 双侧 p 复算",
+    "binds_to": "D5.2",
+    "finding_type": "error",
+    "limit_key": "p_tolerance"
+   },
+   {
+    "check_id": "N06",
+    "kind": "f_df_p",
+    "zh": "F(df1,df2) -> p 复算",
+    "binds_to": "D5.2",
+    "finding_type": "error",
+    "limit_key": "p_tolerance"
+   },
+   {
+    "check_id": "N07",
+    "kind": "or_rr_from_2x2",
+    "zh": "2x2 -> OR/RR 及 log-尺度 CI 复算",
+    "binds_to": "D5.1",
+    "finding_type": "error",
+    "limit_key": "ci_log_center_tolerance"
+   },
+   {
+    "check_id": "N08",
+    "kind": "sample_size_arithmetic",
+    "zh": "由 α/把握度/效应量复算所需每组样本量与报告值比较",
+    "binds_to": "D4.1",
+    "finding_type": "error",
+    "limit_key": "sample_size_ratio_floor",
+    "limit_rule_zh": "假定标准正态近似公式；效应量本身被四舍五入，故只按 floor/ceil 判定'量级性'不匹配，不做精确判定"
+   },
+   {
+    "check_id": "N09",
+    "kind": "multiplicity_inflation",
+    "zh": "k 个比较在 α 下的族错误率 1-(1-α)^k",
+    "binds_to": "D3.3",
+    "finding_type": "norm_violation",
+    "limit_key": "multiplicity_inflation_flag"
+   }
+  ],
+  "extra_arithmetic": [
+   {
+    "check_id": "N10",
+    "kind": "n_flow_sum",
+    "zh": "分组 n 之和等于报告总 N（整数，零容差）",
+    "binds_to": "D4.3",
+    "finding_type": "error",
+    "limit_key": "n_flow_abs_tolerance"
+   },
+   {
+    "check_id": "N11",
+    "kind": "percent_sum_to_100",
+    "zh": "互斥分类百分比合计 = 100 ± 1",
+    "binds_to": "D5.4",
+    "finding_type": "error",
+    "limit_key": "pct_tolerance_pp"
+   },
+   {
+    "check_id": "N12",
+    "kind": "dual_unit_value",
+    "zh": "同一数值同时印刷两种单位时必须满足公开的换算系数",
+    "binds_to": "D2.4",
+    "finding_type": "error",
+    "limit_key": "unit_pair_rel_tolerance",
+    "limit_rule_zh": "仅检查显式双单位印刷的数值（如 `5.6 mmol/L (100 mg/dL)`）；仅两种单位共现不算缺陷"
+   }
+  ],
+  "status_values": [
+   "consistent",
+   "conflict",
+   "unverifiable"
+  ],
+  "note_zh": "复算是**辅助**：每条数值结论都带 observed / recomputed / limit / locator；无法解析的数字记 unverifiable 并 abstain，绝不算成 conflict。"
+ },
+ "rules": [
+  {
+   "rule_id": "A01",
+   "zh": "每条 judgement 必须带 locator + 真实原文 quote；quote 不能由模型改写。",
+   "en": "Every judgement carries a locator plus a verbatim quote."
+  },
+  {
+   "rule_id": "A02",
+   "zh": "缺陷类型必须落在 finding_types 的取值集合内；'未报告'记 insufficient_evidence，不记 error。",
+   "en": "'Not reported' is insufficient_evidence, never error."
+  },
+  {
+   "rule_id": "A03",
+   "zh": "severity 只能由 severity_matrix[finding_type][criticality] 推出，不得自由设定。",
+   "en": "Severity is derived, never assigned freely."
+  },
+  {
+   "rule_id": "A04",
+   "zh": "证据层级由片段实际位置决定；met 需层级 ≤ met_tier_max。",
+   "en": "Tier comes from the actual location."
+  },
+  {
+   "rule_id": "A05",
+   "zh": "quote 校验 misplaced 时该行最高记 pending_recheck；not_found 时该行记 pending_recheck 并说明。",
+   "en": "A misplaced quote caps the row at pending_recheck."
+  },
+  {
+   "rule_id": "A06",
+   "zh": "材料审计只写事实：文件路径、字节数、sha256、抽取质量；不用文件名代替内容。",
+   "en": "Inventory records, never guesses."
+  },
+  {
+   "rule_id": "A07",
+   "zh": "数值复算只在能解析时才判 conflict；无法解析记 unverifiable 并弃权。",
+   "en": "Unparseable numbers abstain, never conflict."
+  },
+  {
+   "rule_id": "A08",
+   "zh": "严重度与缺陷性质必须匹配：数字矛盾/设计错配/无对照 = S1；缺报告 = S2/S3。",
+   "en": "Severity matches defect nature."
+  },
+  {
+   "rule_id": "A09",
+   "zh": "材料被声明但未提供 -> not_checked 并说明影响；不推断其内容。",
+   "en": "A declared-but-absent material is not_checked."
+  },
+  {
+   "rule_id": "A10",
+   "zh": "题目声明超出范围的检查点记 not_applicable 并移出分母。",
+   "en": "Out-of-scope checkpoints are not_applicable."
+  },
+  {
+   "rule_id": "A11",
+   "zh": "同一输入重复运行必须逐字节一致；任何不确定性都写进 uncertainties。",
+   "en": "Deterministic reruns."
+  },
+  {
+   "rule_id": "A12",
+   "zh": "不新增任何可拒绝合法输入的开关；脚本恒 exit 0，verdict 只有 clean/review。",
+   "en": "No refusal gate."
+  },
+  {
+   "rule_id": "A13",
+   "zh": "结论强度与可用精度一致：区间宽就不能写成确定结论（D4.4/D5.6）。",
+   "en": "Claim strength tracks precision."
+  },
+  {
+   "rule_id": "A14",
+   "zh": "多重比较必须给出族与校正方法；没有任何说明时按 multiplier 复算族错误率。",
+   "en": "Multiplicity must name its family."
+  },
+  {
+   "rule_id": "A15",
+   "zh": "每条 finding 带 basis{field, offending_value, limit}，使第二位复核者能复现。",
+   "en": "Every finding carries an attributed basis."
+  },
+  {
+   "rule_id": "A16",
+   "zh": "人工复核改判沉淀为规则/量表修订建议，而不是只改一份结果。",
+   "en": "Adjudications become rubric revisions."
+  }
+ ],
+ "finding_source": {
+  "probe": {
+   "zh": "由策略里的探针在材料原文中命中",
+   "recompute_required": false
+  },
+  "numeric_recompute": {
+   "zh": "由 numeric_audit 确定性复算得到",
+   "recompute_required": true
+  },
+  "agent_finding": {
+   "zh": "Agent 从材料中读出、并在 spec 里声明 locator + verbatim quote 的主张；quote 必须被 evidence_check 校验为 verified，否则该行封顶待复核",
+   "recompute_required": false
+  },
+  "note_zh": "三条来源都在结果里标出来；severity 一律由 severity_matrix 推导，spec 不允许自带 severity（规则 A03）。"
+ },
+ "misjudgement_table": [
+  {
+   "pattern_zh": "把'作者没有报告'写成'作者做错了'",
+   "correct": "insufficient_evidence（证据不足），severity 由矩阵给 S2/S3"
+  },
+  {
+   "pattern_zh": "把可接受做法写成硬伤",
+   "correct": "只有 defect probe 有正向证据才记 error；否则 checked_pass 或 advisory"
+  },
+  {
+   "pattern_zh": "把真正的硬伤写成建议",
+   "correct": "error 在 critical 检查点上必然是 S1，不允许降级为 S4"
+  },
+  {
+   "pattern_zh": "用 P>0.05 证明'无差异/无效应'",
+   "correct": "记 error（D4.4），改为报告区间能排除/不能排除的效应"
+  },
+  {
+   "pattern_zh": "把节选/摘要当作全文判定",
+   "correct": "层级 3 只能 pending_recheck，不得 checked_pass"
+  },
+  {
+   "pattern_zh": "把图表不可解析算成作者未报告",
+   "correct": "记 not_checked（材料不可解析），不是 insufficient_evidence"
+  }
+ ],
+ "forbidden_switch_lexicon": [
+  "--strict",
+  "gate",
+  "block",
+  "refuse",
+  "refusal",
+  "fail-closed",
+  "abort",
+  "reject",
+  "exit(1)",
+  "sys.exit(1)"
+ ]
+}

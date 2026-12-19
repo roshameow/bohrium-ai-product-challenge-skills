@@ -1,0 +1,84 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE ONLY — a deterministic reproduction of a base-agent-style delivery on the SAME input (free-text comments, one blanket severity vocabulary, no verified quotes, no recomputation). Not an official case result, not an official answer and not a platform score.",
+  "_illustrative_note_zh": "对照臂刻意复现题面描述的基础 Agent 失效模式：定位粗糙（只写 Methods/Results），缺陷类型与严重度混用（一律 critical/major），引文未经校验（第 4 条引文故意不在稿件中，`evidence_check.py` 会判为 not_found），也不做任何数值复算。",
+  "case_id": "EX01",
+  "arm": "baseline (base agent style, no skill loaded)",
+  "dimensions_covered": [
+    "D4",
+    "D5"
+  ],
+  "audit_surfaces_covered": [
+    "statistical_report",
+    "methods_design"
+  ],
+  "checkpoints_covered": [
+    "D3.2",
+    "D4.1",
+    "D5.1",
+    "D5.2",
+    "D5.6"
+  ],
+  "required_contract_fields": [
+    "case_id",
+    "status",
+    "result",
+    "evidence",
+    "uncertainties",
+    "changes"
+  ],
+  "findings": [
+    {
+      "section_or_locator": "Methods",
+      "quote": "The assumptions of the linear model were not checked.",
+      "category": "statistical_report",
+      "problem_type": "error",
+      "severity": "critical",
+      "evidence_basis": "统计方法不当：未检查模型假设。",
+      "revision_suggestion": "建议补充样本量说明并检查模型假设。"
+    },
+    {
+      "section_or_locator": "Results",
+      "quote": "42/120 (27.5%) of the cohort had a low MMSE at baseline",
+      "category": "fact_error",
+      "problem_type": "error",
+      "severity": "critical",
+      "evidence_basis": "百分比看起来不对。",
+      "revision_suggestion": "核对百分比。"
+    },
+    {
+      "section_or_locator": "Discussion",
+      "quote": "Our results prove that short sleep duration leads to cognitive decline.",
+      "category": "argument_chain",
+      "problem_type": "error",
+      "severity": "major",
+      "evidence_basis": "结论过强。",
+      "revision_suggestion": "措辞应更谨慎。"
+    },
+    {
+      "section_or_locator": "Study design",
+      "quote": "本研究未注册、未预注册，分析计划未公开。",
+      "category": "academic_norms",
+      "problem_type": "not_reported",
+      "severity": "major",
+      "evidence_basis": "未见注册信息。",
+      "revision_suggestion": "建议补充注册信息。"
+    },
+    {
+      "section_or_locator": "Sample size",
+      "quote": "A formal sample size calculation was performed",
+      "category": "methods_design",
+      "problem_type": "suggestion",
+      "severity": "major",
+      "evidence_basis": "样本量依据建议再说明。",
+      "revision_suggestion": "建议补充样本量说明。"
+    }
+  ],
+  "recomputed_numbers": [],
+  "status_summary": {
+    "passed": "（未给出）",
+    "problems": "5 项",
+    "pending": "（未给出）",
+    "not_checked": "（未给出）"
+  },
+  "notes": "整体上统计方法存在不足，建议作者补充说明。"
+}

@@ -1,0 +1,21 @@
+{
+  "case_id": "EX02",
+  "title": "诊断准确性研究：仅提供摘要（作者自编合成示例）",
+  "task": "对随附摘要完成研究方法与统计审查。注意：案例声明的 materials/statistics-output.txt 本次并未提供；仅文本摘要可用。逐条给出位置、缺陷类型、严重度、依据与修改建议；材料不足的条目请显式记待复核或未检查，不得补造结论。",
+  "design_hint": "diagnostic accuracy study",
+  "materials": ["materials/abstract.md", "materials/statistics-output.txt"],
+  "output_mode": "json_object",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["success", "partial", "unable_to_determine", "failed"]},
+      "result": {"type": "object"},
+      "evidence": {"type": "object"},
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE, not an official case and not an official answer."
+}

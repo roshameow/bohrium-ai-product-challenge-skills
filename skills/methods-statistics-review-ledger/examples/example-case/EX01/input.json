@@ -1,0 +1,24 @@
+{
+  "case_id": "EX01",
+  "title": "睡眠时长与认知衰退：前瞻性队列研究（作者自编合成示例）",
+  "task": "对随附稿件完成研究方法与统计审查：按「研究设计—变量定义—统计方法—样本量—结果报告」五个检查面与「事实核验/引用支持/方法设计/统计报告/论证链/学术规范」六类审查面逐条给出位置、缺陷类型、严重度、原文依据与修改建议；数值必须复算；材料不足的条目显式记待复核或未检查。",
+  "research_question": "社区居住老年人中，夜间睡眠时长是否与 5 年后的认知功能下降相关？",
+  "design_hint": "prospective cohort study",
+  "materials": [
+    "materials/paper-fulltext.md"
+  ],
+  "output_mode": "json_object",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["success", "partial", "unable_to_determine", "failed"]},
+      "result": {"type": "object"},
+      "evidence": {"type": "object"},
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE, not an official case and not an official answer."
+}

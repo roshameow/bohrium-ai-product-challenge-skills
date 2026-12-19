@@ -1,0 +1,4568 @@
+{
+  "schema": "methods-statistics-review-ledger/v1",
+  "case_id": "EX03",
+  "status": "success",
+  "policy": {
+    "version": "1.0.0",
+    "sha256": "b4d6b5aca421d956b6c7f2a976f08f2fb94e92b46d0e1cc1144165dca4803c27"
+  },
+  "design": {
+    "profile_id": "randomized_trial",
+    "name_zh": "随机对照试验",
+    "confidence": "inferred",
+    "hits": 2,
+    "quote": "A synthetic randomised controlled trial of a physical-therapy programme",
+    "locator": "§A synthetic randomised controlled trial of a physical-therapy programme",
+    "note_zh": "设计剖面由材料用词推断，未发现显式设计声明；类型特有检查点按推断执行。"
+  },
+  "rows": [
+    {
+      "item_id": "D1.1",
+      "dimension": "D1",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "设计类型与研究问题匹配",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D1.1-P1",
+        "offending_value": {
+          "probe_note": "the design is named in the material",
+          "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§2 Results 结果",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 2,
+          "probe_id": "D1.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C07",
+            "matched_locator": "§2 Results 结果",
+            "checked_locator": "§2 Results 结果",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D1.2",
+      "dimension": "D1",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "对照/比较组设置成立",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D1.2-P2",
+        "offending_value": {
+          "probe_note": "group assignment described",
+          "matched_quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported.",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D1.2-P2",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D1.3",
+      "dimension": "D1",
+      "audit_surface": "design",
+      "criticality": "standard",
+      "checkpoint_zh": "分组与分配：随机化/盲法/分配隐藏",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §3 Discussion（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D1.3-P1",
+        "offending_value": {
+          "probe_note": "randomisation/blinding mechanism named",
+          "matched_quote": "important. One limitation is that the trial was single-blind."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§3 Discussion",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "important. One limitation is that the trial was single-blind.",
+          "locator": "§3 Discussion",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 3,
+          "probe_id": "D1.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C08",
+            "matched_locator": "§3 Discussion",
+            "checked_locator": "§3 Discussion",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D1.4",
+      "dimension": "D1",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "主要终点与假设事先明确",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D1.4-P1",
+        "offending_value": {
+          "probe_note": "primary endpoint / prespecification declared",
+          "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D1.4-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D1.5",
+      "dimension": "D1",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "偏倚来源与控制（选择/失访/测量/混杂）",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D1.5-P1",
+        "offending_value": {
+          "probe_note": "bias sources / confounding control named",
+          "matched_quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D1.5-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D2.1",
+      "dimension": "D2",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "暴露/干预定义与测量方式",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D2.1-P1",
+        "offending_value": {
+          "probe_note": "exposure/intervention definition and measurement named",
+          "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D2.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D2.2",
+      "dimension": "D2",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "结局定义与测量方式",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D2.2-P1",
+        "offending_value": {
+          "probe_note": "outcome definition and measurement named",
+          "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D2.2-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D2.3",
+      "dimension": "D2",
+      "audit_surface": "design",
+      "criticality": "standard",
+      "checkpoint_zh": "协变量选择与定义",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D2.3-P1",
+        "offending_value": {
+          "probe_note": "covariate set declared",
+          "matched_quote": "1.3 Outcomes, covariates and statistics"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "1.3 Outcomes, covariates and statistics",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D2.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D2.4",
+      "dimension": "D2",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "分类切点、编码与单位换算有依据",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D2.4-P1",
+        "offending_value": {
+          "probe_note": "cut-point/threshold or reference category declared",
+          "matched_quote": "questionnaire, and analysed as a continuous outcome; no cut-point was used. The score was"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "questionnaire, and analysed as a continuous outcome; no cut-point was used. The score was",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D2.4-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D2.5",
+      "dimension": "D2",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "缺失值处理与变量类型/模型匹配",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D2.5-P1",
+        "offending_value": {
+          "probe_note": "missing-data handling declared",
+          "matched_quote": "repeated-measures structure at 6 and 12 weeks. Missing outcome values were handled with"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "repeated-measures structure at 6 and 12 weeks. Missing outcome values were handled with",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D2.5-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D3.1",
+      "dimension": "D3",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "检验方法与数据结构匹配（独立性/配对/重复测量）",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D3.1-P1",
+        "offending_value": {
+          "probe_note": "data structure (pairing/clustering) handled explicitly",
+          "matched_quote": "analysed with a mixed-effects model with a random intercept per participant that respects the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "analysed with a mixed-effects model with a random intercept per participant that respects the",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D3.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D3.2",
+      "dimension": "D3",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "分布假设检验与稳健替代",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D3.2-P1",
+        "offending_value": {
+          "probe_note": "distributional assumption checked",
+          "matched_quote": "specification. Normality of residuals was assessed with Shapiro-Wilk and variance homogeneity"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "specification. Normality of residuals was assessed with Shapiro-Wilk and variance homogeneity",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D3.2-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D3.3",
+      "dimension": "D3",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "多重比较与族错误率控制",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D3.3-P1",
+        "offending_value": {
+          "probe_note": "multiplicity control declared",
+          "matched_quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D3.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D3.4",
+      "dimension": "D3",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "交互项/亚组与敏感性分析",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D3.4-P1",
+        "offending_value": {
+          "probe_note": "interaction/subgroup/sensitivity analyses present",
+          "matched_quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported.",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D3.4-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D3.5",
+      "dimension": "D3",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "模型指定、诊断与拟合报告",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D3.5-P1",
+        "offending_value": {
+          "probe_note": "model fit/diagnostics reported",
+          "matched_quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D3.5-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D4.1",
+      "dimension": "D4",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "样本量估算依据与效应量来源",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D4.1-P1",
+        "offending_value": {
+          "probe_note": "a sample-size or power calculation is reported",
+          "matched_quote": "concealed with sequentially numbered opaque sealed envelopes. The sample size was calculated"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.1 Design and randomisation",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "concealed with sequentially numbered opaque sealed envelopes. The sample size was calculated",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "D4.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C04",
+            "matched_locator": "§1.1 Design and randomisation",
+            "checked_locator": "§1.1 Design and randomisation",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D4.2",
+      "dimension": "D4",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "显著性水平 α 与把握度 1−β 设定",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D4.2-P1",
+        "offending_value": {
+          "probe_note": "alpha and/or power explicitly given",
+          "matched_quote": "a priori: alpha = 0.05 (two-sided), power = 80%, the target difference was 3.0 points on the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.1 Design and randomisation",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "a priori: alpha = 0.05 (two-sided), power = 80%, the target difference was 3.0 points on the",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "D4.2-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C04",
+            "matched_locator": "§1.1 Design and randomisation",
+            "checked_locator": "§1.1 Design and randomisation",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D4.3",
+      "dimension": "D4",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "实际入组 vs 估算量、失访与剔除 flow",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D4.3-P1",
+        "offending_value": {
+          "probe_note": "a numeric enrolment/retention flow is reported",
+          "matched_quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata\n17.0. Analyses were adjusted for multiple comparisons using Holm ove"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata\n17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D4.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D4.4",
+      "dimension": "D4",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "结论强度与可用精度一致",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D4.4-P2",
+        "offending_value": {
+          "probe_note": "the effective sample size / event count is stated",
+          "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§2 Results 结果",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 2,
+          "probe_id": "D4.4-P2",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C07",
+            "matched_locator": "§2 Results 结果",
+            "checked_locator": "§2 Results 结果",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.1",
+      "dimension": "D5",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "效应量与置信区间",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D5.1-P1",
+        "offending_value": {
+          "probe_note": "an effect estimate with precision is reported",
+          "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.3 Outcomes, covariates and statistics",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 1,
+          "probe_id": "D5.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C06",
+            "matched_locator": "§1.3 Outcomes, covariates and statistics",
+            "checked_locator": "§1.3 Outcomes, covariates and statistics",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.2",
+      "dimension": "D5",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "精确 p 值、统计量与自由度",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D5.2-P1",
+        "offending_value": {
+          "probe_note": "a test statistic with its df is reported",
+          "matched_quote": "1.4 to 5.0). The group comparison gave t(198) = 3.17, p = 0.002. A chi-square test of the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§2 Results 结果",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "1.4 to 5.0). The group comparison gave t(198) = 3.17, p = 0.002. A chi-square test of the",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 2,
+          "probe_id": "D5.2-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C07",
+            "matched_locator": "§2 Results 结果",
+            "checked_locator": "§2 Results 结果",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.3",
+      "dimension": "D5",
+      "audit_surface": "fact",
+      "criticality": "critical",
+      "checkpoint_zh": "表格/图与正文数值一致",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D5.3-P1",
+        "offending_value": {
+          "probe_note": "a numbered table/figure is referenced from the text",
+          "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§2 Results 结果",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 2,
+          "probe_id": "D5.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C07",
+            "matched_locator": "§2 Results 结果",
+            "checked_locator": "§2 Results 结果",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.4",
+      "dimension": "D5",
+      "audit_surface": "fact",
+      "criticality": "standard",
+      "checkpoint_zh": "绝对数与分母、百分比一致性",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D5.4-P2",
+        "offending_value": {
+          "probe_note": "a group/total N is stated for reconciliation",
+          "matched_quote": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%)."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§2 Results 结果",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%).",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 2,
+          "probe_id": "D5.4-P2",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C07",
+            "matched_locator": "§2 Results 结果",
+            "checked_locator": "§2 Results 结果",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.5",
+      "dimension": "D5",
+      "audit_surface": "norms",
+      "criticality": "standard",
+      "checkpoint_zh": "与对应报告规范一致性",
+      "judgement": "norm_violation",
+      "judgement_zh": "规范问题",
+      "status": "problem",
+      "status_zh": "问题",
+      "finding_type": "norm_violation",
+      "finding_type_zh": "规范问题",
+      "severity": "S3",
+      "severity_zh": "一般",
+      "severity_confirmed": true,
+      "reason_zh": "命中缺陷探针 D5.5-N1：a reporting-standard element required for this design is missing",
+      "basis": {
+        "field": "D5.5-N1",
+        "offending_value": {
+          "probe_note": "a reporting-standard element required for this design is missing",
+          "matched_quote": "Reporting guideline: not stated. Funding: not reported."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "Name the applicable guideline and attach its item-level checklist with the location of each item in the manuscript.",
+      "locator": "§References",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Reporting guideline: not stated. Funding: not reported.",
+          "locator": "§References",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "D5.5-N1",
+          "probe_kind": "defect",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C09",
+            "matched_locator": "§References",
+            "checked_locator": "§References",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.6",
+      "dimension": "D5",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "结论强度与证据一致（因果语言与过度推断）",
+      "judgement": "error",
+      "judgement_zh": "错误",
+      "status": "problem",
+      "status_zh": "问题",
+      "finding_type": "error",
+      "finding_type_zh": "事实/方法错误",
+      "severity": "S1",
+      "severity_zh": "致命",
+      "severity_confirmed": true,
+      "reason_zh": "命中缺陷探针 D5.6-N1：causal or directive language is attached to a design that cannot support it",
+      "basis": {
+        "field": "D5.6-N1",
+        "offending_value": {
+          "probe_note": "causal or directive language is attached to a design that cannot support it",
+          "matched_quote": "Our findings prove that the intervention reduces mortality by 30%. The effect is clinically"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "Rewrite each claim at the strength the design and interval support, and move causal statements behind the design's own limits.",
+      "locator": "§3 Discussion",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Our findings prove that the intervention reduces mortality by 30%. The effect is clinically",
+          "locator": "§3 Discussion",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 3,
+          "probe_id": "D5.6-N1",
+          "probe_kind": "defect",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C08",
+            "matched_locator": "§3 Discussion",
+            "checked_locator": "§3 Discussion",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.7",
+      "dimension": "D5",
+      "audit_surface": "citation",
+      "criticality": "standard",
+      "checkpoint_zh": "引用支持（引用是否支撑所引论断）",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "D5.7-P2",
+        "offending_value": {
+          "probe_note": "a claim is explicitly attributed to a cited source",
+          "matched_quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.1 Design and randomisation",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "D5.7-P2",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C04",
+            "matched_locator": "§1.1 Design and randomisation",
+            "checked_locator": "§1.1 Design and randomisation",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "D5.8",
+      "dimension": "D5",
+      "audit_surface": "norms",
+      "criticality": "standard",
+      "checkpoint_zh": "学术规范（伦理/注册/利益冲突/数据可得性/统计软件与版本）",
+      "judgement": "norm_violation",
+      "judgement_zh": "规范问题",
+      "status": "problem",
+      "status_zh": "问题",
+      "finding_type": "norm_violation",
+      "finding_type_zh": "规范问题",
+      "severity": "S3",
+      "severity_zh": "一般",
+      "severity_confirmed": true,
+      "reason_zh": "命中缺陷探针 D5.8-N1：a required academic-norm element is absent or explicitly withheld",
+      "basis": {
+        "field": "D5.8-N1",
+        "offending_value": {
+          "probe_note": "a required academic-norm element is absent or explicitly withheld",
+          "matched_quote": "Reporting guideline: not stated. Funding: not reported."
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "Complete the declarations (ethics + approval number, consent, registration, COI, funding, data availability, software version).",
+      "locator": "§References",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Reporting guideline: not stated. Funding: not reported.",
+          "locator": "§References",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "D5.8-N1",
+          "probe_kind": "defect",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C09",
+            "matched_locator": "§References",
+            "checked_locator": "§References",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "T-RCT.1",
+      "dimension": "T",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "〔随机对照试验〕分配隐藏与随机序列的可独立复核性",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "T-RCT.1-P1",
+        "offending_value": {
+          "probe_note": "the randomisation mechanism is stated",
+          "matched_quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.1 Design and randomisation",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "T-RCT.1-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C04",
+            "matched_locator": "§1.1 Design and randomisation",
+            "checked_locator": "§1.1 Design and randomisation",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "T-RCT.2",
+      "dimension": "T",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "〔随机对照试验〕盲法与实施层次（受试者/干预者/评估者/统计者）",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.2 Blinding and analysis population（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "T-RCT.2-P1",
+        "offending_value": {
+          "probe_note": "blinding is reported per role",
+          "matched_quote": "Participants and therapists were blinded to group allocation. The outcome assessors were also\nblinded. Outcome ascertainment used an electronic questionnaire se"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.2 Blinding and analysis population",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "Participants and therapists were blinded to group allocation. The outcome assessors were also\nblinded. Outcome ascertainment used an electronic questionnaire sent to all participants,",
+          "locator": "§1.2 Blinding and analysis population",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "T-RCT.2-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C05",
+            "matched_locator": "§1.2 Blinding and analysis population",
+            "checked_locator": "§1.2 Blinding and analysis population",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "T-RCT.3",
+      "dimension": "T",
+      "audit_surface": "design",
+      "criticality": "critical",
+      "checkpoint_zh": "〔随机对照试验〕分析人群：ITT 与符合方案集并报",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无缺陷",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §1.2 Blinding and analysis population（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "T-RCT.3-P1",
+        "offending_value": {
+          "probe_note": "analysis populations declared",
+          "matched_quote": "We did not use an intention-to-treat analysis; participants who stopped attending were"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§1.2 Blinding and analysis population",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "We did not use an intention-to-treat analysis; participants who stopped attending were",
+          "locator": "§1.2 Blinding and analysis population",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "T-RCT.3-P1",
+          "probe_kind": "positive",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C05",
+            "matched_locator": "§1.2 Blinding and analysis population",
+            "checked_locator": "§1.2 Blinding and analysis population",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    }
+  ],
+  "result": {
+    "summary": "按 27 条核心检查点（5 个检查面 / 6 类审查面）+ 随机对照试验 类型特有检查点审查 2 份材料；结果状态 通过 27 / 问题 3 / 待复核 0 / 未检查 0；稿件判定 unsound；审查覆盖度 1.0。",
+    "review_report": {
+      "rows": [
+        {
+          "item_id": "D1.1",
+          "dimension": "D1",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "设计类型与研究问题匹配",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D1.1-P1",
+            "offending_value": {
+              "probe_note": "the design is named in the material",
+              "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+              "locator": "§2 Results 结果",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 2,
+              "probe_id": "D1.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C07",
+                "matched_locator": "§2 Results 结果",
+                "checked_locator": "§2 Results 结果",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D1.2",
+          "dimension": "D1",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "对照/比较组设置成立",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D1.2-P2",
+            "offending_value": {
+              "probe_note": "group assignment described",
+              "matched_quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported.",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D1.2-P2",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D1.3",
+          "dimension": "D1",
+          "audit_surface": "design",
+          "criticality": "standard",
+          "checkpoint_zh": "分组与分配：随机化/盲法/分配隐藏",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §3 Discussion（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D1.3-P1",
+            "offending_value": {
+              "probe_note": "randomisation/blinding mechanism named",
+              "matched_quote": "important. One limitation is that the trial was single-blind."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§3 Discussion",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "important. One limitation is that the trial was single-blind.",
+              "locator": "§3 Discussion",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 3,
+              "probe_id": "D1.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C08",
+                "matched_locator": "§3 Discussion",
+                "checked_locator": "§3 Discussion",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D1.4",
+          "dimension": "D1",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "主要终点与假设事先明确",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D1.4-P1",
+            "offending_value": {
+              "probe_note": "primary endpoint / prespecification declared",
+              "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D1.4-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D1.5",
+          "dimension": "D1",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "偏倚来源与控制（选择/失访/测量/混杂）",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D1.5-P1",
+            "offending_value": {
+              "probe_note": "bias sources / confounding control named",
+              "matched_quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D1.5-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D2.1",
+          "dimension": "D2",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "暴露/干预定义与测量方式",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D2.1-P1",
+            "offending_value": {
+              "probe_note": "exposure/intervention definition and measurement named",
+              "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D2.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D2.2",
+          "dimension": "D2",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "结局定义与测量方式",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D2.2-P1",
+            "offending_value": {
+              "probe_note": "outcome definition and measurement named",
+              "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D2.2-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D2.3",
+          "dimension": "D2",
+          "audit_surface": "design",
+          "criticality": "standard",
+          "checkpoint_zh": "协变量选择与定义",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D2.3-P1",
+            "offending_value": {
+              "probe_note": "covariate set declared",
+              "matched_quote": "1.3 Outcomes, covariates and statistics"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "1.3 Outcomes, covariates and statistics",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D2.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D2.4",
+          "dimension": "D2",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "分类切点、编码与单位换算有依据",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D2.4-P1",
+            "offending_value": {
+              "probe_note": "cut-point/threshold or reference category declared",
+              "matched_quote": "questionnaire, and analysed as a continuous outcome; no cut-point was used. The score was"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "questionnaire, and analysed as a continuous outcome; no cut-point was used. The score was",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D2.4-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D2.5",
+          "dimension": "D2",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "缺失值处理与变量类型/模型匹配",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D2.5-P1",
+            "offending_value": {
+              "probe_note": "missing-data handling declared",
+              "matched_quote": "repeated-measures structure at 6 and 12 weeks. Missing outcome values were handled with"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "repeated-measures structure at 6 and 12 weeks. Missing outcome values were handled with",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D2.5-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D3.1",
+          "dimension": "D3",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "检验方法与数据结构匹配（独立性/配对/重复测量）",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D3.1-P1",
+            "offending_value": {
+              "probe_note": "data structure (pairing/clustering) handled explicitly",
+              "matched_quote": "analysed with a mixed-effects model with a random intercept per participant that respects the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "analysed with a mixed-effects model with a random intercept per participant that respects the",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D3.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D3.2",
+          "dimension": "D3",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "分布假设检验与稳健替代",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D3.2-P1",
+            "offending_value": {
+              "probe_note": "distributional assumption checked",
+              "matched_quote": "specification. Normality of residuals was assessed with Shapiro-Wilk and variance homogeneity"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "specification. Normality of residuals was assessed with Shapiro-Wilk and variance homogeneity",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D3.2-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D3.3",
+          "dimension": "D3",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "多重比较与族错误率控制",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D3.3-P1",
+            "offending_value": {
+              "probe_note": "multiplicity control declared",
+              "matched_quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D3.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D3.4",
+          "dimension": "D3",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "交互项/亚组与敏感性分析",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D3.4-P1",
+            "offending_value": {
+              "probe_note": "interaction/subgroup/sensitivity analyses present",
+              "matched_quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "contrasts, and the interaction test for the prespecified subgroup by severity is reported.",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D3.4-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D3.5",
+          "dimension": "D3",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "模型指定、诊断与拟合报告",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D3.5-P1",
+            "offending_value": {
+              "probe_note": "model fit/diagnostics reported",
+              "matched_quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D3.5-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D4.1",
+          "dimension": "D4",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "样本量估算依据与效应量来源",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D4.1-P1",
+            "offending_value": {
+              "probe_note": "a sample-size or power calculation is reported",
+              "matched_quote": "concealed with sequentially numbered opaque sealed envelopes. The sample size was calculated"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "concealed with sequentially numbered opaque sealed envelopes. The sample size was calculated",
+              "locator": "§1.1 Design and randomisation",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "D4.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C04",
+                "matched_locator": "§1.1 Design and randomisation",
+                "checked_locator": "§1.1 Design and randomisation",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D4.2",
+          "dimension": "D4",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "显著性水平 α 与把握度 1−β 设定",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D4.2-P1",
+            "offending_value": {
+              "probe_note": "alpha and/or power explicitly given",
+              "matched_quote": "a priori: alpha = 0.05 (two-sided), power = 80%, the target difference was 3.0 points on the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "a priori: alpha = 0.05 (two-sided), power = 80%, the target difference was 3.0 points on the",
+              "locator": "§1.1 Design and randomisation",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "D4.2-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C04",
+                "matched_locator": "§1.1 Design and randomisation",
+                "checked_locator": "§1.1 Design and randomisation",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D4.3",
+          "dimension": "D4",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "实际入组 vs 估算量、失访与剔除 flow",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D4.3-P1",
+            "offending_value": {
+              "probe_note": "a numeric enrolment/retention flow is reported",
+              "matched_quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata\n17.0. Analyses were adjusted for multiple comparisons using Holm ove"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "with Levene's test. Model fit was reported with AIC and residual plots; analyses used Stata\n17.0. Analyses were adjusted for multiple comparisons using Holm over the three prespecified",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D4.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D4.4",
+          "dimension": "D4",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "结论强度与可用精度一致",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D4.4-P2",
+            "offending_value": {
+              "probe_note": "the effective sample size / event count is stated",
+              "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+              "locator": "§2 Results 结果",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 2,
+              "probe_id": "D4.4-P2",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C07",
+                "matched_locator": "§2 Results 结果",
+                "checked_locator": "§2 Results 结果",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.1",
+          "dimension": "D5",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "效应量与置信区间",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.3 Outcomes, covariates and statistics（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D5.1-P1",
+            "offending_value": {
+              "probe_note": "an effect estimate with precision is reported",
+              "matched_quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.3 Outcomes, covariates and statistics",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "The primary outcome was the RMDQ score at 12 weeks, measured with the 24-item RMDQ",
+              "locator": "§1.3 Outcomes, covariates and statistics",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 1,
+              "probe_id": "D5.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C06",
+                "matched_locator": "§1.3 Outcomes, covariates and statistics",
+                "checked_locator": "§1.3 Outcomes, covariates and statistics",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.2",
+          "dimension": "D5",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "精确 p 值、统计量与自由度",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D5.2-P1",
+            "offending_value": {
+              "probe_note": "a test statistic with its df is reported",
+              "matched_quote": "1.4 to 5.0). The group comparison gave t(198) = 3.17, p = 0.002. A chi-square test of the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "1.4 to 5.0). The group comparison gave t(198) = 3.17, p = 0.002. A chi-square test of the",
+              "locator": "§2 Results 结果",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 2,
+              "probe_id": "D5.2-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C07",
+                "matched_locator": "§2 Results 结果",
+                "checked_locator": "§2 Results 结果",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.3",
+          "dimension": "D5",
+          "audit_surface": "fact",
+          "criticality": "critical",
+          "checkpoint_zh": "表格/图与正文数值一致",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D5.3-P1",
+            "offending_value": {
+              "probe_note": "a numbered table/figure is referenced from the text",
+              "matched_quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Baseline characteristics are in Table 1. 200 participants were randomly assigned: 101 to the",
+              "locator": "§2 Results 结果",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 2,
+              "probe_id": "D5.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C07",
+                "matched_locator": "§2 Results 结果",
+                "checked_locator": "§2 Results 结果",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.4",
+          "dimension": "D5",
+          "audit_surface": "fact",
+          "criticality": "standard",
+          "checkpoint_zh": "绝对数与分母、百分比一致性",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §2 Results 结果（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D5.4-P2",
+            "offending_value": {
+              "probe_note": "a group/total N is stated for reconciliation",
+              "matched_quote": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%)."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§2 Results 结果",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%).",
+              "locator": "§2 Results 结果",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 2,
+              "probe_id": "D5.4-P2",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C07",
+                "matched_locator": "§2 Results 结果",
+                "checked_locator": "§2 Results 结果",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.5",
+          "dimension": "D5",
+          "audit_surface": "norms",
+          "criticality": "standard",
+          "checkpoint_zh": "与对应报告规范一致性",
+          "judgement": "norm_violation",
+          "judgement_zh": "规范问题",
+          "status": "problem",
+          "status_zh": "问题",
+          "finding_type": "norm_violation",
+          "finding_type_zh": "规范问题",
+          "severity": "S3",
+          "severity_zh": "一般",
+          "severity_confirmed": true,
+          "reason_zh": "命中缺陷探针 D5.5-N1：a reporting-standard element required for this design is missing",
+          "basis": {
+            "field": "D5.5-N1",
+            "offending_value": {
+              "probe_note": "a reporting-standard element required for this design is missing",
+              "matched_quote": "Reporting guideline: not stated. Funding: not reported."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "Name the applicable guideline and attach its item-level checklist with the location of each item in the manuscript.",
+          "locator": "§References",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Reporting guideline: not stated. Funding: not reported.",
+              "locator": "§References",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "D5.5-N1",
+              "probe_kind": "defect",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C09",
+                "matched_locator": "§References",
+                "checked_locator": "§References",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.6",
+          "dimension": "D5",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "结论强度与证据一致（因果语言与过度推断）",
+          "judgement": "error",
+          "judgement_zh": "错误",
+          "status": "problem",
+          "status_zh": "问题",
+          "finding_type": "error",
+          "finding_type_zh": "事实/方法错误",
+          "severity": "S1",
+          "severity_zh": "致命",
+          "severity_confirmed": true,
+          "reason_zh": "命中缺陷探针 D5.6-N1：causal or directive language is attached to a design that cannot support it",
+          "basis": {
+            "field": "D5.6-N1",
+            "offending_value": {
+              "probe_note": "causal or directive language is attached to a design that cannot support it",
+              "matched_quote": "Our findings prove that the intervention reduces mortality by 30%. The effect is clinically"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "Rewrite each claim at the strength the design and interval support, and move causal statements behind the design's own limits.",
+          "locator": "§3 Discussion",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Our findings prove that the intervention reduces mortality by 30%. The effect is clinically",
+              "locator": "§3 Discussion",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 3,
+              "probe_id": "D5.6-N1",
+              "probe_kind": "defect",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C08",
+                "matched_locator": "§3 Discussion",
+                "checked_locator": "§3 Discussion",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.7",
+          "dimension": "D5",
+          "audit_surface": "citation",
+          "criticality": "standard",
+          "checkpoint_zh": "引用支持（引用是否支撑所引论断）",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "D5.7-P2",
+            "offending_value": {
+              "probe_note": "a claim is explicitly attributed to a cited source",
+              "matched_quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was",
+              "locator": "§1.1 Design and randomisation",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "D5.7-P2",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C04",
+                "matched_locator": "§1.1 Design and randomisation",
+                "checked_locator": "§1.1 Design and randomisation",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "D5.8",
+          "dimension": "D5",
+          "audit_surface": "norms",
+          "criticality": "standard",
+          "checkpoint_zh": "学术规范（伦理/注册/利益冲突/数据可得性/统计软件与版本）",
+          "judgement": "norm_violation",
+          "judgement_zh": "规范问题",
+          "status": "problem",
+          "status_zh": "问题",
+          "finding_type": "norm_violation",
+          "finding_type_zh": "规范问题",
+          "severity": "S3",
+          "severity_zh": "一般",
+          "severity_confirmed": true,
+          "reason_zh": "命中缺陷探针 D5.8-N1：a required academic-norm element is absent or explicitly withheld",
+          "basis": {
+            "field": "D5.8-N1",
+            "offending_value": {
+              "probe_note": "a required academic-norm element is absent or explicitly withheld",
+              "matched_quote": "Reporting guideline: not stated. Funding: not reported."
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "Complete the declarations (ethics + approval number, consent, registration, COI, funding, data availability, software version).",
+          "locator": "§References",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Reporting guideline: not stated. Funding: not reported.",
+              "locator": "§References",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "D5.8-N1",
+              "probe_kind": "defect",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C09",
+                "matched_locator": "§References",
+                "checked_locator": "§References",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "T-RCT.1",
+          "dimension": "T",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "〔随机对照试验〕分配隐藏与随机序列的可独立复核性",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.1 Design and randomisation（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "T-RCT.1-P1",
+            "offending_value": {
+              "probe_note": "the randomisation mechanism is stated",
+              "matched_quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.1 Design and randomisation",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Allocation used a computer-generated sequence in permuted blocks of 4, and allocation was",
+              "locator": "§1.1 Design and randomisation",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "T-RCT.1-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C04",
+                "matched_locator": "§1.1 Design and randomisation",
+                "checked_locator": "§1.1 Design and randomisation",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "T-RCT.2",
+          "dimension": "T",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "〔随机对照试验〕盲法与实施层次（受试者/干预者/评估者/统计者）",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.2 Blinding and analysis population（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "T-RCT.2-P1",
+            "offending_value": {
+              "probe_note": "blinding is reported per role",
+              "matched_quote": "Participants and therapists were blinded to group allocation. The outcome assessors were also\nblinded. Outcome ascertainment used an electronic questionnaire se"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.2 Blinding and analysis population",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "Participants and therapists were blinded to group allocation. The outcome assessors were also\nblinded. Outcome ascertainment used an electronic questionnaire sent to all participants,",
+              "locator": "§1.2 Blinding and analysis population",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "T-RCT.2-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C05",
+                "matched_locator": "§1.2 Blinding and analysis population",
+                "checked_locator": "§1.2 Blinding and analysis population",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "T-RCT.3",
+          "dimension": "T",
+          "audit_surface": "design",
+          "criticality": "critical",
+          "checkpoint_zh": "〔随机对照试验〕分析人群：ITT 与符合方案集并报",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无缺陷",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §1.2 Blinding and analysis population（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "T-RCT.3-P1",
+            "offending_value": {
+              "probe_note": "analysis populations declared",
+              "matched_quote": "We did not use an intention-to-treat analysis; participants who stopped attending were"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§1.2 Blinding and analysis population",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "We did not use an intention-to-treat analysis; participants who stopped attending were",
+              "locator": "§1.2 Blinding and analysis population",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "T-RCT.3-P1",
+              "probe_kind": "positive",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C05",
+                "matched_locator": "§1.2 Blinding and analysis population",
+                "checked_locator": "§1.2 Blinding and analysis population",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        }
+      ],
+      "row_count": 30,
+      "dimensions": [
+        {
+          "dimension_id": "D1",
+          "name_zh": "研究设计",
+          "name_en": "Study design",
+          "items": [
+            "D1.1",
+            "D1.2",
+            "D1.3",
+            "D1.4",
+            "D1.5"
+          ]
+        },
+        {
+          "dimension_id": "D2",
+          "name_zh": "变量定义",
+          "name_en": "Variable definitions",
+          "items": [
+            "D2.1",
+            "D2.2",
+            "D2.3",
+            "D2.4",
+            "D2.5"
+          ]
+        },
+        {
+          "dimension_id": "D3",
+          "name_zh": "统计方法",
+          "name_en": "Statistical methods",
+          "items": [
+            "D3.1",
+            "D3.2",
+            "D3.3",
+            "D3.4",
+            "D3.5"
+          ]
+        },
+        {
+          "dimension_id": "D4",
+          "name_zh": "样本量与检验效能",
+          "name_en": "Sample size and power",
+          "items": [
+            "D4.1",
+            "D4.2",
+            "D4.3",
+            "D4.4"
+          ]
+        },
+        {
+          "dimension_id": "D5",
+          "name_zh": "结果报告",
+          "name_en": "Results reporting",
+          "items": [
+            "D5.1",
+            "D5.2",
+            "D5.3",
+            "D5.4",
+            "D5.5",
+            "D5.6",
+            "D5.7",
+            "D5.8"
+          ]
+        }
+      ],
+      "audit_surfaces": [
+        {
+          "surface_id": "fact",
+          "name_zh": "事实核验",
+          "name_en": "Fact verification"
+        },
+        {
+          "surface_id": "citation",
+          "name_zh": "引用支持",
+          "name_en": "Citation support"
+        },
+        {
+          "surface_id": "design",
+          "name_zh": "方法设计",
+          "name_en": "Methods design"
+        },
+        {
+          "surface_id": "statistics",
+          "name_zh": "统计报告",
+          "name_en": "Statistical reporting"
+        },
+        {
+          "surface_id": "argument",
+          "name_zh": "论证链",
+          "name_en": "Argument chain"
+        },
+        {
+          "surface_id": "norms",
+          "name_zh": "学术规范",
+          "name_en": "Academic norms"
+        }
+      ],
+      "core_item_count": 27,
+      "design_profile": {
+        "profile_id": "randomized_trial",
+        "name_zh": "随机对照试验",
+        "confidence": "inferred",
+        "hits": 2,
+        "quote": "A synthetic randomised controlled trial of a physical-therapy programme",
+        "locator": "§A synthetic randomised controlled trial of a physical-therapy programme",
+        "note_zh": "设计剖面由材料用词推断，未发现显式设计声明；类型特有检查点按推断执行。"
+      },
+      "applicability": {
+        "not_applicable_by_profile": [],
+        "covered_by": {},
+        "declared_out_of_scope": [],
+        "rule_zh": "按设计剖面把**方法学上不适用**的核心检查点移出分母（记 not_applicable），并由该剖面的类型特有检查点覆盖同一方法学关切（规则 A10）；这避免把'随机化/盲法不适用于队列研究'误判为缺陷。"
+      },
+      "note_zh": "逐条问题：位置、缺陷类型、严重度、依据与修改建议。"
+    },
+    "evidence_and_boundaries": {
+      "boundary_kinds": {
+        "error": {
+          "zh": "有正向证据的可判定错误",
+          "count": 1
+        },
+        "insufficient_evidence": {
+          "zh": "作者未报告（证据不足）",
+          "count": 0
+        },
+        "norm_violation": {
+          "zh": "规范问题（有证据）",
+          "count": 2
+        },
+        "advisory": {
+          "zh": "建议性意见",
+          "count": 0
+        },
+        "pending_recheck": {
+          "zh": "待复核（材料不足以确认）",
+          "count": 0
+        },
+        "not_checked": {
+          "zh": "未检查（材料未提供或不可解析）",
+          "count": 0
+        },
+        "not_applicable": {
+          "zh": "不适用（题目声明超出范围）",
+          "count": 0
+        }
+      },
+      "material_depth": "full_text",
+      "material_notes": [],
+      "pending_recheck": [],
+      "not_checked": [],
+      "not_applicable": [],
+      "quote_verification": {
+        "verified": 30,
+        "misplaced": 0,
+        "not_found": 0,
+        "unverifiable": 0
+      },
+      "note_zh": "本条区分'错误 / 证据不足 / 规范问题 / 建议'与'待复核 / 未检查 / 不适用'；每条判断都带 locator、verbatim quote 与其校验结果。"
+    },
+    "run_status": {
+      "passed": 27,
+      "problems": 3,
+      "pending_recheck": 0,
+      "not_checked": 0,
+      "not_applicable": 0,
+      "total_rows": 30,
+      "by_severity": {
+        "S1": 1,
+        "S2": 0,
+        "S3": 2,
+        "S4": 0
+      },
+      "note_zh": "通过 / 问题 / 待复核 / 未检查 四项即题面要求的结果状态；不凭空补齐缺失信息。"
+    },
+    "review_completeness": {
+      "coverage": 1.0,
+      "judged": 30,
+      "pending_recheck": 0,
+      "not_checked": 0,
+      "grade": "sufficient",
+      "per_dimension": {
+        "D1": {
+          "items_total": 5,
+          "items_judged": 5,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 5,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 5,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 5
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "D2": {
+          "items_total": 5,
+          "items_judged": 5,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 5,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 5,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 5
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "D3": {
+          "items_total": 5,
+          "items_judged": 5,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 5,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 5,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 5
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "D4": {
+          "items_total": 4,
+          "items_judged": 4,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 4,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 4,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 4
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "D5": {
+          "items_total": 8,
+          "items_judged": 8,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 8,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 5,
+          "pass_rate": 0.625,
+          "severity_counts": {
+            "S1": 1,
+            "S2": 0,
+            "S3": 2,
+            "S4": 0,
+            "none": 5
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        }
+      },
+      "per_audit_surface": {
+        "fact": {
+          "items_total": 2,
+          "items_judged": 2,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 2,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 2,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 2
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "citation": {
+          "items_total": 1,
+          "items_judged": 1,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 1,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 1,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 1
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "design": {
+          "items_total": 11,
+          "items_judged": 11,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 11,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 11,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 11
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "statistics": {
+          "items_total": 12,
+          "items_judged": 12,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 12,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 12,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 12
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "argument": {
+          "items_total": 2,
+          "items_judged": 2,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 2,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 1,
+          "pass_rate": 0.5,
+          "severity_counts": {
+            "S1": 1,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 1
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "norms": {
+          "items_total": 2,
+          "items_judged": 2,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 0,
+          "judged": 2,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 0,
+          "coverage": 1.0,
+          "passed": 0,
+          "pass_rate": 0.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 2,
+            "S4": 0,
+            "none": 0
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        }
+      },
+      "low_coverage_dimensions": [],
+      "low_coverage_surfaces": [],
+      "derivation": "coverage = (可判定条目) / (可判定条目 + 待复核条目 + 未检查条目)；not_applicable 不计入分母。 | dimension_coverage_floor=0.5 | overall_coverage_min=0.5",
+      "note_zh": "coverage 评价本次审查自身的完备度，与稿件好坏无关。"
+    },
+    "manuscript_verdict": {
+      "verdict": "unsound",
+      "severity_counts": {
+        "S1": 1,
+        "S2": 0,
+        "S3": 2,
+        "S4": 0
+      },
+      "finding_index": 12,
+      "unconfirmed_severity_counts": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0,
+        "S4": 0
+      },
+      "unconfirmed_items": [],
+      "confirmed_rule_zh": "manuscript_verdict 只用 severity_confirmed=true 的行；待复核行保留'若确认后'的等级但不参与判定。",
+      "S1_items": [
+        "D5.6"
+      ],
+      "S2_items": [],
+      "S3_items": [
+        "D5.5",
+        "D5.8"
+      ],
+      "S4_items": [],
+      "causal_findings": [
+        "D5.6"
+      ],
+      "derivation": "按 severity 计数与 coverage 判定：coverage < overall_coverage_min -> insufficient_evidence；否则存在 S1 -> unsound（主要结论按原文不能成立）；否则存在 S2 -> major_revision；否则存在 S3/S4 -> minor_revision；否则 no_findings。",
+      "note_zh": "'问题条数'不是质量指标：judge 由 severity 与 coverage 决定，避免'一律写成重大缺陷'或'把硬伤写成建议'。"
+    },
+    "grades": {
+      "review_completeness": {
+        "coverage": 1.0,
+        "judged": 30,
+        "pending_recheck": 0,
+        "not_checked": 0,
+        "grade": "sufficient",
+        "per_dimension": {
+          "D1": {
+            "items_total": 5,
+            "items_judged": 5,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 5,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 5,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 5
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "D2": {
+            "items_total": 5,
+            "items_judged": 5,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 5,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 5,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 5
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "D3": {
+            "items_total": 5,
+            "items_judged": 5,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 5,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 5,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 5
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "D4": {
+            "items_total": 4,
+            "items_judged": 4,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 4,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 4,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 4
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "D5": {
+            "items_total": 8,
+            "items_judged": 8,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 8,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 5,
+            "pass_rate": 0.625,
+            "severity_counts": {
+              "S1": 1,
+              "S2": 0,
+              "S3": 2,
+              "S4": 0,
+              "none": 5
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          }
+        },
+        "per_audit_surface": {
+          "fact": {
+            "items_total": 2,
+            "items_judged": 2,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 2,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 2,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 2
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "citation": {
+            "items_total": 1,
+            "items_judged": 1,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 1,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 1,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 1
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "design": {
+            "items_total": 11,
+            "items_judged": 11,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 11,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 11,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 11
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "statistics": {
+            "items_total": 12,
+            "items_judged": 12,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 12,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 12,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 12
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "argument": {
+            "items_total": 2,
+            "items_judged": 2,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 2,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 1,
+            "pass_rate": 0.5,
+            "severity_counts": {
+              "S1": 1,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 1
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "norms": {
+            "items_total": 2,
+            "items_judged": 2,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 0,
+            "judged": 2,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 0,
+            "coverage": 1.0,
+            "passed": 0,
+            "pass_rate": 0.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 2,
+              "S4": 0,
+              "none": 0
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          }
+        },
+        "low_coverage_dimensions": [],
+        "low_coverage_surfaces": [],
+        "derivation": "coverage = (可判定条目) / (可判定条目 + 待复核条目 + 未检查条目)；not_applicable 不计入分母。 | dimension_coverage_floor=0.5 | overall_coverage_min=0.5",
+        "note_zh": "coverage 评价本次审查自身的完备度，与稿件好坏无关。"
+      },
+      "manuscript_verdict": {
+        "verdict": "unsound",
+        "severity_counts": {
+          "S1": 1,
+          "S2": 0,
+          "S3": 2,
+          "S4": 0
+        },
+        "finding_index": 12,
+        "unconfirmed_severity_counts": {
+          "S1": 0,
+          "S2": 0,
+          "S3": 0,
+          "S4": 0
+        },
+        "unconfirmed_items": [],
+        "confirmed_rule_zh": "manuscript_verdict 只用 severity_confirmed=true 的行；待复核行保留'若确认后'的等级但不参与判定。",
+        "S1_items": [
+          "D5.6"
+        ],
+        "S2_items": [],
+        "S3_items": [
+          "D5.5",
+          "D5.8"
+        ],
+        "S4_items": [],
+        "causal_findings": [
+          "D5.6"
+        ],
+        "derivation": "按 severity 计数与 coverage 判定：coverage < overall_coverage_min -> insufficient_evidence；否则存在 S1 -> unsound（主要结论按原文不能成立）；否则存在 S2 -> major_revision；否则存在 S3/S4 -> minor_revision；否则 no_findings。",
+        "note_zh": "'问题条数'不是质量指标：judge 由 severity 与 coverage 决定，避免'一律写成重大缺陷'或'把硬伤写成建议'。"
+      },
+      "severity_derivation": {
+        "source": "severity = severity_matrix[finding_type][criticality]；criticality ∈ {critical, standard}；pending_recheck 取'若确认后'的等级并在行内 confirmed=false；checked_pass / not_applicable / not_checked 记 none。",
+        "matrix": {
+          "error": {
+            "critical": "S1",
+            "standard": "S2"
+          },
+          "insufficient_evidence": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "norm_violation": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "advisory": {
+            "critical": "S4",
+            "standard": "S4"
+          },
+          "pending_recheck": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "checked_pass": {
+            "critical": "none",
+            "standard": "none"
+          },
+          "not_applicable": {
+            "critical": "none",
+            "standard": "none"
+          },
+          "not_checked": {
+            "critical": "none",
+            "standard": "none"
+          }
+        },
+        "weights": {
+          "S1": 8,
+          "S2": 4,
+          "S3": 2,
+          "S4": 1,
+          "none": 0
+        },
+        "checked_against_active_levels": 4
+      },
+      "pending_high_weight": [],
+      "verdict_for_the_review": "clean",
+      "verdict_note": "verdict 只有 clean/review 两种；review 是复查提示，绝不是拒答开关。"
+    },
+    "numeric_audit": {
+      "rows": [
+        {
+          "check_id": "N05",
+          "kind": "t_df_p",
+          "status": "consistent",
+          "observed": {
+            "statistic": 3.17,
+            "df": 198,
+            "p_reported": 0.002,
+            "p_kind": "exact"
+          },
+          "recomputed": {
+            "p_recomputed": 0.001767,
+            "statistic_rounding_tolerance": 5.8e-05
+          },
+          "limit_key": "p_tolerance",
+          "limit": 0.000558,
+          "locator": "materials/paper-fulltext.md",
+          "context": "D 5.1) in the usual-care arm; the adjusted mean difference was 3.2 points (95% CI 1.4 to 5.0). The group comparison gave",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "N08",
+          "kind": "sample_size_arithmetic",
+          "status": "unverifiable",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "-",
+          "limit": null,
+          "locator": "materials/paper-fulltext.md",
+          "context": "target difference was 3.0 points on the RMDQ and its source was a previous trial, with a 10% dropout allowance, giving N",
+          "note": "no standardised effect size found near the sample-size claim",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "N11",
+          "kind": "percent_sum_to_100",
+          "status": "consistent",
+          "observed": {
+            "percentages": [
+              45.0,
+              33.0,
+              22.0
+            ],
+            "stated_total": 100.0
+          },
+          "recomputed": {
+            "parts_sum": 100.0,
+            "abs_delta_vs_stated_total": 0.0
+          },
+          "limit_key": "pct_tolerance_pp",
+          "limit": 1.0,
+          "locator": "materials/paper-fulltext.md",
+          "context": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%).",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        }
+      ],
+      "summary": {
+        "checks": 3,
+        "status_counts": {
+          "consistent": 2,
+          "conflict": 0,
+          "note": 0,
+          "unverifiable": 1
+        },
+        "conflicts": [],
+        "by_check": {
+          "N05": 1,
+          "N08": 1,
+          "N11": 1
+        },
+        "note_zh": "consistent=复算通过；conflict=复算不一致（可判 error）；note=供需比较但不构成错误；unverifiable=数字无法解析或输入不足，按 A07 弃权。"
+      }
+    },
+    "manual_review": {
+      "queue": [
+        "U001"
+      ],
+      "pending_high_weight": [],
+      "note_zh": "人工复核入口：逐条 uncertainty 可改判；改判沉淀为规则/量表修订建议（A16）。"
+    }
+  },
+  "evidence": {
+    "source_register": [
+      {
+        "source_id": "S1",
+        "path": "materials/paper-fulltext.md",
+        "role": "document",
+        "kind": "md",
+        "exists": true,
+        "chars": 3848,
+        "extraction": "native",
+        "sha256": "113eed9fe87be2af84ccb831381db7b17d224517bd14bca7711dc92e43202965",
+        "bytes": 3856
+      },
+      {
+        "source_id": "S2",
+        "path": "input.json",
+        "role": "metadata",
+        "kind": "json",
+        "exists": true,
+        "chars": 813,
+        "extraction": "native",
+        "sha256": "1df9d704a04196930498e53dbaf2f2b13f84cdc0125c5d1dbeac28c203ab99ee",
+        "bytes": 1182
+      }
+    ],
+    "locator_index": {
+      "S1": {
+        "default_tier": 2,
+        "has_page_markers": false,
+        "chunks": [
+          {
+            "chunk_id": "S1-C01",
+            "locator": "§A synthetic randomised controlled trial of a physical-therapy programme",
+            "tier": 2,
+            "heading": "A synthetic randomised controlled trial of a physical-therapy programme"
+          },
+          {
+            "chunk_id": "S1-C02",
+            "locator": "§Abstract",
+            "tier": 3,
+            "heading": "Abstract"
+          },
+          {
+            "chunk_id": "S1-C03",
+            "locator": "§1 Methods 方法",
+            "tier": 2,
+            "heading": "1 Methods 方法"
+          },
+          {
+            "chunk_id": "S1-C04",
+            "locator": "§1.1 Design and randomisation",
+            "tier": 2,
+            "heading": "1.1 Design and randomisation"
+          },
+          {
+            "chunk_id": "S1-C05",
+            "locator": "§1.2 Blinding and analysis population",
+            "tier": 2,
+            "heading": "1.2 Blinding and analysis population"
+          },
+          {
+            "chunk_id": "S1-C06",
+            "locator": "§1.3 Outcomes, covariates and statistics",
+            "tier": 2,
+            "heading": "1.3 Outcomes, covariates and statistics"
+          },
+          {
+            "chunk_id": "S1-C07",
+            "locator": "§2 Results 结果",
+            "tier": 2,
+            "heading": "2 Results 结果"
+          },
+          {
+            "chunk_id": "S1-C08",
+            "locator": "§3 Discussion",
+            "tier": 2,
+            "heading": "3 Discussion"
+          },
+          {
+            "chunk_id": "S1-C09",
+            "locator": "§References",
+            "tier": 2,
+            "heading": "References"
+          },
+          {
+            "chunk_id": "S1-C10",
+            "locator": "§Declarations",
+            "tier": 2,
+            "heading": "Declarations"
+          }
+        ]
+      },
+      "S2": {
+        "default_tier": 4,
+        "has_page_markers": false,
+        "chunks": [
+          {
+            "chunk_id": "S2-C01",
+            "locator": "document",
+            "tier": 4,
+            "heading": ""
+          }
+        ]
+      }
+    },
+    "numeric_audit": {
+      "rows": [
+        {
+          "check_id": "N05",
+          "kind": "t_df_p",
+          "status": "consistent",
+          "observed": {
+            "statistic": 3.17,
+            "df": 198,
+            "p_reported": 0.002,
+            "p_kind": "exact"
+          },
+          "recomputed": {
+            "p_recomputed": 0.001767,
+            "statistic_rounding_tolerance": 5.8e-05
+          },
+          "limit_key": "p_tolerance",
+          "limit": 0.000558,
+          "locator": "materials/paper-fulltext.md",
+          "context": "D 5.1) in the usual-care arm; the adjusted mean difference was 3.2 points (95% CI 1.4 to 5.0). The group comparison gave",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "N08",
+          "kind": "sample_size_arithmetic",
+          "status": "unverifiable",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "-",
+          "limit": null,
+          "locator": "materials/paper-fulltext.md",
+          "context": "target difference was 3.0 points on the RMDQ and its source was a previous trial, with a 10% dropout allowance, giving N",
+          "note": "no standardised effect size found near the sample-size claim",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "N11",
+          "kind": "percent_sum_to_100",
+          "status": "consistent",
+          "observed": {
+            "percentages": [
+              45.0,
+              33.0,
+              22.0
+            ],
+            "stated_total": 100.0
+          },
+          "recomputed": {
+            "parts_sum": 100.0,
+            "abs_delta_vs_stated_total": 0.0
+          },
+          "limit_key": "pct_tolerance_pp",
+          "limit": 1.0,
+          "locator": "materials/paper-fulltext.md",
+          "context": "Severity distribution: 45% mild, 33% moderate, 22% severe (total 100%).",
+          "_source_path": "materials/paper-fulltext.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        }
+      ],
+      "summary": {
+        "checks": 3,
+        "status_counts": {
+          "consistent": 2,
+          "conflict": 0,
+          "note": 0,
+          "unverifiable": 1
+        },
+        "conflicts": [],
+        "by_check": {
+          "N05": 1,
+          "N08": 1,
+          "N11": 1
+        },
+        "note_zh": "consistent=复算通过；conflict=复算不一致（可判 error）；note=供需比较但不构成错误；unverifiable=数字无法解析或输入不足，按 A07 弃权。"
+      },
+      "binding": {
+        "N01": "D5.4",
+        "N02": "D5.1",
+        "N03": "D5.1",
+        "N04": "D5.2",
+        "N05": "D5.2",
+        "N06": "D5.2",
+        "N07": "D5.1",
+        "N08": "D4.1",
+        "N09": "D3.3",
+        "N10": "D4.3",
+        "N11": "D5.4",
+        "N12": "D2.4"
+      },
+      "note_zh": "复算是**辅助**：每条数值结论都带 observed / recomputed / limit / locator；无法解析的数字记 unverifiable 并 abstain，绝不算成 conflict。"
+    },
+    "rubric": {
+      "policy_version": "1.0.0",
+      "policy_sha256": "b4d6b5aca421d956b6c7f2a976f08f2fb94e92b46d0e1cc1144165dca4803c27",
+      "item_ids": [
+        "D1.1",
+        "D1.2",
+        "D1.3",
+        "D1.4",
+        "D1.5",
+        "D2.1",
+        "D2.2",
+        "D2.3",
+        "D2.4",
+        "D2.5",
+        "D3.1",
+        "D3.2",
+        "D3.3",
+        "D3.4",
+        "D3.5",
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4",
+        "D5.1",
+        "D5.2",
+        "D5.3",
+        "D5.4",
+        "D5.5",
+        "D5.6",
+        "D5.7",
+        "D5.8"
+      ],
+      "design_checkpoints": {
+        "randomized_trial": [
+          "T-RCT.1",
+          "T-RCT.2",
+          "T-RCT.3"
+        ],
+        "cohort": [
+          "T-COH.1",
+          "T-COH.2",
+          "T-COH.3"
+        ],
+        "case_control": [
+          "T-CC.1",
+          "T-CC.2",
+          "T-CC.3"
+        ],
+        "cross_sectional": [
+          "T-CS.1",
+          "T-CS.2",
+          "T-CS.3"
+        ],
+        "diagnostic_accuracy": [
+          "T-DA.1",
+          "T-DA.2",
+          "T-DA.3"
+        ],
+        "systematic_review": [
+          "T-SR.1",
+          "T-SR.2",
+          "T-SR.3"
+        ],
+        "meta_analysis": [
+          "T-MA.1",
+          "T-MA.2",
+          "T-MA.3"
+        ],
+        "qualitative": [
+          "T-QL.1",
+          "T-QL.2",
+          "T-QL.3"
+        ],
+        "preclinical_animal": [
+          "T-AN.1",
+          "T-AN.2"
+        ],
+        "modelling_simulation": [
+          "T-MS.1",
+          "T-MS.2",
+          "T-MS.3"
+        ],
+        "secondary_data": [
+          "T-SD.1",
+          "T-SD.2",
+          "T-SD.3"
+        ],
+        "case_report": [
+          "T-CR.1",
+          "T-CR.2"
+        ],
+        "other": [
+          "T-OT.1",
+          "T-OT.2"
+        ]
+      }
+    },
+    "method": "source-bound, checklist-driven methods/statistics review ledger with deterministic recomputation",
+    "artifacts": [
+      "review.md"
+    ]
+  },
+  "uncertainties": [
+    {
+      "uncertainty_id": "U001",
+      "scope": "design",
+      "reason": "设计剖面由材料用词推断，未发现显式设计声明；类型特有检查点按推断执行。",
+      "impact": "设计归类为推断值，类型特有检查点可能不完整。",
+      "resolution": "由正文方法学段落确认设计类型后重跑。"
+    }
+  ],
+  "changes": [
+    {
+      "artifact": "review.json",
+      "action": "created",
+      "description": "由材料确定性构建的审查账本"
+    },
+    {
+      "artifact": "result.json",
+      "action": "created",
+      "description": "按案例 output_contract 映射的结果"
+    },
+    {
+      "artifact": "review.md",
+      "action": "created",
+      "description": "同一批数字的人类可读审查单"
+    }
+  ],
+  "notes": [],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "synonym_map": {
+      "case_id": "case_id",
+      "status": "status",
+      "result": "result",
+      "review": "result",
+      "review_report": "result.review_report",
+      "report": "result.review_report",
+      "findings": "result.review_report",
+      "issues": "result.review_report",
+      "comments": "result.review_report",
+      "review_items": "result.review_report",
+      "checklist": "result.review_report",
+      "rows": "result.review_report",
+      "evidence": "evidence",
+      "evidence_and_boundaries": "result.evidence_and_boundaries",
+      "boundaries": "result.evidence_and_boundaries",
+      "sources": "evidence.source_register",
+      "uncertainties": "uncertainties",
+      "pending": "result.evidence_and_boundaries.pending_recheck",
+      "changes": "changes",
+      "change_log": "changes",
+      "changes_log": "changes",
+      "summary": "result.summary",
+      "verdict": "result.manuscript_verdict.verdict",
+      "severity_summary": "result.manuscript_verdict.severity_counts",
+      "result_status": "result.run_status",
+      "run_status": "result.run_status",
+      "reviewed_checks": "result.review_report",
+      "coverage": "result.review_completeness",
+      "grading": "result.grades",
+      "numeric_audit": "evidence.numeric_audit",
+      "checked_pass": "result.run_status.passed",
+      "problems": "result.run_status.problems",
+      "pending_recheck": "result.run_status.pending_recheck",
+      "not_checked": "result.run_status.not_checked"
+    },
+    "note_zh": "结果保留案例 output_contract 的字段名与 case_id；无法映射的必需字段在 missing 中显式列出。"
+  },
+  "operational_issues": [],
+  "numeric_conflicts": []
+}

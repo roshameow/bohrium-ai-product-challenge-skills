@@ -1,0 +1,61 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE ONLY — a deterministic reproduction of a base-agent-style delivery on the SAME input (free-text comments, one blanket severity vocabulary, no verified quotes, no recomputation). Not an official case result, not an official answer and not a platform score.",
+  "_illustrative_note_zh": "对照臂只根据摘要写了两三条印象式意见，没有区分'作者未报告'与'材料未提供'，也没有指出案例声明的 statistics-output.txt 未被提供（本应记未检查）。",
+  "case_id": "EX02",
+  "arm": "baseline (base agent style, no skill loaded)",
+  "dimensions_covered": [
+    "D5"
+  ],
+  "audit_surfaces_covered": [
+    "statistical_report"
+  ],
+  "checkpoints_covered": [
+    "D5.1",
+    "D5.5"
+  ],
+  "required_contract_fields": [
+    "case_id",
+    "status",
+    "result",
+    "evidence",
+    "uncertainties",
+    "changes"
+  ],
+  "findings": [
+    {
+      "section_or_locator": "Results",
+      "quote": "Complete 2x2 data were not reported in this abstract.",
+      "category": "statistical_report",
+      "problem_type": "not_reported",
+      "severity": "critical",
+      "evidence_basis": "诊断准确性研究应当报告 2x2 数据。",
+      "revision_suggestion": "补充 2x2 数据与阈值。"
+    },
+    {
+      "section_or_locator": "Methods",
+      "quote": "the threshold was selected post hoc",
+      "category": "methods_design",
+      "problem_type": "error",
+      "severity": "critical",
+      "evidence_basis": "阈值事后选取，诊断准确性被高估。",
+      "revision_suggestion": "使用预设阈值并报告验证集结果。"
+    },
+    {
+      "section_or_locator": "Conclusions",
+      "quote": "Because the study was single-centre, the findings cannot be generalised.",
+      "category": "academic_norms",
+      "problem_type": "suggestion",
+      "severity": "minor",
+      "evidence_basis": "单中心限制已声明。",
+      "revision_suggestion": "建议补充多中心验证计划。"
+    }
+  ],
+  "recomputed_numbers": [],
+  "status_summary": {
+    "passed": "（未给出）",
+    "problems": "3 项",
+    "pending": "（未给出）",
+    "not_checked": "（未给出）"
+  },
+  "notes": "摘要信息有限，建议作者补充完整报告。"
+}

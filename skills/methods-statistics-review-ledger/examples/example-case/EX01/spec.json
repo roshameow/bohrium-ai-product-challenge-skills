@@ -1,0 +1,107 @@
+{
+  "note_zh": "作者自编示例（EX01）的数值主张与审查发现声明。claims 里的每条数字都由 numeric_audit.py 确定性复算；findings 里每条都必须带真实存在的 locator + verbatim quote，由 evidence_check.py 复检片段位置，严重度仍由 review-policy.json 的 severity_matrix 推导（见 finding_source.agent_finding）。",
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE, not an official case and not an official answer.",
+  "claims": [
+    {
+      "claim_id": "C01",
+      "kind": "percent_of_count",
+      "k": 42,
+      "n": 120,
+      "percent": 27.5,
+      "locator": "§Abstract",
+      "quote": "42/120 (27.5%) of the cohort had a low MMSE at baseline"
+    },
+    {
+      "claim_id": "C02",
+      "kind": "chi_square_df_p",
+      "statistic": 4.12,
+      "df": 1,
+      "reported_p": 0.042,
+      "locator": "§3 Results 结果",
+      "quote": "A χ2(1) = 4.12, p = 0.042 comparison of the proportion with a low MMSE at baseline"
+    },
+    {
+      "claim_id": "C03",
+      "kind": "or_rr_from_2x2",
+      "a": 20,
+      "b": 30,
+      "c": 15,
+      "d": 35,
+      "reported_or": 1.56,
+      "locator": "§3 Results 结果",
+      "quote": "the odds ratio for cognitive decline was OR = 2.31 (95% CI 1.42 to 3.75)"
+    },
+    {
+      "claim_id": "C04",
+      "kind": "sample_size",
+      "alpha": 0.05,
+      "power": 0.8,
+      "delta": 2.0,
+      "sd": 4.0,
+      "reported_n_per_group": 64,
+      "locator": "§2.4 Sample size",
+      "quote": "effect size d = 0.5 took from the previous cohort, giving N = 64 per group"
+    },
+    {
+      "claim_id": "C05",
+      "kind": "n_flow",
+      "total": 120,
+      "parts": [58, 62],
+      "locator": "§2.4 Sample size",
+      "quote": "120 were enrolled and allocated: 58 to the short-sleep group and 62 to the reference group"
+    },
+    {
+      "claim_id": "C06",
+      "kind": "percent_sum",
+      "percentages": [42, 35, 15],
+      "expect_total": 96,
+      "locator": "§3 Results 结果",
+      "quote": "Severity distribution: 42% mild, 35% moderate, 15% severe (total 96%)"
+    },
+    {
+      "claim_id": "C07",
+      "kind": "dual_unit_value",
+      "value1": 5.6,
+      "unit1": "mmol/L",
+      "value2": 250,
+      "unit2": "mg/dL",
+      "locator": "§3 Results 结果",
+      "quote": "5.6 mmol/L (250 mg/dL) at the second visit"
+    },
+    {
+      "claim_id": "C08",
+      "kind": "multiplicity",
+      "k": 12,
+      "alpha": 0.05,
+      "reported_method": "none",
+      "locator": "§2.3 Covariates and statistical analysis",
+      "quote": "We performed 12 secondary comparisons at α = 0.05 without adjustment for multiple comparisons."
+    }
+  ],
+  "findings": [
+    {
+      "item_id": "D4.4",
+      "finding_type": "advisory",
+      "locator": "§4 Discussion",
+      "quote": "One limitation is that education was not measured, so residual confounding cannot be excluded.",
+      "justification": "局限段落已承认残余混杂，但未说明它对效应方向/量级的影响；这是可改进的写法，不构成缺陷。",
+      "revision_suggestion": "在局限段落补一句方向性说明：若未测的教育程度与暴露正相关，则估计可能被高估。"
+    },
+    {
+      "item_id": "D5.7",
+      "finding_type": "norm_violation",
+      "locator": "§1 Introduction",
+      "quote": "Previous studies reported a mean difference of about 1.2 points on the MMSE [2].",
+      "justification": "引用只给聚合数值，未给出被引文献的效应量来源、区间与量表方向，复核者无法核对引用是否支撑该论断。",
+      "revision_suggestion": "标明 [2] 的具体估计值与区间（含量表方向），并说明与本研究量纲是否可比。"
+    },
+    {
+      "item_id": "T-COH.3",
+      "finding_type": "advisory",
+      "locator": "§2.2 Exposure and outcomes",
+      "quote": "Outcome ascertainment used the clinic registry linked to the cohort file, and the differential loss between the two exposure groups was quantified (1.1% vs 4.8%).",
+      "justification": "结局来源与组间差异已报告；建议再给出链接匹配率与未匹配者的处置，便于第三方复跑。",
+      "revision_suggestion": "补报注册库链接的匹配率与未匹配记录的处理规则。"
+    }
+  ]
+}
