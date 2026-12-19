@@ -1,0 +1,32 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. These three non-patent records are invented for interface demonstration and are not real publications or official comparison material.",
+  "papers": [
+    {
+      "record_id": "T01",
+      "title": "Interfacial coatings for high-nickel cathode active materials: a synthetic review",
+      "doi": "10.9999/synthetic.ex01.001",
+      "venue": "Journal of Synthetic Fixtures",
+      "year": 2021,
+      "authors": ["A. Example", "B. Sample"],
+      "synthetic": true
+    },
+    {
+      "record_id": "T02",
+      "title": "Synthetic comparison of ALD and wet-chemistry coatings on layered oxides",
+      "doi": "10.9999/synthetic.ex01.002",
+      "venue": "Synthetic Energy Materials",
+      "year": 2023,
+      "authors": ["C. Fixture"],
+      "synthetic": true
+    },
+    {
+      "record_id": "T03",
+      "title": "Synthetic cell-level stability of sulfide-electrolyte interfaces",
+      "doi": "10.9999/synthetic.ex01.003",
+      "venue": "Synthetic Solid-State Letters",
+      "year": 2024,
+      "authors": ["D. Placeholder"],
+      "synthetic": true
+    }
+  ]
+}

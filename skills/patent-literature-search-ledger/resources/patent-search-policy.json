@@ -1,0 +1,591 @@
+{
+  "schema": "patent-literature-search-policy/v1",
+  "version": "1.0.0",
+  "note_zh": "本文件是 patent-literature-search-ledger Skill 的唯一常量源。所有阈值、状态、分级与规则都在此定义，并由 resources/search-protocol.md 与 SKILL.md 逐值公开；交付脚本只按名从此文件读取，不内嵌隐藏阈值。",
+  "offices": {
+    "US": {
+      "label": "United States (USPTO)",
+      "register": "USPTO Patent Center / Patent Public Search (ppubs.uspto.gov)",
+      "grade": "green"
+    },
+    "EP": {
+      "label": "European Patent Office",
+      "register": "EPO Register / Espacenet",
+      "grade": "green"
+    },
+    "WO": {
+      "label": "WIPO PCT",
+      "register": "WIPO PATENTSCOPE / Global Status",
+      "grade": "green"
+    },
+    "CN": {
+      "label": "China (CNIPA)",
+      "register": "CNIPA patent search and service platform",
+      "grade": "green"
+    },
+    "JP": {
+      "label": "Japan (JPO)",
+      "register": "J-PlatPat",
+      "grade": "green"
+    },
+    "KR": {
+      "label": "Republic of Korea (KIPO)",
+      "register": "KIPRIS Plus",
+      "grade": "green"
+    },
+    "TW": {
+      "label": "Taiwan (TIPO)",
+      "register": "TIPO patent search",
+      "grade": "yellow"
+    },
+    "DE": {
+      "label": "Germany (DPMA)",
+      "register": "DPMAregister",
+      "grade": "green"
+    },
+    "GB": {
+      "label": "United Kingdom (IPO)",
+      "register": "UK IPO patent register",
+      "grade": "green"
+    },
+    "FR": {
+      "label": "France (INPI)",
+      "register": "INPI data / Registre national des brevets",
+      "grade": "green"
+    },
+    "CA": {
+      "label": "Canada (CIPO)",
+      "register": "CIPO Canadian Patent Database",
+      "grade": "green"
+    },
+    "AU": {
+      "label": "Australia (IP Australia)",
+      "register": "IP Australia AusPat",
+      "grade": "green"
+    },
+    "IN": {
+      "label": "India (IP India)",
+      "register": "IP India public search",
+      "grade": "yellow"
+    },
+    "RU": {
+      "label": "Russia (Rospatent)",
+      "register": "FIPS / Rospatent register",
+      "grade": "yellow"
+    },
+    "BR": {
+      "label": "Brazil (INPI)",
+      "register": "INPI Brazil search",
+      "grade": "yellow"
+    },
+    "ES": {
+      "label": "Spain (OEPM)",
+      "register": "OEPM register",
+      "grade": "green"
+    },
+    "IT": {
+      "label": "Italy (UIBM)",
+      "register": "UIBM register",
+      "grade": "green"
+    },
+    "NL": {
+      "label": "Netherlands (OCNL)",
+      "register": "OCNL register",
+      "grade": "green"
+    },
+    "SE": {
+      "label": "Sweden (PRV)",
+      "register": "PRV register",
+      "grade": "green"
+    },
+    "CH": {
+      "label": "Switzerland (IPI)",
+      "register": "IPI Swissreg",
+      "grade": "green"
+    },
+    "AT": {
+      "label": "Austria (OePA)",
+      "register": "see.at register",
+      "grade": "green"
+    },
+    "DK": {
+      "label": "Denmark (DKPTO)",
+      "register": "DKPTO register",
+      "grade": "green"
+    },
+    "FI": {
+      "label": "Finland (PRH)",
+      "register": "PRH patent register",
+      "grade": "green"
+    },
+    "NO": {
+      "label": "Norway (NIPO)",
+      "register": "NIPO register",
+      "grade": "green"
+    },
+    "BE": {
+      "label": "Belgium (OPRI)",
+      "register": "OPRI register",
+      "grade": "green"
+    },
+    "IL": {
+      "label": "Israel (ILPO)",
+      "register": "ILPO register",
+      "grade": "yellow"
+    },
+    "MX": {
+      "label": "Mexico (IMPI)",
+      "register": "IMPI register",
+      "grade": "yellow"
+    },
+    "SG": {
+      "label": "Singapore (IPOS)",
+      "register": "IPOS Digital Hub",
+      "grade": "green"
+    },
+    "HK": {
+      "label": "Hong Kong (IPD)",
+      "register": "HK IPD search",
+      "grade": "yellow"
+    },
+    "NZ": {
+      "label": "New Zealand (IPONZ)",
+      "register": "IPONZ case management",
+      "grade": "green"
+    },
+    "ZA": {
+      "label": "South Africa (CIPC)",
+      "register": "CIPC patent register",
+      "grade": "yellow"
+    },
+    "EA": {
+      "label": "Eurasian Patent Organization (EAPO)",
+      "register": "EAPO register",
+      "grade": "green"
+    },
+    "AP": {
+      "label": "African Regional IP Organization (ARIPO)",
+      "register": "ARIPO register",
+      "grade": "yellow"
+    },
+    "OA": {
+      "label": "African IP Organization (OAPI)",
+      "register": "OAPI register",
+      "grade": "yellow"
+    },
+    "GC": {
+      "label": "Gulf Cooperation Council (GCCPO)",
+      "register": "GCCPO register",
+      "grade": "yellow"
+    }
+  },
+  "doc_kinds": {
+    "publication": {
+      "zh": "公开/申请公布（publication）",
+      "year_prefix": true
+    },
+    "grant": {
+      "zh": "授权（grant）",
+      "year_prefix": false
+    },
+    "application": {
+      "zh": "申请号（application）",
+      "year_prefix": false
+    },
+    "priority": {
+      "zh": "优先权号（priority）",
+      "year_prefix": false
+    },
+    "utility_model": {
+      "zh": "实用新型（utility model）",
+      "year_prefix": false
+    },
+    "design": {
+      "zh": "外观设计（design）",
+      "year_prefix": false
+    },
+    "unknown": {
+      "zh": "口径未知",
+      "year_prefix": false
+    }
+  },
+  "kind_codes": {
+    "A": "publication",
+    "A1": "publication",
+    "A2": "publication",
+    "A3": "publication",
+    "A4": "publication",
+    "A5": "publication",
+    "A8": "publication_corrected_front_page",
+    "A9": "publication_corrected",
+    "B": "grant",
+    "B1": "grant_without_earlier_publication",
+    "B2": "grant",
+    "B3": "grant_corrected",
+    "B4": "grant_corrected",
+    "B8": "grant_corrected_front_page",
+    "B9": "grant_corrected",
+    "C": "grant",
+    "C1": "grant",
+    "C2": "grant",
+    "U": "utility_model",
+    "U1": "utility_model",
+    "U2": "utility_model",
+    "Y": "utility_model",
+    "Y1": "utility_model",
+    "Y2": "utility_model",
+    "S": "design",
+    "S1": "design",
+    "D": "design",
+    "T": "translation",
+    "T1": "translation",
+    "T2": "translation",
+    "T3": "translation",
+    "X": "republication",
+    "X1": "republication",
+    "E": "republication",
+    "N": "misc",
+    "P": "misc",
+    "Z": "misc",
+    "R": "misc",
+    "H": "misc"
+  },
+  "number_rules": [
+    "规则1（剥离格式）：原始号码先做 Unicode 规范化，去掉空白、逗号、全角字符与装饰性分隔符；保留结构信息（4 位公历年前缀、类型后缀）后再生成指纹键。",
+    "规则2（口径=Office + doc_kind + kind_code + 数字主体）：Office 取前 2 个字母（须在公开的 offices 表中）；doc_kind 由类型后缀（kind_code）或 4 位年前缀判定；没有任何可判依据时 doc_kind=unknown。",
+    "规则3（指纹键）：fingerprint = office + ':' + core_number + ':' + kind_code。core_number 为保留 4 位公开年前缀后的纯数字串；申请号/优先权号不含年前缀时只保留数字主体。",
+    "规则4（不越权校验）：仅当 core_number 位数落在公开的 number_digit_bounds 内、且 kind_code（若存在）在公开 kind_codes 表中时 format_valid=true；bounds 是保守的 sanity 边界而不是穷尽格式表，因此 format=suspect 只表示“值得人工向专利局登记系统确认”，绝不因此拒绝输入，也绝不改写原始号码。",
+    "规则5（同族键）：family_key 优先取规范化后的申请号；无申请号时取最早的公开/授权号指纹；两者都没有则 family_key=null 且 family=unassigned，须人工复核。"
+  ],
+  "number_digit_bounds": {
+    "publication": [
+      7,
+      13
+    ],
+    "grant": [
+      6,
+      10
+    ],
+    "application": [
+      6,
+      13
+    ],
+    "priority": [
+      6,
+      13
+    ],
+    "utility_model": [
+      6,
+      10
+    ],
+    "design": [
+      4,
+      9
+    ],
+    "unknown": [
+      1,
+      20
+    ]
+  },
+  "family_rules": [
+    "简单族（simple family）：同一规范化申请号（family_key 相等），或材料显式给出同一 simple_family_id 的记录集合。",
+    "扩展族（extended family，INPADOC 型）：从简单族出发，沿所给材料的 observed links（priority / division / continuation / continuation-in-part / national-phase / pct）做传递闭包得到的记录集合。",
+    "口径声明：只在所给材料出现的 links 上归并；exhaustiveness 一律记为 observed_only，不声称完整同族，不声称各成员权利范围相同。",
+    "不强行归并：相似标题、相同申请人或关键词命中都不构成同族证据；只有号码/链接证据才归并，否则进 manual_review。",
+    "权利范围：grant 与 publication 的 claims 可能不同；每条 claim 记录须带 source_locator，并单独记 claim_scope 备注。"
+  ],
+  "family_link_types": [
+    {
+      "type": "priority",
+      "zh": "优先权",
+      "strength": "strong"
+    },
+    {
+      "type": "division",
+      "zh": "分案",
+      "strength": "strong"
+    },
+    {
+      "type": "continuation",
+      "zh": "继续申请",
+      "strength": "strong"
+    },
+    {
+      "type": "continuation-in-part",
+      "zh": "部分继续申请",
+      "strength": "medium"
+    },
+    {
+      "type": "national-phase",
+      "zh": "PCT 进入国家阶段",
+      "strength": "strong"
+    },
+    {
+      "type": "pct",
+      "zh": "PCT 国际申请",
+      "strength": "strong"
+    }
+  ],
+  "legal_statuses": {
+    "granted": {
+      "zh": "已授权/有效",
+      "registry_required": true
+    },
+    "pending": {
+      "zh": "审查中",
+      "registry_required": true
+    },
+    "abandoned": {
+      "zh": "放弃",
+      "registry_required": true
+    },
+    "withdrawn": {
+      "zh": "撤回",
+      "registry_required": true
+    },
+    "rejected": {
+      "zh": "驳回",
+      "registry_required": true
+    },
+    "expired": {
+      "zh": "期限届满",
+      "registry_required": true
+    },
+    "lapsed": {
+      "zh": "失效（未缴费等）",
+      "registry_required": true
+    },
+    "unknown": {
+      "zh": "无法核对",
+      "registry_required": true
+    }
+  },
+  "status_sources": {
+    "registry": {
+      "zh": "官方登记簿/专利局登记系统",
+      "grade": "authoritative",
+      "usable_as_registry_basis": true
+    },
+    "official_gazette": {
+      "zh": "官方公报/官方公布",
+      "grade": "authoritative",
+      "usable_as_registry_basis": true
+    },
+    "supplied_record": {
+      "zh": "案例材料内的声明字段",
+      "grade": "declared",
+      "usable_as_registry_basis": false
+    },
+    "repost_page": {
+      "zh": "二手转载/聚合站页面",
+      "grade": "non_authoritative",
+      "usable_as_registry_basis": false
+    },
+    "unsourced": {
+      "zh": "无来源",
+      "grade": "none",
+      "usable_as_registry_basis": false
+    }
+  },
+  "authorization_grades": {
+    "green": {
+      "zh": "公开/官方或明确开放许可：可直接取回并展示著录项、摘要、权利要求与分类信息。",
+      "allowed": [
+        "metadata",
+        "abstract",
+        "claims",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [],
+      "degradation": "无需降级；仍须逐条标注库名、版本与查询日期。"
+    },
+    "yellow": {
+      "zh": "商业库/受限库：许可范围内只看元数据或指定字段；不得批量导出、不得展示受限全文。",
+      "allowed": [
+        "metadata",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [
+        "bulk_export",
+        "restricted_full_text_display",
+        "redistribution"
+      ],
+      "degradation": "降级为 identifier-only/metadata-only 检索；受限原文只留指针与人工复核建议。"
+    },
+    "red": {
+      "zh": "禁止操作：绕过付费墙、导出受限全文、上传未公开的企业机密材料、展示客户归属内容。",
+      "allowed": [],
+      "forbidden": [
+        "paywall_bypass",
+        "restricted_export",
+        "confidential_upload",
+        "client_content_display"
+      ],
+      "degradation": "不查询、不聚合、不展示；改由持许可账号的人工流程处理，并在输出中记录该限制。"
+    },
+    "unclassified": {
+      "zh": "来源分级未知：先问清许可再使用。",
+      "allowed": [
+        "identifier_only"
+      ],
+      "forbidden": [
+        "metadata_display",
+        "full_text_display",
+        "bulk_export"
+      ],
+      "degradation": "仅做号码存在性与指针级引用；其余字段留空并写 manual_review。"
+    }
+  },
+  "evidence_strength_levels": {
+    "strong": {
+      "zh": "官方登记簿或原文直接支持，可独立复核"
+    },
+    "moderate": {
+      "zh": "案例材料内声明字段支持，缺官方台账核对"
+    },
+    "weak": {
+      "zh": "二手页面/聚合站或口径不明"
+    },
+    "insufficient": {
+      "zh": "缺证据或冲突，不得用于结论"
+    }
+  },
+  "decision_levels": [
+    "include",
+    "pending",
+    "exclude"
+  ],
+  "role_levels": [
+    {
+      "role": "core_direct",
+      "zh": "直接回答目标对象/主题"
+    },
+    {
+      "role": "core_partial",
+      "zh": "覆盖大部分问题但缺非硬性要件"
+    },
+    {
+      "role": "supporting_method",
+      "zh": "方法/测量/数据/工艺支撑"
+    },
+    {
+      "role": "background_context",
+      "zh": "背景上下文，非直接证据"
+    },
+    {
+      "role": "unclear",
+      "zh": "证据不足以定级"
+    }
+  ],
+  "required_facets": [
+    {
+      "facet": "target_locate",
+      "zh": "目标专利及其同族定位"
+    },
+    {
+      "facet": "topic_literature",
+      "zh": "同主题技术文献（非专利文献）"
+    },
+    {
+      "facet": "legal_status",
+      "zh": "法律状态与生效日口径"
+    },
+    {
+      "facet": "claim_scope",
+      "zh": "权利范围（以来源定位的 claims 为准）"
+    },
+    {
+      "facet": "authorization",
+      "zh": "授权与保密限制（绿/黄/红与降级）"
+    }
+  ],
+  "query_fields": {
+    "patent_literature": [
+      "公开号 PN",
+      "申请号 AN",
+      "授权号 GN",
+      "优先权号 PR",
+      "标题 TI",
+      "摘要 AB",
+      "权利要求 CL",
+      "说明书全文 SPEC",
+      "IPC",
+      "CPC",
+      "申请人/专利权人 PA",
+      "发明人 IN",
+      "引证 CT",
+      "同族 FAM"
+    ],
+    "technical_literature": [
+      "标题 TI",
+      "摘要 AB",
+      "作者 AU",
+      "作者单位 AF",
+      "期刊/会议 SO",
+      "年份 DP",
+      "DOI",
+      "关键词 KW",
+      "资助 FT",
+      "参考文献 RF"
+    ],
+    "distinction": "专利文献靠分类号（IPC/CPC）+ 权利要求/摘要字段 + 同族去重与 kind code 口径；技术文献靠题录/摘要字段 + DOI 归一 + 期刊版本口径。二者不得用同一检索式照搬。"
+  },
+  "rules": [
+    "R01 只用所给材料与有授权来源；不联网、不绕过付费墙、不抓取受限库。",
+    "R02 每个号码必须给出规范化结果或显式 unparsable/unknown，并保留原始字符串与来源指针。",
+    "R03 同族归并必须写明成员规则与 exhaustiveness=observed_only；不声称完整同族。",
+    "R04 法律状态必须带 source + query_date；二手转载页不得当作登记依据，缺登记依据时状态记 unknown。",
+    "R05 检索记录必须可解释：关键词 + IPC/CPC + 申请人 + 引证，并区分专利与技术文献字段。",
+    "R06 每个来源标注绿/黄/红分级与降级方案；红色来源不查询、不聚合、不展示。",
+    "R07 每条结论标注证据强度与不确定性，并给出人工复核建议。",
+    "R08 不补造文献、不补造状态、不补造案例成绩；缺证据写 insufficiency 而不是猜。",
+    "R09 脚本是建议层：任何情况下退出码为 0，报告只有 clean/review，不设拒答门。",
+    "R10 同一输入必须产出逐字节稳定的账本与报告（无时钟、无绝对路径、键序稳定）。"
+  ],
+  "register_recommendations": {
+    "US": "USPTO Patent Center / Patent Public Search",
+    "EP": "EPO Register (European Patent Register)",
+    "WO": "WIPO PATENTSCOPE + national-phase entry record",
+    "CN": "CNIPA patent search and service platform",
+    "JP": "J-PlatPat",
+    "KR": "KIPRIS Plus",
+    "DEFAULT": "对应国家/地区专利局官方登记系统"
+  },
+  "thresholds": {
+    "precheck_time_budget_ms": 1000,
+    "min_query_synonyms": 1,
+    "max_keywords_per_concept": 8,
+    "citation_depth_default": 1,
+    "bounded_raw_snippet_max_chars": 400,
+    "claim_snippet_max_chars": 300,
+    "required_facet_coverage_min": 1.0,
+    "staleness_warn_days": 90,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "budget_max_model_requests": 64,
+    "budget_max_seconds": 900,
+    "active_legal_statuses": 8,
+    "active_authorization_grades": 4,
+    "active_family_link_types": 6,
+    "active_required_facets": 5,
+    "effectiveness_subweights": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "ab_dimension_weights": {
+      "effectiveness": 40,
+      "usage_gain": 25,
+      "innovation": 15,
+      "reliability": 10,
+      "ecosystem": 10
+    }
+  }
+}

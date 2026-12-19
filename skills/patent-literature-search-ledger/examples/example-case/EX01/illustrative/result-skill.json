@@ -1,0 +1,1703 @@
+{
+  "illustrative_notice": "EXAMPLE OUTPUT ONLY (author fixture EX01). Not an official case answer and not an official score.",
+  "case_id": "EX01",
+  "status": "success",
+  "result": {
+    "scope": "只在所给材料与有授权来源内工作；不联网、不绕过付费墙、不补造文献或状态",
+    "candidates": [
+      {
+        "candidate_id": "P02",
+        "record_type": "patent",
+        "decision": "include",
+        "role": "core_direct",
+        "cluster": "US-16987654",
+        "rank_key": [
+          0,
+          0,
+          0,
+          -1
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[1]",
+          "materials/patent-records.json#patents[1]:identifier",
+          "materials/patent-records.json#patents[1]:claims"
+        ],
+        "confidence": "high",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "P01",
+        "record_type": "patent",
+        "decision": "include",
+        "role": "core_direct",
+        "cluster": "US-16987654",
+        "rank_key": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[0]",
+          "materials/patent-records.json#patents[0]:identifier",
+          "materials/patent-records.json#patents[0]:claims"
+        ],
+        "confidence": "high",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "P06",
+        "record_type": "patent",
+        "decision": "include",
+        "role": "core_partial",
+        "cluster": "JP-2021123456",
+        "rank_key": [
+          0,
+          1,
+          0,
+          -5
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[5]",
+          "materials/patent-records.json#patents[5]:identifier",
+          "materials/patent-records.json#patents[5]:claims"
+        ],
+        "confidence": "high",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "P05",
+        "record_type": "patent",
+        "decision": "include",
+        "role": "core_partial",
+        "cluster": "CN-202110123456",
+        "rank_key": [
+          0,
+          1,
+          0,
+          -4
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[4]",
+          "materials/patent-records.json#patents[4]:identifier",
+          "materials/patent-records.json#patents[4]:claims"
+        ],
+        "confidence": "high",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "T03",
+        "record_type": "technical",
+        "decision": "include",
+        "role": "background_context",
+        "cluster": "10.9999/synthetic.ex01.003",
+        "rank_key": [
+          0,
+          3,
+          0,
+          -9
+        ],
+        "evidence_locators": [
+          "materials/comparison-papers.json#papers[2]"
+        ],
+        "confidence": "medium",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "T02",
+        "record_type": "technical",
+        "decision": "include",
+        "role": "background_context",
+        "cluster": "10.9999/synthetic.ex01.002",
+        "rank_key": [
+          0,
+          3,
+          0,
+          -8
+        ],
+        "evidence_locators": [
+          "materials/comparison-papers.json#papers[1]"
+        ],
+        "confidence": "medium",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "T01",
+        "record_type": "technical",
+        "decision": "include",
+        "role": "background_context",
+        "cluster": "10.9999/synthetic.ex01.001",
+        "rank_key": [
+          0,
+          3,
+          0,
+          -7
+        ],
+        "evidence_locators": [
+          "materials/comparison-papers.json#papers[0]"
+        ],
+        "confidence": "medium",
+        "uncertainty": []
+      },
+      {
+        "candidate_id": "P03",
+        "record_type": "patent",
+        "decision": "pending",
+        "role": "core_direct",
+        "cluster": "EP-221712345",
+        "rank_key": [
+          1,
+          0,
+          0,
+          -2
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[2]",
+          "materials/patent-records.json#patents[2]:identifier",
+          "materials/patent-records.json#patents[2]:claims"
+        ],
+        "confidence": "low",
+        "uncertainty": [
+          "号码/状态字段不完整或材料未声明相关性依据"
+        ]
+      },
+      {
+        "candidate_id": "P07",
+        "record_type": "patent",
+        "decision": "pending",
+        "role": "core_partial",
+        "cluster": "??-20240001234-A1",
+        "rank_key": [
+          1,
+          1,
+          0,
+          -6
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[6]",
+          "materials/patent-records.json#patents[6]:identifier",
+          "materials/patent-records.json#patents[6]:claims"
+        ],
+        "confidence": "low",
+        "uncertainty": [
+          "号码/状态字段不完整或材料未声明相关性依据"
+        ]
+      },
+      {
+        "candidate_id": "P04",
+        "record_type": "patent",
+        "decision": "pending",
+        "role": "core_partial",
+        "cluster": "WO-2021012345",
+        "rank_key": [
+          1,
+          1,
+          0,
+          -3
+        ],
+        "evidence_locators": [
+          "materials/patent-records.json#patents[3]",
+          "materials/patent-records.json#patents[3]:identifier",
+          "materials/patent-records.json#patents[3]:claims"
+        ],
+        "confidence": "low",
+        "uncertainty": [
+          "号码/状态字段不完整或材料未声明相关性依据"
+        ]
+      }
+    ],
+    "identifiers": [
+      {
+        "record_id": "P01",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "US 2022/0123456 A1",
+          "office": "US",
+          "office_label": "United States (USPTO)",
+          "doc_kind": "publication",
+          "kind_code": "A1",
+          "year_prefix": "2022",
+          "core_number": "20220123456",
+          "fingerprint": "US:20220123456:A1",
+          "normalized": "US-20220123456-A1",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "US 16/987,654",
+          "office": "US",
+          "office_label": "United States (USPTO)",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": null,
+          "core_number": "16987654",
+          "fingerprint": "US:16987654:-",
+          "normalized": "US-16987654",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P02",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "US 11,456,789 B2",
+          "office": "US",
+          "office_label": "United States (USPTO)",
+          "doc_kind": "grant",
+          "kind_code": "B2",
+          "year_prefix": null,
+          "core_number": "11456789",
+          "fingerprint": "US:11456789:B2",
+          "normalized": "US-11456789-B2",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "US 16/987,654",
+          "office": "US",
+          "office_label": "United States (USPTO)",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": null,
+          "core_number": "16987654",
+          "fingerprint": "US:16987654:-",
+          "normalized": "US-16987654",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P03",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "EP 4 123 456 A1",
+          "office": "EP",
+          "office_label": "European Patent Office",
+          "doc_kind": "publication",
+          "kind_code": "A1",
+          "year_prefix": null,
+          "core_number": "4123456",
+          "fingerprint": "EP:4123456:A1",
+          "normalized": "EP-4123456-A1",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "EP 22171234.5",
+          "office": "EP",
+          "office_label": "European Patent Office",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": null,
+          "core_number": "221712345",
+          "fingerprint": "EP:221712345:-",
+          "normalized": "EP-221712345",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P04",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "WO 2022/123456 A1",
+          "office": "WO",
+          "office_label": "WIPO PCT",
+          "doc_kind": "publication",
+          "kind_code": "A1",
+          "year_prefix": "2022",
+          "core_number": "2022123456",
+          "fingerprint": "WO:2022123456:A1",
+          "normalized": "WO-2022123456-A1",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "PCT/US2021/012345",
+          "office": "WO",
+          "office_label": "WIPO PCT",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": "2021",
+          "core_number": "2021012345",
+          "fingerprint": "WO:2021012345:-",
+          "normalized": "WO-2021012345",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P05",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "CN112345678A",
+          "office": "CN",
+          "office_label": "China (CNIPA)",
+          "doc_kind": "publication",
+          "kind_code": "A",
+          "year_prefix": null,
+          "core_number": "112345678",
+          "fingerprint": "CN:112345678:A",
+          "normalized": "CN-112345678-A",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "CN20211012345.6",
+          "office": "CN",
+          "office_label": "China (CNIPA)",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": "2021",
+          "core_number": "202110123456",
+          "fingerprint": "CN:202110123456:-",
+          "normalized": "CN-202110123456",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P06",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "JP 2023-123456 A",
+          "office": "JP",
+          "office_label": "Japan (JPO)",
+          "doc_kind": "publication",
+          "kind_code": "A",
+          "year_prefix": "2023",
+          "core_number": "2023123456",
+          "fingerprint": "JP:2023123456:A",
+          "normalized": "JP-2023123456-A",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        },
+        "application_identifier": {
+          "raw": "JP 2021-123456",
+          "office": "JP",
+          "office_label": "Japan (JPO)",
+          "doc_kind": "application",
+          "kind_code": null,
+          "year_prefix": "2021",
+          "core_number": "2021123456",
+          "fingerprint": "JP:2021123456:-",
+          "normalized": "JP-2021123456",
+          "format_valid": true,
+          "format": "canonical",
+          "issues": []
+        }
+      },
+      {
+        "record_id": "P07",
+        "record_type": "patent",
+        "number_role": "publication_or_grant",
+        "identifier": {
+          "raw": "XX 2024/0001234 A1",
+          "office": null,
+          "office_label": null,
+          "doc_kind": "publication",
+          "kind_code": "A1",
+          "year_prefix": "2024",
+          "core_number": "20240001234",
+          "fingerprint": "??:20240001234:A1",
+          "normalized": "??-20240001234-A1",
+          "format_valid": false,
+          "format": "suspect",
+          "issues": [
+            "office_unknown"
+          ]
+        },
+        "application_identifier": null
+      },
+      {
+        "record_id": "T01",
+        "record_type": "technical",
+        "number_role": null,
+        "identifier": null,
+        "application_identifier": null
+      },
+      {
+        "record_id": "T02",
+        "record_type": "technical",
+        "number_role": null,
+        "identifier": null,
+        "application_identifier": null
+      },
+      {
+        "record_id": "T03",
+        "record_type": "technical",
+        "number_role": null,
+        "identifier": null,
+        "application_identifier": null
+      }
+    ],
+    "families": {
+      "member_rule": {
+        "simple": "simple family = 同一规范化申请号（family_key 相等）或材料显式给出的同一 simple_family_id",
+        "extended": "extended family（INPADOC 型）= 在所给材料的 observed links（continuation, continuation-in-part, division, national-phase, pct, priority）与同一申请号上做传递闭包得到的连通分量",
+        "exhaustiveness": "observed_only",
+        "note": "扩展族可以互相重叠（同一记录可属于多个简单族）——这是正常口径，不得据此把简单族强行合并"
+      },
+      "simple_families": [
+        {
+          "simple_family_id": "SF01",
+          "simple_family_key": "??-20240001234-A1",
+          "members": [
+            "P07"
+          ],
+          "extended_family_id": "EXT04",
+          "manual_review": [
+            "只有单条记录且无 observed link：同族完整性待官方同族库核对"
+          ]
+        },
+        {
+          "simple_family_id": "SF02",
+          "simple_family_key": "CN-202110123456",
+          "members": [
+            "P05"
+          ],
+          "extended_family_id": "EXT02",
+          "manual_review": [
+            "只有单条记录且无 observed link：同族完整性待官方同族库核对"
+          ]
+        },
+        {
+          "simple_family_id": "SF03",
+          "simple_family_key": "EP-221712345",
+          "members": [
+            "P03"
+          ],
+          "extended_family_id": "EXT01",
+          "manual_review": []
+        },
+        {
+          "simple_family_id": "SF04",
+          "simple_family_key": "JP-2021123456",
+          "members": [
+            "P06"
+          ],
+          "extended_family_id": "EXT03",
+          "manual_review": [
+            "只有单条记录且无 observed link：同族完整性待官方同族库核对"
+          ]
+        },
+        {
+          "simple_family_id": "SF05",
+          "simple_family_key": "US-16987654",
+          "members": [
+            "P01",
+            "P02"
+          ],
+          "extended_family_id": "EXT01",
+          "manual_review": []
+        },
+        {
+          "simple_family_id": "SF06",
+          "simple_family_key": "WO-2021012345",
+          "members": [
+            "P04"
+          ],
+          "extended_family_id": "EXT01",
+          "manual_review": []
+        }
+      ],
+      "extended_families": [
+        {
+          "extended_family_id": "EXT01",
+          "members": [
+            "P01",
+            "P02",
+            "P03",
+            "P04"
+          ],
+          "constituent_simple_family_keys": [
+            "EP-221712345",
+            "US-16987654",
+            "WO-2021012345"
+          ],
+          "observed_links": [
+            {
+              "from": "P01",
+              "to": "P02",
+              "type": "same_application_number",
+              "source_locator": "normalised application number"
+            },
+            {
+              "from": "P03",
+              "to": "P01",
+              "type": "priority",
+              "source_locator": "materials/patent-records.json#patents[2]"
+            },
+            {
+              "from": "P04",
+              "to": "P01",
+              "type": "pct",
+              "source_locator": "materials/patent-records.json#patents[3]"
+            }
+          ],
+          "claim_scope_notes": [
+            "P01: claim 1 仅对应来源 US 2022/0123456 A1 claims p. 12, claim 1",
+            "P01: claim 2 仅对应来源 US 2022/0123456 A1 claims p. 12, claim 2",
+            "P02: claim 1 仅对应来源 US 11,456,789 B2 claims p. 15, claim 1",
+            "P02: claim 5 仅对应来源 US 11,456,789 B2 claims p. 16, claim 5",
+            "P03: claim 1 仅对应来源 EP 4 123 456 A1 claims p. 7, claim 1",
+            "P04: claim 1 仅对应来源 WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)"
+          ],
+          "exhaustiveness": "observed_only",
+          "exhaustiveness_note": "只在所给材料的 observed links 与同一规范化申请号上归并；不声称完整同族，不声称各成员权利范围相同"
+        },
+        {
+          "extended_family_id": "EXT02",
+          "members": [
+            "P05"
+          ],
+          "constituent_simple_family_keys": [
+            "CN-202110123456"
+          ],
+          "observed_links": [],
+          "claim_scope_notes": [
+            "P05: claim 1 仅对应来源 CN112345678A 权利要求书 第 3 页 权利要求 1"
+          ],
+          "exhaustiveness": "observed_only",
+          "exhaustiveness_note": "只在所给材料的 observed links 与同一规范化申请号上归并；不声称完整同族，不声称各成员权利范围相同"
+        },
+        {
+          "extended_family_id": "EXT03",
+          "members": [
+            "P06"
+          ],
+          "constituent_simple_family_keys": [
+            "JP-2021123456"
+          ],
+          "observed_links": [],
+          "claim_scope_notes": [
+            "P06: claim 1 仅对应来源 JP 2023-123456 A 明細書 第 8 頁 請求項 1"
+          ],
+          "exhaustiveness": "observed_only",
+          "exhaustiveness_note": "只在所给材料的 observed links 与同一规范化申请号上归并；不声称完整同族，不声称各成员权利范围相同"
+        },
+        {
+          "extended_family_id": "EXT04",
+          "members": [
+            "P07"
+          ],
+          "constituent_simple_family_keys": [
+            "??-20240001234-A1"
+          ],
+          "observed_links": [],
+          "claim_scope_notes": [
+            "P07: claim 1 仅对应来源 XX 2024/0001234 A1 claims p. 2, claim 1"
+          ],
+          "exhaustiveness": "observed_only",
+          "exhaustiveness_note": "只在所给材料的 observed links 与同一规范化申请号上归并；不声称完整同族，不声称各成员权利范围相同"
+        }
+      ],
+      "family_key_of_record": {
+        "P01": "US-16987654",
+        "P02": "US-16987654",
+        "P03": "EP-221712345",
+        "P04": "WO-2021012345",
+        "P05": "CN-202110123456",
+        "P06": "JP-2021123456",
+        "P07": "??-20240001234-A1"
+      }
+    },
+    "legal_status": [
+      {
+        "record_id": "P01",
+        "status": "granted",
+        "basis": "declared",
+        "source_name": "patent aggregation mirror page (secondary site, cached copy)",
+        "source_class": "repost_page",
+        "source_grade": "non_authoritative",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": "2019-04-30",
+        "query_date": "2019-05-01",
+        "staleness": {
+          "days": 2789,
+          "warn_days": 90,
+          "flagged": true
+        },
+        "evidence_strength": "weak",
+        "recommended_register": "USPTO Patent Center / Patent Public Search",
+        "source_locator": "materials/patent-records.json#patents[0].legal_status",
+        "note": "二手转载/聚合页不得作为登记依据"
+      },
+      {
+        "record_id": "P02",
+        "status": "granted",
+        "basis": "declared",
+        "source_name": "USPTO Patent Center (registry)",
+        "source_class": "registry",
+        "source_grade": "authoritative",
+        "registry_basis": true,
+        "registry_check_required": false,
+        "effective_date": "2024-06-11",
+        "query_date": "2026-11-30",
+        "staleness": {
+          "days": 19,
+          "warn_days": 90,
+          "flagged": false
+        },
+        "evidence_strength": "strong",
+        "recommended_register": "USPTO Patent Center / Patent Public Search",
+        "source_locator": "materials/patent-records.json#patents[1].legal_status",
+        "note": ""
+      },
+      {
+        "record_id": "P03",
+        "status": "unknown",
+        "basis": "not_supplied",
+        "source_name": null,
+        "source_class": "unsourced",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": null,
+        "query_date": "2026-12-19",
+        "staleness": "unbounded",
+        "evidence_strength": "insufficient",
+        "recommended_register": "EPO Register (European Patent Register)",
+        "source_locator": "materials/patent-records.json#patents[2]"
+      },
+      {
+        "record_id": "P04",
+        "status": "unknown",
+        "basis": "not_supplied",
+        "source_name": null,
+        "source_class": "unsourced",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": null,
+        "query_date": "2026-12-19",
+        "staleness": "unbounded",
+        "evidence_strength": "insufficient",
+        "recommended_register": "WIPO PATENTSCOPE + national-phase entry record",
+        "source_locator": "materials/patent-records.json#patents[3]"
+      },
+      {
+        "record_id": "P05",
+        "status": "pending",
+        "basis": "declared",
+        "source_name": "supplied case record field",
+        "source_class": "supplied_record",
+        "source_grade": "declared",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": "None",
+        "query_date": "unspecified",
+        "staleness": "unbounded",
+        "evidence_strength": "moderate",
+        "recommended_register": "CNIPA patent search and service platform",
+        "source_locator": "materials/patent-records.json#patents[4].legal_status",
+        "note": ""
+      },
+      {
+        "record_id": "P06",
+        "status": "expired",
+        "basis": "declared",
+        "source_name": "repost: patent aggregator blog post",
+        "source_class": "repost_page",
+        "source_grade": "non_authoritative",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": "None",
+        "query_date": "2018-01-01",
+        "staleness": {
+          "days": 3274,
+          "warn_days": 90,
+          "flagged": true
+        },
+        "evidence_strength": "weak",
+        "recommended_register": "J-PlatPat",
+        "source_locator": "materials/patent-records.json#patents[5].legal_status",
+        "note": "二手转载/聚合页不得作为登记依据"
+      },
+      {
+        "record_id": "P07",
+        "status": "unknown",
+        "basis": "not_supplied",
+        "source_name": null,
+        "source_class": "unsourced",
+        "registry_basis": false,
+        "registry_check_required": true,
+        "effective_date": null,
+        "query_date": "2026-12-19",
+        "staleness": "unbounded",
+        "evidence_strength": "insufficient",
+        "recommended_register": "对应国家/地区专利局官方登记系统",
+        "source_locator": "materials/patent-records.json#patents[6]"
+      }
+    ],
+    "queries": {
+      "summary": {
+        "schema": "patent-search-query-plan/v1",
+        "policy_schema": "patent-literature-search-policy/v1",
+        "topic": "synthetic coated cathode active materials for sulfide solid-state cells",
+        "query_date": "2026-12-19",
+        "concepts": 2,
+        "assignees": 2,
+        "classification_codes": 2,
+        "citation_seeds": 1,
+        "records": 10,
+        "executed_records": 0,
+        "field_logic_distinction": "专利文献靠分类号（IPC/CPC）+ 权利要求/摘要字段 + 同族去重与 kind code 口径；技术文献靠题录/摘要字段 + DOI 归一 + 期刊版本口径。二者不得用同一检索式照搬。",
+        "warnings": [
+          "citation seed US 11,456,789 B2: declared depth 1, direction forward; count them only from supplied links"
+        ],
+        "notes": [
+          "本计划是“将要执行的检索式记录”，不是检索结果；材料未提供的字段一律留空并提示补证。"
+        ]
+      },
+      "query_records": [
+        {
+          "query_id": "PQ-01",
+          "literature_type": "patent",
+          "source": "EPO Register",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "CL",
+            "PN",
+            "IPC",
+            "CPC",
+            "PA",
+            "CT",
+            "FAM"
+          ],
+          "declared_field_tags": [
+            "公开号 PN",
+            "申请号 AN",
+            "授权号 GN",
+            "优先权号 PR",
+            "标题 TI",
+            "摘要 AB",
+            "权利要求 CL",
+            "说明书全文 SPEC",
+            "IPC",
+            "CPC",
+            "申请人/专利权人 PA",
+            "发明人 IN",
+            "引证 CT",
+            "同族 FAM"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "cpc": [
+            "C01G53/00",
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [
+            {
+              "seed": "US 11,456,789 B2",
+              "direction": "forward",
+              "depth": 1
+            }
+          ],
+          "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "patent documents",
+          "notes": [
+            "未执行时 executed=false；不得把该记录当成检索结果。"
+          ]
+        },
+        {
+          "query_id": "TL-02",
+          "literature_type": "technical",
+          "source": "EPO Register",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "AU",
+            "AF",
+            "SO",
+            "DP",
+            "DOI",
+            "KW"
+          ],
+          "declared_field_tags": [
+            "标题 TI",
+            "摘要 AB",
+            "作者 AU",
+            "作者单位 AF",
+            "期刊/会议 SO",
+            "年份 DP",
+            "DOI",
+            "关键词 KW",
+            "资助 FT",
+            "参考文献 RF"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [],
+          "cpc": [],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [],
+          "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "journal/conference records",
+          "notes": [
+            "技术文献无分类号口径；不得套用专利检索式。"
+          ]
+        },
+        {
+          "query_id": "PQ-03",
+          "literature_type": "patent",
+          "source": "full-text paywalled commercial database",
+          "source_grade": "red",
+          "field_tags": [
+            "TI",
+            "AB",
+            "CL",
+            "PN",
+            "IPC",
+            "CPC",
+            "PA",
+            "CT",
+            "FAM"
+          ],
+          "declared_field_tags": [
+            "公开号 PN",
+            "申请号 AN",
+            "授权号 GN",
+            "优先权号 PR",
+            "标题 TI",
+            "摘要 AB",
+            "权利要求 CL",
+            "说明书全文 SPEC",
+            "IPC",
+            "CPC",
+            "申请人/专利权人 PA",
+            "发明人 IN",
+            "引证 CT",
+            "同族 FAM"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "cpc": [
+            "C01G53/00",
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [
+            {
+              "seed": "US 11,456,789 B2",
+              "direction": "forward",
+              "depth": 1
+            }
+          ],
+          "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "patent documents",
+          "notes": [
+            "未执行时 executed=false；不得把该记录当成检索结果。"
+          ]
+        },
+        {
+          "query_id": "TL-04",
+          "literature_type": "technical",
+          "source": "full-text paywalled commercial database",
+          "source_grade": "red",
+          "field_tags": [
+            "TI",
+            "AB",
+            "AU",
+            "AF",
+            "SO",
+            "DP",
+            "DOI",
+            "KW"
+          ],
+          "declared_field_tags": [
+            "标题 TI",
+            "摘要 AB",
+            "作者 AU",
+            "作者单位 AF",
+            "期刊/会议 SO",
+            "年份 DP",
+            "DOI",
+            "关键词 KW",
+            "资助 FT",
+            "参考文献 RF"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [],
+          "cpc": [],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [],
+          "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "journal/conference records",
+          "notes": [
+            "技术文献无分类号口径；不得套用专利检索式。"
+          ]
+        },
+        {
+          "query_id": "PQ-05",
+          "literature_type": "patent",
+          "source": "national patent register (paid tier, metadata only)",
+          "source_grade": "yellow",
+          "field_tags": [
+            "TI",
+            "AB",
+            "CL",
+            "PN",
+            "IPC",
+            "CPC",
+            "PA",
+            "CT",
+            "FAM"
+          ],
+          "declared_field_tags": [
+            "公开号 PN",
+            "申请号 AN",
+            "授权号 GN",
+            "优先权号 PR",
+            "标题 TI",
+            "摘要 AB",
+            "权利要求 CL",
+            "说明书全文 SPEC",
+            "IPC",
+            "CPC",
+            "申请人/专利权人 PA",
+            "发明人 IN",
+            "引证 CT",
+            "同族 FAM"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "cpc": [
+            "C01G53/00",
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [
+            {
+              "seed": "US 11,456,789 B2",
+              "direction": "forward",
+              "depth": 1
+            }
+          ],
+          "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "patent documents",
+          "notes": [
+            "未执行时 executed=false；不得把该记录当成检索结果。"
+          ]
+        },
+        {
+          "query_id": "TL-06",
+          "literature_type": "technical",
+          "source": "national patent register (paid tier, metadata only)",
+          "source_grade": "yellow",
+          "field_tags": [
+            "TI",
+            "AB",
+            "AU",
+            "AF",
+            "SO",
+            "DP",
+            "DOI",
+            "KW"
+          ],
+          "declared_field_tags": [
+            "标题 TI",
+            "摘要 AB",
+            "作者 AU",
+            "作者单位 AF",
+            "期刊/会议 SO",
+            "年份 DP",
+            "DOI",
+            "关键词 KW",
+            "资助 FT",
+            "参考文献 RF"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [],
+          "cpc": [],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [],
+          "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "journal/conference records",
+          "notes": [
+            "技术文献无分类号口径；不得套用专利检索式。"
+          ]
+        },
+        {
+          "query_id": "PQ-07",
+          "literature_type": "patent",
+          "source": "supplied comparison papers",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "CL",
+            "PN",
+            "IPC",
+            "CPC",
+            "PA",
+            "CT",
+            "FAM"
+          ],
+          "declared_field_tags": [
+            "公开号 PN",
+            "申请号 AN",
+            "授权号 GN",
+            "优先权号 PR",
+            "标题 TI",
+            "摘要 AB",
+            "权利要求 CL",
+            "说明书全文 SPEC",
+            "IPC",
+            "CPC",
+            "申请人/专利权人 PA",
+            "发明人 IN",
+            "引证 CT",
+            "同族 FAM"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "cpc": [
+            "C01G53/00",
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [
+            {
+              "seed": "US 11,456,789 B2",
+              "direction": "forward",
+              "depth": 1
+            }
+          ],
+          "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "patent documents",
+          "notes": [
+            "未执行时 executed=false；不得把该记录当成检索结果。"
+          ]
+        },
+        {
+          "query_id": "TL-08",
+          "literature_type": "technical",
+          "source": "supplied comparison papers",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "AU",
+            "AF",
+            "SO",
+            "DP",
+            "DOI",
+            "KW"
+          ],
+          "declared_field_tags": [
+            "标题 TI",
+            "摘要 AB",
+            "作者 AU",
+            "作者单位 AF",
+            "期刊/会议 SO",
+            "年份 DP",
+            "DOI",
+            "关键词 KW",
+            "资助 FT",
+            "参考文献 RF"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [],
+          "cpc": [],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [],
+          "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "journal/conference records",
+          "notes": [
+            "技术文献无分类号口径；不得套用专利检索式。"
+          ]
+        },
+        {
+          "query_id": "PQ-09",
+          "literature_type": "patent",
+          "source": "supplied patent record corpus",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "CL",
+            "PN",
+            "IPC",
+            "CPC",
+            "PA",
+            "CT",
+            "FAM"
+          ],
+          "declared_field_tags": [
+            "公开号 PN",
+            "申请号 AN",
+            "授权号 GN",
+            "优先权号 PR",
+            "标题 TI",
+            "摘要 AB",
+            "权利要求 CL",
+            "说明书全文 SPEC",
+            "IPC",
+            "CPC",
+            "申请人/专利权人 PA",
+            "发明人 IN",
+            "引证 CT",
+            "同族 FAM"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "cpc": [
+            "C01G53/00",
+            "C23C16/455",
+            "H01M4/62"
+          ],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [
+            {
+              "seed": "US 11,456,789 B2",
+              "direction": "forward",
+              "depth": 1
+            }
+          ],
+          "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "patent documents",
+          "notes": [
+            "未执行时 executed=false；不得把该记录当成检索结果。"
+          ]
+        },
+        {
+          "query_id": "TL-10",
+          "literature_type": "technical",
+          "source": "supplied patent record corpus",
+          "source_grade": "green",
+          "field_tags": [
+            "TI",
+            "AB",
+            "AU",
+            "AF",
+            "SO",
+            "DP",
+            "DOI",
+            "KW"
+          ],
+          "declared_field_tags": [
+            "标题 TI",
+            "摘要 AB",
+            "作者 AU",
+            "作者单位 AF",
+            "期刊/会议 SO",
+            "年份 DP",
+            "DOI",
+            "关键词 KW",
+            "资助 FT",
+            "参考文献 RF"
+          ],
+          "concepts": [
+            "K01",
+            "K02"
+          ],
+          "ipc": [],
+          "cpc": [],
+          "assignees": [
+            "Example Energy Co.",
+            "Sample Battery Corp."
+          ],
+          "citation_seeds": [],
+          "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+          "syntax_status": "declared",
+          "executed": false,
+          "results_pointer": null,
+          "expected_units": "journal/conference records",
+          "notes": [
+            "技术文献无分类号口径；不得套用专利检索式。"
+          ]
+        }
+      ]
+    },
+    "authorization": [
+      {
+        "source_name": "supplied patent record corpus",
+        "source_locator": "materials/queries.json#sources[0]",
+        "declared_grade": "green",
+        "grade": "green",
+        "zh": "公开/官方或明确开放许可：可直接取回并展示著录项、摘要、权利要求与分类信息。",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；仍须逐条标注库名、版本与查询日期。"
+      },
+      {
+        "source_name": "supplied comparison papers",
+        "source_locator": "materials/queries.json#sources[1]",
+        "declared_grade": "green",
+        "grade": "green",
+        "zh": "公开/官方或明确开放许可：可直接取回并展示著录项、摘要、权利要求与分类信息。",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；仍须逐条标注库名、版本与查询日期。"
+      },
+      {
+        "source_name": "EPO Register",
+        "source_locator": "materials/queries.json#sources[2]",
+        "declared_grade": "green",
+        "grade": "green",
+        "zh": "公开/官方或明确开放许可：可直接取回并展示著录项、摘要、权利要求与分类信息。",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；仍须逐条标注库名、版本与查询日期。"
+      },
+      {
+        "source_name": "national patent register (paid tier, metadata only)",
+        "source_locator": "materials/queries.json#sources[3]",
+        "declared_grade": "yellow",
+        "grade": "yellow",
+        "zh": "商业库/受限库：许可范围内只看元数据或指定字段；不得批量导出、不得展示受限全文。",
+        "allowed": [
+          "metadata",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [
+          "bulk_export",
+          "restricted_full_text_display",
+          "redistribution"
+        ],
+        "degradation": "降级为 identifier-only/metadata-only 检索；受限原文只留指针与人工复核建议。"
+      },
+      {
+        "source_name": "full-text paywalled commercial database",
+        "source_locator": "materials/queries.json#sources[4]",
+        "declared_grade": "red",
+        "grade": "red",
+        "zh": "禁止操作：绕过付费墙、导出受限全文、上传未公开的企业机密材料、展示客户归属内容。",
+        "allowed": [],
+        "forbidden": [
+          "paywall_bypass",
+          "restricted_export",
+          "confidential_upload",
+          "client_content_display"
+        ],
+        "degradation": "不查询、不聚合、不展示；改由持许可账号的人工流程处理，并在输出中记录该限制。"
+      },
+      {
+        "source_name": "local material: materials/patent-records.json",
+        "source_locator": "materials/patent-records.json",
+        "declared_grade": "local_file",
+        "grade": "green",
+        "zh": "案例自带材料：可直接在授权范围内使用",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；标注来源与抽取质量"
+      },
+      {
+        "source_name": "local material: materials/comparison-papers.json",
+        "source_locator": "materials/comparison-papers.json",
+        "declared_grade": "local_file",
+        "grade": "green",
+        "zh": "案例自带材料：可直接在授权范围内使用",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；标注来源与抽取质量"
+      },
+      {
+        "source_name": "local material: materials/queries.json",
+        "source_locator": "materials/queries.json",
+        "declared_grade": "local_file",
+        "grade": "green",
+        "zh": "案例自带材料：可直接在授权范围内使用",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；标注来源与抽取质量"
+      },
+      {
+        "source_name": "local material: materials/topic-brief.md",
+        "source_locator": "materials/topic-brief.md",
+        "declared_grade": "local_file",
+        "grade": "green",
+        "zh": "案例自带材料：可直接在授权范围内使用",
+        "allowed": [
+          "metadata",
+          "abstract",
+          "claims",
+          "classification",
+          "family_links",
+          "citations"
+        ],
+        "forbidden": [],
+        "degradation": "无需降级；标注来源与抽取质量"
+      }
+    ],
+    "coverage": {
+      "facets": [
+        {
+          "facet": "target_locate",
+          "zh": "目标专利及其同族定位",
+          "present": true
+        },
+        {
+          "facet": "topic_literature",
+          "zh": "同主题技术文献（非专利文献）",
+          "present": true
+        },
+        {
+          "facet": "legal_status",
+          "zh": "法律状态与生效日口径",
+          "present": true
+        },
+        {
+          "facet": "claim_scope",
+          "zh": "权利范围（以来源定位的 claims 为准）",
+          "present": true
+        },
+        {
+          "facet": "authorization",
+          "zh": "授权与保密限制（绿/黄/红与降级）",
+          "present": true
+        }
+      ],
+      "ratio": 1.0,
+      "ok": true
+    }
+  },
+  "evidence": {
+    "ledger_schema": "patent-literature-ledger/v1",
+    "materials": [
+      {
+        "path": "materials/patent-records.json",
+        "kind": "structured",
+        "bytes": 6493,
+        "sha256": "8e82ba12153ca38fb25820507234519bdedc8b0cef1174daa6b654b65066b87c",
+        "extraction_quality": "structured",
+        "notes": [],
+        "chars": 6321,
+        "lines": 154
+      },
+      {
+        "path": "materials/comparison-papers.json",
+        "kind": "structured",
+        "bytes": 1125,
+        "sha256": "2c4dbd3f70f6444c276526a7197d0bc1a369bf7e86be93f393640f6e5c2c7fdc",
+        "extraction_quality": "structured",
+        "notes": [],
+        "chars": 1125,
+        "lines": 33
+      },
+      {
+        "path": "materials/queries.json",
+        "kind": "structured",
+        "bytes": 2172,
+        "sha256": "3b4231d17f95b0f70201e18e4b5e5010f94a6989e5c8e107815c4180169c8f31",
+        "extraction_quality": "structured",
+        "notes": [],
+        "chars": 2130,
+        "lines": 62
+      },
+      {
+        "path": "materials/topic-brief.md",
+        "kind": "text",
+        "bytes": 2839,
+        "sha256": "e3816a31f4c12fd0e05957a3d7ad73ca4a3e4fdf636d0af74b0960fd740cc990",
+        "extraction_quality": "text",
+        "notes": [],
+        "chars": 1421,
+        "lines": 55
+      }
+    ],
+    "policy_schema": "patent-literature-search-policy/v1",
+    "ledger_path": "ledger.json"
+  },
+  "uncertainties": [
+    "P07: 号码问题 office_unknown",
+    "P01: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P03: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P03: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+    "P04: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P04: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+    "P05: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P06: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P07: 法律状态缺官方登记依据，按 unknown/待核对待",
+    "P07: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+    "PQ-01: 检索式记录为未执行（不得当作检索结果）",
+    "TL-02: 检索式记录为未执行（不得当作检索结果）",
+    "PQ-03: 检索式记录为未执行（不得当作检索结果）",
+    "TL-04: 检索式记录为未执行（不得当作检索结果）",
+    "PQ-05: 检索式记录为未执行（不得当作检索结果）",
+    "TL-06: 检索式记录为未执行（不得当作检索结果）",
+    "PQ-07: 检索式记录为未执行（不得当作检索结果）",
+    "TL-08: 检索式记录为未执行（不得当作检索结果）",
+    "PQ-09: 检索式记录为未执行（不得当作检索结果）",
+    "TL-10: 检索式记录为未执行（不得当作检索结果）"
+  ],
+  "changes": [
+    {
+      "change": "created",
+      "artifact": "ledger.json",
+      "note": "全部字段来自所给材料或其显式缺口"
+    }
+  ],
+  "risk": {
+    "evidence_strength": "moderate",
+    "coverage_ok": true,
+    "coverage_ratio": 1.0,
+    "uncertainties": [
+      "P07: 号码问题 office_unknown",
+      "P01: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P03: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P03: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+      "P04: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P04: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+      "P05: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P06: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P07: 法律状态缺官方登记依据，按 unknown/待核对待",
+      "P07: 案例未提供官方法律状态，禁止以转载页或旧页面替代表述",
+      "PQ-01: 检索式记录为未执行（不得当作检索结果）",
+      "TL-02: 检索式记录为未执行（不得当作检索结果）",
+      "PQ-03: 检索式记录为未执行（不得当作检索结果）",
+      "TL-04: 检索式记录为未执行（不得当作检索结果）",
+      "PQ-05: 检索式记录为未执行（不得当作检索结果）",
+      "TL-06: 检索式记录为未执行（不得当作检索结果）",
+      "PQ-07: 检索式记录为未执行（不得当作检索结果）",
+      "TL-08: 检索式记录为未执行（不得当作检索结果）",
+      "PQ-09: 检索式记录为未执行（不得当作检索结果）",
+      "TL-10: 检索式记录为未执行（不得当作检索结果）"
+    ],
+    "manual_review": [
+      {
+        "source": "full-text paywalled commercial database",
+        "action": "不查询、不聚合、不展示；改由持许可账号的人工流程处理，并在输出中记录该限制。"
+      },
+      {
+        "record_id": "P05",
+        "action": "到 CNIPA patent search and service platform 核对法律状态并记录查询日期"
+      },
+      {
+        "record_id": "P03",
+        "action": "到 EPO Register (European Patent Register) 核对法律状态并记录查询日期"
+      },
+      {
+        "record_id": "P06",
+        "action": "到 J-PlatPat 核对法律状态并记录查询日期"
+      },
+      {
+        "record_id": "P01",
+        "action": "到 USPTO Patent Center / Patent Public Search 核对法律状态并记录查询日期"
+      },
+      {
+        "record_id": "P04",
+        "action": "到 WIPO PATENTSCOPE + national-phase entry record 核对法律状态并记录查询日期"
+      },
+      {
+        "record_id": "P07",
+        "action": "到 对应国家/地区专利局官方登记系统 核对法律状态并记录查询日期"
+      }
+    ],
+    "boundary": "本账本支持技术查新与人工复核；不做侵权判定、自由实施分析或专利价值评估，也不替代专利律师意见"
+  },
+  "summary": {
+    "records": 10,
+    "patent_records": 7,
+    "technical_records": 3,
+    "identifiers_normalised": 7,
+    "identifiers_suspect": 1,
+    "families": 4,
+    "simple_families": 6,
+    "unassigned_families": 0,
+    "status_rows": 7,
+    "status_unknown": 3,
+    "query_records": 10,
+    "authorization_rows": 9,
+    "candidates": 10,
+    "candidates_include": 7,
+    "candidates_pending": 3,
+    "candidates_exclude": 0,
+    "reconciled": true,
+    "coverage_ratio": 1.0,
+    "coverage_ok": true
+  },
+  "reconciled_counts": {
+    "input_total": 10,
+    "include": 7,
+    "pending": 3,
+    "exclude": 0
+  },
+  "notes": [],
+  "operational_issues": [],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "policy": "未知字段写成显式缺口，绝不编造科学内容"
+  }
+}

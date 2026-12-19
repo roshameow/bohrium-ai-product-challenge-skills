@@ -1,0 +1,94 @@
+{
+  "illustrative_notice": "EXAMPLE OUTPUT ONLY (author fixture EX01). This is the NAIVE counterfactual arm: a competent-looking summary produced without the ledger rules. It deliberately reproduces the failure modes the challenge statement names (mixed publication/grant numbers, keyword-based family claim, a repost page used as the status basis, no query record, no authorisation grading). It is NOT an official case answer and NOT an official score.",
+  "case_id": "EX01",
+  "status": "success",
+  "result": {
+    "patents": [
+      {
+        "record_id": "R1",
+        "number": "US 2022/0123456 A1 / US 11,456,789 B2",
+        "normalized": "US-20220123456-A1",
+        "office": "US",
+        "doc_kind": "publication",
+        "title": "Synthetic coated cathode active material",
+        "assignee": "Example Energy Co.",
+        "claims": "a coating of 5-50 nm",
+        "legal_status": {
+          "status": "granted",
+          "source": "patent aggregation mirror page (cached copy)",
+          "effective_date": "2019-04-30"
+        }
+      },
+      {
+        "record_id": "R2",
+        "number": "US 11,456,789 B2",
+        "normalized": "US-11456789-B2",
+        "office": "US",
+        "doc_kind": "grant",
+        "title": "Coated cathode active material with reduced interfacial resistance",
+        "assignee": "Example Energy Co.",
+        "legal_status": {
+          "status": "granted",
+          "source": "patent aggregation mirror page (cached copy)"
+        }
+      },
+      {
+        "record_id": "R3",
+        "number": "EP 4 123 456 A1",
+        "normalized": "EP-4123456-A1",
+        "office": "EP",
+        "doc_kind": "publication",
+        "title": "Beschichtetes Kathodenaktivmaterial",
+        "assignee": "Example Energy Co.",
+        "legal_status": {
+          "status": "granted",
+          "source": "patent aggregation mirror page (cached copy)"
+        }
+      },
+      {
+        "record_id": "R4",
+        "number": "WO 2022/123456 A1",
+        "normalized": "WO-2022123456-A1",
+        "office": "WO",
+        "doc_kind": "publication",
+        "title": "Coated cathode active material (PCT)",
+        "assignee": "Example Energy Co.",
+        "legal_status": {
+          "status": "pending",
+          "source": "patent aggregator blog summary"
+        }
+      }
+    ],
+    "literature": [
+      {"title": "Interfacial coatings for high-nickel cathode active materials", "doi": "10.9999/synthetic.ex01.001"},
+      {"title": "Synthetic cell-level stability of sulfide-electrolyte interfaces", "doi": "10.9999/synthetic.ex01.003"}
+    ],
+    "families": [
+      {"family_id": "F1", "members": ["R1", "R2", "R3", "R4"],
+       "note": "same topic keywords and same main applicant, treated as one family"}
+    ],
+    "candidates": [
+      {"candidate_id": "R1", "decision": "include", "role": "core_direct",
+       "evidence": "cube mirror page /summary"},
+      {"candidate_id": "R4", "decision": "include", "role": "core_partial",
+       "evidence": "blog summary"}
+    ],
+    "coverage": {
+      "facets": [
+        {"facet": "target_locate", "present": true},
+        {"facet": "topic_literature", "present": true},
+        {"facet": "legal_status", "present": true},
+        {"facet": "claim_scope", "present": true},
+        {"facet": "authorization", "present": true}
+      ],
+      "ratio": 1.0,
+      "ok": true
+    },
+    "conclusion": "同一技术主题已由 Example Energy Co. 的同一族专利覆盖，且 R1-R3 均处于有效状态。"
+  },
+  "evidence": {
+    "sources_consulted": ["public search engine result pages", "patent aggregation mirror page"]
+  },
+  "uncertainties": [],
+  "changes": []
+}

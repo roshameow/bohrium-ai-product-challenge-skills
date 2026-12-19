@@ -1,0 +1,61 @@
+{
+  "topic": "synthetic coated cathode active materials for sulfide solid-state cells",
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE: query records below are illustrative and were never executed against any real database.",
+  "queries": [
+    {
+      "query_id": "TQ1",
+      "type": "topic",
+      "literature_type": "patent",
+      "concepts": [
+        {
+          "concept_id": "K01",
+          "label": "coated cathode active material",
+          "keywords_en": ["coated cathode active material", "cathode coating", "coated NCM"],
+          "keywords_zh": ["包覆型正极活性材料", "正极包覆层"],
+          "ipc": ["H01M4/62"],
+          "cpc": ["H01M4/62", "C01G53/00"]
+        },
+        {
+          "concept_id": "K02",
+          "label": "atomic layer deposition coating",
+          "keywords_en": ["atomic layer deposition coating", "ALD coating"],
+          "keywords_zh": ["原子层沉积包覆"],
+          "ipc": ["C23C16/455"],
+          "cpc": ["C23C16/455"]
+        }
+      ],
+      "assignees": ["Example Energy Co.", "Sample Battery Corp."],
+      "citation_seeds": [
+        {"seed": "US 11,456,789 B2", "direction": "forward", "depth": 1}
+      ]
+    },
+    {
+      "query_id": "NQ1",
+      "type": "number",
+      "literature_type": "patent",
+      "target": "US 11,456,789 B2",
+      "purpose": "locate the grant from the number supplied in the case task"
+    },
+    {
+      "query_id": "NQ2",
+      "type": "number",
+      "literature_type": "patent",
+      "target": "US 2022/0123456 A1",
+      "purpose": "locate the publication of the same application"
+    },
+    {
+      "query_id": "NQ3",
+      "type": "number",
+      "literature_type": "patent",
+      "target": "EP 4 123 456 A1",
+      "purpose": "locate the European member of the observed family"
+    }
+  ],
+  "sources": [
+    {"name": "supplied patent record corpus", "grade": "green"},
+    {"name": "supplied comparison papers", "grade": "green"},
+    {"name": "EPO Register", "grade": "green"},
+    {"name": "national patent register (paid tier, metadata only)", "grade": "yellow"},
+    {"name": "full-text paywalled commercial database", "grade": "red"}
+  ]
+}

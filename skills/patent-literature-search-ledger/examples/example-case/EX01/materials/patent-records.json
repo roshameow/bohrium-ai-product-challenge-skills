@@ -1,0 +1,153 @@
+{
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. These six records do NOT describe real patents and must never be presented as official cases or official results. They exist only to exercise the Skill's identifier / family / status / authorization logic.",
+  "patents": [
+    {
+      "record_id": "P01",
+      "office": "US",
+      "doc_kind": "publication",
+      "publication_number": "US 2022/0123456 A1",
+      "application_number": "US 16/987,654",
+      "priority": "US 62/999,111",
+      "kind_code": "A1",
+      "title": "Synthetic coated cathode active material and method",
+      "assignee": "Example Energy Co.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62", "C01G53/00"],
+      "claims": [
+        {"claim_no": 1, "text": "A cathode active material comprising a coating layer of thickness 5-50 nm.", "source_locator": "US 2022/0123456 A1 claims p. 12, claim 1"},
+        {"claim_no": 2, "text": "The material of claim 1, wherein the coating contains aluminium and fluorine.", "source_locator": "US 2022/0123456 A1 claims p. 12, claim 2"}
+      ],
+      "legal_status": {
+        "status": "granted",
+        "source": "patent aggregation mirror page (secondary site, cached copy)",
+        "query_date": "2019-05-01",
+        "effective_date": "2019-04-30",
+        "locator": "materials/patent-records.json#patents[0].legal_status"
+      },
+      "synthetic": true
+    },
+    {
+      "record_id": "P02",
+      "office": "US",
+      "doc_kind": "grant",
+      "publication_number": "US 11,456,789 B2",
+      "application_number": "US 16/987,654",
+      "priority": "US 62/999,111",
+      "kind_code": "B2",
+      "title": "Coated cathode active material with reduced interfacial resistance",
+      "assignee": "Example Energy Co.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62"],
+      "claims": [
+        {"claim_no": 1, "text": "A cathode active material comprising a lithium-containing coating of 8-30 nm obtained by atomic layer deposition.", "source_locator": "US 11,456,789 B2 claims p. 15, claim 1"},
+        {"claim_no": 5, "text": "A battery cell comprising the material of claim 1 and a sulfide solid electrolyte.", "source_locator": "US 11,456,789 B2 claims p. 16, claim 5"}
+      ],
+      "legal_status": {
+        "status": "granted",
+        "source": "USPTO Patent Center (registry)",
+        "query_date": "2026-11-30",
+        "effective_date": "2024-06-11",
+        "locator": "materials/patent-records.json#patents[1].legal_status"
+      },
+      "synthetic": true
+    },
+    {
+      "record_id": "P03",
+      "office": "EP",
+      "doc_kind": "publication",
+      "publication_number": "EP 4 123 456 A1",
+      "application_number": "EP 22171234.5",
+      "priority": "US 62/999,111",
+      "kind_code": "A1",
+      "title": "Beschichtetes Kathodenaktivmaterial",
+      "assignee": "Example Energy Co.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62"],
+      "family_links": [
+        {"type": "priority", "target": "US 62/999,111", "note": "observed priority link in supplied record"}
+      ],
+      "claims": [
+        {"claim_no": 1, "text": "Kathodenaktivmaterial mit einer Beschichtung von 5-50 nm.", "source_locator": "EP 4 123 456 A1 claims p. 7, claim 1"}
+      ],
+      "synthetic": true
+    },
+    {
+      "record_id": "P04",
+      "office": "WO",
+      "doc_kind": "publication",
+      "publication_number": "WO 2022/123456 A1",
+      "application_number": "PCT/US2021/012345",
+      "kind_code": "A1",
+      "title": "Coated cathode active material (PCT)",
+      "assignee": "Example Energy Co.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62"],
+      "family_links": [
+        {"type": "pct", "target": "US 62/999,111", "note": "PCT claiming the supplied US provisional"}
+      ],
+      "claims": [
+        {"claim_no": 1, "text": "A coated cathode active material wherein the coating is deposited by ALD.", "source_locator": "WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)"}
+      ],
+      "ocr_note": "Merged OCR facsimile: page boundary between p. 21 and p. 22 was merged during extraction and is retained as a boundary warning, not silently repaired.",
+      "synthetic": true
+    },
+    {
+      "record_id": "P05",
+      "office": "CN",
+      "doc_kind": "publication",
+      "publication_number": "CN112345678A",
+      "application_number": "CN20211012345.6",
+      "kind_code": "A",
+      "title": "包覆型正极活性材料及其制备方法",
+      "assignee": "Sample Battery Corp.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62"],
+      "claims": [
+        {"claim_no": 1, "text": "一种正极活性材料，包括厚度为 5-50 nm 的包覆层。", "source_locator": "CN112345678A 权利要求书 第 3 页 权利要求 1"}
+      ],
+      "legal_status": {
+        "status": "pending",
+        "source": "supplied case record field",
+        "query_date": "unspecified",
+        "locator": "materials/patent-records.json#patents[4].legal_status"
+      },
+      "synthetic": true
+    },
+    {
+      "record_id": "P06",
+      "office": "JP",
+      "doc_kind": "publication",
+      "publication_number": "JP 2023-123456 A",
+      "application_number": "JP 2021-123456",
+      "kind_code": "A",
+      "title": "被覆正極活物質およびその製造方法",
+      "assignee": "Testsetsu Materials K.K.",
+      "ipc": ["H01M4/62"],
+      "cpc": ["H01M4/62"],
+      "claims": [
+        {"claim_no": 1, "text": "被覆層の厚さが 5〜50 nm である正極活物質。", "source_locator": "JP 2023-123456 A 明細書 第 8 頁 請求項 1"}
+      ],
+      "legal_status": {
+        "status": "expired",
+        "source": "repost: patent aggregator blog post",
+        "query_date": "2018-01-01",
+        "locator": "materials/patent-records.json#patents[5].legal_status"
+      },
+      "synthetic": true
+    },
+    {
+      "record_id": "P07",
+      "doc_kind": "publication",
+      "publication_number": "XX 2024/0001234 A1",
+      "kind_code": "A1",
+      "title": "Office prefix not recognised in the supplied material",
+      "assignee": "Unknown (record has no office field)",
+      "ipc": [],
+      "claims": [
+        {"claim_no": 1, "text": "Synthetic claim kept exactly as supplied while the office prefix is unverified.", "source_locator": "XX 2024/0001234 A1 claims p. 2, claim 1"}
+      ],
+      "review_note": "Office prefix XX is not in the published office table; the number is kept as suspect and needs confirmation, never rewritten.",
+      "synthetic": true
+    }
+  ]
+}
