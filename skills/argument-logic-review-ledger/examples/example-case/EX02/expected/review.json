@@ -1,0 +1,4529 @@
+{
+  "schema": "argument-logic-review-ledger/v1",
+  "case_id": "EX02",
+  "status": "partial",
+  "policy": {
+    "version": "1.0.0",
+    "sha256": "a2b89607886344f2305bbc80cfcb1503d412abb75a288beb555142af25b5f611"
+  },
+  "genre": {
+    "profile_id": "preprint_protocol",
+    "name_zh": "预印本/研究方案",
+    "confidence": "declared",
+    "hits": 2,
+    "quote": "远程康复依从性的多中心随机对照试验：研究方案",
+    "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+    "note_zh": "体裁剖面由材料中的显式声明确定。"
+  },
+  "rows": [
+    {
+      "item_id": "Z1.1",
+      "dimension": "Z1",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "摘要/引言/结论中的核心主张是否被明确表述且可核查",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S2",
+      "severity_zh": "重大",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "Z1.1P1",
+        "offending_value": {
+          "probe_note": "存在明确的第一人称/本文主语主张句",
+          "matched_quote": "讨论：本研究将检验远程康复与依从性的因果关系。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "把核心主张改写成可核查句：谁、在什么对象上、观察到什么、强度多大（如“在 X 样本中，A 与 B 的差值点估计为 …，95% CI …”）。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "讨论：本研究将检验远程康复与依从性的因果关系。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "Z1.1P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    },
+    {
+      "item_id": "Z1.2",
+      "dimension": "Z1",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "主张是否给出限定条件（对象/条件/范围）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "在结论句中加入限定语：把“适用于所有 X”改为“在本研究纳入的 X（n=…，单中心/条件…）中观察到”。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z1.3",
+      "dimension": "Z1",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "作者主张、转述他人观点与假设情形是否被区分",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "给出被转述观点的出处与范围（“X 等（年份）在 Y 条件下报告了 Z”），并把作者自己的判断单独成句。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z1.4",
+      "dimension": "Z1",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "假设情形与思想实验是否被明确标注、且未被当作已证结果",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "在假设推演处标注“以下为条件性推演”，并把结论写成条件句（“若 A 成立，则 B”），不要写成已证事实。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z1.5",
+      "dimension": "Z1",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "主张清单是否覆盖摘要/引言/结果/讨论四处并可逐条对应",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S2",
+      "severity_zh": "重大",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "Z1.5P1",
+        "offending_value": {
+          "probe_note": "存在摘要",
+          "matched_quote": "背景：远程康复能否提高依从性尚不清楚。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "让摘要、引言承诺与结果、讨论逐一对应同一组主张编号（C1…Cn），并在讨论中复核每条主张的证据强度。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "背景：远程康复能否提高依从性尚不清楚。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "Z1.5P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    },
+    {
+      "item_id": "Z2.1",
+      "dimension": "Z2",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "每条核心主张是否有可指认的支撑证据（数据/统计/引用）",
+      "judgement": "not_applicable",
+      "judgement_zh": "不适用",
+      "status": "not_applicable",
+      "status_zh": "不适用",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.1 覆盖（规则 A10）。",
+      "basis": {
+        "field": "genre_profile_not_applicable",
+        "offending_value": "Z2.1",
+        "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.1 覆盖（规则 A10）。"
+      },
+      "revision_suggestion": "",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "scope_declaration",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z2.2",
+      "dimension": "Z2",
+      "audit_surface": "citation",
+      "criticality": "critical",
+      "checkpoint_zh": "引用标记可解析，且所引文献支持被引用的那句话",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "为每个引用标记补上参考文献条目；若引用只支持较弱结论，把该句强度降到引用能支撑的范围，或改引原始研究。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z2.3",
+      "dimension": "Z2",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "结论方向与报告的数据方向是否一致",
+      "judgement": "not_applicable",
+      "judgement_zh": "不适用",
+      "status": "not_applicable",
+      "status_zh": "不适用",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+      "basis": {
+        "field": "genre_profile_not_applicable",
+        "offending_value": "Z2.3",
+        "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+      },
+      "revision_suggestion": "",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "scope_declaration",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z2.4",
+      "dimension": "Z2",
+      "audit_surface": "citation",
+      "criticality": "standard",
+      "checkpoint_zh": "是否存在选择性引用（只引支持性证据、忽略不一致证据）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "为“多项研究一致表明”给出至少两条可解析引用；若引用文献之间存在不一致，单独一句说明差异来源。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z2.5",
+      "dimension": "Z2",
+      "audit_surface": "method",
+      "criticality": "critical",
+      "checkpoint_zh": "证据强度与主张强度是否匹配（设计允许的推断上限）",
+      "judgement": "checked_pass",
+      "judgement_zh": "通过",
+      "status": "pass",
+      "status_zh": "通过",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "证据位于 §远程康复依从性的多中心随机对照试验：研究方案（层级 2 ≤ met_tier_max=2），检查点成立。",
+      "basis": {
+        "field": "Z2.5P1",
+        "offending_value": {
+          "probe_note": "存在对照/随机化设计线索",
+          "matched_quote": "远程康复依从性的多中心随机对照试验：研究方案"
+        },
+        "limit": "evidence_tier=2 vs met_tier_max=2"
+      },
+      "revision_suggestion": "",
+      "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "远程康复依从性的多中心随机对照试验：研究方案",
+          "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+          "source_path": "",
+          "evidence_tier": 2,
+          "section_rank": 5,
+          "probe_id": "Z2.5P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C02",
+            "matched_locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+            "checked_locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+            "evidence_tier": 2
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.1",
+      "dimension": "Z3",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "从前提到结论是否存在跳跃，隐含假设是否被说明",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "在“因此”之前补一句保证（warrant）：说明从该前提推出该结论依据的是什么一般规则；若该规则有条件，把条件写出来。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.2",
+      "dimension": "Z3",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "普适量词主张是否与有限证据相称（范围一致性）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把量词降级为与证据相称的强度：“所有/均”→“在本样本中多数/部分”，并给出支持该量词的计数。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.3",
+      "dimension": "Z3",
+      "audit_surface": "method",
+      "criticality": "critical",
+      "checkpoint_zh": "相关性与因果性是否被混用（含因果动词的方向）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把因果动词改为关联表述，或补上因果识别的设计证据（随机化/工具变量/自然实验/时序证据）并说明剩余混杂。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.4",
+      "dimension": "Z3",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "同一术语是否在同一论证中被赋予两种含义（歧义/换义）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "为关键术语给出操作性定义并全文统一；若确实存在两种含义，分别命名（如“统计显著”与“实践显著”）。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.5",
+      "dimension": "Z3",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "是否存在循环论证（结论复述为前提）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "为结论补充一条独立于结论本身的证据，或把该段落改写为“已知 X 条件的独立来源为 …”。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.6",
+      "dimension": "Z3",
+      "audit_surface": "method",
+      "criticality": "critical",
+      "checkpoint_zh": "替代解释（混杂/竞争假设）是否被排除或至少被讨论",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "增加一段替代解释讨论：列出至少一个竞争解释并说明为何不成立（或如何用敏感性分析检验）。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z3.7",
+      "dimension": "Z3",
+      "audit_surface": "statistics",
+      "criticality": "standard",
+      "checkpoint_zh": "统计显著性表述与报告值是否一致，统计显著是否被等同于重要",
+      "judgement": "not_applicable",
+      "judgement_zh": "不适用",
+      "status": "not_applicable",
+      "status_zh": "不适用",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+      "basis": {
+        "field": "genre_profile_not_applicable",
+        "offending_value": "Z3.7",
+        "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+      },
+      "revision_suggestion": "",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "scope_declaration",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z4.1",
+      "dimension": "Z4",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "引言承诺的问题/目标是否在方法与结果中交付",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把引言承诺编号（Q1…Qn），并在方法与结果中逐条对应；对未交付的问题显式说明理由或移出承诺。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z4.2",
+      "dimension": "Z4",
+      "audit_surface": "norm",
+      "criticality": "critical",
+      "checkpoint_zh": "摘要与正文结论是否一致（强度与方向）",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S2",
+      "severity_zh": "重大",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "Z4.2P1",
+        "offending_value": {
+          "probe_note": "存在摘要",
+          "matched_quote": "背景：远程康复能否提高依从性尚不清楚。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "让摘要的每个断言与正文完全一致：摘要不出现正文未支持的强度词（证明/首次/完全/所有）。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "背景：远程康复能否提高依从性尚不清楚。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "Z4.2P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    },
+    {
+      "item_id": "Z4.3",
+      "dimension": "Z4",
+      "audit_surface": "statistics",
+      "criticality": "critical",
+      "checkpoint_zh": "数字口径跨章节一致（样本量、百分比、效应量、单位）",
+      "judgement": "not_applicable",
+      "judgement_zh": "不适用",
+      "status": "not_applicable",
+      "status_zh": "不适用",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+      "basis": {
+        "field": "genre_profile_not_applicable",
+        "offending_value": "Z4.3",
+        "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+      },
+      "revision_suggestion": "",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "scope_declaration",
+      "abstain": false,
+      "abstain_reason": "",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z4.4",
+      "dimension": "Z4",
+      "audit_surface": "fact",
+      "criticality": "standard",
+      "checkpoint_zh": "正文提到的图表编号是否存在且描述与图表一致",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "为每次图表引用给出准确编号，并核对正文描述的方向、数值与图表一致。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z4.5",
+      "dimension": "Z4",
+      "audit_surface": "method",
+      "criticality": "standard",
+      "checkpoint_zh": "方法与结果的变量/指标口径是否一致",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S3",
+      "severity_zh": "一般",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "Z4.5P1",
+        "offending_value": {
+          "probe_note": "声明了主要结局/指标",
+          "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "把方法中声明的每个指标与结果中的对应数值一一对齐；缺失的在结果中显式标注未报告及原因。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "Z4.5P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    },
+    {
+      "item_id": "Z4.6",
+      "dimension": "Z4",
+      "audit_surface": "norm",
+      "criticality": "standard",
+      "checkpoint_zh": "讨论/结论是否引入结果章节未报告的新主张",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把讨论中出现的新发现移回结果章节（或删除）；讨论只解释、不回填新证据。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z5.1",
+      "dimension": "Z5",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "核心主张是否可检验（可被数据或后续研究证伪）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把不可证伪的表述改写为可检验预测（“若 A 机制成立，则在 B 条件下应观察到 C”）。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z5.2",
+      "dimension": "Z5",
+      "audit_surface": "norm",
+      "criticality": "standard",
+      "checkpoint_zh": "局限与边界是否被声明（供评审判断可修订性）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "补一段局限与边界：写明样本、测量、设计层面的限制，以及它们各自会怎样影响哪一条主张。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z5.3",
+      "dimension": "Z5",
+      "audit_surface": "fact",
+      "criticality": "standard",
+      "checkpoint_zh": "结论强度表述是否与证据一致（复核结论段的动词强度）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "按证据强度选择结论动词：观察性证据用“提示/相关”，实验证据才用“表明/支持”，并对“证明”类表述给出方法学依据。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "Z5.4",
+      "dimension": "Z5",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "是否给出足够信息以支持逐句修订（可定位性）",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "basis": {
+        "field": "-",
+        "offending_value": null,
+        "limit": "材料深度不足以支撑判定"
+      },
+      "revision_suggestion": "把“见前文”改为准确编号（第 2.3 节 / 表 2）；为每条修订建议标注需要改动的最小句段位置。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "recheck_reason": ""
+    },
+    {
+      "item_id": "T-PP.1",
+      "dimension": "T",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "〔预印本/研究方案〕方案与研究问题是否一一对齐",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S2",
+      "severity_zh": "重大",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "T-PP.1P1",
+        "offending_value": {
+          "probe_note": "给出了结局与问题",
+          "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "把每个研究问题映射到一个可测量的主要/次要结局，并写明测量时点。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "T-PP.1P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    },
+    {
+      "item_id": "T-PP.2",
+      "dimension": "T",
+      "audit_surface": "argument",
+      "criticality": "critical",
+      "checkpoint_zh": "〔预印本/研究方案〕预定分析计划与样本量依据是否给出",
+      "judgement": "not_checked",
+      "judgement_zh": "未检查",
+      "status": "not_checked",
+      "status_zh": "未检查",
+      "finding_type": "none",
+      "finding_type_zh": "无",
+      "severity": "none",
+      "severity_zh": "无",
+      "severity_confirmed": true,
+      "reason_zh": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。",
+      "basis": {
+        "field": "material-depth",
+        "offending_value": null,
+        "limit": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。"
+      },
+      "revision_suggestion": "给出样本量估算的效应量来源、α、把握度与脱落率假设，以及预定的分析模型。",
+      "locator": "",
+      "source_path": "",
+      "evidence": [],
+      "finding_source": "material_depth",
+      "abstain": true,
+      "abstain_reason": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。",
+      "recheck_reason": "",
+      "_severity_weight": 0
+    },
+    {
+      "item_id": "T-PP.3",
+      "dimension": "T",
+      "audit_surface": "argument",
+      "criticality": "standard",
+      "checkpoint_zh": "〔预印本/研究方案〕方案中无结果的表述是否被避免",
+      "judgement": "pending_recheck",
+      "judgement_zh": "待复核",
+      "status": "pending_recheck",
+      "status_zh": "待复核",
+      "finding_type": "pending_recheck",
+      "finding_type_zh": "待复核（不足以判断）",
+      "severity": "S3",
+      "severity_zh": "一般",
+      "severity_confirmed": false,
+      "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "basis": {
+        "field": "T-PP.3P1",
+        "offending_value": {
+          "probe_note": "使用未来时态表述",
+          "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+        },
+        "limit": "evidence_tier=3 vs met_tier_max=2"
+      },
+      "revision_suggestion": "方案阶段不写结果句；统一使用未来时态并标注预计完成时间。",
+      "locator": "§摘要",
+      "source_path": "",
+      "evidence": [
+        {
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence_tier": 3,
+          "section_rank": 4,
+          "probe_id": "T-PP.3P1",
+          "probe_kind": "positive",
+          "voice": "author_claim",
+          "quote_check": {
+            "status": "verified",
+            "scope": "locator",
+            "scope_kind": "section",
+            "matched_chunk": "S1-S1-C03",
+            "matched_locator": "§摘要",
+            "checked_locator": "§摘要",
+            "evidence_tier": 3
+          }
+        }
+      ],
+      "finding_source": "probe",
+      "abstain": true,
+      "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+    }
+  ],
+  "result": {
+    "summary": "按 27 条核心检查点（5 个审查维度 / 6 类审查面）+ 预印本/研究方案 体裁特有检查点审查 2 份材料；结果状态 通过 1 / 问题 0 / 待复核 6 / 未检查 19；稿件判定 insufficient_evidence；审查覆盖度 0.0385；论证链 0 条。",
+    "review_report": {
+      "rows": [
+        {
+          "item_id": "Z1.1",
+          "dimension": "Z1",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "摘要/引言/结论中的核心主张是否被明确表述且可核查",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S2",
+          "severity_zh": "重大",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "Z1.1P1",
+            "offending_value": {
+              "probe_note": "存在明确的第一人称/本文主语主张句",
+              "matched_quote": "讨论：本研究将检验远程康复与依从性的因果关系。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "把核心主张改写成可核查句：谁、在什么对象上、观察到什么、强度多大（如“在 X 样本中，A 与 B 的差值点估计为 …，95% CI …”）。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "讨论：本研究将检验远程康复与依从性的因果关系。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "Z1.1P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z1.2",
+          "dimension": "Z1",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "主张是否给出限定条件（对象/条件/范围）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "在结论句中加入限定语：把“适用于所有 X”改为“在本研究纳入的 X（n=…，单中心/条件…）中观察到”。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z1.3",
+          "dimension": "Z1",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "作者主张、转述他人观点与假设情形是否被区分",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "给出被转述观点的出处与范围（“X 等（年份）在 Y 条件下报告了 Z”），并把作者自己的判断单独成句。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z1.4",
+          "dimension": "Z1",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "假设情形与思想实验是否被明确标注、且未被当作已证结果",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "在假设推演处标注“以下为条件性推演”，并把结论写成条件句（“若 A 成立，则 B”），不要写成已证事实。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z1.5",
+          "dimension": "Z1",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "主张清单是否覆盖摘要/引言/结果/讨论四处并可逐条对应",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S2",
+          "severity_zh": "重大",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "Z1.5P1",
+            "offending_value": {
+              "probe_note": "存在摘要",
+              "matched_quote": "背景：远程康复能否提高依从性尚不清楚。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "让摘要、引言承诺与结果、讨论逐一对应同一组主张编号（C1…Cn），并在讨论中复核每条主张的证据强度。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "背景：远程康复能否提高依从性尚不清楚。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "Z1.5P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z2.1",
+          "dimension": "Z2",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "每条核心主张是否有可指认的支撑证据（数据/统计/引用）",
+          "judgement": "not_applicable",
+          "judgement_zh": "不适用",
+          "status": "not_applicable",
+          "status_zh": "不适用",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.1 覆盖（规则 A10）。",
+          "basis": {
+            "field": "genre_profile_not_applicable",
+            "offending_value": "Z2.1",
+            "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.1 覆盖（规则 A10）。"
+          },
+          "revision_suggestion": "",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "scope_declaration",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z2.2",
+          "dimension": "Z2",
+          "audit_surface": "citation",
+          "criticality": "critical",
+          "checkpoint_zh": "引用标记可解析，且所引文献支持被引用的那句话",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "为每个引用标记补上参考文献条目；若引用只支持较弱结论，把该句强度降到引用能支撑的范围，或改引原始研究。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z2.3",
+          "dimension": "Z2",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "结论方向与报告的数据方向是否一致",
+          "judgement": "not_applicable",
+          "judgement_zh": "不适用",
+          "status": "not_applicable",
+          "status_zh": "不适用",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+          "basis": {
+            "field": "genre_profile_not_applicable",
+            "offending_value": "Z2.3",
+            "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+          },
+          "revision_suggestion": "",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "scope_declaration",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z2.4",
+          "dimension": "Z2",
+          "audit_surface": "citation",
+          "criticality": "standard",
+          "checkpoint_zh": "是否存在选择性引用（只引支持性证据、忽略不一致证据）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "为“多项研究一致表明”给出至少两条可解析引用；若引用文献之间存在不一致，单独一句说明差异来源。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z2.5",
+          "dimension": "Z2",
+          "audit_surface": "method",
+          "criticality": "critical",
+          "checkpoint_zh": "证据强度与主张强度是否匹配（设计允许的推断上限）",
+          "judgement": "checked_pass",
+          "judgement_zh": "通过",
+          "status": "pass",
+          "status_zh": "通过",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "证据位于 §远程康复依从性的多中心随机对照试验：研究方案（层级 2 ≤ met_tier_max=2），检查点成立。",
+          "basis": {
+            "field": "Z2.5P1",
+            "offending_value": {
+              "probe_note": "存在对照/随机化设计线索",
+              "matched_quote": "远程康复依从性的多中心随机对照试验：研究方案"
+            },
+            "limit": "evidence_tier=2 vs met_tier_max=2"
+          },
+          "revision_suggestion": "",
+          "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "远程康复依从性的多中心随机对照试验：研究方案",
+              "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+              "source_path": "",
+              "evidence_tier": 2,
+              "section_rank": 5,
+              "probe_id": "Z2.5P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C02",
+                "matched_locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+                "checked_locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+                "evidence_tier": 2
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.1",
+          "dimension": "Z3",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "从前提到结论是否存在跳跃，隐含假设是否被说明",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "在“因此”之前补一句保证（warrant）：说明从该前提推出该结论依据的是什么一般规则；若该规则有条件，把条件写出来。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.2",
+          "dimension": "Z3",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "普适量词主张是否与有限证据相称（范围一致性）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把量词降级为与证据相称的强度：“所有/均”→“在本样本中多数/部分”，并给出支持该量词的计数。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.3",
+          "dimension": "Z3",
+          "audit_surface": "method",
+          "criticality": "critical",
+          "checkpoint_zh": "相关性与因果性是否被混用（含因果动词的方向）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把因果动词改为关联表述，或补上因果识别的设计证据（随机化/工具变量/自然实验/时序证据）并说明剩余混杂。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.4",
+          "dimension": "Z3",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "同一术语是否在同一论证中被赋予两种含义（歧义/换义）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "为关键术语给出操作性定义并全文统一；若确实存在两种含义，分别命名（如“统计显著”与“实践显著”）。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.5",
+          "dimension": "Z3",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "是否存在循环论证（结论复述为前提）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "为结论补充一条独立于结论本身的证据，或把该段落改写为“已知 X 条件的独立来源为 …”。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.6",
+          "dimension": "Z3",
+          "audit_surface": "method",
+          "criticality": "critical",
+          "checkpoint_zh": "替代解释（混杂/竞争假设）是否被排除或至少被讨论",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "增加一段替代解释讨论：列出至少一个竞争解释并说明为何不成立（或如何用敏感性分析检验）。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z3.7",
+          "dimension": "Z3",
+          "audit_surface": "statistics",
+          "criticality": "standard",
+          "checkpoint_zh": "统计显著性表述与报告值是否一致，统计显著是否被等同于重要",
+          "judgement": "not_applicable",
+          "judgement_zh": "不适用",
+          "status": "not_applicable",
+          "status_zh": "不适用",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+          "basis": {
+            "field": "genre_profile_not_applicable",
+            "offending_value": "Z3.7",
+            "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+          },
+          "revision_suggestion": "",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "scope_declaration",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z4.1",
+          "dimension": "Z4",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "引言承诺的问题/目标是否在方法与结果中交付",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把引言承诺编号（Q1…Qn），并在方法与结果中逐条对应；对未交付的问题显式说明理由或移出承诺。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z4.2",
+          "dimension": "Z4",
+          "audit_surface": "norm",
+          "criticality": "critical",
+          "checkpoint_zh": "摘要与正文结论是否一致（强度与方向）",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S2",
+          "severity_zh": "重大",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "Z4.2P1",
+            "offending_value": {
+              "probe_note": "存在摘要",
+              "matched_quote": "背景：远程康复能否提高依从性尚不清楚。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "让摘要的每个断言与正文完全一致：摘要不出现正文未支持的强度词（证明/首次/完全/所有）。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "背景：远程康复能否提高依从性尚不清楚。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "Z4.2P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z4.3",
+          "dimension": "Z4",
+          "audit_surface": "statistics",
+          "criticality": "critical",
+          "checkpoint_zh": "数字口径跨章节一致（样本量、百分比、效应量、单位）",
+          "judgement": "not_applicable",
+          "judgement_zh": "不适用",
+          "status": "not_applicable",
+          "status_zh": "不适用",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。",
+          "basis": {
+            "field": "genre_profile_not_applicable",
+            "offending_value": "Z4.3",
+            "limit": "按体裁剖面 preprint_protocol 该关切在方法学/结构上不适用；由体裁特有检查点 T-PP.2 覆盖（规则 A10）。"
+          },
+          "revision_suggestion": "",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "scope_declaration",
+          "abstain": false,
+          "abstain_reason": "",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z4.4",
+          "dimension": "Z4",
+          "audit_surface": "fact",
+          "criticality": "standard",
+          "checkpoint_zh": "正文提到的图表编号是否存在且描述与图表一致",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "为每次图表引用给出准确编号，并核对正文描述的方向、数值与图表一致。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z4.5",
+          "dimension": "Z4",
+          "audit_surface": "method",
+          "criticality": "standard",
+          "checkpoint_zh": "方法与结果的变量/指标口径是否一致",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S3",
+          "severity_zh": "一般",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "Z4.5P1",
+            "offending_value": {
+              "probe_note": "声明了主要结局/指标",
+              "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "把方法中声明的每个指标与结果中的对应数值一一对齐；缺失的在结果中显式标注未报告及原因。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "Z4.5P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z4.6",
+          "dimension": "Z4",
+          "audit_surface": "norm",
+          "criticality": "standard",
+          "checkpoint_zh": "讨论/结论是否引入结果章节未报告的新主张",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把讨论中出现的新发现移回结果章节（或删除）；讨论只解释、不回填新证据。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z5.1",
+          "dimension": "Z5",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "核心主张是否可检验（可被数据或后续研究证伪）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把不可证伪的表述改写为可检验预测（“若 A 机制成立，则在 B 条件下应观察到 C”）。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z5.2",
+          "dimension": "Z5",
+          "audit_surface": "norm",
+          "criticality": "standard",
+          "checkpoint_zh": "局限与边界是否被声明（供评审判断可修订性）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "补一段局限与边界：写明样本、测量、设计层面的限制，以及它们各自会怎样影响哪一条主张。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z5.3",
+          "dimension": "Z5",
+          "audit_surface": "fact",
+          "criticality": "standard",
+          "checkpoint_zh": "结论强度表述是否与证据一致（复核结论段的动词强度）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "按证据强度选择结论动词：观察性证据用“提示/相关”，实验证据才用“表明/支持”，并对“证明”类表述给出方法学依据。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "Z5.4",
+          "dimension": "Z5",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "是否给出足够信息以支持逐句修订（可定位性）",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "basis": {
+            "field": "-",
+            "offending_value": null,
+            "limit": "材料深度不足以支撑判定"
+          },
+          "revision_suggestion": "把“见前文”改为准确编号（第 2.3 节 / 表 2）；为每条修订建议标注需要改动的最小句段位置。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+          "recheck_reason": ""
+        },
+        {
+          "item_id": "T-PP.1",
+          "dimension": "T",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "〔预印本/研究方案〕方案与研究问题是否一一对齐",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S2",
+          "severity_zh": "重大",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "T-PP.1P1",
+            "offending_value": {
+              "probe_note": "给出了结局与问题",
+              "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "把每个研究问题映射到一个可测量的主要/次要结局，并写明测量时点。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "T-PP.1P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "T-PP.2",
+          "dimension": "T",
+          "audit_surface": "argument",
+          "criticality": "critical",
+          "checkpoint_zh": "〔预印本/研究方案〕预定分析计划与样本量依据是否给出",
+          "judgement": "not_checked",
+          "judgement_zh": "未检查",
+          "status": "not_checked",
+          "status_zh": "未检查",
+          "finding_type": "none",
+          "finding_type_zh": "无",
+          "severity": "none",
+          "severity_zh": "无",
+          "severity_confirmed": true,
+          "reason_zh": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。",
+          "basis": {
+            "field": "material-depth",
+            "offending_value": null,
+            "limit": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。"
+          },
+          "revision_suggestion": "给出样本量估算的效应量来源、α、把握度与脱落率假设，以及预定的分析模型。",
+          "locator": "",
+          "source_path": "",
+          "evidence": [],
+          "finding_source": "material_depth",
+          "abstain": true,
+          "abstain_reason": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。",
+          "recheck_reason": "",
+          "_severity_weight": 0
+        },
+        {
+          "item_id": "T-PP.3",
+          "dimension": "T",
+          "audit_surface": "argument",
+          "criticality": "standard",
+          "checkpoint_zh": "〔预印本/研究方案〕方案中无结果的表述是否被避免",
+          "judgement": "pending_recheck",
+          "judgement_zh": "待复核",
+          "status": "pending_recheck",
+          "status_zh": "待复核",
+          "finding_type": "pending_recheck",
+          "finding_type_zh": "待复核（不足以判断）",
+          "severity": "S3",
+          "severity_zh": "一般",
+          "severity_confirmed": false,
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "basis": {
+            "field": "T-PP.3P1",
+            "offending_value": {
+              "probe_note": "使用未来时态表述",
+              "matched_quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。"
+            },
+            "limit": "evidence_tier=3 vs met_tier_max=2"
+          },
+          "revision_suggestion": "方案阶段不写结果句；统一使用未来时态并标注预计完成时间。",
+          "locator": "§摘要",
+          "source_path": "",
+          "evidence": [
+            {
+              "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+              "locator": "§摘要",
+              "source_path": "",
+              "evidence_tier": 3,
+              "section_rank": 4,
+              "probe_id": "T-PP.3P1",
+              "probe_kind": "positive",
+              "voice": "author_claim",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "section",
+                "matched_chunk": "S1-S1-C03",
+                "matched_locator": "§摘要",
+                "checked_locator": "§摘要",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "finding_source": "probe",
+          "abstain": true,
+          "abstain_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        }
+      ],
+      "row_count": 30,
+      "claims": [],
+      "claim_count": 0,
+      "dimensions": [
+        {
+          "dimension_id": "Z1",
+          "name_zh": "论点与主张抽取",
+          "goal_zh": "抽取作者核心主张及其限定条件，区分作者主张、引用他人观点与假设情形，形成可逐条核查的主张清单。",
+          "core_items": [
+            "Z1.1",
+            "Z1.2",
+            "Z1.3",
+            "Z1.4",
+            "Z1.5"
+          ]
+        },
+        {
+          "dimension_id": "Z2",
+          "name_zh": "证据支撑核查",
+          "goal_zh": "对每条主张检查支撑证据是否存在、来自本文实验还是所引文献、是否足以支撑该强度的表述。",
+          "core_items": [
+            "Z2.1",
+            "Z2.2",
+            "Z2.3",
+            "Z2.4",
+            "Z2.5"
+          ]
+        },
+        {
+          "dimension_id": "Z3",
+          "name_zh": "推理链完整性",
+          "goal_zh": "检查从前提到结论是否存在跳跃、隐含假设未说明、替代解释未排除、相关性与因果性混用。",
+          "core_items": [
+            "Z3.1",
+            "Z3.2",
+            "Z3.3",
+            "Z3.4",
+            "Z3.5",
+            "Z3.6",
+            "Z3.7"
+          ]
+        },
+        {
+          "dimension_id": "Z4",
+          "name_zh": "章节衔接与前后一致性",
+          "goal_zh": "检查引言承诺的问题是否在方法与结果中交付、口径是否一致、摘要与正文结论是否一致、图表与正文是否对应。",
+          "core_items": [
+            "Z4.1",
+            "Z4.2",
+            "Z4.3",
+            "Z4.4",
+            "Z4.5",
+            "Z4.6"
+          ]
+        },
+        {
+          "dimension_id": "Z5",
+          "name_zh": "严重度与修订可执行性",
+          "goal_zh": "给出可解释的严重度分级依据（是否影响主结论、是否可修正、是否影响可复现性），并生成能落到具体句子的修改建议。",
+          "core_items": [
+            "Z5.1",
+            "Z5.2",
+            "Z5.3",
+            "Z5.4"
+          ]
+        }
+      ],
+      "audit_surfaces": [
+        {
+          "surface_id": "fact",
+          "name_zh": "事实核验",
+          "goal_zh": "材料中可被原文直接证伪的事实性陈述（数字、编号、表图引用、样本量口径）。"
+        },
+        {
+          "surface_id": "citation",
+          "name_zh": "引用支持",
+          "goal_zh": "引文标记可解析、所引文献是否支持被引用的那句话、是否存在只引支持性证据。"
+        },
+        {
+          "surface_id": "method",
+          "name_zh": "方法设计",
+          "goal_zh": "研究方法能否回答所提出的研究问题；设计类型与所允许的推断强度是否匹配。"
+        },
+        {
+          "surface_id": "statistics",
+          "name_zh": "统计报告",
+          "goal_zh": "报告内的统计口径自洽性（p 值与方向、百分比与计数、样本量求和、单位），不做原始数据重分析。"
+        },
+        {
+          "surface_id": "argument",
+          "name_zh": "论证链",
+          "goal_zh": "主张—前提—保证—证据链是否完整、是否存在跳跃/循环/歧义/越界推断。"
+        },
+        {
+          "surface_id": "norm",
+          "name_zh": "学术规范",
+          "goal_zh": "引用标记与条目对应、结论段不引入未报告主张、边界与局限的声明惯例。"
+        }
+      ],
+      "core_item_count": 27,
+      "genre_profile": {
+        "profile_id": "preprint_protocol",
+        "name_zh": "预印本/研究方案",
+        "confidence": "declared",
+        "hits": 2,
+        "quote": "远程康复依从性的多中心随机对照试验：研究方案",
+        "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+        "note_zh": "体裁剖面由材料中的显式声明确定。"
+      },
+      "applicability": {
+        "not_applicable_by_profile": [
+          "Z2.1",
+          "Z2.3",
+          "Z3.7",
+          "Z4.3"
+        ],
+        "covered_by": {
+          "Z2.1": [
+            "T-PP.1"
+          ],
+          "Z2.3": [
+            "T-PP.2"
+          ],
+          "Z3.7": [
+            "T-PP.2"
+          ],
+          "Z4.3": [
+            "T-PP.2"
+          ]
+        },
+        "declared_out_of_scope": [],
+        "rule_zh": "按体裁剖面把方法论/统计口径上不适用（或材料结构上不存在）的核心检查点移出分母（记 not_applicable，不计入 coverage），由该剖面的体裁特有检查点覆盖同一关切（规则 A10）。这避免把'理论论文没有统计方法'误判为缺陷。"
+      },
+      "fallacy_vocabulary": [
+        {
+          "fallacy_id": "F01",
+          "name_zh": "证据跳跃（推理链断裂）",
+          "binds_to": "Z3.1",
+          "deterministic_check": "L02"
+        },
+        {
+          "fallacy_id": "F02",
+          "name_zh": "循环论证",
+          "binds_to": "Z3.5",
+          "deterministic_check": null
+        },
+        {
+          "fallacy_id": "F03",
+          "name_zh": "术语歧义（换义）",
+          "binds_to": "Z3.4",
+          "deterministic_check": "L09"
+        },
+        {
+          "fallacy_id": "F04",
+          "name_zh": "范围越界",
+          "binds_to": "Z3.2",
+          "deterministic_check": "L04"
+        },
+        {
+          "fallacy_id": "F05",
+          "name_zh": "相关当因果",
+          "binds_to": "Z3.3",
+          "deterministic_check": "L05"
+        },
+        {
+          "fallacy_id": "F06",
+          "name_zh": "选择性引用",
+          "binds_to": "Z2.4",
+          "deterministic_check": "L06"
+        },
+        {
+          "fallacy_id": "F07",
+          "name_zh": "引用不支持观点（以引用代证据）",
+          "binds_to": "Z2.2",
+          "deterministic_check": "L06"
+        },
+        {
+          "fallacy_id": "F08",
+          "name_zh": "隐含假设未说明",
+          "binds_to": "Z3.1",
+          "deterministic_check": null
+        },
+        {
+          "fallacy_id": "F09",
+          "name_zh": "替代解释未排除",
+          "binds_to": "Z3.6",
+          "deterministic_check": "L05"
+        },
+        {
+          "fallacy_id": "F10",
+          "name_zh": "承诺未交付",
+          "binds_to": "Z4.1",
+          "deterministic_check": "L08"
+        }
+      ],
+      "note_zh": "逐条问题：位置、缺陷类型、严重度、依据与修改建议。"
+    },
+    "evidence_and_boundaries": {
+      "boundary_kinds": {
+        "error": {
+          "zh": "有正向证据的可判定错误",
+          "count": 0
+        },
+        "insufficient_evidence": {
+          "zh": "作者未报告（证据不足）",
+          "count": 0
+        },
+        "norm_violation": {
+          "zh": "规范问题（有证据）",
+          "count": 0
+        },
+        "advisory": {
+          "zh": "建议性意见",
+          "count": 0
+        },
+        "pending_recheck": {
+          "zh": "待复核（材料不足以确认）",
+          "count": 6
+        },
+        "not_checked": {
+          "zh": "未检查（材料未提供或不可解析）",
+          "count": 19
+        },
+        "not_applicable": {
+          "zh": "不适用（题目声明超出范围/体裁不适用）",
+          "count": 4
+        }
+      },
+      "material_depth": "abstract_only",
+      "material_notes": [
+        "材料已声明但未提供：materials/protocol-fulltext.md（按 A09 记 not_checked，不推断其内容）"
+      ],
+      "pending_recheck": [
+        {
+          "item_id": "Z1.1",
+          "locator": "§摘要",
+          "quote": "讨论：本研究将检验远程康复与依从性的因果关系。",
+          "severity_if_confirmed": "S2",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z1.5",
+          "locator": "§摘要",
+          "quote": "背景：远程康复能否提高依从性尚不清楚。",
+          "severity_if_confirmed": "S2",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z4.2",
+          "locator": "§摘要",
+          "quote": "背景：远程康复能否提高依从性尚不清楚。",
+          "severity_if_confirmed": "S2",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "Z4.5",
+          "locator": "§摘要",
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "severity_if_confirmed": "S3",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "T-PP.1",
+          "locator": "§摘要",
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "severity_if_confirmed": "S2",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        },
+        {
+          "item_id": "T-PP.3",
+          "locator": "§摘要",
+          "quote": "方法：本研究计划纳入 240 例患者，随机分为远程康复组与常规康复组，主要结局为 12 周依从率。",
+          "severity_if_confirmed": "S3",
+          "reason_zh": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。"
+        }
+      ],
+      "not_checked": [
+        {
+          "item_id": "Z1.2",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z1.3",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z1.4",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z2.2",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z2.4",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.1",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.2",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.3",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.4",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.5",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z3.6",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z4.1",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z4.4",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z4.6",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z5.1",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z5.2",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z5.3",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "Z5.4",
+          "reason_zh": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。"
+        },
+        {
+          "item_id": "T-PP.2",
+          "reason_zh": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。"
+        }
+      ],
+      "not_applicable": [
+        "Z2.1",
+        "Z2.3",
+        "Z3.7",
+        "Z4.3"
+      ],
+      "quote_verification": {
+        "verified": 7,
+        "misplaced": 0,
+        "not_found": 0,
+        "unverifiable": 0
+      },
+      "misjudgement_guards_applied": [],
+      "note_zh": "本条区分'错误 / 证据不足 / 规范问题 / 建议'与'待复核 / 未检查 / 不适用'；每条判断都带 locator、verbatim quote 与其校验结果。"
+    },
+    "run_status": {
+      "passed": 1,
+      "problems": 0,
+      "pending_recheck": 6,
+      "not_checked": 19,
+      "not_applicable": 4,
+      "total_rows": 30,
+      "by_severity": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0,
+        "S4": 0
+      },
+      "note_zh": "通过 / 问题 / 待复核 / 未检查 四项即题面要求的结果状态；不凭空补齐缺失信息。"
+    },
+    "review_completeness": {
+      "coverage": 0.0385,
+      "judged": 1,
+      "pending_recheck": 6,
+      "not_checked": 19,
+      "grade": "insufficient_evidence",
+      "per_dimension": {
+        "Z1": {
+          "items_total": 5,
+          "items_judged": 0,
+          "items_pending_recheck": 2,
+          "items_not_checked": 3,
+          "items_not_applicable": 0,
+          "judged": 0,
+          "pending_recheck": 2,
+          "not_checked": 3,
+          "not_applicable": 0,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 2,
+            "S3": 0,
+            "S4": 0,
+            "none": 3
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 2,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "Z2": {
+          "items_total": 5,
+          "items_judged": 1,
+          "items_pending_recheck": 0,
+          "items_not_checked": 2,
+          "items_not_applicable": 2,
+          "judged": 1,
+          "pending_recheck": 0,
+          "not_checked": 2,
+          "not_applicable": 2,
+          "coverage": 0.3333,
+          "passed": 1,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 5
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "Z3": {
+          "items_total": 7,
+          "items_judged": 0,
+          "items_pending_recheck": 0,
+          "items_not_checked": 6,
+          "items_not_applicable": 1,
+          "judged": 0,
+          "pending_recheck": 0,
+          "not_checked": 6,
+          "not_applicable": 1,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 7
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "Z4": {
+          "items_total": 6,
+          "items_judged": 0,
+          "items_pending_recheck": 2,
+          "items_not_checked": 3,
+          "items_not_applicable": 1,
+          "judged": 0,
+          "pending_recheck": 2,
+          "not_checked": 3,
+          "not_applicable": 1,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 1,
+            "S3": 1,
+            "S4": 0,
+            "none": 4
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 1,
+            "S3": 1,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "Z5": {
+          "items_total": 4,
+          "items_judged": 0,
+          "items_pending_recheck": 0,
+          "items_not_checked": 4,
+          "items_not_applicable": 0,
+          "judged": 0,
+          "pending_recheck": 0,
+          "not_checked": 4,
+          "not_applicable": 0,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 4
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        }
+      },
+      "per_audit_surface": {
+        "fact": {
+          "items_total": 2,
+          "items_judged": 0,
+          "items_pending_recheck": 0,
+          "items_not_checked": 2,
+          "items_not_applicable": 0,
+          "judged": 0,
+          "pending_recheck": 0,
+          "not_checked": 2,
+          "not_applicable": 0,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 2
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "citation": {
+          "items_total": 2,
+          "items_judged": 0,
+          "items_pending_recheck": 0,
+          "items_not_checked": 2,
+          "items_not_applicable": 0,
+          "judged": 0,
+          "pending_recheck": 0,
+          "not_checked": 2,
+          "not_applicable": 0,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 2
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "method": {
+          "items_total": 4,
+          "items_judged": 1,
+          "items_pending_recheck": 1,
+          "items_not_checked": 2,
+          "items_not_applicable": 0,
+          "judged": 1,
+          "pending_recheck": 1,
+          "not_checked": 2,
+          "not_applicable": 0,
+          "coverage": 0.25,
+          "passed": 1,
+          "pass_rate": 1.0,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 1,
+            "S4": 0,
+            "none": 3
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 1,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "statistics": {
+          "items_total": 3,
+          "items_judged": 0,
+          "items_pending_recheck": 0,
+          "items_not_checked": 0,
+          "items_not_applicable": 3,
+          "judged": 0,
+          "pending_recheck": 0,
+          "not_checked": 0,
+          "not_applicable": 3,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 3
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 0,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "argument": {
+          "items_total": 16,
+          "items_judged": 0,
+          "items_pending_recheck": 4,
+          "items_not_checked": 11,
+          "items_not_applicable": 1,
+          "judged": 0,
+          "pending_recheck": 4,
+          "not_checked": 11,
+          "not_applicable": 1,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 3,
+            "S3": 1,
+            "S4": 0,
+            "none": 12
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 3,
+            "S3": 1,
+            "S4": 0,
+            "none": 0
+          }
+        },
+        "norm": {
+          "items_total": 3,
+          "items_judged": 0,
+          "items_pending_recheck": 1,
+          "items_not_checked": 2,
+          "items_not_applicable": 0,
+          "judged": 0,
+          "pending_recheck": 1,
+          "not_checked": 2,
+          "not_applicable": 0,
+          "coverage": 0.0,
+          "passed": 0,
+          "pass_rate": null,
+          "severity_counts": {
+            "S1": 0,
+            "S2": 1,
+            "S3": 0,
+            "S4": 0,
+            "none": 2
+          },
+          "unconfirmed_severity_counts": {
+            "S1": 0,
+            "S2": 1,
+            "S3": 0,
+            "S4": 0,
+            "none": 0
+          }
+        }
+      },
+      "low_coverage_dimensions": [
+        "Z1",
+        "Z2",
+        "Z3",
+        "Z4",
+        "Z5"
+      ],
+      "low_coverage_surfaces": [
+        "argument",
+        "citation",
+        "fact",
+        "method",
+        "norm",
+        "statistics"
+      ],
+      "derivation": "coverage = 可判定条目 /（可判定 + 待复核 + 未检查）；not_applicable 离开分母（本审查自身的完备度，与稿件好坏无关） | dimension_coverage_floor=0.5 | overall_coverage_min=0.5",
+      "note_zh": "coverage 评价本次审查自身的完备度，与稿件好坏无关。"
+    },
+    "manuscript_verdict": {
+      "verdict": "insufficient_evidence",
+      "severity_counts": {
+        "S1": 0,
+        "S2": 0,
+        "S3": 0,
+        "S4": 0
+      },
+      "finding_index": 0,
+      "unconfirmed_severity_counts": {
+        "S1": 0,
+        "S2": 4,
+        "S3": 2,
+        "S4": 0
+      },
+      "unconfirmed_items": [
+        "T-PP.1",
+        "Z1.1",
+        "Z1.5",
+        "Z4.2"
+      ],
+      "confirmed_rule_zh": "manuscript_verdict 只用 severity_confirmed=true 的行；待复核行保留'若确认后'的等级但不参与判定。",
+      "S1_items": [],
+      "S2_items": [],
+      "S3_items": [],
+      "S4_items": [],
+      "causal_findings": [],
+      "derivation": "coverage < overall_coverage_min → insufficient_evidence；存在 S1 → unsound；存在 S2 → major_revision；只有 S3/S4 → minor_revision；无 finding → no_findings",
+      "note_zh": "manuscript_verdict 只由推导出的严重度计数与 coverage 决定，与'报出多少条意见'无关；这同时遏制'一律重大缺陷'与'把硬伤写成建议'两种失效。"
+    },
+    "grades": {
+      "review_completeness": {
+        "coverage": 0.0385,
+        "judged": 1,
+        "pending_recheck": 6,
+        "not_checked": 19,
+        "grade": "insufficient_evidence",
+        "per_dimension": {
+          "Z1": {
+            "items_total": 5,
+            "items_judged": 0,
+            "items_pending_recheck": 2,
+            "items_not_checked": 3,
+            "items_not_applicable": 0,
+            "judged": 0,
+            "pending_recheck": 2,
+            "not_checked": 3,
+            "not_applicable": 0,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 2,
+              "S3": 0,
+              "S4": 0,
+              "none": 3
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 2,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "Z2": {
+            "items_total": 5,
+            "items_judged": 1,
+            "items_pending_recheck": 0,
+            "items_not_checked": 2,
+            "items_not_applicable": 2,
+            "judged": 1,
+            "pending_recheck": 0,
+            "not_checked": 2,
+            "not_applicable": 2,
+            "coverage": 0.3333,
+            "passed": 1,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 5
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "Z3": {
+            "items_total": 7,
+            "items_judged": 0,
+            "items_pending_recheck": 0,
+            "items_not_checked": 6,
+            "items_not_applicable": 1,
+            "judged": 0,
+            "pending_recheck": 0,
+            "not_checked": 6,
+            "not_applicable": 1,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 7
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "Z4": {
+            "items_total": 6,
+            "items_judged": 0,
+            "items_pending_recheck": 2,
+            "items_not_checked": 3,
+            "items_not_applicable": 1,
+            "judged": 0,
+            "pending_recheck": 2,
+            "not_checked": 3,
+            "not_applicable": 1,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 1,
+              "S3": 1,
+              "S4": 0,
+              "none": 4
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 1,
+              "S3": 1,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "Z5": {
+            "items_total": 4,
+            "items_judged": 0,
+            "items_pending_recheck": 0,
+            "items_not_checked": 4,
+            "items_not_applicable": 0,
+            "judged": 0,
+            "pending_recheck": 0,
+            "not_checked": 4,
+            "not_applicable": 0,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 4
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          }
+        },
+        "per_audit_surface": {
+          "fact": {
+            "items_total": 2,
+            "items_judged": 0,
+            "items_pending_recheck": 0,
+            "items_not_checked": 2,
+            "items_not_applicable": 0,
+            "judged": 0,
+            "pending_recheck": 0,
+            "not_checked": 2,
+            "not_applicable": 0,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 2
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "citation": {
+            "items_total": 2,
+            "items_judged": 0,
+            "items_pending_recheck": 0,
+            "items_not_checked": 2,
+            "items_not_applicable": 0,
+            "judged": 0,
+            "pending_recheck": 0,
+            "not_checked": 2,
+            "not_applicable": 0,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 2
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "method": {
+            "items_total": 4,
+            "items_judged": 1,
+            "items_pending_recheck": 1,
+            "items_not_checked": 2,
+            "items_not_applicable": 0,
+            "judged": 1,
+            "pending_recheck": 1,
+            "not_checked": 2,
+            "not_applicable": 0,
+            "coverage": 0.25,
+            "passed": 1,
+            "pass_rate": 1.0,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 1,
+              "S4": 0,
+              "none": 3
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 1,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "statistics": {
+            "items_total": 3,
+            "items_judged": 0,
+            "items_pending_recheck": 0,
+            "items_not_checked": 0,
+            "items_not_applicable": 3,
+            "judged": 0,
+            "pending_recheck": 0,
+            "not_checked": 0,
+            "not_applicable": 3,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 3
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 0,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "argument": {
+            "items_total": 16,
+            "items_judged": 0,
+            "items_pending_recheck": 4,
+            "items_not_checked": 11,
+            "items_not_applicable": 1,
+            "judged": 0,
+            "pending_recheck": 4,
+            "not_checked": 11,
+            "not_applicable": 1,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 3,
+              "S3": 1,
+              "S4": 0,
+              "none": 12
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 3,
+              "S3": 1,
+              "S4": 0,
+              "none": 0
+            }
+          },
+          "norm": {
+            "items_total": 3,
+            "items_judged": 0,
+            "items_pending_recheck": 1,
+            "items_not_checked": 2,
+            "items_not_applicable": 0,
+            "judged": 0,
+            "pending_recheck": 1,
+            "not_checked": 2,
+            "not_applicable": 0,
+            "coverage": 0.0,
+            "passed": 0,
+            "pass_rate": null,
+            "severity_counts": {
+              "S1": 0,
+              "S2": 1,
+              "S3": 0,
+              "S4": 0,
+              "none": 2
+            },
+            "unconfirmed_severity_counts": {
+              "S1": 0,
+              "S2": 1,
+              "S3": 0,
+              "S4": 0,
+              "none": 0
+            }
+          }
+        },
+        "low_coverage_dimensions": [
+          "Z1",
+          "Z2",
+          "Z3",
+          "Z4",
+          "Z5"
+        ],
+        "low_coverage_surfaces": [
+          "argument",
+          "citation",
+          "fact",
+          "method",
+          "norm",
+          "statistics"
+        ],
+        "derivation": "coverage = 可判定条目 /（可判定 + 待复核 + 未检查）；not_applicable 离开分母（本审查自身的完备度，与稿件好坏无关） | dimension_coverage_floor=0.5 | overall_coverage_min=0.5",
+        "note_zh": "coverage 评价本次审查自身的完备度，与稿件好坏无关。"
+      },
+      "manuscript_verdict": {
+        "verdict": "insufficient_evidence",
+        "severity_counts": {
+          "S1": 0,
+          "S2": 0,
+          "S3": 0,
+          "S4": 0
+        },
+        "finding_index": 0,
+        "unconfirmed_severity_counts": {
+          "S1": 0,
+          "S2": 4,
+          "S3": 2,
+          "S4": 0
+        },
+        "unconfirmed_items": [
+          "T-PP.1",
+          "Z1.1",
+          "Z1.5",
+          "Z4.2"
+        ],
+        "confirmed_rule_zh": "manuscript_verdict 只用 severity_confirmed=true 的行；待复核行保留'若确认后'的等级但不参与判定。",
+        "S1_items": [],
+        "S2_items": [],
+        "S3_items": [],
+        "S4_items": [],
+        "causal_findings": [],
+        "derivation": "coverage < overall_coverage_min → insufficient_evidence；存在 S1 → unsound；存在 S2 → major_revision；只有 S3/S4 → minor_revision；无 finding → no_findings",
+        "note_zh": "manuscript_verdict 只由推导出的严重度计数与 coverage 决定，与'报出多少条意见'无关；这同时遏制'一律重大缺陷'与'把硬伤写成建议'两种失效。"
+      },
+      "severity_derivation": {
+        "source": "severity = severity_matrix[finding_type][criticality]（规则 A03：严重度只能推导，不能自由设定）",
+        "matrix": {
+          "error": {
+            "critical": "S1",
+            "standard": "S2"
+          },
+          "insufficient_evidence": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "norm_violation": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "advisory": {
+            "critical": "S4",
+            "standard": "S4"
+          },
+          "pending_recheck": {
+            "critical": "S2",
+            "standard": "S3"
+          },
+          "checked_pass": {
+            "critical": "none",
+            "standard": "none"
+          },
+          "not_checked": {
+            "critical": "none",
+            "standard": "none"
+          },
+          "not_applicable": {
+            "critical": "none",
+            "standard": "none"
+          },
+          "none": {
+            "critical": "none",
+            "standard": "none"
+          }
+        },
+        "weights": {
+          "S1": 8,
+          "S2": 4,
+          "S3": 2,
+          "S4": 1,
+          "none": 0
+        },
+        "checked_against_active_levels": 4
+      },
+      "pending_high_weight": [
+        {
+          "item_id": "Z1.1",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "Z1.5",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "Z4.2",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "T-PP.1",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        }
+      ],
+      "verdict_for_the_review": "review",
+      "verdict_note": "verdict_for_the_review 只有 clean / review 两种；review 是复查提示，绝不是拒答，也不是对稿件的判定。"
+    },
+    "deterministic_audit": {
+      "rows": [
+        {
+          "check_id": "L02",
+          "kind": "direction_conflict",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "direction_conflict_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到可解析的带符号估计量（差值/β/r/OR/RR/HR）；L02 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L03",
+          "kind": "cross_section_number",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料中少于两个可解析的样本量表述；L03 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L04",
+          "kind": "quantifier_scope",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "quantifier_hit_min",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到普适量词；L04 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L05",
+          "kind": "causal_from_observational",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "causal_from_observational_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到因果动词；L05 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L06",
+          "kind": "citation_resolvable",
+          "status": "note",
+          "observed": {
+            "markers": 0
+          },
+          "recomputed": null,
+          "limit_key": "citation_unresolved_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料中没有可解析的引用标记；L06 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L07",
+          "kind": "significance_consistency",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "p_tolerance",
+          "limit": 0.0015,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到同句共现的 P 值与显著性表述；L07 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L08",
+          "kind": "promise_delivery",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "promise_delivery_gap_abs",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到显式的目标/问题承诺句；L08 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L09",
+          "kind": "equivocation",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "equivocation_pairs_min",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未命中任何术语歧义线索对；L09 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L10",
+          "kind": "unit_pair",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "unit_pair_rel_tolerance",
+          "limit": 0.1,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料未同时印出任何已知双单位量；L10 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L11",
+          "kind": "percent_sum",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "pct_tolerance_pp",
+          "limit": 1.1,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到可解析的互斥分类百分比段；L11 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L12",
+          "kind": "n_flow",
+          "status": "note",
+          "observed": {
+            "groups": [],
+            "totals": [
+              240
+            ]
+          },
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "分组计数或总数不足；L12 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L13",
+          "kind": "table_reference",
+          "status": "note",
+          "observed": {
+            "references": 0
+          },
+          "recomputed": null,
+          "limit_key": "table_reference_missing_cap",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "正文未引用任何表/图编号；L13 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L14",
+          "kind": "conclusion_novelty",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "claim_token_overlap_min",
+          "limit": 0.34,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料缺少可识别的结论段或结果段；L14 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L12",
+          "kind": "n_flow",
+          "status": "note",
+          "observed": {
+            "groups": [],
+            "totals": []
+          },
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "input.json",
+          "context": "",
+          "note": "分组计数或总数不足；L12 弃权。",
+          "_source_path": "input.json",
+          "_source_id": "S3",
+          "layers": [
+            "text_scan"
+          ]
+        }
+      ],
+      "summary": {
+        "checks": 14,
+        "status_counts": {
+          "note": 14
+        },
+        "conflicts": 0,
+        "by_check": {
+          "L01": 0,
+          "L02": 1,
+          "L03": 1,
+          "L04": 1,
+          "L05": 1,
+          "L06": 1,
+          "L07": 1,
+          "L08": 1,
+          "L09": 1,
+          "L10": 1,
+          "L11": 1,
+          "L12": 2,
+          "L13": 1,
+          "L14": 1
+        }
+      }
+    },
+    "manual_review": {
+      "queue": [
+        "U001",
+        "U002",
+        "U003",
+        "U004",
+        "U005",
+        "U006",
+        "U007",
+        "U008",
+        "U009",
+        "U010",
+        "U011",
+        "U012",
+        "U013",
+        "U014",
+        "U015",
+        "U016",
+        "U017",
+        "U018",
+        "U019",
+        "U020",
+        "U021",
+        "U022",
+        "U023",
+        "U024",
+        "U025",
+        "U026"
+      ],
+      "pending_high_weight": [
+        {
+          "item_id": "Z1.1",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "Z1.5",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "Z4.2",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        },
+        {
+          "item_id": "T-PP.1",
+          "severity_if_confirmed": "S2",
+          "finding_type_if_confirmed": "pending_recheck",
+          "recheck_reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+          "locator": "§摘要"
+        }
+      ],
+      "note_zh": "人工复核入口：逐条 uncertainty 可改判；改判沉淀为规则/量表修订建议（A18）。"
+    }
+  },
+  "evidence": {
+    "source_register": [
+      {
+        "source_id": "S1",
+        "path": "materials/abstract.md",
+        "role": "document",
+        "kind": "md",
+        "exists": true,
+        "chars": 213,
+        "extraction": "native",
+        "sha256": "086d1dd5066421deed08b36c03a6bd83f6e3a290f621f3f020fda4e5c23bc503",
+        "bytes": 515
+      },
+      {
+        "source_id": "S2",
+        "path": "materials/protocol-fulltext.md",
+        "role": "protocol",
+        "kind": "md",
+        "exists": false,
+        "chars": 0,
+        "extraction": "missing",
+        "sha256": null,
+        "bytes": 0
+      },
+      {
+        "source_id": "S3",
+        "path": "input.json",
+        "role": "metadata",
+        "kind": "json",
+        "exists": true,
+        "chars": 405,
+        "extraction": "native",
+        "sha256": "64c9de38ea2c2f09b03296a9d818f845364b4ba1d7b4ab590a8391a329a940c7",
+        "bytes": 588
+      }
+    ],
+    "locator_index": {
+      "S1": {
+        "default_tier": 2,
+        "has_page_markers": false,
+        "chunks": [
+          {
+            "chunk_id": "S1-C01",
+            "locator": "document",
+            "tier": 2,
+            "heading": ""
+          },
+          {
+            "chunk_id": "S1-C02",
+            "locator": "§远程康复依从性的多中心随机对照试验：研究方案",
+            "tier": 2,
+            "heading": "远程康复依从性的多中心随机对照试验：研究方案"
+          },
+          {
+            "chunk_id": "S1-C03",
+            "locator": "§摘要",
+            "tier": 3,
+            "heading": "摘要"
+          }
+        ]
+      },
+      "S2": {
+        "default_tier": 2,
+        "has_page_markers": false,
+        "chunks": []
+      },
+      "S3": {
+        "default_tier": 4,
+        "has_page_markers": false,
+        "chunks": [
+          {
+            "chunk_id": "S3-C01",
+            "locator": "document",
+            "tier": 4,
+            "heading": ""
+          }
+        ]
+      }
+    },
+    "deterministic_audit": {
+      "rows": [
+        {
+          "check_id": "L02",
+          "kind": "direction_conflict",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "direction_conflict_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到可解析的带符号估计量（差值/β/r/OR/RR/HR）；L02 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L03",
+          "kind": "cross_section_number",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料中少于两个可解析的样本量表述；L03 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L04",
+          "kind": "quantifier_scope",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "quantifier_hit_min",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到普适量词；L04 无法判定，弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L05",
+          "kind": "causal_from_observational",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "causal_from_observational_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到因果动词；L05 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L06",
+          "kind": "citation_resolvable",
+          "status": "note",
+          "observed": {
+            "markers": 0
+          },
+          "recomputed": null,
+          "limit_key": "citation_unresolved_flag",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料中没有可解析的引用标记；L06 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L07",
+          "kind": "significance_consistency",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "p_tolerance",
+          "limit": 0.0015,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到同句共现的 P 值与显著性表述；L07 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L08",
+          "kind": "promise_delivery",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "promise_delivery_gap_abs",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未检到显式的目标/问题承诺句；L08 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L09",
+          "kind": "equivocation",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "equivocation_pairs_min",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未命中任何术语歧义线索对；L09 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L10",
+          "kind": "unit_pair",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "unit_pair_rel_tolerance",
+          "limit": 0.1,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料未同时印出任何已知双单位量；L10 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L11",
+          "kind": "percent_sum",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "pct_tolerance_pp",
+          "limit": 1.1,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "未找到可解析的互斥分类百分比段；L11 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L12",
+          "kind": "n_flow",
+          "status": "note",
+          "observed": {
+            "groups": [],
+            "totals": [
+              240
+            ]
+          },
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "分组计数或总数不足；L12 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L13",
+          "kind": "table_reference",
+          "status": "note",
+          "observed": {
+            "references": 0
+          },
+          "recomputed": null,
+          "limit_key": "table_reference_missing_cap",
+          "limit": 1.0,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "正文未引用任何表/图编号；L13 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L14",
+          "kind": "conclusion_novelty",
+          "status": "note",
+          "observed": null,
+          "recomputed": null,
+          "limit_key": "claim_token_overlap_min",
+          "limit": 0.34,
+          "locator": "materials/abstract.md",
+          "context": "",
+          "note": "材料缺少可识别的结论段或结果段；L14 弃权。",
+          "_source_path": "materials/abstract.md",
+          "_source_id": "S1",
+          "layers": [
+            "text_scan"
+          ]
+        },
+        {
+          "check_id": "L12",
+          "kind": "n_flow",
+          "status": "note",
+          "observed": {
+            "groups": [],
+            "totals": []
+          },
+          "recomputed": null,
+          "limit_key": "n_flow_abs_tolerance",
+          "limit": 0.0,
+          "locator": "input.json",
+          "context": "",
+          "note": "分组计数或总数不足；L12 弃权。",
+          "_source_path": "input.json",
+          "_source_id": "S3",
+          "layers": [
+            "text_scan"
+          ]
+        }
+      ],
+      "summary": {
+        "checks": 14,
+        "status_counts": {
+          "note": 14
+        },
+        "conflicts": 0,
+        "by_check": {
+          "L01": 0,
+          "L02": 1,
+          "L03": 1,
+          "L04": 1,
+          "L05": 1,
+          "L06": 1,
+          "L07": 1,
+          "L08": 1,
+          "L09": 1,
+          "L10": 1,
+          "L11": 1,
+          "L12": 2,
+          "L13": 1,
+          "L14": 1
+        }
+      },
+      "binding": {
+        "L01": "Z4.3",
+        "L02": "Z3.1",
+        "L03": "Z4.3",
+        "L04": "Z3.2",
+        "L05": "Z3.3",
+        "L06": "Z2.2",
+        "L07": "Z3.7",
+        "L08": "Z4.1",
+        "L09": "Z3.4",
+        "L10": "Z4.5",
+        "L11": "Z4.3",
+        "L12": "Z4.3",
+        "L13": "Z4.4",
+        "L14": "Z4.6"
+      },
+      "note_zh": "这 14 类检查都是确定性的：只使用材料原文中可解析的字面量（数字、量词、连接词、引用标记、术语线索）做一致性复算；解析失败一律记 unverifiable 并弃权，绝不把'看不懂'当成'有冲突'（规则 A07）。"
+    },
+    "argument_chains": {
+      "summary": {
+        "chain_count": 0,
+        "voices": {
+          "author_claim": 15,
+          "quoted_material": 7
+        },
+        "node_counts": {
+          "premise": 1
+        }
+      },
+      "node_types": [
+        "claim",
+        "warrant",
+        "premise",
+        "evidence",
+        "qualifier",
+        "rebuttal"
+      ],
+      "link_rules": [
+        {
+          "link_id": "K1",
+          "from": "claim",
+          "to": "warrant",
+          "rule_zh": "主张必须能指到一条保证；找不到保证句则记 F01（证据跳跃）。",
+          "fallacy": "F01"
+        },
+        {
+          "link_id": "K2",
+          "from": "warrant",
+          "to": "premise",
+          "rule_zh": "保证所依赖的前提必须被写出；若前提只能由读者补足则记 F08（隐含假设）。",
+          "fallacy": "F08"
+        },
+        {
+          "link_id": "K3",
+          "from": "premise",
+          "to": "evidence",
+          "rule_zh": "前提必须有可指认证据；无证据标记的强前提记 F01 或 insufficient_evidence。",
+          "fallacy": "F01"
+        },
+        {
+          "link_id": "K4",
+          "from": "evidence",
+          "to": "claim",
+          "rule_zh": "证据强度必须覆盖主张强度；观察性证据不得支撑因果主张（F05）。",
+          "fallacy": "F05"
+        },
+        {
+          "link_id": "K5",
+          "from": "claim",
+          "to": "qualifier",
+          "rule_zh": "主张必须带限定；缺限定且量词普适则记 F04（范围越界）。",
+          "fallacy": "F04"
+        },
+        {
+          "link_id": "K6",
+          "from": "claim",
+          "to": "rebuttal",
+          "rule_zh": "因果/机制主张必须讨论替代解释；缺失记 F09。",
+          "fallacy": "F09"
+        },
+        {
+          "link_id": "K7",
+          "from": "premise",
+          "to": "claim",
+          "rule_zh": "前提不得与结论互为证据（F02 循环论证）。",
+          "fallacy": "F02"
+        }
+      ],
+      "chains": [],
+      "circular_pairs": [],
+      "note_zh": "论证链抽取结果：claim←warrant←premise←evidence；missing_links 列出的环节即为需要人工确认的推理跳跃候选，voice 分布用于避免把转述/假设情形误判为作者缺陷（A11）。"
+    },
+    "misjudgement_table": [
+      {
+        "case_zh": "作者有意设置的对照组/比较组",
+        "wrong_verdict_zh": "当作自相矛盾或'结果不一致'报出",
+        "correct_handling_zh": "对照守卫：识别对照线索 → 不报矛盾；若确有口径混淆，记 advisory 并指明确切句段。",
+        "rule": "A12"
+      },
+      {
+        "case_zh": "明确标注的假设情形/思想实验",
+        "wrong_verdict_zh": "当作作者的实际主张或自相矛盾",
+        "correct_handling_zh": "声音守卫：voice=assumed_scenario → 除非作者在结论中把假设当已证（Z1.4D1），否则不报缺陷。",
+        "rule": "A11"
+      },
+      {
+        "case_zh": "转述他人观点",
+        "wrong_verdict_zh": "当作作者立场并判作者错误",
+        "correct_handling_zh": "声音守卫：voice=cited_view → 顶多 advisory；真正的问题记在引用支持（Z2.2）。",
+        "rule": "A11"
+      },
+      {
+        "case_zh": "被引文献原文不在材料内",
+        "wrong_verdict_zh": "断言'该引用不支持此观点'",
+        "correct_handling_zh": "材料守卫：记 pending_recheck，写明需要哪一篇文献的哪一句；不得断言。",
+        "rule": "A13"
+      },
+      {
+        "case_zh": "作者自述的范围限定与结论强度",
+        "wrong_verdict_zh": "把合规的限定语当作含糊不清报出",
+        "correct_handling_zh": "Z1.2 通过；不要为了提高条数把合规限定当作缺陷。",
+        "rule": "A14"
+      },
+      {
+        "case_zh": "一篇综述/二次文献的转引",
+        "wrong_verdict_zh": "直接判为学术不端",
+        "correct_handling_zh": "本题不做查重与不端判定；只记 norm_violation（转引未给出可定位条目）。",
+        "rule": "A15"
+      },
+      {
+        "case_zh": "语言/表达层面的问题",
+        "wrong_verdict_zh": "写进逻辑审查报告",
+        "correct_handling_zh": "题面明确排除润色与语言优化；不进报告（可放 notes，但不进 findings）。",
+        "rule": "A16"
+      }
+    ],
+    "rubric": {
+      "policy_version": "1.0.0",
+      "policy_sha256": "a2b89607886344f2305bbc80cfcb1503d412abb75a288beb555142af25b5f611",
+      "item_ids": [
+        "Z1.1",
+        "Z1.2",
+        "Z1.3",
+        "Z1.4",
+        "Z1.5",
+        "Z2.1",
+        "Z2.2",
+        "Z2.3",
+        "Z2.4",
+        "Z2.5",
+        "Z3.1",
+        "Z3.2",
+        "Z3.3",
+        "Z3.4",
+        "Z3.5",
+        "Z3.6",
+        "Z3.7",
+        "Z4.1",
+        "Z4.2",
+        "Z4.3",
+        "Z4.4",
+        "Z4.5",
+        "Z4.6",
+        "Z5.1",
+        "Z5.2",
+        "Z5.3",
+        "Z5.4"
+      ],
+      "genre_checkpoints": {
+        "empirical_quantitative": [
+          "T-EQ.1",
+          "T-EQ.2",
+          "T-EQ.3"
+        ],
+        "qualitative": [
+          "T-QL.1",
+          "T-QL.2"
+        ],
+        "systematic_review": [
+          "T-SR.1",
+          "T-SR.2",
+          "T-SR.3"
+        ],
+        "narrative_review": [
+          "T-NR.1",
+          "T-NR.2"
+        ],
+        "theoretical_conceptual": [
+          "T-TH.1",
+          "T-TH.2",
+          "T-TH.3"
+        ],
+        "case_report": [
+          "T-CR.1",
+          "T-CR.2"
+        ],
+        "methods_paper": [
+          "T-MP.1",
+          "T-MP.2",
+          "T-MP.3"
+        ],
+        "modelling_simulation": [
+          "T-MS.1",
+          "T-MS.2",
+          "T-MS.3"
+        ],
+        "preprint_protocol": [
+          "T-PP.1",
+          "T-PP.2",
+          "T-PP.3"
+        ],
+        "other": [
+          "T-OT.1",
+          "T-OT.2"
+        ]
+      }
+    },
+    "method": "source-bound, checklist-driven argument/logic review ledger with deterministic quantifier/citation/promise recomputation and chain extraction",
+    "artifacts": [
+      "review.md"
+    ]
+  },
+  "uncertainties": [
+    {
+      "uncertainty_id": "U001",
+      "scope": "Z1.1",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U002",
+      "scope": "Z1.2",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U003",
+      "scope": "Z1.3",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U004",
+      "scope": "Z1.4",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U005",
+      "scope": "Z1.5",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U006",
+      "scope": "Z2.2",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U007",
+      "scope": "Z2.4",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U008",
+      "scope": "Z3.1",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U009",
+      "scope": "Z3.2",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U010",
+      "scope": "Z3.3",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U011",
+      "scope": "Z3.4",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U012",
+      "scope": "Z3.5",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U013",
+      "scope": "Z3.6",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U014",
+      "scope": "Z4.1",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U015",
+      "scope": "Z4.2",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U016",
+      "scope": "Z4.4",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U017",
+      "scope": "Z4.5",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U018",
+      "scope": "Z4.6",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U019",
+      "scope": "Z5.1",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U020",
+      "scope": "Z5.2",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U021",
+      "scope": "Z5.3",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U022",
+      "scope": "Z5.4",
+      "reason": "本次材料深度为 abstract_only：完整正文/表格未提供，该检查点未检查（这是材料问题，不是作者未报告）。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U023",
+      "scope": "T-PP.1",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U024",
+      "scope": "T-PP.2",
+      "reason": "体裁特有检查点 T-PP.2 需要完整正文/表格；本次材料深度为 abstract_only，未检查。",
+      "impact": "该检查点本次未检查，审查覆盖度下降。",
+      "resolution": "补齐被声明但未提供的材料后重跑。"
+    },
+    {
+      "uncertainty_id": "U025",
+      "scope": "T-PP.3",
+      "reason": "证据只位于 §摘要（层级 3 > met_tier_max=2），不足以判定，进入待复核。",
+      "impact": "该检查点未计入可判定条目；等级由可判定检查点支撑。",
+      "resolution": "补充可定位的全文/表格/被引文献证据后重跑，或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U026",
+      "scope": "material",
+      "reason": "材料已声明但未提供：materials/protocol-fulltext.md（按 A09 记 not_checked，不推断其内容）",
+      "impact": "相关材料未参与审查。",
+      "resolution": "补充材料后重跑。"
+    }
+  ],
+  "changes": [
+    {
+      "artifact": "review.json",
+      "action": "created",
+      "description": "由材料确定性构建的审查账本"
+    },
+    {
+      "artifact": "result.json",
+      "action": "created",
+      "description": "按案例 output_contract 映射的结果"
+    },
+    {
+      "artifact": "review.md",
+      "action": "created",
+      "description": "同一批数字的人类可读审查单"
+    }
+  ],
+  "notes": [
+    "材料已声明但未提供：materials/protocol-fulltext.md（按 A09 记 not_checked，不推断其内容）"
+  ],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "synonym_map": {
+      "case_id": "case_id",
+      "status": "status",
+      "result": "result",
+      "review": "result",
+      "review_report": "result.review_report",
+      "report": "result.review_report",
+      "findings": "result.review_report",
+      "issues": "result.review_report",
+      "comments": "result.review_report",
+      "review_items": "result.review_report",
+      "checklist": "result.review_report",
+      "rows": "result.review_report",
+      "evidence": "evidence",
+      "evidence_and_boundaries": "result.evidence_and_boundaries",
+      "boundaries": "result.evidence_and_boundaries",
+      "sources": "evidence.source_register",
+      "uncertainties": "uncertainties",
+      "pending": "result.evidence_and_boundaries.pending_recheck",
+      "changes": "changes",
+      "change_log": "changes",
+      "changes_log": "changes",
+      "summary": "result.summary",
+      "verdict": "result.manuscript_verdict.verdict",
+      "severity_summary": "result.manuscript_verdict.severity_counts",
+      "result_status": "result.run_status",
+      "run_status": "result.run_status",
+      "reviewed_checks": "result.review_report",
+      "coverage": "result.review_completeness",
+      "grading": "result.grades",
+      "argument_audit": "evidence.deterministic_audit",
+      "checked_pass": "result.run_status.passed",
+      "problems": "result.run_status.problems",
+      "pending_recheck": "result.run_status.pending_recheck",
+      "not_checked": "result.run_status.not_checked",
+      "claims": "result.review_report.claims"
+    },
+    "note_zh": "结果保留案例 output_contract 的字段名与 case_id；无法映射的必需字段在 missing 中显式列出。"
+  },
+  "operational_issues": [
+    "材料已声明但未提供：materials/protocol-fulltext.md（按 A09 记 not_checked，不推断其内容）"
+  ],
+  "deterministic_conflicts": []
+}

@@ -1,0 +1,2840 @@
+{
+ "schema": "argument-logic-review-policy/v1",
+ "version": "1.0.0",
+ "title_zh": "论文逻辑与论证审查策略（单一常量源）",
+ "single_source_of_constants": true,
+ "scope_zh": "本策略只覆盖题面声明的审查范围：论点与主张、证据支撑、推理链完整性、章节衔接与前后一致性、严重度与修改建议。明确不处理：文字润色与语言表达优化、查重与学术不端判定、参考文献格式规范检查、原始数据重分析与统计复算（只做报告内自洽性复算）、投稿策略与期刊选择。",
+ "thresholds": {
+  "quote_min_chars": 12,
+  "quote_max_chars": 300,
+  "full_text_min_chars": 1200,
+  "quote_context_chars": 120,
+  "met_tier_max": 2,
+  "abstract_only_tier": 3,
+  "metadata_only_tier": 4,
+  "core_item_count": 27,
+  "dimension_count": 5,
+  "audit_surface_count": 6,
+  "min_genre_checkpoints": 2,
+  "active_judgement_levels": 8,
+  "active_statuses": 5,
+  "active_finding_types": 6,
+  "active_severity_levels": 4,
+  "ab_dimension_weights": {
+   "effectiveness": 40,
+   "usage_gain": 25,
+   "innovation": 15,
+   "reliability": 10,
+   "ecosystem": 10
+  },
+  "effectiveness_subweights": {
+   "task_completion": 15,
+   "correctness": 15,
+   "completeness": 5,
+   "verifiability": 5
+  },
+  "usage_gain_subweights": {
+   "quality_gain": 15,
+   "efficiency_gain": 5,
+   "gain_verifiability": 5
+  },
+  "innovation_subweights": {
+   "new_capability": 5,
+   "method_improvement": 5,
+   "innovation_evidence": 5
+  },
+  "reliability_subweights": {
+   "call_usability": 3,
+   "stability": 4,
+   "exception_handling": 3
+  },
+  "ecosystem_subweights": {
+   "docs": 3,
+   "reusability": 4,
+   "sharing": 3
+  },
+  "ab_note_zh": "以上子权重直接抄自题面'评分维度概要'表，用于同输入 A/B 的机械打分；A/B 总分是示意值，不是平台分数。",
+  "active_evidence_tiers": 5,
+  "active_rules": 18,
+  "active_fallacy_types": 10,
+  "active_genre_profiles": 10,
+  "active_argument_checks": 14,
+  "active_chain_node_types": 6,
+  "precheck_time_budget_ms": 1000,
+  "alpha_default": 0.05,
+  "p_tolerance": 0.0015,
+  "pct_tolerance_pp": 0.55,
+  "unit_pair_rel_tolerance": 0.1,
+  "n_flow_abs_tolerance": 0.0,
+  "ci_log_center_tolerance": 0.02,
+  "claim_token_overlap_min": 0.34,
+  "circular_overlap_min": 0.55,
+  "quantifier_hit_min": 1,
+  "universal_citation_count_min": 2,
+  "table_reference_missing_cap": "error",
+  "scope_narrow_sample_max": 120,
+  "section_coverage_min": 0.6,
+  "dimension_coverage_floor": 0.5,
+  "overall_coverage_min": 0.5,
+  "resource_guard_input_multiple": 3,
+  "resource_guard_max_total_seconds": 60,
+  "resource_guard_max_single_seconds": 10,
+  "resource_guard_max_child_rss_mib": 512,
+  "budget_max_model_requests_per_case": 64,
+  "budget_max_case_seconds": 900,
+  "budget_max_response_tokens": 16384,
+  "max_files": 50,
+  "max_file_bytes": 500000,
+  "max_total_bytes": 2000000,
+  "active_severity_levels_note_zh": "S1 致命 / S2 重大 / S3 一般 / S4 建议"
+ },
+ "finding_types": {
+  "error": {
+   "zh": "事实错误/逻辑错误",
+   "definition_zh": "有正向反驳证据：数字自相矛盾、推理跳跃可由原文证实、相关被写成因果、引用与所述观点不符、承诺未被交付。",
+   "boundary_zh": "可判定为'真的错了'，不是'作者没说'，也不是'我们不认同其判断'。"
+  },
+  "insufficient_evidence": {
+   "zh": "证据不足（作者未报告）",
+   "definition_zh": "该检查点所需的证据类别在本次材料中缺失，即作者没有报告；不为作者补造结论。",
+   "boundary_zh": "与 not_checked 的区别：这是材料给全了但作者没写；not_checked 是材料没给我们。"
+  },
+  "norm_violation": {
+   "zh": "规范问题",
+   "definition_zh": "有证据表明违反学术写作/报告惯例（如引用标记无对应条目、结论段引入未报告的主张），但不直接改变结论成立性。",
+   "boundary_zh": "可判定且有据可依，但影响小于 error。"
+  },
+  "advisory": {
+   "zh": "建议性意见",
+   "definition_zh": "写法或清晰度上可改进，不影响结论成立，也不构成违规。",
+   "boundary_zh": "严重度恒定 S4，避免把硬伤写成建议、把建议写成硬伤。"
+  },
+  "pending_recheck": {
+   "zh": "待复核（不足以判断）",
+   "definition_zh": "有片段但证据层级过低 / 位置无法确认 / 材料为节选，无法据此判定。",
+   "boundary_zh": "这是评分输出，不是拒答；严重度取'若确认后'的等级并标 confirmed=false。"
+  },
+  "none": {
+   "zh": "无",
+   "definition_zh": "通过或不适用，无缺陷类型。",
+   "boundary_zh": "-"
+  }
+ },
+ "finding_type_aliases_zh": {
+  "事实错误": "error",
+  "逻辑错误": "error",
+  "错误": "error",
+  "证据不足": "insufficient_evidence",
+  "作者未报告": "insufficient_evidence",
+  "规范问题": "norm_violation",
+  "学术规范": "norm_violation",
+  "建议性意见": "advisory",
+  "建议": "advisory",
+  "待复核": "pending_recheck",
+  "未检查": "not_checked",
+  "不适用": "not_applicable"
+ },
+ "status_vocabulary": {
+  "pass": {
+   "zh": "通过",
+   "definition_zh": "所需证据在材料中报告且证据层级足够。"
+  },
+  "problem": {
+   "zh": "问题",
+   "definition_zh": "有证据的错误 / 作者未报告 / 规范问题 / 建议性意见。"
+  },
+  "pending_recheck": {
+   "zh": "待复核",
+   "definition_zh": "现有材料不足以判定，需补充或人工裁决。"
+  },
+  "not_checked": {
+   "zh": "未检查",
+   "definition_zh": "该检查点所需的材料被声明但未提供或无法解析。"
+  },
+  "not_applicable": {
+   "zh": "不适用",
+   "definition_zh": "题目声明超出范围，或按体裁剖面方法论上不适用。"
+  }
+ },
+ "judgement_levels": {
+  "checked_pass": {
+   "zh": "通过",
+   "status": "pass",
+   "credit": 1.0,
+   "when_zh": "所需证据在材料中报告，且证据层级 ≤ met_tier_max。"
+  },
+  "error": {
+   "zh": "错误",
+   "status": "problem",
+   "credit": 0.0,
+   "when_zh": "有正向反驳证据的可判定事实/逻辑错误。"
+  },
+  "insufficient_evidence": {
+   "zh": "证据不足",
+   "status": "problem",
+   "credit": 0.0,
+   "when_zh": "该检查点所需的证据类别未被作者报告。"
+  },
+  "norm_violation": {
+   "zh": "规范问题",
+   "status": "problem",
+   "credit": 0.0,
+   "when_zh": "有证据的规范违背，但不改变结论成立性。"
+  },
+  "advisory": {
+   "zh": "建议",
+   "status": "problem",
+   "credit": 0.0,
+   "when_zh": "可改进的写法/清晰度问题，严重度恒定 S4。"
+  },
+  "pending_recheck": {
+   "zh": "待复核",
+   "status": "pending_recheck",
+   "credit": null,
+   "when_zh": "有片段但不足以判定，进入复核队列。"
+  },
+  "not_checked": {
+   "zh": "未检查",
+   "status": "not_checked",
+   "credit": null,
+   "when_zh": "材料被声明但未提供或不可解析。"
+  },
+  "not_applicable": {
+   "zh": "不适用",
+   "status": "not_applicable",
+   "credit": "excluded",
+   "when_zh": "超出题目范围，或按体裁剖面不适用。"
+  }
+ },
+ "severity_levels": {
+  "S1": {
+   "zh": "致命",
+   "weight": 8,
+   "definition_zh": "主要结论不能按原文方式成立（主张与证据方向相反、推理链断裂、承诺的核心问题未交付、普适断言与有限证据直接冲突）。"
+  },
+  "S2": {
+   "zh": "重大",
+   "weight": 4,
+   "definition_zh": "影响结论解释、可核查性或可复现性，需作者实质性回应。"
+  },
+  "S3": {
+   "zh": "一般",
+   "weight": 2,
+   "definition_zh": "规范或局部瑕疵，不影响结论成立性。"
+  },
+  "S4": {
+   "zh": "建议",
+   "weight": 1,
+   "definition_zh": "建议性意见。"
+  },
+  "none": {
+   "zh": "无",
+   "weight": 0,
+   "definition_zh": "通过 / 不适用。"
+  }
+ },
+ "severity_matrix": {
+  "rule": "severity = severity_matrix[finding_type][criticality]（规则 A03：严重度只能推导，不能自由设定）",
+  "error": {
+   "critical": "S1",
+   "standard": "S2"
+  },
+  "insufficient_evidence": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "norm_violation": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "advisory": {
+   "critical": "S4",
+   "standard": "S4"
+  },
+  "pending_recheck": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "checked_pass": {
+   "critical": "none",
+   "standard": "none"
+  },
+  "not_checked": {
+   "critical": "none",
+   "standard": "none"
+  },
+  "not_applicable": {
+   "critical": "none",
+   "standard": "none"
+  },
+  "none": {
+   "critical": "none",
+   "standard": "none"
+  }
+ },
+ "severity_escalation": {
+  "rule_zh": "同一 finding_type 下，命中'反例'条件时可升一档（S3→S2、S2→S1），但必须在行内写出升级依据；不得无故升级。",
+  "escalators": [
+   {
+    "id": "E1",
+    "when_zh": "该缺陷直接出现在摘要或结论段（结论层）",
+    "why_zh": "结论层缺陷会直接改变读者对结论的接收。"
+   },
+   {
+    "id": "E2",
+    "when_zh": "同一缺陷跨两个及以上章节重复出现",
+    "why_zh": "系统性问题比局部笔误更能动摇结论。"
+   },
+   {
+    "id": "E3",
+    "when_zh": "缺陷涉及主结论所依赖的核心量",
+    "why_zh": "核心量不可复算会让主结论无法被独立复核。"
+   }
+  ],
+  "note_zh": "升级只改变 S 档，不改变 finding_type 与 status；升级行仍满足 severity 可推导性检查（记 escalated_from）。"
+ },
+ "dimensions": [
+  {
+   "dimension_id": "Z1",
+   "name_zh": "论点与主张抽取",
+   "goal_zh": "抽取作者核心主张及其限定条件，区分作者主张、引用他人观点与假设情形，形成可逐条核查的主张清单。",
+   "core_items": [
+    "Z1.1",
+    "Z1.2",
+    "Z1.3",
+    "Z1.4",
+    "Z1.5"
+   ]
+  },
+  {
+   "dimension_id": "Z2",
+   "name_zh": "证据支撑核查",
+   "goal_zh": "对每条主张检查支撑证据是否存在、来自本文实验还是所引文献、是否足以支撑该强度的表述。",
+   "core_items": [
+    "Z2.1",
+    "Z2.2",
+    "Z2.3",
+    "Z2.4",
+    "Z2.5"
+   ]
+  },
+  {
+   "dimension_id": "Z3",
+   "name_zh": "推理链完整性",
+   "goal_zh": "检查从前提到结论是否存在跳跃、隐含假设未说明、替代解释未排除、相关性与因果性混用。",
+   "core_items": [
+    "Z3.1",
+    "Z3.2",
+    "Z3.3",
+    "Z3.4",
+    "Z3.5",
+    "Z3.6",
+    "Z3.7"
+   ]
+  },
+  {
+   "dimension_id": "Z4",
+   "name_zh": "章节衔接与前后一致性",
+   "goal_zh": "检查引言承诺的问题是否在方法与结果中交付、口径是否一致、摘要与正文结论是否一致、图表与正文是否对应。",
+   "core_items": [
+    "Z4.1",
+    "Z4.2",
+    "Z4.3",
+    "Z4.4",
+    "Z4.5",
+    "Z4.6"
+   ]
+  },
+  {
+   "dimension_id": "Z5",
+   "name_zh": "严重度与修订可执行性",
+   "goal_zh": "给出可解释的严重度分级依据（是否影响主结论、是否可修正、是否影响可复现性），并生成能落到具体句子的修改建议。",
+   "core_items": [
+    "Z5.1",
+    "Z5.2",
+    "Z5.3",
+    "Z5.4"
+   ]
+  }
+ ],
+ "audit_surfaces": [
+  {
+   "surface_id": "fact",
+   "name_zh": "事实核验",
+   "goal_zh": "材料中可被原文直接证伪的事实性陈述（数字、编号、表图引用、样本量口径）。"
+  },
+  {
+   "surface_id": "citation",
+   "name_zh": "引用支持",
+   "goal_zh": "引文标记可解析、所引文献是否支持被引用的那句话、是否存在只引支持性证据。"
+  },
+  {
+   "surface_id": "method",
+   "name_zh": "方法设计",
+   "goal_zh": "研究方法能否回答所提出的研究问题；设计类型与所允许的推断强度是否匹配。"
+  },
+  {
+   "surface_id": "statistics",
+   "name_zh": "统计报告",
+   "goal_zh": "报告内的统计口径自洽性（p 值与方向、百分比与计数、样本量求和、单位），不做原始数据重分析。"
+  },
+  {
+   "surface_id": "argument",
+   "name_zh": "论证链",
+   "goal_zh": "主张—前提—保证—证据链是否完整、是否存在跳跃/循环/歧义/越界推断。"
+  },
+  {
+   "surface_id": "norm",
+   "name_zh": "学术规范",
+   "goal_zh": "引用标记与条目对应、结论段不引入未报告主张、边界与局限的声明惯例。"
+  }
+ ],
+ "evidence_tiers": {
+  "1": {
+   "class_zh": "全文表格/图/附录中的原始数据或结果表",
+   "examples_zh": "回归表、对照表、流程图、附录数据"
+  },
+  "2": {
+   "class_zh": "全文正文句子",
+   "examples_zh": "方法/结果/讨论/引言正文"
+  },
+  "3": {
+   "class_zh": "摘要",
+   "examples_zh": "结构化或非结构化摘要"
+  },
+  "4": {
+   "class_zh": "题录/注册库/元数据文件",
+   "examples_zh": "case.json、注册记录、Crossref 元数据"
+  },
+  "5": {
+   "class_zh": "仅有引用/文件名而无内容",
+   "examples_zh": "“见补充材料”而没有内容"
+  }
+ },
+ "evidence_tier_rule_zh": "层级由片段在文件中的实际位置决定，不由文件名或标签决定；met 需要层级 ≤ met_tier_max(=2)；层级 3 只能支撑 pending_recheck；层级 4/5 只支撑 pending/not_checked。",
+ "core_items": [
+  {
+   "item_id": "Z1.1",
+   "dimension": "Z1",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "摘要/引言/结论中的核心主张是否被明确表述且可核查",
+   "critical_note_zh": "主张不可核查会让全部证据链失去锚点。",
+   "positive_probes": [
+    {
+     "probe_id": "Z1.1P1",
+     "regex": "(本文|本研究|我们|作者|该研究)(认为|提出|主张|发现|表明|证明|显示|指出|报告|的目标|拟|将(考察|回答|分析|检验))",
+     "note": "存在明确的第一人称/本文主语主张句"
+    },
+    {
+     "probe_id": "Z1.1P2",
+     "regex": "(Therefore|we (argue|propose|show|find|conclude)|this (study|paper) (shows|demonstrates|argues))",
+     "note": "English claim marker"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z1.1D1",
+     "regex": "(意义重大|具有重要的?(理论|现实|实践)?意义|前景广阔|具有广阔的?应用前景|值得(进一步)?(研究|探讨|关注)|有待进一步(研究|探讨))",
+     "finding_type": "advisory",
+     "note": "抽象价值判断替代可核查主张"
+    },
+    {
+     "probe_id": "Z1.1D2",
+     "regex": "(可能有助于|或可|似乎能|有望(成为|提供))",
+     "finding_type": "advisory",
+     "note": "以推测句式表述核心主张"
+    }
+   ],
+   "revision_hint": "把核心主张改写成可核查句：谁、在什么对象上、观察到什么、强度多大（如“在 X 样本中，A 与 B 的差值点估计为 …，95% CI …”）。"
+  },
+  {
+   "item_id": "Z1.2",
+   "dimension": "Z1",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "主张是否给出限定条件（对象/条件/范围）",
+   "critical_note_zh": "普适断言一旦与有限样本冲突，主结论即不可按原文成立。",
+   "positive_probes": [
+    {
+     "probe_id": "Z1.2P1",
+     "regex": "(在本研究(条件|范围|样本|人群|数据)下?|仅限(于)?|限于|就本(研究|文)而言|在该(模型|人群|样本|条件|区间)下|在…条件下|边界(条件|在于|为)|不适用(于)?|within (the )?(scope|limits)|in this (cohort|sample|setting))",
+     "note": "存在受限表述"
+    },
+    {
+     "probe_id": "Z1.2P2",
+     "regex": "(这些结果|本研究结论).{0,20}(仅|只)(适用于|代表|说明)",
+     "note": "显式限定适用范围"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z1.2D1",
+     "regex": "(适用于所有|对所有.{0,16}(均|都)|任何情况下|普遍适用|无条件(适用|成立)|放之四海|universally applicable|for all (cases|populations))",
+     "finding_type": "error",
+     "note": "无限定的普适断言"
+    }
+   ],
+   "revision_hint": "在结论句中加入限定语：把“适用于所有 X”改为“在本研究纳入的 X（n=…，单中心/条件…）中观察到”。"
+  },
+  {
+   "item_id": "Z1.3",
+   "dimension": "Z1",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "作者主张、转述他人观点与假设情形是否被区分",
+   "critical_note_zh": "把他人观点当成作者立场（或反之）会直接造成误判。",
+   "positive_probes": [
+    {
+     "probe_id": "Z1.3P1",
+     "regex": "(前人(研究|工作)|已有(研究|文献)|既有研究|文献(|研究)?(表明|显示|报道|指出)|先前研究|据.{0,14}报道|正如.{0,14}(指出|所说)|按照.{0,12}(的观点|做法))",
+     "note": "存在显式转述标记"
+    },
+    {
+     "probe_id": "Z1.3P2",
+     "regex": "(previous (studies|work)|prior (work|research)|has been reported|as (noted|argued) by)",
+     "note": "English attribution marker"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z1.3D1",
+     "regex": "(被广泛认为|众所周知|一般认为|业界共识|普遍认为)",
+     "finding_type": "advisory",
+     "note": "以“一般认为”式模糊归因替代具体出处"
+    }
+   ],
+   "revision_hint": "给出被转述观点的出处与范围（“X 等（年份）在 Y 条件下报告了 Z”），并把作者自己的判断单独成句。"
+  },
+  {
+   "item_id": "Z1.4",
+   "dimension": "Z1",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "假设情形与思想实验是否被明确标注、且未被当作已证结果",
+   "critical_note_zh": "假设情形被当作实证结果会让读者误认为结论已被数据支持。",
+   "positive_probes": [
+    {
+     "probe_id": "Z1.4P1",
+     "regex": "(假设|假定|设想|为便于(讨论|说明)|思想实验|假设情形|suppose|hypothetical|thought experiment|assume that)",
+     "note": "存在显式假设标记"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z1.4D1",
+     "regex": "(假设(情形|条件)?[^。；\\n]{0,30}(证明|证实|表明).{0,10}(成立|正确|因果))",
+     "finding_type": "error",
+     "note": "把明确标注的假设情形当作已证实结论"
+    }
+   ],
+   "revision_hint": "在假设推演处标注“以下为条件性推演”，并把结论写成条件句（“若 A 成立，则 B”），不要写成已证事实。"
+  },
+  {
+   "item_id": "Z1.5",
+   "dimension": "Z1",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "主张清单是否覆盖摘要/引言/结果/讨论四处并可逐条对应",
+   "critical_note_zh": "跨章节对应关系缺失是逻辑审查中最常见的整体性缺陷。",
+   "positive_probes": [
+    {
+     "probe_id": "Z1.5P1",
+     "regex": "(摘要|Abstract|摘\\s*要)",
+     "note": "存在摘要"
+    },
+    {
+     "probe_id": "Z1.5P2",
+     "regex": "(结论|讨论|Conclusion|Discussion)",
+     "note": "存在结论或讨论段"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z1.5D1",
+     "regex": "(结果(部分)?(从略|未给出|见补充材料)|data not shown|结果略)",
+     "finding_type": "error",
+     "note": "结果被省略而未交付"
+    }
+   ],
+   "revision_hint": "让摘要、引言承诺与结果、讨论逐一对应同一组主张编号（C1…Cn），并在讨论中复核每条主张的证据强度。"
+  },
+  {
+   "item_id": "Z2.1",
+   "dimension": "Z2",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "每条核心主张是否有可指认的支撑证据（数据/统计/引用）",
+   "critical_note_zh": "无证据指针的主张无法被第三方核查。",
+   "positive_probes": [
+    {
+     "probe_id": "Z2.1P1",
+     "regex": "(\\d+(\\.\\d+)?\\s*%|P\\s*[<=>]\\s*0?\\.\\d+|95%\\s*(CI|置信区间)|表\\s*\\d|图\\s*\\d|Table\\s*\\d|Figure\\s*\\d|\\[[0-9]{1,3}\\])",
+     "note": "存在可指认的证据标记"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z2.1D1",
+     "regex": "(结果(表明|显示)[^。；\\n]{0,40}(显著|明显|更好|优于))(?![^。；\\n]{0,40}(\\d|P\\s*[<=>]|表\\s*\\d|图\\s*\\d))",
+     "finding_type": "insufficient_evidence",
+     "note": "结论式表述处未见任何数据/统计/图表引用标记"
+    }
+   ],
+   "revision_hint": "对每条主张补一个证据指针：给出对应表号/图号或统计量，并在行内注明该证据来自本文实验还是所引文献。"
+  },
+  {
+   "item_id": "Z2.2",
+   "dimension": "Z2",
+   "audit_surface": "citation",
+   "criticality": "critical",
+   "title_zh": "引用标记可解析，且所引文献支持被引用的那句话",
+   "critical_note_zh": "引用不支持所述观点是“引用—主张断裂”的典型形态。",
+   "positive_probes": [
+    {
+     "probe_id": "Z2.2P1",
+     "regex": "(\\[\\d{1,3}(,\\s*\\d{1,3})*\\]|\\(\\s*[A-Z][A-Za-z\\-]+(\\s+et\\s+al\\.?)?,?\\s*(19|20)\\d{2}\\s*\\))",
+     "note": "存在可解析的引用标记"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z2.2D1",
+     "regex": "(转引自|引自|参见补充材料|见附录)[^。；\\n]{0,20}(?![\\d一二三四五六七八九十])",
+     "finding_type": "norm_violation",
+     "note": "转引/补充材料引用没有可定位的条目"
+    },
+    {
+     "probe_id": "Z2.2D2",
+     "regex": "(reviewed|根据.{0,10}综述)[^。；\\n]{0,20}(证明|证实)",
+     "finding_type": "norm_violation",
+     "note": "以综述代替原始证据来支撑强断言"
+    }
+   ],
+   "revision_hint": "为每个引用标记补上参考文献条目；若引用只支持较弱结论，把该句强度降到引用能支撑的范围，或改引原始研究。"
+  },
+  {
+   "item_id": "Z2.3",
+   "dimension": "Z2",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "结论方向与报告的数据方向是否一致",
+   "critical_note_zh": "方向不一致会直接推翻主结论。",
+   "positive_probes": [
+    {
+     "probe_id": "Z2.3P1",
+     "regex": "(差异(有|无)统计学意义|P\\s*[<=>]\\s*0?\\.\\d+|not significant|significant)",
+     "note": "报告了显著性判断"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z2.3D1",
+     "regex": "(增加|升高|提升|改善)[^。；\\n]{0,20}(而|但|然而)[^。；\\n]{0,20}(下降|降低|减少)",
+     "finding_type": "error",
+     "note": "同一句内方向表述冲突"
+    }
+   ],
+   "revision_hint": "让方向词与统计结果同源：同一比较的方向、点估计符号与区间位置保持一致，并在句内重复关键数字。"
+  },
+  {
+   "item_id": "Z2.4",
+   "dimension": "Z2",
+   "audit_surface": "citation",
+   "criticality": "standard",
+   "title_zh": "是否存在选择性引用（只引支持性证据、忽略不一致证据）",
+   "critical_note_zh": "选择性引用会系统性高估结论稳健性。",
+   "positive_probes": [
+    {
+     "probe_id": "Z2.4P1",
+     "regex": "(不一致的(结果|证据)|相反(的)?(结果|证据)|有研究(报告|发现)了?相反的?|conflicting|inconsistent findings)",
+     "note": "显式提及不一致证据"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z2.4D1",
+     "regex": "(多项研究|大量研究|若干研究|普遍|一致(表明|认为|证实))(?![^。；\\n]{0,60}(\\[\\d{1,3}(,\\s*\\d{1,3})*\\]|\\(\\s*[A-Z][A-Za-z\\-]+,?\\s*(19|20)\\d{2}))",
+     "finding_type": "insufficient_evidence",
+     "note": "“多项研究一致表明”未给出可解析的多条引用"
+    }
+   ],
+   "revision_hint": "为“多项研究一致表明”给出至少两条可解析引用；若引用文献之间存在不一致，单独一句说明差异来源。"
+  },
+  {
+   "item_id": "Z2.5",
+   "dimension": "Z2",
+   "audit_surface": "method",
+   "criticality": "critical",
+   "title_zh": "证据强度与主张强度是否匹配（设计允许的推断上限）",
+   "critical_note_zh": "设计—主张强度错配是结论层缺陷，直接影响主结论。",
+   "positive_probes": [
+    {
+     "probe_id": "Z2.5P1",
+     "regex": "(随机(分组|对照|化)|randomi[sz]ed|对照(组|实验)|control group|盲法|blinded)",
+     "note": "存在对照/随机化设计线索"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z2.5D1",
+     "regex": "(首次(证明|发现|揭示)|足以证明|确凿(证明|证实)|无疑|毫无疑问|definitively|proves that)",
+     "finding_type": "error",
+     "note": "超出设计能力的强断言"
+    }
+   ],
+   "revision_hint": "把断言强度降到设计允许的上限：观察性设计用“与…相关/提示”，并在结论后加一句该设计的推断上限。"
+  },
+  {
+   "item_id": "Z3.1",
+   "dimension": "Z3",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "从前提到结论是否存在跳跃，隐含假设是否被说明",
+   "critical_note_zh": "跳跃的推理链会让结论依赖一个未被声明的假设。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.1P1",
+     "regex": "(因此|由此|可见|综上|据此|这就说明|从而|hence|therefore|thus|it follows that)",
+     "note": "存在显式推理连接词"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.1D1",
+     "regex": "(因此|由此可知|可见|这就说明|综上)[^。；\\n]{0,60}(必然|一定|足以证明|可以直接推断)",
+     "finding_type": "error",
+     "note": "推理连接词处直接跳到强断言"
+    },
+    {
+     "probe_id": "Z3.1D2",
+     "regex": "(假定|前提是|只要我们承认)[^。；\\n]{0,40}(而该假定|但该前提)[^。；\\n]{0,20}未",
+     "finding_type": "error",
+     "note": "隐含假设未被说明"
+    }
+   ],
+   "revision_hint": "在“因此”之前补一句保证（warrant）：说明从该前提推出该结论依据的是什么一般规则；若该规则有条件，把条件写出来。"
+  },
+  {
+   "item_id": "Z3.2",
+   "dimension": "Z3",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "普适量词主张是否与有限证据相称（范围一致性）",
+   "critical_note_zh": "量词越界是“结论超出数据”的最直接形态。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.2P1",
+     "regex": "(在(本(研究|文)|该)样本|在纳入的|在这些病例|in our sample|among the participants)",
+     "note": "存在样本内限定表述"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.2D1",
+     "regex": "(所有|全部|每一种|任何|均(显著|表现|出现)|无一例外|always|every|all of)",
+     "finding_type": "error",
+     "note": "普适量词声明"
+    }
+   ],
+   "revision_hint": "把量词降级为与证据相称的强度：“所有/均”→“在本样本中多数/部分”，并给出支持该量词的计数。"
+  },
+  {
+   "item_id": "Z3.3",
+   "dimension": "Z3",
+   "audit_surface": "method",
+   "criticality": "critical",
+   "title_zh": "相关性与因果性是否被混用（含因果动词的方向）",
+   "critical_note_zh": "把相关性写成因果会改变结论性质。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.3P1",
+     "regex": "(相关(性)?|关联|伴随|同时出现|associated with|correlat)",
+     "note": "使用相关性表述"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.3D1",
+     "regex": "(导致|引起|造成|使得|决定了|归因于|由于.{0,12}才|caused|leads to|results in)",
+     "finding_type": "error",
+     "note": "因果动词出现在观察性证据语境"
+    }
+   ],
+   "revision_hint": "把因果动词改为关联表述，或补上因果识别的设计证据（随机化/工具变量/自然实验/时序证据）并说明剩余混杂。"
+  },
+  {
+   "item_id": "Z3.4",
+   "dimension": "Z3",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "同一术语是否在同一论证中被赋予两种含义（歧义/换义）",
+   "critical_note_zh": "术语换义会让论证表面成立而实际断裂。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.4P1",
+     "regex": "(本文所称|本节所称|为便于区分|以下所称|以下简称|operationally defined|按定义)",
+     "note": "存在术语界定语句"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.4D1",
+     "regex": "(所谓|即指|指的是)[^。；\\n]{0,30}(即|也就是)[^。；\\n]{0,30}",
+     "finding_type": "pending_recheck",
+     "note": "同句出现两个可能不同的界定"
+    }
+   ],
+   "revision_hint": "为关键术语给出操作性定义并全文统一；若确实存在两种含义，分别命名（如“统计显著”与“实践显著”）。"
+  },
+  {
+   "item_id": "Z3.5",
+   "dimension": "Z3",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "是否存在循环论证（结论复述为前提）",
+   "critical_note_zh": "循环论证使结论无法被独立检验。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.5P1",
+     "regex": "(独立(证据|数据)|另有|除此之外|重复实验|敏感性分析|independent (evidence|data)|sensitivity analysis)",
+     "note": "存在独立证据"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.5D1",
+     "regex": "(由于|因为)[^。；\\n]{0,40}(所以|因此)[^。；\\n]{0,40}(就是|即|正是|等同于)",
+     "finding_type": "error",
+     "note": "同句循环结构（结论复述为前提）"
+    }
+   ],
+   "revision_hint": "为结论补充一条独立于结论本身的证据，或把该段落改写为“已知 X 条件的独立来源为 …”。"
+  },
+  {
+   "item_id": "Z3.6",
+   "dimension": "Z3",
+   "audit_surface": "method",
+   "criticality": "critical",
+   "title_zh": "替代解释（混杂/竞争假设）是否被排除或至少被讨论",
+   "critical_note_zh": "未排除替代解释的因果主张不成立。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.6P1",
+     "regex": "(混杂|混淆|替代解释|竞争假设|偏倚|控制(变量|了)|随机化|工具变量|倾向性评分|敏感性分析|confound|alternative explanation|bias)",
+     "note": "报告了混杂控制或替代解释处理"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.6D1",
+     "regex": "(唯一(的)?(原因|解释)|只能(是|归因于)|不可能有(其他|别的))",
+     "finding_type": "error",
+     "note": "排除替代解释而无论证"
+    }
+   ],
+   "revision_hint": "增加一段替代解释讨论：列出至少一个竞争解释并说明为何不成立（或如何用敏感性分析检验）。"
+  },
+  {
+   "item_id": "Z3.7",
+   "dimension": "Z3",
+   "audit_surface": "statistics",
+   "criticality": "standard",
+   "title_zh": "统计显著性表述与报告值是否一致，统计显著是否被等同于重要",
+   "critical_note_zh": "显著性与重要性混同会高估结论价值。",
+   "positive_probes": [
+    {
+     "probe_id": "Z3.7P1",
+     "regex": "(差异(有|无)统计学意义|P\\s*[<=>]\\s*0?\\.\\d+|效应量|置信区间|置信区间(包含|不含)0)",
+     "note": "报告了统计判断与不确定性"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z3.7D1",
+     "regex": "(统计学(显著|意义)[^。；\\n]{0,20}(说明|意味着|证明)[^。；\\n]{0,20}(重要|有效|有临床意义))",
+     "finding_type": "error",
+     "note": "把统计显著直接等同于重要/有效"
+    }
+   ],
+   "revision_hint": "把“统计显著”与“实际/临床重要”分开表述，并给出效应量与区间，说明该效应是否达到预定的最小重要差值。"
+  },
+  {
+   "item_id": "Z4.1",
+   "dimension": "Z4",
+   "audit_surface": "argument",
+   "criticality": "critical",
+   "title_zh": "引言承诺的问题/目标是否在方法与结果中交付",
+   "critical_note_zh": "承诺—交付断裂会让读者的核心期待落空。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.1P1",
+     "regex": "(本文(将|拟)?(回答|考察|检验|解决|分析)|本研究(的)?(目标|问题|目的)(为|是)|围绕…问题|aims? to|research questions?)",
+     "note": "存在承诺性表述"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.1D1",
+     "regex": "(未(进一步)?(回答|讨论)|留待(后续|未来)研究|不在本文(讨论|范围))",
+     "finding_type": "insufficient_evidence",
+     "note": "承诺的问题在正文中被搁置"
+    }
+   ],
+   "revision_hint": "把引言承诺编号（Q1…Qn），并在方法与结果中逐条对应；对未交付的问题显式说明理由或移出承诺。"
+  },
+  {
+   "item_id": "Z4.2",
+   "dimension": "Z4",
+   "audit_surface": "norm",
+   "criticality": "critical",
+   "title_zh": "摘要与正文结论是否一致（强度与方向）",
+   "critical_note_zh": "摘要—正文不一致是跨章节矛盾的典型形态。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.2P1",
+     "regex": "(摘要|Abstract)",
+     "note": "存在摘要"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.2D1",
+     "regex": "(摘要|Abstract)[^#]{0,200}(证明|首次|确凿|完全)",
+     "finding_type": "error",
+     "note": "摘要给出比正文更强的断言"
+    }
+   ],
+   "revision_hint": "让摘要的每个断言与正文完全一致：摘要不出现正文未支持的强度词（证明/首次/完全/所有）。"
+  },
+  {
+   "item_id": "Z4.3",
+   "dimension": "Z4",
+   "audit_surface": "statistics",
+   "criticality": "critical",
+   "title_zh": "数字口径跨章节一致（样本量、百分比、效应量、单位）",
+   "critical_note_zh": "跨章节口径不一致会被读者直接核对到。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.3P1",
+     "regex": "(n\\s*=\\s*\\d+|N\\s*=\\s*\\d+|样本量|纳入.{0,6}\\d+\\s*(例|人|份))",
+     "note": "报告了样本量口径"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.3D1",
+     "regex": "(单位(不一致|混乱)|口径不一致|两种(单位|口径))",
+     "finding_type": "error",
+     "note": "文中自述口径不一致"
+    }
+   ],
+   "revision_hint": "统一全书口径：同一量在摘要、方法、结果、讨论中使用同一数值与单位，并在首次出现处注明分母。"
+  },
+  {
+   "item_id": "Z4.4",
+   "dimension": "Z4",
+   "audit_surface": "fact",
+   "criticality": "standard",
+   "title_zh": "正文提到的图表编号是否存在且描述与图表一致",
+   "critical_note_zh": "图表引用不可解析会让核查者无法定位证据。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.4P1",
+     "regex": "(表\\s*\\d|图\\s*\\d|Table\\s*\\d|Figure\\s*\\d|Fig\\.\\s*\\d)",
+     "note": "正文引用了图表编号"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.4D1",
+     "regex": "(如图表所示|详见(表|图))(?![\\s\\d一二三四五六七八九十])",
+     "finding_type": "error",
+     "note": "图表引用无编号"
+    }
+   ],
+   "revision_hint": "为每次图表引用给出准确编号，并核对正文描述的方向、数值与图表一致。"
+  },
+  {
+   "item_id": "Z4.5",
+   "dimension": "Z4",
+   "audit_surface": "method",
+   "criticality": "standard",
+   "title_zh": "方法与结果的变量/指标口径是否一致",
+   "critical_note_zh": "方法与结果口径不一致使结论无法追溯到分析计划。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.5P1",
+     "regex": "(主要(结局|终点|指标)|primary (outcome|endpoint)|定义为|定义为如下)",
+     "note": "声明了主要结局/指标"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.5D1",
+     "regex": "(主要结局|主要指标)[^。；\\n]{0,40}(未(报告|给出)|将在后续)",
+     "finding_type": "insufficient_evidence",
+     "note": "声明的主要结局未报告"
+    }
+   ],
+   "revision_hint": "把方法中声明的每个指标与结果中的对应数值一一对齐；缺失的在结果中显式标注未报告及原因。"
+  },
+  {
+   "item_id": "Z4.6",
+   "dimension": "Z4",
+   "audit_surface": "norm",
+   "criticality": "standard",
+   "title_zh": "讨论/结论是否引入结果章节未报告的新主张",
+   "critical_note_zh": "讨论引入新主张会绕过证据审查。",
+   "positive_probes": [
+    {
+     "probe_id": "Z4.6P1",
+     "regex": "(与(此前|既有)(研究|文献)(一致|不同)|本研究(结果)?(支持|不支持)|consistent with)",
+     "note": "讨论了与既有研究的关系"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z4.6D1",
+     "regex": "(此外|另外|同时)[^。；\\n]{0,40}(我们还发现|本文还证明)",
+     "finding_type": "advisory",
+     "note": "在讨论段引入未在结果中报告的新发现"
+    }
+   ],
+   "revision_hint": "把讨论中出现的新发现移回结果章节（或删除）；讨论只解释、不回填新证据。"
+  },
+  {
+   "item_id": "Z5.1",
+   "dimension": "Z5",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "核心主张是否可检验（可被数据或后续研究证伪）",
+   "critical_note_zh": "不可检验的主张无法被后续证据修订。",
+   "positive_probes": [
+    {
+     "probe_id": "Z5.1P1",
+     "regex": "(可(通过|用).{0,16}(验证|检验)|可被(证实|证伪)|falsifiab|testable (hypothesis|prediction))",
+     "note": "给出可检验性说明"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z5.1D1",
+     "regex": "(本质上|从根本上|必然(地)?|总是|永远)",
+     "finding_type": "advisory",
+     "note": "使用了不可证伪的绝对化表述"
+    }
+   ],
+   "revision_hint": "把不可证伪的表述改写为可检验预测（“若 A 机制成立，则在 B 条件下应观察到 C”）。"
+  },
+  {
+   "item_id": "Z5.2",
+   "dimension": "Z5",
+   "audit_surface": "norm",
+   "criticality": "standard",
+   "title_zh": "局限与边界是否被声明（供评审判断可修订性）",
+   "critical_note_zh": "局限声明决定评审判断该结论的可修订空间。",
+   "positive_probes": [
+    {
+     "probe_id": "Z5.2P1",
+     "regex": "(局限|不足之处|limitation|边界条件|caveat|本研究存在以下不足)",
+     "note": "存在局限声明"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z5.2D1",
+     "regex": "(没有任何(局限|不足)|不存在(任何)?局限)",
+     "finding_type": "advisory",
+     "note": "否认存在任何局限"
+    }
+   ],
+   "revision_hint": "补一段局限与边界：写明样本、测量、设计层面的限制，以及它们各自会怎样影响哪一条主张。"
+  },
+  {
+   "item_id": "Z5.3",
+   "dimension": "Z5",
+   "audit_surface": "fact",
+   "criticality": "standard",
+   "title_zh": "结论强度表述是否与证据一致（复核结论段的动词强度）",
+   "critical_note_zh": "结论动词强度是主结论可成立性的直接指标。",
+   "positive_probes": [
+    {
+     "probe_id": "Z5.3P1",
+     "regex": "(提示|可能|倾向于|初步(表明|提示)|suggest|may indicate|preliminarily)",
+     "note": "使用与证据相称的弱化表述"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z5.3D1",
+     "regex": "(充分(证明|证实)|无可辩驳|已成定论|毫无疑问地)",
+     "finding_type": "error",
+     "note": "结论段使用无保留强断言"
+    }
+   ],
+   "revision_hint": "按证据强度选择结论动词：观察性证据用“提示/相关”，实验证据才用“表明/支持”，并对“证明”类表述给出方法学依据。"
+  },
+  {
+   "item_id": "Z5.4",
+   "dimension": "Z5",
+   "audit_surface": "argument",
+   "criticality": "standard",
+   "title_zh": "是否给出足够信息以支持逐句修订（可定位性）",
+   "critical_note_zh": "可定位性是评审能否直接核对的先决条件。",
+   "positive_probes": [
+    {
+     "probe_id": "Z5.4P1",
+     "regex": "(见\\s*(表|图|附录|章节)\\s*[0-9一二三四五六七八九十]|第\\s*\\d+(\\.\\d+)*\\s*节|Section\\s*\\d)",
+     "note": "存在章节/图表级定位"
+    }
+   ],
+   "defect_probes": [
+    {
+     "probe_id": "Z5.4D1",
+     "regex": "(见前文|见上|如前所述)(?![^。；\\n]{0,20}(第|节|表|图))",
+     "finding_type": "advisory",
+     "note": "内部交叉引用没有可定位编号"
+    }
+   ],
+   "revision_hint": "把“见前文”改为准确编号（第 2.3 节 / 表 2）；为每条修订建议标注需要改动的最小句段位置。"
+  }
+ ],
+ "argument_lexicons": {
+  "universal_quantifiers": {
+   "zh": [
+    "所有",
+    "全部",
+    "每一个",
+    "每种",
+    "任何一种",
+    "无一例外",
+    "均",
+    "都",
+    "任何",
+    "一切"
+   ],
+   "en": [
+    "all",
+    "every",
+    "each",
+    "any",
+    "none of",
+    "without exception",
+    "always",
+    "universally"
+   ],
+   "regex_zh": "(所有|全部|每一种|任何一种|无一例外|任何|一切)(?![^。；\\n]{0,6}(样本|本研究|本文))",
+   "regex_en": "\\b(all|every|each|always|universally|without exception)\\b",
+   "note_zh": "普适量词声明必须要么由全称量化的证据支撑，要么降级为样本内表述。"
+  },
+  "limited_evidence": {
+   "zh": [
+    "在本样本",
+    "在纳入的",
+    "在这些病例",
+    "部分",
+    "多数",
+    "少数",
+    "一些",
+    "个别",
+    "可能",
+    "倾向于",
+    "提示"
+   ],
+   "en": [
+    "in our sample",
+    "among the participants",
+    "some",
+    "most",
+    "a few",
+    "may",
+    "tends to",
+    "suggests"
+   ]
+  },
+  "causal_verbs": {
+   "zh": [
+    "导致",
+    "引起",
+    "造成",
+    "使得",
+    "决定了",
+    "归因于",
+    "引起了",
+    "促成了",
+    "带来了"
+   ],
+   "en": [
+    "caused",
+    "causes",
+    "leads to",
+    "resulted in",
+    "results in",
+    "drives",
+    "determines"
+   ],
+   "regex_zh": "(导致|引起|造成|使得|决定了|归因于|促成|带来了)",
+   "regex_en": "\\b(caus(?:e|es|ed|ing)|led to|leads to|results? in|drives?|determines?)\\b"
+  },
+  "association_verbs": {
+   "zh": [
+    "相关",
+    "关联",
+    "伴随",
+    "同时出现",
+    "随…变化",
+    "与…有关"
+   ],
+   "en": [
+    "associated with",
+    "correlated",
+    "accompanied by",
+    "co-occurs"
+   ]
+  },
+  "observational_design": {
+   "zh": [
+    "横断面",
+    "观察性",
+    "队列",
+    "病例对照",
+    "回顾性",
+    "现况调查",
+    "二次分析",
+    "自然实验",
+    "非随机"
+   ],
+   "en": [
+    "cross-sectional",
+    "observational",
+    "cohort",
+    "case-control",
+    "retrospective",
+    "secondary analysis",
+    "non-randomized"
+   ],
+   "regex_zh": "(横断面|观察性|队列|病例对照|回顾性|现况调查|二次分析|非随机)",
+   "regex_en": "\\b(cross-sectional|observational|cohort|case-control|retrospective|secondary analysis)\\b"
+  },
+  "randomization_design": {
+   "zh": [
+    "随机分组",
+    "随机对照",
+    "随机分配",
+    "随机化",
+    "前瞻性随机"
+   ],
+   "en": [
+    "randomized",
+    "randomised",
+    "random allocation",
+    "RCT"
+   ],
+   "regex_zh": "(随机(分组|对照|分配|化)|前瞻性随机)",
+   "regex_en": "\\b(randomi[sz]ed|RCT|random allocation)\\b"
+  },
+  "strong_assertion": {
+   "zh": [
+    "证明",
+    "证实",
+    "确凿",
+    "毫无疑问",
+    "无可辩驳",
+    "首次证明",
+    "足以证明",
+    "定论",
+    "充分证明"
+   ],
+   "en": [
+    "prove",
+    "proves",
+    "proved",
+    "definitive",
+    "definitively",
+    "conclusively"
+   ],
+   "regex_zh": "(充分(证明|证实)|确凿(证明|证实)|毫无疑问|无可辩驳|首次(证明|证实)|足以证明|已成定论|证明|证实)",
+   "regex_en": "\\b(prove[sd]?|definitive(ly)?|conclusively)\\b"
+  },
+  "hedge": {
+   "zh": [
+    "提示",
+    "可能",
+    "倾向于",
+    "初步",
+    "或许",
+    "在一定程度上",
+    "就目前证据"
+   ],
+   "en": [
+    "suggest",
+    "may",
+    "might",
+    "tends to",
+    "preliminarily",
+    "to some extent"
+   ]
+  },
+  "significance_claim": {
+   "zh": [
+    "统计学意义",
+    "统计学显著",
+    "显著高于",
+    "显著低于",
+    "显著差异",
+    "无统计学意义",
+    "不显著"
+   ],
+   "en": [
+    "statistically significant",
+    "significantly higher",
+    "significantly lower",
+    "not significant"
+   ],
+   "regex_zh": "((有|无|具有)统计学(意义|显著)|统计学显著|显著(高于|低于|差异|改善|下降|上升)|不显著)",
+   "regex_en": "\\b(statistically significant|significantly (higher|lower|different|improved)|not significant)\\b"
+  },
+  "practical_importance": {
+   "zh": [
+    "临床意义",
+    "实际意义",
+    "最小重要差值",
+    "实践显著",
+    "实质性意义",
+    "效应量"
+   ],
+   "en": [
+    "clinically meaningful",
+    "clinically important",
+    "minimum important difference",
+    "practically significant",
+    "effect size"
+   ]
+  },
+  "scope_broad": {
+   "regex_zh": "(普遍适用|所有(患者|人群|情况|学科)|任何(人群|条件|情况下)|跨(所有)?领域|放之四海)",
+   "regex_en": "\\b(all patients|all populations|universally applicable|cross-domain)\\b"
+  },
+  "scope_narrow_sample": {
+   "regex_zh": "(单中心|小样本|方便抽样|便利抽样|仅(纳入|选取)|大学生|志愿者|单一(中心|机构|地区)|病例系列)",
+   "regex_en": "\\b(single-cent(er|re)|convenience sample|small sample|undergraduates|volunteers)\\b"
+  },
+  "promised": {
+   "regex_zh": "(本文(将|拟)?(回答|考察|检验|解决|分析|回答以下)|本研究(的)?(目标|问题|目的)是|提出以下(问题|假设))",
+   "regex_en": "(this (study|paper) (aims|seeks) to|we (aim|seek) to|research questions? (are|were)|hypotheses? (are|were))"
+  },
+  "delivered": {
+   "regex_zh": "(结果表明|结果显示|我们发现|结果部分|相应结果|如下表所示)",
+   "regex_en": "(results (show|indicate|reveal)|we found|as shown in table)"
+  },
+  "contradiction": {
+   "regex_zh": "(然而|但是|但|相反|与此相反|不一致|矛盾|whereas|however|in contrast)",
+   "regex_en": "\\b(however|whereas|in contrast|conversely|inconsistent)\\b"
+  },
+  "counterbalanced": {
+   "regex_zh": "(对照组|与…相比|相比(之下)?|分别|一方面|另一方面|有意(设置|选取)|作为对照|基线)",
+   "regex_en": "\\b(control group|compared with|compared to|on the one hand|as a control|baseline)\\b"
+  }
+ },
+ "argument_audit": {
+  "note_zh": "这 14 类检查都是确定性的：只使用材料原文中可解析的字面量（数字、量词、连接词、引用标记、术语线索）做一致性复算；解析失败一律记 unverifiable 并弃权，绝不把'看不懂'当成'有冲突'（规则 A07）。",
+  "status_values": [
+   "consistent",
+   "conflict",
+   "note",
+   "unverifiable"
+  ],
+  "checks": [
+   {
+    "check_id": "L01",
+    "kind": "百分比与计数自洽",
+    "binds_to": "Z4.3",
+    "finding_type": "error",
+    "limit_key": "pct_tolerance_pp",
+    "limit": 0.55,
+    "note_zh": "同一行的 k/n 与百分比必须互相自洽（容差 = 百分比最小末位的 0.55 倍）。"
+   },
+   {
+    "check_id": "L02",
+    "kind": "主张方向与证据方向一致",
+    "binds_to": "Z3.1",
+    "finding_type": "error",
+    "limit_key": "direction_conflict_flag",
+    "limit": 1,
+    "note_zh": "结论方向词与同段报告的差数/区间方向冲突（含符号相反）。"
+   },
+   {
+    "check_id": "L03",
+    "kind": "同一量跨章节数值一致",
+    "binds_to": "Z4.3",
+    "finding_type": "error",
+    "limit_key": "n_flow_abs_tolerance",
+    "limit": 0.0,
+    "note_zh": "同一量（样本量/百分比/效应量）在摘要与正文或不同章节取不同值。"
+   },
+   {
+    "check_id": "L04",
+    "kind": "普适量词与证据范围相称",
+    "binds_to": "Z3.2",
+    "finding_type": "error",
+    "limit_key": "quantifier_hit_min",
+    "limit": 1,
+    "note_zh": "普适量词（所有/均/任何/always）与样本内限定证据（在本样本/部分/in our sample）在同一材料中共现，且普适量词所在句没有全称量化的计数支撑。"
+   },
+   {
+    "check_id": "L05",
+    "kind": "因果表述与设计能力匹配",
+    "binds_to": "Z3.3",
+    "finding_type": "error",
+    "limit_key": "causal_from_observational_flag",
+    "limit": 1,
+    "note_zh": "材料被识别为观察性设计（无随机化线索）却出现因果动词。"
+   },
+   {
+    "check_id": "L06",
+    "kind": "引用标记可解析",
+    "binds_to": "Z2.2",
+    "finding_type": "norm_violation",
+    "limit_key": "citation_unresolved_flag",
+    "limit": 1,
+    "note_zh": "正文引用标记 [n] 或 (Author, year) 在参考文献表/材料中找不到对应条目。"
+   },
+   {
+    "check_id": "L07",
+    "kind": "显著性表述与报告值一致",
+    "binds_to": "Z3.7",
+    "finding_type": "error",
+    "limit_key": "p_tolerance",
+    "limit": 0.0015,
+    "note_zh": "P 值与同句的'有/无统计学意义'表述方向冲突（含 P≥α 却称显著）。"
+   },
+   {
+    "check_id": "L08",
+    "kind": "承诺—交付对齐",
+    "binds_to": "Z4.1",
+    "finding_type": "error",
+    "limit_key": "promise_delivery_gap_abs",
+    "limit": 0.0,
+    "note_zh": "引言列出的目标/问题/假设条数与结果章节交付的对应条数之间的差额。"
+   },
+   {
+    "check_id": "L09",
+    "kind": "术语歧义（同词两义）",
+    "binds_to": "Z3.4",
+    "finding_type": "error",
+    "limit_key": "equivocation_pairs_min",
+    "limit": 1,
+    "note_zh": "同一术语在不同章节分别命中两组互不相容的含义线索之一。"
+   },
+   {
+    "check_id": "L10",
+    "kind": "双单位换算一致",
+    "binds_to": "Z4.5",
+    "finding_type": "error",
+    "limit_key": "unit_pair_rel_tolerance",
+    "limit": 0.1,
+    "note_zh": "同一量同时印刷两种单位时必须满足公开换算系数。"
+   },
+   {
+    "check_id": "L11",
+    "kind": "分类百分比合计",
+    "binds_to": "Z4.3",
+    "finding_type": "error",
+    "limit_key": "pct_tolerance_pp",
+    "limit": 0.55,
+    "note_zh": "互斥分类的百分比合计应为 100（或等于明示合计），容差 0.55 个百分点。"
+   },
+   {
+    "check_id": "L12",
+    "kind": "样本量求闭合",
+    "binds_to": "Z4.3",
+    "finding_type": "error",
+    "limit_key": "n_flow_abs_tolerance",
+    "limit": 0.0,
+    "note_zh": "分组样本量之和必须等于报告的总样本量（整数，零容差）。"
+   },
+   {
+    "check_id": "L13",
+    "kind": "图表引用可解析",
+    "binds_to": "Z4.4",
+    "finding_type": "error",
+    "limit_key": "table_reference_missing_cap",
+    "limit": 1,
+    "note_zh": "正文引用的表/图编号在材料中不存在（无对应标题或段落）。"
+   },
+   {
+    "check_id": "L14",
+    "kind": "结论未引入未报告主张",
+    "binds_to": "Z4.6",
+    "finding_type": "advisory",
+    "limit_key": "claim_token_overlap_min",
+    "limit": 0.34,
+    "note_zh": "结论段出现的实词在结果章节中的覆盖率低于阈值，提示讨论回填了新证据。"
+   }
+  ],
+  "extra_arithmetic": [],
+  "unit_pairs": [
+   {
+    "pair_id": "glucose",
+    "units": [
+     "mg/dL",
+     "mmol/L"
+    ],
+    "factor": 18.0,
+    "analyte_regex": "(血糖|葡萄糖|glucose|空腹血糖|FPG|HbA1c)"
+   },
+   {
+    "pair_id": "cholesterol",
+    "units": [
+     "mg/dL",
+     "mmol/L"
+    ],
+    "factor": 38.67,
+    "analyte_regex": "(胆固醇|总胆固醇|LDL|HDL|甘油三酯|cholesterol)"
+   },
+   {
+    "pair_id": "hemoglobin",
+    "units": [
+     "g/dL",
+     "g/L"
+    ],
+    "factor": 10.0,
+    "analyte_regex": "(血红蛋白|血红蛋白浓度|hemoglobin|Hb\\b|HGB)"
+   },
+   {
+    "pair_id": "creatinine",
+    "units": [
+     "mg/dL",
+     "umol/L"
+    ],
+    "factor": 88.4,
+    "analyte_regex": "(肌酐|creatinine|Cr\\b)"
+   },
+   {
+    "pair_id": "pressure",
+    "units": [
+     "mmHg",
+     "kPa"
+    ],
+    "factor": 7.5006,
+    "analyte_regex": "(血压|收缩压|舒张压|blood pressure|SBP|DBP)"
+   },
+   {
+    "pair_id": "weight",
+    "units": [
+     "kg",
+     "lb"
+    ],
+    "factor": 2.20462,
+    "analyte_regex": "(体重|体质量|weight|BW\\b)"
+   }
+  ],
+  "unit_pairs_note_zh": "只在同一量同时印出两种单位时使用；换算系数公开在此，便于复核者重算。",
+  "equivocation_terms": [
+   {
+    "term_zh": "显著",
+    "sense_a": "统计学显著（P<α）",
+    "cue_a": "(统计学(显著|意义)|P\\s*[<=>])",
+    "sense_b": "实际/临床意义显著",
+    "cue_b": "(临床(显著|意义)|实际意义|最小重要差值)"
+   },
+   {
+    "term_zh": "有效",
+    "sense_a": "统计学上有差异",
+    "cue_a": "(统计学(显著|意义)|P\\s*[<=>])",
+    "sense_b": "实际有效（疗效/效益）",
+    "cue_b": "(疗效|临床(有效|获益)|实际(效果|有效))"
+   },
+   {
+    "term_zh": "风险",
+    "sense_a": "相对风险",
+    "cue_a": "(相对风险|RR|风险比|hazard ratio|HR)",
+    "sense_b": "绝对风险",
+    "cue_b": "(绝对风险|每\\s*\\d+\\s*人|绝对差|risk difference)"
+   },
+   {
+    "term_zh": "权重",
+    "sense_a": "统计权重",
+    "cue_a": "(加权|权重系数|weighting)",
+    "sense_b": "重要性权重",
+    "cue_b": "(重要性|优先(级|次序)|排序)"
+   }
+  ],
+  "promise_delivery": {
+   "promise_regex": "(本文(将|拟)?(回答|考察|检验|解决|分析|回答以下)|本研究(的)?(目标|问题|目的)是|提出以下(问题|假设)|this (study|paper) (aims|seeks) to|research questions? (are|were))",
+   "enumerate_regex": "((\\d)\\s*[）)]|（(\\d)）|\\((\\d)\\)|第([一二三四五六七八九十])个)",
+   "delivered_regex": "(结果表明|结果显示|结果显示为|我们发现|结果部分|相应结果|差异有统计学意义|差异无统计学意义|见表\\s*\\d|如表\\s*\\d|results (show|indicate|reveal)|we found)",
+   "note_zh": "只把显式编号的目标/问题计数；未编号时不判冲突，改记 note（避免把文风差异当成缺陷）。"
+  },
+  "citation_grammar": {
+   "bracket_regex": "\\[(\\d{1,3}(?:\\s*[,，\\-–]\\s*\\d{1,3})*)\\]",
+   "author_year_regex": "\\(\\s*([A-Z][A-Za-z\\-]+(?:\\s+(?:et\\s+al\\.?|and\\s+[A-Z][A-Za-z\\-]+))?)\\s*,?\\s*((?:19|20)\\d{2}[a-z]?)\\s*\\)",
+   "reference_head_regex": "(^#{1,6}\\s*(参考文献|References|Bibliography|文献)|^\\s*\\[\\d{1,3}\\]\\s*\\S)",
+   "note_zh": "只核验'标记是否有对应条目'这一可判定事实；不核验被引文献内容（那需要原文）。"
+  },
+  "table_reference": {
+   "reference_regex": "(表\\s*(\\d{1,2})|图\\s*(\\d{1,2})|Table\\s*(\\d{1,2})|Figure\\s*(\\d{1,2})|Fig\\.\\s*(\\d{1,2}))",
+   "caption_regex": "((^|\\n)[\\s>#*\\-|]*\\**(表|图|Table|Figure|Fig\\.)\\s*\\**(\\d{1,2})\\**[\\s:：\\.、]|<!--\\s*(table|figure)\\s*:?\\s*(\\d{1,2})\\s*-->)",
+   "note_zh": "正文引用编号必须有对应标题/图注；无标题但材料为节选时记 note 而非 conflict。"
+  },
+  "significance": {
+   "note_zh": "只用同句或紧邻窗口内的 P 值与显著性表述做一致性复算；α 默认 0.05，容差 p_tolerance。"
+  }
+ },
+ "fallacy_types": [
+  {
+   "fallacy_id": "F01",
+   "name_zh": "证据跳跃（推理链断裂）",
+   "definition_zh": "从前提到结论之间缺少保证（warrant）：即使前提为真，结论也不必然成立。",
+   "detection_zh": "确定性：推理连接词（因此/由此/综上）后紧跟强断言且前句无证据标记（L02）；线索法：结论句无任何数据/引用标记（Z2.1）。",
+   "deterministic_check": "L02",
+   "binds_to": "Z3.1",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F02",
+   "name_zh": "循环论证",
+   "definition_zh": "结论被当作自己的前提，或前提与结论互为证据，导致论证不可独立检验。",
+   "detection_zh": "确定性：相距极近的句子间实词重叠 ≥ circular_overlap_min(0.55) 且中间无独立证据标记；线索法：同句'因为…所以…正是…因为'结构（Z3.5D1）。",
+   "deterministic_check": null,
+   "binds_to": "Z3.5",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F03",
+   "name_zh": "术语歧义（换义）",
+   "definition_zh": "同一术语在同一论证中被赋予两种不可通约的含义，使论证表面成立而实际断裂。",
+   "detection_zh": "确定性：术语含义线索对表；同一术语在不同章节分别命中对立的含义线索（L09）。",
+   "deterministic_check": "L09",
+   "binds_to": "Z3.4",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F04",
+   "name_zh": "范围越界",
+   "definition_zh": "结论的对象/条件/范围超出所报告证据的覆盖范围（样本、设置、时点、体系）。",
+   "detection_zh": "确定性：普适量词与样本内限定证据共现（L04）；宽范围词与窄样本描述共现（L04 第二层线索表）。",
+   "deterministic_check": "L04",
+   "binds_to": "Z3.2",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F05",
+   "name_zh": "相关当因果",
+   "definition_zh": "以只能说明关联的设计与证据支撑因果方向的结论。",
+   "detection_zh": "确定性：观察性设计线索与因果动词共现且无随机化线索（L05）。",
+   "deterministic_check": "L05",
+   "binds_to": "Z3.3",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F06",
+   "name_zh": "选择性引用",
+   "definition_zh": "只引用支持性证据，或不一致证据被系统性省略，导致结论稳健性被高估。",
+   "detection_zh": "确定性：'多项研究一致表明'类普适引用句的相邻引用标记数 < universal_citation_count_min(2)；线索法：全文无任何不一致证据提及（Z2.4P）。",
+   "deterministic_check": "L06",
+   "binds_to": "Z2.4",
+   "default_finding_type": "insufficient_evidence"
+  },
+  {
+   "fallacy_id": "F07",
+   "name_zh": "引用不支持观点（以引用代证据）",
+   "definition_zh": "被引文献本身不支持所引那句话，或把综述/二次引用当作原始证据。",
+   "detection_zh": "确定性：引用标记不可解析（L06）；线索法：转引/综述替代原始证据（Z2.2D2）。若被引文献原文不在材料内，只能记 pending_recheck（不得凭空断言其不支持）。",
+   "deterministic_check": "L06",
+   "binds_to": "Z2.2",
+   "default_finding_type": "norm_violation"
+  },
+  {
+   "fallacy_id": "F08",
+   "name_zh": "隐含假设未说明",
+   "definition_zh": "结论依赖一个未被写出的前提，读者必须自行补足才能接受该结论。",
+   "detection_zh": "线索法：'假定/前提是'句式自述其假设未被说明（Z3.1D2）；链抽取：claim 与 evidence 之间缺 warrant 节点。",
+   "deterministic_check": null,
+   "binds_to": "Z3.1",
+   "default_finding_type": "error"
+  },
+  {
+   "fallacy_id": "F09",
+   "name_zh": "替代解释未排除",
+   "definition_zh": "因果或机制主张未讨论混杂、选择效应、反向因果等竞争解释。",
+   "detection_zh": "确定性：因果动词出现但全文无混杂控制/敏感性分析/替代解释词汇（L05 的补充条件）；线索法：Z3.6P 零命中。",
+   "deterministic_check": "L05",
+   "binds_to": "Z3.6",
+   "default_finding_type": "insufficient_evidence"
+  },
+  {
+   "fallacy_id": "F10",
+   "name_zh": "承诺未交付",
+   "definition_zh": "引言承诺回答的问题/检验的假设在方法与结果中没有对应交付。",
+   "detection_zh": "确定性：引言目标条数与结果交付条数的差额（L08）。",
+   "deterministic_check": "L08",
+   "binds_to": "Z4.1",
+   "default_finding_type": "error"
+  }
+ ],
+ "fallacy_false_positive_guards_zh": "每条 fallacy 都必须在报出前通过三道误判守卫（规则 A11–A13）：（1）声音守卫：只有作者自己的主张（voice=author_claim）才能被当作作者缺陷；转述他人观点、明确标注的假设情形、引文原句一律不得据此判定作者自相矛盾；（2）对照守卫：被对比的两句话若带有对照线索（对照组/相比/一方面…另一方面）且处于同一比较框架内，不构成矛盾，只能作为 advisory；（3）材料守卫：若判定所需的关键文献/原始数据不在材料内，只能记 pending_recheck，不得断言。",
+ "chain": {
+  "note_zh": "论文论证被抽取为链：claim（主张）← warrant（保证/推理规则）← premise（前提）← evidence（证据）。链上任意一环缺失即为逻辑缺陷；每条链的每个节点都带原文定位。",
+  "node_types": [
+   {
+    "node_id": "claim",
+    "name_zh": "主张",
+    "role_zh": "作者要求读者接受的命题（含强度与范围）。",
+    "cues": [
+     "(本文|本研究|我们|作者)(认为|提出|主张|发现|表明|证明|显示|指出|报告)",
+     "(因此|由此|可见|综上)",
+     "(we (argue|propose|show|find|conclude)|therefore|this (study|paper) (shows|argues))"
+    ],
+    "required_downstream": [
+     "warrant",
+     "premise",
+     "evidence"
+    ]
+   },
+   {
+    "node_id": "warrant",
+    "name_zh": "保证（推理规则）",
+    "role_zh": "使从前提到结论的过渡成立的推理规则；缺失即为证据跳跃（F01/F08）。",
+    "cues": [
+     "(依据.{0,12}(原理|理论|模型|机制)|按照.{0,10}(理论|模型)|因为.{0,20}所以|根据.{0,14}(规律|机制)|on the grounds that|by the (principle|mechanism))"
+    ],
+    "required_downstream": [
+     "premise",
+     "evidence"
+    ]
+   },
+   {
+    "node_id": "premise",
+    "name_zh": "前提",
+    "role_zh": "被假定为真、用于推出主张的陈述（含隐含前提）。",
+    "cues": [
+     "(假设|假定|前提是|已知|基于.{0,10}(事实|观察)|给定|suppose|assume|given that)"
+    ],
+    "required_downstream": [
+     "evidence"
+    ]
+   },
+   {
+    "node_id": "evidence",
+    "name_zh": "证据",
+    "role_zh": "来自本文实验或所引文献的可指认观察（数字/统计/图表/引文）。",
+    "cues": [
+     "(\\d+(\\.\\d+)?\\s*%|P\\s*[<=>]\\s*0?\\.\\d+|95%\\s*(CI|置信区间)|表\\s*\\d|图\\s*\\d|Table\\s*\\d|Figure\\s*\\d|\\[\\d{1,3}(,\\s*\\d{1,3})*\\])"
+    ],
+    "required_downstream": []
+   },
+   {
+    "node_id": "qualifier",
+    "name_zh": "限定",
+    "role_zh": "主张的适用范围与强度限制；缺失即范围越界风险（F04）。",
+    "cues": [
+     "(仅限(于)?|限于|在本研究(条件|范围|样本|人群)下?|在该(模型|人群|样本)下|提示|可能|倾向于|within (the )?(scope|limits))"
+    ],
+    "required_downstream": []
+   },
+   {
+    "node_id": "rebuttal",
+    "name_zh": "反驳/替代解释",
+    "role_zh": "对竞争解释、反例或边界条件的处理；缺失即 F09。",
+    "cues": [
+     "(替代解释|另一种解释|竞争假设|混杂|局限性|反例|不排除|alternative explanation|confound|counter-example|limitation)"
+    ],
+    "required_downstream": []
+   }
+  ],
+  "link_rules": [
+   {
+    "link_id": "K1",
+    "from": "claim",
+    "to": "warrant",
+    "rule_zh": "主张必须能指到一条保证；找不到保证句则记 F01（证据跳跃）。",
+    "fallacy": "F01"
+   },
+   {
+    "link_id": "K2",
+    "from": "warrant",
+    "to": "premise",
+    "rule_zh": "保证所依赖的前提必须被写出；若前提只能由读者补足则记 F08（隐含假设）。",
+    "fallacy": "F08"
+   },
+   {
+    "link_id": "K3",
+    "from": "premise",
+    "to": "evidence",
+    "rule_zh": "前提必须有可指认证据；无证据标记的强前提记 F01 或 insufficient_evidence。",
+    "fallacy": "F01"
+   },
+   {
+    "link_id": "K4",
+    "from": "evidence",
+    "to": "claim",
+    "rule_zh": "证据强度必须覆盖主张强度；观察性证据不得支撑因果主张（F05）。",
+    "fallacy": "F05"
+   },
+   {
+    "link_id": "K5",
+    "from": "claim",
+    "to": "qualifier",
+    "rule_zh": "主张必须带限定；缺限定且量词普适则记 F04（范围越界）。",
+    "fallacy": "F04"
+   },
+   {
+    "link_id": "K6",
+    "from": "claim",
+    "to": "rebuttal",
+    "rule_zh": "因果/机制主张必须讨论替代解释；缺失记 F09。",
+    "fallacy": "F09"
+   },
+   {
+    "link_id": "K7",
+    "from": "premise",
+    "to": "claim",
+    "rule_zh": "前提不得与结论互为证据（F02 循环论证）。",
+    "fallacy": "F02"
+   }
+  ],
+  "defect_classes": [
+   "unsupported_leap",
+   "circular_reasoning",
+   "equivocation",
+   "scope_overreach",
+   "correlational_to_causal",
+   "cherry_picked_evidence",
+   "confounding_by_citation",
+   "unstated_assumption",
+   "alternative_not_excluded",
+   "promised_not_delivered"
+  ]
+ },
+ "voice_guard": {
+  "rule_zh": "只有作者自己的主张（author_claim）才可能被判定为作者缺陷。其余声音一律降级：cited_view / quoted_material / assumed_scenario / hypothetical 最多记 advisory，或在需要外部文献时记 pending_recheck（规则 A11）。",
+  "voices": [
+   {
+    "voice_id": "author_claim",
+    "name_zh": "作者主张",
+    "cues": [
+     "(本文|本研究|我们|作者)(认为|提出|主张|发现|表明|证明|显示|指出|报告)",
+     "^(摘要|Abstract|结论|Conclusion)",
+     "(we (argue|propose|show|find|conclude))"
+    ],
+    "cap_finding": null
+   },
+   {
+    "voice_id": "cited_view",
+    "name_zh": "转述他人观点",
+    "cues": [
+     "(前人(研究|工作)|已有(研究|文献)|既有研究|文献(|研究)?(表明|显示|报道|指出)|据.{0,14}报道|正如.{0,14}(指出|所说)|按照.{0,12}(的观点|做法)|previous (studies|work)|prior (work|research)|has been reported|as (noted|argued) by)"
+    ],
+    "cap_finding": "advisory"
+   },
+   {
+    "voice_id": "assumed_scenario",
+    "name_zh": "明确标注的假设情形",
+    "cues": [
+     "(假设|假定|设想|为便于(讨论|说明)|思想实验|假设情形|suppose|hypothetical|assume that)"
+    ],
+    "cap_finding": "advisory"
+   },
+   {
+    "voice_id": "quoted_material",
+    "name_zh": "引文原句",
+    "cues": [
+     "(“[^”]{10,}”)",
+     "(\\\"[^\\\"]{10,}\\\")",
+     "(原文为|quoted from|原文如下)"
+    ],
+    "cap_finding": "advisory"
+   },
+   {
+    "voice_id": "hypothetical",
+    "name_zh": "可能情形推演",
+    "cues": [
+     "(若.{0,16}(成立|发生)|如果.{0,16}(则|就)|在极端情形下|最坏情况|if .{0,20} then)"
+    ],
+    "cap_finding": "advisory"
+   }
+  ]
+ },
+ "contrast_guard": {
+  "rule_zh": "两句看似矛盾的话若都带有对照线索或同处一个显式比较框架，则不构成作者自相矛盾（规则 A12）：顶多记 advisory；确定性对照检查由 L02/L03 处理数值口径，线索检查只用于线索层。",
+  "cues": [
+   "(对照组|与…相比|相比(之下)?|分别|一方面|另一方面|有意(设置|选取)|作为对照|基线|control group|compared with|on the one hand|as a control|baseline)"
+  ],
+  "cap_finding": "advisory"
+ },
+ "misjudgement_table": [
+  {
+   "case_zh": "作者有意设置的对照组/比较组",
+   "wrong_verdict_zh": "当作自相矛盾或'结果不一致'报出",
+   "correct_handling_zh": "对照守卫：识别对照线索 → 不报矛盾；若确有口径混淆，记 advisory 并指明确切句段。",
+   "rule": "A12"
+  },
+  {
+   "case_zh": "明确标注的假设情形/思想实验",
+   "wrong_verdict_zh": "当作作者的实际主张或自相矛盾",
+   "correct_handling_zh": "声音守卫：voice=assumed_scenario → 除非作者在结论中把假设当已证（Z1.4D1），否则不报缺陷。",
+   "rule": "A11"
+  },
+  {
+   "case_zh": "转述他人观点",
+   "wrong_verdict_zh": "当作作者立场并判作者错误",
+   "correct_handling_zh": "声音守卫：voice=cited_view → 顶多 advisory；真正的问题记在引用支持（Z2.2）。",
+   "rule": "A11"
+  },
+  {
+   "case_zh": "被引文献原文不在材料内",
+   "wrong_verdict_zh": "断言'该引用不支持此观点'",
+   "correct_handling_zh": "材料守卫：记 pending_recheck，写明需要哪一篇文献的哪一句；不得断言。",
+   "rule": "A13"
+  },
+  {
+   "case_zh": "作者自述的范围限定与结论强度",
+   "wrong_verdict_zh": "把合规的限定语当作含糊不清报出",
+   "correct_handling_zh": "Z1.2 通过；不要为了提高条数把合规限定当作缺陷。",
+   "rule": "A14"
+  },
+  {
+   "case_zh": "一篇综述/二次文献的转引",
+   "wrong_verdict_zh": "直接判为学术不端",
+   "correct_handling_zh": "本题不做查重与不端判定；只记 norm_violation（转引未给出可定位条目）。",
+   "rule": "A15"
+  },
+  {
+   "case_zh": "语言/表达层面的问题",
+   "wrong_verdict_zh": "写进逻辑审查报告",
+   "correct_handling_zh": "题面明确排除润色与语言优化；不进报告（可放 notes，但不进 findings）。",
+   "rule": "A16"
+  }
+ ],
+ "genre_profiles": [
+  {
+   "profile_id": "empirical_quantitative",
+   "name_zh": "实证研究（量化）",
+   "detect_regex": "(随机(分组|对照)|横断面|队列研究|病例对照|样本量|纳入(标准|排除)|P\\s*[<=>]\\s*0?\\.\\d+|95%\\s*(CI|置信区间)|回归(模型|分析)|randomi[sz]ed|cohort|cross-sectional)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-EQ.1",
+     "title_zh": "效应量与其不确定性是否同段报告",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-EQ.1P1",
+       "regex": "(效应量|OR|RR|HR|β|回归系数|均值差|Cohen)",
+       "note": "报告了效应量"
+      },
+      {
+       "probe_id": "T-EQ.1P2",
+       "regex": "(95%\\s*(CI|置信区间)|置信区间)",
+       "note": "报告了区间"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-EQ.1D1",
+       "regex": "(效应量|OR\\s*=\\s*[\\d.]+)(?![^。；\\n]{0,80}(95%\\s*(CI|置信区间)))",
+       "finding_type": "insufficient_evidence",
+       "note": "效应量未附不确定性区间"
+      }
+     ],
+     "revision_hint": "在每个效应量后同段给出 95% 置信区间，并说明区间是否包含无效值（0 或 1）。"
+    },
+    {
+     "checkpoint_id": "T-EQ.2",
+     "title_zh": "混杂与选择偏倚是否被处理",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-EQ.2P1",
+       "regex": "(混杂|调整(了)?|校正|多因素|倾向性评分|敏感性分析|分层)",
+       "note": "有混杂处理"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-EQ.2D1",
+       "regex": "(未(调整|校正|控制)|没有考虑混杂)",
+       "finding_type": "insufficient_evidence",
+       "note": "自述未处理混杂"
+      }
+     ],
+     "revision_hint": "列出主要混杂并说明调整方式；未测混杂用敏感性分析给出结论稳健性边界。"
+    },
+    {
+     "checkpoint_id": "T-EQ.3",
+     "title_zh": "暴露/干预与结局的时序是否成立",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-EQ.3P1",
+       "regex": "(基线|随访|前瞻|先后|时序|基线(测量|调查))",
+       "note": "交代了时序"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-EQ.3D1",
+       "regex": "(同时(测量|收集)|横断面调查).{0,40}(因果|导致)",
+       "finding_type": "error",
+       "note": "同时点测量支撑因果方向"
+      }
+     ],
+     "revision_hint": "把结论限定为关联，或补时间序列证据说明暴露先于结局。"
+    }
+   ],
+   "note_zh": "适用于以数据估计效应并做统计推断的实证论文。"
+  },
+  {
+   "profile_id": "qualitative",
+   "name_zh": "质性研究",
+   "detect_regex": "(质性|扎根理论|半结构化(访谈|访问)|焦点(小组|组)|编码(过程|分析)|主题分析|受访者|访谈(对象|资料)|qualitative|grounded theory|thematic analysis|interview)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-QL.1",
+     "title_zh": "抽取与主题是否报告了饱和/一致性依据",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-QL.1P1",
+       "regex": "(饱和|信息饱和|编码一致性|Kappa|两位(研究者|编码者)|背靠背编码|cohen)",
+       "note": "报告了饱和或编码一致性"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-QL.1D1",
+       "regex": "(未(报告|说明))(饱和|编码一致性)",
+       "finding_type": "insufficient_evidence",
+       "note": "自述未报告饱和/一致性"
+      }
+     ],
+     "revision_hint": "报告达到主题饱和的依据（新增样本不再产生新主题）或编码一致性系数与计算方式。"
+    },
+    {
+     "checkpoint_id": "T-QL.2",
+     "title_zh": "研究者立场与反身性是否交代",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-QL.2P1",
+       "regex": "(反身性|研究者(立场|背景|预设)|reflexivity|立场声明)",
+       "note": "交代了研究者立场"
+      }
+     ],
+     "defect_probes": [],
+     "revision_hint": "补一段反身性说明：研究者的理论预设与它如何影响编码与主题命名。"
+    }
+   ],
+   "note_zh": "适用于质性资料的收集与主题建构类论文。"
+  },
+  {
+   "profile_id": "systematic_review",
+   "name_zh": "系统综述/荟萃分析",
+   "detect_regex": "(系统(综述|评价|检索)|荟萃分析|元分析|PRISMA|检索式|纳入排除|异质性|I2|漏斗图|systematic review|meta-analysis|heterogeneity)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-SR.1",
+     "title_zh": "检索与纳入排除流程是否可复现",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.1P1",
+       "regex": "(PRISMA|文献筛选流程|检索式|数据库(检索|列表)|纳入排除标准)",
+       "note": "报告了检索流程"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.1D1",
+       "regex": "(未(报告|给出))(检索式|纳入排除标准)",
+       "finding_type": "insufficient_evidence",
+       "note": "自述未报告检索流程"
+      }
+     ],
+     "revision_hint": "补检索式、数据库与时间范围，并给出流程图中的逐级排除计数。"
+    },
+    {
+     "checkpoint_id": "T-SR.2",
+     "title_zh": "异质性与发表偏倚是否处理",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.2P1",
+       "regex": "(异质性|I\\s*2|Q\\s*检验|漏斗图|Egger|发表偏倚|敏感性分析)",
+       "note": "处理了异质性/偏倚"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.2D1",
+       "regex": "((I\\s*2|异质性)[^。；\\n]{0,20}(较高|显著))(?![^。；\\n]{0,60}(亚组|敏感性|随机效应))",
+       "finding_type": "insufficient_evidence",
+       "note": "异质性较高但未做亚组/敏感性分析"
+      }
+     ],
+     "revision_hint": "对高异质性做亚组或元回归并报告结果；用漏斗图/Egger 检验评估发表偏倚，或说明无法评估的原因。"
+    },
+    {
+     "checkpoint_id": "T-SR.3",
+     "title_zh": "证据分级是否正确落到每条结论",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-SR.3P1",
+       "regex": "(GRADE|证据(等级|质量)|推荐强度|certainty of evidence)",
+       "note": "使用了证据分级"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-SR.3D1",
+       "regex": "(证据(等级|质量)).{0,20}(未|没有)区分",
+       "finding_type": "insufficient_evidence",
+       "note": "分级未落到单条结论"
+      }
+     ],
+     "revision_hint": "对每条主要结论给出证据等级与降级理由（偏倚风险/不一致性/间接性/不精确性）。"
+    }
+   ],
+   "note_zh": "适用于系统综述与荟萃分析类论文（含 PRISMA 流程）。"
+  },
+  {
+   "profile_id": "narrative_review",
+   "name_zh": "叙述性综述",
+   "detect_regex": "(综述|研究进展|文献回顾|研究现状|本文回顾|review|overview of|research progress)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-NR.1",
+     "title_zh": "作者推断与文献结论是否被区分",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-NR.1P1",
+       "regex": "(作者(认为|推断|观点)|本文(认为|推断)|我们认为|在此基础上)",
+       "note": "区分了作者推断"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-NR.1D1",
+       "regex": "(已有研究|文献)(普遍|一致)(认为|表明)(?![^。；\\n]{0,60}\\[\\d)",
+       "finding_type": "norm_violation",
+       "note": "以'文献普遍认为'概括而未给出可解析引用"
+      }
+     ],
+     "revision_hint": "把综述中的每个判断标注来源（文献结论 vs 作者推断），作者推断必须有显式措辞。"
+    },
+    {
+     "checkpoint_id": "T-NR.2",
+     "title_zh": "引用覆盖是否均衡（有无相反证据）",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-NR.2P1",
+       "regex": "(相反(的)?(证据|结果)|不一致(的)?(结论|证据)|存在争议|尚未统一)",
+       "note": "提及了相反证据"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-NR.2D1",
+       "regex": "(尚无(一致|定论)|存在争议)(?![^。；\\n]{0,80}(有研究|文献))",
+       "finding_type": "advisory",
+       "note": "自述存在争议但未给出来源"
+      }
+     ],
+     "revision_hint": "为“存在争议”补上对立双方的代表性引用，避免只呈现支持性文献。"
+    }
+   ],
+   "note_zh": "适用于叙述性综述与研究进展类论文。"
+  },
+  {
+   "profile_id": "theoretical_conceptual",
+   "name_zh": "理论/概念论文",
+   "detect_regex": "(理论(框架|模型)|概念(框架|模型)|本文(提出|构建)一个|命题\\s*\\d|假设\\s*H\\d|theoretical framework|conceptual model|we propose a)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-TH.1",
+     "title_zh": "理论前提是否被显式列出",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-TH.1P1",
+       "regex": "(前提|公理|基本假设|本文作如下假设|前提\\s*\\d)",
+       "note": "列出了理论前提"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-TH.1D1",
+       "regex": "(无需(证明|论证)|不言而喻|显而易见)",
+       "finding_type": "advisory",
+       "note": "以'不言而喻'替代前提说明"
+      }
+     ],
+     "revision_hint": "把理论推演依赖的前提逐条编号列出，并说明每条前提的来源或理由。"
+    },
+    {
+     "checkpoint_id": "T-TH.2",
+     "title_zh": "反例与边界条件是否被讨论",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-TH.2P1",
+       "regex": "(反例|边界条件|不适用(于)?|例外(情形)?|适用范围|counter-example|boundary condition)",
+       "note": "讨论了边界与反例"
+      }
+     ],
+     "defect_probes": [],
+     "revision_hint": "补一段边界条件与至少一个反例的处理：说明该理论在哪类对象上会失效。"
+    },
+    {
+     "checkpoint_id": "T-TH.3",
+     "title_zh": "命题是否可检验（给出可观察预测）",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-TH.3P1",
+       "regex": "(可检验|可观察(的)?预测|若.{0,16}则.{0,16}应由|testable|falsifiab)",
+       "note": "给出可检验预测"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-TH.3D1",
+       "regex": "(无法(被)?(检验|证实|证伪))",
+       "finding_type": "advisory",
+       "note": "自述命题不可检验"
+      }
+     ],
+     "revision_hint": "为每条核心命题写出一个可观察预测（若机制成立，则在 X 条件下应观察到 Y）。"
+    }
+   ],
+   "note_zh": "适用于理论/概念建构类论文；统计报告的多数检查点在此不适用。"
+  },
+  {
+   "profile_id": "case_report",
+   "name_zh": "病例报告/个案研究",
+   "detect_regex": "(病例报告|个案(报告|研究)|本例|患者.{0,8}岁|case report|we report a case|a \\d+-year-old)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-CR.1",
+     "title_zh": "单例外推边界是否被声明",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CR.1P1",
+       "regex": "(单例|个案|不能(据此)?外推|代表性有限|仅(供|作)参考)",
+       "note": "声明了外推限制"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CR.1D1",
+       "regex": "(表明该(病|方法|治疗).{0,16}(普遍|一般))",
+       "finding_type": "error",
+       "note": "由单例外推普遍结论"
+      }
+     ],
+     "revision_hint": "明确写出“本例不能外推”，并把结论写成对该例的描述与假设生成。"
+    },
+    {
+     "checkpoint_id": "T-CR.2",
+     "title_zh": "因果归因是否给出替代解释讨论",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-CR.2P1",
+       "regex": "(可能(与|由)|不能排除|替代解释|巧合|自然病程|安慰剂)",
+       "note": "讨论了替代解释"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-CR.2D1",
+       "regex": "(说明该(治疗|干预|药物)(有效|显著)|证实.{0,10}(疗效|因果))",
+       "finding_type": "error",
+       "note": "由个案断言疗效因果"
+      }
+     ],
+     "revision_hint": "为观察到的变化列出至少两个替代解释（自然病程、伴随治疗、测量误差），再说明为何倾向当前解释。"
+    }
+   ],
+   "note_zh": "适用于病例报告与个案类材料。"
+  },
+  {
+   "profile_id": "methods_paper",
+   "name_zh": "方法学论文",
+   "detect_regex": "(本文(提出|介绍|改进)一种(方法|算法|流程)|方法(学|论文)|基准(测试|数据)|与(现有|已有)方法(比较|相比)|benchmark|we propose a method)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-MP.1",
+     "title_zh": "方法的适用条件是否被声明",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MP.1P1",
+       "regex": "(适用(于|条件|范围)|前提条件|假设条件|要求.{0,10}(输入|数据)|limitation of the method)",
+       "note": "声明了适用条件"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MP.1D1",
+       "regex": "(适用于所有|任何数据(集)?(均|都))",
+       "finding_type": "error",
+       "note": "声称方法普遍适用"
+      }
+     ],
+     "revision_hint": "写出方法的输入要求、前提假设与失效条件，并在实验中展示失效边界。"
+    },
+    {
+     "checkpoint_id": "T-MP.2",
+     "title_zh": "比较基线与评价指标是否可比",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MP.2P1",
+       "regex": "(基线|对照方法|baseline|评价指标|指标定义)",
+       "note": "报告了基线与指标"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MP.2D1",
+       "regex": "(与(现有|已有)方法(比较|相比))(?![^。；\\n]{0,80}(基线|baseline|指标))",
+       "finding_type": "insufficient_evidence",
+       "note": "声称与现有方法比较但未给出基线与指标"
+      }
+     ],
+     "revision_hint": "为每个对比给出基线实现与版本、评价指标定义、以及相同的评测协议。"
+    },
+    {
+     "checkpoint_id": "T-MP.3",
+     "title_zh": "结果是否可复现（参数与数据可得性）",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-MP.3P1",
+       "regex": "(参数设置|超参数|代码(开源|可获取)|数据(集)?(公开|可获取)|随机(种子|种子值))",
+       "note": "给出复现要素"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MP.3D1",
+       "regex": "(未(公开|提供))(代码|数据)",
+       "finding_type": "insufficient_evidence",
+       "note": "复现要素未提供"
+      }
+     ],
+     "revision_hint": "公开代码/数据或给出可复现的参数表与随机种子说明。"
+    }
+   ],
+   "note_zh": "适用于方法、算法与流程类论文。"
+  },
+  {
+   "profile_id": "modelling_simulation",
+   "name_zh": "建模与仿真",
+   "detect_regex": "(仿真|模拟(实验|结果)|数值(实验|模拟)|模型(假设|参数)|本模型|求解(器)?|simulation|numerical experiment|governing equation)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-MS.1",
+     "title_zh": "模型假设与验证是否被说明",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.1P1",
+       "regex": "(模型假设|为简化|假设条件|模型验证|校验|标定|calibration|validation)",
+       "note": "说明了模型假设/验证"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.1D1",
+       "regex": "(模型(与|和)真实|完全一致)",
+       "finding_type": "error",
+       "note": "声称模型与真实系统完全一致"
+      }
+     ],
+     "revision_hint": "列出建模假设与简化，并给出验证方案（与观测/实验对比的指标）。"
+    },
+    {
+     "checkpoint_id": "T-MS.2",
+     "title_zh": "参数来源与敏感性是否报告",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.2P1",
+       "regex": "(参数(来源|取值)|敏感性分析|扫描|sensitivity|参数标定)",
+       "note": "报告了参数来源/敏感性"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.2D1",
+       "regex": "(参数(取自|采用)).{0,20}(经验|惯例)(?![^。；\\n]{0,40}(文献|引用|\\[\\d))",
+       "finding_type": "insufficient_evidence",
+       "note": "参数取值无来源"
+      }
+     ],
+     "revision_hint": "为每个关键参数给出取值来源（文献/测量/标定），并报告结论对参数的敏感性。"
+    },
+    {
+     "checkpoint_id": "T-MS.3",
+     "title_zh": "结论与所模拟系统的对应关系是否被限定",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-MS.3P1",
+       "regex": "(在(该|本)模型(中|假设下)|就(仿真|模拟)结果而言|不能直接(外推|对应))",
+       "note": "限定了结论范围"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-MS.3D1",
+       "regex": "(实际(系统|工程)中(将|会))(?![^。；\\n]{0,40}(需|尚需|进一步验证))",
+       "finding_type": "advisory",
+       "note": "由仿真直接外推到真实系统"
+      }
+     ],
+     "revision_hint": "把结论限定在模型假设内，并写明外推到真实系统还需哪些验证。"
+    }
+   ],
+   "note_zh": "适用于建模、仿真与数值实验类材料。"
+  },
+  {
+   "profile_id": "preprint_protocol",
+   "name_zh": "预印本/研究方案",
+   "detect_regex": "(研究方案|试验方案|预注册|尚未(开展|完成)|计划(纳入|开展)|protocol|preregist|pilot study|将(招募|开展))",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-PP.1",
+     "title_zh": "方案与研究问题是否一一对齐",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-PP.1P1",
+       "regex": "(主要(结局|终点)|次要(结局|终点)|研究问题\\s*\\d|primary outcome)",
+       "note": "给出了结局与问题"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-PP.1D1",
+       "regex": "(研究问题|目标)(?![^。；\\n]{0,80}(主要(结局|终点)|研究问题\\s*\\d))",
+       "finding_type": "insufficient_evidence",
+       "note": "研究问题未落到具体结局"
+      }
+     ],
+     "revision_hint": "把每个研究问题映射到一个可测量的主要/次要结局，并写明测量时点。"
+    },
+    {
+     "checkpoint_id": "T-PP.2",
+     "title_zh": "预定分析计划与样本量依据是否给出",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-PP.2P1",
+       "regex": "(统计分析计划|样本量(估算|计算)|把握度|power|效应量假设)",
+       "note": "给出了分析计划/样本量"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-PP.2D1",
+       "regex": "(样本量(?![^。；\\n]{0,60}(估算|计算|依据|把握度)))",
+       "finding_type": "insufficient_evidence",
+       "note": "样本量无估算依据"
+      }
+     ],
+     "revision_hint": "给出样本量估算的效应量来源、α、把握度与脱落率假设，以及预定的分析模型。"
+    },
+    {
+     "checkpoint_id": "T-PP.3",
+     "title_zh": "方案中无结果的表述是否被避免",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-PP.3P1",
+       "regex": "(尚未完成|尚未开展|预计|计划|will be (collected|analyzed))",
+       "note": "使用未来时态表述"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-PP.3D1",
+       "regex": "(结果表明|结果显示)(?![^。；\\n]{0,20}(尚未|计划|预计))",
+       "finding_type": "error",
+       "note": "方案中已写出结果结论"
+      }
+     ],
+     "revision_hint": "方案阶段不写结果句；统一使用未来时态并标注预计完成时间。"
+    }
+   ],
+   "note_zh": "适用于预印本与研究方案：结果章节尚未存在，相关检查点不适用。"
+  },
+  {
+   "profile_id": "other",
+   "name_zh": "其他/未能归类",
+   "detect_regex": "(\\S)",
+   "checkpoints": [
+    {
+     "checkpoint_id": "T-OT.1",
+     "title_zh": "一般论证链完整性",
+     "criticality": "critical",
+     "positive_probes": [
+      {
+       "probe_id": "T-OT.1P1",
+       "regex": "(因此|由此|综上|可见)",
+       "note": "存在推理连接词"
+      },
+      {
+       "probe_id": "T-OT.1P2",
+       "regex": "(\\d+(\\.\\d+)?\\s*%|P\\s*[<=>]\\s*0?\\.\\d+|表\\s*\\d|图\\s*\\d|\\[\\d{1,3}\\])",
+       "note": "存在证据标记"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-OT.1D1",
+       "regex": "(因此|由此|综上)[^。；\\n]{0,50}(证明|说明)[^。；\\n]{0,30}(所有|全部|必然)",
+       "finding_type": "error",
+       "note": "推理连接词处跳到普适强断言"
+      }
+     ],
+     "revision_hint": "按 claim—warrant—premise—evidence 四段补齐被省略的一环，并给出定位。"
+    },
+    {
+     "checkpoint_id": "T-OT.2",
+     "title_zh": "体裁未识别时的边界声明",
+     "criticality": "standard",
+     "positive_probes": [
+      {
+       "probe_id": "T-OT.2P1",
+       "regex": "(本文(属于|是)|本文为|本文可归为|this (paper|study) is a)",
+       "note": "声明了文本类型"
+      },
+      {
+       "probe_id": "T-OT.2P2",
+       "regex": "(不(属于|是).{0,10}(实证|综述|病例))",
+       "note": "排除了其他类型"
+      }
+     ],
+     "defect_probes": [
+      {
+       "probe_id": "T-OT.2D1",
+       "regex": "(本文(是|属于)).{0,6}(论文|研究)(?![^。；\\n]{0,30}(类型|设计|方法))",
+       "finding_type": "advisory",
+       "note": "类型声明过泛，未说明研究类型"
+      }
+     ],
+     "revision_hint": "在引言末明确写出文本类型（实证/综述/理论/病例/方案），以便适用性检查点可判定。"
+    }
+   ],
+   "note_zh": "未匹配到任何体裁剖面时使用；体裁特有检查点无法应用，只执行通用检查点。"
+  }
+ ],
+ "genre_applicability": {
+  "rule_zh": "按体裁剖面把方法论/统计口径上不适用（或材料结构上不存在）的核心检查点移出分母（记 not_applicable，不计入 coverage），由该剖面的体裁特有检查点覆盖同一关切（规则 A10）。这避免把'理论论文没有统计方法'误判为缺陷。",
+  "profiles": {
+   "empirical_quantitative": {
+    "not_applicable": []
+   },
+   "qualitative": {
+    "not_applicable": [
+     "Z2.3",
+     "Z3.7",
+     "Z4.3"
+    ]
+   },
+   "systematic_review": {
+    "not_applicable": [
+     "Z3.6"
+    ]
+   },
+   "narrative_review": {
+    "not_applicable": [
+     "Z2.3",
+     "Z3.7",
+     "Z4.3"
+    ]
+   },
+   "theoretical_conceptual": {
+    "not_applicable": [
+     "Z2.3",
+     "Z3.7",
+     "Z4.3",
+     "Z4.5"
+    ]
+   },
+   "case_report": {
+    "not_applicable": [
+     "Z2.3",
+     "Z2.5",
+     "Z3.7",
+     "Z4.3"
+    ]
+   },
+   "methods_paper": {
+    "not_applicable": []
+   },
+   "modelling_simulation": {
+    "not_applicable": []
+   },
+   "preprint_protocol": {
+    "not_applicable": [
+     "Z2.1",
+     "Z2.3",
+     "Z3.7",
+     "Z4.3"
+    ]
+   },
+   "other": {
+    "not_applicable": []
+   }
+  },
+  "covered_by": {
+   "qualitative": {
+    "Z2.3": [
+     "T-QL.1",
+     "T-QL.2"
+    ],
+    "Z3.7": [
+     "T-QL.1"
+    ],
+    "Z4.3": [
+     "T-QL.1"
+    ]
+   },
+   "systematic_review": {
+    "Z3.6": [
+     "T-SR.2"
+    ]
+   },
+   "narrative_review": {
+    "Z2.3": [
+     "T-NR.2"
+    ],
+    "Z3.7": [
+     "T-NR.2"
+    ],
+    "Z4.3": [
+     "T-NR.2"
+    ]
+   },
+   "theoretical_conceptual": {
+    "Z2.3": [
+     "T-TH.3"
+    ],
+    "Z3.7": [
+     "T-TH.3"
+    ],
+    "Z4.3": [
+     "T-TH.3"
+    ],
+    "Z4.5": [
+     "T-TH.2"
+    ]
+   },
+   "case_report": {
+    "Z2.3": [
+     "T-CR.2"
+    ],
+    "Z2.5": [
+     "T-CR.2"
+    ],
+    "Z3.7": [
+     "T-CR.2"
+    ],
+    "Z4.3": [
+     "T-CR.1"
+    ]
+   },
+   "preprint_protocol": {
+    "Z2.1": [
+     "T-PP.1"
+    ],
+    "Z2.3": [
+     "T-PP.2"
+    ],
+    "Z3.7": [
+     "T-PP.2"
+    ],
+    "Z4.3": [
+     "T-PP.2"
+    ]
+   }
+  }
+ },
+ "grades": {
+  "review_completeness": {
+   "definition": "coverage = 可判定条目 /（可判定 + 待复核 + 未检查）；not_applicable 离开分母（本审查自身的完备度，与稿件好坏无关）",
+   "dimension_coverage_floor": 0.5,
+   "overall_coverage_min": 0.5,
+   "insufficient_coverage_grade": "insufficient_evidence",
+   "verdict_note": "verdict_for_the_review 只有 clean / review 两种；review 是复查提示，绝不是拒答，也不是对稿件的判定。"
+  },
+  "manuscript_verdict": {
+   "rule": "coverage < overall_coverage_min → insufficient_evidence；存在 S1 → unsound；存在 S2 → major_revision；只有 S3/S4 → minor_revision；无 finding → no_findings",
+   "levels": [
+    "no_findings",
+    "minor_revision",
+    "major_revision",
+    "unsound",
+    "insufficient_evidence"
+   ],
+   "note": "manuscript_verdict 只由推导出的严重度计数与 coverage 决定，与'报出多少条意见'无关；这同时遏制'一律重大缺陷'与'把硬伤写成建议'两种失效。"
+  },
+  "finding_index_zh": "finding_index = Σ severity_weight（S1=8, S2=4, S3=2, S4=1），公开给出以便横向比较。"
+ },
+ "rules": [
+  {
+   "rule_id": "A01",
+   "rule_zh": "只以 /input/case.json、task.md 与它们指名的材料为事实依据；读真实文件，绝不按文件名或标签假设内容。"
+  },
+  {
+   "rule_id": "A02",
+   "rule_zh": "'原文未报告'是 insufficient_evidence，不是 error；不替作者补造结论，也不替作者认错。"
+  },
+  {
+   "rule_id": "A03",
+   "rule_zh": "严重度只能由 severity_matrix[finding_type][criticality] 推导；任何自由设定严重度的行都不合法。"
+  },
+  {
+   "rule_id": "A04",
+   "rule_zh": "每条判断必须带 locator 与 verbatim quote，且 quote 必须是材料文件的真实切片。"
+  },
+  {
+   "rule_id": "A05",
+   "rule_zh": "片段校验为 not_found / misplaced 时，该行封顶为 pending_recheck 并写明原因。"
+  },
+  {
+   "rule_id": "A06",
+   "rule_zh": "材料被声明但未提供或不可解析 → not_checked（材料问题），与 insufficient_evidence（作者未报告）严格区分。"
+  },
+  {
+   "rule_id": "A07",
+   "rule_zh": "数字/量词无法解析时记 unverifiable 并弃权；绝不把解析失败当作 conflict。"
+  },
+  {
+   "rule_id": "A08",
+   "rule_zh": "同一输入重复运行必须产出逐字节一致的结果（确定性由 self_test 与 resource_guard 验证）。"
+  },
+  {
+   "rule_id": "A09",
+   "rule_zh": "材料缺失会把运行状态升级为 partial，并在 uncertainty 中列出影响；绝不推断其内容。"
+  },
+  {
+   "rule_id": "A10",
+   "rule_zh": "不适用条目离开分母并写明由哪个体裁特有检查点覆盖；不把'不适用'当成'通过'。"
+  },
+  {
+   "rule_id": "A11",
+   "rule_zh": "声音守卫：只有 author_claim 可被判为作者缺陷；cited_view / quoted_material / assumed_scenario / hypothetical 最多 advisory。"
+  },
+  {
+   "rule_id": "A12",
+   "rule_zh": "对照守卫：带对照线索的显式比较不构成自相矛盾；只能记 advisory，并指明确切句段。"
+  },
+  {
+   "rule_id": "A13",
+   "rule_zh": "材料守卫：判定所需的关键文献/原始数据不在材料内时记 pending_recheck，并写明需要哪一篇的哪一句。"
+  },
+  {
+   "rule_id": "A14",
+   "rule_zh": "合规的范围限定不得当作缺陷；不以条数论质量（finding_index 与 severity 分布才是可比量）。"
+  },
+  {
+   "rule_id": "A15",
+   "rule_zh": "本题不做查重与学术不端判定；转引问题只记 norm_violation（无可用定位条目）。"
+  },
+  {
+   "rule_id": "A16",
+   "rule_zh": "不做文字润色、翻译、投稿策略与期刊选择；语言类意见不进 findings（可放 notes）。"
+  },
+  {
+   "rule_id": "A17",
+   "rule_zh": "线索探针是关键字/正则法且限中英文：零命中不等于通过，只支撑 insufficient_evidence 或 pending，并把 coverage 公开。"
+  },
+  {
+   "rule_id": "A18",
+   "rule_zh": "同一主张有两个来源时，只有严重度更高且可提升时才取代原行；否则并列写为 alternatives，绝不静默覆盖。"
+  }
+ ],
+ "self_check": [
+  {
+   "step_zh": "安装自检（< 1 s）",
+   "command": "python3 /skills/weekly-skill/scripts/precheck.py"
+  },
+  {
+   "step_zh": "构建审查账本与 result.json",
+   "command": "python3 /skills/weekly-skill/scripts/argument_ledger.py --case /input/case.json --out /app/work/review.json --markdown /app/work/review.md --result /app/output/result.json"
+  },
+  {
+   "step_zh": "确定性检查（量词/因果/引用/承诺/术语）",
+   "command": "python3 /skills/weekly-skill/scripts/argument_audit.py --text /app/work/material.md --json"
+  },
+  {
+   "step_zh": "论证链抽取",
+   "command": "python3 /skills/weekly-skill/scripts/chain_extract.py --text /app/work/material.md --json"
+  },
+  {
+   "step_zh": "片段位置复检",
+   "command": "python3 /skills/weekly-skill/scripts/evidence_check.py --document /app/work/material.md --quote \"…\" --locator \"§结果\""
+  },
+  {
+   "step_zh": "回读结果本身",
+   "command": "python3 /skills/weekly-skill/scripts/result_check.py --result /app/output/result.json --ledger /app/work/review.json --case /input/case.json --report /app/work/readback.json"
+  },
+  {
+   "step_zh": "全量自检与资源守卫",
+   "command": "python3 /skills/weekly-skill/scripts/self_test.py && python3 /skills/weekly-skill/scripts/resource_guard.py"
+  }
+ ],
+ "package_hygiene": {
+  "max_files": 50,
+  "max_file_bytes": 500000,
+  "max_total_bytes": 2000000,
+  "forbidden_suffixes": [
+   ".jsonl",
+   ".ndjson",
+   ".sha256"
+  ],
+  "symlinks": "none",
+  "encoding": "utf-8",
+  "note_zh": "平台预检会拒绝上述资源类型；本包不落盘任何 .jsonl/.ndjson/.sha256，也不含 __pycache__ 与符号链接。"
+ },
+ "budget": {
+  "budget_max_model_requests_per_case": 64,
+  "budget_max_case_seconds": 900,
+  "budget_max_response_tokens": 16384,
+  "note_zh": "平台公开预算；本包脚本单次运行总计 < 1 秒（见 resource_guard）。"
+ },
+ "output_rows": [
+  {
+   "row": "审查报告",
+   "field": "result.review_report",
+   "requirement_zh": "逐条问题、位置、严重度和修改建议；完成标准：覆盖题目要求的检查项"
+  },
+  {
+   "row": "依据与边界",
+   "field": "result.evidence_and_boundaries",
+   "requirement_zh": "稿件原文、引用/数据/方法证据及待复核项；完成标准：区分错误、证据不足和建议"
+  },
+  {
+   "row": "结果状态",
+   "field": "result.run_status",
+   "requirement_zh": "通过、问题、待复核和未检查项；完成标准：不凭空补齐缺失信息"
+  }
+ ],
+ "limits_zh": [
+  "探针是关键字/正则法且限中英文：非常规措辞会让该行弃权——弃权是诚实输出，可见于 coverage 与复核队列。",
+  "确定性检查只使用可解析字面量；解析失败记 unverifiable，不做猜测。",
+  "被引文献原文不在材料内时，无法核验引用是否支持观点，只能记 pending_recheck。",
+  "量表不是'论文科学质量分'：它报告这份材料主张了什么、证据在哪里、哪些无法判定；刻意不是同行评审的替代品。"
+ ],
+ "detected_at_build_zh": "本文件由 build_policy.py 生成；包内只以生成的 JSON 为准。"
+}

@@ -1,0 +1,9 @@
+{
+  "case_id": "EX02",
+  "title": "作者自编合成示例：远程康复方案（仅摘要 + 声明缺失的全文）",
+  "task": "对给定材料做论文逻辑与论证审查；材料不足时必须记待复核/未检查，不凭空补齐。",
+  "materials": ["materials/abstract.md", "materials/protocol-fulltext.md"],
+  "document_depth": "abstract_only",
+  "output_contract": {"required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"]},
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC EXAMPLE — 不是组织方固定案例，也不是官方答案。"
+}

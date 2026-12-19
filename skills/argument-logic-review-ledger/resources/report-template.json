@@ -1,0 +1,135 @@
+{
+  "_template": "argument-logic-review-ledger/v1",
+  "_note_zh": "result.json 的字段模板与填写规则。字段名以案例自己的 output_contract 为准：ledger 会先产出下面这份实质账本，再逐字段映射；无法映射的必需字段写入 contract_conformance.missing，绝不为了填字段编造科学内容。",
+  "case_id": "<案例的 case_id，必须与 /input/case.json 完全一致>",
+  "status": "success | partial | unable_to_determine | failed",
+  "_status_rule_zh": "partial 只表示运行性问题（材料缺失/不可读、契约字段无法映射）；判定上的不确定留在 uncertainties，不因此降级整次运行。",
+  "result": {
+    "summary": "<一段话：跑了几条检查点、四类状态计数、稿件判定、覆盖度>",
+    "review_report": {
+      "_row_requirement_zh": "题面输出表第 1 行：逐条问题、位置、严重度和修改建议；覆盖题目要求的检查项。",
+      "rows": [
+        {
+          "item_id": "Z3.2 | T-EQ.2 | Z4.3.L12（确定性行用 <检查点>.<Lxx>）",
+          "dimension": "Z1 | Z2 | Z3 | Z4 | Z5 | T",
+          "audit_surface": "fact | citation | method | statistics | argument | norm",
+          "criticality": "critical | standard",
+          "checkpoint_zh": "<检查点标题>",
+          "judgement": "checked_pass | error | insufficient_evidence | norm_violation | advisory | pending_recheck | not_checked | not_applicable",
+          "status": "pass | problem | pending_recheck | not_checked | not_applicable",
+          "finding_type": "none | error | insufficient_evidence | norm_violation | advisory | pending_recheck",
+          "severity": "S1 | S2 | S3 | S4 | none",
+          "severity_confirmed": true,
+          "escalated_from": "<仅升级行：升级前的 S 档，与 escalation_rule 一起出现>",
+          "reason_zh": "<为什么这样判：命中的探针/确定性检查，或缺失的材料>",
+          "basis": {
+            "field": "<探针 id 或 <检查>@<位置>>",
+            "offending_value": "<原文 offending 片段/观测值>",
+            "limit": "<阈值键=值，或材料深度限制>"
+          },
+          "revision_suggestion": "<可执行：补什么证据 / 改哪一句 / 把哪个结论强度降到什么措辞>",
+          "locator": "p.N §章节",
+          "evidence": [
+            {
+              "quote": "<material 文件里的 verbatim 切片>",
+              "locator": "p.N §章节",
+              "evidence_tier": 1,
+              "voice": "author_claim | cited_view | assumed_scenario | quoted_material | hypothetical",
+              "probe_id": "Z3.2D1 | deterministic:L12 | agent:Z3.1",
+              "quote_check": {
+                "status": "verified | misplaced | not_found | unverifiable",
+                "reason": "<misplaced/not_found 时必须写原因>"
+              }
+            }
+          ],
+          "finding_source": "probe | deterministic_recompute | agent_finding | material_depth | scope_declaration",
+          "abstain": false,
+          "abstain_reason": "<pending_recheck/not_checked 必填>",
+          "recheck_reason": "<pending_recheck 必填>",
+          "absence_check": {
+            "_only_for": "insufficient_evidence",
+            "probes_searched": ["<该检查点执行过且零命中的探针 id>"],
+            "probe_hits": 0,
+            "note_zh": "'原文未报告'这一判断本身可复核：探针清单 + 零命中。"
+          }
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "C1",
+          "text": "<作者主张的原文句子>",
+          "locator": "§摘要",
+          "voice": "author_claim | cited_view | assumed_scenario | quoted_material | hypothetical",
+          "missing_links": ["warrant", "evidence"]
+        }
+      ],
+      "claim_count": 0,
+      "row_count": 0,
+      "dimensions": ["5 个维度的定义（来自 policy）"],
+      "audit_surfaces": ["6 类审查面的定义（来自 policy）"],
+      "genre_profile": {"profile_id": "empirical_quantitative", "name_zh": "实证研究（量化）", "confidence": "declared | inferred | provisional"},
+      "applicability": {"not_applicable_by_profile": [], "covered_by": {}, "declared_out_of_scope": []},
+      "fallacy_vocabulary": [{"fallacy_id": "F05", "name_zh": "相关当因果", "binds_to": "Z3.3", "deterministic_check": "L05"}],
+      "note_zh": "逐条问题：位置、缺陷类型、严重度、依据与修改建议。"
+    },
+    "evidence_and_boundaries": {
+      "_row_requirement_zh": "题面输出表第 2 行：稿件原文、引用/数据/方法证据及待复核项；区分错误、证据不足和建议。",
+      "boundary_kinds": {
+        "error": {"zh": "有正向证据的可判定错误", "count": 0},
+        "insufficient_evidence": {"zh": "作者未报告（证据不足）", "count": 0},
+        "norm_violation": {"zh": "规范问题（有证据）", "count": 0},
+        "advisory": {"zh": "建议性意见", "count": 0},
+        "pending_recheck": {"zh": "待复核（材料不足以确认）", "count": 0},
+        "not_checked": {"zh": "未检查（材料未提供或不可解析）", "count": 0},
+        "not_applicable": {"zh": "不适用（题目声明超出范围/体裁不适用）", "count": 0}
+      },
+      "material_depth": "full_text | abstract_only | metadata_only | unreadable",
+      "material_notes": ["<材料缺失/不可解析/乱码等运行性说明>"],
+      "pending_recheck": [{"item_id": "Z4.2", "locator": "§摘要", "quote": "<片段>", "severity_if_confirmed": "S2", "reason_zh": "<为什么不足以判定>"}],
+      "not_checked": [{"item_id": "Z3.1", "reason_zh": "<材料问题，不是作者问题>"}],
+      "not_applicable": ["Z2.3"],
+      "quote_verification": {"verified": 0, "misplaced": 0, "not_found": 0, "unverifiable": 0},
+      "misjudgement_guards_applied": [{"item_id": "Z3.3", "guard": ["声音守卫(A11)：该句为 cited_view → 降级为 advisory。"]}],
+      "note_zh": "本条区分'错误 / 证据不足 / 规范问题 / 建议'与'待复核 / 未检查 / 不适用'；每条判断都带 locator、verbatim quote 与其校验结果。"
+    },
+    "run_status": {
+      "_row_requirement_zh": "题面输出表第 3 行：通过、问题、待复核和未检查项；不凭空补齐缺失信息。",
+      "passed": 0,
+      "problems": 0,
+      "pending_recheck": 0,
+      "not_checked": 0,
+      "not_applicable": 0,
+      "total_rows": 0,
+      "by_severity": {"S1": 0, "S2": 0, "S3": 0, "S4": 0, "none": 0}
+    },
+    "review_completeness": {"coverage": 0.0, "grade": "sufficient | insufficient_evidence"},
+    "manuscript_verdict": {"verdict": "no_findings | minor_revision | major_revision | unsound | insufficient_evidence", "severity_counts": {}, "finding_index": 0},
+    "grades": {"review_completeness": {}, "manuscript_verdict": {}, "severity_derivation": {}, "pending_high_weight": [], "verdict_for_the_review": "clean | review"},
+    "deterministic_audit": {"rows": [{"check_id": "L01", "kind": "percent_of_count", "status": "consistent | conflict | note | unverifiable", "observed": {}, "recomputed": {}, "limit_key": "pct_tolerance_pp", "limit": 0.55, "locator": "§结果"}], "summary": {}},
+    "manual_review": {"queue": ["U001"], "pending_high_weight": [], "note_zh": "人工复核入口：逐条 uncertainty 可改判；改判沉淀为量表修订建议（A18）。"}
+  },
+  "evidence": {
+    "source_register": [{"source_id": "S1", "path": "materials/paper-fulltext.md", "role": "document", "kind": "md", "exists": true, "chars": 0, "extraction": "native", "sha256": "<材料文件哈希>", "bytes": 0}],
+    "locator_index": {},
+    "deterministic_audit": {"rows": [], "summary": {}, "binding": {}},
+    "argument_chains": {"summary": {"chain_count": 0, "voices": {}, "node_counts": {}}, "node_types": [], "link_rules": [], "chains": [], "circular_pairs": []},
+    "misjudgement_table": [],
+    "rubric": {"policy_version": "1.0.0", "policy_sha256": "<policy 哈希>", "item_ids": [], "genre_checkpoints": {}},
+    "method": "source-bound, checklist-driven argument/logic review ledger with deterministic quantifier/citation/promise recomputation and chain extraction",
+    "artifacts": ["review.md"]
+  },
+  "uncertainties": [
+    {"uncertainty_id": "U001", "scope": "Z4.2", "reason": "<原因>", "impact": "<对判定的影响>", "resolution": "<需要补什么证据/动作>"}
+  ],
+  "changes": [
+    {"artifact": "result.json", "action": "created", "description": "按案例 output_contract 映射的结果"},
+    {"artifact": "review.md", "action": "created", "description": "人类可读审查单"}
+  ],
+  "contract_conformance": {
+    "required_fields": ["<案例 output_contract 要求的字段>"],
+    "mapped_fields": ["<成功映射的字段>"],
+    "missing": ["<无法映射的必需字段，已如实披露>"],
+    "_note_zh": "为填字段而编造科学内容是禁止的；无法映射就写进 missing 并升级运行状态为 partial。"
+  },
+  "notes": ["<运行性说明：材料缺失、spec 未知检查点、体裁推断等>"]
+}

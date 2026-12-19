@@ -1,0 +1,8 @@
+{
+  "case_id": "EX01",
+  "title": "作者自编合成示例：睡眠与代谢风险（横断面）",
+  "task": "对给定材料做论文逻辑与论证审查，逐条给出位置、缺陷类型、严重度、依据与修改建议。",
+  "materials": ["materials/paper-fulltext.md"],
+  "output_contract": {"required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"]},
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC EXAMPLE — 不是组织方固定案例，也不是官方答案。"
+}

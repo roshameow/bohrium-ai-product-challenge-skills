@@ -1,0 +1,44 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE ONLY — this is an author-written base-agent-style arm for the same input, kept so the A/B in evidence/ is reproducible. It is not a platform score, not an official case result and not an official whiteboard.",
+  "arm": "baseline (base agent style, no Skill loaded)",
+  "case_id": "EX01",
+  "summary": "本文结构完整，论证较为充分，但存在若干需要改进的问题。",
+  "findings": [
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "摘要",
+      "comment": "摘要中的结论表述过强，建议适当弱化，增加限定条件。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "结果",
+      "comment": "统计结果与结论之间存在不一致，建议补充统计分析并统一口径。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "讨论",
+      "comment": "讨论部分对因果关系的表述偏强，建议补充论证、加强逻辑。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "方法",
+      "comment": "研究方法的设计与结论之间的匹配度需要进一步说明。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "结论",
+      "comment": "结论段的建议缺乏充分依据，建议进一步补充证据。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "参考文献",
+      "comment": "参考文献格式需要按期刊要求进一步规范。"
+    }
+  ]
+}

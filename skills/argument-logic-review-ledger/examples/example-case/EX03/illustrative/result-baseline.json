@@ -1,0 +1,26 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE ONLY — this is an author-written base-agent-style arm for the same input, kept so the A/B in evidence/ is reproducible. It is not a platform score, not an official case result and not an official whiteboard.",
+  "arm": "baseline (base agent style, no Skill loaded)",
+  "case_id": "EX03",
+  "summary": "本文理论框架清晰，论证较为完整，个别处需要补充。",
+  "findings": [
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "理论框架",
+      "comment": "命题之间的逻辑关系需要更清楚地说明。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "讨论",
+      "comment": "建议补充实证验证，理论框架目前缺乏检验。"
+    },
+    {
+      "problem_type": "suggestion",
+      "severity": "中",
+      "locator": "摘要",
+      "comment": "摘要中的表述过于绝对，建议弱化。"
+    }
+  ]
+}
