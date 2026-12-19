@@ -1,0 +1,16 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — invented query records.",
+  "declared_scope": {"databases": ["crossref", "europepmc", "publisher site"], "date_range": "2000-01-01 to 2025-12-31"},
+  "queries": [
+    {"query_id": "Q1", "source": "crossref", "field_tags": ["title", "abstract"],
+     "syntax": "(\"night-time blood pressure variability\") AND (\"randomised\" OR \"randomized\")",
+     "executed": true, "results_pointer": "metadata-records.json#R1"},
+    {"query_id": "Q2", "source": "europepmc", "field_tags": ["title", "abstract"],
+     "syntax": "TITLE_ABS:\"blood pressure variability\" AND TITLE_ABS:\"prognosis\"",
+     "executed": true, "results_pointer": "metadata-records.json#R2"},
+    {"query_id": "Q3", "source": "publisher", "field_tags": ["fulltext"],
+     "syntax": "site:synthetic-hypertension.example intensive lowering ambulatory variability",
+     "executed": false, "results_pointer": null,
+     "note": "未执行：本轮仅使用离线材料，未执行一律不作为结果报告。"}
+  ]
+}

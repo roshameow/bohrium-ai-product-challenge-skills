@@ -1,0 +1,1461 @@
+{
+  "schema": "research-quality-appraisal-policy/v1",
+  "version": "1.0.0",
+  "skill_name": "research-quality-appraisal-ledger",
+  "single_source_of_constants": true,
+  "published_where": [
+    "resources/appraisal-policy.json (this file)",
+    "SKILL.md section 'Published constants (no hidden thresholds)'",
+    "resources/appraisal-protocol.md section 9"
+  ],
+  "purpose_zh": "把一篇文献的研究质量评价拆成『维度—判断—证据—等级』可复核账本：量表驱动、证据锚定到原文可定位片段、分级阈值公开、缺证据显式弃权（ABSTAIN 是评分输出，不是拒答）。",
+  "not_for": [
+    "同行评审代替",
+    "临床/政策决策",
+    "研究结论对错的最终裁定",
+    "事实核查（走 citation-fact-checking 类技能）",
+    "覆盖全部研究设计与全部学科"
+  ],
+  "judgement_levels": {
+    "met": {
+      "zh": "满足",
+      "credit": 1.0,
+      "meaning": "所需证据在该文献中报告，且证据层级达到 met_tier_max"
+    },
+    "partially_met": {
+      "zh": "部分满足",
+      "credit": 0.5,
+      "meaning": "报告了但只达较低证据层级、或只覆盖部分构念、或证据位置存疑"
+    },
+    "not_met": {
+      "zh": "不满足",
+      "credit": 0.0,
+      "meaning": "只有正向反驳证据（negative probe 命中）才可判 not_met"
+    },
+    "unclear": {
+      "zh": "报告不足无法判断",
+      "credit": null,
+      "meaning": "有片段但层级过低/位置无法确认，进入 ABSTAIN"
+    },
+    "not_reported": {
+      "zh": "原文未报告",
+      "credit": null,
+      "meaning": "所需证据类别在本次材料中缺失，进入 ABSTAIN"
+    },
+    "not_applicable": {
+      "zh": "该文献类型不适用",
+      "credit": null,
+      "meaning": "该检查点不适用于本设计，不计入分母"
+    }
+  },
+  "judgement_notes": {
+    "abstain_levels": [
+      "unclear",
+      "not_reported"
+    ],
+    "abstain_is_output": "ABSTAIN 是评分输出之一，不是拒答：条目照常出现在账本里，带 evidence=[] 与 abstain_reason，并进入 uncertainty 与人工复核队列。",
+    "no_invention": "未报告的条目绝不允许补一个看起来合理的判断；只能 not_reported + abstain。"
+  },
+  "bias_levels": {
+    "明确存在": {
+      "risk_level": "high",
+      "rule": "negative probe 命中，且证据层级 <= met_tier_max"
+    },
+    "可能存在": {
+      "risk_level": "moderate",
+      "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+    },
+    "未见迹象": {
+      "risk_level": "low",
+      "rule": "该偏倚领域所需控制描述齐备（met）"
+    },
+    "证据不足": {
+      "risk_level": "unclear",
+      "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+    }
+  },
+  "evidence_tiers": {
+    "1": {
+      "key": "fulltext_table_figure",
+      "zh": "全文表格/图/附录中的数据",
+      "rank": 1
+    },
+    "2": {
+      "key": "fulltext_body",
+      "zh": "全文正文句子（方法/结果/讨论）",
+      "rank": 2
+    },
+    "3": {
+      "key": "abstract",
+      "zh": "摘要",
+      "rank": 3
+    },
+    "4": {
+      "key": "metadata_registry",
+      "zh": "题录/注册库（Crossref / EuropePMC / 注册平台）",
+      "rank": 4
+    },
+    "5": {
+      "key": "supplement_reference",
+      "zh": "补充材料引用（只能支撑完整性，不能支撑数字判断）",
+      "rank": 5
+    }
+  },
+  "evidence_priority_rule": "数字与效应量优先取 tier 1；设计/流程优先取 tier 2；tier 3 只能支撑粗粒度判断；tier 4/5 不能单独支撑 met。",
+  "dimensions": [
+    {
+      "dimension_id": "D1",
+      "name_zh": "研究设计",
+      "name_en": "Study design",
+      "items": [
+        "D1.1",
+        "D1.2",
+        "D1.3",
+        "D1.4"
+      ],
+      "weight": 1.0
+    },
+    {
+      "dimension_id": "D2",
+      "name_zh": "证据充分性",
+      "name_en": "Evidence sufficiency",
+      "items": [
+        "D2.1",
+        "D2.2",
+        "D2.3",
+        "D2.4"
+      ],
+      "weight": 1.0
+    },
+    {
+      "dimension_id": "D3",
+      "name_zh": "偏倚风险",
+      "name_en": "Risk of bias",
+      "items": [
+        "D3.1",
+        "D3.2",
+        "D3.3",
+        "D3.4"
+      ],
+      "weight": 1.0
+    },
+    {
+      "dimension_id": "D4",
+      "name_zh": "报告完整性",
+      "name_en": "Reporting completeness",
+      "items": [
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4"
+      ],
+      "weight": 1.0
+    }
+  ],
+  "bias_domain_map": {
+    "D3.1": "selection",
+    "D3.2": "performance_measurement",
+    "D3.3": "attrition_detection",
+    "D3.4": "reporting"
+  },
+  "core_items": [
+    {
+      "item_id": "D1.1",
+      "dimension": "D1",
+      "bias_domain": null,
+      "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+      "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+      "standards": [
+        "STROBE 4",
+        "CONSORT 3a",
+        "PRISMA 4",
+        "TRIPOD 4"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D1.1a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:研究设计|设计类型|design)[^。；]{0,40}(?:随机|横断面|队列|病例对照|诊断准确性|系统评价|Meta|质性|模拟|动物|随机对照|cross-sectional|cohort|case-control|diagnostic accuracy|systematic review|meta-analysis|qualitative|simulation|randomi[sz]ed)"
+        },
+        {
+          "probe_id": "P-D1.1b",
+          "tier": 3,
+          "locator_hint": "Abstract",
+          "regex": "(?:随机对照试验|随机对照|横断面调查|横断面研究|前瞻性队列|回顾性队列|病例对照研究|诊断准确性研究|系统评价|Meta 分析|质性研究|randomi[sz]ed controlled|cross-sectional survey|prospective cohort|retrospective cohort|case-control study|diagnostic accuracy study|systematic review)"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "研究设计|方法|设计|design|method"
+      }
+    },
+    {
+      "item_id": "D1.2",
+      "dimension": "D1",
+      "bias_domain": null,
+      "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+      "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+      "standards": [
+        "STROBE 4",
+        "CONSORT 3a",
+        "STARD 4"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D1.2a",
+          "tier": 2,
+          "locator_hint": "Conclusion",
+          "regex": "(?:相关|关联|伴随|associated with|correlat|predict(?:ed|or)|诊断准确度|风险比|odds ratio|组间差异|between-?group difference|(?:显著|明显)(?:改善|降低|提高|升高|优于)|(?:improved|reduced|lower|higher) (?:by|than))"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D1.2a",
+          "tier": 2,
+          "locator_hint": "Abstract",
+          "regex": "(?:表明|证明|导致|引起|使得)[^。；]{0,30}(?:提升|改善|降低|增加|减少|更优|更好)|(?:cause[sd]?|led to|resulted in)[^。；]{0,40}(?:improv|reduc|increas|better)",
+          "only_when_design_not_in": [
+            "randomized_trial",
+            "meta_analysis",
+            "systematic_review"
+          ],
+          "note": "非实验设计用因果动词 → 设计-问题口径不匹配（明确存在）。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "结论|讨论|局限|conclusion|discussion"
+      }
+    },
+    {
+      "item_id": "D1.3",
+      "dimension": "D1",
+      "bias_domain": null,
+      "question_zh": "是否报告了对照/比较/参照结构？",
+      "required_evidence": "对照组、比较组或参照标准描述",
+      "standards": [
+        "CONSORT 4a",
+        "STROBE 6",
+        "STARD 10",
+        "SYRCLE 8"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D1.3a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:对照组|比较组|参照组|参照标准|对照条件|control group|comparator|reference standard|control arm)"
+        },
+        {
+          "probe_id": "P-D1.3b",
+          "tier": 3,
+          "locator_hint": "Abstract",
+          "regex": "(?:与[^。；]{0,20}比较|相比[^。；]{0,20}|compared (?:with|to))"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "变量|测量|对象|表|图|方法|method|participant"
+      }
+    },
+    {
+      "item_id": "D1.4",
+      "dimension": "D1",
+      "bias_domain": null,
+      "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+      "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+      "standards": [
+        "STROBE 5/6",
+        "CONSORT 4b",
+        "CONSORT 21a",
+        "ARRIVE 8"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D1.4a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:纳入标准|排除标准|入选标准|招募|入组|于[0-9]{4}年[0-9]{1,2}月|study period|recruit|eligib|inclusion criteria|enrol(?:l)?ed between)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D1.4a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:招募时间|研究时间|study period)[^。；]{0,20}(?:未报告|not reported|不详)",
+          "note": "作者自述未报告 → 报告完整性缺口（不满足）。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "对象|方法|招募|participant|method|场景"
+      }
+    },
+    {
+      "item_id": "D2.1",
+      "dimension": "D2",
+      "bias_domain": null,
+      "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+      "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+      "standards": [
+        "STROBE 5/13",
+        "CONSORT 16",
+        "STARD 5/6"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D2.1a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:n ?= ?[0-9]+|N ?= ?[0-9]+|共纳入[0-9]+|有效问卷[0-9]+|纳入[0-9]+例|样本量[^。；]{0,20}[0-9]+|sample size|a total of [0-9]+)"
+        },
+        {
+          "probe_id": "P-D2.1b",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:应答率|回收率|response rate|完成率)[^。；]{0,20}[0-9]+(?:\\.[0-9]+)? ?%"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "结果|对象|result|participant"
+      }
+    },
+    {
+      "item_id": "D2.2",
+      "dimension": "D2",
+      "bias_domain": null,
+      "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+      "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+      "standards": [
+        "STROBE 7/8",
+        "CONSORT 6a",
+        "STARD 8/9",
+        "COREQ 11",
+        "ARRIVE 6"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D2.2a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:主要(?:结局|指标)|结局指标|量表|问卷|参考标准|由[^。；]{0,10}评估|测量工具|primary (?:outcome|endpoint)|outcome measure|questionnaire|scale|reference standard|measured by|assessed by)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D2.2a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:未说明|未描述|no details)[^。；]{0,25}(?:测量|量表|工具|评估)|(?:self-report|自我报告)[^。；]{0,20}(?:无验证|no validat)",
+          "note": "测量口径缺失或无验证 → 证据充分性缺口。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "变量|测量|结局|measure|outcome|量表|问卷"
+      }
+    },
+    {
+      "item_id": "D2.3",
+      "dimension": "D2",
+      "bias_domain": null,
+      "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+      "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+      "standards": [
+        "STROBE 12",
+        "CONSORT 18/20",
+        "PRISMA 13",
+        "TRIPOD 11"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D2.3a",
+          "tier": 2,
+          "locator_hint": "Statistical analysis",
+          "regex": "(?:统计分析|统计方法|[Ll]ogistic|线性回归|回归模型|log-?rank|卡方检验|t检验|混合效应|random-?effects|regression|统计软件|R [0-9]|SPSS|SAS|Stata)"
+        },
+        {
+          "probe_id": "P-D2.3b",
+          "tier": 2,
+          "locator_hint": "Statistical analysis",
+          "regex": "(?:缺失数据|缺失值|按可用数据|完整病例分析|multiple imputation|missing data|multiple comparison|多重比较|Bonferroni|敏感性分析|sensitivity analys|亚组分析|置信区间的计算)"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "统计|方法|statistic|method"
+      }
+    },
+    {
+      "item_id": "D2.4",
+      "dimension": "D2",
+      "bias_domain": null,
+      "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+      "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+      "standards": [
+        "STROBE 16",
+        "CONSORT 17a",
+        "STARD 23",
+        "PRISMA 17"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D2.4a",
+          "tier": 1,
+          "locator_hint": "Results table",
+          "regex": "[0-9]+(?:\\.[0-9]+)?[^。；]{0,12}(?:95% ?CI|置信区间|confidence interval|95 % CI)"
+        },
+        {
+          "probe_id": "P-D2.4b",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:p ?[=<>] ?0?\\.[0-9]+|OR ?= ?[0-9]|RR ?= ?[0-9]|HR ?= ?[0-9]|β ?= ?[0-9]|AUC|Sensitivity|灵敏度|特异度|绝对风险|absolute risk)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D2.4a",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:未报告|未给出|no confidence intervals?)[^。；]{0,30}(?:置信区间|CI|不确定)|(?:仅报告)[^。；]{0,20}(?:p值|p ?value)[^。；]{0,20}(?:点估计|未给)",
+          "note": "仅给点估计或仅 p 值 → 精度报告缺口。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 1,
+        "prefer_section": "表|图|结果|table|figure|result"
+      }
+    },
+    {
+      "item_id": "D3.1",
+      "dimension": "D3",
+      "bias_domain": "selection",
+      "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+      "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+      "standards": [
+        "STROBE 5/6",
+        "CONSORT 8a",
+        "ROBINS-I 1",
+        "SYRCLE 1"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D3.1a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:随机抽样|分层随机|概率抽样|连续纳入|全部符合|抽样框|全部门诊患者|consecutive|random(?:ly)? sampl|sampling frame|all eligible)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D3.1a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:方便抽样|自愿报名|志愿者|网络招募|滚雪球|convenience sampl|self-select|volunteer|snowball)",
+          "note": "自愿/方便抽样 → 选择偏倚明确存在。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "对象|抽样|方法|participant|method|scen"
+      }
+    },
+    {
+      "item_id": "D3.2",
+      "dimension": "D3",
+      "bias_domain": "performance_measurement",
+      "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+      "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+      "standards": [
+        "CONSORT 11a",
+        "STARD 10/11",
+        "COREQ 13",
+        "SYRCLE 7"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D3.2a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:盲法|设盲|双盲|单盲|blinded|double-?blind|独立评估|双人|两名评估者|inter-?rater|kappa|客观测量|自动化记录)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D3.2a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:自我报告|自评|问卷自填|未设盲|no blinding|self-?report|self-?administered)[^。；]{0,30}(?:主观|未验证|no validat|不设盲)",
+          "note": "主观自评且未验证 → 测量偏倚可能存在/明确存在。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "质量|方法|测量|盲|quality|method"
+      }
+    },
+    {
+      "item_id": "D3.3",
+      "dimension": "D3",
+      "bias_domain": "attrition_detection",
+      "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+      "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+      "standards": [
+        "STROBE 13",
+        "CONSORT 13a",
+        "PRISMA 16",
+        "ARRIVE 15"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D3.3a",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:失访|退出|脱落|应答率|完成率|dropout|attrition|lost to follow-?up|follow-?up rate|withdrew)"
+        },
+        {
+          "probe_id": "P-D3.3b",
+          "tier": 1,
+          "locator_hint": "Flow figure",
+          "regex": "(?:流程图|flow ?(?:diagram|chart)|Figure [0-9][^。；]{0,40}(?:流程|flow)|表 [0-9][^。；]{0,30}流程)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D3.3a",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:未报告|未说明|not reported)[^。；]{0,20}(?:失访|退出|脱落|missing data|dropout|lost to follow)",
+          "note": "作者自述未报告损耗 → 损耗偏倚无法评估。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "结果|流程|result|flow"
+      }
+    },
+    {
+      "item_id": "D3.4",
+      "dimension": "D3",
+      "bias_domain": "reporting",
+      "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+      "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+      "standards": [
+        "CONSORT 23/24",
+        "STROBE 22",
+        "PRISMA 5/24",
+        "TRIPOD 18"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D3.4a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:注册号|注册于|[Cc]linical[Tt]rials\\.gov|ChiCTR|NCT[0-9]{6,}|ISRCTN[0-9]+|PROSPERO|预注册|pre-?regist|protocol (?:was )?(?:registered|available))"
+        },
+        {
+          "probe_id": "P-D3.4b",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:主要结局|主要指标|primary outcome)[^。；]{0,40}(?:预设|事先|方案|a ?priori|pre-?specified)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D3.4a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:未注册|未预注册|no registration|not registered|方案不可获得|protocol not available)",
+          "note": "无注册/方案 → 报告偏倚可能存在（无前瞻锁定的判据）。"
+        },
+        {
+          "probe_id": "N-D3.4b",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:方案中|registered)[^。；]{0,30}(?:但|however)[^。；]{0,30}(?:未报告|not report|改报)|(?:outcome (?:was )?switched|结局(?:被)?(?::|：)?更换)",
+          "note": "预设结局与报告结局不一致 → 选择性报告明确存在。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "方法|注册|统计|method|registration"
+      }
+    },
+    {
+      "item_id": "D4.1",
+      "dimension": "D4",
+      "bias_domain": null,
+      "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+      "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+      "standards": [
+        "STROBE 5/12",
+        "CONSORT 24",
+        "PRISMA 5",
+        "ARRIVE 3"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D4.1a",
+          "tier": 2,
+          "locator_hint": "Methods",
+          "regex": "(?:流程图|研究流程|技术路线|study flow|分析计划|统计计划|statistical analysis plan|方案|protocol|注册|registration)"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "方法|流程|统计|method|flow"
+      }
+    },
+    {
+      "item_id": "D4.2",
+      "dimension": "D4",
+      "bias_domain": null,
+      "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+      "required_evidence": "数字结果 + 表/图编号",
+      "standards": [
+        "STROBE 15/16/17",
+        "CONSORT 17a/19",
+        "STARD 23",
+        "PRISMA 11"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D4.2a",
+          "tier": 1,
+          "locator_hint": "Results table",
+          "regex": "(?:表 ?[0-9]+|图 ?[0-9]+|Table ?[0-9]+|Figure ?[0-9]+)[^。；]{0,40}(?:显示|给出|汇总|show|present|summari|report)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D4.2a",
+          "tier": 2,
+          "locator_hint": "Results",
+          "regex": "(?:未报告|未给出|not reported|not shown)[^。；]{0,30}(?:结果|数据|结局|data|result|outcome)",
+          "note": "结果缺项 → 报告完整性明确存在缺口。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 1,
+        "prefer_section": "表|图|结果|table|figure|result"
+      }
+    },
+    {
+      "item_id": "D4.3",
+      "dimension": "D4",
+      "bias_domain": null,
+      "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+      "required_evidence": "limitations + funding/COI + data availability",
+      "standards": [
+        "STROBE 19/22",
+        "CONSORT 27/28",
+        "PRISMA 23/26",
+        "TRIPOD 19"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D4.3a",
+          "tier": 2,
+          "locator_hint": "Discussion",
+          "regex": "(?:局限(?:性|之处)?|本研究存在|limitation[s]? of (?:this|the) stud|研究局限)"
+        },
+        {
+          "probe_id": "P-D4.3b",
+          "tier": 2,
+          "locator_hint": "Declarations",
+          "regex": "(?:资助|基金|fund(?:ing|ed)|利益冲突|conflict of interest|competing interests|数据可用性|data availability|伦理审查|ethics approval)"
+        }
+      ],
+      "negative_probes": [],
+      "evidence_preference": {
+        "prefer_tier": 2,
+        "prefer_section": "局限|声明|讨论|limitation|declaration|discussion"
+      }
+    },
+    {
+      "item_id": "D4.4",
+      "dimension": "D4",
+      "bias_domain": null,
+      "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+      "required_evidence": "补充材料或数据/代码可用性声明与定位",
+      "standards": [
+        "STROBE 22",
+        "CONSORT 31",
+        "PRISMA 24",
+        "TRIPOD 18"
+      ],
+      "positive_probes": [
+        {
+          "probe_id": "P-D4.4a",
+          "tier": 1,
+          "locator_hint": "Declarations",
+          "regex": "(?:补充材料|补充文件|附录 ?[A-Z0-9]|supplement(?:ary)?|appendix|代码可用性|code availability|原始数据|data (?:are|is) available|GitHub|Zenodo|OSF)"
+        }
+      ],
+      "negative_probes": [
+        {
+          "probe_id": "N-D4.4a",
+          "tier": 2,
+          "locator_hint": "Declarations",
+          "regex": "(?:未提供|不可获得|not available|upon request)",
+          "note": "数据/补充材料不可获得 → 可追溯性下降（部分满足）。"
+        }
+      ],
+      "evidence_preference": {
+        "prefer_tier": 1,
+        "prefer_section": "声明|补充|数据|图表|appendix|declaration|data"
+      }
+    }
+  ],
+  "checkpoint_dimension_map": {
+    "T-RCT.1": "D1",
+    "T-RCT.2": "D1",
+    "T-RCT.3": "D3",
+    "T-RCT.4": "D2",
+    "T-RCT.5": "D2",
+    "T-CS.1": "D3",
+    "T-CS.2": "D2",
+    "T-CS.3": "D1",
+    "T-CO.1": "D2",
+    "T-CO.2": "D2",
+    "T-CO.3": "D3",
+    "T-CC.1": "D1",
+    "T-CC.2": "D3",
+    "T-CC.3": "D3",
+    "T-DA.1": "D1",
+    "T-DA.2": "D3",
+    "T-DA.3": "D2",
+    "T-DA.4": "D2",
+    "T-SR.1": "D4",
+    "T-SR.2": "D3",
+    "T-SR.3": "D3",
+    "T-SR.4": "D2",
+    "T-MA.1": "D2",
+    "T-MA.2": "D2",
+    "T-MA.3": "D4",
+    "T-QL.1": "D2",
+    "T-QL.2": "D4",
+    "T-QL.3": "D3",
+    "T-PA.1": "D1",
+    "T-PA.2": "D2",
+    "T-PA.3": "D3",
+    "T-CR.1": "D4",
+    "T-CR.2": "D1",
+    "T-CR.3": "D4",
+    "T-MS.1": "D1",
+    "T-MS.2": "D2",
+    "T-MS.3": "D2",
+    "T-SD.1": "D4",
+    "T-SD.2": "D4",
+    "T-SD.3": "D2",
+    "T-OT.1": "D1"
+  },
+  "design_profiles": {
+    "randomized_trial": {
+      "name_zh": "随机对照试验",
+      "standards": [
+        "CONSORT"
+      ],
+      "recognise": "(?:随机对照|RCT|randomi[sz]ed (?:controlled )?trial|随机分组)",
+      "checkpoints": [
+        {
+          "id": "T-RCT.1",
+          "question_zh": "随机序列产生方式是否报告？",
+          "required_evidence": "随机化方法",
+          "tier": 2,
+          "positive_regex": "(?:随机数字表|计算机随机|区组随机|分层随机|random number|computer-?generated|block randomi[sz]ation)",
+          "negative_regex": "(?:仅说明随机|randomly assigned)[^。；]{0,20}(?:未说明|without (?:describing|details))",
+          "abstain_when": "无随机化方法描述"
+        },
+        {
+          "id": "T-RCT.2",
+          "question_zh": "分配隐藏是否报告？",
+          "required_evidence": "allocation concealment",
+          "tier": 2,
+          "positive_regex": "(?:分配隐藏|密封信封|中心随机|allocation concealment|sealed envelope|central randomi)",
+          "negative_regex": "未报告分配隐藏|allocation concealment (?:not|was not) (?:reported|described)",
+          "abstain_when": "无分配隐藏描述"
+        },
+        {
+          "id": "T-RCT.3",
+          "question_zh": "盲法与实施对象是否报告？",
+          "required_evidence": "blinding of whom",
+          "tier": 2,
+          "positive_regex": "(?:双盲|单盲|三盲|盲法|blinded|double-?blind|triple-?blind)",
+          "negative_regex": "未设盲|open-?label[^。；]{0,20}(?:未|no)",
+          "abstain_when": "无盲法描述"
+        },
+        {
+          "id": "T-RCT.4",
+          "question_zh": "分析人群是否为 ITT/预设人群？",
+          "required_evidence": "analysis population",
+          "tier": 2,
+          "positive_regex": "(?:意向性分析|ITT|intention-?to-?treat|符合方案集|per-?protocol|分析人群)",
+          "negative_regex": "分析人群[^。；]{0,20}(?:未说明|not (?:reported|specified))",
+          "abstain_when": "无分析人群描述"
+        },
+        {
+          "id": "T-RCT.5",
+          "question_zh": "样本量依据或把握度是否报告？",
+          "required_evidence": "power/sample-size justification",
+          "tier": 2,
+          "positive_regex": "(?:把握度|效能分析|样本量估算|power (?:calculation|analysis)|sample size (?:calculation|justification))",
+          "negative_regex": "样本量[^。；]{0,25}(?:未估算|未论证|no (?:power|sample size) (?:calculation|justification))",
+          "abstain_when": "无样本量依据描述"
+        }
+      ]
+    },
+    "cross_sectional": {
+      "name_zh": "横断面调查/研究",
+      "standards": [
+        "STROBE"
+      ],
+      "recognise": "(?:横断面|cross-?sectional|调查问卷|prevalence)",
+      "checkpoints": [
+        {
+          "id": "T-CS.1",
+          "question_zh": "抽样框与抽选方式是否报告？",
+          "required_evidence": "sampling frame/selection",
+          "tier": 2,
+          "positive_regex": "(?:抽样框|随机抽取|分层抽样|整群抽样|sampling frame|随机抽样)",
+          "negative_regex": "方便抽样|自愿报名|convenience sampl|self-?select",
+          "abstain_when": "无抽样方式描述"
+        },
+        {
+          "id": "T-CS.2",
+          "question_zh": "应答率与无应答分析是否报告？",
+          "required_evidence": "response rate / non-response",
+          "tier": 2,
+          "positive_regex": "(?:应答率|回收率|response rate)[^。；]{0,25}[0-9]+(?:\\.[0-9]+)? ?%",
+          "negative_regex": "应答率[^。；]{0,20}(?:未报告|not reported)|response rate[^。；]{0,20}(?:not reported|unavailable)",
+          "abstain_when": "无应答率描述"
+        },
+        {
+          "id": "T-CS.3",
+          "question_zh": "横断面设计下是否避免因果用语？",
+          "required_evidence": "associational language",
+          "tier": 2,
+          "positive_regex": "(?:相关|关联|associated with|correlat|患病率|prevalence|流行率)",
+          "negative_regex": "(?:表明|证明|导致|引起)[^。；]{0,30}(?:提升|改善|降低|增加|减少)|(?:cause[sd]?|led to)[^。；]{0,40}(?:improv|reduc|increas)",
+          "abstain_when": "无结论口径描述"
+        }
+      ]
+    },
+    "cohort": {
+      "name_zh": "队列研究",
+      "standards": [
+        "STROBE"
+      ],
+      "recognise": "(?:队列|cohort|随访研究|longitudinal)",
+      "checkpoints": [
+        {
+          "id": "T-CO.1",
+          "question_zh": "暴露测量是否报告且时点明确？",
+          "required_evidence": "exposure measurement",
+          "tier": 2,
+          "positive_regex": "(?:暴露(?:定义|测量|评估)|exposure (?:definition|measurement|assessment)|基线暴露)",
+          "negative_regex": "暴露[^。；]{0,20}(?:未定义|未说明|not defined)",
+          "abstain_when": "无暴露定义描述"
+        },
+        {
+          "id": "T-CO.2",
+          "question_zh": "随访时长与完整度是否报告？",
+          "required_evidence": "follow-up duration/completeness",
+          "tier": 2,
+          "positive_regex": "(?:随访[0-9]+(?:\\.[0-9]+)? ?(?:个月|年)|中位随访|follow-?up (?:of|was) [0-9]+|随访率|follow-?up rate)",
+          "negative_regex": "随访[^。；]{0,20}(?:未报告|未说明|not reported)",
+          "abstain_when": "无随访时长/完整度描述"
+        },
+        {
+          "id": "T-CO.3",
+          "question_zh": "混杂控制策略是否报告？",
+          "required_evidence": "confounding control",
+          "tier": 2,
+          "positive_regex": "(?:混杂|协变量调整|倾向性评分|多变量调整|adjusted for|propensity score|confound)",
+          "negative_regex": "混杂[^。；]{0,20}(?:未调整|未控制|not adjusted)",
+          "abstain_when": "无混杂控制描述"
+        }
+      ]
+    },
+    "case_control": {
+      "name_zh": "病例对照研究",
+      "standards": [
+        "STROBE"
+      ],
+      "recognise": "(?:病例对照|case-?control)",
+      "checkpoints": [
+        {
+          "id": "T-CC.1",
+          "question_zh": "病例定义与来源是否报告？",
+          "required_evidence": "case definition/source",
+          "tier": 2,
+          "positive_regex": "(?:病例(?:定义|来源|诊断标准)|case (?:definition|ascertainment|source)|确诊标准)",
+          "negative_regex": "病例[^。；]{0,20}(?:未定义|未说明)",
+          "abstain_when": "无病例定义描述"
+        },
+        {
+          "id": "T-CC.2",
+          "question_zh": "对照选择方式是否报告并说明可比性？",
+          "required_evidence": "control selection",
+          "tier": 2,
+          "positive_regex": "(?:对照(?:选择|来源|匹配)|控(?:制|对照)组从|control selection|matched controls?|匹配)",
+          "negative_regex": "对照[^。；]{0,20}(?:未说明|未描述|not described)",
+          "abstain_when": "无对照选择描述"
+        },
+        {
+          "id": "T-CC.3",
+          "question_zh": "暴露测量是否回顾性偏倚可控（同源、盲法、客观记录）？",
+          "required_evidence": "exposure ascertainment",
+          "tier": 2,
+          "positive_regex": "(?:病历记录|数据库|客观记录|盲法评估|medical record|registry data|blind(?:ed)? assess)",
+          "negative_regex": "(?:回忆偏倚|recall bias)[^。；]{0,20}(?:可能存在|present)",
+          "abstain_when": "无暴露测量方式描述"
+        }
+      ]
+    },
+    "diagnostic_accuracy": {
+      "name_zh": "诊断准确性研究",
+      "standards": [
+        "STARD"
+      ],
+      "recognise": "(?:诊断准确性|diagnostic accuracy|敏感度|灵敏度.*特异度|AUC)",
+      "checkpoints": [
+        {
+          "id": "T-DA.1",
+          "question_zh": "参考标准是否报告且独立于待评价试验？",
+          "required_evidence": "reference standard",
+          "tier": 2,
+          "positive_regex": "(?:参考标准|金标准|reference standard|gold standard)",
+          "negative_regex": "参考标准[^。；]{0,20}(?:未报告|未说明|not reported)",
+          "abstain_when": "无参考标准描述"
+        },
+        {
+          "id": "T-DA.2",
+          "question_zh": "待评价试验与参考标准是否互相盲法？",
+          "required_evidence": "blinding between tests",
+          "tier": 2,
+          "positive_regex": "(?:盲法|独立(?:判读|评估)|blinded|independently (?:interpreted|assessed))",
+          "negative_regex": "未设盲|no blinding|未说明是否盲",
+          "abstain_when": "无盲法描述"
+        },
+        {
+          "id": "T-DA.3",
+          "question_zh": "是否报告连续的、预先设定的诊断阈值（避免事后挑选）？",
+          "required_evidence": "prespecified cut-off",
+          "tier": 2,
+          "positive_regex": "(?:阈值|截断值|cut-?off)[^。；]{0,30}(?:预设|事先|a ?priori|pre-?specified|按说明书)|(?:预设|事先确定)[^。；]{0,15}(?:阈值|截断值|cut-?off)",
+          "negative_regex": "(?:阈值|cut-?off)[^。；]{0,30}(?:来自本研究数据|数据驱动|data-?driven|事后|post ?hoc)",
+          "abstain_when": "无阈值描述"
+        },
+        {
+          "id": "T-DA.4",
+          "question_zh": "2x2 表或可重构的 TP/FP/FN/TN 是否报告？",
+          "required_evidence": "2x2 data",
+          "tier": 1,
+          "positive_regex": "(?:四格表|2[x×]2|真阳性|假阳性|true positive|false positive|TP ?/ ?FP)|(?:表 ?[0-9]+)[^。；]{0,40}(?:敏感度|特异度|sensitivity|specificity)",
+          "negative_regex": "(?:未给出|未报告)[^。；]{0,20}(?:四格表|2[x×]2|true positive|TP/FP)",
+          "abstain_when": "无 2x2 数据描述"
+        }
+      ]
+    },
+    "systematic_review": {
+      "name_zh": "系统评价",
+      "standards": [
+        "PRISMA"
+      ],
+      "recognise": "(?:系统评价|systematic review|PRISMA|文献检索与筛选)",
+      "checkpoints": [
+        {
+          "id": "T-SR.1",
+          "question_zh": "检索策略是否可复现（数据库、日期、检索式）？",
+          "required_evidence": "reproducible search strategy",
+          "tier": 2,
+          "positive_regex": "(?:检索式|检索策略|search strategy|检索了 ?(?:PubMed|Web of Science|CNKI)|databases? searched)",
+          "negative_regex": "(?:检索策略|search strategy)[^。；]{0,25}(?:未给出|未报告|not (?:provided|reported))",
+          "abstain_when": "无检索策略描述"
+        },
+        {
+          "id": "T-SR.2",
+          "question_zh": "筛选是否双人独立并报告一致性？",
+          "required_evidence": "duplicate screening/kappa",
+          "tier": 2,
+          "positive_regex": "(?:双人独立|两名研究者|独立筛选|kappa|inter-?rater|duplicate screening)",
+          "negative_regex": "(?:单人筛选|single reviewer|未报告一致性)",
+          "abstain_when": "无筛选流程描述"
+        },
+        {
+          "id": "T-SR.3",
+          "question_zh": "纳入研究的偏倚风险是否评估？",
+          "required_evidence": "risk-of-bias assessment of included studies",
+          "tier": 2,
+          "positive_regex": "(?:偏倚风险|质量评价|risk of bias|quality assessment|RoB|Newcastle)",
+          "negative_regex": "(?:未评估|未进行)[^。；]{0,20}(?:偏倚风险|质量评价|risk of bias)",
+          "abstain_when": "无偏倚风险评估描述"
+        },
+        {
+          "id": "T-SR.4",
+          "question_zh": "异质性/发表偏倚是否报告？",
+          "required_evidence": "heterogeneity/publication bias",
+          "tier": 1,
+          "positive_regex": "(?:异质性|I2|I²|漏斗图|funnel plot|发表偏倚|publication bias|Q 检验)",
+          "negative_regex": "(?:异质性|漏斗图|发表偏倚)[^。；]{0,20}(?:未报告|未给出|not reported)",
+          "abstain_when": "无异质性/发表偏倚描述"
+        }
+      ]
+    },
+    "meta_analysis": {
+      "name_zh": "Meta 分析",
+      "standards": [
+        "PRISMA"
+      ],
+      "recognise": "(?:Meta ?分析|meta-?analys)",
+      "checkpoints": [
+        {
+          "id": "T-MA.1",
+          "question_zh": "合并模型与效应量口径是否报告？",
+          "required_evidence": "pooling model",
+          "tier": 2,
+          "positive_regex": "(?:固定效应|随机效应|fixed-?effect|random-?effects|合并(?:效应量|模型)|pooled (?:estimate|effect))",
+          "negative_regex": "(?:合并模型|pooling model)[^。；]{0,20}(?:未说明|not specified)",
+          "abstain_when": "无合并模型描述"
+        },
+        {
+          "id": "T-MA.2",
+          "question_zh": "异质性与敏感性分析是否报告？",
+          "required_evidence": "heterogeneity + sensitivity",
+          "tier": 2,
+          "positive_regex": "(?:异质性|敏感性分析|sensitivity analys|I2 ?= ?[0-9]+)",
+          "negative_regex": "(?:异质性)[^。；]{0,20}(?:未报告|not reported)",
+          "abstain_when": "无异质性/敏感性分析描述"
+        },
+        {
+          "id": "T-MA.3",
+          "question_zh": "单个研究权重与纳入研究数是否报告？",
+          "required_evidence": "study count/weights",
+          "tier": 1,
+          "positive_regex": "(?:纳入[0-9]+项研究|[0-9]+项研究被纳入|权重|weight(?:s)? of|[0-9]+ studies were included)",
+          "negative_regex": "(?:纳入研究数|number of studies)[^。；]{0,20}(?:未报告|not reported)",
+          "abstain_when": "无纳入研究数/权重描述"
+        }
+      ]
+    },
+    "qualitative": {
+      "name_zh": "质性研究",
+      "standards": [
+        "COREQ"
+      ],
+      "recognise": "(?:质性|定性研究|访谈|焦点小组|thematic analyse|qualitative)",
+      "checkpoints": [
+        {
+          "id": "T-QL.1",
+          "question_zh": "抽样目的性依据与信息饱和度是否报告？",
+          "required_evidence": "sampling rationale/saturation",
+          "tier": 2,
+          "positive_regex": "(?:目的性抽样|理论抽样|信息饱和|saturat|purposive sampl|theoretical sampl)",
+          "negative_regex": "(?:饱和|saturat)[^。；]{0,20}(?:未说明|not (?:reported|discussed))",
+          "abstain_when": "无抽样依据描述"
+        },
+        {
+          "id": "T-QL.2",
+          "question_zh": "编码与分析过程是否可追溯（编码本、双人编码）？",
+          "required_evidence": "coding process",
+          "tier": 2,
+          "positive_regex": "(?:编码|主题(?:分析|归纳)|coding|thematic analys|双人编码|codebook)",
+          "negative_regex": "(?:编码过程|coding process)[^。；]{0,20}(?:未说明|not described)",
+          "abstain_when": "无编码过程描述"
+        },
+        {
+          "id": "T-QL.3",
+          "question_zh": "研究者反思性与可信度策略是否报告？",
+          "required_evidence": "reflexivity/trustworthiness",
+          "tier": 2,
+          "positive_regex": "(?:反思|研究者立场|reflexivit|可信度|trustworthiness|三角验证|triangulat|成员核查|member check)",
+          "negative_regex": "(?:反思性|reflexivit)[^。；]{0,20}(?:未提及|not addressed)",
+          "abstain_when": "无反思性/可信度描述"
+        }
+      ]
+    },
+    "preclinical_animal": {
+      "name_zh": "动物/临床前实验",
+      "standards": [
+        "ARRIVE"
+      ],
+      "recognise": "(?:动物实验|小鼠|大鼠|in vivo|mice|rats|ARRIVE)",
+      "checkpoints": [
+        {
+          "id": "T-PA.1",
+          "question_zh": "动物分组是否随机化并报告随机方法？",
+          "required_evidence": "animal randomisation",
+          "tier": 2,
+          "positive_regex": "(?:随机分组|随机分配|randomly (?:assigned|allocated)|randomisation of animals)",
+          "negative_regex": "(?:分组)[^。；]{0,20}(?:未随机|not randomized)",
+          "abstain_when": "无动物随机化描述"
+        },
+        {
+          "id": "T-PA.2",
+          "question_zh": "是否报告样本量依据与动物数量/品系/性别？",
+          "required_evidence": "sample size/animal details",
+          "tier": 2,
+          "positive_regex": "(?:只[^。；]{0,8}(?:雄性|雌性)|n ?= ?[0-9]+ ?(?:只|per group)|品系|C57|SD 大鼠|sample size calculation|样本量(?:估算|依据))",
+          "negative_regex": "(?:样本量|sample size)[^。；]{0,25}(?:未估算|未论证|not (?:calculated|justified))",
+          "abstain_when": "无样本量/动物描述"
+        },
+        {
+          "id": "T-PA.3",
+          "question_zh": "结局评估是否盲法、是否报告排除动物？",
+          "required_evidence": "blinded outcome/exclusions",
+          "tier": 2,
+          "positive_regex": "(?:盲法评估|blinded (?:assessment|evaluation)|排除动物|excluded animals|未纳入分析)",
+          "negative_regex": "(?:排除动物|动物排除)[^。；]{0,20}(?:未报告|not reported)",
+          "abstain_when": "无盲法/排除描述"
+        }
+      ]
+    },
+    "case_report": {
+      "name_zh": "病例报告/系列",
+      "standards": [
+        "CARE"
+      ],
+      "recognise": "(?:病例报告|个案报道|case report|case series)",
+      "checkpoints": [
+        {
+          "id": "T-CR.1",
+          "question_zh": "时间线与关键检查是否完整报告？",
+          "required_evidence": "timeline/diagnostics",
+          "tier": 2,
+          "positive_regex": "(?:时间线|病程|检查结果|实验室检查|影像学|timeline|laboratory findings)",
+          "negative_regex": "(?:病程|timeline)[^。；]{0,20}(?:未报告|not reported)",
+          "abstain_when": "无时间线/检查描述"
+        },
+        {
+          "id": "T-CR.2",
+          "question_zh": "因果/疗效用语是否与该设计证据力匹配（应克制）？",
+          "required_evidence": "calibrated language",
+          "tier": 2,
+          "positive_regex": "(?:提示|可能的|需进一步验证|suggest|could|may|warrant(?:s)? further)",
+          "negative_regex": "(?:证实|证明疗效|confirms? (?:efficacy|effect)|proves)",
+          "abstain_when": "无结论口径描述"
+        },
+        {
+          "id": "T-CR.3",
+          "question_zh": "知情同意与伦理是否声明？",
+          "required_evidence": "consent/ethics",
+          "tier": 2,
+          "positive_regex": "(?:知情同意|伦理|informed consent|ethics (?:approval|committee)|患者同意)",
+          "negative_regex": "(?:知情同意|informed consent)[^。；]{0,20}(?:未提及|not (?:reported|obtained))",
+          "abstain_when": "无同意/伦理声明"
+        }
+      ]
+    },
+    "modelling_simulation": {
+      "name_zh": "建模/仿真",
+      "standards": [
+        "TRIPOD"
+      ],
+      "recognise": "(?:建模|仿真|数值模拟|模型设定|model specification|simulation|modelling|Monte ?Carlo)",
+      "checkpoints": [
+        {
+          "id": "T-MS.1",
+          "question_zh": "模型设定与假设是否完整报告？",
+          "required_evidence": "model specification/assumptions",
+          "tier": 2,
+          "positive_regex": "(?:模型(?:设定|假设|方程)|边界条件|假设条件|model specification|governing equations|boundary conditions)",
+          "negative_regex": "(?:模型假设|assumptions)[^。；]{0,20}(?:未说明|not stated)",
+          "abstain_when": "无模型设定描述"
+        },
+        {
+          "id": "T-MS.2",
+          "question_zh": "是否有校准/验证或外部验证？",
+          "required_evidence": "calibration/validation",
+          "tier": 2,
+          "positive_regex": "(?:校准|验证|外部验证|独立数据集验证|calibrat|validat(?:ion|ed)|cross-?validat)",
+          "negative_regex": "(?:验证|validat)[^。；]{0,20}(?:未进行|not performed|未报告)",
+          "abstain_when": "无校准/验证描述"
+        },
+        {
+          "id": "T-MS.3",
+          "question_zh": "敏感性分析是否覆盖关键假设？",
+          "required_evidence": "sensitivity analysis",
+          "tier": 2,
+          "positive_regex": "(?:敏感性分析|参数扫描|sensitivity analys|parameter sweep)",
+          "negative_regex": "(?:敏感性分析|sensitivity analys)[^。；]{0,20}(?:未进行|未报告|not performed)",
+          "abstain_when": "无敏感性分析描述"
+        }
+      ]
+    },
+    "secondary_data": {
+      "name_zh": "二手数据/数据库研究",
+      "standards": [
+        "RECORD"
+      ],
+      "recognise": "(?:数据库|登记库|医保数据|二手数据|registry|administrative data|claims data|EHR)",
+      "checkpoints": [
+        {
+          "id": "T-SD.1",
+          "question_zh": "数据来源、时间范围与许可是否报告？",
+          "required_evidence": "data provenance/permission",
+          "tier": 2,
+          "positive_regex": "(?:数据库|登记库|医保|电子病历|时间范围|许可|数据使用协议|database|registry|claims|EHR|data use agreement|IRB)",
+          "negative_regex": "(?:数据来源|data source)[^。；]{0,25}(?:未说明|not described|不明确)",
+          "abstain_when": "无数据来源描述"
+        },
+        {
+          "id": "T-SD.2",
+          "question_zh": "变量定义与编码口径是否可复现？",
+          "required_evidence": "variable definitions/coding",
+          "tier": 2,
+          "positive_regex": "(?:变量定义|编码|ICD|诊断编码|操作定义|variable definition|ICD-?[0-9]+|coding (?:algorithm|scheme))",
+          "negative_regex": "(?:变量定义|variable definition)[^。；]{0,20}(?:未给出|not (?:provided|reported))",
+          "abstain_when": "无变量定义描述"
+        },
+        {
+          "id": "T-SD.3",
+          "question_zh": "记录链接与数据质量是否报告？",
+          "required_evidence": "linkage/data quality",
+          "tier": 2,
+          "positive_regex": "(?:链接|数据质量|缺失比例|linkage|data quality|missing (?:data )?proportion)",
+          "negative_regex": "(?:链接|linkage)[^。；]{0,20}(?:未报告|not reported)",
+          "abstain_when": "无链接/数据质量描述"
+        }
+      ]
+    },
+    "other": {
+      "name_zh": "其他/无法归类设计",
+      "standards": [],
+      "recognise": "$^",
+      "checkpoints": [
+        {
+          "id": "T-OT.1",
+          "question_zh": "设计类型无法归类时，作者是否自述设计并给出可复现的流程？",
+          "required_evidence": "declared design + reproducible flow",
+          "tier": 2,
+          "positive_regex": "(?:研究设计|设计类型|方法学流程|technical route|study design)",
+          "negative_regex": "设计[^。；]{0,20}(?:未说明|未描述|not (?:stated|described))",
+          "abstain_when": "无设计/流程描述"
+        }
+      ]
+    }
+  },
+  "selection": {
+    "decision_levels": [
+      "include",
+      "pending",
+      "exclude"
+    ],
+    "pending_is_valid_output": "pending 是合法输出，单独不构成 partial。",
+    "relevance_codes": {
+      "core_direct": "直接回答研究问题的原始研究或直接证据",
+      "core_partial": "部分回答（人群/结局/时点不同）",
+      "supporting_method": "方法学/工具/量表来源",
+      "background_context": "背景、综述性语境",
+      "unclear": "题录不足或材料截断，无法判断"
+    },
+    "decision_rules": [
+      "主题词命中足够（按 relevance_codes 归类）→ include",
+      "题录缺关键字段（无摘要/无题名）或材料截断 → pending + manual_review",
+      "与检索范围明确无关 → exclude + reason_code",
+      "同一记录多来源元数据冲突时不静默覆盖，保留两组原始值 + resolved_value + resolution_basis"
+    ],
+    "source_tiers": {
+      "publisher": 1,
+      "crossref": 2,
+      "europepmc": 3,
+      "provider_supplied": 2,
+      "unclassified": 9
+    },
+    "conflict_policy": "保留 raw_by_source；resolved_value 采用 source_tier 数值最小者；并列时标 manual_review，不猜测。",
+    "import_states": {
+      "imported": "已在本批次导入",
+      "incremental_pending": "增量导入待完成（组织方本地状态，按原样记录）",
+      "failed": "导入失败",
+      "not_supplied": "材料未提供导入状态"
+    },
+    "required_output_fields": [
+      "candidates",
+      "queries",
+      "reference_graph",
+      "omissions",
+      "coverage"
+    ],
+    "max_snippet_chars": 400
+  },
+  "grades": {
+    "dimension_grade_thresholds": {
+      "A": 0.85,
+      "B": 0.65,
+      "C": 0.4
+    },
+    "dimension_coverage_floor_for_A": 0.75,
+    "insufficient_evidence_coverage": 0.5,
+    "overall_coverage_min": 0.5,
+    "coverage_definition": "coverage = 可判定条目 / (可判定条目 + 弃权条目)；not_applicable 不计入分母。",
+    "critical_items": [
+      "D1.2",
+      "D2.4",
+      "D4.2",
+      "T-DA.1",
+      "T-DA.4",
+      "T-SR.3"
+    ],
+    "critical_item_cap": "C",
+    "critical_item_note": "critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+    "worst_of_dimensions_rule": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。",
+    "overall_insufficient_rule": "四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。",
+    "grade_order": [
+      "insufficient_evidence",
+      "D",
+      "C",
+      "B",
+      "A"
+    ],
+    "verdicts": [
+      "clean",
+      "review"
+    ],
+    "verdict_note": "verdict 只有 clean/review 两种；review 是复查提示，绝不是拒答开关。",
+    "score_definition": "score = Σcredit / 可判定条目；弃权条目对分数中性（弃权只在 coverage 与不确定性里体现，避免对诚实弃权双重扣分）。",
+    "overall_coverage_rule": "overall coverage = 全部条目中可判定条目 / (可判定 + 弃权)；低于 overall_coverage_min 时 overall_grade = insufficient_evidence。"
+  },
+  "rules": [
+    {
+      "id": "A01",
+      "zh": "每条判断必须带 source_locator 与 verbatim quote；quote 必须是材料里的原文切片。"
+    },
+    {
+      "id": "A02",
+      "zh": "首次运行先落盘最小 result.json（case_id + 契约字段），再逐步充实。"
+    },
+    {
+      "id": "A03",
+      "zh": "缺证据 → not_reported/unclear + abstain=true + abstain_reason；ABSTAIN 是评分输出，不是拒答。"
+    },
+    {
+      "id": "A04",
+      "zh": "只有正向反驳证据（negative probe 命中）才能判 not_met；没有反向证据一律 not_reported。"
+    },
+    {
+      "id": "A05",
+      "zh": "证据层级 <= met_tier_max 才可判 met；仅摘要支撑最高 partially_met；仅题录支撑为 unclear+abstain。"
+    },
+    {
+      "id": "A06",
+      "zh": "quote 校验：locator 区域内未命中 = misplaced（降级为 partially_met 上限）；全篇未命中 = not_found（该行 abstain）。"
+    },
+    {
+      "id": "A07",
+      "zh": "量表映射、分级阈值、弃权规则必须来自 resources/appraisal-policy.json 的单一常量源，不得隐藏约定。"
+    },
+    {
+      "id": "A08",
+      "zh": "每个维度独立评分；总体等级由公开聚合规则得到，并给出 grade_derivation 逐项依据。"
+    },
+    {
+      "id": "A09",
+      "zh": "同一输入重复运行必须逐字节一致；第二复核者按同量表独立复核，分歧进入 disagreements 与人工裁决队列。"
+    },
+    {
+      "id": "A10",
+      "zh": "类型特有检查点按 design_profiles 选择；设计无法归类时按 other 出检查点并声明归类不确定。"
+    },
+    {
+      "id": "A11",
+      "zh": "检索/筛选侧：未执行的 query 不得作为结果报告；元数据冲突保留两组原始值；不补造文献。"
+    },
+    {
+      "id": "A12",
+      "zh": "脚本是顾问层：恒 exit 0，verdict 只有 clean/review，不设门槛开关，不因证据缺失拒答。"
+    }
+  ],
+  "thresholds": {
+    "precheck_time_budget_ms": 1000,
+    "met_tier_max": 2,
+    "abstract_only_tier": 3,
+    "metadata_only_tier": 4,
+    "quote_max_chars": 300,
+    "abstract_doc_max_chars": 2500,
+    "active_design_profiles": 13,
+    "active_checkpoints": 41,
+    "quote_context_chars": 60,
+    "index_char_block": 1200,
+    "core_item_count": 16,
+    "dimension_count": 4,
+    "min_design_checkpoints": 1,
+    "required_summary_rows_per_document": 16,
+    "selection_coverage_min": 1.0,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "ab_dimension_weights": {
+      "effectiveness": 40,
+      "usage_gain": 25,
+      "innovation": 15,
+      "reliability": 10,
+      "ecosystem": 10
+    },
+    "effectiveness_subweights": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "usage_gain_subweights": {
+      "quality_gain": 15,
+      "efficiency_gain": 5,
+      "gain_verifiability": 5
+    },
+    "innovation_subweights": {
+      "new_capability": 5,
+      "method_improvement": 5,
+      "innovation_evidence": 5
+    },
+    "reliability_subweights": {
+      "call_usability": 3,
+      "stability": 4,
+      "exception_handling": 3
+    },
+    "ecosystem_subweights": {
+      "docs": 3,
+      "reusability": 4,
+      "sharing": 3
+    },
+    "active_judgement_levels": 6,
+    "active_bias_levels": 4,
+    "active_evidence_tiers": 5,
+    "active_decisions": 3,
+    "active_relevance_codes": 5,
+    "active_source_tiers": 5,
+    "active_rules": 12,
+    "quote_min_chars": 24,
+    "active_evidence_priorities": 16
+  },
+  "forbidden_switch_lexicon": {
+    "note_zh": "顾问层禁用词表：脚本不得出现拒答/门槛开关。此表是数据，供安装自检扫描 scripts/*.py 使用。",
+    "tokens": [
+      "--strict",
+      "fail-closed",
+      "fail_closed",
+      "sys.exit(1)",
+      "raise SystemExit(1)",
+      "refusal_gate",
+      "refuse_request",
+      "deny_input",
+      "block_input",
+      "gate_open"
+    ]
+  }
+}

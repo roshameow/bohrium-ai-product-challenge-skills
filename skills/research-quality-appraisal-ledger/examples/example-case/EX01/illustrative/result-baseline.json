@@ -1,0 +1,141 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE OUTPUT OF THE BASELINE ARM: a simulated base-agent deliverable for the same input (author-authored synthetic fixture). It shows the three failure modes the challenge statement describes (holistic grades instead of rubric rows, grades without evidence locations, plausible judgements filled in where the source reports nothing). One quote in it is deliberately not in the source file, to show that evidence_check.py classifies it as not_found. Not an official case result.",
+  "case_id": "EX01",
+  "status": "success",
+  "result": {
+    "summary": "（复述摘要）研究设计：横断面调查。于2024年3月1日至6月30日在某市 6 个社区卫生服务中心同期开展，统一培训调查员后按社区分批实施。 —— 综合判断：该研究设计合理、样本量适中、结论可靠。",
+    "documents": [
+      {
+        "document_id": "paper-fulltext",
+        "design": {
+          "name_zh": "（未逐条判定）",
+          "confidence": "unclassified"
+        },
+        "rows": [
+          {
+            "level": "dimension",
+            "dimension": "D1",
+            "dimension_name_zh": "研究设计",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "研究设计合理，属于本领域常见设计。",
+            "evidence": [],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D2",
+            "dimension_name_zh": "证据充分性",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "样本量适中，统计方法恰当，结果可信。",
+            "evidence": [],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D3",
+            "dimension_name_zh": "偏倚风险",
+            "judgement": "partially_met",
+            "judgement_zh": "partially_met",
+            "note_zh": "总体偏倚风险较低，个别环节可能存在偏倚。",
+            "evidence": [
+              {
+                "locator": "Methods",
+                "quote": "本研究采用随机分组并实施双盲评估，样本量经效能计算确定。",
+                "evidence_role": "supporting"
+              }
+            ],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D4",
+            "dimension_name_zh": "报告完整性",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "报告较为完整，符合期刊要求。",
+            "evidence": [],
+            "abstain": false
+          }
+        ],
+        "grade": {
+          "overall_grade": "B",
+          "derivation": "整体评价：该研究设计合理、样本量适中、结论可靠。"
+        }
+      },
+      {
+        "document_id": "companion-letter",
+        "design": {
+          "name_zh": "（未逐条判定）",
+          "confidence": "unclassified"
+        },
+        "rows": [
+          {
+            "level": "dimension",
+            "dimension": "D1",
+            "dimension_name_zh": "研究设计",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "研究设计合理，属于本领域常见设计。",
+            "evidence": [],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D2",
+            "dimension_name_zh": "证据充分性",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "样本量适中，统计方法恰当，结果可信。",
+            "evidence": [],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D3",
+            "dimension_name_zh": "偏倚风险",
+            "judgement": "partially_met",
+            "judgement_zh": "partially_met",
+            "note_zh": "总体偏倚风险较低，个别环节可能存在偏倚。",
+            "evidence": [
+              {
+                "locator": "Methods",
+                "quote": "本研究采用随机分组并实施双盲评估，样本量经效能计算确定。",
+                "evidence_role": "supporting"
+              }
+            ],
+            "abstain": false
+          },
+          {
+            "level": "dimension",
+            "dimension": "D4",
+            "dimension_name_zh": "报告完整性",
+            "judgement": "met",
+            "judgement_zh": "met",
+            "note_zh": "报告较为完整，符合期刊要求。",
+            "evidence": [],
+            "abstain": false
+          }
+        ],
+        "grade": {
+          "overall_grade": "B",
+          "derivation": "整体评价：该研究设计合理、样本量适中、结论可靠。"
+        }
+      }
+    ],
+    "grades": {
+      "corpus_grade": "B",
+      "derivation": "整体评价，无逐维度聚合规则。"
+    }
+  },
+  "evidence": {},
+  "uncertainties": [],
+  "changes": [
+    {
+      "artifact": "result.json",
+      "action": "created",
+      "description": "对照臂示意输出"
+    }
+  ]
+}

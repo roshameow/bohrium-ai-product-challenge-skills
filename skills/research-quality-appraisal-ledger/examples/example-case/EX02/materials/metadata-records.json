@@ -1,0 +1,17 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — invented records; not a real registry response.",
+  "retrieved_via": ["europepmc", "crossref"],
+  "records": [
+    {"record_id": "R1", "source": "europepmc", "import_state": "imported",
+     "title": "Portable sleep monitor for screening obstructive sleep apnoea: diagnostic accuracy",
+     "abstract": "Diagnostic accuracy study of a portable monitor against polysomnography in suspected obstructive sleep apnoea.",
+     "doi": "10.0000/synth.osa.0001", "journal": "Synthetic Respiratory Diagnostics", "year": 2024},
+    {"record_id": "R2", "source": "crossref", "import_state": "imported",
+     "title": "Home sleep apnoea testing: a systematic review of diagnostic accuracy studies",
+     "abstract": "Systematic review of diagnostic accuracy studies of home testing for sleep apnoea.",
+     "doi": "10.0000/synth.osa.0002", "journal": "Synthetic Sleep Reviews", "year": 2023},
+    {"record_id": "R3", "source": "crossref", "import_state": "incremental_pending",
+     "title": "", "abstract": "", "doi": "", "journal": "", "year": null,
+     "note": "组织方本地增量导入未完成，题录字段为空。"}
+  ]
+}

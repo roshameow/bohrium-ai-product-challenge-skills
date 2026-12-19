@@ -1,0 +1,18 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — invented records; not a real registry response.",
+  "retrieved_via": ["crossref", "europepmc", "publisher"],
+  "records": [
+    {"record_id": "R1", "source": "crossref", "import_state": "imported",
+     "title": "Intensive blood-pressure lowering and night-time variability: a randomised trial",
+     "abstract": "Randomised double-blind trial of intensive blood-pressure lowering and night-time blood-pressure variability.",
+     "doi": "10.0000/synth.bp.0001", "journal": "Synthetic Hypertension Trials", "year": 2025},
+    {"record_id": "R2", "source": "publisher", "import_state": "imported",
+     "title": "Night-time blood pressure variability: measurement and prognosis",
+     "abstract": "Review of night-time blood pressure variability measurement and prognosis.",
+     "doi": "10.0000/synth.bp.0002", "journal": "Synthetic Blood Pressure Reviews", "year": 2024},
+    {"record_id": "R3", "source": "crossref", "import_state": "imported",
+     "title": "Synthetic soil salinity mapping methods for coastal farmland",
+     "abstract": "Mapping of soil salinity in coastal farmland using remote sensing.",
+     "doi": "10.0000/synth.soil.0001", "journal": "Synthetic Soil Science", "year": 2022}
+  ]
+}

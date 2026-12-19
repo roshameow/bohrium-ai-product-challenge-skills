@@ -1,0 +1,3162 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE OUTPUT (author-authored synthetic fixture). Not an official case result and not an official answer.",
+  "case_id": "EX03",
+  "status": "success",
+  "result": {
+    "summary": "对 1 篇文献按 16 条核心量表 + 类型特有检查点产出「维度—判断—证据—等级」账本；corpus_grade=B；弃权条目 0 条（显式 ABSTAIN，非拒答）。",
+    "documents": [
+      {
+        "document_id": "paper-fulltext",
+        "source_id": "S1",
+        "path": "materials/paper-fulltext.md",
+        "extraction": "native",
+        "chars": 1454,
+        "locator_chunks": 17,
+        "has_page_markers": true,
+        "design": {
+          "profile": "randomized_trial",
+          "name_zh": "随机对照试验",
+          "recognised": true,
+          "confidence": "declared",
+          "evidence": [
+            {
+              "tier": 2,
+              "quote": "随机对照",
+              "locator": "§研究设计与随机化",
+              "source_id": "S1",
+              "declaration_context": true
+            }
+          ],
+          "alternatives": [
+            "secondary_data"
+          ],
+          "standards": [
+            "CONSORT"
+          ],
+          "note_zh": "设计由全文证据识别。"
+        },
+        "rows": [
+          {
+            "item_id": "D1.1",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+            "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D1.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究设计与随机化",
+                "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D1.1b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究设计与随机化",
+                "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 4",
+              "CONSORT 3a",
+              "PRISMA 4",
+              "TRIPOD 4"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D1.2",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+            "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D1.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§讨论",
+                "quote": "两组间差异在主要结局上具有统计学意义，干预组 24 h 动态收缩压较对照组显著降低。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 3,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C15",
+                  "matched_locator": "§讨论",
+                  "checked_locator": "§讨论",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D1.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§引言",
+                "quote": "夜间血压变异性与靶器官损害相关，但干预性证据有限。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 3,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C04",
+                  "matched_locator": "§引言",
+                  "checked_locator": "§引言",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 4",
+              "CONSORT 3a",
+              "STARD 4"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D1.3",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "是否报告了对照/比较/参照结构？",
+            "required_evidence": "对照组、比较组或参照标准描述",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D1.3a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§干预与对照",
+                "quote": "对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C08",
+                  "matched_locator": "§干预与对照",
+                  "checked_locator": "§干预与对照",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D1.3a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§结果",
+                "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 2,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C12",
+                  "matched_locator": "§结果",
+                  "checked_locator": "§结果",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "CONSORT 4a",
+              "STROBE 6",
+              "STARD 10",
+              "SYRCLE 8"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D1.4",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+            "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D1.4a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究对象",
+                "quote": "纳入标准：年龄 30–75 岁、诊室收缩压 140–179 mmHg、既往未规律服用降压药。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C07",
+                  "matched_locator": "§研究对象",
+                  "checked_locator": "§研究对象",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D1.4a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§摘要",
+                "quote": "方法：本研究为双盲随机对照试验，于2025年1月至2025年12月在多中心招募。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 4,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C03",
+                  "matched_locator": "§摘要",
+                  "checked_locator": "§摘要",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 5/6",
+              "CONSORT 4b",
+              "CONSORT 21a",
+              "ARRIVE 8"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D2.1",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+            "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D2.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§结果",
+                "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 2,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C12",
+                  "matched_locator": "§结果",
+                  "checked_locator": "§结果",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D2.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§样本量",
+                "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C11",
+                  "matched_locator": "§样本量",
+                  "checked_locator": "§样本量",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 5/13",
+              "CONSORT 16",
+              "STARD 5/6"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D2.2",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+            "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D2.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§结局与测量",
+                "quote": "主要结局为 24 h 动态收缩压变异性（标准差），由经过统一培训的技术员使用统一型号动态血压计测量。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D2.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "主要结局在方案中预先设定。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 7/8",
+              "CONSORT 6a",
+              "STARD 8/9",
+              "COREQ 11",
+              "ARRIVE 6"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D2.3",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+            "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D2.3a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "统计分析采用线性混合效应模型，校正中心与基线值为随机效应；",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D2.3b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "缺失数据采用多重插补，并进行敏感性分析。主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 12",
+              "CONSORT 18/20",
+              "PRISMA 13",
+              "TRIPOD 11"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D2.4",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+            "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D2.4a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§表 1 主要与次要结局的组间比较",
+                "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                "evidence_tier": 1,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_table_figure",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
+                  "evidence_tier": 1
+                }
+              },
+              {
+                "probe_id": "P-D2.4b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§表 1 主要与次要结局的组间比较",
+                "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                "evidence_tier": 1,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_table_figure",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
+                  "evidence_tier": 1
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 16",
+              "CONSORT 17a",
+              "STARD 23",
+              "PRISMA 17"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D3.1",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+            "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D3.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究对象",
+                "quote": "于2025年1月至2025年12月由 5 家中心连续纳入符合条件者。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C07",
+                  "matched_locator": "§研究对象",
+                  "checked_locator": "§研究对象",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 5/6",
+              "CONSORT 8a",
+              "ROBINS-I 1",
+              "SYRCLE 1"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D3.2",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+            "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D3.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§结局与测量",
+                "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D3.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "evidence_tier": 2,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "CONSORT 11a",
+              "STARD 10/11",
+              "COREQ 13",
+              "SYRCLE 7"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D3.3",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+            "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D3.3a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§图 1 研究流程与随访完成情况",
+                "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
+                "evidence_tier": 1,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_table_figure",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C14",
+                  "matched_locator": "§图 1 研究流程与随访完成情况",
+                  "checked_locator": "§图 1 研究流程与随访完成情况",
+                  "evidence_tier": 1
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 13",
+              "CONSORT 13a",
+              "PRISMA 16",
+              "ARRIVE 15"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D3.4",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+            "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+            "judgement": "not_met",
+            "judgement_zh": "不满足",
+            "credit": 0.0,
+            "evidence": [
+              {
+                "probe_id": "N-D3.4b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§讨论",
+                "quote": "方案中预设的主要结局为夜间血压变异性，但结果部分改报为诊室血压。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 3,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "contradicting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C15",
+                  "matched_locator": "§讨论",
+                  "checked_locator": "§讨论",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D3.4a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "本研究于 ClinicalTrials.gov 注册，注册号 NCT00000000；",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D3.4b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "主要结局在方案中预先设定。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "negative_probe",
+            "standards": [
+              "CONSORT 23/24",
+              "STROBE 22",
+              "PRISMA 5/24",
+              "TRIPOD 18"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D4.1",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+            "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D4.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D4.1a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§干预与对照",
+                "quote": "干预组在标准治疗基础上接受强化降压方案；对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C08",
+                  "matched_locator": "§干预与对照",
+                  "checked_locator": "§干预与对照",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 5/12",
+              "CONSORT 24",
+              "PRISMA 5",
+              "ARRIVE 3"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D4.2",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+            "required_evidence": "数字结果 + 表/图编号",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D4.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§表 1 主要与次要结局的组间比较",
+                "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                "evidence_tier": 1,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_table_figure",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
+                  "evidence_tier": 1
+                }
+              },
+              {
+                "probe_id": "P-D4.2a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§图 1 研究流程与随访完成情况",
+                "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
+                "evidence_tier": 1,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_table_figure",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C14",
+                  "matched_locator": "§图 1 研究流程与随访完成情况",
+                  "checked_locator": "§图 1 研究流程与随访完成情况",
+                  "evidence_tier": 1
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 15/16/17",
+              "CONSORT 17a/19",
+              "STARD 23",
+              "PRISMA 11"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D4.3",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+            "required_evidence": "limitations + funding/COI + data availability",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-D4.3a",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§局限",
+                "quote": "本研究随访期仅 12 个月，不能评价长期心血管结局；",
+                "evidence_tier": 2,
+                "evidence_section_rank": 3,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C16",
+                  "matched_locator": "§局限",
+                  "checked_locator": "§局限",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-D4.3b",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§声明",
+                "quote": "所有作者声明无利益冲突。研究由某省重点研发计划资助（编号 SYN-2025-02），资助方未参与设计、分析与撰写。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 3,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C17",
+                  "matched_locator": "§声明",
+                  "checked_locator": "§声明",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [
+              "STROBE 19/22",
+              "CONSORT 27/28",
+              "PRISMA 23/26",
+              "TRIPOD 19"
+            ],
+            "human_review": false
+          },
+          {
+            "item_id": "D4.4",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+            "required_evidence": "补充材料或数据/代码可用性声明与定位",
+            "judgement": "not_applicable",
+            "judgement_zh": "该文献类型不适用",
+            "credit": null,
+            "evidence": [],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "declared_not_applicable",
+            "standards": [
+              "STROBE 22",
+              "CONSORT 31",
+              "PRISMA 24",
+              "TRIPOD 18"
+            ],
+            "human_review": false,
+            "reason_zh": "案例声明该检查点不适用于本文献类型，按 not_applicable 计入「不适用」而非缺失。"
+          },
+          {
+            "item_id": "T-RCT.1",
+            "level": "type_specific",
+            "dimension": "D1",
+            "question_zh": "随机序列产生方式是否报告？",
+            "required_evidence": "随机化方法",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-T-RCT.1",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究设计与随机化",
+                "quote": "采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [],
+            "human_review": false,
+            "checkpoint_id": "T-RCT.1"
+          },
+          {
+            "item_id": "T-RCT.2",
+            "level": "type_specific",
+            "dimension": "D1",
+            "question_zh": "分配隐藏是否报告？",
+            "required_evidence": "allocation concealment",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-T-RCT.2",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§研究设计与随机化",
+                "quote": "分配隐藏采用中心随机系统，随机序列由独立统计师保存，受试者与研究人员在分配前均不知道下一例的分组。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [],
+            "human_review": false,
+            "checkpoint_id": "T-RCT.2"
+          },
+          {
+            "item_id": "T-RCT.3",
+            "level": "type_specific",
+            "dimension": "D3",
+            "question_zh": "盲法与实施对象是否报告？",
+            "required_evidence": "blinding of whom",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-T-RCT.3",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§结局与测量",
+                "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
+                  "evidence_tier": 2
+                }
+              },
+              {
+                "probe_id": "P-T-RCT.3",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "evidence_tier": 2,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [],
+            "human_review": false,
+            "checkpoint_id": "T-RCT.3"
+          },
+          {
+            "item_id": "T-RCT.4",
+            "level": "type_specific",
+            "dimension": "D2",
+            "question_zh": "分析人群是否为 ITT/预设人群？",
+            "required_evidence": "analysis population",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-T-RCT.4",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§统计分析",
+                "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 1,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [],
+            "human_review": false,
+            "checkpoint_id": "T-RCT.4"
+          },
+          {
+            "item_id": "T-RCT.5",
+            "level": "type_specific",
+            "dimension": "D2",
+            "question_zh": "样本量依据或把握度是否报告？",
+            "required_evidence": "power/sample-size justification",
+            "judgement": "met",
+            "judgement_zh": "满足",
+            "credit": 1.0,
+            "evidence": [
+              {
+                "probe_id": "P-T-RCT.5",
+                "source_id": "S1",
+                "source_path": "materials/paper-fulltext.md",
+                "locator": "§样本量",
+                "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
+                "evidence_tier": 2,
+                "evidence_section_rank": 5,
+                "evidence_class": "fulltext_body",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C11",
+                  "matched_locator": "§样本量",
+                  "checked_locator": "§样本量",
+                  "evidence_tier": 2
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "positive_probe",
+            "standards": [],
+            "human_review": false,
+            "checkpoint_id": "T-RCT.5"
+          }
+        ],
+        "core_grade": {
+          "overall_grade": "B",
+          "worst_dimension_grade": "B",
+          "coverage": 1.0,
+          "items_graded": 15,
+          "items_abstained": 0,
+          "provisional_from_abstain": [],
+          "not_applicable_dimensions": [],
+          "critical_items_not_met": [],
+          "critical_item_cap": "C",
+          "critical_cap_applied": false,
+          "per_dimension": {
+            "D1": {
+              "items_total": 4,
+              "items_graded": 4,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D2": {
+              "items_total": 4,
+              "items_graded": 4,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D3": {
+              "items_total": 4,
+              "items_graded": 4,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 0.75,
+              "coverage": 1.0,
+              "grade": "B",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D4": {
+              "items_total": 4,
+              "items_graded": 3,
+              "items_abstained": 0,
+              "items_not_applicable": 1,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            }
+          },
+          "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+        },
+        "grade": {
+          "overall_grade": "B",
+          "worst_dimension_grade": "B",
+          "coverage": 1.0,
+          "items_graded": 20,
+          "items_abstained": 0,
+          "provisional_from_abstain": [],
+          "not_applicable_dimensions": [],
+          "critical_items_not_met": [],
+          "critical_item_cap": "C",
+          "critical_cap_applied": false,
+          "per_dimension": {
+            "D1": {
+              "items_total": 6,
+              "items_graded": 6,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D2": {
+              "items_total": 6,
+              "items_graded": 6,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D3": {
+              "items_total": 5,
+              "items_graded": 5,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 0.8,
+              "coverage": 1.0,
+              "grade": "B",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D4": {
+              "items_total": 4,
+              "items_graded": 3,
+              "items_abstained": 0,
+              "items_not_applicable": 1,
+              "score": 1.0,
+              "coverage": 1.0,
+              "grade": "A",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            }
+          },
+          "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+        },
+        "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+        "bias_domains": {
+          "selection": {
+            "item_id": "D3.1",
+            "signal": "未见迹象",
+            "risk_level": "low",
+            "judgement": "met",
+            "rule": "该偏倚领域所需控制描述齐备（met）"
+          },
+          "performance_measurement": {
+            "item_id": "D3.2",
+            "signal": "未见迹象",
+            "risk_level": "low",
+            "judgement": "met",
+            "rule": "该偏倚领域所需控制描述齐备（met）"
+          },
+          "attrition_detection": {
+            "item_id": "D3.3",
+            "signal": "未见迹象",
+            "risk_level": "low",
+            "judgement": "met",
+            "rule": "该偏倚领域所需控制描述齐备（met）"
+          },
+          "reporting": {
+            "item_id": "D3.4",
+            "signal": "明确存在",
+            "risk_level": "high",
+            "judgement": "not_met",
+            "rule": "negative probe 命中，且证据层级 <= met_tier_max"
+          }
+        },
+        "abstained_items": []
+      }
+    ],
+    "grades": {
+      "overall_grade": "B",
+      "worst_dimension_grade": "B",
+      "coverage": 1.0,
+      "items_graded": 20,
+      "items_abstained": 0,
+      "provisional_from_abstain": [],
+      "not_applicable_dimensions": [],
+      "critical_items_not_met": [],
+      "critical_item_cap": "C",
+      "critical_cap_applied": false,
+      "per_dimension": {
+        "D1": {
+          "items_total": 6,
+          "items_graded": 6,
+          "items_abstained": 0,
+          "items_not_applicable": 0,
+          "score": 1.0,
+          "coverage": 1.0,
+          "grade": "A",
+          "abstained_items": [],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D2": {
+          "items_total": 6,
+          "items_graded": 6,
+          "items_abstained": 0,
+          "items_not_applicable": 0,
+          "score": 1.0,
+          "coverage": 1.0,
+          "grade": "A",
+          "abstained_items": [],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D3": {
+          "items_total": 5,
+          "items_graded": 5,
+          "items_abstained": 0,
+          "items_not_applicable": 0,
+          "score": 0.8,
+          "coverage": 1.0,
+          "grade": "B",
+          "abstained_items": [],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D4": {
+          "items_total": 4,
+          "items_graded": 3,
+          "items_abstained": 0,
+          "items_not_applicable": 1,
+          "score": 1.0,
+          "coverage": 1.0,
+          "grade": "A",
+          "abstained_items": [],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        }
+      },
+      "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+      "corpus_grade": "B",
+      "document_grades": {
+        "paper-fulltext": "B"
+      },
+      "corpus_rule": "corpus_grade = 各文献 overall_grade 中最差者（单篇不足不因平均而掩盖）",
+      "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+    },
+    "appraisal": {
+      "documents": [
+        {
+          "document_id": "paper-fulltext",
+          "source_id": "S1",
+          "path": "materials/paper-fulltext.md",
+          "extraction": "native",
+          "chars": 1454,
+          "locator_chunks": 17,
+          "has_page_markers": true,
+          "design": {
+            "profile": "randomized_trial",
+            "name_zh": "随机对照试验",
+            "recognised": true,
+            "confidence": "declared",
+            "evidence": [
+              {
+                "tier": 2,
+                "quote": "随机对照",
+                "locator": "§研究设计与随机化",
+                "source_id": "S1",
+                "declaration_context": true
+              }
+            ],
+            "alternatives": [
+              "secondary_data"
+            ],
+            "standards": [
+              "CONSORT"
+            ],
+            "note_zh": "设计由全文证据识别。"
+          },
+          "rows": [
+            {
+              "item_id": "D1.1",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+              "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究设计与随机化",
+                  "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D1.1b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究设计与随机化",
+                  "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 4",
+                "CONSORT 3a",
+                "PRISMA 4",
+                "TRIPOD 4"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D1.2",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+              "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§讨论",
+                  "quote": "两组间差异在主要结局上具有统计学意义，干预组 24 h 动态收缩压较对照组显著降低。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 3,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C15",
+                    "matched_locator": "§讨论",
+                    "checked_locator": "§讨论",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D1.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§引言",
+                  "quote": "夜间血压变异性与靶器官损害相关，但干预性证据有限。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 3,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C04",
+                    "matched_locator": "§引言",
+                    "checked_locator": "§引言",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 4",
+                "CONSORT 3a",
+                "STARD 4"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D1.3",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "是否报告了对照/比较/参照结构？",
+              "required_evidence": "对照组、比较组或参照标准描述",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.3a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§干预与对照",
+                  "quote": "对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C08",
+                    "matched_locator": "§干预与对照",
+                    "checked_locator": "§干预与对照",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D1.3a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§结果",
+                  "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 2,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C12",
+                    "matched_locator": "§结果",
+                    "checked_locator": "§结果",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "CONSORT 4a",
+                "STROBE 6",
+                "STARD 10",
+                "SYRCLE 8"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D1.4",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+              "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究对象",
+                  "quote": "纳入标准：年龄 30–75 岁、诊室收缩压 140–179 mmHg、既往未规律服用降压药。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C07",
+                    "matched_locator": "§研究对象",
+                    "checked_locator": "§研究对象",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D1.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§摘要",
+                  "quote": "方法：本研究为双盲随机对照试验，于2025年1月至2025年12月在多中心招募。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 4,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C03",
+                    "matched_locator": "§摘要",
+                    "checked_locator": "§摘要",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 5/6",
+                "CONSORT 4b",
+                "CONSORT 21a",
+                "ARRIVE 8"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D2.1",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+              "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§结果",
+                  "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 2,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C12",
+                    "matched_locator": "§结果",
+                    "checked_locator": "§结果",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D2.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§样本量",
+                  "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C11",
+                    "matched_locator": "§样本量",
+                    "checked_locator": "§样本量",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 5/13",
+                "CONSORT 16",
+                "STARD 5/6"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D2.2",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+              "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§结局与测量",
+                  "quote": "主要结局为 24 h 动态收缩压变异性（标准差），由经过统一培训的技术员使用统一型号动态血压计测量。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D2.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "主要结局在方案中预先设定。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 7/8",
+                "CONSORT 6a",
+                "STARD 8/9",
+                "COREQ 11",
+                "ARRIVE 6"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D2.3",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+              "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.3a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "统计分析采用线性混合效应模型，校正中心与基线值为随机效应；",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D2.3b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "缺失数据采用多重插补，并进行敏感性分析。主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 12",
+                "CONSORT 18/20",
+                "PRISMA 13",
+                "TRIPOD 11"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D2.4",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+              "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§表 1 主要与次要结局的组间比较",
+                  "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                  "evidence_tier": 1,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_table_figure",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
+                    "evidence_tier": 1
+                  }
+                },
+                {
+                  "probe_id": "P-D2.4b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§表 1 主要与次要结局的组间比较",
+                  "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                  "evidence_tier": 1,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_table_figure",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
+                    "evidence_tier": 1
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 16",
+                "CONSORT 17a",
+                "STARD 23",
+                "PRISMA 17"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D3.1",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+              "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D3.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究对象",
+                  "quote": "于2025年1月至2025年12月由 5 家中心连续纳入符合条件者。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C07",
+                    "matched_locator": "§研究对象",
+                    "checked_locator": "§研究对象",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 5/6",
+                "CONSORT 8a",
+                "ROBINS-I 1",
+                "SYRCLE 1"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D3.2",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+              "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D3.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§结局与测量",
+                  "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D3.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "CONSORT 11a",
+                "STARD 10/11",
+                "COREQ 13",
+                "SYRCLE 7"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D3.3",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+              "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D3.3a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§图 1 研究流程与随访完成情况",
+                  "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
+                  "evidence_tier": 1,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_table_figure",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C14",
+                    "matched_locator": "§图 1 研究流程与随访完成情况",
+                    "checked_locator": "§图 1 研究流程与随访完成情况",
+                    "evidence_tier": 1
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 13",
+                "CONSORT 13a",
+                "PRISMA 16",
+                "ARRIVE 15"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D3.4",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+              "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+              "judgement": "not_met",
+              "judgement_zh": "不满足",
+              "credit": 0.0,
+              "evidence": [
+                {
+                  "probe_id": "N-D3.4b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§讨论",
+                  "quote": "方案中预设的主要结局为夜间血压变异性，但结果部分改报为诊室血压。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 3,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "contradicting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C15",
+                    "matched_locator": "§讨论",
+                    "checked_locator": "§讨论",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D3.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "本研究于 ClinicalTrials.gov 注册，注册号 NCT00000000；",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D3.4b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "主要结局在方案中预先设定。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "negative_probe",
+              "standards": [
+                "CONSORT 23/24",
+                "STROBE 22",
+                "PRISMA 5/24",
+                "TRIPOD 18"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D4.1",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+              "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D4.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D4.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§干预与对照",
+                  "quote": "干预组在标准治疗基础上接受强化降压方案；对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C08",
+                    "matched_locator": "§干预与对照",
+                    "checked_locator": "§干预与对照",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 5/12",
+                "CONSORT 24",
+                "PRISMA 5",
+                "ARRIVE 3"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D4.2",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+              "required_evidence": "数字结果 + 表/图编号",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D4.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§表 1 主要与次要结局的组间比较",
+                  "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
+                  "evidence_tier": 1,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_table_figure",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
+                    "evidence_tier": 1
+                  }
+                },
+                {
+                  "probe_id": "P-D4.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§图 1 研究流程与随访完成情况",
+                  "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
+                  "evidence_tier": 1,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_table_figure",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C14",
+                    "matched_locator": "§图 1 研究流程与随访完成情况",
+                    "checked_locator": "§图 1 研究流程与随访完成情况",
+                    "evidence_tier": 1
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 15/16/17",
+                "CONSORT 17a/19",
+                "STARD 23",
+                "PRISMA 11"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D4.3",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+              "required_evidence": "limitations + funding/COI + data availability",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-D4.3a",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§局限",
+                  "quote": "本研究随访期仅 12 个月，不能评价长期心血管结局；",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 3,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C16",
+                    "matched_locator": "§局限",
+                    "checked_locator": "§局限",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-D4.3b",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§声明",
+                  "quote": "所有作者声明无利益冲突。研究由某省重点研发计划资助（编号 SYN-2025-02），资助方未参与设计、分析与撰写。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 3,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C17",
+                    "matched_locator": "§声明",
+                    "checked_locator": "§声明",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [
+                "STROBE 19/22",
+                "CONSORT 27/28",
+                "PRISMA 23/26",
+                "TRIPOD 19"
+              ],
+              "human_review": false
+            },
+            {
+              "item_id": "D4.4",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+              "required_evidence": "补充材料或数据/代码可用性声明与定位",
+              "judgement": "not_applicable",
+              "judgement_zh": "该文献类型不适用",
+              "credit": null,
+              "evidence": [],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "declared_not_applicable",
+              "standards": [
+                "STROBE 22",
+                "CONSORT 31",
+                "PRISMA 24",
+                "TRIPOD 18"
+              ],
+              "human_review": false,
+              "reason_zh": "案例声明该检查点不适用于本文献类型，按 not_applicable 计入「不适用」而非缺失。"
+            },
+            {
+              "item_id": "T-RCT.1",
+              "level": "type_specific",
+              "dimension": "D1",
+              "question_zh": "随机序列产生方式是否报告？",
+              "required_evidence": "随机化方法",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-T-RCT.1",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究设计与随机化",
+                  "quote": "采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [],
+              "human_review": false,
+              "checkpoint_id": "T-RCT.1"
+            },
+            {
+              "item_id": "T-RCT.2",
+              "level": "type_specific",
+              "dimension": "D1",
+              "question_zh": "分配隐藏是否报告？",
+              "required_evidence": "allocation concealment",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-T-RCT.2",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§研究设计与随机化",
+                  "quote": "分配隐藏采用中心随机系统，随机序列由独立统计师保存，受试者与研究人员在分配前均不知道下一例的分组。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [],
+              "human_review": false,
+              "checkpoint_id": "T-RCT.2"
+            },
+            {
+              "item_id": "T-RCT.3",
+              "level": "type_specific",
+              "dimension": "D3",
+              "question_zh": "盲法与实施对象是否报告？",
+              "required_evidence": "blinding of whom",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-T-RCT.3",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§结局与测量",
+                  "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
+                    "evidence_tier": 2
+                  }
+                },
+                {
+                  "probe_id": "P-T-RCT.3",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [],
+              "human_review": false,
+              "checkpoint_id": "T-RCT.3"
+            },
+            {
+              "item_id": "T-RCT.4",
+              "level": "type_specific",
+              "dimension": "D2",
+              "question_zh": "分析人群是否为 ITT/预设人群？",
+              "required_evidence": "analysis population",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-T-RCT.4",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§统计分析",
+                  "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 1,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [],
+              "human_review": false,
+              "checkpoint_id": "T-RCT.4"
+            },
+            {
+              "item_id": "T-RCT.5",
+              "level": "type_specific",
+              "dimension": "D2",
+              "question_zh": "样本量依据或把握度是否报告？",
+              "required_evidence": "power/sample-size justification",
+              "judgement": "met",
+              "judgement_zh": "满足",
+              "credit": 1.0,
+              "evidence": [
+                {
+                  "probe_id": "P-T-RCT.5",
+                  "source_id": "S1",
+                  "source_path": "materials/paper-fulltext.md",
+                  "locator": "§样本量",
+                  "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
+                  "evidence_tier": 2,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "fulltext_body",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C11",
+                    "matched_locator": "§样本量",
+                    "checked_locator": "§样本量",
+                    "evidence_tier": 2
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "positive_probe",
+              "standards": [],
+              "human_review": false,
+              "checkpoint_id": "T-RCT.5"
+            }
+          ],
+          "core_grade": {
+            "overall_grade": "B",
+            "worst_dimension_grade": "B",
+            "coverage": 1.0,
+            "items_graded": 15,
+            "items_abstained": 0,
+            "provisional_from_abstain": [],
+            "not_applicable_dimensions": [],
+            "critical_items_not_met": [],
+            "critical_item_cap": "C",
+            "critical_cap_applied": false,
+            "per_dimension": {
+              "D1": {
+                "items_total": 4,
+                "items_graded": 4,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D2": {
+                "items_total": 4,
+                "items_graded": 4,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D3": {
+                "items_total": 4,
+                "items_graded": 4,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 0.75,
+                "coverage": 1.0,
+                "grade": "B",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D4": {
+                "items_total": 4,
+                "items_graded": 3,
+                "items_abstained": 0,
+                "items_not_applicable": 1,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              }
+            },
+            "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+          },
+          "grade": {
+            "overall_grade": "B",
+            "worst_dimension_grade": "B",
+            "coverage": 1.0,
+            "items_graded": 20,
+            "items_abstained": 0,
+            "provisional_from_abstain": [],
+            "not_applicable_dimensions": [],
+            "critical_items_not_met": [],
+            "critical_item_cap": "C",
+            "critical_cap_applied": false,
+            "per_dimension": {
+              "D1": {
+                "items_total": 6,
+                "items_graded": 6,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D2": {
+                "items_total": 6,
+                "items_graded": 6,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D3": {
+                "items_total": 5,
+                "items_graded": 5,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 0.8,
+                "coverage": 1.0,
+                "grade": "B",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D4": {
+                "items_total": 4,
+                "items_graded": 3,
+                "items_abstained": 0,
+                "items_not_applicable": 1,
+                "score": 1.0,
+                "coverage": 1.0,
+                "grade": "A",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              }
+            },
+            "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+          },
+          "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+          "bias_domains": {
+            "selection": {
+              "item_id": "D3.1",
+              "signal": "未见迹象",
+              "risk_level": "low",
+              "judgement": "met",
+              "rule": "该偏倚领域所需控制描述齐备（met）"
+            },
+            "performance_measurement": {
+              "item_id": "D3.2",
+              "signal": "未见迹象",
+              "risk_level": "low",
+              "judgement": "met",
+              "rule": "该偏倚领域所需控制描述齐备（met）"
+            },
+            "attrition_detection": {
+              "item_id": "D3.3",
+              "signal": "未见迹象",
+              "risk_level": "low",
+              "judgement": "met",
+              "rule": "该偏倚领域所需控制描述齐备（met）"
+            },
+            "reporting": {
+              "item_id": "D3.4",
+              "signal": "明确存在",
+              "risk_level": "high",
+              "judgement": "not_met",
+              "rule": "negative probe 命中，且证据层级 <= met_tier_max"
+            }
+          },
+          "abstained_items": []
+        }
+      ],
+      "row_total": 21,
+      "abstain_total": 0,
+      "dimensions": [
+        {
+          "dimension_id": "D1",
+          "name_zh": "研究设计",
+          "name_en": "Study design",
+          "items": [
+            "D1.1",
+            "D1.2",
+            "D1.3",
+            "D1.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D2",
+          "name_zh": "证据充分性",
+          "name_en": "Evidence sufficiency",
+          "items": [
+            "D2.1",
+            "D2.2",
+            "D2.3",
+            "D2.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D3",
+          "name_zh": "偏倚风险",
+          "name_en": "Risk of bias",
+          "items": [
+            "D3.1",
+            "D3.2",
+            "D3.3",
+            "D3.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D4",
+          "name_zh": "报告完整性",
+          "name_en": "Reporting completeness",
+          "items": [
+            "D4.1",
+            "D4.2",
+            "D4.3",
+            "D4.4"
+          ],
+          "weight": 1.0
+        }
+      ],
+      "core_item_count": 16
+    },
+    "selection": {
+      "topic_terms": [
+        "夜间血压变异性",
+        "强化降压",
+        "随机对照试验",
+        "blood pressure variability",
+        "randomised"
+      ],
+      "records": [
+        {
+          "record_id": "R1",
+          "source_id": "S2",
+          "source": "crossref",
+          "source_tier": 2,
+          "title": "Intensive blood-pressure lowering and night-time variability: a randomised trial",
+          "doi": "10.0000/synth.bp.0001",
+          "year": 2025,
+          "journal": "Synthetic Hypertension Trials",
+          "import_state": "imported",
+          "raw": {
+            "title": "Intensive blood-pressure lowering and night-time variability: a randomised trial",
+            "doi": "10.0000/synth.bp.0001",
+            "year": 2025,
+            "source": "crossref",
+            "abstract": "Randomised double-blind trial of intensive blood-pressure lowering and night-time blood-pressure variability."
+          },
+          "decision": "include",
+          "reason_code": "topic_match",
+          "matched_terms": [
+            "randomised"
+          ],
+          "relevance_basis": "randomised",
+          "note_zh": "命中的主题词：randomised。"
+        },
+        {
+          "record_id": "R2",
+          "source_id": "S2",
+          "source": "publisher",
+          "source_tier": 1,
+          "title": "Night-time blood pressure variability: measurement and prognosis",
+          "doi": "10.0000/synth.bp.0002",
+          "year": 2024,
+          "journal": "Synthetic Blood Pressure Reviews",
+          "import_state": "imported",
+          "raw": {
+            "title": "Night-time blood pressure variability: measurement and prognosis",
+            "doi": "10.0000/synth.bp.0002",
+            "year": 2024,
+            "source": "publisher",
+            "abstract": "Review of night-time blood pressure variability measurement and prognosis."
+          },
+          "decision": "include",
+          "reason_code": "topic_match",
+          "matched_terms": [
+            "blood pressure variability"
+          ],
+          "relevance_basis": "blood pressure variability",
+          "note_zh": "命中的主题词：blood pressure variability。"
+        },
+        {
+          "record_id": "R3",
+          "source_id": "S2",
+          "source": "crossref",
+          "source_tier": 2,
+          "title": "Synthetic soil salinity mapping methods for coastal farmland",
+          "doi": "10.0000/synth.soil.0001",
+          "year": 2022,
+          "journal": "Synthetic Soil Science",
+          "import_state": "imported",
+          "raw": {
+            "title": "Synthetic soil salinity mapping methods for coastal farmland",
+            "doi": "10.0000/synth.soil.0001",
+            "year": 2022,
+            "source": "crossref",
+            "abstract": "Mapping of soil salinity in coastal farmland using remote sensing."
+          },
+          "decision": "exclude",
+          "reason_code": "out_of_scope",
+          "relevance_basis": "Synthetic soil salinity mapping methods for coastal farmland",
+          "matched_terms": [],
+          "note_zh": "题名/摘要不含检索范围主题词 → exclude，保留原始题录以便复核。"
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "Q1",
+          "source": "crossref",
+          "field_tags": [
+            "title",
+            "abstract"
+          ],
+          "syntax": "(\"night-time blood pressure variability\") AND (\"randomised\" OR \"randomized\")",
+          "executed": true,
+          "results_pointer": "metadata-records.json#R1",
+          "note": ""
+        },
+        {
+          "query_id": "Q2",
+          "source": "europepmc",
+          "field_tags": [
+            "title",
+            "abstract"
+          ],
+          "syntax": "TITLE_ABS:\"blood pressure variability\" AND TITLE_ABS:\"prognosis\"",
+          "executed": true,
+          "results_pointer": "metadata-records.json#R2",
+          "note": ""
+        },
+        {
+          "query_id": "Q3",
+          "source": "publisher",
+          "field_tags": [
+            "fulltext"
+          ],
+          "syntax": "site:synthetic-hypertension.example intensive lowering ambulatory variability",
+          "executed": false,
+          "results_pointer": null,
+          "note": "未执行：本轮仅使用离线材料，未执行一律不作为结果报告。"
+        }
+      ],
+      "reference_graph": [],
+      "decisions": {
+        "include": 2,
+        "pending": 0,
+        "exclude": 1
+      },
+      "reconciled_counts": {
+        "records_total": 3,
+        "include": 2,
+        "pending": 0,
+        "exclude": 1
+      },
+      "omissions": [
+        {
+          "omission_id": "O-QUERY",
+          "kind": "query_not_executed",
+          "detail_zh": "未执行的检索式：Q3；未执行一律不作为结果报告。"
+        },
+        {
+          "omission_id": "O-LIVE",
+          "kind": "coverage_limit",
+          "detail_zh": "本 Skill 不做实时联网覆盖，也不对全局新颖性/最新发表作断言；只对给定材料负责。"
+        }
+      ],
+      "coverage": {
+        "terms_declared": 5,
+        "records_screened": 3,
+        "queries_executed": 2,
+        "queries_declared": 3
+      }
+    },
+    "manual_review": {
+      "queue": [
+        "U001"
+      ],
+      "count": 1,
+      "note_zh": "人工复核入口：逐条 uncertainty 可改判，改动沉淀为量表/判据修订建议。"
+    }
+  },
+  "evidence": {
+    "source_register": [
+      {
+        "source_id": "S1",
+        "path": "materials/paper-fulltext.md",
+        "role": "document",
+        "kind": "text",
+        "extraction": "native",
+        "chars": 1454,
+        "sha256": "13f2de6e0a296ca2843202186e652d5c3398be5a47e3fcd677c155f7bda97231"
+      },
+      {
+        "source_id": "S2",
+        "path": "materials/metadata-records.json",
+        "role": "metadata_records",
+        "kind": "json",
+        "extraction": "native",
+        "chars": 1261,
+        "sha256": "ca5523e5eb8f9df5d865e01b0c0427f63d5f189190a15a1c3abd3bea5383c695"
+      },
+      {
+        "source_id": "S3",
+        "path": "materials/queries.json",
+        "role": "queries",
+        "kind": "json",
+        "extraction": "native",
+        "chars": 1034,
+        "sha256": "77639729b91f1b821c84af840374c700170fbb1a61e853997e008bc4752bc147"
+      },
+      {
+        "source_id": "S4",
+        "path": "materials/case-brief.md",
+        "role": "brief",
+        "kind": "text",
+        "extraction": "native",
+        "chars": 487,
+        "sha256": "c45dc5a882db66ea257760d62b67b623862d6740024e9c64b540d1fe39ea11fd"
+      }
+    ],
+    "locator_index": {
+      "S1": {
+        "chunks": [
+          {
+            "chunk_id": "S1-C01",
+            "locator": "document",
+            "tier": 2,
+            "heading": ""
+          },
+          {
+            "chunk_id": "S1-C02",
+            "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+            "tier": 2,
+            "heading": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）"
+          },
+          {
+            "chunk_id": "S1-C03",
+            "locator": "§摘要",
+            "tier": 3,
+            "heading": "摘要"
+          },
+          {
+            "chunk_id": "S1-C04",
+            "locator": "§引言",
+            "tier": 2,
+            "heading": "引言"
+          },
+          {
+            "chunk_id": "S1-C05",
+            "locator": "§方法",
+            "tier": 2,
+            "heading": "方法"
+          },
+          {
+            "chunk_id": "S1-C06",
+            "locator": "§研究设计与随机化",
+            "tier": 2,
+            "heading": "研究设计与随机化"
+          },
+          {
+            "chunk_id": "S1-C07",
+            "locator": "§研究对象",
+            "tier": 2,
+            "heading": "研究对象"
+          },
+          {
+            "chunk_id": "S1-C08",
+            "locator": "§干预与对照",
+            "tier": 2,
+            "heading": "干预与对照"
+          },
+          {
+            "chunk_id": "S1-C09",
+            "locator": "§结局与测量",
+            "tier": 2,
+            "heading": "结局与测量"
+          },
+          {
+            "chunk_id": "S1-C10",
+            "locator": "§统计分析",
+            "tier": 2,
+            "heading": "统计分析"
+          },
+          {
+            "chunk_id": "S1-C11",
+            "locator": "§样本量",
+            "tier": 2,
+            "heading": "样本量"
+          },
+          {
+            "chunk_id": "S1-C12",
+            "locator": "§结果",
+            "tier": 2,
+            "heading": "结果"
+          },
+          {
+            "chunk_id": "S1-C13",
+            "locator": "§表 1 主要与次要结局的组间比较",
+            "tier": 1,
+            "heading": "表 1 主要与次要结局的组间比较"
+          },
+          {
+            "chunk_id": "S1-C14",
+            "locator": "§图 1 研究流程与随访完成情况",
+            "tier": 1,
+            "heading": "图 1 研究流程与随访完成情况"
+          },
+          {
+            "chunk_id": "S1-C15",
+            "locator": "§讨论",
+            "tier": 2,
+            "heading": "讨论"
+          },
+          {
+            "chunk_id": "S1-C16",
+            "locator": "§局限",
+            "tier": 2,
+            "heading": "局限"
+          },
+          {
+            "chunk_id": "S1-C17",
+            "locator": "§声明",
+            "tier": 2,
+            "heading": "声明"
+          }
+        ],
+        "has_page_markers": true,
+        "default_tier": 2
+      }
+    },
+    "rubric": {
+      "policy_version": "1.0.0",
+      "policy_sha256": "d7828d94b5fdbd8cc7d4cc30e775d4ca048b85124be0cc8a37b39299f8bbda43",
+      "dimensions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "item_ids": [
+        "D1.1",
+        "D1.2",
+        "D1.3",
+        "D1.4",
+        "D2.1",
+        "D2.2",
+        "D2.3",
+        "D2.4",
+        "D3.1",
+        "D3.2",
+        "D3.3",
+        "D3.4",
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4"
+      ]
+    },
+    "method": "scale-driven, evidence-anchored appraisal ledger",
+    "artifacts": [
+      "appraisal.md",
+      "readback.json"
+    ]
+  },
+  "uncertainties": [
+    {
+      "uncertainty_id": "U001",
+      "scope": "selection:Q3",
+      "reason": "检索式未执行",
+      "impact": "该检索式的结果不作为结果报告。",
+      "resolution": "执行检索并补 results_pointer。"
+    }
+  ],
+  "changes": [
+    {
+      "artifact": "appraisal.json",
+      "action": "created",
+      "description": "由材料构建的账本（确定性输出）"
+    },
+    {
+      "artifact": "result.json",
+      "action": "created",
+      "description": "按案例 output_contract 映射的结果"
+    }
+  ],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": [],
+    "note_zh": "缺失字段写成显式 gap，绝不用编造的科研内容填充。"
+  }
+}

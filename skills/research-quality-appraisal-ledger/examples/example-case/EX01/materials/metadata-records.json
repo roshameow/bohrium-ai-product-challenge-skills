@@ -1,0 +1,85 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. DOI / journal / author values are invented and do not describe real papers, real registries or any official case.",
+  "retrieved_via": ["crossref", "europepmc", "publisher", "provider_supplied"],
+  "records": [
+    {
+      "record_id": "R1",
+      "source": "crossref",
+      "import_state": "imported",
+      "title": "夜间睡眠时长与社区老年人认知功能的横断面关系",
+      "abstract": "在 1286 名社区老年人中，短睡眠时长组的认知评分低于参照组；结果支持睡眠时长与认知功能的关联。",
+      "doi": "10.0000/synth.sleep.0001",
+      "journal": "Synthetic Journal of Community Health",
+      "year": 2024
+    },
+    {
+      "record_id": "R2",
+      "source": "europepmc",
+      "import_state": "imported",
+      "title": "Sleep duration and cognitive function in older adults: a population survey",
+      "abstract": "Population survey among older adults; sleep duration was associated with cognitive function after adjustment for age and education.",
+      "doi": "10.0000/synth.sleep.0002",
+      "journal": "Synthetic Sleep Epidemiology",
+      "year": 2023
+    },
+    {
+      "record_id": "R3",
+      "source": "crossref",
+      "import_state": "imported",
+      "title": "Self-reported sleep duration and cognitive function: longitudinal notes",
+      "abstract": "Longitudinal notes on self-reported sleep duration and cognitive function in community samples.",
+      "doi": "10.0000/synth.sleep.0003",
+      "journal": "Synthetic Aging Notes",
+      "year": 2022
+    },
+    {
+      "record_id": "R4",
+      "source": "provider_supplied",
+      "import_state": "incremental_pending",
+      "title": "",
+      "abstract": "",
+      "doi": "",
+      "journal": "",
+      "year": null,
+      "note": "组织方本地增量导入尚未完成，题名与摘要字段为空。"
+    },
+    {
+      "record_id": "R5",
+      "source": "crossref",
+      "import_state": "imported",
+      "title": "不同栽培密度对合成作物产量与氮肥利用率的影响",
+      "abstract": "田间试验考察栽培密度对作物产量与氮肥利用率的影响。",
+      "doi": "10.0000/synth.crop.0001",
+      "journal": "Synthetic Agronomy",
+      "year": 2021
+    },
+    {
+      "record_id": "R6",
+      "source": "crossref",
+      "import_state": "imported",
+      "title": "Prevalence of short sleep duration in community-dwelling older adults",
+      "abstract": "Prevalence study of short sleep duration among community-dwelling older adults; cognitive function was a secondary outcome.",
+      "doi": "10.0000/synth.sleep.0004",
+      "journal": "Synthetic Preventive Medicine",
+      "year": 2020,
+      "conflict": {
+        "field": "year",
+        "values": [
+          {"source": "crossref", "value": 2020},
+          {"source": "europepmc", "value": 2019}
+        ],
+        "note": "两个注册库给出的出版年不一致；保留两组原始值，按 source_tier 取 crossref（tier 2）为准。"
+      }
+    },
+    {
+      "record_id": "R7",
+      "source": "publisher",
+      "import_state": "imported",
+      "title": "Objective and subjective sleep duration and cognitive function in older adults",
+      "abstract": "Both objective and subjective sleep duration were related to cognitive function; objective measures showed a stronger association.",
+      "doi": "10.0000/synth.sleep.0005",
+      "journal": "Synthetic Journal of Sleep Research",
+      "year": 2024
+    }
+  ]
+}

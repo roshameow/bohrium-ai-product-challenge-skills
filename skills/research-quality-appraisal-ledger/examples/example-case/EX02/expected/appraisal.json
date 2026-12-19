@@ -1,0 +1,3901 @@
+{
+  "schema": "research-quality-appraisal-ledger/v1",
+  "case_id": "EX02",
+  "status": "success",
+  "policy": {
+    "version": "1.0.0",
+    "sha256": "d7828d94b5fdbd8cc7d4cc30e775d4ca048b85124be0cc8a37b39299f8bbda43"
+  },
+  "notes": [],
+  "result": {
+    "summary": "对 1 篇文献按 16 条核心量表 + 类型特有检查点产出「维度—判断—证据—等级」账本；corpus_grade=D；弃权条目 8 条（显式 ABSTAIN，非拒答）。",
+    "documents": [
+      {
+        "document_id": "abstract-only",
+        "source_id": "S1",
+        "path": "materials/abstract-only.txt",
+        "extraction": "native",
+        "chars": 327,
+        "locator_chunks": 2,
+        "has_page_markers": true,
+        "design": {
+          "profile": "diagnostic_accuracy",
+          "name_zh": "诊断准确性研究",
+          "recognised": true,
+          "confidence": "provisional",
+          "evidence": [
+            {
+              "tier": 3,
+              "quote": "诊断准确性",
+              "locator": "p.1",
+              "source_id": "S1",
+              "declaration_context": false
+            }
+          ],
+          "alternatives": [
+            "secondary_data",
+            "systematic_review"
+          ],
+          "standards": [
+            "STARD"
+          ],
+          "note_zh": "设计仅由摘要/题录识别，归类为暂定。"
+        },
+        "rows": [
+          {
+            "item_id": "D1.1",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+            "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D1.1b",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "题录型记录：便携式睡眠监测仪筛查阻塞性睡眠呼吸暂停的诊断准确性研究（作者自编合成的摘要稿，全文未随材料提供）",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 4",
+              "CONSORT 3a",
+              "PRISMA 4",
+              "TRIPOD 4"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D1.2",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+            "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D1.2a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "结论：结果提示该设备可作为筛查工具，与 PSG 的准确性相关。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 4",
+              "CONSORT 3a",
+              "STARD 4"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D1.3",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "是否报告了对照/比较/参照结构？",
+            "required_evidence": "对照组、比较组或参照标准描述",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D1.3b",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "与 PSG 相比差异无统计学意义（p = 0.21）。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "CONSORT 4a",
+              "STROBE 6",
+              "STARD 10",
+              "SYRCLE 8"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D1.4",
+            "level": "core",
+            "dimension": "D1",
+            "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+            "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D1.4a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 5/6",
+              "CONSORT 4b",
+              "CONSORT 21a",
+              "ARRIVE 8"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D2.1",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+            "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D2.1a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 5/13",
+              "CONSORT 16",
+              "STARD 5/6"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D2.2",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+            "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D2.2a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 7/8",
+              "CONSORT 6a",
+              "STARD 8/9",
+              "COREQ 11",
+              "ARRIVE 6"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D2.3",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+            "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 12",
+              "CONSORT 18/20",
+              "PRISMA 13",
+              "TRIPOD 11"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D2.4",
+            "level": "core",
+            "dimension": "D2",
+            "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+            "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D2.4a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              },
+              {
+                "probe_id": "P-D2.4b",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 16",
+              "CONSORT 17a",
+              "STARD 23",
+              "PRISMA 17"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D3.1",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+            "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D3.1a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "STROBE 5/6",
+              "CONSORT 8a",
+              "ROBINS-I 1",
+              "SYRCLE 1"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D3.2",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+            "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-D3.2a",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [
+              "CONSORT 11a",
+              "STARD 10/11",
+              "COREQ 13",
+              "SYRCLE 7"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D3.3",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+            "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 13",
+              "CONSORT 13a",
+              "PRISMA 16",
+              "ARRIVE 15"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D3.4",
+            "level": "core",
+            "dimension": "D3",
+            "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+            "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "CONSORT 23/24",
+              "STROBE 22",
+              "PRISMA 5/24",
+              "TRIPOD 18"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D4.1",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+            "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 5/12",
+              "CONSORT 24",
+              "PRISMA 5",
+              "ARRIVE 3"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D4.2",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+            "required_evidence": "数字结果 + 表/图编号",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 15/16/17",
+              "CONSORT 17a/19",
+              "STARD 23",
+              "PRISMA 11"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D4.3",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+            "required_evidence": "limitations + funding/COI + data availability",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 19/22",
+              "CONSORT 27/28",
+              "PRISMA 23/26",
+              "TRIPOD 19"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "D4.4",
+            "level": "core",
+            "dimension": "D4",
+            "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+            "required_evidence": "补充材料或数据/代码可用性声明与定位",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [
+              "STROBE 22",
+              "CONSORT 31",
+              "PRISMA 24",
+              "TRIPOD 18"
+            ],
+            "human_review": true
+          },
+          {
+            "item_id": "T-DA.1",
+            "level": "type_specific",
+            "dimension": "D1",
+            "question_zh": "参考标准是否报告且独立于待评价试验？",
+            "required_evidence": "reference standard",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-T-DA.1",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [],
+            "human_review": true,
+            "checkpoint_id": "T-DA.1"
+          },
+          {
+            "item_id": "T-DA.2",
+            "level": "type_specific",
+            "dimension": "D3",
+            "question_zh": "待评价试验与参考标准是否互相盲法？",
+            "required_evidence": "blinding between tests",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-T-DA.2",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [],
+            "human_review": true,
+            "checkpoint_id": "T-DA.2"
+          },
+          {
+            "item_id": "T-DA.3",
+            "level": "type_specific",
+            "dimension": "D2",
+            "question_zh": "是否报告连续的、预先设定的诊断阈值（避免事后挑选）？",
+            "required_evidence": "prespecified cut-off",
+            "judgement": "partially_met",
+            "judgement_zh": "部分满足",
+            "credit": 0.5,
+            "evidence": [
+              {
+                "probe_id": "P-T-DA.3",
+                "source_id": "S1",
+                "source_path": "materials/abstract-only.txt",
+                "locator": "p.1",
+                "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                "evidence_tier": 3,
+                "evidence_section_rank": 5,
+                "evidence_class": "abstract",
+                "evidence_role": "supporting",
+                "quote_check": {
+                  "status": "verified",
+                  "scope": "locator",
+                  "scope_kind": "page",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "p.1",
+                  "checked_locator": "p.1",
+                  "evidence_tier": 3
+                }
+              }
+            ],
+            "abstain": false,
+            "abstain_reason": "",
+            "basis": "abstract_only",
+            "standards": [],
+            "human_review": true,
+            "checkpoint_id": "T-DA.3"
+          },
+          {
+            "item_id": "T-DA.4",
+            "level": "type_specific",
+            "dimension": "D2",
+            "question_zh": "2x2 表或可重构的 TP/FP/FN/TN 是否报告？",
+            "required_evidence": "2x2 data",
+            "judgement": "not_reported",
+            "judgement_zh": "原文未报告",
+            "credit": null,
+            "evidence": [],
+            "abstain": true,
+            "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+            "basis": "no_probe",
+            "standards": [],
+            "human_review": true,
+            "checkpoint_id": "T-DA.4"
+          }
+        ],
+        "core_grade": {
+          "overall_grade": "D",
+          "worst_dimension_grade": "D",
+          "coverage": 0.5625,
+          "items_graded": 9,
+          "items_abstained": 7,
+          "provisional_from_abstain": [
+            "D4"
+          ],
+          "not_applicable_dimensions": [],
+          "critical_items_not_met": [],
+          "critical_item_cap": "C",
+          "critical_cap_applied": false,
+          "per_dimension": {
+            "D1": {
+              "items_total": 4,
+              "items_graded": 4,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 1.0,
+              "grade": "C",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D2": {
+              "items_total": 4,
+              "items_graded": 3,
+              "items_abstained": 1,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 0.75,
+              "grade": "C",
+              "abstained_items": [
+                "D2.3"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D3": {
+              "items_total": 4,
+              "items_graded": 2,
+              "items_abstained": 2,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 0.5,
+              "grade": "C",
+              "abstained_items": [
+                "D3.3",
+                "D3.4"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D4": {
+              "items_total": 4,
+              "items_graded": 0,
+              "items_abstained": 4,
+              "items_not_applicable": 0,
+              "score": 0.0,
+              "coverage": 0.0,
+              "grade": "insufficient_evidence",
+              "abstained_items": [
+                "D4.1",
+                "D4.2",
+                "D4.3",
+                "D4.4"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            }
+          },
+          "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+        },
+        "grade": {
+          "overall_grade": "D",
+          "worst_dimension_grade": "D",
+          "coverage": 0.6,
+          "items_graded": 12,
+          "items_abstained": 8,
+          "provisional_from_abstain": [
+            "D4"
+          ],
+          "not_applicable_dimensions": [],
+          "critical_items_not_met": [],
+          "critical_item_cap": "C",
+          "critical_cap_applied": false,
+          "per_dimension": {
+            "D1": {
+              "items_total": 5,
+              "items_graded": 5,
+              "items_abstained": 0,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 1.0,
+              "grade": "C",
+              "abstained_items": [],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D2": {
+              "items_total": 6,
+              "items_graded": 4,
+              "items_abstained": 2,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 0.6667,
+              "grade": "C",
+              "abstained_items": [
+                "D2.3",
+                "T-DA.4"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D3": {
+              "items_total": 5,
+              "items_graded": 3,
+              "items_abstained": 2,
+              "items_not_applicable": 0,
+              "score": 0.5,
+              "coverage": 0.6,
+              "grade": "C",
+              "abstained_items": [
+                "D3.3",
+                "D3.4"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            },
+            "D4": {
+              "items_total": 4,
+              "items_graded": 0,
+              "items_abstained": 4,
+              "items_not_applicable": 0,
+              "score": 0.0,
+              "coverage": 0.0,
+              "grade": "insufficient_evidence",
+              "abstained_items": [
+                "D4.1",
+                "D4.2",
+                "D4.3",
+                "D4.4"
+              ],
+              "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+            }
+          },
+          "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+        },
+        "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+        "bias_domains": {
+          "selection": {
+            "item_id": "D3.1",
+            "signal": "可能存在",
+            "risk_level": "moderate",
+            "judgement": "partially_met",
+            "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+          },
+          "performance_measurement": {
+            "item_id": "D3.2",
+            "signal": "可能存在",
+            "risk_level": "moderate",
+            "judgement": "partially_met",
+            "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+          },
+          "attrition_detection": {
+            "item_id": "D3.3",
+            "signal": "证据不足",
+            "risk_level": "unclear",
+            "judgement": "not_reported",
+            "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+          },
+          "reporting": {
+            "item_id": "D3.4",
+            "signal": "证据不足",
+            "risk_level": "unclear",
+            "judgement": "not_reported",
+            "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+          }
+        },
+        "abstained_items": [
+          "D2.3",
+          "D3.3",
+          "D3.4",
+          "D4.1",
+          "D4.2",
+          "D4.3",
+          "D4.4",
+          "T-DA.4"
+        ]
+      }
+    ],
+    "grades": {
+      "overall_grade": "D",
+      "worst_dimension_grade": "D",
+      "coverage": 0.6,
+      "items_graded": 12,
+      "items_abstained": 8,
+      "provisional_from_abstain": [
+        "D4"
+      ],
+      "not_applicable_dimensions": [],
+      "critical_items_not_met": [],
+      "critical_item_cap": "C",
+      "critical_cap_applied": false,
+      "per_dimension": {
+        "D1": {
+          "items_total": 5,
+          "items_graded": 5,
+          "items_abstained": 0,
+          "items_not_applicable": 0,
+          "score": 0.5,
+          "coverage": 1.0,
+          "grade": "C",
+          "abstained_items": [],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D2": {
+          "items_total": 6,
+          "items_graded": 4,
+          "items_abstained": 2,
+          "items_not_applicable": 0,
+          "score": 0.5,
+          "coverage": 0.6667,
+          "grade": "C",
+          "abstained_items": [
+            "D2.3",
+            "T-DA.4"
+          ],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D3": {
+          "items_total": 5,
+          "items_graded": 3,
+          "items_abstained": 2,
+          "items_not_applicable": 0,
+          "score": 0.5,
+          "coverage": 0.6,
+          "grade": "C",
+          "abstained_items": [
+            "D3.3",
+            "D3.4"
+          ],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        },
+        "D4": {
+          "items_total": 4,
+          "items_graded": 0,
+          "items_abstained": 4,
+          "items_not_applicable": 0,
+          "score": 0.0,
+          "coverage": 0.0,
+          "grade": "insufficient_evidence",
+          "abstained_items": [
+            "D4.1",
+            "D4.2",
+            "D4.3",
+            "D4.4"
+          ],
+          "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+        }
+      },
+      "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+      "corpus_grade": "D",
+      "document_grades": {
+        "abstract-only": "D"
+      },
+      "corpus_rule": "corpus_grade = 各文献 overall_grade 中最差者（单篇不足不因平均而掩盖）",
+      "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+    },
+    "appraisal": {
+      "documents": [
+        {
+          "document_id": "abstract-only",
+          "source_id": "S1",
+          "path": "materials/abstract-only.txt",
+          "extraction": "native",
+          "chars": 327,
+          "locator_chunks": 2,
+          "has_page_markers": true,
+          "design": {
+            "profile": "diagnostic_accuracy",
+            "name_zh": "诊断准确性研究",
+            "recognised": true,
+            "confidence": "provisional",
+            "evidence": [
+              {
+                "tier": 3,
+                "quote": "诊断准确性",
+                "locator": "p.1",
+                "source_id": "S1",
+                "declaration_context": false
+              }
+            ],
+            "alternatives": [
+              "secondary_data",
+              "systematic_review"
+            ],
+            "standards": [
+              "STARD"
+            ],
+            "note_zh": "设计仅由摘要/题录识别，归类为暂定。"
+          },
+          "rows": [
+            {
+              "item_id": "D1.1",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+              "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.1b",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "题录型记录：便携式睡眠监测仪筛查阻塞性睡眠呼吸暂停的诊断准确性研究（作者自编合成的摘要稿，全文未随材料提供）",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 4",
+                "CONSORT 3a",
+                "PRISMA 4",
+                "TRIPOD 4"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D1.2",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+              "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "结论：结果提示该设备可作为筛查工具，与 PSG 的准确性相关。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 4",
+                "CONSORT 3a",
+                "STARD 4"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D1.3",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "是否报告了对照/比较/参照结构？",
+              "required_evidence": "对照组、比较组或参照标准描述",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.3b",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "与 PSG 相比差异无统计学意义（p = 0.21）。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "CONSORT 4a",
+                "STROBE 6",
+                "STARD 10",
+                "SYRCLE 8"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D1.4",
+              "level": "core",
+              "dimension": "D1",
+              "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+              "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D1.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 5/6",
+                "CONSORT 4b",
+                "CONSORT 21a",
+                "ARRIVE 8"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D2.1",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+              "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 5/13",
+                "CONSORT 16",
+                "STARD 5/6"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D2.2",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+              "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 7/8",
+                "CONSORT 6a",
+                "STARD 8/9",
+                "COREQ 11",
+                "ARRIVE 6"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D2.3",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+              "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 12",
+                "CONSORT 18/20",
+                "PRISMA 13",
+                "TRIPOD 11"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D2.4",
+              "level": "core",
+              "dimension": "D2",
+              "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+              "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D2.4a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                },
+                {
+                  "probe_id": "P-D2.4b",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 16",
+                "CONSORT 17a",
+                "STARD 23",
+                "PRISMA 17"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D3.1",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+              "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D3.1a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "STROBE 5/6",
+                "CONSORT 8a",
+                "ROBINS-I 1",
+                "SYRCLE 1"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D3.2",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+              "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-D3.2a",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [
+                "CONSORT 11a",
+                "STARD 10/11",
+                "COREQ 13",
+                "SYRCLE 7"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D3.3",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+              "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 13",
+                "CONSORT 13a",
+                "PRISMA 16",
+                "ARRIVE 15"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D3.4",
+              "level": "core",
+              "dimension": "D3",
+              "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+              "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "CONSORT 23/24",
+                "STROBE 22",
+                "PRISMA 5/24",
+                "TRIPOD 18"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D4.1",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+              "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 5/12",
+                "CONSORT 24",
+                "PRISMA 5",
+                "ARRIVE 3"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D4.2",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+              "required_evidence": "数字结果 + 表/图编号",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 15/16/17",
+                "CONSORT 17a/19",
+                "STARD 23",
+                "PRISMA 11"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D4.3",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+              "required_evidence": "limitations + funding/COI + data availability",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 19/22",
+                "CONSORT 27/28",
+                "PRISMA 23/26",
+                "TRIPOD 19"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "D4.4",
+              "level": "core",
+              "dimension": "D4",
+              "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+              "required_evidence": "补充材料或数据/代码可用性声明与定位",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [
+                "STROBE 22",
+                "CONSORT 31",
+                "PRISMA 24",
+                "TRIPOD 18"
+              ],
+              "human_review": true
+            },
+            {
+              "item_id": "T-DA.1",
+              "level": "type_specific",
+              "dimension": "D1",
+              "question_zh": "参考标准是否报告且独立于待评价试验？",
+              "required_evidence": "reference standard",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-T-DA.1",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [],
+              "human_review": true,
+              "checkpoint_id": "T-DA.1"
+            },
+            {
+              "item_id": "T-DA.2",
+              "level": "type_specific",
+              "dimension": "D3",
+              "question_zh": "待评价试验与参考标准是否互相盲法？",
+              "required_evidence": "blinding between tests",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-T-DA.2",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [],
+              "human_review": true,
+              "checkpoint_id": "T-DA.2"
+            },
+            {
+              "item_id": "T-DA.3",
+              "level": "type_specific",
+              "dimension": "D2",
+              "question_zh": "是否报告连续的、预先设定的诊断阈值（避免事后挑选）？",
+              "required_evidence": "prespecified cut-off",
+              "judgement": "partially_met",
+              "judgement_zh": "部分满足",
+              "credit": 0.5,
+              "evidence": [
+                {
+                  "probe_id": "P-T-DA.3",
+                  "source_id": "S1",
+                  "source_path": "materials/abstract-only.txt",
+                  "locator": "p.1",
+                  "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+                  "evidence_tier": 3,
+                  "evidence_section_rank": 5,
+                  "evidence_class": "abstract",
+                  "evidence_role": "supporting",
+                  "quote_check": {
+                    "status": "verified",
+                    "scope": "locator",
+                    "scope_kind": "page",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "p.1",
+                    "checked_locator": "p.1",
+                    "evidence_tier": 3
+                  }
+                }
+              ],
+              "abstain": false,
+              "abstain_reason": "",
+              "basis": "abstract_only",
+              "standards": [],
+              "human_review": true,
+              "checkpoint_id": "T-DA.3"
+            },
+            {
+              "item_id": "T-DA.4",
+              "level": "type_specific",
+              "dimension": "D2",
+              "question_zh": "2x2 表或可重构的 TP/FP/FN/TN 是否报告？",
+              "required_evidence": "2x2 data",
+              "judgement": "not_reported",
+              "judgement_zh": "原文未报告",
+              "credit": null,
+              "evidence": [],
+              "abstain": true,
+              "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+              "basis": "no_probe",
+              "standards": [],
+              "human_review": true,
+              "checkpoint_id": "T-DA.4"
+            }
+          ],
+          "core_grade": {
+            "overall_grade": "D",
+            "worst_dimension_grade": "D",
+            "coverage": 0.5625,
+            "items_graded": 9,
+            "items_abstained": 7,
+            "provisional_from_abstain": [
+              "D4"
+            ],
+            "not_applicable_dimensions": [],
+            "critical_items_not_met": [],
+            "critical_item_cap": "C",
+            "critical_cap_applied": false,
+            "per_dimension": {
+              "D1": {
+                "items_total": 4,
+                "items_graded": 4,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 1.0,
+                "grade": "C",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D2": {
+                "items_total": 4,
+                "items_graded": 3,
+                "items_abstained": 1,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 0.75,
+                "grade": "C",
+                "abstained_items": [
+                  "D2.3"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D3": {
+                "items_total": 4,
+                "items_graded": 2,
+                "items_abstained": 2,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 0.5,
+                "grade": "C",
+                "abstained_items": [
+                  "D3.3",
+                  "D3.4"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D4": {
+                "items_total": 4,
+                "items_graded": 0,
+                "items_abstained": 4,
+                "items_not_applicable": 0,
+                "score": 0.0,
+                "coverage": 0.0,
+                "grade": "insufficient_evidence",
+                "abstained_items": [
+                  "D4.1",
+                  "D4.2",
+                  "D4.3",
+                  "D4.4"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              }
+            },
+            "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+          },
+          "grade": {
+            "overall_grade": "D",
+            "worst_dimension_grade": "D",
+            "coverage": 0.6,
+            "items_graded": 12,
+            "items_abstained": 8,
+            "provisional_from_abstain": [
+              "D4"
+            ],
+            "not_applicable_dimensions": [],
+            "critical_items_not_met": [],
+            "critical_item_cap": "C",
+            "critical_cap_applied": false,
+            "per_dimension": {
+              "D1": {
+                "items_total": 5,
+                "items_graded": 5,
+                "items_abstained": 0,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 1.0,
+                "grade": "C",
+                "abstained_items": [],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D2": {
+                "items_total": 6,
+                "items_graded": 4,
+                "items_abstained": 2,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 0.6667,
+                "grade": "C",
+                "abstained_items": [
+                  "D2.3",
+                  "T-DA.4"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D3": {
+                "items_total": 5,
+                "items_graded": 3,
+                "items_abstained": 2,
+                "items_not_applicable": 0,
+                "score": 0.5,
+                "coverage": 0.6,
+                "grade": "C",
+                "abstained_items": [
+                  "D3.3",
+                  "D3.4"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              },
+              "D4": {
+                "items_total": 4,
+                "items_graded": 0,
+                "items_abstained": 4,
+                "items_not_applicable": 0,
+                "score": 0.0,
+                "coverage": 0.0,
+                "grade": "insufficient_evidence",
+                "abstained_items": [
+                  "D4.1",
+                  "D4.2",
+                  "D4.3",
+                  "D4.4"
+                ],
+                "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+              }
+            },
+            "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+          },
+          "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+          "bias_domains": {
+            "selection": {
+              "item_id": "D3.1",
+              "signal": "可能存在",
+              "risk_level": "moderate",
+              "judgement": "partially_met",
+              "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+            },
+            "performance_measurement": {
+              "item_id": "D3.2",
+              "signal": "可能存在",
+              "risk_level": "moderate",
+              "judgement": "partially_met",
+              "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+            },
+            "attrition_detection": {
+              "item_id": "D3.3",
+              "signal": "证据不足",
+              "risk_level": "unclear",
+              "judgement": "not_reported",
+              "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+            },
+            "reporting": {
+              "item_id": "D3.4",
+              "signal": "证据不足",
+              "risk_level": "unclear",
+              "judgement": "not_reported",
+              "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+            }
+          },
+          "abstained_items": [
+            "D2.3",
+            "D3.3",
+            "D3.4",
+            "D4.1",
+            "D4.2",
+            "D4.3",
+            "D4.4",
+            "T-DA.4"
+          ]
+        }
+      ],
+      "row_total": 20,
+      "abstain_total": 8,
+      "dimensions": [
+        {
+          "dimension_id": "D1",
+          "name_zh": "研究设计",
+          "name_en": "Study design",
+          "items": [
+            "D1.1",
+            "D1.2",
+            "D1.3",
+            "D1.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D2",
+          "name_zh": "证据充分性",
+          "name_en": "Evidence sufficiency",
+          "items": [
+            "D2.1",
+            "D2.2",
+            "D2.3",
+            "D2.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D3",
+          "name_zh": "偏倚风险",
+          "name_en": "Risk of bias",
+          "items": [
+            "D3.1",
+            "D3.2",
+            "D3.3",
+            "D3.4"
+          ],
+          "weight": 1.0
+        },
+        {
+          "dimension_id": "D4",
+          "name_zh": "报告完整性",
+          "name_en": "Reporting completeness",
+          "items": [
+            "D4.1",
+            "D4.2",
+            "D4.3",
+            "D4.4"
+          ],
+          "weight": 1.0
+        }
+      ],
+      "core_item_count": 16
+    },
+    "selection": {
+      "topic_terms": [
+        "睡眠呼吸暂停",
+        "诊断准确性",
+        "便携式监测",
+        "apnoea",
+        "diagnostic accuracy"
+      ],
+      "records": [
+        {
+          "record_id": "R1",
+          "source_id": "S2",
+          "source": "europepmc",
+          "source_tier": 3,
+          "title": "Portable sleep monitor for screening obstructive sleep apnoea: diagnostic accuracy",
+          "doi": "10.0000/synth.osa.0001",
+          "year": 2024,
+          "journal": "Synthetic Respiratory Diagnostics",
+          "import_state": "imported",
+          "raw": {
+            "title": "Portable sleep monitor for screening obstructive sleep apnoea: diagnostic accuracy",
+            "doi": "10.0000/synth.osa.0001",
+            "year": 2024,
+            "source": "europepmc",
+            "abstract": "Diagnostic accuracy study of a portable monitor against polysomnography in suspected obstructive sleep apnoea."
+          },
+          "decision": "include",
+          "reason_code": "topic_match",
+          "matched_terms": [
+            "apnoea",
+            "diagnostic accuracy"
+          ],
+          "relevance_basis": "apnoea diagnostic accuracy",
+          "note_zh": "命中的主题词：apnoea、diagnostic accuracy。"
+        },
+        {
+          "record_id": "R2",
+          "source_id": "S2",
+          "source": "crossref",
+          "source_tier": 2,
+          "title": "Home sleep apnoea testing: a systematic review of diagnostic accuracy studies",
+          "doi": "10.0000/synth.osa.0002",
+          "year": 2023,
+          "journal": "Synthetic Sleep Reviews",
+          "import_state": "imported",
+          "raw": {
+            "title": "Home sleep apnoea testing: a systematic review of diagnostic accuracy studies",
+            "doi": "10.0000/synth.osa.0002",
+            "year": 2023,
+            "source": "crossref",
+            "abstract": "Systematic review of diagnostic accuracy studies of home testing for sleep apnoea."
+          },
+          "decision": "include",
+          "reason_code": "topic_match",
+          "matched_terms": [
+            "apnoea",
+            "diagnostic accuracy"
+          ],
+          "relevance_basis": "apnoea diagnostic accuracy",
+          "note_zh": "命中的主题词：apnoea、diagnostic accuracy。"
+        },
+        {
+          "record_id": "R3",
+          "source_id": "S2",
+          "source": "crossref",
+          "source_tier": 2,
+          "title": "",
+          "doi": "",
+          "year": null,
+          "journal": "",
+          "import_state": "incremental_pending",
+          "raw": {
+            "title": "",
+            "doi": "",
+            "year": null,
+            "source": "crossref",
+            "abstract": ""
+          },
+          "decision": "pending",
+          "reason_code": "metadata_incomplete",
+          "relevance_basis": "",
+          "matched_terms": [],
+          "note_zh": "题录缺题名与摘要 → 按规则转 pending + manual_review，不静默丢弃。"
+        }
+      ],
+      "queries": [
+        {
+          "query_id": "Q1",
+          "source": "europepmc",
+          "field_tags": [
+            "title",
+            "abstract"
+          ],
+          "syntax": "TITLE_ABS:\"portable\" AND TITLE_ABS:\"apnoea\" AND TITLE_ABS:\"diagnostic accuracy\"",
+          "executed": true,
+          "results_pointer": "metadata-records.json#R1",
+          "note": ""
+        },
+        {
+          "query_id": "Q2",
+          "source": "crossref",
+          "field_tags": [
+            "title"
+          ],
+          "syntax": "(\"home sleep apnoea testing\") AND (\"diagnostic accuracy\")",
+          "executed": true,
+          "results_pointer": "metadata-records.json#R2",
+          "note": ""
+        },
+        {
+          "query_id": "Q3",
+          "source": "publisher",
+          "field_tags": [
+            "fulltext"
+          ],
+          "syntax": "site:synthetic-resp.example \"portable monitor\" apnoea",
+          "executed": false,
+          "results_pointer": null,
+          "note": "未执行：权限受限，未执行一律不作为结果报告。"
+        }
+      ],
+      "reference_graph": [],
+      "decisions": {
+        "include": 2,
+        "pending": 1,
+        "exclude": 0
+      },
+      "reconciled_counts": {
+        "records_total": 3,
+        "include": 2,
+        "pending": 1,
+        "exclude": 0
+      },
+      "omissions": [
+        {
+          "omission_id": "O-IMPORT",
+          "kind": "incremental_import_state",
+          "detail_zh": "材料声明的增量导入状态：incremental_pending；按原样记录，不视为已收录。"
+        },
+        {
+          "omission_id": "O-QUERY",
+          "kind": "query_not_executed",
+          "detail_zh": "未执行的检索式：Q3；未执行一律不作为结果报告。"
+        },
+        {
+          "omission_id": "O-FULLTEXT",
+          "kind": "coverage_limit",
+          "detail_zh": "案例声明本批未提供全文，只有摘要/题录：判断按可用证据层级给出，缺失层级显式弃权。"
+        },
+        {
+          "omission_id": "O-LIVE",
+          "kind": "coverage_limit",
+          "detail_zh": "本 Skill 不做实时联网覆盖，也不对全局新颖性/最新发表作断言；只对给定材料负责。"
+        }
+      ],
+      "coverage": {
+        "terms_declared": 5,
+        "records_screened": 3,
+        "queries_executed": 2,
+        "queries_declared": 3
+      }
+    },
+    "manual_review": {
+      "queue": [
+        "U001",
+        "U002",
+        "U003",
+        "U004",
+        "U005",
+        "U006",
+        "U007",
+        "U008",
+        "U009",
+        "U010",
+        "U011",
+        "U012"
+      ],
+      "count": 12,
+      "note_zh": "人工复核入口：逐条 uncertainty 可改判，改动沉淀为量表/判据修订建议。"
+    }
+  },
+  "evidence": {
+    "source_register": [
+      {
+        "source_id": "S1",
+        "path": "materials/abstract-only.txt",
+        "role": "document",
+        "kind": "text",
+        "extraction": "native",
+        "chars": 327,
+        "sha256": "5267c981c9fafaac08991d835ed91c658f39813abbaa5123a80d30f9622b35d4"
+      },
+      {
+        "source_id": "S2",
+        "path": "materials/metadata-records.json",
+        "role": "metadata_records",
+        "kind": "json",
+        "extraction": "native",
+        "chars": 1176,
+        "sha256": "afd5601ea77c8880d8a1f76588eb0719f9075c10271ad3de3be955160e3668fa"
+      },
+      {
+        "source_id": "S3",
+        "path": "materials/queries.json",
+        "role": "queries",
+        "kind": "json",
+        "extraction": "native",
+        "chars": 963,
+        "sha256": "1116dcdc5fceeec207cda77dc937f5adfd173246623eb2960330677c57bfa13c"
+      },
+      {
+        "source_id": "S4",
+        "path": "materials/case-brief.md",
+        "role": "brief",
+        "kind": "text",
+        "extraction": "native",
+        "chars": 383,
+        "sha256": "f2a49a4781b8d381b59001b145aea505f0f7f8f0c96872bd12e164c622215a55"
+      }
+    ],
+    "locator_index": {
+      "S1": {
+        "chunks": [
+          {
+            "chunk_id": "S1-C01",
+            "locator": "document",
+            "tier": 3,
+            "heading": ""
+          },
+          {
+            "chunk_id": "S1-C02",
+            "locator": "p.1",
+            "tier": 3,
+            "heading": ""
+          }
+        ],
+        "has_page_markers": true,
+        "default_tier": 3
+      }
+    },
+    "rubric": {
+      "policy_version": "1.0.0",
+      "policy_sha256": "d7828d94b5fdbd8cc7d4cc30e775d4ca048b85124be0cc8a37b39299f8bbda43",
+      "dimensions": [
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ],
+      "item_ids": [
+        "D1.1",
+        "D1.2",
+        "D1.3",
+        "D1.4",
+        "D2.1",
+        "D2.2",
+        "D2.3",
+        "D2.4",
+        "D3.1",
+        "D3.2",
+        "D3.3",
+        "D3.4",
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4"
+      ]
+    },
+    "method": "scale-driven, evidence-anchored appraisal ledger",
+    "artifacts": [
+      "appraisal.md",
+      "readback.json"
+    ]
+  },
+  "uncertainties": [
+    {
+      "uncertainty_id": "U001",
+      "scope": "abstract-only:D2.3",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U002",
+      "scope": "abstract-only:D3.3",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U003",
+      "scope": "abstract-only:D3.4",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U004",
+      "scope": "abstract-only:D4.1",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U005",
+      "scope": "abstract-only:D4.2",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U006",
+      "scope": "abstract-only:D4.3",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U007",
+      "scope": "abstract-only:D4.4",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U008",
+      "scope": "abstract-only:T-DA.4",
+      "reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+      "impact": "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
+      "resolution": "补充可定位的原文证据后重跑；或在人工复核中裁决。"
+    },
+    {
+      "uncertainty_id": "U009",
+      "scope": "abstract-only:design",
+      "reason": "设计仅由摘要/题录识别，归类为暂定。",
+      "impact": "设计类型归类为暂定，类型特有检查点可能不完整。",
+      "resolution": "由全文方法学段落确认设计类型。"
+    },
+    {
+      "uncertainty_id": "U010",
+      "scope": "selection:R3",
+      "reason": "题录缺题名与摘要 → 按规则转 pending + manual_review，不静默丢弃。",
+      "impact": "该记录未进入候选集，未计入检索结果完成度。",
+      "resolution": "补齐题录或摘要后重新筛选。"
+    },
+    {
+      "uncertainty_id": "U011",
+      "scope": "selection:R3",
+      "reason": "材料声明的增量导入状态为 incremental_pending",
+      "impact": "该记录可能尚未完整收录。",
+      "resolution": "等待组织方增量导入完成。"
+    },
+    {
+      "uncertainty_id": "U012",
+      "scope": "selection:Q3",
+      "reason": "检索式未执行",
+      "impact": "该检索式的结果不作为结果报告。",
+      "resolution": "执行检索并补 results_pointer。"
+    }
+  ],
+  "changes": [
+    {
+      "artifact": "appraisal.json",
+      "action": "created",
+      "description": "由材料构建的账本（确定性输出）"
+    },
+    {
+      "artifact": "result.json",
+      "action": "created",
+      "description": "按案例 output_contract 映射的结果"
+    }
+  ],
+  "operational_issues": [],
+  "documents": [
+    {
+      "document_id": "abstract-only",
+      "source_id": "S1",
+      "path": "materials/abstract-only.txt",
+      "extraction": "native",
+      "chars": 327,
+      "locator_chunks": 2,
+      "has_page_markers": true,
+      "design": {
+        "profile": "diagnostic_accuracy",
+        "name_zh": "诊断准确性研究",
+        "recognised": true,
+        "confidence": "provisional",
+        "evidence": [
+          {
+            "tier": 3,
+            "quote": "诊断准确性",
+            "locator": "p.1",
+            "source_id": "S1",
+            "declaration_context": false
+          }
+        ],
+        "alternatives": [
+          "secondary_data",
+          "systematic_review"
+        ],
+        "standards": [
+          "STARD"
+        ],
+        "note_zh": "设计仅由摘要/题录识别，归类为暂定。"
+      },
+      "rows": [
+        {
+          "item_id": "D1.1",
+          "level": "core",
+          "dimension": "D1",
+          "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+          "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D1.1b",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "题录型记录：便携式睡眠监测仪筛查阻塞性睡眠呼吸暂停的诊断准确性研究（作者自编合成的摘要稿，全文未随材料提供）",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 4",
+            "CONSORT 3a",
+            "PRISMA 4",
+            "TRIPOD 4"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D1.2",
+          "level": "core",
+          "dimension": "D1",
+          "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+          "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D1.2a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "结论：结果提示该设备可作为筛查工具，与 PSG 的准确性相关。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 4",
+            "CONSORT 3a",
+            "STARD 4"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D1.3",
+          "level": "core",
+          "dimension": "D1",
+          "question_zh": "是否报告了对照/比较/参照结构？",
+          "required_evidence": "对照组、比较组或参照标准描述",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D1.3b",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "与 PSG 相比差异无统计学意义（p = 0.21）。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "CONSORT 4a",
+            "STROBE 6",
+            "STARD 10",
+            "SYRCLE 8"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D1.4",
+          "level": "core",
+          "dimension": "D1",
+          "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+          "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D1.4a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 5/6",
+            "CONSORT 4b",
+            "CONSORT 21a",
+            "ARRIVE 8"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D2.1",
+          "level": "core",
+          "dimension": "D2",
+          "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+          "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D2.1a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 5/13",
+            "CONSORT 16",
+            "STARD 5/6"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D2.2",
+          "level": "core",
+          "dimension": "D2",
+          "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+          "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D2.2a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 7/8",
+            "CONSORT 6a",
+            "STARD 8/9",
+            "COREQ 11",
+            "ARRIVE 6"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D2.3",
+          "level": "core",
+          "dimension": "D2",
+          "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+          "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 12",
+            "CONSORT 18/20",
+            "PRISMA 13",
+            "TRIPOD 11"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D2.4",
+          "level": "core",
+          "dimension": "D2",
+          "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+          "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D2.4a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            },
+            {
+              "probe_id": "P-D2.4b",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 16",
+            "CONSORT 17a",
+            "STARD 23",
+            "PRISMA 17"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D3.1",
+          "level": "core",
+          "dimension": "D3",
+          "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+          "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D3.1a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "STROBE 5/6",
+            "CONSORT 8a",
+            "ROBINS-I 1",
+            "SYRCLE 1"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D3.2",
+          "level": "core",
+          "dimension": "D3",
+          "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+          "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-D3.2a",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [
+            "CONSORT 11a",
+            "STARD 10/11",
+            "COREQ 13",
+            "SYRCLE 7"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D3.3",
+          "level": "core",
+          "dimension": "D3",
+          "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+          "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 13",
+            "CONSORT 13a",
+            "PRISMA 16",
+            "ARRIVE 15"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D3.4",
+          "level": "core",
+          "dimension": "D3",
+          "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+          "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "CONSORT 23/24",
+            "STROBE 22",
+            "PRISMA 5/24",
+            "TRIPOD 18"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D4.1",
+          "level": "core",
+          "dimension": "D4",
+          "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+          "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 5/12",
+            "CONSORT 24",
+            "PRISMA 5",
+            "ARRIVE 3"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D4.2",
+          "level": "core",
+          "dimension": "D4",
+          "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+          "required_evidence": "数字结果 + 表/图编号",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 15/16/17",
+            "CONSORT 17a/19",
+            "STARD 23",
+            "PRISMA 11"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D4.3",
+          "level": "core",
+          "dimension": "D4",
+          "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+          "required_evidence": "limitations + funding/COI + data availability",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 19/22",
+            "CONSORT 27/28",
+            "PRISMA 23/26",
+            "TRIPOD 19"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "D4.4",
+          "level": "core",
+          "dimension": "D4",
+          "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+          "required_evidence": "补充材料或数据/代码可用性声明与定位",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [
+            "STROBE 22",
+            "CONSORT 31",
+            "PRISMA 24",
+            "TRIPOD 18"
+          ],
+          "human_review": true
+        },
+        {
+          "item_id": "T-DA.1",
+          "level": "type_specific",
+          "dimension": "D1",
+          "question_zh": "参考标准是否报告且独立于待评价试验？",
+          "required_evidence": "reference standard",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-T-DA.1",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [],
+          "human_review": true,
+          "checkpoint_id": "T-DA.1"
+        },
+        {
+          "item_id": "T-DA.2",
+          "level": "type_specific",
+          "dimension": "D3",
+          "question_zh": "待评价试验与参考标准是否互相盲法？",
+          "required_evidence": "blinding between tests",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-T-DA.2",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [],
+          "human_review": true,
+          "checkpoint_id": "T-DA.2"
+        },
+        {
+          "item_id": "T-DA.3",
+          "level": "type_specific",
+          "dimension": "D2",
+          "question_zh": "是否报告连续的、预先设定的诊断阈值（避免事后挑选）？",
+          "required_evidence": "prespecified cut-off",
+          "judgement": "partially_met",
+          "judgement_zh": "部分满足",
+          "credit": 0.5,
+          "evidence": [
+            {
+              "probe_id": "P-T-DA.3",
+              "source_id": "S1",
+              "source_path": "materials/abstract-only.txt",
+              "locator": "p.1",
+              "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+              "evidence_tier": 3,
+              "evidence_section_rank": 5,
+              "evidence_class": "abstract",
+              "evidence_role": "supporting",
+              "quote_check": {
+                "status": "verified",
+                "scope": "locator",
+                "scope_kind": "page",
+                "matched_chunk": "S1-C02",
+                "matched_locator": "p.1",
+                "checked_locator": "p.1",
+                "evidence_tier": 3
+              }
+            }
+          ],
+          "abstain": false,
+          "abstain_reason": "",
+          "basis": "abstract_only",
+          "standards": [],
+          "human_review": true,
+          "checkpoint_id": "T-DA.3"
+        },
+        {
+          "item_id": "T-DA.4",
+          "level": "type_specific",
+          "dimension": "D2",
+          "question_zh": "2x2 表或可重构的 TP/FP/FN/TN 是否报告？",
+          "required_evidence": "2x2 data",
+          "judgement": "not_reported",
+          "judgement_zh": "原文未报告",
+          "credit": null,
+          "evidence": [],
+          "abstain": true,
+          "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+          "basis": "no_probe",
+          "standards": [],
+          "human_review": true,
+          "checkpoint_id": "T-DA.4"
+        }
+      ],
+      "core_grade": {
+        "overall_grade": "D",
+        "worst_dimension_grade": "D",
+        "coverage": 0.5625,
+        "items_graded": 9,
+        "items_abstained": 7,
+        "provisional_from_abstain": [
+          "D4"
+        ],
+        "not_applicable_dimensions": [],
+        "critical_items_not_met": [],
+        "critical_item_cap": "C",
+        "critical_cap_applied": false,
+        "per_dimension": {
+          "D1": {
+            "items_total": 4,
+            "items_graded": 4,
+            "items_abstained": 0,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 1.0,
+            "grade": "C",
+            "abstained_items": [],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D2": {
+            "items_total": 4,
+            "items_graded": 3,
+            "items_abstained": 1,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 0.75,
+            "grade": "C",
+            "abstained_items": [
+              "D2.3"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D3": {
+            "items_total": 4,
+            "items_graded": 2,
+            "items_abstained": 2,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 0.5,
+            "grade": "C",
+            "abstained_items": [
+              "D3.3",
+              "D3.4"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D4": {
+            "items_total": 4,
+            "items_graded": 0,
+            "items_abstained": 4,
+            "items_not_applicable": 0,
+            "score": 0.0,
+            "coverage": 0.0,
+            "grade": "insufficient_evidence",
+            "abstained_items": [
+              "D4.1",
+              "D4.2",
+              "D4.3",
+              "D4.4"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          }
+        },
+        "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+      },
+      "grade": {
+        "overall_grade": "D",
+        "worst_dimension_grade": "D",
+        "coverage": 0.6,
+        "items_graded": 12,
+        "items_abstained": 8,
+        "provisional_from_abstain": [
+          "D4"
+        ],
+        "not_applicable_dimensions": [],
+        "critical_items_not_met": [],
+        "critical_item_cap": "C",
+        "critical_cap_applied": false,
+        "per_dimension": {
+          "D1": {
+            "items_total": 5,
+            "items_graded": 5,
+            "items_abstained": 0,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 1.0,
+            "grade": "C",
+            "abstained_items": [],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D2": {
+            "items_total": 6,
+            "items_graded": 4,
+            "items_abstained": 2,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 0.6667,
+            "grade": "C",
+            "abstained_items": [
+              "D2.3",
+              "T-DA.4"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D3": {
+            "items_total": 5,
+            "items_graded": 3,
+            "items_abstained": 2,
+            "items_not_applicable": 0,
+            "score": 0.5,
+            "coverage": 0.6,
+            "grade": "C",
+            "abstained_items": [
+              "D3.3",
+              "D3.4"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          },
+          "D4": {
+            "items_total": 4,
+            "items_graded": 0,
+            "items_abstained": 4,
+            "items_not_applicable": 0,
+            "score": 0.0,
+            "coverage": 0.0,
+            "grade": "insufficient_evidence",
+            "abstained_items": [
+              "D4.1",
+              "D4.2",
+              "D4.3",
+              "D4.4"
+            ],
+            "derivation": "score = Σcredit / graded (abstain is score-neutral); coverage = graded / (graded + abstained); A>=0.85 with coverage>=0.75, B>=0.65, C>=0.4, else D; coverage<0.5 -> insufficient_evidence"
+          }
+        },
+        "derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。"
+      },
+      "grade_derivation": "overall_grade = 四个维度等级中最差者；某维度为 insufficient_evidence 时先按 D 参与最差计算并列入 provisional_from_abstain；某维度全部条目为 not_applicable 时该维度记 not_applicable 且不参与最差计算。 | 四维中任一维覆盖不足时，若 overall_coverage < overall_coverage_min 则 overall_grade = insufficient_evidence；否则给出等级并置 provisional_from_abstain。 | critical_items 中任一条判 not_met 时，overall_grade 不得优于 critical_item_cap（C）；这是 GRADE 式降级口径：设计-问题口径错配、缺效应量与精度、关键结果缺报、参照标准缺失、2x2 缺失、纳入研究未做偏倚评估，都会把整篇总体等级钉在 C 或更低，即使其他维度满分。",
+      "bias_domains": {
+        "selection": {
+          "item_id": "D3.1",
+          "signal": "可能存在",
+          "risk_level": "moderate",
+          "judgement": "partially_met",
+          "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+        },
+        "performance_measurement": {
+          "item_id": "D3.2",
+          "signal": "可能存在",
+          "risk_level": "moderate",
+          "judgement": "partially_met",
+          "rule": "命中间接/间接外推信号，或缺关键控制描述（partially_met）"
+        },
+        "attrition_detection": {
+          "item_id": "D3.3",
+          "signal": "证据不足",
+          "risk_level": "unclear",
+          "judgement": "not_reported",
+          "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+        },
+        "reporting": {
+          "item_id": "D3.4",
+          "signal": "证据不足",
+          "risk_level": "unclear",
+          "judgement": "not_reported",
+          "rule": "该领域无可用证据，判 ABSTAIN（unclear/not_reported）"
+        }
+      },
+      "abstained_items": [
+        "D2.3",
+        "D3.3",
+        "D3.4",
+        "D4.1",
+        "D4.2",
+        "D4.3",
+        "D4.4",
+        "T-DA.4"
+      ]
+    }
+  ],
+  "appraisal": {
+    "rows": [
+      {
+        "item_id": "D1.1",
+        "level": "core",
+        "dimension": "D1",
+        "question_zh": "研究设计是否被明确声明且可识别（类型、方向、比较结构）？",
+        "required_evidence": "设计名称或可推断设计的关键词，位于方法或摘要",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D1.1b",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "题录型记录：便携式睡眠监测仪筛查阻塞性睡眠呼吸暂停的诊断准确性研究（作者自编合成的摘要稿，全文未随材料提供）",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 4",
+          "CONSORT 3a",
+          "PRISMA 4",
+          "TRIPOD 4"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D1.2",
+        "level": "core",
+        "dimension": "D1",
+        "question_zh": "所用设计是否匹配研究问题（因果问题需实验/准实验设计，关联问题需声明关联口径）？",
+        "required_evidence": "关联口径或因果口径的语言，位于结论/摘要",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D1.2a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "结论：结果提示该设备可作为筛查工具，与 PSG 的准确性相关。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 4",
+          "CONSORT 3a",
+          "STARD 4"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D1.3",
+        "level": "core",
+        "dimension": "D1",
+        "question_zh": "是否报告了对照/比较/参照结构？",
+        "required_evidence": "对照组、比较组或参照标准描述",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D1.3b",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "与 PSG 相比差异无统计学意义（p = 0.21）。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "CONSORT 4a",
+          "STROBE 6",
+          "STARD 10",
+          "SYRCLE 8"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D1.4",
+        "level": "core",
+        "dimension": "D1",
+        "question_zh": "是否报告时间结构、纳入排除标准、场所与招募过程？",
+        "required_evidence": "招募时间窗 + 纳排标准 + 场所/人群",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D1.4a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 5/6",
+          "CONSORT 4b",
+          "CONSORT 21a",
+          "ARRIVE 8"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D2.1",
+        "level": "core",
+        "dimension": "D2",
+        "question_zh": "样本量与样本来源是否报告（抽样框、应答率或资格流）？",
+        "required_evidence": "样本量数字 + 来源/抽样方式（或应答率、流程图）",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D2.1a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 5/13",
+          "CONSORT 16",
+          "STARD 5/6"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D2.2",
+        "level": "core",
+        "dimension": "D2",
+        "question_zh": "测量工具与结局定义是否可操作化（结局定义、工具、评估者）？",
+        "required_evidence": "主结局定义 + 测量工具/量表/参考标准 + 评估方式",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D2.2a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 7/8",
+          "CONSORT 6a",
+          "STARD 8/9",
+          "COREQ 11",
+          "ARRIVE 6"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D2.3",
+        "level": "core",
+        "dimension": "D2",
+        "question_zh": "统计分析口径是否报告（模型/检验、混杂调整、缺失数据处理、多重比较）？",
+        "required_evidence": "统计方法与处理规则；regression/model、missing data、multiplicity",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 12",
+          "CONSORT 18/20",
+          "PRISMA 13",
+          "TRIPOD 11"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D2.4",
+        "level": "core",
+        "dimension": "D2",
+        "question_zh": "是否报告效应量与精度（置信区间/标准误/精确 p 与绝对/相对口径）？",
+        "required_evidence": "效应估计 + 不确定性；优先 tier 1（表格）",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D2.4a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          },
+          {
+            "probe_id": "P-D2.4b",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "结果：敏感度 86.2%（95% CI 81.0 至 90.5），特异度 78.4%（95% CI 72.6 至 83.5），AUC 0.88；",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 16",
+          "CONSORT 17a",
+          "STARD 23",
+          "PRISMA 17"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D3.1",
+        "level": "core",
+        "dimension": "D3",
+        "question_zh": "选择偏倚：抽样框与纳入方式是否可能系统性地选出特殊人群？",
+        "required_evidence": "抽样方式/连续纳入/抽样框，或明确的自愿/方便抽样声明",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D3.1a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "STROBE 5/6",
+          "CONSORT 8a",
+          "ROBINS-I 1",
+          "SYRCLE 1"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D3.2",
+        "level": "core",
+        "dimension": "D3",
+        "question_zh": "实施/测量偏倚：测量是否可能受预期影响（盲法、独立双评、客观指标）？",
+        "required_evidence": "盲法/独立评估/双人核对/客观仪器，或明确的主观自评声明",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-D3.2a",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [
+          "CONSORT 11a",
+          "STARD 10/11",
+          "COREQ 13",
+          "SYRCLE 7"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D3.3",
+        "level": "core",
+        "dimension": "D3",
+        "question_zh": "损耗/检出偏倚：随访、应答或数据完整性是否报告且量级可判断？",
+        "required_evidence": "失访/退出/应答/缺失数量或比例，或流程图",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 13",
+          "CONSORT 13a",
+          "PRISMA 16",
+          "ARRIVE 15"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D3.4",
+        "level": "core",
+        "dimension": "D3",
+        "question_zh": "报告偏倚：是否有注册/方案，且预设结局在结果中报告（无选择性报告）？",
+        "required_evidence": "注册号或方案 + 预设结局与结果的对应",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "CONSORT 23/24",
+          "STROBE 22",
+          "PRISMA 5/24",
+          "TRIPOD 18"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D4.1",
+        "level": "core",
+        "dimension": "D4",
+        "question_zh": "方法与流程报告是否足够复现（流程、时间线、方案/注册、分析计划）？",
+        "required_evidence": "流程描述 + 时间线 + 方案/注册/分析计划",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 5/12",
+          "CONSORT 24",
+          "PRISMA 5",
+          "ARRIVE 3"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D4.2",
+        "level": "core",
+        "dimension": "D4",
+        "question_zh": "结果报告是否完整（全部预设结局带数字、图表可定位）？",
+        "required_evidence": "数字结果 + 表/图编号",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 15/16/17",
+          "CONSORT 17a/19",
+          "STARD 23",
+          "PRISMA 11"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D4.3",
+        "level": "core",
+        "dimension": "D4",
+        "question_zh": "局限、资助、利益冲突与数据可用性是否声明？",
+        "required_evidence": "limitations + funding/COI + data availability",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 19/22",
+          "CONSORT 27/28",
+          "PRISMA 23/26",
+          "TRIPOD 19"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "D4.4",
+        "level": "core",
+        "dimension": "D4",
+        "question_zh": "关键判断是否可追溯（补充材料/附录/代码/原始数据可定位）？",
+        "required_evidence": "补充材料或数据/代码可用性声明与定位",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [
+          "STROBE 22",
+          "CONSORT 31",
+          "PRISMA 24",
+          "TRIPOD 18"
+        ],
+        "human_review": true
+      },
+      {
+        "item_id": "T-DA.1",
+        "level": "type_specific",
+        "dimension": "D1",
+        "question_zh": "参考标准是否报告且独立于待评价试验？",
+        "required_evidence": "reference standard",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-T-DA.1",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [],
+        "human_review": true,
+        "checkpoint_id": "T-DA.1"
+      },
+      {
+        "item_id": "T-DA.2",
+        "level": "type_specific",
+        "dimension": "D3",
+        "question_zh": "待评价试验与参考标准是否互相盲法？",
+        "required_evidence": "blinding between tests",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-T-DA.2",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [],
+        "human_review": true,
+        "checkpoint_id": "T-DA.2"
+      },
+      {
+        "item_id": "T-DA.3",
+        "level": "type_specific",
+        "dimension": "D2",
+        "question_zh": "是否报告连续的、预先设定的诊断阈值（避免事后挑选）？",
+        "required_evidence": "prespecified cut-off",
+        "judgement": "partially_met",
+        "judgement_zh": "部分满足",
+        "credit": 0.5,
+        "evidence": [
+          {
+            "probe_id": "P-T-DA.3",
+            "source_id": "S1",
+            "source_path": "materials/abstract-only.txt",
+            "locator": "p.1",
+            "quote": "方法：于2024年3月至9月连续纳入218例疑似患者（n = 218），以多导睡眠监测（PSG）为参考标准，采用预设的诊断阈值 AHI ≥ 15 次/h，由两名评估者独立判读。",
+            "evidence_tier": 3,
+            "evidence_section_rank": 5,
+            "evidence_class": "abstract",
+            "evidence_role": "supporting",
+            "quote_check": {
+              "status": "verified",
+              "scope": "locator",
+              "scope_kind": "page",
+              "matched_chunk": "S1-C02",
+              "matched_locator": "p.1",
+              "checked_locator": "p.1",
+              "evidence_tier": 3
+            }
+          }
+        ],
+        "abstain": false,
+        "abstain_reason": "",
+        "basis": "abstract_only",
+        "standards": [],
+        "human_review": true,
+        "checkpoint_id": "T-DA.3"
+      },
+      {
+        "item_id": "T-DA.4",
+        "level": "type_specific",
+        "dimension": "D2",
+        "question_zh": "2x2 表或可重构的 TP/FP/FN/TN 是否报告？",
+        "required_evidence": "2x2 data",
+        "judgement": "not_reported",
+        "judgement_zh": "原文未报告",
+        "credit": null,
+        "evidence": [],
+        "abstain": true,
+        "abstain_reason": "本次材料中找不到该检查点所需的证据类别；按规则 A03 显式弃权，不补造判断。",
+        "basis": "no_probe",
+        "standards": [],
+        "human_review": true,
+        "checkpoint_id": "T-DA.4"
+      }
+    ]
+  },
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "mapped_fields": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "missing": []
+  }
+}

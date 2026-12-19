@@ -1,0 +1,16 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — invented query records.",
+  "declared_scope": {"databases": ["europepmc", "crossref"], "date_range": "2015-01-01 to 2024-12-31"},
+  "queries": [
+    {"query_id": "Q1", "source": "europepmc", "field_tags": ["title", "abstract"],
+     "syntax": "TITLE_ABS:\"portable\" AND TITLE_ABS:\"apnoea\" AND TITLE_ABS:\"diagnostic accuracy\"",
+     "executed": true, "results_pointer": "metadata-records.json#R1"},
+    {"query_id": "Q2", "source": "crossref", "field_tags": ["title"],
+     "syntax": "(\"home sleep apnoea testing\") AND (\"diagnostic accuracy\")",
+     "executed": true, "results_pointer": "metadata-records.json#R2"},
+    {"query_id": "Q3", "source": "publisher", "field_tags": ["fulltext"],
+     "syntax": "site:synthetic-resp.example \"portable monitor\" apnoea",
+     "executed": false, "results_pointer": null,
+     "note": "未执行：权限受限，未执行一律不作为结果报告。"}
+  ]
+}

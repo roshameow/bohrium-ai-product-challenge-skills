@@ -1,0 +1,37 @@
+{
+  "case_id": "EX03",
+  "title": "随机对照试验的研究质量评价：强化降压与夜间血压变异性（作者自编合成示例）",
+  "task": "对本批提供的随机对照试验全文产出「维度—判断—证据—等级」质量评价账本，包含该文献类型特有的检查点；每条判断给出原文片段与定位；案例声明不适用的检查点按 not_applicable 记录。",
+  "research_question": "强化降压方案能否降低夜间血压变异性？",
+  "scope": {
+    "topic_terms": ["夜间血压变异性", "强化降压", "随机对照试验", "blood pressure variability", "randomised"],
+    "databases": ["crossref", "europepmc", "publisher"],
+    "date_range": "2000-01-01 to 2025-12-31",
+    "full_text_available": true,
+    "supplementary_search_in_scope": false
+  },
+  "documents": [
+    {"document_id": "D1-trial", "path": "materials/paper-fulltext.md", "role": "document",
+     "not_applicable_items": ["D4.4"]}
+  ],
+  "materials": [
+    "materials/paper-fulltext.md",
+    "materials/metadata-records.json",
+    "materials/queries.json",
+    "materials/case-brief.md"
+  ],
+  "output_mode": "json_object",
+  "output_contract": {
+    "type": "object",
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"],
+    "properties": {
+      "case_id": {"type": "string"},
+      "status": {"type": "string", "enum": ["success", "partial", "unable_to_determine", "failed"]},
+      "result": {"type": "object"},
+      "evidence": {"type": "object"},
+      "uncertainties": {"type": "array"},
+      "changes": {"type": "array"}
+    }
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE, not an official case and not an official answer."
+}

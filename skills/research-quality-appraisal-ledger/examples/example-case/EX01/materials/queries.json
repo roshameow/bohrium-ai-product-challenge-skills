@@ -1,0 +1,43 @@
+{
+  "notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE — invented query records, not a real search log.",
+  "declared_scope": {
+    "databases": ["crossref", "europepmc", "publisher site"],
+    "date_range": "2000-01-01 to 2024-12-31",
+    "languages": ["zh", "en"]
+  },
+  "queries": [
+    {
+      "query_id": "Q1",
+      "source": "crossref",
+      "field_tags": ["title", "abstract"],
+      "syntax": "(\"sleep duration\") AND (\"cognitive function\") AND (\"older adults\")",
+      "executed": true,
+      "results_pointer": "metadata-records.json#R1,R3,R6"
+    },
+    {
+      "query_id": "Q2",
+      "source": "europepmc",
+      "field_tags": ["title", "abstract"],
+      "syntax": "TITLE_ABS:\"sleep duration\" AND TITLE_ABS:\"cognitive\" AND TITLE_ABS:\"older\"",
+      "executed": true,
+      "results_pointer": "metadata-records.json#R2,R6"
+    },
+    {
+      "query_id": "Q3",
+      "source": "publisher",
+      "field_tags": ["title", "fulltext"],
+      "syntax": "site:synthetic-sleep.example \"objective sleep duration\" cognitive older",
+      "executed": false,
+      "results_pointer": null,
+      "note": "本轮未执行（权限与配额限制）：未执行一律不作为结果报告。"
+    },
+    {
+      "query_id": "Q4",
+      "source": "crossref",
+      "field_tags": ["title"],
+      "syntax": "(\"prevalence\") AND (\"short sleep\") AND (\"community-dwelling\")",
+      "executed": true,
+      "results_pointer": "metadata-records.json#R6"
+    }
+  ]
+}
