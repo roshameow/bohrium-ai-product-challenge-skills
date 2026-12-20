@@ -1,0 +1,79 @@
+{
+ "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+ "case_id": "syn-cleaning-synonyms-units-003",
+ "title": "Synonym columns, compound units, two conditions (synthetic)",
+ "source": {
+  "kind": "synthetic_extraction_fixture",
+  "aggregate": true
+ },
+ "output_contract": {
+  "case_id": "string",
+  "cleaned_table": "array",
+  "field_report": "array",
+  "cleaning_log": "array",
+  "unit_conversions": "array",
+  "duplicates": "object",
+  "scientific_conflicts": "array",
+  "evidence": "object",
+  "status": "string"
+ },
+ "data_dictionary": {
+  "record_id": {
+   "type": "text",
+   "role": "primary_key"
+  },
+  "study": {
+   "type": "text",
+   "role": "context"
+  },
+  "condition": {
+   "type": "text",
+   "role": "context"
+  },
+  "sample_id": {
+   "type": "text",
+   "role": "context"
+  },
+  "remark": {
+   "type": "text"
+  }
+ },
+ "metric_units": {
+  "nitrate": "mg/L",
+  "phosphate_p": "mg/L",
+  "temperature": "degC",
+  "turbidity": "NTU"
+ },
+ "unit_rules": {
+  "decimal_separator": ".",
+  "numeric_regions": {
+   "decimal_comma_allowed": true,
+   "scientific_notation_allowed": true,
+   "interval_symbols": [
+    "-",
+    "–",
+    "to"
+   ],
+   "censor_symbols": [
+    "<",
+    ">"
+   ]
+  }
+ },
+ "row_identity": [
+  "record_id"
+ ],
+ "context_fields": [
+  "study",
+  "condition",
+  "sample_id"
+ ],
+ "cleaning_workorder": [
+  "列名同义归一（Nitrate_mg/L / Phosphate (as P) [mg/L] / temperature_degC）。",
+  "复合单位与量级前缀按公式换算，保留原值与因子；区间值两端都换算。",
+  "两个 condition 的记录不得合并；同一上下文的冲突只标记不裁决。"
+ ],
+ "files": [
+  "materials/study.csv"
+ ]
+}

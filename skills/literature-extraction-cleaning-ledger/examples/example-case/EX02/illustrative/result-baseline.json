@@ -1,0 +1,28 @@
+{
+ "_illustrative_notice": "这是“不加载 Skill 的基础 Agent”路径的确定性复现，仅供对照，不是官方评分结果。",
+ "case_id": "syn-cleaning-no-dictionary-002",
+ "table": [
+  {
+   "sample": "P-01",
+   "no3_mgL": "12.5",
+   "unknown_metric": "3.0",
+   "note": "ok"
+  },
+  {
+   "sample": "P-02",
+   "no3_mgL": "ND",
+   "unknown_metric": "7.5",
+   "note": "not detected"
+  },
+  {
+   "sample": "P-03",
+   "no3_mgL": "",
+   "unknown_metric": "8.0",
+   "note": "blank value"
+  }
+ ],
+ "rows_read": 3,
+ "exact_duplicate_rows_removed": 0,
+ "notes": "读取 3 行，删除了 0 行完全相同的重复行；其余单元格按原样输出，未做单位换算、未做字段归一、未做缺失分类、无溯源记录、无证据定位。",
+ "status": "complete"
+}

@@ -1,0 +1,1566 @@
+{
+ "policy_version": "1.0.0",
+ "skill_name": "literature-extraction-cleaning-ledger",
+ "single_source_of_constants": true,
+ "compact_unit_convention": "无分隔符的紧凑单位字母串（mgL / ugmL / mgkg / uScm）按字段名/截断表格惯例读作比值：第一段为分子，其余段为分母（默认指数 -1，若带显式指数则取 |指数|）。单一已知符号不改写（mL 仍是毫升，mmHg 仍是毫米汞柱）。",
+ "constants_location": "resources/cleaning-policy.json",
+ "rules": [
+  {
+   "id": "R01",
+   "priority": 10,
+   "name_zh": "只读原始输入",
+   "applies_to": "input",
+   "condition": "每个单元格的原始字符串在解析前先登记原文；若输入同时给出“已规范化”列，该列只作为被核验对象，不作为事实来源。",
+   "action": "raw_value = 原始字符串；derived 值一律由 raw_value 重新推导。",
+   "failure_mode": "若输入给出 cleaned/normalized 列且与重算不一致，记 derived_mismatch，仍以重算值为准。",
+   "conflict_order": 0
+  },
+  {
+   "id": "R02",
+   "priority": 20,
+   "name_zh": "存储层修复",
+   "applies_to": "cell",
+   "condition": "BOM、mojibake、全角/半角、不间断空格、分隔符错位（行/列多余分隔符）。",
+   "action": "仅修存储层字符，改写前后做 round-trip 断言；科学数值不变。",
+   "failure_mode": "无法 round-trip 的修复放弃并记 encoding_repair_failed。",
+   "conflict_order": 0
+  },
+  {
+   "id": "R03",
+   "priority": 30,
+   "name_zh": "行身份",
+   "applies_to": "row",
+   "condition": "输入声明行身份（row_id / record_id / sample_id 等）或字典 role=primary_key。",
+   "action": "row_id 原样保留；无声明时按 <table>:R<nnnn> 生成，并在 provenance 标注 generated。",
+   "failure_mode": "同一 row_id 出现多行时保留全部并进入重复判定（R19）。",
+   "conflict_order": 0
+  },
+  {
+   "id": "R04",
+   "priority": 40,
+   "name_zh": "字段映射",
+   "applies_to": "field",
+   "condition": "字段名可在案例字典（data_dictionary / field_dictionary）或发布同义词表中命中。",
+   "action": "canonical_field = 字典优先，其次同义词表；同时解析字段名内嵌单位。",
+   "failure_mode": "两个来源给出冲突的 canonical 名时记 mapping_conflict 并取字典值，附 basis。",
+   "conflict_order": 1
+  },
+  {
+   "id": "R05",
+   "priority": 50,
+   "name_zh": "未映射字段清单",
+   "applies_to": "field",
+   "condition": "字段名不在字典也不在同义词表。",
+   "action": "不猜测：保留原始列名（snake 化），字段进入 unmapped_fields，并列入待确认清单。",
+   "failure_mode": "无（这是诚实输出，不是错误）。",
+   "conflict_order": 1
+  },
+  {
+   "id": "R06",
+   "priority": 60,
+   "name_zh": "类型强制",
+   "applies_to": "cell",
+   "condition": "字典声明 type 或自动判定为数值/日期/布尔/文本。",
+   "action": "强制到声明类型；不能强制的保留原文并记 unparseable。",
+   "failure_mode": "声明为数值但含区间/检验符的值走 R08/R09 而非 unparseable。",
+   "conflict_order": 2
+  },
+  {
+   "id": "R07",
+   "priority": 70,
+   "name_zh": "缺失判定",
+   "applies_to": "cell",
+   "condition": "空串、NA、n/a、NaN、null、缺失标记词，或字典声明的哨兵值。",
+   "action": "kind=missing（哨兵另记 invalid_sentinel）；从不插补；与真 0 严格区分。",
+   "failure_mode": "哨兵值出现在文本列时按文本处理并记 sentinel_in_text_field。",
+   "conflict_order": 2
+  },
+  {
+   "id": "R08",
+   "priority": 80,
+   "name_zh": "截尾/未检出分类",
+   "applies_to": "cell",
+   "condition": "<LOD、≤、BDL、ND、>UL、≥ 等检验符词。",
+   "action": "kind ∈ {below_lod, over_range, not_detected}；保留边界数值与原文，不当作点值。",
+   "failure_mode": "检验符后无数值时 value=null 且 bounds 记录符号本身。",
+   "conflict_order": 2
+  },
+  {
+   "id": "R09",
+   "priority": 90,
+   "name_zh": "区间值",
+   "applies_to": "cell",
+   "condition": "a–b / a-b / a~b / a to b / a±b 形式的区间或区间+不确定度。",
+   "action": "kind=range，value=[lo, hi]（± 记 [v-u, v+u] 并标 kind=pm）；两端分别强制类型，绝不折叠为点值。",
+   "failure_mode": "只有一端可解析时保留可解析端并记 partial_range。",
+   "conflict_order": 2
+  },
+  {
+   "id": "R10",
+   "priority": 100,
+   "name_zh": "数字区域校正",
+   "applies_to": "cell",
+   "condition": "案例/任务声明数字区域规则（小数逗号、千分位、科学计数、全角数字、数量级前缀）。",
+   "action": "按声明解析；小数分隔符歧义（1,234）不猜测，记 decimal_separator_ambiguous 并进入待确认。",
+   "failure_mode": "冲突声明时取案例声明并记 r10_conflict。",
+   "conflict_order": 2
+  },
+  {
+   "id": "R11",
+   "priority": 110,
+   "name_zh": "单位解析",
+   "applies_to": "cell",
+   "condition": "单位来自单元格内（后缀/括号）、字段声明 unit、或字段名内嵌单位。",
+   "action": "解析为结构化单位 {numerator, denominator, factor, offset, signature}；NFKC + µ/μ 归一 + 指数归一。",
+   "failure_mode": "单位无法解析时 raw_unit 保留，unit_conversion_unsupported。",
+   "conflict_order": 3
+  },
+  {
+   "id": "R12",
+   "priority": 120,
+   "name_zh": "数量级前缀折叠",
+   "applies_to": "unit",
+   "condition": "SI 前缀（n/µ/m/c/d/k/M/G/…）出现在单位符号前。",
+   "action": "前缀因子并入 factor = prefix_factor × symbol_factor，并在公式中写出。",
+   "failure_mode": "前缀 + 非 SI 符号（如 ppm、NTU）不折叠，保持原样并适用 R13 的显式换算表。",
+   "conflict_order": 3
+  },
+  {
+   "id": "R13",
+   "priority": 130,
+   "name_zh": "单位换算",
+   "applies_to": "value",
+   "condition": "源单位与目标单位维度签名相同，或命中显式换算表（含仿射温度）。",
+   "action": "canonical_value = raw_value × factor + offset；写 formula、factor、decimals、exact；原值/原单位永不改写。",
+   "failure_mode": "维度不同或单位未知 → R14。",
+   "conflict_order": 3
+  },
+  {
+   "id": "R14",
+   "priority": 140,
+   "name_zh": "单位不支持",
+   "applies_to": "value",
+   "condition": "未知单位、维度不匹配、复合单位含未识别符号。",
+   "action": "保留原值与原单位，记 unit_conversion_unsupported，进入待确认；不猜换算。",
+   "failure_mode": "无。",
+   "conflict_order": 3
+  },
+  {
+   "id": "R15",
+   "priority": 150,
+   "name_zh": "允许值集合",
+   "applies_to": "cell",
+   "condition": "字典/规则声明 allowed_values 或无量纲枚举（true/false、yes/no、detected/not_detected）。",
+   "action": "归一大小写/空白后落入集合；集合外值记 unknown_category，不硬塞。",
+   "failure_mode": "集合内两个成员同义冲突时记 allowed_value_conflict。",
+   "conflict_order": 4
+  },
+  {
+   "id": "R16",
+   "priority": 160,
+   "name_zh": "物质同义归一（保守）",
+   "applies_to": "substance",
+   "condition": "仅当发布同义词表给出显式断言（basis_id）时合并；或归一后字面完全相同。",
+   "action": "canonical_substance = 断言目标；basis 记录断言 id。",
+   "failure_mode": "分析基准不同（如 nitrate 与 nitrate-N、NO3-N）**不合并**，记 analyte_basis_differs 并进入待确认。",
+   "conflict_order": 5
+  },
+  {
+   "id": "R17",
+   "priority": 170,
+   "name_zh": "上下文键",
+   "applies_to": "row",
+   "condition": "行携带条件/来源上下文（experiment/condition/source/study/doi/site/treatment/group/timepoint/dose/strain/species/matrix/method）。",
+   "action": "context_key = 声明上下文字段（字典 role=context 优先）的有序归一化元组；无上下文时 context_key=∅ 且标 context_absent。",
+   "failure_mode": "同指标不同 context_key 绝不合并且不比较（distinct_context）。",
+   "conflict_order": 6
+  },
+  {
+   "id": "R18",
+   "priority": 180,
+   "name_zh": "判定键",
+   "applies_to": "row",
+   "condition": "构建去重判定键 decision_key = (canonical_substance, canonical_field, context_key, unit_normalised_value_signature)。",
+   "action": "decision_key 公开、可解释、逐段附来源字段；相同 decision_key 才进入 R19。",
+   "failure_mode": "缺少任何一段时该段记 absent，不补造。",
+   "conflict_order": 6
+  },
+  {
+   "id": "R19",
+   "priority": 190,
+   "name_zh": "重复记录 vs 重复实验",
+   "applies_to": "group",
+   "condition": "同 context_key 下判定键完全相同（duplicate_record）；或同物质同指标同上下文但数值不相同（duplicate_experiment 候选）。",
+   "action": "duplicate_record 给合并建议（保留首个，冲突字段逐条列出）；duplicate_experiment 不合并且进待确认。",
+   "failure_mode": "无法判定时一律不合并。",
+   "conflict_order": 6
+  },
+  {
+   "id": "R20",
+   "priority": 200,
+   "name_zh": "科学冲突裁决",
+   "applies_to": "group",
+   "condition": "同 canonical_substance + canonical_field + context_key，换算到同一单位后数值相对差 > scientific_conflict_rel_tol（且区间不重叠）。",
+   "action": "记 scientific_conflict，两值都保留，**字面换算不裁决冲突**，进待确认；不取均值、不覆盖。",
+   "failure_mode": "区间重叠或相对差在容差内 → 不记冲突（compatible_within_tolerance）。",
+   "conflict_order": 7
+  },
+  {
+   "id": "R21",
+   "priority": 210,
+   "name_zh": "区间/界外标记",
+   "applies_to": "value",
+   "condition": "字典声明 min_allowed / max_allowed 或物理 QC 边界。",
+   "action": "越界只标记、保留（out_of_range_flagged）；仅当任务明确要求且边界已声明才可裁剪，并记录动作。",
+   "failure_mode": "无边界声明时不判越界。",
+   "conflict_order": 7
+  },
+  {
+   "id": "R22",
+   "priority": 220,
+   "name_zh": "逐操作溯源",
+   "applies_to": "output",
+   "condition": "任何一次值/名/单位的改写。",
+   "action": "写一条 provenance：{rule_id, op, row_id, field, raw_value, raw_unit, normalized_value, normalized_unit, formula, basis{field, offending_value, limit}, locator}。",
+   "failure_mode": "无 provenance 的改写不允许发生。",
+   "conflict_order": 8
+  },
+  {
+   "id": "R23",
+   "priority": 230,
+   "name_zh": "未变行证明",
+   "applies_to": "row",
+   "condition": "一行没有任何规则改写其科学值。",
+   "action": "输出 unchanged_copy_proof：{row_id, sha256_of_canonical_raw_row, field_count, changed=false}，可独立重算。",
+   "failure_mode": "无。",
+   "conflict_order": 8
+  },
+  {
+   "id": "R24",
+   "priority": 240,
+   "name_zh": "严重度推导",
+   "applies_to": "issue",
+   "condition": "每个缺陷类与检查点 criticality 已知。",
+   "action": "severity = severity_matrix[defect_class][criticality]；不允许自由设定。",
+   "failure_mode": "defect_class 未知记 S4 并标 severity_defaulted。",
+   "conflict_order": 9
+  },
+  {
+   "id": "R25",
+   "priority": 250,
+   "name_zh": "运行状态",
+   "applies_to": "run",
+   "condition": "契约字段是否全部可导出。",
+   "action": "complete / partial / unable_to_determine / failed；判定上的不确定留在 uncertainties，不降级整次运行。",
+   "failure_mode": "无法映射的必需字段列进 contract_conformance.missing 并降为 partial，不编造。",
+   "conflict_order": 9
+  },
+  {
+   "id": "R26",
+   "priority": 260,
+   "name_zh": "契约适配",
+   "applies_to": "output",
+   "condition": "案例声明 output_contract。",
+   "action": "result.json 保留精确 case_id 与契约声明的每个字段名/类型；不添加额外顶层键。",
+   "failure_mode": "契约缺失时用标准字段集并在 notes 声明。",
+   "conflict_order": 10
+  },
+  {
+   "id": "R27",
+   "priority": 270,
+   "name_zh": "确定性",
+   "applies_to": "run",
+   "condition": "同一输入与同一 decisions.json。",
+   "action": "输出逐字节一致（排序键固定、无时钟、无随机）。",
+   "failure_mode": "无。",
+   "conflict_order": 10
+  }
+ ],
+ "rule_order_zh": "字段映射(1) → 类型/数值(2) → 单位(3) → 允许值集合(4) → 物质同义(5) → 上下文/判定键(6) → 冲突与越界(7) → 溯源与未变证明(8) → 严重度与状态(9) → 契约与确定性(10)",
+ "defect_classes": [
+  {
+   "id": "scientific_conflict",
+   "name_zh": "同条件同指标数值冲突",
+   "desc": "同一物质+指标+上下文，换算到同单位后差值超出容差；字面换算不能裁决，只能标注并交人工。",
+   "default_criticality": "critical"
+  },
+  {
+   "id": "duplicate_conflict",
+   "name_zh": "重复记录字段冲突",
+   "desc": "判定键相同但同一字段取值不同。",
+   "default_criticality": "critical"
+  },
+  {
+   "id": "unit_unsupported",
+   "name_zh": "单位无法换算",
+   "desc": "未知单位或维度不匹配，保留原值。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "field_unmapped",
+   "name_zh": "字段未映射",
+   "desc": "字段名不在字典/同义词表，未猜测。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "mapping_ambiguous",
+   "name_zh": "映射歧义",
+   "desc": "多个候选 canonical 名或物质基准不同。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "value_unparseable",
+   "name_zh": "数值不可解析",
+   "desc": "声明为数值但文本不可解析。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "missing_not_marked",
+   "name_zh": "缺失未标记",
+   "desc": "缺失值被当作 0 或点值。",
+   "default_criticality": "critical"
+  },
+  {
+   "id": "out_of_range",
+   "name_zh": "越界",
+   "desc": "超出声明边界，标记保留。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "encoding_repair_failed",
+   "name_zh": "存储修复失败",
+   "desc": "mojibake/BOM 修复无法 round-trip。",
+   "default_criticality": "standard"
+  },
+  {
+   "id": "contract_gap",
+   "name_zh": "契约字段无法导出",
+   "desc": "必需字段无法由运行结果推导。",
+   "default_criticality": "critical"
+  }
+ ],
+ "severity_matrix": {
+  "scientific_conflict": {
+   "critical": "S1",
+   "standard": "S2"
+  },
+  "duplicate_conflict": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "unit_unsupported": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "field_unmapped": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "mapping_ambiguous": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "value_unparseable": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "missing_not_marked": {
+   "critical": "S1",
+   "standard": "S3"
+  },
+  "out_of_range": {
+   "critical": "S4",
+   "standard": "S4"
+  },
+  "encoding_repair_failed": {
+   "critical": "S2",
+   "standard": "S3"
+  },
+  "contract_gap": {
+   "critical": "S2",
+   "standard": "S2"
+  }
+ },
+ "severity_weights": {
+  "S1": 8,
+  "S2": 4,
+  "S3": 2,
+  "S4": 1
+ },
+ "severity_defs": {
+  "S1": "致命：改动或误合会让下游统计结论直接不成立（数值冲突被静默裁决、缺失被当 0）。",
+  "S2": "重大：影响可核验性或可比性，需人工确认后才可进入统计。",
+  "S3": "一般：局部规范或可读性缺陷，值仍可用。",
+  "S4": "建议：标记保留，不改变任何值。"
+ },
+ "decisions": [
+  "ok",
+  "normalized",
+  "missing_marked",
+  "censored_marked",
+  "range_preserved",
+  "out_of_range_flagged",
+  "unit_converted",
+  "unit_conversion_unsupported",
+  "field_unmapped",
+  "field_mapping_ambiguous",
+  "duplicate_record",
+  "duplicate_experiment",
+  "scientific_conflict",
+  "not_reported",
+  "unclear",
+  "manual_review",
+  "unchanged"
+ ],
+ "statuses": [
+  "complete",
+  "partial",
+  "unable_to_determine",
+  "failed"
+ ],
+ "run_statuses": [
+  "success",
+  "partial",
+  "unable_to_determine",
+  "failed"
+ ],
+ "thresholds": {
+  "scientific_conflict_rel_tol": 0.05,
+  "scientific_conflict_abs_tol": 0.0,
+  "interval_overlap_is_compatible": true,
+  "max_decimal_places": 12,
+  "dimension_coverage_floor": 0.5,
+  "unmapped_field_ratio_warn": 0.5,
+  "manual_review_severity_floor": "S3",
+  "resource_guard_multiplier": 3,
+  "budget_max_model_requests_per_case": 64,
+  "budget_max_case_seconds": 900,
+  "budget_max_response_tokens": 16384,
+  "package_max_files": 50,
+  "package_max_file_bytes": 500000,
+  "package_max_total_bytes": 2000000
+ },
+ "si_prefixes": {
+  "Y": 1e+24,
+  "Z": 1e+21,
+  "E": 1e+18,
+  "P": 1000000000000000.0,
+  "T": 1000000000000.0,
+  "G": 1000000000.0,
+  "M": 1000000.0,
+  "k": 1000.0,
+  "h": 100.0,
+  "da": 10.0,
+  "d": 0.1,
+  "c": 0.01,
+  "m": 0.001,
+  "u": 1e-06,
+  "n": 1e-09,
+  "p": 1e-12,
+  "f": 1e-15,
+  "a": 1e-18,
+  "z": 1e-21,
+  "y": 1e-24
+ },
+ "unit_symbols": {
+  "m": {
+   "family": "length",
+   "factor": 1.0
+  },
+  "in": {
+   "family": "length",
+   "factor": 0.0254
+  },
+  "ft": {
+   "family": "length",
+   "factor": 0.3048
+  },
+  "yd": {
+   "family": "length",
+   "factor": 0.9144
+  },
+  "mi": {
+   "family": "length",
+   "factor": 1609.344
+  },
+  "A": {
+   "family": "length",
+   "factor": 1e-10
+  },
+  "Å": {
+   "family": "length",
+   "factor": 1e-10
+  },
+  "ha": {
+   "family": "area",
+   "factor": 10000.0
+  },
+  "L": {
+   "family": "volume",
+   "factor": 0.001
+  },
+  "l": {
+   "family": "volume",
+   "factor": 0.001
+  },
+  "gal": {
+   "family": "volume",
+   "factor": 0.003785411784
+  },
+  "g": {
+   "family": "mass",
+   "factor": 0.001
+  },
+  "t": {
+   "family": "mass",
+   "factor": 1000.0
+  },
+  "Da": {
+   "family": "mass",
+   "factor": 1.6605390666e-27
+  },
+  "lb": {
+   "family": "mass",
+   "factor": 0.45359237
+  },
+  "oz": {
+   "family": "mass",
+   "factor": 0.028349523125
+  },
+  "mol": {
+   "family": "amount",
+   "factor": 1.0
+  },
+  "eq": {
+   "family": "amount",
+   "factor": 1.0
+  },
+  "M": {
+   "family": "amount",
+   "factor": 1000.0,
+   "extra": {
+    "volume": -1
+   }
+  },
+  "molar": {
+   "family": "amount",
+   "factor": 1000.0,
+   "extra": {
+    "volume": -1
+   }
+  },
+  "Molar": {
+   "family": "amount",
+   "factor": 1000.0,
+   "extra": {
+    "volume": -1
+   }
+  },
+  "s": {
+   "family": "time",
+   "factor": 1.0
+  },
+  "sec": {
+   "family": "time",
+   "factor": 1.0
+  },
+  "min": {
+   "family": "time",
+   "factor": 60.0
+  },
+  "h": {
+   "family": "time",
+   "factor": 3600.0
+  },
+  "hr": {
+   "family": "time",
+   "factor": 3600.0
+  },
+  "d": {
+   "family": "time",
+   "factor": 86400.0
+  },
+  "day": {
+   "family": "time",
+   "factor": 86400.0
+  },
+  "wk": {
+   "family": "time",
+   "factor": 604800.0
+  },
+  "yr": {
+   "family": "time",
+   "factor": 31557600.0
+  },
+  "Pa": {
+   "family": "pressure",
+   "factor": 1.0
+  },
+  "bar": {
+   "family": "pressure",
+   "factor": 100000.0
+  },
+  "atm": {
+   "family": "pressure",
+   "factor": 101325.0
+  },
+  "mmHg": {
+   "family": "pressure",
+   "factor": 133.322387415
+  },
+  "torr": {
+   "family": "pressure",
+   "factor": 133.322368421
+  },
+  "psi": {
+   "family": "pressure",
+   "factor": 6894.757293168
+  },
+  "J": {
+   "family": "energy",
+   "factor": 1.0
+  },
+  "cal": {
+   "family": "energy",
+   "factor": 4.184
+  },
+  "eV": {
+   "family": "energy",
+   "factor": 1.602176634e-19
+  },
+  "Wh": {
+   "family": "energy",
+   "factor": 3600.0
+  },
+  "W": {
+   "family": "power",
+   "factor": 1.0
+  },
+  "N": {
+   "family": "force",
+   "factor": 1.0
+  },
+  "Hz": {
+   "family": "frequency",
+   "factor": 1.0
+  },
+  "Bq": {
+   "family": "radioactivity",
+   "factor": 1.0
+  },
+  "Ci": {
+   "family": "radioactivity",
+   "factor": 37000000000.0
+  },
+  "Gy": {
+   "family": "absorbed_dose",
+   "factor": 1.0
+  },
+  "Sv": {
+   "family": "dose_equivalent",
+   "factor": 1.0
+  },
+  "%": {
+   "family": "dimensionless",
+   "factor": 0.01
+  },
+  "ppm": {
+   "family": "dimensionless",
+   "factor": 1e-06
+  },
+  "ppb": {
+   "family": "dimensionless",
+   "factor": 1e-09
+  },
+  "ppt": {
+   "family": "dimensionless",
+   "factor": 1e-12
+  },
+  "permille": {
+   "family": "dimensionless",
+   "factor": 0.001
+  },
+  "NTU": {
+   "family": "turbidity",
+   "factor": 1.0
+  },
+  "FNU": {
+   "family": "turbidity",
+   "factor": 1.0
+  },
+  "JTU": {
+   "family": "turbidity",
+   "factor": 1.0
+  },
+  "PSU": {
+   "family": "salinity",
+   "factor": 1.0
+  },
+  "CFU": {
+   "family": "count",
+   "factor": 1.0
+  },
+  "copies": {
+   "family": "count",
+   "factor": 1.0
+  },
+  "cells": {
+   "family": "count",
+   "factor": 1.0
+  },
+  "IU": {
+   "family": "activity_iu",
+   "factor": 1.0
+  },
+  "U": {
+   "family": "activity_iu",
+   "factor": 1.0
+  },
+  "S": {
+   "family": "conductance",
+   "factor": 1.0
+  },
+  "1": {
+   "family": "dimensionless",
+   "factor": 1.0
+  }
+ },
+ "affine_units": {
+  "K": {
+   "family": "temperature",
+   "to_base": "value + 0",
+   "scale": 1.0,
+   "shift": 0.0
+  },
+  "kelvin": {
+   "family": "temperature",
+   "to_base": "value + 0",
+   "scale": 1.0,
+   "shift": 0.0
+  },
+  "degC": {
+   "family": "temperature",
+   "to_base": "value + 273.15",
+   "scale": 1.0,
+   "shift": 273.15
+  },
+  "°C": {
+   "family": "temperature",
+   "to_base": "value + 273.15",
+   "scale": 1.0,
+   "shift": 273.15
+  },
+  "Celsius": {
+   "family": "temperature",
+   "to_base": "value + 273.15",
+   "scale": 1.0,
+   "shift": 273.15
+  },
+  "degF": {
+   "family": "temperature",
+   "to_base": "(value - 32) * 5/9 + 273.15",
+   "scale": 0.5555555555555556,
+   "shift": 255.3722222222222
+  },
+  "°F": {
+   "family": "temperature",
+   "to_base": "(value - 32) * 5/9 + 273.15",
+   "scale": 0.5555555555555556,
+   "shift": 255.3722222222222
+  },
+  "Fahrenheit": {
+   "family": "temperature",
+   "to_base": "(value - 32) * 5/9 + 273.15",
+   "scale": 0.5555555555555556,
+   "shift": 255.3722222222222
+  }
+ },
+ "explicit_unit_conversions": [
+  {
+   "from": "mg/L",
+   "to": "ppm",
+   "factor": 1.0,
+   "assumes": "dilute aqueous solution, density ≈ 1 kg/L",
+   "applies_when": "dimension_mismatch",
+   "exact": false
+  },
+  {
+   "from": "mg/L",
+   "to": "mg/kg",
+   "factor": 1.0,
+   "assumes": "dilute aqueous solution, density ≈ 1 kg/L",
+   "applies_when": "dimension_mismatch",
+   "exact": false
+  },
+  {
+   "from": "mg/L",
+   "to": "µg/mL",
+   "factor": 1.0,
+   "applies_when": "affirmed_identity",
+   "exact": true
+  },
+  {
+   "from": "mg/dL",
+   "to": "mg/L",
+   "factor": 10.0,
+   "applies_when": "affirmed_identity",
+   "exact": true
+  },
+  {
+   "from": "kPa",
+   "to": "mmHg",
+   "factor": 7.500616827,
+   "applies_when": "conventional_printed_factor",
+   "exact": false
+  },
+  {
+   "from": "kg",
+   "to": "lb",
+   "factor": 2.2046226218,
+   "applies_when": "conventional_printed_factor",
+   "exact": false
+  },
+  {
+   "from": "mL/min",
+   "to": "L/h",
+   "factor": 0.06,
+   "applies_when": "affirmed_identity",
+   "exact": true
+  },
+  {
+   "from": "µS/cm",
+   "to": "mS/cm",
+   "factor": 0.001,
+   "applies_when": "affirmed_identity",
+   "exact": true
+  }
+ ],
+ "field_synonyms": [
+  {
+   "canonical": "nitrate",
+   "metric": "nitrate",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "nitrate",
+    "no3",
+    "no3-",
+    "nitrate ion",
+    "硝酸盐"
+   ]
+  },
+  {
+   "canonical": "nitrate_nitrogen",
+   "metric": "nitrate_nitrogen",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "nitrate_n",
+    "nitrate-n",
+    "no3-n",
+    "nitrate (as n)",
+    "nitrate_nitrogen",
+    "硝酸盐氮"
+   ]
+  },
+  {
+   "canonical": "phosphate",
+   "metric": "phosphate",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "phosphate",
+    "po4",
+    "phosphate ion",
+    "磷酸盐"
+   ]
+  },
+  {
+   "canonical": "phosphate_phosphorus",
+   "metric": "phosphate_phosphorus",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "phosphate_p",
+    "phosphate-p",
+    "po4-p",
+    "phosphate (as p)",
+    "phosphate_phosphorus",
+    "磷酸盐磷"
+   ]
+  },
+  {
+   "canonical": "ammonium",
+   "metric": "ammonium",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "ammonium",
+    "nh4",
+    "nh4+",
+    "铵盐"
+   ]
+  },
+  {
+   "canonical": "ammonium_nitrogen",
+   "metric": "ammonium_nitrogen",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "ammonium_n",
+    "ammonium-n",
+    "nh4-n",
+    "ammonium (as n)",
+    "ammonium_nitrogen",
+    "氨氮"
+   ]
+  },
+  {
+   "canonical": "nitrite",
+   "metric": "nitrite",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "nitrite",
+    "no2",
+    "亚硝酸盐"
+   ]
+  },
+  {
+   "canonical": "chloride",
+   "metric": "chloride",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "chloride",
+    "cl",
+    "cl-",
+    "氯化物"
+   ]
+  },
+  {
+   "canonical": "sulfate",
+   "metric": "sulfate",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "sulfate",
+    "sulphate",
+    "so4",
+    "硫酸盐"
+   ]
+  },
+  {
+   "canonical": "dissolved_oxygen",
+   "metric": "dissolved_oxygen",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "dissolved_oxygen",
+    "do",
+    "oxygen",
+    "溶解氧"
+   ]
+  },
+  {
+   "canonical": "turbidity",
+   "metric": "turbidity",
+   "type": "number",
+   "canonical_unit": "NTU",
+   "synonyms": [
+    "turbidity",
+    "turb",
+    "浊度"
+   ]
+  },
+  {
+   "canonical": "ph",
+   "metric": "ph",
+   "type": "number",
+   "canonical_unit": null,
+   "synonyms": [
+    "ph",
+    "ph_value",
+    "p_h",
+    "酸碱度"
+   ]
+  },
+  {
+   "canonical": "temperature",
+   "metric": "temperature",
+   "type": "number",
+   "canonical_unit": "degC",
+   "synonyms": [
+    "temperature",
+    "temp",
+    "t",
+    "温度"
+   ]
+  },
+  {
+   "canonical": "pressure",
+   "metric": "pressure",
+   "type": "number",
+   "canonical_unit": "kPa",
+   "synonyms": [
+    "pressure",
+    "press",
+    "压力"
+   ]
+  },
+  {
+   "canonical": "conductivity",
+   "metric": "conductivity",
+   "type": "number",
+   "canonical_unit": "µS/cm",
+   "synonyms": [
+    "conductivity",
+    "ec",
+    "specific_conductance",
+    "电导率"
+   ]
+  },
+  {
+   "canonical": "salinity",
+   "metric": "salinity",
+   "type": "number",
+   "canonical_unit": "PSU",
+   "synonyms": [
+    "salinity",
+    "盐度"
+   ]
+  },
+  {
+   "canonical": "concentration",
+   "metric": "concentration",
+   "type": "number",
+   "canonical_unit": "mg/L",
+   "synonyms": [
+    "concentration",
+    "conc",
+    "c",
+    "浓度"
+   ]
+  },
+  {
+   "canonical": "dose",
+   "metric": "dose",
+   "type": "number",
+   "canonical_unit": "mg/kg",
+   "synonyms": [
+    "dose",
+    "dosage",
+    "dose_rate",
+    "剂量"
+   ]
+  },
+  {
+   "canonical": "mass",
+   "metric": "mass",
+   "type": "number",
+   "canonical_unit": "g",
+   "synonyms": [
+    "mass",
+    "weight",
+    "质量"
+   ]
+  },
+  {
+   "canonical": "volume",
+   "metric": "volume",
+   "type": "number",
+   "canonical_unit": "mL",
+   "synonyms": [
+    "volume",
+    "vol",
+    "体积"
+   ]
+  },
+  {
+   "canonical": "length",
+   "metric": "length",
+   "type": "number",
+   "canonical_unit": "mm",
+   "synonyms": [
+    "length",
+    "distance",
+    "size",
+    "长度"
+   ]
+  },
+  {
+   "canonical": "duration",
+   "metric": "duration",
+   "type": "number",
+   "canonical_unit": "h",
+   "synonyms": [
+    "duration",
+    "time",
+    "incubation_time",
+    "时长"
+   ]
+  },
+  {
+   "canonical": "rate",
+   "metric": "rate",
+   "type": "number",
+   "canonical_unit": "mL/min",
+   "synonyms": [
+    "rate",
+    "flow_rate",
+    "flow",
+    "速率"
+   ]
+  },
+  {
+   "canonical": "percentage",
+   "metric": "percentage",
+   "type": "number",
+   "canonical_unit": "%",
+   "synonyms": [
+    "percentage",
+    "percent",
+    "pct",
+    "recovery",
+    "yield",
+    "百分比",
+    "产率"
+   ]
+  },
+  {
+   "canonical": "fraction",
+   "metric": "fraction",
+   "type": "number",
+   "canonical_unit": null,
+   "synonyms": [
+    "fraction",
+    "ratio",
+    "proportion",
+    "比值"
+   ]
+  },
+  {
+   "canonical": "count",
+   "metric": "count",
+   "type": "number",
+   "canonical_unit": "CFU/mL",
+   "synonyms": [
+    "count",
+    "cfu",
+    "cells",
+    "copies",
+    "计数"
+   ]
+  },
+  {
+   "canonical": "sample_id",
+   "metric": "sample_id",
+   "type": "text",
+   "canonical_unit": null,
+   "synonyms": [
+    "sample_id",
+    "sample",
+    "sampleid",
+    "sample_code",
+    "样品编号"
+   ]
+  },
+  {
+   "canonical": "substance",
+   "metric": "substance",
+   "type": "text",
+   "canonical_unit": null,
+   "synonyms": [
+    "analyte",
+    "substance",
+    "compound",
+    "chemical",
+    "determinand",
+    "物质",
+    "分析物"
+   ]
+  },
+  {
+   "canonical": "condition",
+   "metric": "condition",
+   "type": "text",
+   "canonical_unit": null,
+   "synonyms": [
+    "condition",
+    "treatment",
+    "group",
+    "arm",
+    "条件",
+    "处理",
+    "组别"
+   ]
+  },
+  {
+   "canonical": "source",
+   "metric": "source",
+   "type": "text",
+   "canonical_unit": null,
+   "synonyms": [
+    "source",
+    "study",
+    "paper",
+    "doi",
+    "citation",
+    "reference",
+    "来源",
+    "文献"
+   ]
+  },
+  {
+   "canonical": "date",
+   "metric": "date",
+   "type": "datetime",
+   "canonical_unit": null,
+   "synonyms": [
+    "date",
+    "sampling_date",
+    "日期"
+   ]
+  },
+  {
+   "canonical": "remark",
+   "metric": "remark",
+   "type": "text",
+   "canonical_unit": null,
+   "synonyms": [
+    "remark",
+    "note",
+    "notes",
+    "comment",
+    "备注"
+   ]
+  },
+  {
+   "canonical": "detection",
+   "metric": "detection",
+   "type": "text",
+   "canonical_unit": null,
+   "allowed_values_set": "detection",
+   "synonyms": [
+    "detection_status",
+    "detected",
+    "detection",
+    "检出状态"
+   ]
+  },
+  {
+   "canonical": "sex",
+   "metric": "sex",
+   "type": "text",
+   "canonical_unit": null,
+   "allowed_values_set": "sex",
+   "synonyms": [
+    "sex",
+    "gender",
+    "性别"
+   ]
+  }
+ ],
+ "non_equivalent_substances": [
+  {
+   "a": "nitrate",
+   "b": "nitrate_nitrogen",
+   "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis"
+  },
+  {
+   "a": "ammonium",
+   "b": "ammonium_nitrogen",
+   "reason": "analyte_basis_differs: NH4^+ ion vs NH4-N nitrogen basis"
+  },
+  {
+   "a": "phosphate",
+   "b": "phosphate_phosphorus",
+   "reason": "analyte_basis_differs: PO4^3- ion vs PO4-P phosphorus basis"
+  },
+  {
+   "a": "nitrate",
+   "b": "nitrite",
+   "reason": "distinct_substance: NO3^- vs NO2^-"
+  },
+  {
+   "a": "total_n",
+   "b": "nitrate",
+   "reason": "aggregate_metric_vs_species"
+  },
+  {
+   "a": "toc",
+   "b": "doc",
+   "reason": "aggregate_metric_vs_species"
+  }
+ ],
+ "substance_synonyms": [
+  {
+   "canonical": "nitrate",
+   "aliases": [
+    "no3",
+    "no3-",
+    "nitrate ion",
+    "硝酸盐"
+   ],
+   "basis_id": "SYN-S01"
+  },
+  {
+   "canonical": "nitrite",
+   "aliases": [
+    "no2",
+    "no2-",
+    "亚硝酸盐"
+   ],
+   "basis_id": "SYN-S02"
+  },
+  {
+   "canonical": "ammonium",
+   "aliases": [
+    "nh4",
+    "nh4+",
+    "铵盐"
+   ],
+   "basis_id": "SYN-S03"
+  },
+  {
+   "canonical": "phosphate",
+   "aliases": [
+    "po4",
+    "po4 3-",
+    "磷酸盐"
+   ],
+   "basis_id": "SYN-S04"
+  },
+  {
+   "canonical": "dissolved_oxygen",
+   "aliases": [
+    "do",
+    "o2",
+    "溶解氧"
+   ],
+   "basis_id": "SYN-S05"
+  },
+  {
+   "canonical": "nitrate_nitrogen",
+   "aliases": [
+    "nitrate-n",
+    "no3-n",
+    "nitrate_n",
+    "nitrate (as n)",
+    "nitrate_as_n"
+   ],
+   "basis_id": "SYN-S06"
+  },
+  {
+   "canonical": "phosphate_phosphorus",
+   "aliases": [
+    "phosphate-p",
+    "po4-p",
+    "phosphate_p",
+    "phosphate (as p)",
+    "phosphate_as_p"
+   ],
+   "basis_id": "SYN-S07"
+  },
+  {
+   "canonical": "ammonium_nitrogen",
+   "aliases": [
+    "ammonium-n",
+    "nh4-n",
+    "ammonium_n",
+    "ammonium (as n)"
+   ],
+   "basis_id": "SYN-S08"
+  }
+ ],
+ "allowed_value_sets": {
+  "boolean": [
+   "true",
+   "false"
+  ],
+  "detection": [
+   "detected",
+   "not_detected"
+  ],
+  "sex": [
+   "male",
+   "female"
+  ]
+ },
+ "row_identity_names": [
+  "row_id",
+  "record_id",
+  "entry_id",
+  "extraction_id",
+  "sample_id",
+  "id",
+  "uid",
+  "key"
+ ],
+ "context_field_names": [
+  "experiment",
+  "experiment_id",
+  "experimentid",
+  "condition",
+  "treatment",
+  "group",
+  "arm",
+  "source",
+  "study",
+  "study_id",
+  "paper",
+  "paper_id",
+  "doi",
+  "citation",
+  "reference",
+  "site",
+  "location",
+  "station",
+  "timepoint",
+  "time_point",
+  "sampling_time",
+  "dose_level",
+  "dose",
+  "concentration_level",
+  "batch",
+  "strain",
+  "species",
+  "matrix",
+  "medium",
+  "method",
+  "assay",
+  "temperature_level",
+  "replicate",
+  "run"
+ ],
+ "substance_field_names": [
+  "analyte",
+  "substance",
+  "compound",
+  "chemical",
+  "determinand",
+  "species_analyte",
+  "metric_name",
+  "variable",
+  "measure",
+  "parameter"
+ ],
+ "non_metric_field_names": [
+  "page",
+  "page_number",
+  "line",
+  "line_number",
+  "paragraph",
+  "paragraph_number",
+  "section",
+  "figure",
+  "fig",
+  "table_id",
+  "table_number",
+  "plates",
+  "well",
+  "replicates",
+  "replicate",
+  "n",
+  "n_replicates",
+  "n_samples",
+  "n_observations",
+  "count_of_replicates",
+  "record_id",
+  "row_id",
+  "entry_id",
+  "extraction_id",
+  "uid",
+  "key",
+  "note",
+  "notes",
+  "remark",
+  "comment",
+  "unit",
+  "units",
+  "unit_raw",
+  "unit_string",
+  "method",
+  "assay",
+  "instrument",
+  "device",
+  "reference",
+  "citation",
+  "doi",
+  "year",
+  "quality",
+  "flags"
+ ],
+ "abstention_policy": {
+  "not_reported": "输入未声明且无法从材料读到该值（例如字典缺失的 canonical unit）；写 not_reported 而不是猜。",
+  "unclear": "材料给出两种以上可解释的读法（小数分隔符歧义、日期日月歧义、映射到两个 canonical 名）；写 unclear 并进待确认。",
+  "manual_review": "工具不确认且会影响统计的项（科学冲突、重复实验候选、单位不支持、未映射字段）；写 manual_review 并保留全部原值。",
+  "never_impute": "禁止插补、禁止用均值/中位数/前值填缺失、禁止把缺失当 0。",
+  "never_average": "禁止对同键不同值的记录求平均当作点值。"
+ },
+ "statement_minimum_fields": [
+  "cleaned_table",
+  "field_report",
+  "cleaning_log",
+  "unit_conversions",
+  "duplicates",
+  "unmapped_fields",
+  "issues",
+  "manual_review",
+  "evidence",
+  "uncertainties",
+  "status",
+  "provenance",
+  "field_map"
+ ],
+ "doc_files": [
+  "SKILL.md",
+  "README.md",
+  "OUTPUT_CONTRACT.md",
+  "SUBMISSION.md",
+  "VALIDATION.md",
+  "GITHUB_URL.txt",
+  "MANIFEST.txt",
+  "resources/cleaning-policy.json",
+  "resources/cleaning-protocol.md",
+  "resources/field-dictionary.md",
+  "resources/unit-table.md",
+  "resources/fault-catalog.md",
+  "scripts/lit_clean.py",
+  "scripts/lit_policy.py",
+  "scripts/lit_codec.py",
+  "scripts/lit_units.py",
+  "scripts/lit_value.py",
+  "scripts/lit_norm.py",
+  "scripts/lit_discover.py",
+  "scripts/lit_engine.py",
+  "scripts/precheck.py",
+  "scripts/result_check.py",
+  "scripts/self_test.py",
+  "scripts/resource_guard.py",
+  "scripts/ab_harness.py",
+  "tests/run_tests.py",
+  "tests/case_shape_matrix.py",
+  "tests/validate_package.py",
+  "examples/README.md",
+  "examples/example-case/expectations.json",
+  "examples/example-case/EX01/case.json",
+  "examples/example-case/EX01/task.md",
+  "examples/example-case/EX01/materials/extractions.csv",
+  "examples/example-case/EX01/illustrative/result-skill.json",
+  "examples/example-case/EX01/illustrative/result-baseline.json",
+  "examples/example-case/EX01/illustrative/NOTICE.md",
+  "examples/example-case/EX02/case.json",
+  "examples/example-case/EX02/task.md",
+  "examples/example-case/EX02/materials/small.csv",
+  "examples/example-case/EX02/illustrative/result-skill.json",
+  "examples/example-case/EX02/illustrative/result-baseline.json",
+  "examples/example-case/EX02/illustrative/NOTICE.md",
+  "examples/example-case/EX03/case.json",
+  "examples/example-case/EX03/task.md",
+  "examples/example-case/EX03/materials/study.csv",
+  "examples/example-case/EX03/illustrative/result-skill.json",
+  "examples/example-case/EX03/illustrative/result-baseline.json",
+  "examples/example-case/EX03/illustrative/NOTICE.md"
+ ]
+}

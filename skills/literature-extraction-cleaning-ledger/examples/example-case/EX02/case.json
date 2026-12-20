@@ -1,0 +1,31 @@
+{
+ "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+ "case_id": "syn-cleaning-no-dictionary-002",
+ "title": "Small extraction table without a dictionary (synthetic)",
+ "source": {
+  "kind": "synthetic_extraction_fixture",
+  "aggregate": true
+ },
+ "output_contract": {
+  "case_id": "string",
+  "cleaned_table": "array",
+  "issues": "array",
+  "manual_review": "array",
+  "uncertainties": "array",
+  "status": "string",
+  "notes": "string"
+ },
+ "row_identity": [
+  "sample"
+ ],
+ "context_fields": [
+  "sample"
+ ],
+ "cleaning_workorder": [
+  "清洗到可统计表；没有字典时按列名与取值自行判断，但不得猜测语义。",
+  "未映射列保留原名并列入未映射清单；字典声明但输入没有的列记 not_reported。"
+ ],
+ "files": [
+  "materials/small.csv"
+ ]
+}

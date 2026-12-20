@@ -1,0 +1,143 @@
+{
+ "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+ "case_id": "syn-cleaning-lit-extraction-001",
+ "title": "Literature extraction records for water nitrate (synthetic)",
+ "source": {
+  "kind": "synthetic_extraction_fixture",
+  "aggregate": true,
+  "citation": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer."
+ },
+ "output_contract": {
+  "case_id": "string",
+  "cleaned_table": "array",
+  "simplified_records": "array",
+  "field_report": "array",
+  "cleaning_log": "array",
+  "unit_conversions": "array",
+  "duplicates": "object",
+  "manual_review": "array",
+  "unmapped_fields": "array",
+  "provenance": "array",
+  "issues": "array",
+  "scientific_conflicts": "array",
+  "severity_counts": "object",
+  "evidence": "object",
+  "uncertainties": "array",
+  "status": "string",
+  "run_status": "string",
+  "notes": "string"
+ },
+ "data_dictionary": {
+  "record_id": {
+   "type": "text",
+   "role": "primary_key",
+   "description": "Extraction record id assigned by the organiser."
+  },
+  "paper": {
+   "type": "text",
+   "role": "context",
+   "description": "Source paper label."
+  },
+  "page": {
+   "type": "text",
+   "description": "Page locator in the source paper."
+  },
+  "sample_id": {
+   "type": "text",
+   "role": "context",
+   "description": "Sample identity inside the study."
+  },
+  "analyte": {
+   "type": "text",
+   "role": "substance",
+   "description": "Reported analyte name."
+  },
+  "matrix": {
+   "type": "text",
+   "role": "context"
+  },
+  "condition": {
+   "type": "text",
+   "role": "context"
+  },
+  "value": {
+   "type": "number",
+   "role": "value",
+   "unit_column": "unit",
+   "description": "Value as printed in the source table."
+  },
+  "unit": {
+   "type": "text",
+   "role": "unit"
+  },
+  "replicates": {
+   "type": "number"
+  },
+  "detection": {
+   "type": "text",
+   "allowed_values": "detection"
+  },
+  "remark": {
+   "type": "text"
+  }
+ },
+ "metric_units": {
+  "nitrate": "mg/L",
+  "nitrate-nitrogen": "mg/L",
+  "temperature": "degC"
+ },
+ "unit_rules": {
+  "decimal_separator": ".",
+  "thousands_separator": " ",
+  "numeric_regions": {
+   "decimal_comma_allowed": true,
+   "space_thousands_allowed": true,
+   "scientific_notation_allowed": true,
+   "interval_symbols": [
+    "-",
+    "–",
+    "to"
+   ],
+   "censor_symbols": [
+    "<",
+    ">"
+   ]
+  },
+  "conversions": [
+   {
+    "metric": "nitrate",
+    "from": "µg/mL",
+    "to": "mg/L",
+    "factor": 1.0,
+    "exact": true
+   },
+   {
+    "metric": "nitrate",
+    "from": "mg L-1",
+    "to": "mg/L",
+    "factor": 1.0,
+    "exact": true
+   }
+  ]
+ },
+ "row_identity": [
+  "record_id"
+ ],
+ "context_fields": [
+  "paper",
+  "sample_id",
+  "matrix",
+  "condition"
+ ],
+ "cleaning_workorder": [
+  "1. 修复存储层误差（BOM / mojibake / 全角）但不改动科学数值。",
+  "2. 把每个指标统一到同一 canonical 字段名、同一单位与同一数据类型。",
+  "3. 单位换算写出公式与因子，保留原值与原单位，区间值不折叠。",
+  "4. 缺失、哨兵、截尾、未检出分类清楚，不插补，与真 0 区分。",
+  "5. 按判定键给出重复记录合并建议；同上下文不同数值的冲突不裁决。",
+  "6. 每个被改动的值写一条带规则编号的溯源记录。"
+ ],
+ "files": [
+  "materials/extractions.csv"
+ ]
+}

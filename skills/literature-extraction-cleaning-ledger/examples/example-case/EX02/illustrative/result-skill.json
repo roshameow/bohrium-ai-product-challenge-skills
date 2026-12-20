@@ -1,0 +1,604 @@
+{
+ "case_id": "syn-cleaning-no-dictionary-002",
+ "cleaned_table": [
+  {
+   "_row_id": "P-01",
+   "_table": "small.csv",
+   "_source": "materials/small.csv",
+   "_source_row": 1,
+   "_row_identity_source": "declared",
+   "_context_key": "sample=p_01",
+   "_substance": null,
+   "_changed": false,
+   "_locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 1
+   },
+   "_kinds": {
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "unknown_metric": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "unknown_metric": null,
+    "remark": null
+   },
+   "_flags": {
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "unknown_metric": [],
+    "remark": []
+   },
+   "_raw": {
+    "sample_id": "P-01",
+    "nitrate_mgL": "12.5",
+    "unknown_metric": "3.0",
+    "remark": "ok"
+   },
+   "sample_id": "P-01",
+   "nitrate_mgL": 12.5,
+   "unknown_metric": 3,
+   "remark": "ok",
+   "_unchanged_copy_proof": {
+    "row_id": "P-01",
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 1,
+    "sha256_of_canonical_raw_row": "7f9901f719b93bc27fc523fb6918c1c5501433fda3c471a61326aa5714d72380",
+    "field_count": 4,
+    "changed": false,
+    "rule_id": "R23",
+    "basis": {
+     "field": "row",
+     "offending_value": null,
+     "limit": "no rule fired on this row"
+    }
+   }
+  },
+  {
+   "_row_id": "P-02",
+   "_table": "small.csv",
+   "_source": "materials/small.csv",
+   "_source_row": 2,
+   "_row_identity_source": "declared",
+   "_context_key": "sample=p_02",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 2
+   },
+   "_kinds": {
+    "sample_id": "text",
+    "nitrate_mgL": "not_detected",
+    "unknown_metric": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "unknown_metric": null,
+    "remark": null
+   },
+   "_flags": {
+    "sample_id": [],
+    "nitrate_mgL": [
+     "not_detected_token"
+    ],
+    "unknown_metric": [],
+    "remark": []
+   },
+   "_raw": {
+    "sample_id": "P-02",
+    "nitrate_mgL": "ND",
+    "unknown_metric": "7.5",
+    "remark": "not detected"
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R07",
+      "op": "mark_not_detected",
+      "field": "nitrate_mgL",
+      "raw_value": "ND",
+      "result": null,
+      "locator": {
+       "table": "small.csv",
+       "source": "materials/small.csv",
+       "source_row": 2
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "ND",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "sample_id": "P-02",
+   "nitrate_mgL": null,
+   "unknown_metric": 7.5,
+   "remark": "not detected"
+  },
+  {
+   "_row_id": "P-03",
+   "_table": "small.csv",
+   "_source": "materials/small.csv",
+   "_source_row": 3,
+   "_row_identity_source": "declared",
+   "_context_key": "sample=p_03",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 3
+   },
+   "_kinds": {
+    "sample_id": "text",
+    "nitrate_mgL": "missing",
+    "unknown_metric": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "unknown_metric": null,
+    "remark": null
+   },
+   "_flags": {
+    "sample_id": [],
+    "nitrate_mgL": [
+     "missing_blank"
+    ],
+    "unknown_metric": [],
+    "remark": []
+   },
+   "_raw": {
+    "sample_id": "P-03",
+    "nitrate_mgL": "",
+    "unknown_metric": "8.0",
+    "remark": "blank value"
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "nitrate_mgL",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "table": "small.csv",
+       "source": "materials/small.csv",
+       "source_row": 3
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "sample_id": "P-03",
+   "nitrate_mgL": null,
+   "unknown_metric": 8,
+   "remark": "blank value"
+  }
+ ],
+ "issues": [
+  {
+   "issue_id": "IS-0001",
+   "defect_class": "field_unmapped",
+   "criticality": "standard",
+   "severity": "S3",
+   "severity_defaulted": false,
+   "decision": "field_unmapped",
+   "basis": {
+    "field": "unknown_metric",
+    "offending_value": "unknownmetric",
+    "limit": "policy field-synonym table"
+   },
+   "locator": {
+    "table": "small.csv",
+    "column": "unknown_metric"
+   },
+   "message_zh": "列名 'unknown_metric' 未命中字段同义词表；保留原始名的忠实改写 'unknown_metric'，不猜字段含义。",
+   "rule_id": "R05",
+   "severity_definition": "一般：局部规范或可读性缺陷，值仍可用。"
+  }
+ ],
+ "manual_review": [
+  {
+   "kind": "unmapped_field",
+   "row_id": null,
+   "field": "unknown_metric",
+   "table": "small.csv",
+   "kept_name": "unknown_metric",
+   "reason": "字段未命中同义词表；保留原始名，未猜语义",
+   "rule_id": "R05",
+   "decision": "field_unmapped"
+  }
+ ],
+ "uncertainties": [
+  {
+   "kind": "unmapped_field",
+   "decision": "field_unmapped",
+   "subject": {
+    "row_id": null,
+    "field": "unknown_metric",
+    "table": "small.csv"
+   },
+   "reason": "字段未命中同义词表；保留原始名，未猜语义",
+   "rule_id": "R05"
+  }
+ ],
+ "status": "complete",
+ "notes": "本次运行把 3/4 个列映射到 canonical 字段（未映射 1 个），3 行记录中 2 行发生过规则改写、1 行未变并附 unchanged_copy_proof；单位换算 0 次；判定键完全相同、给出合并建议的重复记录 0 组；自动合并 0 组（任何合并都待人工确认），待确认清单 1 项。缺失一律留空不插补，冲突一律不取均值。",
+ "field_report": [
+  {
+   "field": "nitrate_mgL",
+   "table": "small.csv",
+   "n_rows": 3,
+   "n_present": 1,
+   "n_missing": 1,
+   "n_not_detected": 1,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "remark",
+   "table": "small.csv",
+   "n_rows": 3,
+   "n_present": 3,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 3,
+   "n_unclear": 0
+  },
+  {
+   "field": "sample_id",
+   "table": "small.csv",
+   "n_rows": 3,
+   "n_present": 3,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 3,
+   "n_unclear": 0
+  },
+  {
+   "field": "unknown_metric",
+   "table": "small.csv",
+   "n_rows": 3,
+   "n_present": 3,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 3,
+   "n_unclear": 0
+  }
+ ],
+ "cleaning_log": [
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "nitrate_mgL",
+   "raw_value": "ND",
+   "result": null,
+   "locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "nitrate_mgL",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  }
+ ],
+ "unit_conversions": [],
+ "duplicates": {
+  "record_groups": [],
+  "suggestions": [],
+  "manual_review": [],
+  "experiment_candidates": [],
+  "tolerance": {
+   "scientific_conflict_rel_tol": 0.05,
+   "scientific_conflict_abs_tol": 0.0,
+   "interval_overlap_is_compatible": true
+  }
+ },
+ "unmapped_fields": [
+  {
+   "table": "small.csv",
+   "column": "unknown_metric",
+   "kept_name": "unknown_metric",
+   "basis": {
+    "field": "policy_field_synonym",
+    "matched_synonym_key": "unknownmetric",
+    "note": "no canonical entry matched; the raw name is kept verbatim"
+   }
+  }
+ ],
+ "evidence": {
+  "inventory": {
+   "input_dir": "examples/example-case/EX02",
+   "case_path": "case.json",
+   "tables": [
+    {
+     "name": "small.csv",
+     "source": "materials/small.csv",
+     "format": "csv",
+     "columns": [
+      "sample",
+      "no3_mgL",
+      "unknown_metric",
+      "note"
+     ],
+     "rows": 3,
+     "storage_faults": [],
+     "notes": []
+    }
+   ],
+   "pointers": {
+    "dictionary": null,
+    "unit_rules": null,
+    "qc_rules": null,
+    "workorder": "/cleaning_workorder",
+    "output_contract": "/output_contract",
+    "row_identity": "/row_identity",
+    "context_fields": "/context_fields"
+   },
+   "numeric_regions": {},
+   "qc_rules": {},
+   "workorder": [
+    "清洗到可统计表;没有字典时按列名与取值自行判断,但不得猜测语义。",
+    "未映射列保留原名并列入未映射清单;字典声明但输入没有的列记 not_reported。"
+   ],
+   "case_id_source": "case.json",
+   "notes": [
+    "case.json:fullwidth_folded",
+    "task.md:fullwidth_folded"
+   ]
+  },
+  "locators": [
+   {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 1
+   },
+   {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 2
+   },
+   {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 3
+   }
+  ],
+  "formulas": [],
+  "source_locator_fields": [],
+  "uncertainties": [
+   {
+    "kind": "unmapped_field",
+    "decision": "field_unmapped",
+    "subject": {
+     "row_id": null,
+     "field": "unknown_metric",
+     "table": "small.csv"
+    },
+    "reason": "字段未命中同义词表；保留原始名，未猜语义",
+    "rule_id": "R05"
+   }
+  ],
+  "not_reported": [],
+  "unmapped_fields": [
+   {
+    "table": "small.csv",
+    "column": "unknown_metric",
+    "kept_name": "unknown_metric",
+    "basis": {
+     "field": "policy_field_synonym",
+     "matched_synonym_key": "unknownmetric",
+     "note": "no canonical entry matched; the raw name is kept verbatim"
+    }
+   }
+  ],
+  "severity_counts": {
+   "S3": 1
+  },
+  "severity_weights": {
+   "S1": 8,
+   "S2": 4,
+   "S3": 2,
+   "S4": 1
+  },
+  "finding_index": 2,
+  "issue_counts_by_defect": {
+   "field_unmapped": 1
+  },
+  "issues_summary": [
+   {
+    "issue_id": "IS-0001",
+    "defect_class": "field_unmapped",
+    "severity": "S3",
+    "decision": "field_unmapped",
+    "field": "unknown_metric",
+    "rule_id": "R05"
+   }
+  ],
+  "contract_conformance": null
+ },
+ "provenance": [
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "nitrate_mgL",
+   "raw_value": "ND",
+   "result": null,
+   "locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "nitrate_mgL",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "table": "small.csv",
+    "source": "materials/small.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  }
+ ],
+ "field_map": [
+  {
+   "table": "small.csv",
+   "column": "no3_mgL",
+   "canonical": "nitrate_mgL",
+   "unit": "mg/L",
+   "type": "number",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "nitrate",
+    "matched_synonym_key": "no3",
+    "metric": "nitrate"
+   }
+  },
+  {
+   "table": "small.csv",
+   "column": "note",
+   "canonical": "remark",
+   "unit": null,
+   "type": "text",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "remark",
+    "matched_synonym_key": "note",
+    "metric": "remark"
+   }
+  },
+  {
+   "table": "small.csv",
+   "column": "sample",
+   "canonical": "sample_id",
+   "unit": null,
+   "type": "text",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "sample_id",
+    "matched_synonym_key": "sample",
+    "metric": "sample_id"
+   }
+  },
+  {
+   "table": "small.csv",
+   "column": "unknown_metric",
+   "canonical": "unknown_metric",
+   "unit": null,
+   "type": null,
+   "source": "verbatim_identity",
+   "decision": "field_unmapped",
+   "basis": {
+    "field": "policy_field_synonym",
+    "matched_synonym_key": "unknownmetric",
+    "note": "no canonical entry matched; the raw name is kept verbatim"
+   }
+  }
+ ],
+ "contract_conformance": {
+  "form": "declared",
+  "pointer": "/output_contract",
+  "declared_fields": [
+   "case_id",
+   "cleaned_table",
+   "issues",
+   "manual_review",
+   "uncertainties",
+   "status",
+   "notes"
+  ],
+  "extended_fields": [
+   "field_report",
+   "cleaning_log",
+   "unit_conversions",
+   "duplicates",
+   "unmapped_fields",
+   "evidence",
+   "provenance",
+   "field_map"
+  ],
+  "missing": [],
+  "best_effort": [],
+  "status_reason": "全部契约字段均可由本次运行推导。"
+ }
+}

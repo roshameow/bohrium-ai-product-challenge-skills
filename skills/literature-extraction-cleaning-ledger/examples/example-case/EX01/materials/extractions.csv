@@ -1,0 +1,18 @@
+﻿record_id,paper,page,sample_id,analyte,matrix,condition,value,unit,replicates,detection,remark
+E-001,Smith2019,3,S-01,nitrate,water,control,12.5,mg/L,3,detected,
+E-002,Smith2019,3,S-02,nitrate,water,control,ND,mg/L,3,not detected,
+E-003,Smith2019,4,S-03,nitrate,water,control,10.2,Âµg/mL,3,detected,unit written as µg/mL by the extractor
+E-004,Smith2019,4,S-04,nitrate,water,control,-999,mg/L,3,detected,sentinel -999
+E-005,Smith2019,5,S-01,nitrate,water,control,1.2E2,mg/L,3,detected,same sample as E-001 but reported as 120 mg/L
+E-006,Chen2020,1,S-05,Nitrate (as N),water,control,3.1,mg/L,3,detected,analyte basis is nitrogen, not nitrate
+E-007,Chen2020,2,S-06,nitrate,water,treatment,15.0,mg/L,3,detected,
+E-008,Chen2020,2,S-06,nitrate,water,treatment,15.0,mg/L,3,detected,
+E-009,Chen2020,3,S-07,nitrate,water,treatment,"14,5",mg/L,3,detected,decimal comma
+E-010,Chen2020,4,S-08,nitrate,water,treatment,>50,mg/L,3,detected,above the quantifiable range
+E-011,Chen2020,5,S-09,nitrate,water,treatment,10–20,mg/L,3,detected,interval
+E-012,Chen2020,6,S-10,nitrate,water,treatment,15.0,xylophones,3,detected,unknown unit token
+E-013,Chen2020,7,S-11,nitrate,water,treatment,"1 234,5",mg/L,3,detected,space thousands + decimal comma
+E-014,Chen2020,8,S-12,nitrate,water,treatment,9.0,mg L-1,3,detected,compound unit written without a slash
+E-015,Chen2020,9,S-13,nitrate,water,treatment,0.008,mg/L,3,detected,true small value
+E-016,Chen2020,9,S-14,nitrate,water,treatment,<0.01,mg/L,3,not_detected,censored
+E-017,Chen2020,10,S-15,temperature,water,treatment,25,degC,1,detected,affine temperature

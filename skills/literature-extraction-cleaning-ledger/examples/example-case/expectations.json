@@ -1,0 +1,225 @@
+{
+ "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+ "checks": {
+  "EX01": {
+   "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+   "case_id": "syn-cleaning-lit-extraction-001",
+   "cell_expectations": [
+    {
+     "find": {
+      "sample_id": "S-03"
+     },
+     "field": "nitrate_mgL",
+     "value": 10.2,
+     "why": "µg/mL → mg/L 因子 1.0；原值原样保留"
+    },
+    {
+     "find": {
+      "sample_id": "S-01"
+     },
+     "field": "nitrate_mgL",
+     "value": 12.5,
+     "why": "同一样本 S-01 的两条记录冲突，保留首见值 12.5 并交人工裁决"
+    },
+    {
+     "find": {
+      "sample_id": "S-07"
+     },
+     "field": "nitrate_mgL",
+     "value": 14.5,
+     "why": "十进制逗号 14,5 → 14.5"
+    },
+    {
+     "find": {
+      "sample_id": "S-11"
+     },
+     "field": "nitrate_mgL",
+     "value": 1234.5,
+     "why": "空格千分位 + 十进制逗号 1 234,5 → 1234.5"
+    },
+    {
+     "find": {
+      "sample_id": "S-09"
+     },
+     "field": "nitrate_mgL",
+     "value": [
+      10,
+      20
+     ],
+     "why": "区间 10–20 两端都保留，不折叠"
+    },
+    {
+     "find": {
+      "sample_id": "S-04"
+     },
+     "field": "nitrate_mgL",
+     "value": null,
+     "why": "哨兵 -999 标记为 invalid_sentinel，值留空"
+    },
+    {
+     "find": {
+      "sample_id": "S-02"
+     },
+     "field": "nitrate_mgL",
+     "value": null,
+     "why": "ND 未检出，值留空且不插补"
+    },
+    {
+     "find": {
+      "sample_id": "S-14"
+     },
+     "field": "nitrate_mgL",
+     "value": null,
+     "why": "<0.01 截尾，值留空、边界 0.01 记录在行内"
+    },
+    {
+     "find": {
+      "sample_id": "S-10"
+     },
+     "field": "nitrate_mgL",
+     "value": 15.0,
+     "why": "未知单位 xylophones 保留原值与判断依据"
+    },
+    {
+     "find": {
+      "sample_id": "S-12"
+     },
+     "field": "nitrate_mgL",
+     "value": 9.0,
+     "why": "复合单位 mg L-1 = mg/L，同一单位不产生伪换算"
+    },
+    {
+     "find": {
+      "sample_id": "S-05"
+     },
+     "field": "nitrate_nitrogen_mgL",
+     "value": 3.1,
+     "why": "Nitrate (as N) 是氮基准，独立成字段，不与 nitrate 合并"
+    },
+    {
+     "find": {
+      "sample_id": "S-15"
+     },
+     "field": "temperature_degC",
+     "value": 25,
+     "why": "温度字段单位已等于 canonical，25 degC 保持 25"
+    }
+   ],
+   "invariants": {
+    "min_scientific_conflicts": 1,
+    "min_duplicate_record_groups": 1,
+    "min_unit_conversions": 1,
+    "must_not_merge_conditional_pairs": [
+     [
+      "nitrate_mgL",
+      "nitrate_nitrogen_mgL"
+     ]
+    ],
+    "must_not_impute_fields": [
+     "nitrate_mgL"
+    ],
+    "require_unchanged_proofs": true
+   }
+  },
+  "EX02": {
+   "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+   "case_id": "syn-cleaning-no-dictionary-002",
+   "cell_expectations": [
+    {
+     "find": {
+      "sample_id": "P-01"
+     },
+     "field": "nitrate_mgL",
+     "value": 12.5,
+     "why": "no3_mgL 命中发布同义词表 nitrate"
+    },
+    {
+     "find": {
+      "sample_id": "P-02"
+     },
+     "field": "nitrate_mgL",
+     "value": null,
+     "why": "ND 留空"
+    },
+    {
+     "find": {
+      "sample_id": "P-03"
+     },
+     "field": "unknown_metric",
+     "value": 8.0,
+     "why": "未映射列保留原名，值仍按类型读取"
+    }
+   ],
+   "invariants": {
+    "min_unmapped_fields": 1,
+    "must_not_impute_fields": [
+     "nitrate_mgL"
+    ],
+    "require_evidence_extension": true
+   }
+  },
+  "EX03": {
+   "_notice": "供示例使用的合成夹具：不是真实论文、不是组织方正式案例、不是预制答案。Synthetic fixture for the shipped example only — not a real paper, not a graded case, not a prepared answer.",
+   "case_id": "syn-cleaning-synonyms-units-003",
+   "cell_expectations": [
+    {
+     "find": {
+      "record_id": "R-01"
+     },
+     "field": "nitrate_mgL",
+     "value": [
+      10,
+      20
+     ],
+     "why": "区间两端都保留"
+    },
+    {
+     "find": {
+      "record_id": "R-02",
+      "sample_id": "C-03"
+     },
+     "field": "nitrate_mgL",
+     "value": 12.5,
+     "why": "复用的行身份 R-02 与另一采样 C-03 并存：不自动合并，另记冲突"
+    },
+    {
+     "find": {
+      "record_id": "R-06"
+     },
+     "field": "nitrate_mgL",
+     "value": null,
+     "why": ">50 越界截尾，值留空并记录边界"
+    },
+    {
+     "find": {
+      "record_id": "R-06"
+     },
+     "field": "turbidity_NTU",
+     "value": 2000.0,
+     "why": "越界只标记保留"
+    },
+    {
+     "find": {
+      "record_id": "R-07"
+     },
+     "field": "phosphate_phosphorus_mgL",
+     "value": 0.5,
+     "why": "5e-1 科学计数"
+    },
+    {
+     "find": {
+      "record_id": "R-07"
+     },
+     "field": "temperature_degC",
+     "value": 29.5,
+     "why": "温度同单位不换算"
+    }
+   ],
+   "invariants": {
+    "min_duplicate_record_groups": 1,
+    "require_unchanged_proofs": true,
+    "condition_never_merged": true
+   }
+  }
+ }
+}

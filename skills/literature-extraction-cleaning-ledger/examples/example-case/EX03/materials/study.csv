@@ -1,0 +1,8 @@
+record_id,study,condition,sample_id,Nitrate_mg/L,Phosphate (as P) [mg/L],temperature_degC,Turbidity_NTU,remark
+R-01,Weiss2021,control,C-01,10–20,0.08,25.0,15.2,interval nitrate
+R-02,Weiss2021,control,C-02,12.5,0.09,25.5,18.0,
+R-03,Weiss2021,treatment,C-01,25.0,0.12,28.0,22.4,same sample id, other condition — must not be merged
+R-02,Weiss2021,control,C-02,12.5,0.09,25.5,18.0,
+R-02,Weiss2021,control,C-03,12.5,0.09,25.5,18.0,same row identity reused with a different sample
+R-06,Weiss2021,treatment,C-04,>50,0.11,30.0,2000.0,above range
+R-07,Weiss2021,treatment,C-05,3,5e-1,29.5,ND,compound unit and scientific carat

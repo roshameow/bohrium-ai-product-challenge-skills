@@ -1,0 +1,1576 @@
+{
+ "case_id": "syn-cleaning-synonyms-units-003",
+ "cleaned_table": [
+  {
+   "_row_id": "R-01",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 1,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=control|sample_id=c_01|study=weiss2021",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 1
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "range",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [
+     "interval_value"
+    ],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": []
+   },
+   "_raw": {
+    "record_id": "R-01",
+    "study": "Weiss2021",
+    "condition": "control",
+    "sample_id": "C-01",
+    "nitrate_mgL": "10–20",
+    "phosphate_phosphorus_mgL": "0.08",
+    "temperature_degC": "25.0",
+    "turbidity_NTU": "15.2",
+    "remark": "interval nitrate"
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R09",
+      "op": "range_preserved",
+      "field": "nitrate_mgL",
+      "raw_value": "10–20",
+      "components": [
+       "10",
+       "20"
+      ],
+      "result": [
+       10,
+       20
+      ],
+      "separator": "–",
+      "locator": {
+       "study": "Weiss2021",
+       "table": "study.csv",
+       "source": "materials/study.csv",
+       "source_row": 1
+      },
+      "basis": {
+       "field": "interval_value",
+       "offending_value": "10–20",
+       "limit": "an interval is never collapsed to a point value"
+      }
+     }
+    ]
+   },
+   "_bounds_or_interval": {
+    "nitrate_mgL": {
+     "kind": "range",
+     "raw": "10–20",
+     "bounds": [
+      10,
+      20
+     ],
+     "unit": "mg/L"
+    }
+   },
+   "record_id": "R-01",
+   "study": "Weiss2021",
+   "condition": "control",
+   "sample_id": "C-01",
+   "nitrate_mgL": [
+    10,
+    20
+   ],
+   "phosphate_phosphorus_mgL": 0.08,
+   "temperature_degC": 25,
+   "turbidity_NTU": 15.2,
+   "remark": "interval nitrate"
+  },
+  {
+   "_row_id": "R-02",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 2,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=control|sample_id=c_02|study=weiss2021",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 2
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "missing"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": [
+     "missing_blank"
+    ]
+   },
+   "_raw": {
+    "record_id": "R-02",
+    "study": "Weiss2021",
+    "condition": "control",
+    "sample_id": "C-02",
+    "nitrate_mgL": "12.5",
+    "phosphate_phosphorus_mgL": "0.09",
+    "temperature_degC": "25.5",
+    "turbidity_NTU": "18.0",
+    "remark": ""
+   },
+   "_provenance": {
+    "remark": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "remark",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "study": "Weiss2021",
+       "table": "study.csv",
+       "source": "materials/study.csv",
+       "source_row": 2
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "record_id": "R-02",
+   "study": "Weiss2021",
+   "condition": "control",
+   "sample_id": "C-02",
+   "nitrate_mgL": 12.5,
+   "phosphate_phosphorus_mgL": 0.09,
+   "temperature_degC": 25.5,
+   "turbidity_NTU": 18,
+   "remark": null
+  },
+  {
+   "_row_id": "R-03",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 3,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=treatment|sample_id=c_01|study=weiss2021",
+   "_substance": null,
+   "_changed": false,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 3
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": []
+   },
+   "_raw": {
+    "record_id": "R-03",
+    "study": "Weiss2021",
+    "condition": "treatment",
+    "sample_id": "C-01",
+    "nitrate_mgL": "25.0",
+    "phosphate_phosphorus_mgL": "0.12",
+    "temperature_degC": "28.0",
+    "turbidity_NTU": "22.4",
+    "remark": "same sample id"
+   },
+   "record_id": "R-03",
+   "study": "Weiss2021",
+   "condition": "treatment",
+   "sample_id": "C-01",
+   "nitrate_mgL": 25,
+   "phosphate_phosphorus_mgL": 0.12,
+   "temperature_degC": 28,
+   "turbidity_NTU": 22.4,
+   "remark": "same sample id",
+   "_unchanged_copy_proof": {
+    "row_id": "R-03",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 3,
+    "sha256_of_canonical_raw_row": "d9d990667673ffa539a10c83d27bc87a0d6a811cdb9c127bf7ef8048e37a63c5",
+    "field_count": 9,
+    "changed": false,
+    "rule_id": "R23",
+    "basis": {
+     "field": "row",
+     "offending_value": null,
+     "limit": "no rule fired on this row"
+    }
+   }
+  },
+  {
+   "_row_id": "R-02",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 4,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=control|sample_id=c_02|study=weiss2021",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 4
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "missing"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": [
+     "missing_blank"
+    ]
+   },
+   "_raw": {
+    "record_id": "R-02",
+    "study": "Weiss2021",
+    "condition": "control",
+    "sample_id": "C-02",
+    "nitrate_mgL": "12.5",
+    "phosphate_phosphorus_mgL": "0.09",
+    "temperature_degC": "25.5",
+    "turbidity_NTU": "18.0",
+    "remark": ""
+   },
+   "_provenance": {
+    "remark": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "remark",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "study": "Weiss2021",
+       "table": "study.csv",
+       "source": "materials/study.csv",
+       "source_row": 4
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "record_id": "R-02",
+   "study": "Weiss2021",
+   "condition": "control",
+   "sample_id": "C-02",
+   "nitrate_mgL": 12.5,
+   "phosphate_phosphorus_mgL": 0.09,
+   "temperature_degC": 25.5,
+   "turbidity_NTU": 18,
+   "remark": null
+  },
+  {
+   "_row_id": "R-02",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 5,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=control|sample_id=c_03|study=weiss2021",
+   "_substance": null,
+   "_changed": false,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 5
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": []
+   },
+   "_raw": {
+    "record_id": "R-02",
+    "study": "Weiss2021",
+    "condition": "control",
+    "sample_id": "C-03",
+    "nitrate_mgL": "12.5",
+    "phosphate_phosphorus_mgL": "0.09",
+    "temperature_degC": "25.5",
+    "turbidity_NTU": "18.0",
+    "remark": "same row identity reused with a different sample"
+   },
+   "record_id": "R-02",
+   "study": "Weiss2021",
+   "condition": "control",
+   "sample_id": "C-03",
+   "nitrate_mgL": 12.5,
+   "phosphate_phosphorus_mgL": 0.09,
+   "temperature_degC": 25.5,
+   "turbidity_NTU": 18,
+   "remark": "same row identity reused with a different sample",
+   "_unchanged_copy_proof": {
+    "row_id": "R-02",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 5,
+    "sha256_of_canonical_raw_row": "41a2484d5fed99a6e347187b87abdc8b38318092cd1708792bf0ac3c48fa8452",
+    "field_count": 9,
+    "changed": false,
+    "rule_id": "R23",
+    "basis": {
+     "field": "row",
+     "offending_value": null,
+     "limit": "no rule fired on this row"
+    }
+   }
+  },
+  {
+   "_row_id": "R-06",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 6,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=treatment|sample_id=c_04|study=weiss2021",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 6
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "over_range",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "number",
+    "remark": "text"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [
+     "over_range_qualified"
+    ],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [],
+    "remark": []
+   },
+   "_raw": {
+    "record_id": "R-06",
+    "study": "Weiss2021",
+    "condition": "treatment",
+    "sample_id": "C-04",
+    "nitrate_mgL": ">50",
+    "phosphate_phosphorus_mgL": "0.11",
+    "temperature_degC": "30.0",
+    "turbidity_NTU": "2000.0",
+    "remark": "above range"
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R08",
+      "op": "censored_marked",
+      "field": "nitrate_mgL",
+      "raw_value": ">50",
+      "operator": ">",
+      "bound": 50,
+      "bound_raw": 50.0,
+      "unit": "mg/L",
+      "result": null,
+      "locator": {
+       "study": "Weiss2021",
+       "table": "study.csv",
+       "source": "materials/study.csv",
+       "source_row": 6
+      },
+      "basis": {
+       "field": "censoring_operator",
+       "offending_value": ">50",
+       "limit": "a censored value is never a point value"
+      }
+     }
+    ]
+   },
+   "_bounds_or_interval": {
+    "nitrate_mgL": {
+     "kind": "over_range",
+     "raw": ">50",
+     "bounds": null,
+     "unit": "mg/L"
+    }
+   },
+   "record_id": "R-06",
+   "study": "Weiss2021",
+   "condition": "treatment",
+   "sample_id": "C-04",
+   "nitrate_mgL": null,
+   "phosphate_phosphorus_mgL": 0.11,
+   "temperature_degC": 30,
+   "turbidity_NTU": 2000,
+   "remark": "above range"
+  },
+  {
+   "_row_id": "R-07",
+   "_table": "study.csv",
+   "_source": "materials/study.csv",
+   "_source_row": 7,
+   "_row_identity_source": "declared",
+   "_context_key": "condition=treatment|sample_id=c_05|study=weiss2021",
+   "_substance": null,
+   "_changed": true,
+   "_locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 7
+   },
+   "_kinds": {
+    "record_id": "text",
+    "study": "text",
+    "condition": "text",
+    "sample_id": "text",
+    "nitrate_mgL": "number",
+    "phosphate_phosphorus_mgL": "number",
+    "temperature_degC": "number",
+    "turbidity_NTU": "not_detected",
+    "remark": "text"
+   },
+   "_units": {
+    "record_id": null,
+    "study": null,
+    "condition": null,
+    "sample_id": null,
+    "nitrate_mgL": "mg/L",
+    "phosphate_phosphorus_mgL": "mg/L",
+    "temperature_degC": "degC",
+    "turbidity_NTU": "NTU",
+    "remark": null
+   },
+   "_flags": {
+    "record_id": [],
+    "study": [],
+    "condition": [],
+    "sample_id": [],
+    "nitrate_mgL": [],
+    "phosphate_phosphorus_mgL": [],
+    "temperature_degC": [],
+    "turbidity_NTU": [
+     "not_detected_token"
+    ],
+    "remark": []
+   },
+   "_raw": {
+    "record_id": "R-07",
+    "study": "Weiss2021",
+    "condition": "treatment",
+    "sample_id": "C-05",
+    "nitrate_mgL": "3",
+    "phosphate_phosphorus_mgL": "5e-1",
+    "temperature_degC": "29.5",
+    "turbidity_NTU": "ND",
+    "remark": "compound unit and scientific carat"
+   },
+   "_provenance": {
+    "turbidity_NTU": [
+     {
+      "rule_id": "R07",
+      "op": "mark_not_detected",
+      "field": "turbidity_NTU",
+      "raw_value": "ND",
+      "result": null,
+      "locator": {
+       "study": "Weiss2021",
+       "table": "study.csv",
+       "source": "materials/study.csv",
+       "source_row": 7
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "ND",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "record_id": "R-07",
+   "study": "Weiss2021",
+   "condition": "treatment",
+   "sample_id": "C-05",
+   "nitrate_mgL": 3,
+   "phosphate_phosphorus_mgL": 0.5,
+   "temperature_degC": 29.5,
+   "turbidity_NTU": null,
+   "remark": "compound unit and scientific carat"
+  }
+ ],
+ "field_report": [
+  {
+   "field": "condition",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "nitrate_mgL",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 6,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 1,
+   "n_range": 1,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 5,
+   "n_unclear": 0
+  },
+  {
+   "field": "phosphate_phosphorus_mgL",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "record_id",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "remark",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 5,
+   "n_missing": 2,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 5,
+   "n_unclear": 0
+  },
+  {
+   "field": "sample_id",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "study",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "temperature_degC",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 7,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "turbidity_NTU",
+   "table": "study.csv",
+   "n_rows": 7,
+   "n_present": 6,
+   "n_missing": 0,
+   "n_not_detected": 1,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 6,
+   "n_unclear": 0
+  }
+ ],
+ "cleaning_log": [
+  {
+   "rule_id": "R09",
+   "op": "range_preserved",
+   "field": "nitrate_mgL",
+   "raw_value": "10–20",
+   "components": [
+    "10",
+    "20"
+   ],
+   "result": [
+    10,
+    20
+   ],
+   "separator": "–",
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 1
+   },
+   "basis": {
+    "field": "interval_value",
+    "offending_value": "10–20",
+    "limit": "an interval is never collapsed to a point value"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 4
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": ">50",
+   "operator": ">",
+   "bound": 50,
+   "bound_raw": 50.0,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 6
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": ">50",
+    "limit": "a censored value is never a point value"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "turbidity_NTU",
+   "raw_value": "ND",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 7
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R19",
+   "op": "deduplicate_group",
+   "row_id": "study.csv#R-02",
+   "field": "*",
+   "raw_value": null,
+   "result": "DUP-58ba1c6e99",
+   "note": "keeper=study.csv#R-02 rows=2",
+   "basis": {
+    "decision_key": "[condition=control|sample_id=c_02|study=weiss2021,,[[condition,control,null],[nitrate_mgL,12.5,mg/L],[phosphate_phosphorus_mgL,0.09,mg/L],[remark,null,null],[sa",
+    "segments": [
+     "canonical_substance",
+     "canonical_field values",
+     "context_key",
+     "unit-normalised values"
+    ]
+   },
+   "locator": null
+  }
+ ],
+ "unit_conversions": [],
+ "duplicates": {
+  "record_groups": [
+   {
+    "group_id": "DUP-58ba1c6e99",
+    "kind": "duplicate_record",
+    "context_key": "condition=control|sample_id=c_02|study=weiss2021",
+    "substance": "",
+    "rows": [
+     "study.csv#R-02",
+     "study.csv#R-02"
+    ],
+    "keeper": "study.csv#R-02",
+    "keep_rule": "first_occurrence",
+    "conflicting_fields": [],
+    "basis": {
+     "decision_key": "[condition=control|sample_id=c_02|study=weiss2021,,[[condition,control,null],[nitrate_mgL,12.5,mg/L],[phosphate_phosphorus_mgL,0.09,mg/L],[remark,null,null],[sa",
+     "segments": [
+      "canonical_substance",
+      "canonical_field values",
+      "context_key",
+      "unit-normalised values"
+     ]
+    },
+    "rule_id": "R19"
+   }
+  ],
+  "suggestions": [
+   {
+    "group_id": "DUP-58ba1c6e99",
+    "action": "merge",
+    "keep": "study.csv#R-02",
+    "drop": [
+     "study.csv#R-02"
+    ],
+    "reason": "判定键（物质 + 各字段规范化值 + 上下文键 + 单位）完全相同",
+    "rule_id": "R19"
+   }
+  ],
+  "manual_review": [],
+  "experiment_candidates": [
+   {
+    "kind": "duplicate_experiment_candidate",
+    "substance": "",
+    "context_key": "condition=control|sample_id=c_02|study=weiss2021",
+    "field": "nitrate_mgL",
+    "rows": [
+     "study.csv#R-02",
+     "study.csv#R-02"
+    ],
+    "pairs": [
+     {
+      "a": "study.csv#R-02",
+      "b": "study.csv#R-02",
+      "a_value": 12.5,
+      "b_value": 12.5,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0,
+      "within_tolerance": true,
+      "ranges_overlap": null
+     }
+    ],
+    "decision": "compatible_within_tolerance",
+    "basis": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0,
+     "interval_overlap_is_compatible": true
+    },
+    "rule_id": "R19"
+   },
+   {
+    "kind": "duplicate_experiment_candidate",
+    "substance": "",
+    "context_key": "condition=control|sample_id=c_02|study=weiss2021",
+    "field": "phosphate_phosphorus_mgL",
+    "rows": [
+     "study.csv#R-02",
+     "study.csv#R-02"
+    ],
+    "pairs": [
+     {
+      "a": "study.csv#R-02",
+      "b": "study.csv#R-02",
+      "a_value": 0.09,
+      "b_value": 0.09,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0,
+      "within_tolerance": true,
+      "ranges_overlap": null
+     }
+    ],
+    "decision": "compatible_within_tolerance",
+    "basis": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0,
+     "interval_overlap_is_compatible": true
+    },
+    "rule_id": "R19"
+   },
+   {
+    "kind": "duplicate_experiment_candidate",
+    "substance": "",
+    "context_key": "condition=control|sample_id=c_02|study=weiss2021",
+    "field": "temperature_degC",
+    "rows": [
+     "study.csv#R-02",
+     "study.csv#R-02"
+    ],
+    "pairs": [
+     {
+      "a": "study.csv#R-02",
+      "b": "study.csv#R-02",
+      "a_value": 25.5,
+      "b_value": 25.5,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0,
+      "within_tolerance": true,
+      "ranges_overlap": null
+     }
+    ],
+    "decision": "compatible_within_tolerance",
+    "basis": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0,
+     "interval_overlap_is_compatible": true
+    },
+    "rule_id": "R19"
+   },
+   {
+    "kind": "duplicate_experiment_candidate",
+    "substance": "",
+    "context_key": "condition=control|sample_id=c_02|study=weiss2021",
+    "field": "turbidity_NTU",
+    "rows": [
+     "study.csv#R-02",
+     "study.csv#R-02"
+    ],
+    "pairs": [
+     {
+      "a": "study.csv#R-02",
+      "b": "study.csv#R-02",
+      "a_value": 18.0,
+      "b_value": 18.0,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0,
+      "within_tolerance": true,
+      "ranges_overlap": null
+     }
+    ],
+    "decision": "compatible_within_tolerance",
+    "basis": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0,
+     "interval_overlap_is_compatible": true
+    },
+    "rule_id": "R19"
+   }
+  ],
+  "tolerance": {
+   "scientific_conflict_rel_tol": 0.05,
+   "scientific_conflict_abs_tol": 0.0,
+   "interval_overlap_is_compatible": true
+  }
+ },
+ "scientific_conflicts": [],
+ "evidence": {
+  "inventory": {
+   "input_dir": "examples/example-case/EX03",
+   "case_path": "case.json",
+   "tables": [
+    {
+     "name": "study.csv",
+     "source": "materials/study.csv",
+     "format": "csv",
+     "columns": [
+      "record_id",
+      "study",
+      "condition",
+      "sample_id",
+      "Nitrate_mg/L",
+      "Phosphate (as P) [mg/L]",
+      "temperature_degC",
+      "Turbidity_NTU",
+      "remark"
+     ],
+     "rows": 7,
+     "storage_faults": [
+      "long_row:3(10>9)"
+     ],
+     "notes": []
+    }
+   ],
+   "pointers": {
+    "dictionary": "/data_dictionary",
+    "unit_rules": "/unit_rules",
+    "qc_rules": null,
+    "workorder": "/cleaning_workorder",
+    "output_contract": "/output_contract",
+    "row_identity": "/row_identity",
+    "context_fields": "/context_fields"
+   },
+   "numeric_regions": {
+    "decimal_separator": ".",
+    "decimal_comma_allowed": true,
+    "scientific_notation_allowed": true,
+    "interval_symbols": [
+     "-",
+     "–",
+     "to"
+    ],
+    "censor_symbols": [
+     "<",
+     ">"
+    ]
+   },
+   "qc_rules": {},
+   "workorder": [
+    "列名同义归一(Nitrate_mg/L / Phosphate (as P) [mg/L] / temperature_degC)。",
+    "复合单位与量级前缀按公式换算,保留原值与因子;区间值两端都换算。",
+    "两个 condition 的记录不得合并;同一上下文的冲突只标记不裁决。"
+   ],
+   "case_id_source": "case.json",
+   "notes": [
+    "case.json:fullwidth_folded",
+    "task.md:fullwidth_folded"
+   ]
+  },
+  "locators": [
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 1
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 2
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 3
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 4
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 5
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 6
+   },
+   {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 7
+   }
+  ],
+  "formulas": [],
+  "source_locator_fields": [
+   "study"
+  ],
+  "uncertainties": [
+   {
+    "kind": "row_identity_reused",
+    "decision": "manual_review",
+    "subject": {
+     "row_id": "R-02",
+     "field": null,
+     "table": null
+    },
+    "reason": "同一行身份对应不同内容，未自动合并",
+    "rule_id": "R19"
+   }
+  ],
+  "not_reported": [],
+  "unmapped_fields": [],
+  "severity_counts": {
+   "S2": 1
+  },
+  "severity_weights": {
+   "S1": 8,
+   "S2": 4,
+   "S3": 2,
+   "S4": 1
+  },
+  "finding_index": 4,
+  "issue_counts_by_defect": {
+   "duplicate_conflict": 1
+  },
+  "issues_summary": [
+   {
+    "issue_id": "IS-0001",
+    "defect_class": "duplicate_conflict",
+    "severity": "S2",
+    "decision": "manual_review",
+    "field": "row_identity",
+    "rule_id": "R19"
+   }
+  ],
+  "contract_conformance": null
+ },
+ "status": "complete",
+ "unmapped_fields": [],
+ "issues": [
+  {
+   "issue_id": "IS-0001",
+   "defect_class": "duplicate_conflict",
+   "criticality": "critical",
+   "severity": "S2",
+   "severity_defaulted": false,
+   "decision": "manual_review",
+   "basis": {
+    "field": "row_identity",
+    "offending_value": "R-02",
+    "limit": "one content signature per declared row identity"
+   },
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 2
+   },
+   "message_zh": "声明的行身份 'R-02' 出现在 3 行且内容不一致；保留全部并交人工确认。",
+   "rule_id": "R19",
+   "severity_definition": "重大：影响可核验性或可比性，需人工确认后才可进入统计。"
+  }
+ ],
+ "manual_review": [
+  {
+   "kind": "row_identity_reused",
+   "row_id": "R-02",
+   "rows": [
+    "study.csv#R-02",
+    "study.csv#R-02",
+    "study.csv#R-02"
+   ],
+   "reason": "同一行身份对应不同内容，未自动合并",
+   "rule_id": "R19",
+   "decision": "manual_review"
+  }
+ ],
+ "uncertainties": [
+  {
+   "kind": "row_identity_reused",
+   "decision": "manual_review",
+   "subject": {
+    "row_id": "R-02",
+    "field": null,
+    "table": null
+   },
+   "reason": "同一行身份对应不同内容，未自动合并",
+   "rule_id": "R19"
+  }
+ ],
+ "provenance": [
+  {
+   "rule_id": "R09",
+   "op": "range_preserved",
+   "field": "nitrate_mgL",
+   "raw_value": "10–20",
+   "components": [
+    "10",
+    "20"
+   ],
+   "result": [
+    10,
+    20
+   ],
+   "separator": "–",
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 1
+   },
+   "basis": {
+    "field": "interval_value",
+    "offending_value": "10–20",
+    "limit": "an interval is never collapsed to a point value"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 4
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": ">50",
+   "operator": ">",
+   "bound": 50,
+   "bound_raw": 50.0,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 6
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": ">50",
+    "limit": "a censored value is never a point value"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "turbidity_NTU",
+   "raw_value": "ND",
+   "result": null,
+   "locator": {
+    "study": "Weiss2021",
+    "table": "study.csv",
+    "source": "materials/study.csv",
+    "source_row": 7
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  }
+ ],
+ "field_map": [
+  {
+   "table": "study.csv",
+   "column": "Nitrate_mg/L",
+   "canonical": "nitrate_mgL",
+   "unit": "mg/L",
+   "type": "number",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "nitrate",
+    "matched_synonym_key": "nitrate",
+    "metric": "nitrate"
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "Phosphate (as P) [mg/L]",
+   "canonical": "phosphate_phosphorus_mgL",
+   "unit": "mg/L",
+   "type": "number",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "phosphate_phosphorus",
+    "matched_synonym_key": "phosphateasp",
+    "metric": "phosphate_phosphorus"
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "Turbidity_NTU",
+   "canonical": "turbidity_NTU",
+   "unit": "NTU",
+   "type": "number",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "turbidity",
+    "matched_synonym_key": "turbidity",
+    "metric": "turbidity"
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "condition",
+   "canonical": "condition",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "condition",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "record_id",
+   "canonical": "record_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "record_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "remark",
+   "canonical": "remark",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "remark",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "sample_id",
+   "canonical": "sample_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "sample_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "study",
+   "canonical": "study",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "study",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "study.csv",
+   "column": "temperature_degC",
+   "canonical": "temperature_degC",
+   "unit": "degC",
+   "type": "number",
+   "source": "policy_synonym",
+   "decision": "ok",
+   "basis": {
+    "field": "policy_field_synonym",
+    "canonical": "temperature",
+    "matched_synonym_key": "temperature",
+    "metric": "temperature"
+   }
+  }
+ ],
+ "contract_conformance": {
+  "form": "declared",
+  "pointer": "/output_contract",
+  "declared_fields": [
+   "case_id",
+   "cleaned_table",
+   "field_report",
+   "cleaning_log",
+   "unit_conversions",
+   "duplicates",
+   "scientific_conflicts",
+   "evidence",
+   "status"
+  ],
+  "extended_fields": [
+   "unmapped_fields",
+   "issues",
+   "manual_review",
+   "uncertainties",
+   "provenance",
+   "field_map"
+  ],
+  "missing": [],
+  "best_effort": [],
+  "status_reason": "全部契约字段均可由本次运行推导。"
+ }
+}

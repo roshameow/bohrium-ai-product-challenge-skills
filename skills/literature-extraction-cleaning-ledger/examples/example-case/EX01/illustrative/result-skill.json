@@ -1,0 +1,4452 @@
+{
+ "case_id": "syn-cleaning-lit-extraction-001",
+ "cleaned_table": [
+  {
+   "record_id": "E-006",
+   "paper": "Chen2020",
+   "page": 1,
+   "sample_id": "S-05",
+   "analyte": "Nitrate (as N)",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "analyte basis is nitrogen",
+   "nitrate_nitrogen_mgL": 3.1,
+   "_row_id": "E-006",
+   "_table": "extractions.csv::nitrate_nitrogen_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 1,
+   "_context_key": "condition=control|matrix=water|paper=chen2020|sample_id=s_05",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "1",
+    "table": "extractions.csv::nitrate_nitrogen_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "_merged_from": [
+    "E-006"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_nitrogen_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_nitrogen_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_nitrogen_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_nitrogen_mgL": []
+   },
+   "_changed": false,
+   "_unchanged_copy_proof": {
+    "row_id": "E-006",
+    "changed": false,
+    "rule_id": "R23",
+    "merged_proofs": [
+     {
+      "row_id": "E-006",
+      "field": "*",
+      "sha256": "648f786de8d16b693b0fe2b9842ef21fba0bc4c7bb622b3f7d4d269aa6ab38cc",
+      "changed": false
+     }
+    ]
+   },
+   "nitrate_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-001",
+   "paper": "Smith2019",
+   "page": 3,
+   "sample_id": "S-01",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": null,
+   "nitrate_mgL": 12.5,
+   "_row_id": "E-001",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 1,
+   "_context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_01",
+   "_locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "_merged_from": [
+    "E-001",
+    "E-005"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "missing",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [
+     "missing_blank"
+    ],
+    "nitrate_mgL": []
+   },
+   "_provenance": {
+    "remark": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "remark",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "3",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 1
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-002",
+   "paper": "Smith2019",
+   "page": 3,
+   "sample_id": "S-02",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "not_detected",
+   "remark": null,
+   "nitrate_mgL": null,
+   "_row_id": "E-002",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 2,
+   "_context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_02",
+   "_locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "_merged_from": [
+    "E-002"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "missing",
+    "nitrate_mgL": "not_detected"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [
+     "missing_blank"
+    ],
+    "nitrate_mgL": [
+     "not_detected_token"
+    ]
+   },
+   "_provenance": {
+    "detection": [
+     {
+      "rule_id": "R15",
+      "op": "canonicalise_category",
+      "field": "detection",
+      "raw_value": "not detected",
+      "result": "not_detected",
+      "locator": {
+       "paper": "Smith2019",
+       "page": "3",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 2
+      },
+      "basis": {
+       "field": "allowed_value_set",
+       "set": "detection",
+       "member": "not_detected"
+      }
+     }
+    ],
+    "remark": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "remark",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "3",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 2
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ],
+    "nitrate_mgL": [
+     {
+      "rule_id": "R07",
+      "op": "mark_not_detected",
+      "field": "nitrate_mgL",
+      "raw_value": "ND mg/L",
+      "result": null,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "3",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 2
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "ND mg/L",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-003",
+   "paper": "Smith2019",
+   "page": 4,
+   "sample_id": "S-03",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "unit written as µg/mL by the extractor",
+   "nitrate_mgL": 10.2,
+   "_row_id": "E-003",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 3,
+   "_context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_03",
+   "_locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "_merged_from": [
+    "E-003"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "µg/mL"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": []
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R13",
+      "op": "unit_convert",
+      "field": "nitrate_mgL",
+      "raw_value": "10.2 µg/mL",
+      "raw_unit": "µg/mL",
+      "from_unit": "µg/mL",
+      "to_unit": "mg/L",
+      "result": 10.2,
+      "factor": 1.0,
+      "offset": 0.0,
+      "formula": "10.2 × (0.001 / 0.001) = 10.2 × 1",
+      "exact": true,
+      "decimals": 1,
+      "basis": {
+       "field": "unit_rule",
+       "offending_value": "µg/mL",
+       "limit": "canonical_unit=mg/L"
+      },
+      "note": "same_dimension_linear",
+      "locator": {
+       "paper": "Smith2019",
+       "page": "4",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 3
+      },
+      "prefixes_folded": [
+       {
+        "prefix": "u",
+        "symbol": "ug",
+        "exponent": 1,
+        "factor": 1e-06
+       },
+       {
+        "prefix": "m",
+        "symbol": "mL",
+        "exponent": -1,
+        "factor": 0.001
+       }
+      ]
+     },
+     {
+      "rule_id": "R12",
+      "op": "prefix_fold",
+      "field": "nitrate_mgL",
+      "raw_value": "ug",
+      "prefix": "u",
+      "factor": 1e-06,
+      "exponent": 1,
+      "result": 10.2,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "4",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 3
+      },
+      "basis": {
+       "field": "si_prefix",
+       "offending_value": "ug",
+       "limit": "published si_prefixes"
+      }
+     },
+     {
+      "rule_id": "R12",
+      "op": "prefix_fold",
+      "field": "nitrate_mgL",
+      "raw_value": "mL",
+      "prefix": "m",
+      "factor": 0.001,
+      "exponent": -1,
+      "result": 10.2,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "4",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 3
+      },
+      "basis": {
+       "field": "si_prefix",
+       "offending_value": "mL",
+       "limit": "published si_prefixes"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-004",
+   "paper": "Smith2019",
+   "page": 4,
+   "sample_id": "S-04",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "sentinel -999",
+   "nitrate_mgL": null,
+   "_row_id": "E-004",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 4,
+   "_context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_04",
+   "_locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 4
+   },
+   "_merged_from": [
+    "E-004"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "invalid_sentinel"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "dictionary_sentinel"
+    ]
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R07",
+      "op": "mark_invalid_sentinel",
+      "field": "nitrate_mgL",
+      "raw_value": "-999 mg/L",
+      "result": null,
+      "locator": {
+       "paper": "Smith2019",
+       "page": "4",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 4
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "-999 mg/L",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-007",
+   "paper": "Chen2020",
+   "page": 2,
+   "sample_id": "S-06",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": null,
+   "nitrate_mgL": 15,
+   "_row_id": "E-007",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 6,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_06",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 6
+   },
+   "_merged_from": [
+    "E-007",
+    "E-008"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "missing",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [
+     "missing_blank"
+    ],
+    "nitrate_mgL": []
+   },
+   "_provenance": {
+    "remark": [
+     {
+      "rule_id": "R07",
+      "op": "mark_missing",
+      "field": "remark",
+      "raw_value": "",
+      "result": null,
+      "locator": {
+       "paper": "Chen2020",
+       "page": "2",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 6
+      },
+      "basis": {
+       "field": "missing_marker",
+       "offending_value": "",
+       "limit": "never impute; a true 0 is a distinct kind"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-009",
+   "paper": "Chen2020",
+   "page": 3,
+   "sample_id": "S-07",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "decimal comma",
+   "nitrate_mgL": 14.5,
+   "_row_id": "E-009",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 8,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_07",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 8
+   },
+   "_merged_from": [
+    "E-009"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "comma_decimal"
+    ]
+   },
+   "_changed": false,
+   "_unchanged_copy_proof": {
+    "row_id": "E-009",
+    "changed": false,
+    "rule_id": "R23",
+    "merged_proofs": [
+     {
+      "row_id": "E-009",
+      "field": "*",
+      "sha256": "b2eeb50117f0154cf326a35dfa49f18481397b3ba0dbff57e70d55b63891e6f9",
+      "changed": false
+     }
+    ]
+   },
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-010",
+   "paper": "Chen2020",
+   "page": 4,
+   "sample_id": "S-08",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "above the quantifiable range",
+   "nitrate_mgL": null,
+   "_row_id": "E-010",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 9,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_08",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 9
+   },
+   "_merged_from": [
+    "E-010"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "over_range"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "over_range_qualified"
+    ]
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R08",
+      "op": "censored_marked",
+      "field": "nitrate_mgL",
+      "raw_value": ">50 mg/L",
+      "operator": ">",
+      "bound": 50,
+      "bound_raw": 50.0,
+      "unit": "mg/L",
+      "result": null,
+      "locator": {
+       "paper": "Chen2020",
+       "page": "4",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 9
+      },
+      "basis": {
+       "field": "censoring_operator",
+       "offending_value": ">50 mg/L",
+       "limit": "a censored value is never a point value"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-011",
+   "paper": "Chen2020",
+   "page": 5,
+   "sample_id": "S-09",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "interval",
+   "nitrate_mgL": [
+    10,
+    20
+   ],
+   "_row_id": "E-011",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 10,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_09",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "5",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 10
+   },
+   "_merged_from": [
+    "E-011"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "range"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "interval_value"
+    ]
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R09",
+      "op": "range_preserved",
+      "field": "nitrate_mgL",
+      "raw_value": "10–20 mg/L",
+      "components": [
+       "10",
+       "20"
+      ],
+      "result": [
+       10,
+       20
+      ],
+      "separator": "–",
+      "locator": {
+       "paper": "Chen2020",
+       "page": "5",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 10
+      },
+      "basis": {
+       "field": "interval_value",
+       "offending_value": "10–20 mg/L",
+       "limit": "an interval is never collapsed to a point value"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-012",
+   "paper": "Chen2020",
+   "page": 6,
+   "sample_id": "S-10",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "unknown unit token",
+   "nitrate_mgL": 15,
+   "_row_id": "E-012",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 11,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_10",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "6",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 11
+   },
+   "_merged_from": [
+    "E-012"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "xylophones"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "unit_conversion_unsupported"
+    ]
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R14",
+      "op": "unit_conversion_refused",
+      "field": "nitrate_mgL",
+      "raw_value": "15.0 xylophones",
+      "raw_unit": "xylophones",
+      "from_unit": "xylophones",
+      "to_unit": "mg/L",
+      "result": 15,
+      "factor": null,
+      "offset": null,
+      "formula": null,
+      "exact": null,
+      "decimals": 1,
+      "basis": {
+       "field": "unit_dimension",
+       "offending_value": "xylophones",
+       "limit": "canonical_unit=mg/L (mass^1.volume^-1)"
+      },
+      "note": "from_unit_unparsed:xylophones",
+      "locator": {
+       "paper": "Chen2020",
+       "page": "6",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 11
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-013",
+   "paper": "Chen2020",
+   "page": 7,
+   "sample_id": "S-11",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "space thousands + decimal comma",
+   "nitrate_mgL": 1234.5,
+   "_row_id": "E-013",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 12,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_11",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "7",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 12
+   },
+   "_merged_from": [
+    "E-013"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "space_thousands",
+     "comma_decimal"
+    ]
+   },
+   "_changed": false,
+   "_unchanged_copy_proof": {
+    "row_id": "E-013",
+    "changed": false,
+    "rule_id": "R23",
+    "merged_proofs": [
+     {
+      "row_id": "E-013",
+      "field": "*",
+      "sha256": "beee71b6e6dc839a13b358b2a0d95b9268c09b2db4ad35a89bcb4b6011a7e803",
+      "changed": false
+     }
+    ]
+   },
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-014",
+   "paper": "Chen2020",
+   "page": 8,
+   "sample_id": "S-12",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "compound unit written without a slash",
+   "nitrate_mgL": 9,
+   "_row_id": "E-014",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 13,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_12",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   "_merged_from": [
+    "E-014"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg L-1"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": []
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R13",
+      "op": "unit_convert",
+      "field": "nitrate_mgL",
+      "raw_value": "9.0 mg L-1",
+      "raw_unit": "mg L-1",
+      "from_unit": "mg L-1",
+      "to_unit": "mg/L",
+      "result": 9,
+      "factor": 1.0,
+      "offset": 0.0,
+      "formula": "9 × (0.001 / 0.001) = 9 × 1",
+      "exact": true,
+      "decimals": 1,
+      "basis": {
+       "field": "unit_rule",
+       "offending_value": "mg L-1",
+       "limit": "canonical_unit=mg/L"
+      },
+      "note": "same_dimension_linear",
+      "locator": {
+       "paper": "Chen2020",
+       "page": "8",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 13
+      },
+      "prefixes_folded": [
+       {
+        "prefix": "m",
+        "symbol": "mg",
+        "exponent": 1,
+        "factor": 0.001
+       }
+      ]
+     },
+     {
+      "rule_id": "R12",
+      "op": "prefix_fold",
+      "field": "nitrate_mgL",
+      "raw_value": "mg",
+      "prefix": "m",
+      "factor": 0.001,
+      "exponent": 1,
+      "result": 9,
+      "locator": {
+       "paper": "Chen2020",
+       "page": "8",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 13
+      },
+      "basis": {
+       "field": "si_prefix",
+       "offending_value": "mg",
+       "limit": "published si_prefixes"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-015",
+   "paper": "Chen2020",
+   "page": 9,
+   "sample_id": "S-13",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "true small value",
+   "nitrate_mgL": 0.008,
+   "_row_id": "E-015",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 14,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_13",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 14
+   },
+   "_merged_from": [
+    "E-015"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": []
+   },
+   "_changed": false,
+   "_unchanged_copy_proof": {
+    "row_id": "E-015",
+    "changed": false,
+    "rule_id": "R23",
+    "merged_proofs": [
+     {
+      "row_id": "E-015",
+      "field": "*",
+      "sha256": "b99bf124b0285f18106e0ba0ea273aabbec247a5e687fb0d57c582e4b18bb6b5",
+      "changed": false
+     }
+    ]
+   },
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-016",
+   "paper": "Chen2020",
+   "page": 9,
+   "sample_id": "S-14",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "not_detected",
+   "remark": "censored",
+   "nitrate_mgL": null,
+   "_row_id": "E-016",
+   "_table": "extractions.csv::nitrate_mgL",
+   "_source": "materials/extractions.csv",
+   "_source_row": 15,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_14",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 15
+   },
+   "_merged_from": [
+    "E-016"
+   ],
+   "_merged_tables": [
+    "extractions.csv::nitrate_mgL"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "nitrate_mgL": "mg/L"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "nitrate_mgL": "below_lod"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "nitrate_mgL": [
+     "below_lod_qualified"
+    ]
+   },
+   "_provenance": {
+    "nitrate_mgL": [
+     {
+      "rule_id": "R08",
+      "op": "censored_marked",
+      "field": "nitrate_mgL",
+      "raw_value": "<0.01 mg/L",
+      "operator": "<",
+      "bound": 0.01,
+      "bound_raw": 0.01,
+      "unit": "mg/L",
+      "result": null,
+      "locator": {
+       "paper": "Chen2020",
+       "page": "9",
+       "table": "extractions.csv::nitrate_mgL",
+       "source": "materials/extractions.csv",
+       "source_row": 15
+      },
+      "basis": {
+       "field": "censoring_operator",
+       "offending_value": "<0.01 mg/L",
+       "limit": "a censored value is never a point value"
+      }
+     }
+    ]
+   },
+   "_changed": true,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-017",
+   "paper": "Chen2020",
+   "page": 10,
+   "sample_id": "S-15",
+   "analyte": "temperature",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 1,
+   "detection": "detected",
+   "remark": "affine temperature",
+   "temperature_degC": 25,
+   "_row_id": "E-017",
+   "_table": "extractions.csv::temperature_degC",
+   "_source": "materials/extractions.csv",
+   "_source_row": 1,
+   "_context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_15",
+   "_locator": {
+    "paper": "Chen2020",
+    "page": "10",
+    "table": "extractions.csv::temperature_degC",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "_merged_from": [
+    "E-017"
+   ],
+   "_merged_tables": [
+    "extractions.csv::temperature_degC"
+   ],
+   "_units": {
+    "record_id": null,
+    "paper": null,
+    "page": null,
+    "sample_id": null,
+    "analyte": null,
+    "matrix": null,
+    "condition": null,
+    "replicates": null,
+    "detection": null,
+    "remark": null,
+    "temperature_degC": "degC"
+   },
+   "_kinds": {
+    "record_id": "text",
+    "paper": "text",
+    "page": "number",
+    "sample_id": "text",
+    "analyte": "text",
+    "matrix": "text",
+    "condition": "text",
+    "replicates": "number",
+    "detection": "text",
+    "remark": "text",
+    "temperature_degC": "number"
+   },
+   "_flags": {
+    "record_id": [],
+    "paper": [],
+    "page": [],
+    "sample_id": [],
+    "analyte": [],
+    "matrix": [],
+    "condition": [],
+    "replicates": [],
+    "detection": [],
+    "remark": [],
+    "temperature_degC": []
+   },
+   "_changed": false,
+   "_unchanged_copy_proof": {
+    "row_id": "E-017",
+    "changed": false,
+    "rule_id": "R23",
+    "merged_proofs": [
+     {
+      "row_id": "E-017",
+      "field": "*",
+      "sha256": "2cf67d1f7e1b9e91250850c491dfbaa115cc126e39c2443fd00449606a13a982",
+      "changed": false
+     }
+    ]
+   },
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null
+  }
+ ],
+ "simplified_records": [
+  {
+   "record_id": "E-006",
+   "paper": "Chen2020",
+   "page": 1,
+   "sample_id": "S-05",
+   "analyte": "Nitrate (as N)",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "analyte basis is nitrogen",
+   "nitrate_nitrogen_mgL": 3.1,
+   "nitrate_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-001",
+   "paper": "Smith2019",
+   "page": 3,
+   "sample_id": "S-01",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": null,
+   "nitrate_mgL": 12.5,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-002",
+   "paper": "Smith2019",
+   "page": 3,
+   "sample_id": "S-02",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "not_detected",
+   "remark": null,
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-003",
+   "paper": "Smith2019",
+   "page": 4,
+   "sample_id": "S-03",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "unit written as µg/mL by the extractor",
+   "nitrate_mgL": 10.2,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-004",
+   "paper": "Smith2019",
+   "page": 4,
+   "sample_id": "S-04",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "control",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "sentinel -999",
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-007",
+   "paper": "Chen2020",
+   "page": 2,
+   "sample_id": "S-06",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": null,
+   "nitrate_mgL": 15,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-009",
+   "paper": "Chen2020",
+   "page": 3,
+   "sample_id": "S-07",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "decimal comma",
+   "nitrate_mgL": 14.5,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-010",
+   "paper": "Chen2020",
+   "page": 4,
+   "sample_id": "S-08",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "above the quantifiable range",
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-011",
+   "paper": "Chen2020",
+   "page": 5,
+   "sample_id": "S-09",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "interval",
+   "nitrate_mgL": [
+    10,
+    20
+   ],
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-012",
+   "paper": "Chen2020",
+   "page": 6,
+   "sample_id": "S-10",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "unknown unit token",
+   "nitrate_mgL": 15,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-013",
+   "paper": "Chen2020",
+   "page": 7,
+   "sample_id": "S-11",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "space thousands + decimal comma",
+   "nitrate_mgL": 1234.5,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-014",
+   "paper": "Chen2020",
+   "page": 8,
+   "sample_id": "S-12",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "compound unit written without a slash",
+   "nitrate_mgL": 9,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-015",
+   "paper": "Chen2020",
+   "page": 9,
+   "sample_id": "S-13",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "detected",
+   "remark": "true small value",
+   "nitrate_mgL": 0.008,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-016",
+   "paper": "Chen2020",
+   "page": 9,
+   "sample_id": "S-14",
+   "analyte": "nitrate",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 3,
+   "detection": "not_detected",
+   "remark": "censored",
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null,
+   "temperature_degC": null
+  },
+  {
+   "record_id": "E-017",
+   "paper": "Chen2020",
+   "page": 10,
+   "sample_id": "S-15",
+   "analyte": "temperature",
+   "matrix": "water",
+   "condition": "treatment",
+   "replicates": 1,
+   "detection": "detected",
+   "remark": "affine temperature",
+   "temperature_degC": 25,
+   "nitrate_mgL": null,
+   "nitrate_nitrogen_mgL": null
+  }
+ ],
+ "field_report": [
+  {
+   "field": "analyte",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "condition",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "detection",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 14,
+   "n_unclear": 0
+  },
+  {
+   "field": "matrix",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "nitrate_mgL",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 11,
+   "n_missing": 0,
+   "n_not_detected": 1,
+   "n_invalid_sentinel": 1,
+   "n_censored": 2,
+   "n_range": 1,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 2,
+   "n_unchanged": 7,
+   "n_unclear": 0
+  },
+  {
+   "field": "page",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "paper",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "record_id",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "remark",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 11,
+   "n_missing": 4,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 11,
+   "n_unclear": 0
+  },
+  {
+   "field": "replicates",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "sample_id",
+   "table": "extractions.csv::nitrate_mgL",
+   "n_rows": 15,
+   "n_present": 15,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 15,
+   "n_unclear": 0
+  },
+  {
+   "field": "analyte",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "condition",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "detection",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "matrix",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "nitrate_nitrogen_mgL",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "page",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "paper",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "record_id",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "remark",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "replicates",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "sample_id",
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "analyte",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "condition",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "detection",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "matrix",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "page",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "paper",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "record_id",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "remark",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "replicates",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "sample_id",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  },
+  {
+   "field": "temperature_degC",
+   "table": "extractions.csv::temperature_degC",
+   "n_rows": 1,
+   "n_present": 1,
+   "n_missing": 0,
+   "n_not_detected": 0,
+   "n_invalid_sentinel": 0,
+   "n_censored": 0,
+   "n_range": 0,
+   "n_unparseable": 0,
+   "n_out_of_range": 0,
+   "n_unit_converted": 0,
+   "n_unchanged": 1,
+   "n_unclear": 0
+  }
+ ],
+ "cleaning_log": [
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R15",
+   "op": "canonicalise_category",
+   "field": "detection",
+   "raw_value": "not detected",
+   "result": "not_detected",
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "allowed_value_set",
+    "set": "detection",
+    "member": "not_detected"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "nitrate_mgL",
+   "raw_value": "ND mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND mg/L",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R13",
+   "op": "unit_convert",
+   "field": "nitrate_mgL",
+   "raw_value": "10.2 µg/mL",
+   "raw_unit": "µg/mL",
+   "from_unit": "µg/mL",
+   "to_unit": "mg/L",
+   "result": 10.2,
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "10.2 × (0.001 / 0.001) = 10.2 × 1",
+   "exact": true,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_rule",
+    "offending_value": "µg/mL",
+    "limit": "canonical_unit=mg/L"
+   },
+   "note": "same_dimension_linear",
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "prefixes_folded": [
+    {
+     "prefix": "u",
+     "symbol": "ug",
+     "exponent": 1,
+     "factor": 1e-06
+    },
+    {
+     "prefix": "m",
+     "symbol": "mL",
+     "exponent": -1,
+     "factor": 0.001
+    }
+   ]
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "ug",
+   "prefix": "u",
+   "factor": 1e-06,
+   "exponent": 1,
+   "result": 10.2,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "ug",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "mL",
+   "prefix": "m",
+   "factor": 0.001,
+   "exponent": -1,
+   "result": 10.2,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "mL",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_invalid_sentinel",
+   "field": "nitrate_mgL",
+   "raw_value": "-999 mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 4
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "-999 mg/L",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 6
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 7
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": ">50 mg/L",
+   "operator": ">",
+   "bound": 50,
+   "bound_raw": 50.0,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 9
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": ">50 mg/L",
+    "limit": "a censored value is never a point value"
+   }
+  },
+  {
+   "rule_id": "R09",
+   "op": "range_preserved",
+   "field": "nitrate_mgL",
+   "raw_value": "10–20 mg/L",
+   "components": [
+    "10",
+    "20"
+   ],
+   "result": [
+    10,
+    20
+   ],
+   "separator": "–",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "5",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 10
+   },
+   "basis": {
+    "field": "interval_value",
+    "offending_value": "10–20 mg/L",
+    "limit": "an interval is never collapsed to a point value"
+   }
+  },
+  {
+   "rule_id": "R14",
+   "op": "unit_conversion_refused",
+   "field": "nitrate_mgL",
+   "raw_value": "15.0 xylophones",
+   "raw_unit": "xylophones",
+   "from_unit": "xylophones",
+   "to_unit": "mg/L",
+   "result": 15,
+   "factor": null,
+   "offset": null,
+   "formula": null,
+   "exact": null,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_dimension",
+    "offending_value": "xylophones",
+    "limit": "canonical_unit=mg/L (mass^1.volume^-1)"
+   },
+   "note": "from_unit_unparsed:xylophones",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "6",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 11
+   }
+  },
+  {
+   "rule_id": "R13",
+   "op": "unit_convert",
+   "field": "nitrate_mgL",
+   "raw_value": "9.0 mg L-1",
+   "raw_unit": "mg L-1",
+   "from_unit": "mg L-1",
+   "to_unit": "mg/L",
+   "result": 9,
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "9 × (0.001 / 0.001) = 9 × 1",
+   "exact": true,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_rule",
+    "offending_value": "mg L-1",
+    "limit": "canonical_unit=mg/L"
+   },
+   "note": "same_dimension_linear",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   "prefixes_folded": [
+    {
+     "prefix": "m",
+     "symbol": "mg",
+     "exponent": 1,
+     "factor": 0.001
+    }
+   ]
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "mg",
+   "prefix": "m",
+   "factor": 0.001,
+   "exponent": 1,
+   "result": 9,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "mg",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": "<0.01 mg/L",
+   "operator": "<",
+   "bound": 0.01,
+   "bound_raw": 0.01,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 15
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": "<0.01 mg/L",
+    "limit": "a censored value is never a point value"
+   }
+  },
+  {
+   "rule_id": "R19",
+   "op": "deduplicate_group",
+   "row_id": "extractions.csv::nitrate_mgL#E-007",
+   "field": "*",
+   "raw_value": null,
+   "result": "DUP-6a0133fe37",
+   "note": "keeper=extractions.csv::nitrate_mgL#E-007 rows=2",
+   "basis": {
+    "decision_key": "[condition=treatment|matrix=water|paper=chen2020|sample_id=s_06,nitrate,[[analyte,nitrate,null],[condition,treatment,null],[detection,detected,null],[matrix,wat",
+    "segments": [
+     "canonical_substance",
+     "canonical_field values",
+     "context_key",
+     "unit-normalised values"
+    ]
+   },
+   "locator": null
+  }
+ ],
+ "unit_conversions": [
+  {
+   "row_id": "extractions.csv::nitrate_mgL#E-003",
+   "field": "nitrate_mgL",
+   "raw_value": "10.2 µg/mL",
+   "from_unit": "µg/mL",
+   "to_unit": "mg/L",
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "10.2 × (0.001 / 0.001) = 10.2 × 1",
+   "exact": true,
+   "result": 10.2,
+   "component": null,
+   "rule_id": "R13",
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   }
+  },
+  {
+   "row_id": "extractions.csv::nitrate_mgL#E-014",
+   "field": "nitrate_mgL",
+   "raw_value": "9.0 mg L-1",
+   "from_unit": "mg L-1",
+   "to_unit": "mg/L",
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "9 × (0.001 / 0.001) = 9 × 1",
+   "exact": true,
+   "result": 9,
+   "component": null,
+   "rule_id": "R13",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   }
+  }
+ ],
+ "duplicates": {
+  "record_groups": [
+   {
+    "group_id": "DUP-6a0133fe37",
+    "kind": "duplicate_record",
+    "context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_06",
+    "substance": "nitrate",
+    "rows": [
+     "extractions.csv::nitrate_mgL#E-007",
+     "extractions.csv::nitrate_mgL#E-008"
+    ],
+    "keeper": "extractions.csv::nitrate_mgL#E-007",
+    "keep_rule": "first_occurrence",
+    "conflicting_fields": [],
+    "basis": {
+     "decision_key": "[condition=treatment|matrix=water|paper=chen2020|sample_id=s_06,nitrate,[[analyte,nitrate,null],[condition,treatment,null],[detection,detected,null],[matrix,wat",
+     "segments": [
+      "canonical_substance",
+      "canonical_field values",
+      "context_key",
+      "unit-normalised values"
+     ]
+    },
+    "rule_id": "R19"
+   }
+  ],
+  "suggestions": [
+   {
+    "group_id": "DUP-6a0133fe37",
+    "action": "merge",
+    "keep": "extractions.csv::nitrate_mgL#E-007",
+    "drop": [
+     "extractions.csv::nitrate_mgL#E-008"
+    ],
+    "reason": "判定键（物质 + 各字段规范化值 + 上下文键 + 单位）完全相同",
+    "rule_id": "R19"
+   }
+  ],
+  "manual_review": [],
+  "experiment_candidates": [
+   {
+    "kind": "duplicate_experiment_candidate",
+    "substance": "nitrate",
+    "context_key": "condition=treatment|matrix=water|paper=chen2020|sample_id=s_06",
+    "field": "nitrate_mgL",
+    "rows": [
+     "extractions.csv::nitrate_mgL#E-007",
+     "extractions.csv::nitrate_mgL#E-008"
+    ],
+    "pairs": [
+     {
+      "a": "extractions.csv::nitrate_mgL#E-007",
+      "b": "extractions.csv::nitrate_mgL#E-008",
+      "a_value": 15.0,
+      "b_value": 15.0,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0,
+      "within_tolerance": true,
+      "ranges_overlap": null
+     }
+    ],
+    "decision": "compatible_within_tolerance",
+    "basis": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0,
+     "interval_overlap_is_compatible": true
+    },
+    "rule_id": "R19"
+   }
+  ],
+  "tolerance": {
+   "scientific_conflict_rel_tol": 0.05,
+   "scientific_conflict_abs_tol": 0.0,
+   "interval_overlap_is_compatible": true
+  }
+ },
+ "manual_review": [
+  {
+   "kind": "unit_conversion_unsupported",
+   "row_id": "extractions.csv::nitrate_mgL#E-012",
+   "field": "nitrate_mgL",
+   "raw": "15.0 xylophones",
+   "reason": "单位未知或维度不匹配；保留原值，未猜换算",
+   "rule_id": "R14",
+   "decision": "unit_conversion_unsupported"
+  },
+  {
+   "kind": "scientific_conflict",
+   "row_ids": [
+    "extractions.csv::nitrate_mgL#E-001",
+    "extractions.csv::nitrate_mgL#E-005"
+   ],
+   "field": "nitrate_mgL",
+   "substance": "nitrate",
+   "context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_01",
+   "pairs": [
+    {
+     "a": "extractions.csv::nitrate_mgL#E-001",
+     "b": "extractions.csv::nitrate_mgL#E-005",
+     "a_value": 12.5,
+     "b_value": 120.0,
+     "abs_diff": 107.5,
+     "rel_diff": 0.895833333333,
+     "within_tolerance": false,
+     "ranges_overlap": null
+    }
+   ],
+   "reason": "换算到同一单位后仍不相容；未取均值、未覆盖，交人工科学裁决",
+   "rule_id": "R20",
+   "decision": "manual_review"
+  },
+  {
+   "kind": "analyte_basis_not_merged",
+   "row_id": "extractions.csv::nitrate_mgL#E-001",
+   "field": "substance",
+   "value": "nitrate",
+   "canonical_substance": "nitrate",
+   "not_merged_with": [
+    "nitrate_nitrogen",
+    "nitrite",
+    "total_n"
+   ],
+   "rows": [
+    "extractions.csv::nitrate_mgL#E-001",
+    "extractions.csv::nitrate_mgL#E-002",
+    "extractions.csv::nitrate_mgL#E-003",
+    "extractions.csv::nitrate_mgL#E-004",
+    "extractions.csv::nitrate_mgL#E-005",
+    "extractions.csv::nitrate_mgL#E-007",
+    "extractions.csv::nitrate_mgL#E-008",
+    "extractions.csv::nitrate_mgL#E-009",
+    "extractions.csv::nitrate_mgL#E-010",
+    "extractions.csv::nitrate_mgL#E-011",
+    "extractions.csv::nitrate_mgL#E-012",
+    "extractions.csv::nitrate_mgL#E-013",
+    "extractions.csv::nitrate_mgL#E-014",
+    "extractions.csv::nitrate_mgL#E-015",
+    "extractions.csv::nitrate_mgL#E-016"
+   ],
+   "not_merged_reason": [
+    "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis",
+    "distinct_substance: NO3^- vs NO2^-",
+    "aggregate_metric_vs_species"
+   ],
+   "rule_id": "R16",
+   "decision": "manual_review",
+   "note": "分析基准不同（如 nitrate 与 nitrate-N）不得合并；只标注不合并",
+   "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis; distinct_substance: NO3^- vs NO2^-; aggregate_metric_vs_species",
+   "rows_count": 15
+  },
+  {
+   "kind": "analyte_basis_not_merged",
+   "row_id": "extractions.csv::nitrate_nitrogen_mgL#E-006",
+   "field": "substance",
+   "value": "Nitrate (as N)",
+   "canonical_substance": "nitrate_nitrogen",
+   "not_merged_with": [
+    "nitrate"
+   ],
+   "rows": [
+    "extractions.csv::nitrate_nitrogen_mgL#E-006"
+   ],
+   "not_merged_reason": [
+    "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis"
+   ],
+   "rule_id": "R16",
+   "decision": "manual_review",
+   "note": "分析基准不同（如 nitrate 与 nitrate-N）不得合并；只标注不合并",
+   "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis",
+   "rows_count": 1
+  }
+ ],
+ "unmapped_fields": [],
+ "provenance": [
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R15",
+   "op": "canonicalise_category",
+   "field": "detection",
+   "raw_value": "not detected",
+   "result": "not_detected",
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "allowed_value_set",
+    "set": "detection",
+    "member": "not_detected"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_not_detected",
+   "field": "nitrate_mgL",
+   "raw_value": "ND mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "ND mg/L",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R13",
+   "op": "unit_convert",
+   "field": "nitrate_mgL",
+   "raw_value": "10.2 µg/mL",
+   "raw_unit": "µg/mL",
+   "from_unit": "µg/mL",
+   "to_unit": "mg/L",
+   "result": 10.2,
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "10.2 × (0.001 / 0.001) = 10.2 × 1",
+   "exact": true,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_rule",
+    "offending_value": "µg/mL",
+    "limit": "canonical_unit=mg/L"
+   },
+   "note": "same_dimension_linear",
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "prefixes_folded": [
+    {
+     "prefix": "u",
+     "symbol": "ug",
+     "exponent": 1,
+     "factor": 1e-06
+    },
+    {
+     "prefix": "m",
+     "symbol": "mL",
+     "exponent": -1,
+     "factor": 0.001
+    }
+   ]
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "ug",
+   "prefix": "u",
+   "factor": 1e-06,
+   "exponent": 1,
+   "result": 10.2,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "ug",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "mL",
+   "prefix": "m",
+   "factor": 0.001,
+   "exponent": -1,
+   "result": 10.2,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "mL",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_invalid_sentinel",
+   "field": "nitrate_mgL",
+   "raw_value": "-999 mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 4
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "-999 mg/L",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 6
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R07",
+   "op": "mark_missing",
+   "field": "remark",
+   "raw_value": "",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 7
+   },
+   "basis": {
+    "field": "missing_marker",
+    "offending_value": "",
+    "limit": "never impute; a true 0 is a distinct kind"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": ">50 mg/L",
+   "operator": ">",
+   "bound": 50,
+   "bound_raw": 50.0,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 9
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": ">50 mg/L",
+    "limit": "a censored value is never a point value"
+   }
+  },
+  {
+   "rule_id": "R09",
+   "op": "range_preserved",
+   "field": "nitrate_mgL",
+   "raw_value": "10–20 mg/L",
+   "components": [
+    "10",
+    "20"
+   ],
+   "result": [
+    10,
+    20
+   ],
+   "separator": "–",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "5",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 10
+   },
+   "basis": {
+    "field": "interval_value",
+    "offending_value": "10–20 mg/L",
+    "limit": "an interval is never collapsed to a point value"
+   }
+  },
+  {
+   "rule_id": "R14",
+   "op": "unit_conversion_refused",
+   "field": "nitrate_mgL",
+   "raw_value": "15.0 xylophones",
+   "raw_unit": "xylophones",
+   "from_unit": "xylophones",
+   "to_unit": "mg/L",
+   "result": 15,
+   "factor": null,
+   "offset": null,
+   "formula": null,
+   "exact": null,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_dimension",
+    "offending_value": "xylophones",
+    "limit": "canonical_unit=mg/L (mass^1.volume^-1)"
+   },
+   "note": "from_unit_unparsed:xylophones",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "6",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 11
+   }
+  },
+  {
+   "rule_id": "R13",
+   "op": "unit_convert",
+   "field": "nitrate_mgL",
+   "raw_value": "9.0 mg L-1",
+   "raw_unit": "mg L-1",
+   "from_unit": "mg L-1",
+   "to_unit": "mg/L",
+   "result": 9,
+   "factor": 1.0,
+   "offset": 0.0,
+   "formula": "9 × (0.001 / 0.001) = 9 × 1",
+   "exact": true,
+   "decimals": 1,
+   "basis": {
+    "field": "unit_rule",
+    "offending_value": "mg L-1",
+    "limit": "canonical_unit=mg/L"
+   },
+   "note": "same_dimension_linear",
+   "locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   "prefixes_folded": [
+    {
+     "prefix": "m",
+     "symbol": "mg",
+     "exponent": 1,
+     "factor": 0.001
+    }
+   ]
+  },
+  {
+   "rule_id": "R12",
+   "op": "prefix_fold",
+   "field": "nitrate_mgL",
+   "raw_value": "mg",
+   "prefix": "m",
+   "factor": 0.001,
+   "exponent": 1,
+   "result": 9,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   "basis": {
+    "field": "si_prefix",
+    "offending_value": "mg",
+    "limit": "published si_prefixes"
+   }
+  },
+  {
+   "rule_id": "R08",
+   "op": "censored_marked",
+   "field": "nitrate_mgL",
+   "raw_value": "<0.01 mg/L",
+   "operator": "<",
+   "bound": 0.01,
+   "bound_raw": 0.01,
+   "unit": "mg/L",
+   "result": null,
+   "locator": {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 15
+   },
+   "basis": {
+    "field": "censoring_operator",
+    "offending_value": "<0.01 mg/L",
+    "limit": "a censored value is never a point value"
+   }
+  }
+ ],
+ "issues": [
+  {
+   "issue_id": "IS-0001",
+   "defect_class": "missing_not_marked",
+   "criticality": "standard",
+   "severity": "S3",
+   "severity_defaulted": false,
+   "decision": "missing_marked",
+   "basis": {
+    "field": "nitrate_mgL",
+    "offending_value": "-999 mg/L",
+    "limit": "declared invalid_sentinels or default sentinel set"
+   },
+   "locator": {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 4
+   },
+   "message_zh": "'-999 mg/L' 是缺失哨兵值，标记为 invalid_sentinel 而非真 0。",
+   "rule_id": "R07",
+   "severity_definition": "一般：局部规范或可读性缺陷，值仍可用。"
+  },
+  {
+   "issue_id": "IS-0002",
+   "defect_class": "unit_unsupported",
+   "criticality": "critical",
+   "severity": "S2",
+   "severity_defaulted": false,
+   "decision": "unit_conversion_unsupported",
+   "basis": {
+    "field": "nitrate_mgL",
+    "offending_value": "15.0 xylophones",
+    "limit": "canonical_unit 'mg/L'"
+   },
+   "locator": {
+    "paper": "Chen2020",
+    "page": "6",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 11
+   },
+   "message_zh": "'nitrate_mgL' 的单位无法换算到目标单位；原值与单位保留，未猜换算。",
+   "rule_id": "R14",
+   "severity_definition": "重大：影响可核验性或可比性，需人工确认后才可进入统计。"
+  },
+  {
+   "issue_id": "IS-0003",
+   "defect_class": "scientific_conflict",
+   "criticality": "critical",
+   "severity": "S1",
+   "severity_defaulted": false,
+   "decision": "manual_review",
+   "basis": {
+    "field": "nitrate_mgL",
+    "offending_value": [
+     12.5,
+     120.0
+    ],
+    "limit": {
+     "rel_tol": 0.05,
+     "abs_tol": 0.0
+    }
+   },
+   "locator": {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   "message_zh": "同一物质 'nitrate' 在同一上下文 'condition=control|matrix=water|paper=smith2019|sample_id=s_01' 内对 'nitrate_mgL' 给出互不相容的值（相对差 0.895833333333 > 容差 0.05）；字面单位换算不裁决该冲突，两值都保留。",
+   "rule_id": "R20",
+   "severity_definition": "致命：改动或误合会让下游统计结论直接不成立（数值冲突被静默裁决、缺失被当 0）。"
+  }
+ ],
+ "scientific_conflicts": [
+  {
+   "kind": "scientific_conflict",
+   "row_ids": [
+    "extractions.csv::nitrate_mgL#E-001",
+    "extractions.csv::nitrate_mgL#E-005"
+   ],
+   "field": "nitrate_mgL",
+   "substance": "nitrate",
+   "context_key": "condition=control|matrix=water|paper=smith2019|sample_id=s_01",
+   "pairs": [
+    {
+     "a": "extractions.csv::nitrate_mgL#E-001",
+     "b": "extractions.csv::nitrate_mgL#E-005",
+     "a_value": 12.5,
+     "b_value": 120.0,
+     "abs_diff": 107.5,
+     "rel_diff": 0.895833333333,
+     "within_tolerance": false,
+     "ranges_overlap": null
+    }
+   ],
+   "reason": "换算到同一单位后仍不相容；未取均值、未覆盖，交人工科学裁决",
+   "rule_id": "R20",
+   "decision": "manual_review"
+  }
+ ],
+ "severity_counts": {
+  "S3": 1,
+  "S2": 1,
+  "S1": 1
+ },
+ "evidence": {
+  "inventory": {
+   "input_dir": "examples/example-case/EX01",
+   "case_path": "case.json",
+   "tables": [
+    {
+     "name": "extractions.csv::nitrate_mgL",
+     "source": "materials/extractions.csv",
+     "format": "csv+long",
+     "columns": [
+      "record_id",
+      "paper",
+      "page",
+      "sample_id",
+      "analyte",
+      "matrix",
+      "condition",
+      "replicates",
+      "detection",
+      "remark",
+      "nitrate_mgL"
+     ],
+     "rows": 15,
+     "storage_faults": [
+      "long_row:6(13>12)"
+     ],
+     "notes": [
+      "utf8_bom",
+      "mojibake_repaired",
+      "long-format: metric=nitrate metric_field=nitrate_mgL source_columns=['value', 'analyte', 'unit']"
+     ]
+    },
+    {
+     "name": "extractions.csv::nitrate_nitrogen_mgL",
+     "source": "materials/extractions.csv",
+     "format": "csv+long",
+     "columns": [
+      "record_id",
+      "paper",
+      "page",
+      "sample_id",
+      "analyte",
+      "matrix",
+      "condition",
+      "replicates",
+      "detection",
+      "remark",
+      "nitrate_nitrogen_mgL"
+     ],
+     "rows": 1,
+     "storage_faults": [
+      "long_row:6(13>12)"
+     ],
+     "notes": [
+      "utf8_bom",
+      "mojibake_repaired",
+      "long-format: metric=nitrate_nitrogen metric_field=nitrate_nitrogen_mgL source_columns=['value', 'analyte', 'unit']"
+     ]
+    },
+    {
+     "name": "extractions.csv::temperature_degC",
+     "source": "materials/extractions.csv",
+     "format": "csv+long",
+     "columns": [
+      "record_id",
+      "paper",
+      "page",
+      "sample_id",
+      "analyte",
+      "matrix",
+      "condition",
+      "replicates",
+      "detection",
+      "remark",
+      "temperature_degC"
+     ],
+     "rows": 1,
+     "storage_faults": [
+      "long_row:6(13>12)"
+     ],
+     "notes": [
+      "utf8_bom",
+      "mojibake_repaired",
+      "long-format: metric=temperature metric_field=temperature_degC source_columns=['value', 'analyte', 'unit']"
+     ]
+    }
+   ],
+   "pointers": {
+    "dictionary": "/data_dictionary",
+    "unit_rules": "/unit_rules",
+    "qc_rules": null,
+    "workorder": "/cleaning_workorder",
+    "output_contract": "/output_contract",
+    "row_identity": "/row_identity",
+    "context_fields": "/context_fields"
+   },
+   "numeric_regions": {
+    "decimal_separator": ".",
+    "thousands_separator": " ",
+    "decimal_comma_allowed": true,
+    "space_thousands_allowed": true,
+    "scientific_notation_allowed": true,
+    "interval_symbols": [
+     "-",
+     "–",
+     "to"
+    ],
+    "censor_symbols": [
+     "<",
+     ">"
+    ]
+   },
+   "qc_rules": {},
+   "workorder": [
+    "1. 修复存储层误差(BOM / mojibake / 全角)但不改动科学数值。",
+    "2. 把每个指标统一到同一 canonical 字段名、同一单位与同一数据类型。",
+    "3. 单位换算写出公式与因子,保留原值与原单位,区间值不折叠。",
+    "4. 缺失、哨兵、截尾、未检出分类清楚,不插补,与真 0 区分。",
+    "5. 按判定键给出重复记录合并建议;同上下文不同数值的冲突不裁决。",
+    "6. 每个被改动的值写一条带规则编号的溯源记录。"
+   ],
+   "case_id_source": "case.json",
+   "notes": [
+    "case.json:fullwidth_folded",
+    "task.md:fullwidth_folded",
+    "long_format: one canonical field per metric"
+   ]
+  },
+  "locators": [
+   {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   {
+    "paper": "Smith2019",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 2
+   },
+   {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 3
+   },
+   {
+    "paper": "Smith2019",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 4
+   },
+   {
+    "paper": "Smith2019",
+    "page": "5",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 5
+   },
+   {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 6
+   },
+   {
+    "paper": "Chen2020",
+    "page": "2",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 7
+   },
+   {
+    "paper": "Chen2020",
+    "page": "3",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 8
+   },
+   {
+    "paper": "Chen2020",
+    "page": "4",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 9
+   },
+   {
+    "paper": "Chen2020",
+    "page": "5",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 10
+   },
+   {
+    "paper": "Chen2020",
+    "page": "6",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 11
+   },
+   {
+    "paper": "Chen2020",
+    "page": "7",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 12
+   },
+   {
+    "paper": "Chen2020",
+    "page": "8",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 13
+   },
+   {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 14
+   },
+   {
+    "paper": "Chen2020",
+    "page": "9",
+    "table": "extractions.csv::nitrate_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 15
+   },
+   {
+    "paper": "Chen2020",
+    "page": "1",
+    "table": "extractions.csv::nitrate_nitrogen_mgL",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   },
+   {
+    "paper": "Chen2020",
+    "page": "10",
+    "table": "extractions.csv::temperature_degC",
+    "source": "materials/extractions.csv",
+    "source_row": 1
+   }
+  ],
+  "formulas": [
+   {
+    "row_id": "extractions.csv::nitrate_mgL#E-003",
+    "field": "nitrate_mgL",
+    "formula": "10.2 × (0.001 / 0.001) = 10.2 × 1",
+    "from_unit": "µg/mL",
+    "to_unit": "mg/L",
+    "factor": 1.0,
+    "exact": true
+   },
+   {
+    "row_id": "extractions.csv::nitrate_mgL#E-014",
+    "field": "nitrate_mgL",
+    "formula": "9 × (0.001 / 0.001) = 9 × 1",
+    "from_unit": "mg L-1",
+    "to_unit": "mg/L",
+    "factor": 1.0,
+    "exact": true
+   }
+  ],
+  "source_locator_fields": [
+   "page",
+   "paper"
+  ],
+  "uncertainties": [
+   {
+    "kind": "unit_conversion_unsupported",
+    "decision": "unit_conversion_unsupported",
+    "subject": {
+     "row_id": "extractions.csv::nitrate_mgL#E-012",
+     "field": "nitrate_mgL",
+     "table": null
+    },
+    "reason": "单位未知或维度不匹配；保留原值，未猜换算",
+    "rule_id": "R14"
+   },
+   {
+    "kind": "scientific_conflict",
+    "decision": "manual_review",
+    "subject": {
+     "row_id": null,
+     "field": "nitrate_mgL",
+     "table": null
+    },
+    "reason": "换算到同一单位后仍不相容；未取均值、未覆盖，交人工科学裁决",
+    "rule_id": "R20"
+   },
+   {
+    "kind": "analyte_basis_not_merged",
+    "decision": "manual_review",
+    "subject": {
+     "row_id": "extractions.csv::nitrate_mgL#E-001",
+     "field": "substance",
+     "table": null
+    },
+    "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis; distinct_substance: NO3^- vs NO2^-; aggregate_metric_vs_species",
+    "rule_id": "R16"
+   },
+   {
+    "kind": "analyte_basis_not_merged",
+    "decision": "manual_review",
+    "subject": {
+     "row_id": "extractions.csv::nitrate_nitrogen_mgL#E-006",
+     "field": "substance",
+     "table": null
+    },
+    "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis",
+    "rule_id": "R16"
+   },
+   {
+    "kind": "not_reported",
+    "decision": "not_reported",
+    "subject": {
+     "field": "value"
+    },
+    "reason": "字典声明但表中没有该列",
+    "rule_id": "R05"
+   },
+   {
+    "kind": "not_reported",
+    "decision": "not_reported",
+    "subject": {
+     "field": "unit"
+    },
+    "reason": "字典声明但表中没有该列",
+    "rule_id": "R05"
+   }
+  ],
+  "not_reported": [
+   {
+    "declared_field": "value",
+    "reason": "字典声明但表中没有该列",
+    "decision": "not_reported",
+    "rule_id": "R05"
+   },
+   {
+    "declared_field": "unit",
+    "reason": "字典声明但表中没有该列",
+    "decision": "not_reported",
+    "rule_id": "R05"
+   }
+  ],
+  "unmapped_fields": [],
+  "severity_counts": {
+   "S3": 1,
+   "S2": 1,
+   "S1": 1
+  },
+  "severity_weights": {
+   "S1": 8,
+   "S2": 4,
+   "S3": 2,
+   "S4": 1
+  },
+  "finding_index": 14,
+  "issue_counts_by_defect": {
+   "missing_not_marked": 1,
+   "scientific_conflict": 1,
+   "unit_unsupported": 1
+  },
+  "issues_summary": [
+   {
+    "issue_id": "IS-0001",
+    "defect_class": "missing_not_marked",
+    "severity": "S3",
+    "decision": "missing_marked",
+    "field": "nitrate_mgL",
+    "rule_id": "R07"
+   },
+   {
+    "issue_id": "IS-0002",
+    "defect_class": "unit_unsupported",
+    "severity": "S2",
+    "decision": "unit_conversion_unsupported",
+    "field": "nitrate_mgL",
+    "rule_id": "R14"
+   },
+   {
+    "issue_id": "IS-0003",
+    "defect_class": "scientific_conflict",
+    "severity": "S1",
+    "decision": "manual_review",
+    "field": "nitrate_mgL",
+    "rule_id": "R20"
+   }
+  ],
+  "contract_conformance": null
+ },
+ "uncertainties": [
+  {
+   "kind": "unit_conversion_unsupported",
+   "decision": "unit_conversion_unsupported",
+   "subject": {
+    "row_id": "extractions.csv::nitrate_mgL#E-012",
+    "field": "nitrate_mgL",
+    "table": null
+   },
+   "reason": "单位未知或维度不匹配；保留原值，未猜换算",
+   "rule_id": "R14"
+  },
+  {
+   "kind": "scientific_conflict",
+   "decision": "manual_review",
+   "subject": {
+    "row_id": null,
+    "field": "nitrate_mgL",
+    "table": null
+   },
+   "reason": "换算到同一单位后仍不相容；未取均值、未覆盖，交人工科学裁决",
+   "rule_id": "R20"
+  },
+  {
+   "kind": "analyte_basis_not_merged",
+   "decision": "manual_review",
+   "subject": {
+    "row_id": "extractions.csv::nitrate_mgL#E-001",
+    "field": "substance",
+    "table": null
+   },
+   "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis; distinct_substance: NO3^- vs NO2^-; aggregate_metric_vs_species",
+   "rule_id": "R16"
+  },
+  {
+   "kind": "analyte_basis_not_merged",
+   "decision": "manual_review",
+   "subject": {
+    "row_id": "extractions.csv::nitrate_nitrogen_mgL#E-006",
+    "field": "substance",
+    "table": null
+   },
+   "reason": "analyte_basis_differs: NO3^- ion vs NO3-N nitrogen basis",
+   "rule_id": "R16"
+  },
+  {
+   "kind": "not_reported",
+   "decision": "not_reported",
+   "subject": {
+    "field": "value"
+   },
+   "reason": "字典声明但表中没有该列",
+   "rule_id": "R05"
+  },
+  {
+   "kind": "not_reported",
+   "decision": "not_reported",
+   "subject": {
+    "field": "unit"
+   },
+   "reason": "字典声明但表中没有该列",
+   "rule_id": "R05"
+  }
+ ],
+ "status": "complete",
+ "run_status": "success",
+ "notes": "本次运行把 33/33 个列映射到 canonical 字段（未映射 0 个），17 行记录中 11 行发生过规则改写、6 行未变并附 unchanged_copy_proof；单位换算 2 次；判定键完全相同、给出合并建议的重复记录 1 组；自动合并 0 组（任何合并都待人工确认），待确认清单 4 项。缺失一律留空不插补，冲突一律不取均值。",
+ "field_map": [
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "analyte",
+   "canonical": "analyte",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "analyte",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "condition",
+   "canonical": "condition",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "condition",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "detection",
+   "canonical": "detection",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "detection",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "matrix",
+   "canonical": "matrix",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "matrix",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "nitrate_mgL",
+   "canonical": "nitrate_mgL",
+   "unit": "mg/L",
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "nitrate_mgL",
+    "declared_type": "number",
+    "declared_unit": "mg/L"
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "page",
+   "canonical": "page",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "page",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "paper",
+   "canonical": "paper",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "paper",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "record_id",
+   "canonical": "record_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "record_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "remark",
+   "canonical": "remark",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "remark",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "replicates",
+   "canonical": "replicates",
+   "unit": null,
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "replicates",
+    "declared_type": "number",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_mgL",
+   "column": "sample_id",
+   "canonical": "sample_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "sample_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "analyte",
+   "canonical": "analyte",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "analyte",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "condition",
+   "canonical": "condition",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "condition",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "detection",
+   "canonical": "detection",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "detection",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "matrix",
+   "canonical": "matrix",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "matrix",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "nitrate_nitrogen_mgL",
+   "canonical": "nitrate_nitrogen_mgL",
+   "unit": "mg/L",
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "nitrate_nitrogen_mgL",
+    "declared_type": "number",
+    "declared_unit": "mg/L"
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "page",
+   "canonical": "page",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "page",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "paper",
+   "canonical": "paper",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "paper",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "record_id",
+   "canonical": "record_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "record_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "remark",
+   "canonical": "remark",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "remark",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "replicates",
+   "canonical": "replicates",
+   "unit": null,
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "replicates",
+    "declared_type": "number",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::nitrate_nitrogen_mgL",
+   "column": "sample_id",
+   "canonical": "sample_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "sample_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "analyte",
+   "canonical": "analyte",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "analyte",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "condition",
+   "canonical": "condition",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "condition",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "detection",
+   "canonical": "detection",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "detection",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "matrix",
+   "canonical": "matrix",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "matrix",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "page",
+   "canonical": "page",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "page",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "paper",
+   "canonical": "paper",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "paper",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "record_id",
+   "canonical": "record_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "record_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "remark",
+   "canonical": "remark",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "remark",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "replicates",
+   "canonical": "replicates",
+   "unit": null,
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "replicates",
+    "declared_type": "number",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "sample_id",
+   "canonical": "sample_id",
+   "unit": null,
+   "type": "text",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "sample_id",
+    "declared_type": "text",
+    "declared_unit": null
+   }
+  },
+  {
+   "table": "extractions.csv::temperature_degC",
+   "column": "temperature_degC",
+   "canonical": "temperature_degC",
+   "unit": "degC",
+   "type": "number",
+   "source": "case_dictionary",
+   "decision": "ok",
+   "basis": {
+    "field": "case_dictionary",
+    "key": "temperature_degC",
+    "declared_type": "number",
+    "declared_unit": "degC"
+   }
+  }
+ ],
+ "contract_conformance": {
+  "form": "declared",
+  "pointer": "/output_contract",
+  "declared_fields": [
+   "case_id",
+   "cleaned_table",
+   "simplified_records",
+   "field_report",
+   "cleaning_log",
+   "unit_conversions",
+   "duplicates",
+   "manual_review",
+   "unmapped_fields",
+   "provenance",
+   "issues",
+   "scientific_conflicts",
+   "severity_counts",
+   "evidence",
+   "uncertainties",
+   "status",
+   "run_status",
+   "notes"
+  ],
+  "extended_fields": [
+   "field_map"
+  ],
+  "missing": [],
+  "best_effort": [],
+  "status_reason": "全部契约字段均可由本次运行推导。"
+ }
+}
