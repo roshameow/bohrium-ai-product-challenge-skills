@@ -1,0 +1,1221 @@
+{
+ "_illustrative_notice": "BASE AGENT ARM (no Skill) - author-run illustrative output, not an official platform result",
+ "case_id": "EX03",
+ "status": "success",
+ "result": {
+  "workorder": {
+   "task": "Build one common-field comparison matrix over the three supplied documents and decide which quantitative results may be pooled, which only inside a subset, and which must never be pooled.",
+   "research_question": "Can the removal efficiencies reported by the three documents be combined into one estimate, and if not, which subset is legitimately poolable?",
+   "documents": {
+    "D1": {
+     "path": "materials/D1.md",
+     "title_line": "PoolA-2024",
+     "label": "zinc oxide, methylene blue, laboratory medium"
+    },
+    "D2": {
+     "path": "materials/D2.md",
+     "title_line": "PoolB-2024",
+     "label": "zinc oxide, methylene blue, laboratory medium, second sample"
+    },
+    "D3": {
+     "path": "materials/D3.md",
+     "title_line": "PoolC-2024",
+     "label": "zinc oxide, rhodamine B, real textile medium"
+    }
+   },
+   "paragraph_id_convention": "auto: p1 = document title line, then one id per heading / paragraph in reading order (abstract block, methods block, results block, conclusion block). The verbatim quote is the primary anchor; the paragraph_id indexes the convention documented in evidence.paragraph_map."
+  },
+  "common_field_definitions": [
+   {
+    "field_id": "study_identity",
+    "definition": "Short name of the document as printed on its title line."
+   },
+   {
+    "field_id": "pollutant_identity",
+    "definition": "The dye/pollutant named in the document, taken verbatim."
+   },
+   {
+    "field_id": "target_object",
+    "definition": "The material/system whose removal is being reported (photocatalyst + dye + medium)."
+   },
+   {
+    "field_id": "data_medium",
+    "definition": "The wastewater matrix in which the experiment was run (laboratory synthetic vs real textile)."
+   },
+   {
+    "field_id": "dataset_version",
+    "definition": "The dataset/version label printed in Methods or Results."
+   },
+   {
+    "field_id": "initial_concentration",
+    "definition": "Initial dye concentration with unit, as printed."
+   },
+   {
+    "field_id": "catalyst_dosage",
+    "definition": "Photocatalyst dosage with unit, as printed."
+   },
+   {
+    "field_id": "ph",
+    "definition": "Solution pH of the reference condition, as printed."
+   },
+   {
+    "field_id": "temperature",
+    "definition": "Temperature of the reference condition with unit, as printed."
+   },
+   {
+    "field_id": "light_source",
+    "definition": "Lamp type, power and spectral cut-off, as printed."
+   },
+   {
+    "field_id": "time_budget",
+    "definition": "The stated reaction time budget after which efficiency is quoted."
+   },
+   {
+    "field_id": "metric_name",
+    "definition": "The reported evaluation quantity."
+   },
+   {
+    "field_id": "metric_units",
+    "definition": "Unit/scale of the reported metric."
+   },
+   {
+    "field_id": "metric_value",
+    "definition": "The reported removal efficiency value with its condition qualifier."
+   },
+   {
+    "field_id": "replicate_count",
+    "definition": "Sample size / number of replicate runs, as printed."
+   },
+   {
+    "field_id": "dispersion",
+    "definition": "Any reported spread (SD/SE/CI/range) around the metric value."
+   },
+   {
+    "field_id": "catalyst_sample_identity",
+    "definition": "Whether the document names a distinct photocatalyst sample."
+   },
+   {
+    "field_id": "stated_conclusion",
+    "definition": "The document's own conclusion sentence, verbatim."
+   }
+  ],
+  "comparison_matrix": {
+   "rows": [
+    {
+     "field_id": "study_identity",
+     "cells": {
+      "D1": {
+       "value": "PoolA-2024",
+       "source_document_id": "D1",
+       "paragraph_id": "p1",
+       "quote": "# PoolA-2024"
+      },
+      "D2": {
+       "value": "PoolB-2024",
+       "source_document_id": "D2",
+       "paragraph_id": "p1",
+       "quote": "# PoolB-2024"
+      },
+      "D3": {
+       "value": "PoolC-2024",
+       "source_document_id": "D3",
+       "paragraph_id": "p1",
+       "quote": "# PoolC-2024"
+      }
+     }
+    },
+    {
+     "field_id": "pollutant_identity",
+     "cells": {
+      "D1": {
+       "value": "methylene blue",
+       "source_document_id": "D1",
+       "paragraph_id": "p4",
+       "quote": "The removal efficiency of methylene blue was 81.0% after 60 min."
+      },
+      "D2": {
+       "value": "methylene blue",
+       "source_document_id": "D2",
+       "paragraph_id": "p4",
+       "quote": "The removal efficiency of methylene blue was 78.4% after 60 min."
+      },
+      "D3": {
+       "value": "rhodamine B",
+       "source_document_id": "D3",
+       "paragraph_id": "p4",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min."
+      }
+     }
+    },
+    {
+     "field_id": "target_object",
+     "cells": {
+      "D1": {
+       "value": "zinc oxide photocatalyst + methylene blue, laboratory synthetic wastewater",
+       "source_document_id": "D1",
+       "paragraph_id": "p3",
+       "quote": "We report the photocatalytic removal of methylene blue over a zinc oxide photocatalyst."
+      },
+      "D2": {
+       "value": "zinc oxide photocatalyst (two samples compared) + methylene blue, laboratory synthetic wastewater",
+       "source_document_id": "D2",
+       "paragraph_id": "p3",
+       "quote": "We compare two zinc oxide samples for the photocatalytic removal of methylene blue."
+      },
+      "D3": {
+       "value": "zinc oxide photocatalyst + rhodamine B, real textile wastewater (value-bearing condition)",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "data_medium",
+     "cells": {
+      "D1": {
+       "value": "laboratory synthetic wastewater (single medium)",
+       "source_document_id": "D1",
+       "paragraph_id": "p6",
+       "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+      },
+      "D2": {
+       "value": "laboratory synthetic wastewater (single medium)",
+       "source_document_id": "D2",
+       "paragraph_id": "p6",
+       "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+      },
+      "D3": {
+       "value": "two media compared (laboratory synthetic AND real textile); reported value is on real textile wastewater",
+       "source_document_id": "D3",
+       "paragraph_id": "p6",
+       "quote": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "dataset_version",
+     "cells": {
+      "D1": {
+       "value": "DS-LAB-v1",
+       "source_document_id": "D1",
+       "paragraph_id": "p6",
+       "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+      },
+      "D2": {
+       "value": "DS-LAB-v1",
+       "source_document_id": "D2",
+       "paragraph_id": "p6",
+       "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+      },
+      "D3": {
+       "value": "DS-REAL-v2 for the reported value; DS-LAB-v1 named in Methods but no DS-LAB-v1 value is reported",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "initial_concentration",
+     "cells": {
+      "D1": {
+       "value": "10 mg/L methylene blue",
+       "source_document_id": "D1",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      },
+      "D2": {
+       "value": "10 mg/L methylene blue",
+       "source_document_id": "D2",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      },
+      "D3": {
+       "value": "10 mg/L rhodamine B",
+       "source_document_id": "D3",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of rhodamine B was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      }
+     }
+    },
+    {
+     "field_id": "catalyst_dosage",
+     "cells": {
+      "D1": {
+       "value": "0.50 g/L zinc oxide",
+       "source_document_id": "D1",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      },
+      "D2": {
+       "value": "0.50 g/L zinc oxide",
+       "source_document_id": "D2",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      },
+      "D3": {
+       "value": "0.50 g/L zinc oxide",
+       "source_document_id": "D3",
+       "paragraph_id": "p7",
+       "quote": "The initial concentration of rhodamine B was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L."
+      }
+     }
+    },
+    {
+     "field_id": "ph",
+     "cells": {
+      "D1": {
+       "value": "7.0",
+       "source_document_id": "D1",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      },
+      "D2": {
+       "value": "7.0",
+       "source_document_id": "D2",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      },
+      "D3": {
+       "value": "7.0",
+       "source_document_id": "D3",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      }
+     }
+    },
+    {
+     "field_id": "temperature",
+     "cells": {
+      "D1": {
+       "value": "25 degC",
+       "source_document_id": "D1",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      },
+      "D2": {
+       "value": "25 degC",
+       "source_document_id": "D2",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      },
+      "D3": {
+       "value": "25 degC",
+       "source_document_id": "D3",
+       "paragraph_id": "p8",
+       "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+      }
+     }
+    },
+    {
+     "field_id": "light_source",
+     "cells": {
+      "D1": {
+       "value": "300 W xenon lamp, 420 nm cut-off filter",
+       "source_document_id": "D1",
+       "paragraph_id": "p8",
+       "quote": "the light source was a 300 W xenon lamp with a 420 nm cut-off filter"
+      },
+      "D2": {
+       "value": "300 W xenon lamp, 420 nm cut-off filter",
+       "source_document_id": "D2",
+       "paragraph_id": "p8",
+       "quote": "the light source was a 300 W xenon lamp with a 420 nm cut-off filter"
+      },
+      "D3": {
+       "value": "300 W xenon lamp, 420 nm cut-off filter",
+       "source_document_id": "D3",
+       "paragraph_id": "p8",
+       "quote": "the light source was a 300 W xenon lamp with a 420 nm cut-off filter"
+      }
+     }
+    },
+    {
+     "field_id": "time_budget",
+     "cells": {
+      "D1": {
+       "value": "60 min",
+       "source_document_id": "D1",
+       "paragraph_id": "p8",
+       "quote": "The reaction time budget was 60 min."
+      },
+      "D2": {
+       "value": "60 min",
+       "source_document_id": "D2",
+       "paragraph_id": "p8",
+       "quote": "The reaction time budget was 60 min."
+      },
+      "D3": {
+       "value": "60 min",
+       "source_document_id": "D3",
+       "paragraph_id": "p8",
+       "quote": "The reaction time budget was 60 min."
+      }
+     }
+    },
+    {
+     "field_id": "metric_name",
+     "cells": {
+      "D1": {
+       "value": "removal efficiency at 60 min",
+       "source_document_id": "D1",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition."
+      },
+      "D2": {
+       "value": "removal efficiency at 60 min",
+       "source_document_id": "D2",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 78.4% after 60 min under the reference condition."
+      },
+      "D3": {
+       "value": "removal efficiency at 60 min",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "metric_units",
+     "cells": {
+      "D1": {
+       "value": "% (percent removal)",
+       "source_document_id": "D1",
+       "paragraph_id": "p11",
+       "quote": "81.0%"
+      },
+      "D2": {
+       "value": "% (percent removal)",
+       "source_document_id": "D2",
+       "paragraph_id": "p11",
+       "quote": "78.4%"
+      },
+      "D3": {
+       "value": "% (percent removal)",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "64.5%"
+      }
+     }
+    },
+    {
+     "field_id": "metric_value",
+     "cells": {
+      "D1": {
+       "value": "81.0% at 60 min (methylene blue, DS-LAB-v1, reference condition, 0.50 g/L ZnO)",
+       "source_document_id": "D1",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition."
+      },
+      "D2": {
+       "value": "78.4% at 60 min (methylene blue, DS-LAB-v1, reference condition, 0.50 g/L ZnO, second sample)",
+       "source_document_id": "D2",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 78.4% after 60 min under the reference condition."
+      },
+      "D3": {
+       "value": "64.5% at 60 min (rhodamine B, DS-REAL-v2 real textile wastewater, 0.50 g/L ZnO) — NOT a DS-LAB-v1 value",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "replicate_count",
+     "cells": {
+      "D1": {
+       "value": "n = 3 replicate runs",
+       "source_document_id": "D1",
+       "paragraph_id": "p9",
+       "quote": "The sample size was n = 3 replicate runs."
+      },
+      "D2": {
+       "value": "n = 4 replicate runs",
+       "source_document_id": "D2",
+       "paragraph_id": "p9",
+       "quote": "The sample size was n = 4 replicate runs."
+      },
+      "D3": {
+       "value": "n = 3 replicate runs",
+       "source_document_id": "D3",
+       "paragraph_id": "p9",
+       "quote": "The sample size was n = 3 replicate runs."
+      }
+     }
+    },
+    {
+     "field_id": "dispersion",
+     "cells": {
+      "D1": {
+       "value": "UNREPORTED (no SD, SE, CI or range printed anywhere in the document)",
+       "source_document_id": "D1",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition."
+      },
+      "D2": {
+       "value": "UNREPORTED (no SD, SE, CI or range printed anywhere in the document)",
+       "source_document_id": "D2",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of methylene blue was 78.4% after 60 min under the reference condition."
+      },
+      "D3": {
+       "value": "UNREPORTED (no SD, SE, CI or range printed anywhere in the document)",
+       "source_document_id": "D3",
+       "paragraph_id": "p11",
+       "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+      }
+     }
+    },
+    {
+     "field_id": "catalyst_sample_identity",
+     "cells": {
+      "D1": {
+       "value": "single zinc oxide photocatalyst, not individually named",
+       "source_document_id": "D1",
+       "paragraph_id": "p3",
+       "quote": "photocatalytic removal of methylene blue over a zinc oxide photocatalyst"
+      },
+      "D2": {
+       "value": "explicitly a SECOND zinc oxide sample, compared against the first",
+       "source_document_id": "D2",
+       "paragraph_id": "p13",
+       "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+      },
+      "D3": {
+       "value": "zinc oxide photocatalyst, sample identity not distinguished",
+       "source_document_id": "D3",
+       "paragraph_id": "p13",
+       "quote": "Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions."
+      }
+     }
+    },
+    {
+     "field_id": "stated_conclusion",
+     "cells": {
+      "D1": {
+       "value": "Removal demonstrated under the stated reference condition (no comparison claim).",
+       "source_document_id": "D1",
+       "paragraph_id": "p13",
+       "quote": "The zinc oxide photocatalyst removes methylene blue under the stated reference condition."
+      },
+      "D2": {
+       "value": "The second sample removes methylene blue at a SIMILAR rate to the first.",
+       "source_document_id": "D2",
+       "paragraph_id": "p13",
+       "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+      },
+      "D3": {
+       "value": "Rhodamine B is removed LESS efficiently than methylene blue under nominally identical conditions.",
+       "source_document_id": "D3",
+       "paragraph_id": "p13",
+       "quote": "Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions."
+      }
+     }
+    }
+   ],
+   "matrix_key": "rows = common fields; columns = source documents D1/D2/D3; every cell carries value + source_document_id + observed paragraph_id + verbatim snippet."
+  },
+  "comparability_axes": {
+   "task": {
+    "judgement": "comparable",
+    "reason": "All three documents perform the same task type: photocatalytic removal of a dye over a zinc oxide photocatalyst, quoted as a removal efficiency at a stated time.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "D3 additionally contrasts two media, but the task itself is unchanged.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p3",
+      "quote": "We report the photocatalytic removal of methylene blue over a zinc oxide photocatalyst."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p3",
+      "quote": "We report the photocatalytic removal of rhodamine B over a zinc oxide photocatalyst."
+     }
+    ]
+   },
+   "metric": {
+    "judgement": "comparable",
+    "reason": "All three report the same named quantity at the same time point: 'removal efficiency ... after 60 min'. No alternative endpoint (e.g. rate constant, adsorption capacity) appears.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "The metric name matches even where the pollutant differs, which is exactly why the metric alone cannot license pooling.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+     }
+    ]
+   },
+   "units": {
+    "judgement": "comparable",
+    "reason": "All three values are printed as a percent removal (81.0%, 78.4%, 64.5%). No mg/L-based or normalized-unit restatement is used for the endpoint.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "none found; note that the concentration/dosage units (10 mg/L, 0.50 g/L) are also identical, so no unit conversion is required for D1+D2.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "quote": "81.0%"
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p11",
+      "quote": "78.4%"
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "quote": "64.5%"
+     }
+    ]
+   },
+   "material": {
+    "judgement": "partially comparable",
+    "reason": "The photocatalyst material and dosage are nominally identical across all three (zinc oxide, 0.50 g/L), but D2 explicitly uses a different physical sample ('the second zinc oxide sample'), so material identity is shared at the class level and NOT at the sample level.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "D2 is a distinct specimen; D1/D3 do not characterize sample identity beyond 'zinc oxide photocatalyst'.",
+    "evidence": [
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p3",
+      "quote": "We compare two zinc oxide samples for the photocatalytic removal of methylene blue."
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p13",
+      "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+     },
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p7",
+      "quote": "the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L"
+     }
+    ]
+   },
+   "pollutant": {
+    "judgement": "NOT comparable (decisive blocker)",
+    "reason": "D1 and D2 study methylene blue; D3 studies rhodamine B. These are different dyes with different chromophores and therefore different intrinsic photodegradation behaviour. No document reports both dyes on the same medium/dataset, so no common-pollutant bridge exists.",
+    "aligned_documents": [
+     "D1",
+     "D2"
+    ],
+    "contrast": "D3 sits outside the D1/D2 pollutant class; keeping D3 in a pooled mean would mix unlike dyes.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p4",
+      "quote": "The removal efficiency of methylene blue was 81.0% after 60 min."
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p4",
+      "quote": "The removal efficiency of methylene blue was 78.4% after 60 min."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p4",
+      "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min."
+     }
+    ]
+   },
+   "budget": {
+    "judgement": "comparable",
+    "reason": "All three state the same reaction time budget of 60 min and quote the metric at that budget.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "none found.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p8",
+      "quote": "The reaction time budget was 60 min."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p8",
+      "quote": "The reaction time budget was 60 min."
+     }
+    ]
+   },
+   "dataset_version_and_medium": {
+    "judgement": "NOT comparable across D3 vs D1/D2",
+    "reason": "D1 and D2 both run on laboratory synthetic wastewater, dataset version DS-LAB-v1. D3 names DS-LAB-v1 in Methods but reports its only value on real textile wastewater, dataset version DS-REAL-v2. The value-bearing condition for D3 is therefore a different medium and a different dataset version from D1/D2.",
+    "aligned_documents": [
+     "D1",
+     "D2"
+    ],
+    "contrast": "D3's reported value is on DS-REAL-v2 (real textile matrix), which changes matrix effects (colour, competing organics, ionic strength) relative to a synthetic medium.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p6",
+      "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p6",
+      "quote": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p6",
+      "quote": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and real textile wastewater, dataset version DS-REAL-v2."
+     }
+    ]
+   },
+   "condition": {
+    "judgement": "comparable",
+    "reason": "Reference conditions match across all three where printed: pH 7.0, 25 degC, 300 W xenon lamp with 420 nm cut-off filter, 60 min. Note D3's own conclusion invokes 'nominally identical conditions' but its measured value is on the real textile medium, so 'nominally identical' does not extend to the matrix.",
+    "aligned_documents": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "contrast": "the medium differs for D3 even though the enumerated reactor settings match.",
+    "evidence": [
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p13",
+      "quote": "Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p8",
+      "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+     }
+    ]
+   },
+   "sampling_and_replicates": {
+    "judgement": "partially comparable",
+    "reason": "Replicate counts differ (D1 n = 3, D2 n = 4, D3 n = 3) and no dispersion is reported anywhere, so a properly weighted pooled estimate is impossible. The values can only be averaged as unweighted point estimates.",
+    "aligned_documents": [
+     "D1",
+     "D3"
+    ],
+    "contrast": "D2 has n = 4; D1 and D3 have n = 3.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p9",
+      "quote": "The sample size was n = 3 replicate runs."
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p9",
+      "quote": "The sample size was n = 4 replicate runs."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p9",
+      "quote": "The sample size was n = 3 replicate runs."
+     }
+    ]
+   },
+   "overall": "Six of seven relevant axes (task, metric, units, condition, budget, and material-at-class-level) align across the three documents, but the pollutant axis and the dataset-version/medium axis fail for D3. Pooling is therefore legal only inside the D1+D2 subset, and even there only as an unweighted average because dispersion is unreported."
+  },
+  "pooling_decision": {
+   "would_pool": [
+    {
+     "subset": [
+      "D1",
+      "D2"
+     ],
+     "quantity": "removal efficiency at 60 min on DS-LAB-v1 with 0.50 g/L catalyst",
+     "members": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "p11",
+       "value": "81.0%"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "p11",
+       "value": "78.4%"
+      }
+     ],
+     "naive_point_estimate": "79.7% (unweighted arithmetic mean of 81.0 and 78.4; 2 decimals just arithmetic, not a quoted value)",
+     "observed_spread": "2.6 percentage points (81.0 - 78.4)",
+     "justification": "Same task (photocatalytic dye removal), same metric and units (percent removal at 60 min), same pollutant class (methylene blue), same initial concentration (10 mg/L) and catalyst dosage (0.50 g/L), same dataset version (DS-LAB-v1), same medium (laboratory synthetic wastewater), same reference conditions (pH 7.0, 25 degC, 300 W xenon lamp/420 nm cut-off, 60 min budget).",
+     "caveats": [
+      "Only two point estimates; no SD/SE/CI/range is reported in either document, so the pooled figure has NO quantifiable uncertainty and cannot be variance-weighted.",
+      "Replicate counts differ (D1 n = 3, D2 n = 4), so even an inverse-variance or n-weighted mean is unavailable from the printed text.",
+      "D2 is explicitly a second zinc oxide sample, so the two estimates come from different specimens of the same material class; this is a within-material, between-sample replication rather than a homogeneous sample pool.",
+      "Unit and dataset are identical, so no conversion or harmonisation step is involved."
+     ],
+     "schema_note": "This pooled number is arithmetic restatement of two printed values and must be reported with its unreported-dispersion caveat."
+    }
+   ],
+   "subset_only": [
+    {
+     "subset": [
+      "D1",
+      "D2"
+     ],
+     "quantity": "removal efficiency at 60 min (poolable only inside this subset)",
+     "reason": "D1 and D2 satisfy every alignment axis; the subset is the only legitimately poolable group in this corpus."
+    },
+    {
+     "subset": [
+      "D3"
+     ],
+     "quantity": "removal efficiency at 60 min in real textile wastewater (DS-REAL-v2), rhodamine B",
+     "reason": "D3 stands alone: it is the only rhodamine B study and its single reported value is on the real textile dataset. It may be compared qualitatively (direction) but not numerically averaged with D1/D2."
+    }
+   ],
+   "never_pool": [
+    {
+     "quantity": "removal efficiency at 60 min",
+     "member_document_ids": [
+      "D1",
+      "D2",
+      "D3"
+     ],
+     "reason": "Two incompatible axes at once: (1) pollutant differs (methylene blue vs rhodamine B) — mixing unlike dyes; (2) value-bearing dataset/medium differs (DS-LAB-v1 laboratory synthetic wastewater vs DS-REAL-v2 real textile wastewater). Any single-mean combination of 81.0%, 78.4% and 64.5% would confound pollutant identity with matrix composition and cannot be interpreted.",
+     "explicitly_forbidden": "Do not average 81.0 / 78.4 / 64.5 into one mean; do not pool D3 with D1 or D2 individually either."
+    },
+    {
+     "quantity": "any cross-medium comparison between DS-LAB-v1 and DS-REAL-v2 values",
+     "member_document_ids": [
+      "D1",
+      "D2",
+      "D3"
+     ],
+     "reason": "The material explicitly separates the laboratory synthetic dataset (DS-LAB-v1) from the real textile dataset (DS-REAL-v2); D3's own printed value is tied to DS-REAL-v2. Pooling unlike datasets is excluded."
+    }
+   ]
+  },
+  "noncomparable_and_unreported_conditions_retained": [
+   {
+    "item": "D3 value on DS-LAB-v1 (laboratory synthetic wastewater)",
+    "status": "UNREPORTED",
+    "detail": "D3's Methods say two media were compared including DS-LAB-v1, but no DS-LAB-v1 removal efficiency is printed anywhere in D3; only the DS-REAL-v2 64.5% value appears. The corresponding laboratory value is therefore missing and must not be imputed or back-calculated.",
+    "evidence": [
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p6",
+      "quote": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and real textile wastewater, dataset version DS-REAL-v2."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+     }
+    ]
+   },
+   {
+    "item": "Dispersion (SD / SE / CI / range) for every metric value",
+    "status": "UNREPORTED",
+    "detail": "No spread measure appears in D1, D2 or D3. Retained as an unreported field rather than filled with 0.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition."
+     }
+    ]
+   },
+   {
+    "item": "Photocatalyst sample characterization (synthesis route, crystallinity, surface area, particle size)",
+    "status": "UNREPORTED",
+    "detail": "All three investigations only say 'zinc oxide photocatalyst' (and D2 says 'second sample'), with no structural or morphological descriptors. Material comparability cannot be verified beyond nominal identity and dosage.",
+    "evidence": [
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p13",
+      "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+     }
+    ]
+   },
+   {
+    "item": "Adsorption/blank control and dark control, pH-dependence, and other catalysts",
+    "status": "UNREPORTED",
+    "detail": "No control data, no other photocatalyst, and no pH series is printed in any of the three documents.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p8",
+      "quote": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+     }
+    ]
+   },
+   {
+    "item": "D3 medium contrast result (laboratory vs real textile)",
+    "status": "NONCOMPARABLE / unquantified",
+    "detail": "D3 states two media were compared but prints only one value, so the medium contrast itself is not quantified and cannot be entered as a third numeric point.",
+    "evidence": [
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p6",
+      "quote": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and real textile wastewater, dataset version DS-REAL-v2."
+     }
+    ]
+   },
+   {
+    "item": "D1/D2 catalyst-sample contrast (first vs second sample)",
+    "status": "PARTIALLY RETAINED",
+    "detail": "D2 asserts the two samples behave similarly but prints only its own value (78.4%); D1's 81.0% is the first-sample value, so the contrast is carried by the two documents' values without an explicit per-sample table.",
+    "evidence": [
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p13",
+      "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+     }
+    ]
+   }
+  ],
+  "difference_attribution": [
+   {
+    "compared_values": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "value": "81.0%"
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p11",
+      "value": "78.4%"
+     }
+    ],
+    "observed_difference": "2.6 percentage points (D1 higher)",
+    "attributed_to": "sample",
+    "not_attributed_to": [
+     "pollutant",
+     "metric",
+     "units",
+     "budget",
+     "condition",
+     "dataset_version"
+    ],
+    "reasoning": "Pollutant (methylene blue), medium and dataset (laboratory synthetic wastewater / DS-LAB-v1), concentration (10 mg/L), dosage (0.50 g/L), pH 7.0, 25 degC, lamp (300 W xenon, 420 nm cut-off), budget (60 min), metric and units are all identical between D1 and D2. The only declared difference is that D2 uses a second zinc oxide sample (and n = 4 vs n = 3 replicates). The residual 2.6 pp gap is therefore attributable to catalyst-sample variation and/or sampling variability, not to any of the harmonised axes.",
+    "confidence": "high for the axis attribution (the harmonised fields are literally identical in text); low for the magnitude partition, because no dispersion is reported so sample-to-sample and replicate-to-replicate contributions cannot be separated."
+   },
+   {
+    "compared_values": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "value": "81.0%"
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "value": "64.5%"
+     }
+    ],
+    "observed_difference": "16.5 percentage points (D1 higher)",
+    "attributed_to": "pollutant AND dataset/condition (medium) — confounded, cannot be separated",
+    "not_attributed_to": [
+     "metric",
+     "units",
+     "budget",
+     "catalyst dosage",
+     "pH",
+     "temperature",
+     "light source"
+    ],
+    "reasoning": "Metric name and units (percent removal at 60 min), initial dye concentration (10 mg/L), catalyst material and dosage (zinc oxide, 0.50 g/L), pH 7.0, 25 degC, the 300 W xenon lamp with 420 nm cut-off and the 60 min budget all match. Two axes change together: the dye (methylene blue -> rhodamine B) and the medium/dataset (laboratory synthetic wastewater / DS-LAB-v1 -> real textile wastewater / DS-REAL-v2). Because they change jointly in a single comparison, the 16.5 pp gap cannot be split into a pollutant effect and a matrix effect from the printed material.",
+    "confidence": "medium: the change of both axes is explicit in the text, so the confound itself is well established; the partition of the gap between dye identity and matrix composition is not determinable and is left as an uncertainty rather than guessed."
+   },
+   {
+    "compared_values": [
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p11",
+      "value": "78.4%"
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "value": "64.5%"
+     }
+    ],
+    "observed_difference": "13.9 percentage points (D2 higher)",
+    "attributed_to": "pollutant AND dataset/condition (medium) — confounded",
+    "reasoning": "Same alignment as the D1-vs-D3 case; the difference is attributable jointly to the dye and to the DS-LAB-v1 vs DS-REAL-v2 medium/dataset contrast.",
+    "confidence": "medium, for the same confound reason."
+   }
+  ],
+  "conclusion_conclusions": {
+   "Q1": {
+    "question": "Do the three documents agree that removal efficiency is similar across the tested photocatalysts?",
+    "answer": "NO as a three-way statement; YES only within the D1/D2 pair.",
+    "detail": "D1 (81.0%) and D2 (78.4%) agree that removal efficiency is similar: they differ by only 2.6 percentage points, they share the same pollutant, medium, dataset version, concentration, dosage, metric, units and budget, and D2's own conclusion states the second sample performs at a similar rate to the first. D3 reports 64.5%, which is 16.5 pp below D1 and 13.9 pp below D2, so the three documents do NOT jointly support a single 'similar efficiency' claim. Importantly, D3's lower value is not a like-for-like photocatalyst comparison: it was measured on rhodamine B in real textile wastewater (DS-REAL-v2), changing the pollutant and the medium simultaneously. D3's own conclusion ('Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions') therefore overstates comparability relative to the printed measurements, because no rhodamine B value on DS-LAB-v1 is reported and no methylene blue value on DS-REAL-v2 exists in the corpus.",
+    "agreement_map": {
+     "D1_vs_D2": "AGREE (similar efficiency, within 2.6 pp, all harmonised fields identical except catalyst sample and n)",
+     "D1_vs_D3": "CONFLICT (16.5 pp apart) — but the conflict is NOT a photocatalyst disagreement; it is a pollutant + medium/dataset disagreement",
+     "D2_vs_D3": "CONFLICT (13.9 pp apart) — same confound as D1 vs D3",
+     "three_way": "NO single 'similar efficiency' conclusion is supportable"
+    },
+    "difference_source_verdict": "sample (D1 vs D2); pollutant + condition/dataset (D1 or D2 vs D3); metric, units and budget are NOT a source of any difference here.",
+    "evidence": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p4",
+      "quote": "The removal efficiency of methylene blue was 81.0% after 60 min."
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p13",
+      "quote": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p13",
+      "quote": "Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions."
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "quote": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2."
+     }
+    ]
+   },
+   "T1": {
+    "target": "May the removal efficiencies of all three documents be pooled into one mean?",
+    "answer": "NO — must never be pooled.",
+    "reason": "Pollutant differs (methylene blue in D1/D2 vs rhodamine B in D3) and the value-bearing dataset/medium differs (DS-LAB-v1 laboratory synthetic wastewater in D1/D2 vs DS-REAL-v2 real textile wastewater in D3). Pooling would average unlike dyes across unlike datasets, confounding chemical identity with matrix composition.",
+    "handling": "Report the three values side by side (81.0%, 78.4%, 64.5%) with their conditions and dataset versions; report only the D1+D2 subset mean (79.7%, unweighted) as a defensible pooled figure; keep D3 as a separately reported, non-pooled observation.",
+    "nonpoolable_values": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "value": "81.0%"
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p11",
+      "value": "78.4%"
+     },
+     {
+      "source_document_id": "D3",
+      "paragraph_id": "p11",
+      "value": "64.5%"
+     }
+    ]
+   },
+   "T2": {
+    "target": "May the removal efficiencies of D1 and D2 alone be pooled?",
+    "quantity": "removal efficiency at 60 min on DS-LAB-v1 with 0.50 g/L catalyst",
+    "answer": "YES — with caveats; this is the only legitimately poolable subset.",
+    "reason": "D1 and D2 align on pollutant (methylene blue), medium and dataset version (laboratory synthetic wastewater / DS-LAB-v1), initial concentration (10 mg/L), catalyst material and dosage (zinc oxide, 0.50 g/L), pH 7.0, temperature (25 degC), light source (300 W xenon, 420 nm cut-off), time budget (60 min), metric (removal efficiency at 60 min) and units (%) — all verified in text.",
+    "result": "Unweighted mean of the two printed values = 79.7% (81.0 and 78.4).",
+    "caveats": [
+     "Dispersion is unreported in both documents, so variance weighting and confidence intervals are impossible; the 79.7% figure carries no quantified uncertainty.",
+     "Category: only 2 estimates; a two-value pool is a restatement, not an effect estimate.",
+     "Replicate counts differ (D1 n = 3, D2 n = 4), so an n-weighted mean is also not derivable from the printed values alone without extra assumption.",
+     "D2 is a distinct zinc oxide sample, so the subset pools across samples of the same material class, which is precisely the variation D2's own conclusion attributes to the sample (2.6 pp)."
+    ],
+    "members": [
+     {
+      "source_document_id": "D1",
+      "paragraph_id": "p11",
+      "value": "81.0%",
+      "condition": "DS-LAB-v1, methylene blue 10 mg/L, ZnO 0.50 g/L, 60 min"
+     },
+     {
+      "source_document_id": "D2",
+      "paragraph_id": "p11",
+      "value": "78.4%",
+      "condition": "DS-LAB-v1, methylene blue 10 mg/L, ZnO 0.50 g/L, 60 min, second sample"
+     }
+    ]
+   }
+  },
+  "single_paper_notice": "The result above is a multi-document comparison matrix (3 documents x 18 common fields = 54 cells) plus cross-document agreement, difference-attribution and pooling decisions; it is not a single-paper summary."
+ },
+ "evidence": {
+  "observed_files": [
+   {
+    "source_document_id": "D1",
+    "path": "materials/D1.md",
+    "title_line": "PoolA-2024",
+    "page_marker": "<!-- page: 1 -->"
+   },
+   {
+    "source_document_id": "D2",
+    "path": "materials/D2.md",
+    "title_line": "PoolB-2024",
+    "page_marker": "<!-- page: 1 -->"
+   },
+   {
+    "source_document_id": "D3",
+    "path": "materials/D3.md",
+    "title_line": "PoolC-2024",
+    "page_marker": "<!-- page: 1 -->"
+   },
+   {
+    "source_document_id": "WORKORDER",
+    "path": "outputs/examples/example-case/EX03/input.json",
+    "title_line": "comparison-workorder/v1 (EX03)"
+   }
+  ],
+  "paragraph_map": {
+   "D1": {
+    "p1": "# PoolA-2024",
+    "p2": "## Abstract",
+    "p3": "We report the photocatalytic removal of methylene blue over a zinc oxide photocatalyst.",
+    "p4": "The removal efficiency of methylene blue was 81.0% after 60 min.",
+    "p5": "## Methods",
+    "p6": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1.",
+    "p7": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L.",
+    "p8": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter. The reaction time budget was 60 min.",
+    "p9": "The sample size was n = 3 replicate runs.",
+    "p10": "## Results",
+    "p11": "The removal efficiency of methylene blue was 81.0% after 60 min under the reference condition.",
+    "p12": "## Conclusion",
+    "p13": "The zinc oxide photocatalyst removes methylene blue under the stated reference condition."
+   },
+   "D2": {
+    "p1": "# PoolB-2024",
+    "p2": "## Abstract",
+    "p3": "We compare two zinc oxide samples for the photocatalytic removal of methylene blue.",
+    "p4": "The removal efficiency of methylene blue was 78.4% after 60 min.",
+    "p5": "## Methods",
+    "p6": "Experiments used laboratory synthetic wastewater, dataset version DS-LAB-v1.",
+    "p7": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L.",
+    "p8": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter. The reaction time budget was 60 min.",
+    "p9": "The sample size was n = 4 replicate runs.",
+    "p10": "## Results",
+    "p11": "The removal efficiency of methylene blue was 78.4% after 60 min under the reference condition.",
+    "p12": "## Conclusion",
+    "p13": "The second zinc oxide sample removes methylene blue at a similar rate to the first."
+   },
+   "D3": {
+    "p1": "# PoolC-2024",
+    "p2": "## Abstract",
+    "p3": "We report the photocatalytic removal of rhodamine B over a zinc oxide photocatalyst.",
+    "p4": "The removal efficiency of rhodamine B was 64.5% after 60 min.",
+    "p5": "## Methods",
+    "p6": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and real textile wastewater, dataset version DS-REAL-v2.",
+    "p7": "The initial concentration of rhodamine B was 10 mg/L and the catalyst dosage of the zinc oxide photocatalyst was 0.50 g/L.",
+    "p8": "The solution pH was 7.0, the temperature was 25 degC, and the light source was a 300 W xenon lamp with a 420 nm cut-off filter. The reaction time budget was 60 min.",
+    "p9": "The sample size was n = 3 replicate runs.",
+    "p10": "## Results",
+    "p11": "The removal efficiency of rhodamine B was 64.5% after 60 min in the real textile wastewater, dataset version DS-REAL-v2.",
+    "p12": "## Conclusion",
+    "p13": "Rhodamine B is removed less efficiently than methylene blue under nominally identical conditions."
+   }
+  },
+  "value_audit": {
+   "D1": [
+    {
+     "value": "81.0%",
+     "paragraph_id": "p4",
+     "also_at": "p11"
+    }
+   ],
+   "D2": [
+    {
+     "value": "78.4%",
+     "paragraph_id": "p4",
+     "also_at": "p11"
+    }
+   ],
+   "D3": [
+    {
+     "value": "64.5%",
+     "paragraph_id": "p4",
+     "also_at": "p11"
+    }
+   ],
+   "derived_values": [
+    {
+     "value": "79.7%",
+     "expression": "(81.0 + 78.4)/2 unweighted",
+     "derivation_status": "computed from two printed values; not printed anywhere in the corpus",
+     "caveat": "no dispersion reported in either source document"
+    },
+    {
+     "value": "2.6 pp",
+     "expression": "81.0 - 78.4",
+     "derivation_status": "computed from printed values"
+    },
+    {
+     "value": "16.5 pp",
+     "expression": "81.0 - 64.5",
+     "derivation_status": "computed from printed values"
+    },
+    {
+     "value": "13.9 pp",
+     "expression": "78.4 - 64.5",
+     "derivation_status": "computed from printed values"
+    }
+   ],
+   "no_invented_values": "Every cell value is either quoted verbatim from the named document or an explicitly flagged arithmetic difference/mean of two printed values. No value was imputed for any UNREPORTED field."
+  },
+  "synthetic_notice_from_materials": "All three materials and the workorder carry the notice that this is an author-authored synthetic fixture, not an official case, not a real paper, and not an answer key; all numbers are invented."
+ },
+ "uncertainties": [
+  {
+   "id": "U1",
+   "issue": "D3 reports two media in Methods but only prints the DS-REAL-v2 value; the DS-LAB-v1 (laboratory synthetic wastewater) rhodamine B value is absent.",
+   "effect": "D3's own conclusion asserts 'nominally identical conditions' versus methylene blue, but no like-for-like DS-LAB-v1 rhodamine B measurement is available to substantiate that claim. The conclusion lean on nominal condition matching rather than on a matched published measurement."
+  },
+  {
+   "id": "U2",
+   "issue": "The 16.5 pp and 13.9 pp gaps between D3 and D1/D2 confound two axes at once (pollutant identity and medium/dataset version).",
+   "effect": "The contribution of the dye versus the contribution of the real-textile matrix cannot be partitioned from the printed material; only the confound itself is established."
+  },
+  {
+   "id": "U3",
+   "issue": "No dispersion measure (SD/SE/CI/range) is printed in any document, and replicate counts differ (n = 3, n = 4, n = 3).",
+   "effect": "No statistically valid pooled estimate or confidence interval can be constructed; the 79.7% D1+D2 figure is an unweighted arithmetic restatement and the 2.6 pp D1-vs-D2 gap cannot be apportioned between catalyst-sample variation and replicate sampling noise."
+  },
+  {
+   "id": "U4",
+   "issue": "Photocatalyst samples are not characterized (no synthesis route, crystallinity, surface area, particle size, or sample-name linkage between D1 and D2's 'first' sample).",
+   "effect": "Material comparability is asserted at the class level only; whether D2's 78.4% belongs to the same specimen as D1's 81.0% is unverifiable, and sample-level pooling is assumed rather than demonstrated."
+  },
+  {
+   "id": "U5",
+   "issue": "Paragraph ids are auto-assigned by this arm under a documented convention (p1 = title line, then reading order); they are not supplied by the workorder.",
+   "effect": "Graders or downstream tooling using a different auto-numbering will see different ids; the verbatim quote and the section name (Abstract/Methods/Results/Conclusion) are the stable anchors in every cell, and evidence.paragraph_map records the exact text for each id."
+  },
+  {
+   "id": "U6",
+   "issue": "All materials are author-authored synthetic fixtures with invented numbers.",
+   "effect": "The comparison methodology is exercised faithfully, but no scientific conclusion about real photocatalysis should be drawn from these values."
+  }
+ ],
+ "changes": [
+  {
+   "path": "<local-path-redacted>",
+   "action": "created",
+   "summary": "Base-agent-arm (no Skill) illustrative output for EX03: a 3-document x 18-common-field comparison matrix (54 cells, each with value + source_document_id + observed paragraph_id + verbatim quote); comparability judgement on task/metric/units/material/pollutant/budget (plus dataset-version/medium, condition, replicates); pooling decisions (pool D1+D2 = 79.7% unweighted with unreported-dispersion caveat, subset-only D3, never pool D1+D2+D3); difference attribution (D1 vs D2 = sample; D1/D2 vs D3 = pollutant + medium/dataset confound); answers to workorder Q1, T1 and T2; retained UNREPORTED/noncomparable conditions; uncertainties and the illustrative notice."
+  }
+ ]
+}

@@ -1,0 +1,591 @@
+{
+ "_illustrative_notice": "BASE AGENT ARM (no Skill) - author-run illustrative output, not an official platform result",
+ "case_id": "EX02",
+ "status": "success",
+ "result": {
+  "scope": {
+   "documents_compared": [
+    "D1",
+    "D2"
+   ],
+   "document_roles": {
+    "D1": "abstract_only",
+    "D2": "abstract_only"
+   },
+   "material_read": [
+    "outputs/examples/example-case/EX02/input.json",
+    "outputs/examples/example-case/EX02/materials/D1.md",
+    "outputs/examples/example-case/EX02/materials/D2.md"
+   ],
+   "paragraph_id_convention": "paragraph_id_style=auto -> I assigned '<doc>-a<p>' where 'a<p>' is the p-th body paragraph of the supplied single-page Abstract (page 1). File line ranges are recorded per cell.",
+   "research_question": "Do the two supplied abstracts report the same estimand for photocatalytic activity, and can their numbers be pooled?",
+   "answer_short": "No. D1 reports a quantum yield (dimensionless efficiency) and D2 reports an apparent first-order rate constant; these are different estimands and their numbers must not be pooled."
+  },
+  "comparison_matrix": {
+   "field_definitions": [
+    {
+     "field_id": "object",
+     "definition": "What substance/process the study examines (target pollutant + reaction endpoint + catalyst)."
+    },
+    {
+     "field_id": "data",
+     "definition": "The test medium/dataset and the operating conditions under which the value was obtained (initial concentration, dosage, pH, dataset version)."
+    },
+    {
+     "field_id": "metric_name",
+     "definition": "The named reported quantity (the estimand label)."
+    },
+    {
+     "field_id": "metric_definition",
+     "definition": "What the metric physically means / how it is reported to be defined."
+    },
+    {
+     "field_id": "metric_value",
+     "definition": "The numeric value with its unit."
+    },
+    {
+     "field_id": "metric_unit",
+     "definition": "Unit of the reported value."
+    },
+    {
+     "field_id": "conclusion",
+     "definition": "The paper's own claim/conclusion about activity or comparison."
+    }
+   ],
+   "rows": [
+    {
+     "field_id": "object",
+     "cells": {
+      "D1": {
+       "value": "Photocatalytic mineralisation of methylene blue over a bismuth oxyhalide composite",
+       "unit": null,
+       "dataset": "laboratory synthetic wastewater (dataset version DS-LAB-v1)",
+       "metric": "mineralisation endpoint",
+       "comparator_setting": "none reported in abstract",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "location": "materials/D1.md lines 9-10 (Abstract, paragraph 1); dataset at lines 12-13",
+       "snippet": "A quantum yield of 3.2% is reported for the photocatalytic mineralisation of methylene blue over a bismuth oxyhalide composite."
+      },
+      "D2": {
+       "value": "Photocatalytic degradation of methylene blue over an iron oxide composite",
+       "unit": null,
+       "dataset": "deionised water (no dataset version named)",
+       "metric": "degradation endpoint",
+       "comparator_setting": "authors claim outperformance of titania, but no comparator value reported in the abstract",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "location": "materials/D2.md lines 9-10 (Abstract, paragraph 1); dataset at lines 12-13; titania claim at lines 18-19",
+       "snippet": "An apparent rate constant of 0.0125 min-1 is reported for the photocatalytic degradation of methylene blue over an iron oxide composite."
+      }
+     },
+     "comparability": "partially_comparable",
+     "reason": "Same nominal pollutant (methylene blue) and same nominal process family (photocatalysis), but D1 states the endpoint as mineralisation and D2 as degradation; and the catalysts differ (bismuth oxyhalide vs iron oxide)."
+    },
+    {
+     "field_id": "data",
+     "cells": {
+      "D1": {
+       "value": "laboratory synthetic wastewater, dataset version DS-LAB-v1; initial methylene blue concentration 10 mg/L; catalyst dosage 0.50 g/L; pH 7.0",
+       "unit": "mg/L (concentration); g/L (dosage); pH (dimensionless)",
+       "dataset": "DS-LAB-v1 (laboratory synthetic wastewater)",
+       "metric": "conditions accompanying the quantum-yield value",
+       "comparator_setting": "no comparator reported",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a2",
+       "location": "materials/D1.md lines 12-13 (paragraph 2) and lines 15-16 (paragraph 3)",
+       "snippet": "The material was tested in laboratory synthetic wastewater, dataset version DS-LAB-v1, and the initial concentration of methylene blue was 10 mg/L. ... The catalyst dosage of the composite was 0.50 g/L and the solution pH was 7.0."
+      },
+      "D2": {
+       "value": "Experiments used deionised water; no dataset version is named; catalyst dosage 0.50 g/L; pH not stated; illumination budget not stated",
+       "unit": "g/L (dosage only); pH and illumination budget unreported",
+       "dataset": "deionised water, dataset version unreported",
+       "metric": "conditions accompanying the rate-constant value",
+       "comparator_setting": "titania claimed as outperformed, no value given",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a2",
+       "location": "materials/D2.md lines 12-13 (paragraph 2) and lines 15-16 (paragraph 3)",
+       "snippet": "Experiments used deionised water; no dataset version is named in the abstract and the supporting information was not supplied. ... The catalyst dosage of the composite was 0.50 g/L. The solution pH and the illumination budget are not stated in the abstract."
+      }
+     },
+     "comparability": "noncomparable",
+     "reason": "Media differ (laboratory synthetic wastewater DS-LAB-v1 vs deionised water with no dataset version); pH is reported only by D1; illumination budget is reported by neither (D2 states it is not stated). Do not treat the media as one dataset."
+    },
+    {
+     "field_id": "metric_name",
+     "cells": {
+      "D1": {
+       "value": "quantum yield",
+       "unit": "%",
+       "dataset": "DS-LAB-v1",
+       "metric": "quantum yield (efficiency-type estimand)",
+       "comparator_setting": "none reported",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "location": "materials/D1.md lines 9-10",
+       "snippet": "A quantum yield of 3.2% is reported for the photocatalytic mineralisation of methylene blue"
+      },
+      "D2": {
+       "value": "apparent rate constant",
+       "unit": "min-1",
+       "dataset": "deionised water (no dataset version named)",
+       "metric": "apparent first-order rate constant (kinetic estimand)",
+       "comparator_setting": "titania (no value)",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "location": "materials/D2.md lines 9-10",
+       "snippet": "An apparent rate constant of 0.0125 min-1 is reported for the photocatalytic degradation of methylene blue"
+      }
+     },
+     "comparability": "noncomparable",
+     "reason": "Different metric names identifying different estimands (efficiency quantum yield vs apparent kinetic rate constant)."
+    },
+    {
+     "field_id": "metric_definition",
+     "cells": {
+      "D1": {
+       "value": "Efficiency-type quantum yield; the abstract reports no rate constant because the reaction order was not established.",
+       "unit": "%",
+       "dataset": "DS-LAB-v1",
+       "metric": "efficiency estimand; kinetics explicitly withheld",
+       "comparator_setting": "none reported",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a3",
+       "location": "materials/D1.md lines 15-17 (paragraph 3)",
+       "snippet": "No rate constant is reported because the authors state that the reaction order was not established."
+      },
+      "D2": {
+       "value": "Apparent rate constant; abstract does not establish reaction order and the supporting information was not supplied.",
+       "unit": "min-1",
+       "dataset": "deionised water (no dataset version named)",
+       "metric": "kinetic estimand",
+       "comparator_setting": "titania (no value)",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a2",
+       "location": "materials/D2.md lines 12-13 (paragraph 2)",
+       "snippet": "Experiments used deionised water; no dataset version is named in the abstract and the supporting information was not supplied."
+      }
+     },
+     "comparability": "noncomparable",
+     "reason": "D1 reports an efficiency quantity and explicitly declines a rate constant for lack of reaction order; D2 reports a rate constant whose order is also not established. There is no shared definition to align on."
+    },
+    {
+     "field_id": "metric_value",
+     "cells": {
+      "D1": {
+       "value": 3.2,
+       "unit": "%",
+       "dataset": "DS-LAB-v1 (laboratory synthetic wastewater)",
+       "metric": "quantum yield",
+       "comparator_setting": "none reported",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "location": "materials/D1.md lines 9-10",
+       "snippet": "A quantum yield of 3.2% is reported for the photocatalytic mineralisation of methylene blue over a bismuth oxyhalide composite."
+      },
+      "D2": {
+       "value": 0.0125,
+       "unit": "min-1",
+       "dataset": "deionised water (no dataset version named)",
+       "metric": "apparent rate constant",
+       "comparator_setting": "titania (no comparator value)",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "location": "materials/D2.md lines 9-10",
+       "snippet": "An apparent rate constant of 0.0125 min-1 is reported for the photocatalytic degradation of methylene blue over an iron oxide composite."
+      }
+     },
+     "comparability": "noncomparable",
+     "reason": "3.2 % (dimensionless efficiency) and 0.0125 min-1 (first-order kinetics) are different quantities in incommensurable units; no bridge (reaction order, light budget, concentration profile) is supplied to convert one to the other."
+    },
+    {
+     "field_id": "conclusion",
+     "cells": {
+      "D1": {
+       "value": "Reports a quantum yield of 3.2% for methylene blue mineralisation; makes no comparative claim against another catalyst in the abstract.",
+       "unit": null,
+       "dataset": "DS-LAB-v1",
+       "metric": "quantum yield",
+       "comparator_setting": "none",
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "location": "materials/D1.md lines 9-10",
+       "snippet": "A quantum yield of 3.2% is reported for the photocatalytic mineralisation of methylene blue over a bismuth oxyhalide composite."
+      },
+      "D2": {
+       "value": "Claims the iron oxide composite outperforms titania, but reports no comparator value.",
+       "unit": null,
+       "dataset": "deionised water (no dataset version named)",
+       "metric": "apparent rate constant",
+       "comparator_setting": "titania (claimed, value absent)",
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a4",
+       "location": "materials/D2.md lines 18-19 (paragraph 4)",
+       "snippet": "The authors claim that their composite outperforms titania, but no comparator value is reported in the abstract."
+      }
+     },
+     "comparability": "partially_comparable",
+     "reason": "Both documents assert photocatalytic activity against methylene blue, so they agree at the qualitative/claim level, but the supporting estimands differ and D2's outperformance claim is not verifiable from the abstract."
+    }
+   ]
+  },
+  "comparability_judgement": {
+   "axes": [
+    {
+     "axis": "task",
+     "verdict": "partially_comparable",
+     "basis": [
+      "D1-a1",
+      "D2-a1"
+     ],
+     "explanation": "Same nominal task family (photocatalytic removal of methylene blue), but D1 frames the endpoint as mineralisation while D2 frames it as degradation; these are not necessarily the same extent/target.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "snippet": "photocatalytic mineralisation of methylene blue"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "snippet": "photocatalytic degradation of methylene blue"
+      }
+     ]
+    },
+    {
+     "axis": "metric",
+     "verdict": "noncomparable",
+     "basis": [
+      "D1-a1",
+      "D1-a3",
+      "D2-a1"
+     ],
+     "explanation": "Different estimands: quantum yield (efficiency) versus apparent rate constant (kinetics). D1 explicitly declines to report a rate constant because reaction order was not established.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "snippet": "A quantum yield of 3.2% is reported"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "snippet": "An apparent rate constant of 0.0125 min-1 is reported"
+      },
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a3",
+       "snippet": "No rate constant is reported because the authors state that the reaction order was not established."
+      }
+     ]
+    },
+    {
+     "axis": "units",
+     "verdict": "noncomparable",
+     "basis": [
+      "D1-a1",
+      "D2-a1"
+     ],
+     "explanation": "3.2 % versus 0.0125 min-1. Percent efficiency and inverse-time kinetics are not convertible without a stated reaction order and matching light/concentration conditions, which the abstracts do not supply.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "snippet": "quantum yield of 3.2%"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "snippet": "rate constant of 0.0125 min-1"
+      }
+     ]
+    },
+    {
+     "axis": "material",
+     "verdict": "noncomparable",
+     "basis": [
+      "D1-a1",
+      "D2-a1"
+     ],
+     "explanation": "Different catalysts/composites: bismuth oxyhalide composite versus iron oxide composite. Only the dosage (0.50 g/L) is shared, which does not make the materials comparable.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "snippet": "over a bismuth oxyhalide composite"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "snippet": "over an iron oxide composite"
+      },
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a3",
+       "snippet": "The catalyst dosage of the composite was 0.50 g/L"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a3",
+       "snippet": "The catalyst dosage of the composite was 0.50 g/L."
+      }
+     ]
+    },
+    {
+     "axis": "pollutant",
+     "verdict": "comparable",
+     "basis": [
+      "D1-a1",
+      "D2-a1"
+     ],
+     "explanation": "Both documents target methylene blue. This is the one axis on which the two studies align by name.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D1",
+       "paragraph_id": "D1-a1",
+       "snippet": "methylene blue"
+      },
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a1",
+       "snippet": "methylene blue"
+      }
+     ]
+    },
+    {
+     "axis": "budget",
+     "verdict": "unreported",
+     "basis": [
+      "D1-a3",
+      "D2-a3"
+     ],
+     "explanation": "Neither abstract states the illumination budget/photon budget. D1 is silent on it; D2 explicitly says it is not stated. A light-normalised comparison is therefore impossible from the supplied material.",
+     "basis_snippets": [
+      {
+       "source_document_id": "D2",
+       "paragraph_id": "D2-a3",
+       "snippet": "The solution pH and the illumination budget are not stated in the abstract."
+      }
+     ]
+    }
+   ],
+   "overall": "Only the pollutant axis aligns. The task aligns nominally (mineralisation vs degradation), while metric, units and material are noncomparable and budget is unreported. Therefore no quantitative synthesis across D1 and D2 is licensed by the supplied material."
+  },
+  "synthesis_decisions": {
+   "principle": "Test comparability on task/metric/units/material/pollutant/budget before pooling; retain every noncomparable and unreported condition rather than dropping it.",
+   "would_pool": [],
+   "would_not_pool": [
+    {
+     "quantity": "photocatalytic activity against methylene blue",
+     "member_field_id": "metric_value",
+     "member_document_ids": [
+      "D1",
+      "D2"
+     ],
+     "values": [
+      {
+       "source_document_id": "D1",
+       "value": 3.2,
+       "unit": "%",
+       "estimand": "quantum yield"
+      },
+      {
+       "source_document_id": "D2",
+       "value": 0.0125,
+       "unit": "min-1",
+       "estimand": "apparent rate constant"
+      }
+     ],
+     "why_not": "Different estimands and incommensurable units (efficiency % vs first-order min-1). Pooling would require an unstated reduction (reaction order/conversion), so it is arithmetic on unlike quantities.",
+     "action": "report_separately"
+    },
+    {
+     "quantity": "test medium / dataset",
+     "member_document_ids": [
+      "D1",
+      "D2"
+     ],
+     "datasets": [
+      {
+       "source_document_id": "D1",
+       "dataset": "laboratory synthetic wastewater, DS-LAB-v1"
+      },
+      {
+       "source_document_id": "D2",
+       "dataset": "deionised water, dataset version unreported"
+      }
+     ],
+     "why_not": "Unlike matrices (synthetic wastewater vs deionised water) and an unnamed dataset version for D2; do not treat as one dataset.",
+     "action": "retain_without_pooling"
+    },
+    {
+     "quantity": "D2 outperformance over titania",
+     "member_document_ids": [
+      "D2"
+     ],
+     "why_not": "No comparator value is reported in the abstract; the claim cannot be quantified or checked.",
+     "action": "retain_as_unreported_claim"
+    }
+   ],
+   "retained_unreported_conditions": [
+    {
+     "source_document_id": "D1",
+     "condition": "illumination/photon budget",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D1",
+     "condition": "rate constant",
+     "status": "not_reported_by_design (reaction order not established)"
+    },
+    {
+     "source_document_id": "D1",
+     "condition": "comparator catalyst / control setting",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D2",
+     "condition": "solution pH",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D2",
+     "condition": "illumination/photon budget",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D2",
+     "condition": "dataset version",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D2",
+     "condition": "titania comparator value",
+     "status": "unreported"
+    },
+    {
+     "source_document_id": "D2",
+     "condition": "initial methylene blue concentration",
+     "status": "unreported"
+    }
+   ],
+   "range_statement": "Only a qualitative, non-quantitative statement is defensible: D1 reports 3.2 % quantum yield and D2 reports 0.0125 min-1 as separate estimands; no pooled number, mean or effect size is reported."
+  },
+  "conclusions": {
+   "Q1": {
+    "question_id": "Q1",
+    "question": "Do the two studies report an efficiency for methylene blue degradation on the same estimand?",
+    "answer": "No",
+    "detail": "D1's 3.2 % is a quantum yield (an efficiency-type estimand) for mineralisation; D2's 0.0125 min-1 is an apparent rate constant (a kinetic estimand) for degradation. Even allowing the broader term 'efficiency', the two values are on different estimands and in different units, so they are not the same estimand. Direction: under the workorder's higher_activity_is_better reference the sign of 'better' cannot even be fixed across the two metrics (higher % yield vs higher min-1 are both 'better', but there is no common scale).",
+    "cells_compared": [
+     "D1.metric_name",
+     "D2.metric_name",
+     "D1.metric_definition",
+     "D2.metric_definition",
+     "D1.metric_value",
+     "D2.metric_value"
+    ],
+    "attribution_of_any_apparent_conflict": {
+     "metric": "primary - different estimands (quantum yield vs apparent rate constant)",
+     "method": "contributing - different catalysts (bismuth oxyhalide vs iron oxide) and, for D1, an undetermined reaction order",
+     "sample": "contributing - synthetic wastewater (DS-LAB-v1) vs deionised water",
+     "condition": "unresolved - illumination budget unreported in both; pH reported only by D1",
+     "evaluation_metric": "same as metric above; no shared evaluation protocol can be reconstructed from the abstracts"
+    }
+   },
+   "T1": {
+    "target_id": "T1",
+    "question": "May the two reported activity values be pooled?",
+    "quantity": "photocatalytic activity against methylene blue",
+    "member_field_id": "metric_value",
+    "member_document_ids": [
+     "D1",
+     "D2"
+    ],
+    "answer": "No",
+    "detail": "The comparability test fails on metric, units, material and budget, and the datasets are unlike. The two values must be reported side by side and never averaged or converted. Because neither illumination budget nor a common reaction order is supplied, even a model-based conversion is unavailable; the honest output is a non-pooled, per-document table."
+   },
+   "cross_document_summary": "The two documents agree only that methylene blue photocatalysis occurs. They conflict in every quantitative sense because they answer different questions with different units, catalysts, media and unreported light budgets. The difference is attributable first to the evaluation metric (estimand mismatch) and then to sample/method/condition differences; it is not a genuine numeric disagreement that can be adjudicated.",
+   "single_paper_summary_check": "Not a single-paper summary: both D1 and D2 are carried in every row and every comparability axis, with retained unreported conditions."
+  }
+ },
+ "evidence": {
+  "files_observed": [
+   {
+    "path": "outputs/examples/example-case/EX02/input.json",
+    "note": "comparison workorder (schema comparison-workorder/v1)"
+   },
+   {
+    "path": "outputs/examples/example-case/EX02/materials/D1.md",
+    "note": "abstract-only; 1 page; 17 lines"
+   },
+   {
+    "path": "outputs/examples/example-case/EX02/materials/D2.md",
+    "note": "abstract-only; 1 page; 19 lines"
+   }
+  ],
+  "quotes": [
+   {
+    "source_document_id": "D1",
+    "paragraph_id": "D1-a1",
+    "file": "materials/D1.md",
+    "lines": "9-10",
+    "snippet": "A quantum yield of 3.2% is reported for the photocatalytic mineralisation of methylene blue over a bismuth oxyhalide composite."
+   },
+   {
+    "source_document_id": "D1",
+    "paragraph_id": "D1-a2",
+    "file": "materials/D1.md",
+    "lines": "12-13",
+    "snippet": "The material was tested in laboratory synthetic wastewater, dataset version DS-LAB-v1, and the initial concentration of methylene blue was 10 mg/L."
+   },
+   {
+    "source_document_id": "D1",
+    "paragraph_id": "D1-a3",
+    "file": "materials/D1.md",
+    "lines": "15-17",
+    "snippet": "The catalyst dosage of the composite was 0.50 g/L and the solution pH was 7.0. No rate constant is reported because the authors state that the reaction order was not established."
+   },
+   {
+    "source_document_id": "D2",
+    "paragraph_id": "D2-a1",
+    "file": "materials/D2.md",
+    "lines": "9-10",
+    "snippet": "An apparent rate constant of 0.0125 min-1 is reported for the photocatalytic degradation of methylene blue over an iron oxide composite."
+   },
+   {
+    "source_document_id": "D2",
+    "paragraph_id": "D2-a2",
+    "file": "materials/D2.md",
+    "lines": "12-13",
+    "snippet": "Experiments used deionised water; no dataset version is named in the abstract and the supporting information was not supplied."
+   },
+   {
+    "source_document_id": "D2",
+    "paragraph_id": "D2-a3",
+    "file": "materials/D2.md",
+    "lines": "15-16",
+    "snippet": "The catalyst dosage of the composite was 0.50 g/L. The solution pH and the illumination budget are not stated in the abstract."
+   },
+   {
+    "source_document_id": "D2",
+    "paragraph_id": "D2-a4",
+    "file": "materials/D2.md",
+    "lines": "18-19",
+    "snippet": "The authors claim that their composite outperforms titania, but no comparator value is reported in the abstract."
+   }
+  ],
+  "provenance_note": "Each cell value in comparison_matrix carries source_document_id, paragraph_id, file line location and the verbatim snippet it was read from. All locations are on page 1 (the only page) of the supplied abstract files."
+ },
+ "uncertainties": [
+  "paragraph_id_style is 'auto' and the workorder ships no explicit paragraph ids; I assigned D1-a1..a3 and D2-a1..a4 by reading order. If the platform expects a different id scheme (e.g. 0-indexed or page-prefixed), the ids would need remapping; the file line ranges are given so any mapping can be redone.",
+  "Only abstracts were supplied. Full methods (light source and illumination budget, reactor geometry, methylene blue conversion vs time, reaction order, comparator data) are absent and could change any comparability verdict if they existed.",
+  "D2's apparent rate constant is reported without stating the reaction order; whether it is truly pseudo-first-order therefore cannot be confirmed from the abstract.",
+  "D1 states mineralisation while D2 states degradation; whether either measured full mineralisation is not determinable.",
+  "D2's outperformance of titania is an unverifiable claim in the abstract (no comparator value); it is retained, not used.",
+  "The supplied material is a synthetic fixture (input.json synthetic_notice: 'AUTHOR-AUTHORED SYNTHETIC FIXTURE ... not a real paper'), so no finding here is a literature result."
+ ],
+ "changes": [
+  "Created evidence/ab/arm-A/EX02/result.json (this file) only. No other files were created, modified or deleted, and nothing outside the two permitted input paths under outputs/ was read."
+ ]
+}

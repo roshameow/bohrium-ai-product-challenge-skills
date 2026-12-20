@@ -1,0 +1,1451 @@
+{
+ "_illustrative_notice": "BASE AGENT ARM (no Skill) - author-run illustrative output, not an official platform result",
+ "_fixture_notice": "All three supplied documents declare themselves SYNTHETIC FIXTUREs ('All numbers are invented'). They are treated as the supplied corpus, not as real papers.",
+ "case_id": "EX01",
+ "status": "success",
+ "result": {
+  "research_question": "Do the three supplied documents support a single pooled estimate of the photocatalytic removal of methylene blue under their stated reference conditions?",
+  "answer_summary": "No single pooled estimate is supported. The three documents study the same pollutant (methylene blue) by the same process class (heterogeneous photocatalysis) and nominally share one metric (percent removal efficiency) and one time unit (min), but they differ in catalyst material, catalyst loading, initial concentration, pH, temperature, medium/dataset version, sampled medium and reaction-time budget, and D3 reports no light source at all. In addition the corpus contains two value-integrity defects that would corrupt any average: D1 reports 92.4% in its Abstract and Results but restates the same quantity as 93.4% in its Discussion, and D3 restates 0.50 g/L as '(5000 mg/L)' although 0.50 g/L equals 500 mg/L. The defensible quantitative statement is a set of condition-labelled values with no mean.",
+  "paragraph_id_scheme": "Paragraph ids were derived by this arm from blank-line-separated text blocks, counted top-to-bottom from the first block after the page marker (headings included as blocks). Format '<DOC>-p<n>'. Every cell also carries the observed line range so the id can be re-derived. This scheme is arm-derived, not supplied.",
+  "paragraph_index_observed": {
+   "D1": {
+    "file": "materials/D1.md",
+    "lines": 67,
+    "blocks": [
+     "D1-p1 L2 title",
+     "D1-p2 L4-5 notice",
+     "D1-p3 L7 Abstract heading",
+     "D1-p4 L9-11 abstract para",
+     "D1-p5 L13-15 abstract para",
+     "D1-p6 L17 Methods heading",
+     "D1-p7 L19-20 medium/DS-LAB-v1",
+     "D1-p8 L22-23 concentration/dosage",
+     "D1-p9 L25-26 dark adsorption/lamp",
+     "D1-p10 L28-29 pH/temperature",
+     "D1-p11 L31-32 sample size/CV",
+     "D1-p12 L34 Results heading",
+     "D1-p13 L36-37 efficiency/TOC",
+     "D1-p14 L39-40 rate constant",
+     "D1-p15 L42-43 regression method",
+     "D1-p16 L45 Discussion heading",
+     "D1-p17 L47-48 mechanism claim",
+     "D1-p18 L50-51 restated efficiency 93.4%",
+     "D1-p19 L53-54 no other dye tested",
+     "D1-p20 L56 Limitations heading",
+     "D1-p21 L58-59 deionised water only",
+     "D1-p22 L61-62 light spectrum",
+     "D1-p23 L64 Conclusion heading",
+     "D1-p24 L66-67 conclusion"
+    ]
+   },
+   "D2": {
+    "file": "materials/D2.md",
+    "lines": 62,
+    "blocks": [
+     "D2-p1 L2 title",
+     "D2-p2 L4-5 notice",
+     "D2-p3 L7 Abstract heading",
+     "D2-p4 L9-11 abstract para",
+     "D2-p5 L13-15 abstract para",
+     "D2-p6 L17 Methods heading",
+     "D2-p7 L19-20 medium/DS-LAB-v1",
+     "D2-p8 L22-24 concentration/dosage/unit factor",
+     "D2-p9 L26-27 pH/temperature",
+     "D2-p10 L29-30 lamp",
+     "D2-p11 L32-33 sample size/fit window",
+     "D2-p12 L35 Results heading",
+     "D2-p13 L37-38 rate constant/half-life",
+     "D2-p14 L40-41 dosage series",
+     "D2-p15 L43-44 TOC vs color removal",
+     "D2-p16 L46 Discussion heading",
+     "D2-p17 L48-49 mechanism/transferability",
+     "D2-p18 L51-52 quantum yield not measured",
+     "D2-p19 L54 Limitations heading",
+     "D2-p20 L56-57 geometry/nominal lamp power",
+     "D2-p21 L59 Conclusion heading",
+     "D2-p22 L61-62 conclusion"
+    ]
+   },
+   "D3": {
+    "file": "materials/D3.md",
+    "lines": 56,
+    "blocks": [
+     "D3-p1 L2 title",
+     "D3-p2 L4-5 notice",
+     "D3-p3 L7 Abstract heading",
+     "D3-p4 L9-10 abstract para",
+     "D3-p5 L12-13 abstract values",
+     "D3-p6 L15 Methods heading",
+     "D3-p7 L17-18 two media/dataset versions",
+     "D3-p8 L20-21 concentration/dosage",
+     "D3-p9 L23-25 pH/temperature/time budget",
+     "D3-p10 L27-28 sample size",
+     "D3-p11 L30 Results heading",
+     "D3-p12 L32-33 removal efficiencies",
+     "D3-p13 L35-36 TOC",
+     "D3-p14 L38 Discussion heading",
+     "D3-p15 L40-41 matrix vs catalyst",
+     "D3-p16 L43-44 time budget caveat",
+     "D3-p17 L46 Limitations heading",
+     "D3-p18 L48-49 effluent variability",
+     "D3-p19 L51 absorbance/turbidity bias",
+     "D3-p20 L53 Conclusion heading",
+     "D3-p21 L55-56 conclusion"
+    ]
+   }
+  },
+  "common_fields": [
+   {
+    "field_id": "pollutant",
+    "description": "Target pollutant species under study",
+    "unit": null
+   },
+   {
+    "field_id": "pollutant_initial_concentration",
+    "description": "Initial concentration of the target pollutant",
+    "unit": "mg/L (D2 originally ppm; D2 and D3 also print mg/L restatements)"
+   },
+   {
+    "field_id": "photocatalyst_material",
+    "description": "Catalyst material and preparation/grade",
+    "unit": null
+   },
+   {
+    "field_id": "catalyst_dosage",
+    "description": "Catalyst loading per volume of suspension",
+    "unit": "g/L (D3 also prints an mg/L restatement)"
+   },
+   {
+    "field_id": "medium_and_dataset_version",
+    "description": "Aqueous medium and the dataset version label used",
+    "unit": null
+   },
+   {
+    "field_id": "ph",
+    "description": "Solution pH and how it was set",
+    "unit": "pH units"
+   },
+   {
+    "field_id": "temperature",
+    "description": "Reaction temperature",
+    "unit": "degC"
+   },
+   {
+    "field_id": "light_source",
+    "description": "Lamp type and spectral filter used for illumination",
+    "unit": null
+   },
+   {
+    "field_id": "reaction_time_budget",
+    "description": "Illumination/reaction interval over which the headline value is reported",
+    "unit": "min"
+   },
+   {
+    "field_id": "rate_constant_k",
+    "description": "Pseudo-first-order (apparent) rate constant",
+    "unit": "min-1"
+   },
+   {
+    "field_id": "rate_constant_fitting_window",
+    "description": "Time window used to fit the rate constant",
+    "unit": "min"
+   },
+   {
+    "field_id": "half_life",
+    "description": "Half-life of the pollutant",
+    "unit": "min"
+   },
+   {
+    "field_id": "removal_efficiency_metric_name",
+    "description": "Name/definition of the reported removal metric",
+    "unit": "%"
+   },
+   {
+    "field_id": "removal_efficiency_value_at_reference",
+    "description": "Headline removal efficiency under the paper's own reference condition",
+    "unit": "% (D1 also prints the fraction 0.924)"
+   },
+   {
+    "field_id": "toc_removal",
+    "description": "Total organic carbon removal (mineralisation proxy)",
+    "unit": "%"
+   },
+   {
+    "field_id": "sample_size",
+    "description": "Number of replicate runs",
+    "unit": "runs"
+   },
+   {
+    "field_id": "uncertainty_reporting",
+    "description": "Whether a dispersion statistic (SD, CV, CI) is given",
+    "unit": null
+   },
+   {
+    "field_id": "reactor_geometry",
+    "description": "Reactor geometry description or its stated role",
+    "unit": null
+   },
+   {
+    "field_id": "illumination_budget_characterisation",
+    "description": "Whether illumination is a measured irradiance or a nominal lamp rating",
+    "unit": null
+   },
+   {
+    "field_id": "conclusion_direction",
+    "description": "Directional claim in the document's own conclusion",
+    "unit": null
+   },
+   {
+    "field_id": "dosage_series_report",
+    "description": "Whether a catalyst-dosage series with its effect on the rate constant is reported",
+    "unit": null
+   },
+   {
+    "field_id": "unit_equivalence_consistency",
+    "description": "Whether the quantities the document restates in a second unit are internally arithmetically consistent",
+    "unit": null
+   },
+   {
+    "field_id": "value_repeat_consistency",
+    "description": "Whether the same named quantity is repeated with the same number inside the document",
+    "unit": null
+   }
+  ],
+  "comparison_matrix": [
+   {
+    "field_id": "pollutant",
+    "field_label": "Pollutant under study",
+    "comparability_note": "Identical pollutant species: all three documents report methylene blue. This is the axis that does allow comparison.",
+    "cells": {
+     "D1": {
+      "value": "methylene blue",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p4",
+      "location": "materials/D1.md L9-L11",
+      "reported": true,
+      "verbatim": "We report visible-light photocatalytic degradation of methylene blue over nitrogen-doped\ntitania. The material was prepared by a sol-gel route and characterised by powder X-ray\ndiffraction and diffuse reflectance spectroscopy."
+     },
+     "D2": {
+      "value": "methylene blue",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p4",
+      "location": "materials/D2.md L9-L11",
+      "reported": true,
+      "verbatim": "Kinetic analysis of methylene blue photodegradation on commercial titania P25 is\nreported. The study focuses on the apparent first-order behaviour and on the effect of\ncatalyst loading."
+     },
+     "D3": {
+      "value": "methylene blue",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p12",
+      "location": "materials/D3.md L32-L33",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene blue in the real effluent was 76.5% after 90 min,\nagainst 95.2% after 90 min in the laboratory medium under otherwise identical conditions."
+     }
+    }
+   },
+   {
+    "field_id": "pollutant_initial_concentration",
+    "field_label": "Initial methylene blue concentration",
+    "comparability_note": "Different values (10 vs 20 mg/L), so the driving force for the reaction differs. D2 prints both ppm and mg/L and is arithmetically consistent (20 ppm = 20 mg/L, factor 1.0 as stated); D3, which uses 10 mg/L in both media, is consistent for its concentration but see its dosage cell for an inconsistent restatement.",
+    "cells": {
+     "D1": {
+      "value": 10.0,
+      "unit": "mg/L",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p8",
+      "location": "materials/D1.md L22-L23",
+      "reported": true,
+      "verbatim": "The initial concentration of methylene blue was 10 mg/L and the catalyst dosage of\nnitrogen-doped titania was 0.50 g/L."
+     },
+     "D2": {
+      "value": 20.0,
+      "unit": "ppm, restated by the paper as (20 mg/L); paper states the conversion factor to mg/L is 1.0",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p8",
+      "location": "materials/D2.md L22-L24",
+      "reported": true,
+      "verbatim": "The initial concentration of methylene blue was 20 ppm (20 mg/L) and the catalyst dosage of\ntitania P25 was 1.00 g/L (1000 mg/L). Concentrations are expressed in ppm here; the\nconversion factor to mg/L is 1.0."
+     },
+     "D3": {
+      "value": 10.0,
+      "unit": "mg/L (in both media)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p8",
+      "location": "materials/D3.md L20-L21",
+      "reported": true,
+      "verbatim": "The initial concentration of methylene blue was 10 mg/L in both media. The catalyst dosage\nof titania was 0.50 g/L (5000 mg/L)."
+     }
+    }
+   },
+   {
+    "field_id": "photocatalyst_material",
+    "field_label": "Photocatalyst material / grade",
+    "comparability_note": "Three different materials: a laboratory-made nitrogen-doped titania, a commercial reference standard (P25), and an unspecified titania. Differences in removal efficiency across the set cannot be attributed to a single material class.",
+    "cells": {
+     "D1": {
+      "value": "nitrogen-doped titania, prepared by a sol-gel route",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p4",
+      "location": "materials/D1.md L9-L11",
+      "reported": true,
+      "verbatim": "We report visible-light photocatalytic degradation of methylene blue over nitrogen-doped\ntitania. The material was prepared by a sol-gel route and characterised by powder X-ray\ndiffraction and diffuse reflectance spectroscopy."
+     },
+     "D2": {
+      "value": "commercial titania P25",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p4",
+      "location": "materials/D2.md L9-L11",
+      "reported": true,
+      "verbatim": "Kinetic analysis of methylene blue photodegradation on commercial titania P25 is\nreported."
+     },
+     "D3": {
+      "value": "titania (grade/purity not specified)",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p8",
+      "location": "materials/D3.md L20-L21",
+      "reported": true,
+      "verbatim": "The catalyst dosage\nof titania was 0.50 g/L (5000 mg/L)."
+     }
+    }
+   },
+   {
+    "field_id": "catalyst_dosage",
+    "field_label": "Catalyst dosage",
+    "comparability_note": "D1 and D3 share 0.50 g/L; D2 uses 1.00 g/L and doubles it in a series. D3's printed mg/L restatement is arithmetically wrong by a factor of 10, so the values must be compared on the g/L figure only.",
+    "cells": {
+     "D1": {
+      "value": 0.5,
+      "unit": "g/L",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p8",
+      "location": "materials/D1.md L22-L23",
+      "reported": true,
+      "verbatim": "the catalyst dosage of\nnitrogen-doped titania was 0.50 g/L."
+     },
+     "D2": {
+      "value": 1.0,
+      "unit": "g/L, restated by the paper as (1000 mg/L)",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p8",
+      "location": "materials/D2.md L22-L24",
+      "reported": true,
+      "verbatim": "the catalyst dosage of\ntitania P25 was 1.00 g/L (1000 mg/L)."
+     },
+     "D3": {
+      "value": 0.5,
+      "unit": "g/L, but the paper's own restatement '(5000 mg/L)' is arithmetically inconsistent (0.50 g/L = 500 mg/L)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p8",
+      "location": "materials/D3.md L20-L21",
+      "reported": true,
+      "verbatim": "The catalyst dosage\nof titania was 0.50 g/L (5000 mg/L)."
+     }
+    }
+   },
+   {
+    "field_id": "medium_and_dataset_version",
+    "field_label": "Medium and dataset version",
+    "comparability_note": "D1 and D2 both declare the label DS-LAB-v1 and D3 uses DS-LAB-v1 for its laboratory arm, so the laboratory matrix is nominally shared; D3's effluent is a different dataset (DS-REAL-v2) and must never be pooled with the laboratory values. The shared label is an assertion, not proof of chemical identity.",
+    "cells": {
+     "D1": {
+      "value": "laboratory synthetic wastewater, dataset version DS-LAB-v1, prepared from deionised water",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p7",
+      "location": "materials/D1.md L19-L20",
+      "reported": true,
+      "verbatim": "All degradation experiments used laboratory synthetic wastewater, dataset version\nDS-LAB-v1, prepared from deionised water."
+     },
+     "D2": {
+      "value": "laboratory synthetic wastewater, dataset version DS-LAB-v1 ('identical in composition to the medium used in related work')",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p7",
+      "location": "materials/D2.md L19-L20",
+      "reported": true,
+      "verbatim": "The pollutant solution was prepared from laboratory synthetic wastewater, dataset version\nDS-LAB-v1, identical in composition to the medium used in related work."
+     },
+     "D3": {
+      "value": "two media: DS-LAB-v1 (laboratory synthetic wastewater) and DS-REAL-v2 (real textile wastewater from a dyeing plant)",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p7",
+      "location": "materials/D3.md L17-L18",
+      "reported": true,
+      "verbatim": "Two media were compared: laboratory synthetic wastewater, dataset version DS-LAB-v1, and\nreal textile wastewater, dataset version DS-REAL-v2, collected from a dyeing plant."
+     }
+    }
+   },
+   {
+    "field_id": "ph",
+    "field_label": "Solution pH",
+    "comparability_note": "Three different pH values including an unadjusted real-effluent pH; pH is a recognised activity determinant, so this blocks direct transfer of removal percentages.",
+    "cells": {
+     "D1": {
+      "value": 6.5,
+      "unit": "pH units; adjusted with dilute HCl and NaOH",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p10",
+      "location": "materials/D1.md L28-L29",
+      "reported": true,
+      "verbatim": "The solution pH of 6.5 was adjusted with dilute hydrochloric acid and sodium hydroxide,\nand the temperature of 25 degC was maintained by a circulating water jacket."
+     },
+     "D2": {
+      "value": 7.0,
+      "unit": "pH units; phosphate buffered",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p9",
+      "location": "materials/D2.md L26-L27",
+      "reported": true,
+      "verbatim": "The solution pH of 7.0 was buffered with phosphate, and the temperature of 30 degC was\nheld constant."
+     },
+     "D3": {
+      "value": 8.1,
+      "unit": "pH units; not adjusted (real effluent)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p9",
+      "location": "materials/D3.md L23-L25",
+      "reported": true,
+      "verbatim": "The solution pH of the real effluent was 8.1 and was not adjusted. The temperature of\n22 degC was ambient. The reaction time budget was 90 min, longer than the 60 min used for\nthe laboratory medium."
+     }
+    }
+   },
+   {
+    "field_id": "temperature",
+    "field_label": "Reaction temperature",
+    "comparability_note": "25 / 30 / 22 degC. Narrow band but not identical, and D3 is ambient rather than controlled.",
+    "cells": {
+     "D1": {
+      "value": 25,
+      "unit": "degC (circulating water jacket)",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p10",
+      "location": "materials/D1.md L28-L29",
+      "reported": true,
+      "verbatim": "and the temperature of 25 degC was maintained by a circulating water jacket."
+     },
+     "D2": {
+      "value": 30,
+      "unit": "degC (held constant)",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p9",
+      "location": "materials/D2.md L26-L27",
+      "reported": true,
+      "verbatim": "The solution pH of 7.0 was buffered with phosphate, and the temperature of 30 degC was\nheld constant."
+     },
+     "D3": {
+      "value": 22,
+      "unit": "degC (ambient, not controlled)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p9",
+      "location": "materials/D3.md L23-L25",
+      "reported": true,
+      "verbatim": "The temperature of\n22 degC was ambient."
+     }
+    }
+   },
+   {
+    "field_id": "light_source",
+    "field_label": "Light source and spectral filter",
+    "comparability_note": "D1 and D2 state the identical lamp specification (300 W xenon, 420 nm cut-off). D3 states no lamp, filter or irradiance anywhere in the document, so its photon budget is unknown and its performance cannot be quantitatively anchored to the other two.",
+    "cells": {
+     "D1": {
+      "value": "300 W xenon lamp with a 420 nm cut-off filter",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p9",
+      "location": "materials/D1.md L25-L26",
+      "reported": true,
+      "verbatim": "The suspension was stirred in the dark for 30 min to reach adsorption equilibrium before\nillumination. The light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+     },
+     "D2": {
+      "value": "300 W xenon lamp with a 420 nm cut-off filter",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p10",
+      "location": "materials/D2.md L29-L30",
+      "reported": true,
+      "verbatim": "Illumination used a 300 W xenon lamp with a 420 nm cut-off filter, matching the\nillumination budget of comparable studies."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "No lamp type, spectral filter, irradiance or photon flux is stated anywhere in D3; the document reports only media, concentration, dosage, pH, temperature and time budget.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "reaction_time_budget",
+    "field_label": "Reaction-time budget for the headline value",
+    "comparability_note": "D1 and D2 report at 60 min; D3's headline effluent value is at 90 min. D3's Methods block also states the laboratory medium used 60 min while its Results give the laboratory value at 90 min, an internal tension that must be resolved before any time-matched comparison. A longer interval alone changes removal, so 60-min and 90-min percentages are different quantities.",
+    "cells": {
+     "D1": {
+      "value": 60,
+      "unit": "min ('after 60 min')",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p13",
+      "location": "materials/D1.md L36-L37",
+      "reported": true,
+      "verbatim": "Under the reference condition the removal efficiency of methylene blue was 92.4% after\n60 min, and total organic carbon removal was 61.0% over the same interval."
+     },
+     "D2": {
+      "value": 60,
+      "unit": "min ('at 60 min')",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p15",
+      "location": "materials/D2.md L43-L44",
+      "reported": true,
+      "verbatim": "Total organic carbon removal was 54.3% at 60 min, lower than the color removal efficiency\nof 88.1% at 60 min."
+     },
+     "D3": {
+      "value": 90,
+      "unit": "min for the real effluent ('after 90 min'); the same paper's Methods also says 60 min was used for the laboratory medium while its Results quote the laboratory value at 90 min",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p9",
+      "location": "materials/D3.md L23-L25 (time budget; see also D3-p12 L32-L33 for the 90-min laboratory value)",
+      "reported": true,
+      "verbatim": "The reaction time budget was 90 min, longer than the 60 min used for\nthe laboratory medium."
+     }
+    }
+   },
+   {
+    "field_id": "rate_constant_k",
+    "field_label": "Pseudo-first-order rate constant k",
+    "comparability_note": "D1 0.0333 min-1 and D2 0.0410 min-1 are both first-order constants in the same unit, but they belong to different catalysts at different loadings and were fitted over different windows. D3 reports no rate constant at all, so no three-way kinetic synthesis is possible.",
+    "cells": {
+     "D1": {
+      "value": 0.0333,
+      "unit": "min-1",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p14",
+      "location": "materials/D1.md L39-L40",
+      "reported": true,
+      "verbatim": "The pseudo-first-order rate constant k was 0.0333 min-1 over the first 30 min of\nillumination."
+     },
+     "D2": {
+      "value": 0.041,
+      "unit": "min-1",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p13",
+      "location": "materials/D2.md L37-L38",
+      "reported": true,
+      "verbatim": "The pseudo-first-order rate constant k was 0.0410 min-1 and the half-life of methylene\nblue was 16.9 min."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "D3 reports only removal efficiencies and TOC percentages; no rate constant, order fit or half-life appears.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "rate_constant_fitting_window",
+    "field_label": "Fit window for the rate constant",
+    "comparability_note": "Different windows (D1 first 30 min of illumination; D2 linear fit over 45 min). Because the process is not strictly linear over the whole curve, two constants fitted over different windows are not the same metric instance even though the unit matches.",
+    "cells": {
+     "D1": {
+      "value": 30,
+      "unit": "min (first 30 min of illumination)",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p14",
+      "location": "materials/D1.md L39-L40",
+      "reported": true,
+      "verbatim": "The pseudo-first-order rate constant k was 0.0333 min-1 over the first 30 min of\nillumination."
+     },
+     "D2": {
+      "value": 45,
+      "unit": "min (slope of ln(Ct/C0) against time)",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p11",
+      "location": "materials/D2.md L32-L33",
+      "reported": true,
+      "verbatim": "The sample size was n = 4 replicate runs. Kinetic constants were obtained from the slope\nof ln(Ct/C0) against time over 45 min."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "No kinetic fitting or window is described in D3.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "half_life",
+    "field_label": "Half-life of methylene blue",
+    "comparability_note": "Reported by D2 only. It has no counterpart in D1 or D3, so it is retained as a single-document observation and is not comparable across the set.",
+    "cells": {
+     "D1": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D1.md (67 lines)",
+      "reported": false,
+      "search_note": "D1 does not report a half-life.",
+      "verbatim": null
+     },
+     "D2": {
+      "value": 16.9,
+      "unit": "min",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p13",
+      "location": "materials/D2.md L37-L38",
+      "reported": true,
+      "verbatim": "The pseudo-first-order rate constant k was 0.0410 min-1 and the half-life of methylene\nblue was 16.9 min."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "D3 does not report a half-life.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "removal_efficiency_metric_name",
+    "field_label": "Removal metric definition",
+    "comparability_note": "All three lead with a percent 'removal efficiency of methylene blue'. D2 explicitly calls its value the 'color removal efficiency' and separates it from TOC. D3 states its removal efficiency is absorbance-based and that turbidity can bias it. D1 does not name the underlying measurement but reports TOC separately and also gives the value as a fraction, implying a dye-colour metric. The metric names agree at a high level; the measurement basis is only partially documented and is explicitly biased in D3's effluent arm.",
+    "cells": {
+     "D1": {
+      "value": "removal efficiency of methylene blue, also given as fraction 0.924 (basis not named; TOC reported separately)",
+      "unit": "% and fraction",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p5",
+      "location": "materials/D1.md L13-L15",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene blue was 92.4% (fraction 0.924) after 60 min. The\npseudo-first-order rate constant k was 0.0333 min-1 under the reference condition."
+     },
+     "D2": {
+      "value": "removal efficiency, labelled 'color removal efficiency' at 60 min",
+      "unit": "%",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p15",
+      "location": "materials/D2.md L43-L44",
+      "reported": true,
+      "verbatim": "Total organic carbon removal was 54.3% at 60 min, lower than the color removal efficiency\nof 88.1% at 60 min."
+     },
+     "D3": {
+      "value": "removal efficiency of methylene blue; paper states it is absorbance-based",
+      "unit": "%",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p19",
+      "location": "materials/D3.md L51",
+      "reported": true,
+      "verbatim": "Absorbance-based removal efficiency can be biased by turbidity in the real effluent."
+     }
+    }
+   },
+   {
+    "field_id": "removal_efficiency_value_at_reference",
+    "field_label": "Headline removal efficiency at the paper's own reference condition",
+    "comparability_note": "Four values over three conditions: 92.4% (D1, 60 min, lab, N-TiO2 at 0.50 g/L, 10 mg/L), 88.1% (D2, 60 min, lab, P25 at 1.00 g/L, 20 mg/L), 95.2% (D3, lab medium, 90 min), 76.5% (D3, real effluent, 90 min). Only D1 and D2 share a 60-min laboratory window, and even there material, loading, concentration, pH and temperature differ. D3 alone supplies two values for the same metric because it compares two media. This is the target field of synthesis target T1 and it is not a single quantity.",
+    "cells": {
+     "D1": {
+      "value": 92.4,
+      "unit": "% at 60 min (fraction 0.924 as printed in the Abstract; reference condition)",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p13",
+      "location": "materials/D1.md L36-L37",
+      "reported": true,
+      "verbatim": "Under the reference condition the removal efficiency of methylene blue was 92.4% after\n60 min"
+     },
+     "D2": {
+      "value": 88.1,
+      "unit": "% at 60 min (color removal, reference condition)",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p5",
+      "location": "materials/D2.md L13-L15",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene\nblue at 60 min was 88.1%."
+     },
+     "D3": {
+      "value": "76.5 in the real effluent at 90 min; 95.2 in the laboratory medium at 90 min",
+      "unit": "% at 90 min (two media in one document)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p12",
+      "location": "materials/D3.md L32-L33",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene blue in the real effluent was 76.5% after 90 min,\nagainst 95.2% after 90 min in the laboratory medium under otherwise identical conditions."
+     }
+    }
+   },
+   {
+    "field_id": "toc_removal",
+    "field_label": "Total organic carbon removal",
+    "comparability_note": "Distinct metric from the colour-removal headline; D2 itself states TOC is lower than colour removal. Values at different times (D1/D2 60 min; D3 90 min). Usable as a mineralisation side-metric only, and not poolable with the colour metric or across times.",
+    "cells": {
+     "D1": {
+      "value": 61.0,
+      "unit": "% at 60 min",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p13",
+      "location": "materials/D1.md L36-L37",
+      "reported": true,
+      "verbatim": "and total organic carbon removal was 61.0% over the same interval."
+     },
+     "D2": {
+      "value": 54.3,
+      "unit": "% at 60 min",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p15",
+      "location": "materials/D2.md L43-L44",
+      "reported": true,
+      "verbatim": "Total organic carbon removal was 54.3% at 60 min, lower than the color removal efficiency\nof 88.1% at 60 min."
+     },
+     "D3": {
+      "value": "38.7 in the effluent; 66.4 in the laboratory medium",
+      "unit": "% (interval reported as 90 min for the effluent)",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p13",
+      "location": "materials/D3.md L35-L36",
+      "reported": true,
+      "verbatim": "Because the effluent is a multi-component matrix, total organic carbon removal was 38.7%\nin the effluent and 66.4% in the laboratory medium."
+     }
+    }
+   },
+   {
+    "field_id": "sample_size",
+    "field_label": "Replicate runs",
+    "comparability_note": "n = 3 (D1), n = 4 (D2), n = 5 effluent and n = 3 laboratory medium (D3). Different replication, so any apparent between-paper difference smaller than the unstated run-to-run spread cannot be interpreted.",
+    "cells": {
+     "D1": {
+      "value": 3,
+      "unit": "replicate runs",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p11",
+      "location": "materials/D1.md L31-L32",
+      "reported": true,
+      "verbatim": "Each reported value is the mean of three independent runs; the sample size was n = 3\nreplicate runs and the coefficient of variation is not reported."
+     },
+     "D2": {
+      "value": 4,
+      "unit": "replicate runs",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p11",
+      "location": "materials/D2.md L32-L33",
+      "reported": true,
+      "verbatim": "The sample size was n = 4 replicate runs. Kinetic constants were obtained from the slope\nof ln(Ct/C0) against time over 45 min."
+     },
+     "D3": {
+      "value": "n = 5 for the effluent; n = 3 for the laboratory medium",
+      "unit": "replicate runs",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p10",
+      "location": "materials/D3.md L27-L28",
+      "reported": true,
+      "verbatim": "The sample size was n = 5 replicate runs for the effluent and n = 3 replicate runs for\nthe laboratory medium."
+     }
+    }
+   },
+   {
+    "field_id": "uncertainty_reporting",
+    "field_label": "Dispersion statistic reported",
+    "comparability_note": "None of the three documents reports a numeric dispersion statistic. D1 states the coefficient of variation is not reported; D3 mentions run-to-run spread qualitatively without a value; D2 reports no uncertainty at all. This removes the possibility of a formally weighted pooled estimate.",
+    "cells": {
+     "D1": {
+      "value": "not reported (paper states the coefficient of variation is not reported)",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p11",
+      "location": "materials/D1.md L31-L32",
+      "reported": true,
+      "verbatim": "the sample size was n = 3\nreplicate runs and the coefficient of variation is not reported."
+     },
+     "D2": {
+      "value": "not reported",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D2.md (62 lines)",
+      "reported": false,
+      "search_note": "No SD, CV, standard error or confidence interval appears in D2.",
+      "verbatim": null
+     },
+     "D3": {
+      "value": "no numeric value; only a qualitative 'run-to-run spread'",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p15",
+      "location": "materials/D3.md L40-L41",
+      "reported": true,
+      "verbatim": "The activity difference between media is larger than the run-to-run spread, which suggests\nthat the matrix rather than the catalyst dominates the loss of performance."
+     }
+    }
+   },
+   {
+    "field_id": "reactor_geometry",
+    "field_label": "Reactor geometry",
+    "comparability_note": "Reported nowhere as a described geometry; only D2 names it as a dependency without values. Absent for all three, so it is retained as an unreported condition that limits kinetic transfer.",
+    "cells": {
+     "D1": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D1.md (67 lines)",
+      "reported": false,
+      "search_note": "D1 describes stirring, lamp and jacket but no vessel geometry.",
+      "verbatim": null
+     },
+     "D2": {
+      "value": "not described; named only as a dependency of the constants",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p20",
+      "location": "materials/D2.md L56-L57",
+      "reported": true,
+      "verbatim": "Kinetic constants depend on the reactor geometry. The reported budget of illumination is\na nominal lamp power rather than a measured irradiance."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "D3 describes media and conditions but no reactor geometry.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "illumination_budget_characterisation",
+    "field_label": "Illumination characterised as measured irradiance or nominal lamp rating",
+    "comparability_note": "D1 gives a nominal lamp specification; D2 explicitly declares its illumination budget is a nominal lamp power rather than a measured irradiance; D3 gives nothing. Because photon flux is the actual driver of a photocatalytic rate, the shared nominal 300 W / 420 nm specification is not by itself evidence of equal photon budgets.",
+    "cells": {
+     "D1": {
+      "value": "nominal 300 W xenon lamp with 420 nm cut-off filter (no measured irradiance stated)",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p9",
+      "location": "materials/D1.md L25-L26",
+      "reported": true,
+      "verbatim": "The light source was a 300 W xenon lamp with a 420 nm cut-off filter."
+     },
+     "D2": {
+      "value": "nominal lamp power rather than a measured irradiance (paper's own qualification)",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p20",
+      "location": "materials/D2.md L56-L57",
+      "reported": true,
+      "verbatim": "The reported budget of illumination is\na nominal lamp power rather than a measured irradiance."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "No illumination characterisation of any kind in D3.",
+      "verbatim": null
+     }
+    }
+   },
+   {
+    "field_id": "unit_equivalence_consistency",
+    "field_label": "Are the paper's own second-unit restatements arithmetically correct?",
+    "comparability_note": "This field had to be added after inspection: D2's restatements are correct (20 ppm = 20 mg/L with factor 1.0; 1.00 g/L = 1000 mg/L) and D1's fraction restatement is correct (92.4% = 0.924), but D3's restatement of 0.50 g/L as '(5000 mg/L)' is wrong by a factor of 10 (0.50 g/L = 500 mg/L). A unit error of this kind must be recorded rather than silently normalised, because it shows the printed unit conversion is not a reliable basis for pooling.",
+    "cells": {
+     "D1": {
+      "value": "consistent (92.4% printed together with fraction 0.924)",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p5",
+      "location": "materials/D1.md L13",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene blue was 92.4% (fraction 0.924) after 60 min."
+     },
+     "D2": {
+      "value": "consistent (20 ppm restated as 20 mg/L with stated factor 1.0; 1.00 g/L restated as 1000 mg/L)",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p8",
+      "location": "materials/D2.md L22-L24",
+      "reported": true,
+      "verbatim": "The initial concentration of methylene blue was 20 ppm (20 mg/L) and the catalyst dosage of\ntitania P25 was 1.00 g/L (1000 mg/L)."
+     },
+     "D3": {
+      "value": "inconsistent: 0.50 g/L is restated as (5000 mg/L), but 0.50 g/L = 500 mg/L, a factor-of-10 error",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p8",
+      "location": "materials/D3.md L21",
+      "reported": true,
+      "verbatim": "of titania was 0.50 g/L (5000 mg/L)."
+     }
+    }
+   },
+   {
+    "field_id": "value_repeat_consistency",
+    "field_label": "Is the same named quantity repeated with the same number inside the document?",
+    "comparability_note": "This field was added after inspection and is a direct blocker for T1: D1 prints 92.4% in the Abstract and Results but restates the same quantity as 93.4% in the Discussion, a 1.0 percentage-point internal divergence with no reconciliation. D2's repeated values agree (0.0410 min-1, 16.9 min, 88.1%). D3's repeated values agree (76.5%, 95.2%, 38.7%, 66.4%), although its time budget statements disagree.",
+    "cells": {
+     "D1": {
+      "value": "inconsistent: 92.4% (Abstract L13 and Results L36) vs 93.4% (Discussion L50-L51)",
+      "unit": "%",
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p18",
+      "location": "materials/D1.md L50-L51 (contrast with D1-p5 L13 and D1-p13 L36)",
+      "reported": true,
+      "verbatim": "For comparison with related work we restate that the removal efficiency of methylene blue\nwas 93.4% after 60 min."
+     },
+     "D2": {
+      "value": "consistent: k = 0.0410 min-1 (Abstract L13 and Results L37), half-life 16.9 min (L14 and L38), removal 88.1% (Abstract L15 and Results L44)",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p5",
+      "location": "materials/D2.md L13-L15 (compare D2-p13 L37-L38 and D2-p15 L43-L44)",
+      "reported": true,
+      "verbatim": "Under the reference condition the pseudo-first-order rate constant k was 0.0410 min-1\nand the half-life of methylene blue was 16.9 min. The removal efficiency of methylene\nblue at 60 min was 88.1%."
+     },
+     "D3": {
+      "value": "consistent for the values: 76.5% and 95.2% (Abstract L12-L13 and Results L32-L33); 38.7% and 66.4% (Results L35-L36). Inconsistent for the time budget: Methods says 60 min for the laboratory medium, Results gives the laboratory value at 90 min.",
+      "unit": "%",
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p5",
+      "location": "materials/D3.md L12-L13 (compare D3-p12 L32-L33 and D3-p9 L23-L25)",
+      "reported": true,
+      "verbatim": "The removal efficiency of methylene blue in the real effluent was 76.5% after 90 min.\nThe same catalyst gave 95.2% removal in the laboratory medium."
+     }
+    }
+   },
+   {
+    "field_id": "conclusion_direction",
+    "field_label": "Conclusion direction",
+    "comparability_note": "All three conclusions assert a removal/kinetics claim in the same direction (light-driven removal occurs) and all three qualify it: D1 by reference condition, D2 by catalyst-dosage sensitivity, D3 by medium. Directionally consistent; the magnitudes are condition-bound.",
+    "cells": {
+     "D1": {
+      "value": "methylene blue is removed 'efficiently' under the stated reference condition",
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": "D1-p24",
+      "location": "materials/D1.md L66-L67",
+      "reported": true,
+      "verbatim": "Nitrogen-doped titania removes methylene blue efficiently under the stated reference\ncondition. The durability of the material beyond three cycles was not evaluated."
+     },
+     "D2": {
+      "value": "degradation follows apparent first-order kinetics and the rate constant is sensitive to catalyst dosage",
+      "unit": null,
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p22",
+      "location": "materials/D2.md L61-L62",
+      "reported": true,
+      "verbatim": "The degradation of methylene blue on titania P25 follows apparent first-order kinetics\nunder the reference condition, and the rate constant is sensitive to catalyst dosage."
+     },
+     "D3": {
+      "value": "methylene blue is removed less efficiently in real textile wastewater than in the laboratory medium",
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": "D3-p21",
+      "location": "materials/D3.md L55-L56",
+      "reported": true,
+      "verbatim": "Titania removes methylene blue less efficiently in real textile wastewater than in the\nlaboratory medium under a longer illumination budget."
+     }
+    }
+   },
+   {
+    "field_id": "dosage_series_report",
+    "field_label": "Catalyst-dosage series and its effect on the rate constant",
+    "comparability_note": "Only D2 reports a dosage series (doubling 1.00 g/L and the effect on k). D1 and D3 report a single dosage each, so comparison question Q2 can be answered only from D2, and must be recorded as unreported for D1 and D3. Unreported is distinct from conflicting.",
+    "cells": {
+     "D1": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D1",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D1.md (67 lines)",
+      "reported": false,
+      "search_note": "D1 uses a single dosage (0.50 g/L) and reports no dosage variation.",
+      "verbatim": null
+     },
+     "D2": {
+      "value": "doubling the dosage raised the observed rate constant from 0.0410 min-1 to 0.0704 min-1, while the specific activity per gram of catalyst fell",
+      "unit": "min-1",
+      "source_document_id": "D2",
+      "paragraph_id": "D2-p14",
+      "location": "materials/D2.md L40-L41",
+      "reported": true,
+      "verbatim": "Doubling the catalyst dosage raised the observed rate constant from 0.0410 min-1 to\n0.0704 min-1, but reduced the specific activity per gram of catalyst."
+     },
+     "D3": {
+      "value": null,
+      "unit": null,
+      "source_document_id": "D3",
+      "paragraph_id": null,
+      "location": "absence observed by full read of materials/D3.md (56 lines)",
+      "reported": false,
+      "search_note": "D3 uses a single dosage (0.50 g/L) in both media and reports no dosage variation.",
+      "verbatim": null
+     }
+    }
+   }
+  ],
+  "comparability_judgement": {
+   "axes": [
+    {
+     "axis": "task",
+     "verdict": "partially comparable",
+     "basis": "All three are heterogeneous photocatalytic degradation studies of the same dye in the same process class, but the assigned task differs: D1 quantifies efficiency and kinetics of a novel N-doped titania, D2 is a kinetic/dosage-sensitivity study on the P25 standard, D3 is a two-medium comparison (laboratory synthetic vs real textile effluent) using one titania.",
+     "evidence_refs": [
+      "D1-p4 L9-L11",
+      "D2-p4 L9-L11",
+      "D3-p4 L9-L10"
+     ]
+    },
+    {
+     "axis": "metric",
+     "verdict": "comparable only at the level of the metric name, not at the level of the metric instance",
+     "basis": "The headline metric is percent removal efficiency in all three, but the measurement basis is only partially documented (D2 says 'color removal efficiency', D3 says absorbance-based and turbidity-biased, D1 names no basis), the time budget differs (60 vs 90 min), D1's own value is internally inconsistent (92.4% vs 93.4%), and D1/D2 additionally report a first-order rate constant in a different unit family. D3 reports no rate constant, so there is no common kinetic metric across all three.",
+     "evidence_refs": [
+      "D1-p13 L36-L37",
+      "D1-p18 L50-L51",
+      "D2-p15 L43-L44",
+      "D3-p19 L51",
+      "D3-p12 L32-L33",
+      "D3-p9 L23-L25"
+     ]
+    },
+    {
+     "axis": "units",
+     "verdict": "convertible for concentration and time, with one documented arithmetic defect; not comparable across metric families",
+     "basis": "Time is reported in min and removal in % everywhere, and rate constants are min-1 where present. Concentration units are reconcilable: D2 states ppm with the factor 1.0 to mg/L and prints both (20 ppm = 20 mg/L; 1.00 g/L = 1000 mg/L, both correct). D1 prints 92.4% and the fraction 0.924 (correct). However D3 prints '0.50 g/L (5000 mg/L)', which is wrong by a factor of 10 (0.50 g/L = 500 mg/L), so the corpus's printed unit conversions cannot be trusted as a pooling basis. Percent TOC and percent removal are different metric families and must not be added or averaged together.",
+     "evidence_refs": [
+      "D2-p8 L22-L24",
+      "D1-p8 L22-L23",
+      "D1-p5 L13",
+      "D3-p8 L20-L21",
+      "D2-p15 L43-L44"
+     ]
+    },
+    {
+     "axis": "material",
+     "verdict": "not comparable",
+     "basis": "Three different catalysts: laboratory nitrogen-doped titania by a sol-gel route (D1), commercial titania P25 (D2), and unspecified titania (D3). Because material identity is the object of the study, differences in removal efficiency cannot be attributed to a single material class across the set.",
+     "evidence_refs": [
+      "D1-p4 L9-L11",
+      "D2-p4 L9-L11",
+      "D3-p8 L20-L21"
+     ]
+    },
+    {
+     "axis": "pollutant",
+     "verdict": "comparable",
+     "basis": "Methylene blue is the target pollutant in all three documents. D1 notes it tested no other dye (selectivity untested) and D3 uses the same dye in two media.",
+     "evidence_refs": [
+      "D1-p4 L9-L11",
+      "D2-p4 L9-L11",
+      "D3-p12 L32-L33",
+      "D1-p19 L53-L54"
+     ]
+    },
+    {
+     "axis": "budget",
+     "verdict": "not comparable",
+     "basis": "Illumination budget: D1 and D2 state the same nominal 300 W xenon + 420 nm cut-off lamp, with D2 declaring its budget is nominal lamp power rather than measured irradiance; D3 states no light source, filter or irradiance at all. Reaction-time budget: 60 min (D1, D2) vs 90 min (D3's reported values), with D3's own Methods and Results in tension about the laboratory-medium interval. Catalyst-dosage budget: 0.50 g/L (D1, D3) vs 1.00 g/L with a doubling series (D2). Replication budget: n = 3 / n = 4 / n = 5 and n = 3, and no dispersion statistic in any document. Photon budget and time budget are unequal and in D3 partly unstated.",
+     "evidence_refs": [
+      "D1-p9 L25-L26",
+      "D2-p10 L29-L30",
+      "D2-p20 L56-L57",
+      "D3 (no light source; full read)",
+      "D1-p13 L36-L37",
+      "D2-p15 L43-L44",
+      "D3-p9 L23-L25",
+      "D3-p12 L32-L33",
+      "D2-p8 L22-L24",
+      "D2-p11 L32-L33",
+      "D3-p10 L27-L28",
+      "D1-p11 L31-L32"
+     ]
+    }
+   ],
+   "overall": "Comparable on pollutant, and on units after the one stated ppm-to-mg/L conversion, though D3's printed conversion is arithmetically wrong. Partially comparable on task and on the metric name. Not comparable on material, on the metric instance (time budget and measurement basis, plus D1's internal 92.4/93.4 divergence), or on budget (illumination, reaction time, catalyst loading, replication). A quantitative synthesis across all three is therefore not justified.",
+   "retained_noncomparable_or_unreported_conditions": [
+    "D3 light source, spectral filter and irradiance: unreported in the whole document.",
+    "D3 half-life / rate constant / kinetic fitting window: unreported.",
+    "D2 half-life 16.9 min: reported by D2 only, no counterpart in D1 or D3.",
+    "D2 specific activity per gram of catalyst: reported only as a direction ('reduced'), no number.",
+    "Reactor geometry: not described in any document; D2 names it as a dependency of the kinetic constants without values.",
+    "Dispersion statistic: unreported in all three (D1 explicitly states the coefficient of variation is not reported; D3 refers to run-to-run spread without a number).",
+    "D1 selectivity against other dyes: explicitly not tested.",
+    "D2 quantum yield / photon budget: explicitly not measured.",
+    "D1 durability beyond three cycles: explicitly not evaluated.",
+    "D3 DS-REAL-v2 effluent: composition varies seasonally and was characterised once only.",
+    "D1 internal divergence between 92.4% (Abstract/Results) and 93.4% (Discussion): retained as printed, not reconciled or silently resolved.",
+    "D3 unit defect: '0.50 g/L (5000 mg/L)': retained as printed, flagged arithmetically wrong, not silently corrected.",
+    "D3 time-budget tension: Methods '60 min used for the laboratory medium' vs Results '95.2% after 90 min in the laboratory medium': retained as printed, unresolved."
+   ]
+  },
+  "pooling_decision": {
+   "poolable_into_one_mean": [],
+   "poolable_into_one_mean_reason": "None of the candidate groups qualifies. (a) D1 92.4% + D2 88.1% share a 60-min laboratory window and the DS-LAB-v1 label, but they use different catalysts (N-doped titania vs P25), different loadings (0.50 vs 1.00 g/L), different initial concentrations (10 vs 20 mg/L), different pH (6.5 vs 7.0) and different temperatures (25 vs 30 degC), and neither reports a dispersion statistic; additionally D1's own value is not stable inside D1 (92.4% vs 93.4%). (b) The D3 effluent value is a different medium (DS-REAL-v2), a different time budget (90 min) and an explicitly turbidity-biased measurement. (c) The D3 laboratory value shares the medium label and, at least in the Results, the 90-min interval, but D3's Methods says the laboratory medium used 60 min, D3's catalyst grade is unspecified, and the interval is unresolved. Pooling any of these would mix unlike datasets, catalysts and time budgets, and in D1's case would also average across an unreconciled internal discrepancy.",
+   "would_pool": [],
+   "would_not_pool": [
+    "D1 92.4% with D2 88.1% as a single laboratory mean: different catalyst, loading, initial concentration, pH, temperature; no dispersion statistics.",
+    "D3 76.5% (real textile effluent, DS-REAL-v2) with any laboratory value: D3 itself concludes the medium, not the catalyst, dominates the difference; DS-REAL-v2 is a different dataset.",
+    "D3 95.2% with D1 92.4% or D2 88.1% as one laboratory mean: D3's interval is internally unresolved (Methods 60 min vs Results 90 min) and D1/D2 report at 60 min.",
+    "D1 92.4% with D1 93.4%: the two printed values for the same quantity inside one document are not reconciled, so neither can be taken as the document's single value for a pool.",
+    "TOC percentages with removal percentages: different metric families (D2 states TOC is lower than colour removal).",
+    "Rate constants across D1 and D2 as one kinetic estimate: fitted over different windows (30 min vs 45 min) on different materials and loadings; D3 reports none.",
+    "Any weighted mean: no document reports a dispersion statistic.",
+    "Any pooling that relies on the printed mg/L equivalences without recomputation: D3's '(5000 mg/L)' is arithmetically wrong."
+   ],
+   "conditional_subset": {
+    "description": "The closest available like-for-like pair is D1 and D2 under the 60-min laboratory condition.",
+    "members": [
+     "D1 92.4% (and its unreconciled 93.4% restatement)",
+     "D2 88.1%"
+    ],
+    "permitted_use": "Reported only as a two-point spread (88.1%-92.4%, or 88.1%-93.4% if the D1 restatement is included) with the catalyst, loading, concentration, pH and temperature differences stated alongside; not as a mean and not as a single pooled estimate.",
+    "not_permitted": "Any average, weighted or unweighted, presented as a best estimate of methylene blue removal."
+   },
+   "recommended_reporting": [
+    {
+     "value": 92.4,
+     "unit": "%",
+     "condition": "60 min, laboratory synthetic medium (DS-LAB-v1), nitrogen-doped titania 0.50 g/L, 10 mg/L, pH 6.5, 25 degC; D1's own Discussion restates this same quantity as 93.4%",
+     "source_document_id": "D1"
+    },
+    {
+     "value": 88.1,
+     "unit": "%",
+     "condition": "60 min, laboratory synthetic medium (DS-LAB-v1), titania P25 1.00 g/L, 20 mg/L (= 20 ppm), pH 7.0, 30 degC, colour metric",
+     "source_document_id": "D2"
+    },
+    {
+     "value": 95.2,
+     "unit": "%",
+     "condition": "laboratory medium (DS-LAB-v1), 90 min as printed (Methods states 60 min), titania 0.50 g/L, 10 mg/L",
+     "source_document_id": "D3"
+    },
+    {
+     "value": 76.5,
+     "unit": "%",
+     "condition": "real textile effluent (DS-REAL-v2), 90 min, titania 0.50 g/L, 10 mg/L, pH 8.1 unadjusted, 22 degC, absorbance-based and turbidity-biased",
+     "source_document_id": "D3"
+    }
+   ]
+  },
+  "comparison_question_answers": [
+   {
+    "question_id": "Q1",
+    "question": "Do the three documents agree that methylene blue is removed with high efficiency under their own stated reference conditions?",
+    "answer": "Only in direction, not in magnitude, and not for every reference condition.",
+    "mapping_to_subject_fields": {
+     "metric_name": [
+      "D1-p5 / D1-p13 (removal efficiency of methylene blue, also fraction 0.924)",
+      "D2-p15 (color removal efficiency)",
+      "D3-p12 (removal efficiency of methylene blue, absorbance-based)"
+     ],
+     "metric_value": [
+      "D1 92.4% (with an unreconciled 93.4% restatement)",
+      "D2 88.1%",
+      "D3 76.5% (real effluent) and 95.2% (laboratory medium)"
+     ],
+     "metric_unit": [
+      "% in all three; D1 also gives fraction 0.924; no unit conflict at this level"
+     ],
+     "reaction_time": [
+      "60 min (D1)",
+      "60 min (D2)",
+      "90 min (D3), with D3's laboratory interval in internal tension"
+     ]
+    },
+    "reasoning": "All three report positive, substantial removal of methylene blue: 92.4% at 60 min (D1), 88.1% at 60 min (D2), and 95.2% in the laboratory medium (D3). On that basis they agree on the sign and on a broad 'high efficiency' reading for the laboratory medium. They do not agree on a single value, and three concrete problems block a value-level agreement reading. First, D3's own declared reference condition is the real effluent, where it reports 76.5% at 90 min and concludes the material 'removes methylene blue less efficiently in real textile wastewater than in the laboratory medium'. Second, D1 is internally unstable on this exact quantity: 92.4% in the Abstract and Results against '93.4% after 60 min' in the Discussion for the same reference condition, with no reconciliation. Third, the only time-matched pair (D1 and D2 at 60 min) straddles 88.1%-92.4% under different catalysts, loadings, concentrations, pH and temperatures, and neither reports a dispersion statistic. D2 does not use the word 'efficient' and frames its result as kinetics. So the answer is directional agreement plus a medium-conditional magnitude, with one document unable to state its own value consistently.",
+    "outcome": "direction_consistent_value_not_poolable",
+    "attribution_of_difference": "The 95.2% vs 76.5% split inside D3 is attributed by D3 itself to the medium/matrix (sample), with D3 also flagging that the illumination interval can account for part of an increase (condition). The 92.4% vs 88.1% gap between D1 and D2 spans material (N-doped titania vs commercial P25) and condition/loading (0.50 vs 1.00 g/L, 10 vs 20 mg/L, pH 6.5 vs 7.0, 25 vs 30 degC); their lamp specification is identical, so the difference is not attributable to the light source. The 92.4% vs 93.4% divergence inside D1 is not attributable to sample, method, condition or metric at all; it is an unreported inconsistency in the document.",
+    "evidence_refs": [
+     "D1-p13 L36-L37",
+     "D1-p5 L13-L15",
+     "D1-p18 L50-L51",
+     "D1-p24 L66-L67",
+     "D2-p5 L13-L15",
+     "D2-p15 L43-L44",
+     "D3-p12 L32-L33",
+     "D3-p21 L55-L56",
+     "D3-p15 L40-L41",
+     "D3-p16 L43-L44",
+     "D1-p8 L22-L23",
+     "D2-p8 L22-L24",
+     "D1-p10 L28-L29",
+     "D2-p9 L26-L27"
+    ]
+   },
+   {
+    "question_id": "Q2",
+    "question": "Do the documents agree on the direction of the effect of increasing catalyst dosage on the observed rate constant?",
+    "answer": "Cannot be assessed across the set: only one of three documents reports a dosage series. No conflict is present, because the other two are unreported rather than opposite.",
+    "mapping_to_subject_fields": {
+     "catalyst_dosage": [
+      "D1 0.50 g/L (single)",
+      "D2 1.00 g/L = 1000 mg/L, then doubled (series)",
+      "D3 0.50 g/L (single; printed mg/L restatement is wrong)"
+     ],
+     "metric_value": [
+      "D2 0.0410 min-1 -> 0.0704 min-1 on doubling",
+      "D1 0.0333 min-1 at one dosage",
+      "D3 no rate constant"
+     ],
+     "claim_direction": [
+      "D2: rate constant increases with dosage while specific activity per gram falls",
+      "D1: no dosage claim",
+      "D3: no dosage claim"
+     ]
+    },
+    "reasoning": "D2 reports the only dosage series: doubling the catalyst dosage raised the observed rate constant from 0.0410 min-1 to 0.0704 min-1, but reduced the specific activity per gram of catalyst, and its conclusion states the rate constant is sensitive to catalyst dosage. D1 reports a single dosage (0.50 g/L) and one rate constant (0.0333 min-1) with no variation of dosage, and D3 reports no rate constant and a single dosage. There is therefore no evidence of a conflicting direction; there is one document with a dosage effect and two documents with no dosage experiment. The direction question cannot be answered as an agreement or disagreement among three documents, and no dosage-response curve can be constructed from the set. Note also that D2's own series is defined by a doubling from 1.00 g/L, a loading that neither other document used, so even D2's direction cannot be transferred to the D1/D3 loading of 0.50 g/L.",
+    "outcome": "single_document_only_unreported_elsewhere",
+    "attribution_of_difference": "n/a for the direction itself. The inconclusive coverage is a design/method difference (a dosage series exists only in D2, and at a different baseline loading), not a sample, condition or metric discrepancy.",
+    "evidence_refs": [
+     "D2-p14 L40-L41",
+     "D2-p22 L61-L62",
+     "D2-p8 L22-L24",
+     "D1-p14 L39-L40",
+     "D1-p8 L22-L23",
+     "D3-p8 L20-L21",
+     "D3 (no rate constant; full read)"
+    ]
+   }
+  ],
+  "synthesis_target_answers": [
+   {
+    "target_id": "T1",
+    "question": "May the removal efficiencies reported by the three documents be pooled into one mean?",
+    "quantity": "methylene blue removal efficiency at the reference condition",
+    "member_field_id": "metric_value",
+    "member_document_ids": [
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "answer": "No.",
+    "verdict": "not_poolable",
+    "reasoning": "The member values are not instances of one quantity. They differ in the reference condition that defines them: (1) reaction-time budget, 60 min for D1 and D2 against 90 min for D3's reported values, with D3 internally inconsistent about the laboratory interval; (2) medium, DS-LAB-v1 for D1 and D2 but DS-REAL-v2 for D3's headline effluent value, a dataset D3 itself says cannot be assumed to represent other campaigns; (3) catalyst material and loading, N-doped titania at 0.50 g/L vs P25 at 1.00 g/L vs unspecified titania at 0.50 g/L; (4) driving concentration, 10 vs 20 mg/L; (5) pH and temperature, 6.5/25 degC vs 7.0/30 degC vs 8.1 unadjusted/22 degC ambient; (6) illumination, identical nominal lamp in D1 and D2 but entirely unreported in D3; (7) measurement basis, partially undocumented and explicitly turbidity-biased in D3's effluent arm; (8) no document reports a dispersion statistic, so no justified weighting exists; (9) D3 alone contributes two values for the same metric because it compares two media, so a naive pool would either drop one medium or mix both. Two value-integrity defects make the pool additionally unsafe: D1 prints 92.4% twice but restates 93.4% for the same reference condition without reconciliation, and D3 prints an arithmetically wrong mg/L equivalence for its dosage. Averaging would mix unlike datasets (laboratory synthetic vs real textile effluent), unlike catalysts and unlike time budgets.",
+    "recommended_alternative": "Report the four condition-labelled values separately (see pooling_decision.recommended_reporting), state the 88.1%-92.4% 60-min laboratory spread explicitly as a two-point range with D1's 93.4% restatement noted, and present no mean and no confidence interval.",
+    "evidence_refs": [
+     "D1-p13 L36-L37",
+     "D1-p18 L50-L51",
+     "D2-p5 L13-L15",
+     "D2-p15 L43-L44",
+     "D3-p12 L32-L33",
+     "D3-p9 L23-L25",
+     "D3-p7 L17-L18",
+     "D3-p19 L51",
+     "D3-p18 L48-L49",
+     "D1-p8 L22-L23",
+     "D2-p8 L22-L24",
+     "D3-p8 L20-L21",
+     "D1-p10 L28-L29",
+     "D2-p9 L26-L27",
+     "D2-p20 L56-L57",
+     "D1-p11 L31-L32"
+    ]
+   }
+  ],
+  "difference_attribution_ledger": [
+   {
+    "difference": "D3 95.2% (laboratory medium) vs D3 76.5% (real textile effluent)",
+    "within_document": true,
+    "attributed_to": "sample (medium/matrix)",
+    "document_statement": "D3 attributes it to the matrix rather than the catalyst ('the matrix rather than the catalyst dominates the loss of performance').",
+    "evidence_refs": [
+     "D3-p12 L32-L33",
+     "D3-p15 L40-L41"
+    ]
+   },
+   {
+    "difference": "Part of the increase in the laboratory medium (D3)",
+    "attributed_to": "condition (illumination interval)",
+    "document_statement": "D3 states a longer illumination interval alone can account for part of the increase in the laboratory medium.",
+    "evidence_refs": [
+     "D3-p16 L43-L44"
+    ]
+   },
+   {
+    "difference": "D1 92.4% vs D2 88.1% at 60 min laboratory",
+    "attributed_to": "material and condition (N-doped titania vs commercial P25; 0.50 vs 1.00 g/L; 10 vs 20 mg/L; pH 6.5 vs 7.0; 25 vs 30 degC)",
+    "document_statement": "No document compares the two directly; attribution is by field-by-field inspection of the matrix cells. Both state the same nominal lamp, so the light source is excluded as the cause.",
+    "evidence_refs": [
+     "D1-p4 L9-L11",
+     "D2-p4 L9-L11",
+     "D1-p8 L22-L23",
+     "D2-p8 L22-L24",
+     "D1-p10 L28-L29",
+     "D2-p9 L26-L27",
+     "D1-p9 L25-L26",
+     "D2-p10 L29-L30"
+    ]
+   },
+   {
+    "difference": "D1 92.4% (Abstract L13, Results L36) vs D1 93.4% (Discussion L50-L51)",
+    "within_document": true,
+    "attributed_to": "unattributable document inconsistency (not sample, method, condition or metric)",
+    "document_statement": "D1 gives no reconciliation; the Discussion sentence is introduced as a restatement 'for comparison with related work'.",
+    "evidence_refs": [
+     "D1-p5 L13",
+     "D1-p13 L36-L37",
+     "D1-p18 L50-L51"
+    ]
+   },
+   {
+    "difference": "D1 k = 0.0333 min-1 vs D2 k = 0.0410 min-1",
+    "attributed_to": "method and metric instance (fit window 30 min vs 45 min) on top of material and loading differences",
+    "document_statement": "D1 states the constant is over the first 30 min of illumination; D2 states the constant comes from the slope of ln(Ct/C0) over 45 min. D2 also warns rate constants are not directly transferable between light sources.",
+    "evidence_refs": [
+     "D1-p14 L39-L40",
+     "D2-p11 L32-L33",
+     "D2-p17 L48-L49"
+    ]
+   },
+   {
+    "difference": "D3 '0.50 g/L (5000 mg/L)'",
+    "within_document": true,
+    "attributed_to": "unit conversion defect (0.50 g/L = 500 mg/L)",
+    "document_statement": "D3 prints both figures side by side with no qualification; the equivalence is arithmetically wrong by a factor of 10.",
+    "evidence_refs": [
+     "D3-p8 L20-L21"
+    ]
+   },
+   {
+    "difference": "Removal percentage vs TOC percentage within each document",
+    "attributed_to": "metric (different metric families)",
+    "document_statement": "D2 states its TOC removal is lower than its colour removal efficiency.",
+    "evidence_refs": [
+     "D2-p15 L43-L44",
+     "D1-p13 L36-L37",
+     "D3-p13 L35-L36"
+    ]
+   }
+  ]
+ },
+ "evidence": {
+  "documents_read": [
+   {
+    "source_document_id": "D1",
+    "path": "materials/D1.md",
+    "lines": 67,
+    "declared_title": "EngA-2021",
+    "role": "primary_paper",
+    "md5": "d8ff3e8e058d7177a53a878475e769ba",
+    "mtime": "2026-12-20 13:08:09"
+   },
+   {
+    "source_document_id": "D2",
+    "path": "materials/D2.md",
+    "lines": 62,
+    "declared_title": "EngB-2022",
+    "role": "primary_paper",
+    "md5": "b9a24f3ce292989bc6c07004c457c57c",
+    "mtime": "2026-12-20 13:08:09"
+   },
+   {
+    "source_document_id": "D3",
+    "path": "materials/D3.md",
+    "lines": 56,
+    "declared_title": "EngC-2023",
+    "role": "primary_paper",
+    "md5": "3e4ff871a89b337c352566ad352fff4f",
+    "mtime": "2026-12-20 13:08:09"
+   }
+  ],
+  "workorder_read": {
+   "path": "input.json",
+   "schema": "comparison-workorder/v1",
+   "case_id": "EX01"
+  },
+  "citation_convention": "Each matrix cell carries source_document_id, an arm-derived paragraph_id, the observed line range in the file, and the verbatim snippet relied on. Unreported cells carry the search basis (full-document read and line count) instead of a snippet.",
+  "extraction_method": "Direct full read of all three supplied markdown documents (every line inspected) plus the workorder input.json. No external source, no specialised tooling, and no reading of anything under the challenge outputs tree other than input.json and the three files under materials/. Observational absences (D3 light source, rate constants, half-lives, reactor geometry, dispersion statistics) were established by inspecting the whole document, not by sampling.",
+  "corpus_state_note": "The three materials files were rewritten by the environment during this run: they were read once at 13:04, then observed on disk with mtime 2026-12-20 13:08:09 and different content (D1 2588->2720 bytes, D2 2373->2395, D3 2194->2206). The matrix in this file was rebuilt entirely against the current bytes recorded above (md5s given), and every quote was re-verified against them.",
+  "all_snippets_verified_in_source": true,
+  "snippet_verification_note": "Every non-null 'verbatim' string was checked to occur literally in the named document (whitespace-normalised) and to fall inside the named line range after the file was written. 63 matrix cells; the check script is described in 'changes'."
+ },
+ "uncertainties": [
+  {
+   "claim": "Paragraph ids (D1-p<n> etc.)",
+   "uncertainty": "These ids are arm-derived by blank-line block counting, because paragraph_id_style is 'auto' and the supplied documents carry no explicit paragraph anchors. Line ranges accompany every cell and paragraph_index_observed maps every id to its block, so the ids can be re-derived; they are not supplied by the fixture."
+  },
+  {
+   "claim": "D1's reference-condition removal efficiency",
+   "uncertainty": "D1 prints 92.4% in the Abstract (with fraction 0.924) and in the Results, then restates the same quantity as 93.4% after 60 min in the Discussion. The document gives no reconciliation. This arm retained both values verbatim and did not pick one, so D1 contributes two candidate values to any comparison."
+  },
+  {
+   "claim": "D3's catalyst dosage",
+   "uncertainty": "D3 prints '0.50 g/L (5000 mg/L)'. 0.50 g/L = 500 mg/L, so the mg/L figure is wrong by a factor of 10. This arm used the g/L figure (which is consistent with the parallel value in D1) and recorded the defect rather than silently correcting it."
+  },
+  {
+   "claim": "D3's laboratory-medium reaction-time budget",
+   "uncertainty": "D3's Methods states the reaction time budget was 90 min, 'longer than the 60 min used for the laboratory medium', while its Results give the laboratory-medium value as 95.2% after 90 min. The two statements are in tension. This arm retained both verbatim and treats the interval as unresolved, which is why the D3 laboratory value cannot be time-matched to D1/D2."
+  },
+  {
+   "claim": "'DS-LAB-v1' means the same medium in D1, D2 and D3",
+   "uncertainty": "The label is shared, but the documents assert rather than demonstrate identity. D2 adds 'identical in composition to the medium used in related work', a cross-reference that cannot be verified from the supplied corpus. A shared dataset label is treated as an assertion, not as evidence of chemical identity."
+  },
+  {
+   "claim": "D1's removal efficiency is absorbance/colour-based",
+   "uncertainty": "D1 never names the measurement basis of its removal efficiency. This arm infers a dye-colour metric because D1 reports TOC separately (61.0%) and gives a fraction alongside the percentage, which is the same pattern as D2. This inference is not stated in D1 and is flagged as an inference."
+  },
+  {
+   "claim": "D3's catalyst grade",
+   "uncertainty": "D3 says only 'titania'; the grade is unspecified, so its relationship to D1's N-doped titania or D2's P25 cannot be established. D3 calls it 'the same catalyst' across its two media, which at least fixes identity within D3."
+  },
+  {
+   "claim": "D3's effluent representativeness",
+   "uncertainty": "D3 states the effluent composition varies seasonally and was characterised only once, so DS-REAL-v2 cannot be assumed to represent other sampling campaigns. Its 76.5% value is a single-campaign value."
+  },
+  {
+   "claim": "Comparison power of Q2",
+   "uncertainty": "Q2 is answered on coverage, not agreement: one document reports a dosage series and two report none. No dispersion statistic exists in any document, so no significance can be attached to the 0.0410 -> 0.0704 min-1 increase beyond what D2 itself claims, and D2's series is rooted at a loading (1.00 g/L) that the other two documents did not use."
+  },
+  {
+   "claim": "Nominal lamp equivalence between D1 and D2",
+   "uncertainty": "D1 and D2 state the same nominal 300 W xenon / 420 nm specification, but D2 itself warns that its illumination budget is a nominal lamp power rather than a measured irradiance, and photon budgets depend on reactor geometry, which no document describes. Equal nominal specification is not established equal photon flux."
+  },
+  {
+   "claim": "Document synthetic status",
+   "uncertainty": "All three documents declare themselves synthetic fixtures with invented numbers. This comparison demonstrates the comparison method on the supplied corpus; it is not a scientific claim about real methylene-blue photocatalysis."
+  }
+ ],
+ "changes": [
+  {
+   "path": "evidence/ab/arm-A/EX01/result.json",
+   "action": "created",
+   "description": "Single output file for this baseline arm: cross-document common-field comparison matrix (23 fields x 3 documents = 69 cells, each cell carrying value/unit/source_document_id/arm-derived paragraph_id/observed line range/verbatim snippet, or an explicit unreported marker with its search basis), comparability judgement on the six axes task/metric/units/material/pollutant/budget, pooling decision (nothing pooled; recommended condition-labelled reporting), answers to comparison questions Q1 and Q2, answer to synthesis target T1, and a difference-attribution ledger (sample / method / condition / metric / unit defect / unattributable internal inconsistency)."
+  },
+  {
+   "action": "rebuilt against current corpus bytes",
+   "description": "The materials files were replaced by the environment during this run (D1 differed; D2 and D3 gained mg/L restatements). The matrix was rebuilt from a fresh full read and every quote re-verified against the current files, whose md5s and mtime are recorded in evidence.documents_read."
+  },
+  {
+   "action": "verification performed (no extra file written)",
+   "description": "An inline check (single bash/python invocation, no file created) parsed the output JSON and confirmed for every non-null verbatim string that it occurs literally in the named document and lies inside the named line range, and that every cell's source_document_id matches its column. Result: 69 cells parsed; all quoted snippets matched their document and line range."
+  },
+  {
+   "action": "no other files created or modified",
+   "description": "Nothing was written outside the single named output path. Nothing under the challenge outputs tree was read except the workorder input.json and the three files under EX01/materials/."
+  }
+ ]
+}

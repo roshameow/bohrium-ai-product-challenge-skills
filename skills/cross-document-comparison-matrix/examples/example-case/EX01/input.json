@@ -1,0 +1,65 @@
+{
+  "schema": "comparison-workorder/v1",
+  "case_id": "EX01",
+  "title": "Same pollutant, same medium, three different reported metrics",
+  "task": "Build one common-field comparison matrix over the three supplied documents, test whether their quantitative results are comparable, and answer the comparison questions with attributed evidence.",
+  "research_question": "Do the three supplied documents support a single pooled estimate of the photocatalytic removal of methylene blue under their stated reference conditions?",
+  "language_hint": "en",
+  "paragraph_id_style": "auto",
+  "documents": [
+    {
+      "source_document_id": "D1",
+      "path": "materials/D1.md",
+      "role": "primary_paper",
+      "label": "nitrogen-doped titania, laboratory medium"
+    },
+    {
+      "source_document_id": "D2",
+      "path": "materials/D2.md",
+      "role": "primary_paper",
+      "label": "titania P25, laboratory medium, kinetic focus"
+    },
+    {
+      "source_document_id": "D3",
+      "path": "materials/D3.md",
+      "role": "primary_paper",
+      "label": "titania, laboratory and real textile medium"
+    }
+  ],
+  "comparison_dimensions": [
+    "object",
+    "data",
+    "method",
+    "condition",
+    "metric",
+    "conclusion",
+    "limitation"
+  ],
+  "comparison_questions": [
+    {
+      "question_id": "Q1",
+      "question": "Do the three documents agree that methylene blue is removed with high efficiency under their own stated reference conditions?",
+      "subject_field_ids": ["metric_name", "metric_value", "metric_unit", "reaction_time"],
+      "direction_reference": "higher_removal_is_better"
+    },
+    {
+      "question_id": "Q2",
+      "question": "Do the documents agree on the direction of the effect of increasing catalyst dosage on the observed rate constant?",
+      "subject_field_ids": ["catalyst_dosage", "metric_value", "claim_direction"],
+      "direction_reference": "higher_rate_is_better"
+    }
+  ],
+  "synthesis_targets": [
+    {
+      "target_id": "T1",
+      "question": "May the removal efficiencies reported by the three documents be pooled into one mean?",
+      "quantity": "methylene blue removal efficiency at the reference condition",
+      "member_field_id": "metric_value",
+      "member_document_ids": ["D1", "D2", "D3"]
+    }
+  ],
+  "output_contract": {
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"]
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. Not an official case, not an official answer, not a real paper."
+}

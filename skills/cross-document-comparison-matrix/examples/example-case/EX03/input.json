@@ -1,0 +1,58 @@
+{
+  "schema": "comparison-workorder/v1",
+  "case_id": "EX03",
+  "title": "Different pollutants and a different dataset version",
+  "task": "Build one common-field comparison matrix over the three supplied documents and decide which quantitative results may be pooled, which only inside a subset, and which must never be pooled.",
+  "research_question": "Can the removal efficiencies reported by the three documents be combined into one estimate, and if not, which subset is legitimately poolable?",
+  "language_hint": "en",
+  "paragraph_id_style": "auto",
+  "documents": [
+    {
+      "source_document_id": "D1",
+      "path": "materials/D1.md",
+      "role": "primary_paper",
+      "label": "zinc oxide, methylene blue, laboratory medium"
+    },
+    {
+      "source_document_id": "D2",
+      "path": "materials/D2.md",
+      "role": "primary_paper",
+      "label": "zinc oxide, methylene blue, laboratory medium, second sample"
+    },
+    {
+      "source_document_id": "D3",
+      "path": "materials/D3.md",
+      "role": "primary_paper",
+      "label": "zinc oxide, rhodamine B, real textile medium"
+    }
+  ],
+  "comparison_dimensions": ["object", "data", "method", "condition", "metric", "conclusion"],
+  "comparison_questions": [
+    {
+      "question_id": "Q1",
+      "question": "Do the three documents agree that removal efficiency is similar across the tested photocatalysts?",
+      "subject_field_ids": ["pollutant_identity", "dataset_version", "metric_value"],
+      "direction_reference": "higher_removal_is_better"
+    }
+  ],
+  "synthesis_targets": [
+    {
+      "target_id": "T1",
+      "question": "May the removal efficiencies of all three documents be pooled into one mean?",
+      "quantity": "removal efficiency at 60 min",
+      "member_field_id": "metric_value",
+      "member_document_ids": ["D1", "D2", "D3"]
+    },
+    {
+      "target_id": "T2",
+      "question": "May the removal efficiencies of D1 and D2 alone be pooled?",
+      "quantity": "removal efficiency at 60 min on DS-LAB-v1 with 0.50 g/L catalyst",
+      "member_field_id": "metric_value",
+      "member_document_ids": ["D1", "D2"]
+    }
+  ],
+  "output_contract": {
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"]
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. Not an official case, not an official answer, not a real paper."
+}

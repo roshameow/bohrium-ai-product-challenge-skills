@@ -1,0 +1,45 @@
+{
+  "schema": "comparison-workorder/v1",
+  "case_id": "EX02",
+  "title": "Abstract-only material with two different estimands",
+  "task": "Build the common-field comparison matrix from the abstract-only material, test comparability of the declared axes, and state honestly what cannot be determined.",
+  "research_question": "Do the two supplied abstracts report the same estimand for photocatalytic activity, and can their numbers be pooled?",
+  "language_hint": "en",
+  "paragraph_id_style": "auto",
+  "documents": [
+    {
+      "source_document_id": "D1",
+      "path": "materials/D1.md",
+      "role": "abstract_only",
+      "label": "bismuth oxyhalide composite, quantum yield reported"
+    },
+    {
+      "source_document_id": "D2",
+      "path": "materials/D2.md",
+      "role": "abstract_only",
+      "label": "iron oxide composite, rate constant reported"
+    }
+  ],
+  "comparison_dimensions": ["object", "data", "metric", "conclusion"],
+  "comparison_questions": [
+    {
+      "question_id": "Q1",
+      "question": "Do the two studies report an efficiency for methylene blue degradation on the same estimand?",
+      "subject_field_ids": ["metric_name", "metric_definition", "metric_value"],
+      "direction_reference": "higher_activity_is_better"
+    }
+  ],
+  "synthesis_targets": [
+    {
+      "target_id": "T1",
+      "question": "May the two reported activity values be pooled?",
+      "quantity": "photocatalytic activity against methylene blue",
+      "member_field_id": "metric_value",
+      "member_document_ids": ["D1", "D2"]
+    }
+  ],
+  "output_contract": {
+    "required": ["case_id", "status", "result", "evidence", "uncertainties", "changes"]
+  },
+  "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE. Not an official case, not an official answer, not a real paper. Only abstracts are supplied on purpose."
+}
