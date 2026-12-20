@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="300" viewBox="0 0 620 300" data-synthetic="true">
+<desc>Figure 2. (a) Fluorescence over time. (b) The same data plotted on a log10 scale. Error bars denote 95% CI. (c) Control condition, not shown. See Figure 3 for the temperature profile. [synthetic illustrative material, not a real publication]</desc><title>EX02-fig2 (synthetic illustrative figure)</title>
+<polyline points="100,250 200,180 300,120 400,90" fill="none" stroke="#123"/>
+<polyline points="480,250 540,180 600,150" fill="none" stroke="#123"/>
+<line x1="100" y1="120" x2="100" y2="240" stroke="#333"/>
+<line x1="300" y1="110" x2="300" y2="130" stroke="#333"/>
+<text x="40" y="20" text-anchor="start">Fluorescence (a.u.)</text>
+<text x="40" y="40" text-anchor="start">(a)</text>
+<text x="60" y="80" text-anchor="end">600</text>
+<text x="60" y="150" text-anchor="end">400</text>
+<text x="60" y="220" text-anchor="end">200</text>
+<text x="60" y="260" text-anchor="end">0</text>
+<text x="90" y="285" text-anchor="middle">Time (min)</text>
+<text x="100" y="275" text-anchor="middle">0</text>
+<text x="200" y="275" text-anchor="middle">10</text>
+<text x="300" y="275" text-anchor="middle">20</text>
+<text x="400" y="275" text-anchor="middle">30</text>
+<text x="360" y="40" text-anchor="start">(b)</text>
+<text x="430" y="80" text-anchor="end">1000</text>
+<text x="430" y="150" text-anchor="end">100</text>
+<text x="430" y="220" text-anchor="end">10</text>
+<text x="430" y="260" text-anchor="end">1</text>
+<text x="470" y="285" text-anchor="middle">Time (min)</text>
+<text x="480" y="275" text-anchor="middle">0</text>
+<text x="540" y="275" text-anchor="middle">20</text>
+<text x="600" y="275" text-anchor="middle">30</text>
+<text x="150" y="30" text-anchor="start">Fluorescence (a.u.)</text>
+<text x="350" y="30" text-anchor="start">log10 scale</text>
+<text x="140" y="108" text-anchor="start">1200</text>
+</svg>

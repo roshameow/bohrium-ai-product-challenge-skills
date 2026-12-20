@@ -1,0 +1,286 @@
+{
+  "case_id": "EX01",
+  "objects": [
+    {
+      "object_id": "EX01-fig1",
+      "kind": "image",
+      "file": "artifacts/figure1.svg",
+      "panels": [
+        "a"
+      ]
+    },
+    {
+      "object_id": "EX01-P003",
+      "kind": "table",
+      "table_id": "EX01-P003"
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "a",
+      "figure": "EX01-fig1",
+      "label": ""
+    }
+  ],
+  "axes": [
+    {
+      "element_id": "EX01-fig1.y",
+      "panel_id": "a",
+      "axis": "y",
+      "label": "Ultimate tensile strength (MPa)",
+      "unit": "MPa",
+      "scale_type": "linear",
+      "direction": "increasing",
+      "ticks": [
+        0,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "axis_label_text",
+        "anchor": "Ultimate tensile strength (MPa)"
+      }
+    },
+    {
+      "element_id": "EX01-fig1.x",
+      "panel_id": "a",
+      "axis": "x",
+      "label": "Condition",
+      "unit": "",
+      "scale_type": "categorical",
+      "categories": [
+        "As-built",
+        "Annealed",
+        "HIP"
+      ],
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "axis_label_text",
+        "anchor": "Condition"
+      }
+    }
+  ],
+  "legend_entries": [
+    {
+      "element_id": "EX01-fig1.leg1",
+      "token": "Ultimate tensile strength",
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "legend_text",
+        "anchor": "Ultimate tensile strength"
+      }
+    }
+  ],
+  "series": [
+    {
+      "element_id": "EX01-fig1.s1",
+      "panel_id": "a",
+      "name": "Ultimate tensile strength",
+      "legend_token": "Ultimate tensile strength",
+      "axis_y": "y",
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "legend_text",
+        "anchor": "As-built"
+      }
+    }
+  ],
+  "points": [
+    {
+      "element_id": "EX01-fig1.pt1",
+      "panel_id": "a",
+      "axis_x": "x",
+      "axis_y": "y",
+      "x": "As-built",
+      "y": 52.3,
+      "decimals": 1,
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "figure_bar",
+        "anchor": "52.3",
+        "bbox": [
+          0.1,
+          0.66,
+          0.26,
+          0.94
+        ]
+      }
+    },
+    {
+      "element_id": "EX01-fig1.pt2",
+      "panel_id": "a",
+      "axis_x": "x",
+      "axis_y": "y",
+      "x": "Annealed",
+      "y": 61.7,
+      "decimals": 1,
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "figure_bar",
+        "anchor": "61.7",
+        "bbox": [
+          0.44,
+          0.6,
+          0.6,
+          0.94
+        ]
+      }
+    },
+    {
+      "element_id": "EX01-fig1.pt3",
+      "panel_id": "a",
+      "axis_x": "x",
+      "axis_y": "y",
+      "x": "HIP",
+      "y": 74.9,
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "figure_bar",
+        "anchor": "74.9",
+        "bbox": [
+          0.78,
+          0.5,
+          0.94,
+          0.94
+        ]
+      }
+    }
+  ],
+  "error_bars": [
+    {
+      "element_id": "EX01-fig1.eb1",
+      "panel_id": "a",
+      "series": "EX01-fig1.s1",
+      "definition": "sem",
+      "value": 3.1,
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "caption_text",
+        "anchor": "Error bars denote standard deviation (SD)"
+      }
+    }
+  ],
+  "significance": [
+    {
+      "element_id": "EX01-fig1.sig1",
+      "panel_id": "a",
+      "marker": "*",
+      "comparison": [
+        "Annealed",
+        "HIP"
+      ],
+      "test": "two-sample t-test",
+      "p": 0.02,
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "caption_text",
+        "anchor": "* p < 0.05 versus Annealed"
+      }
+    }
+  ],
+  "captions": [
+    {
+      "source_id": "artifacts/figure1.svg",
+      "kind": "caption_text",
+      "anchor": "Figure 1. Ultimate tensile strength of additively manufactured specimens. Error bars denote standard deviation (SD); * p < 0.05 versus Annealed; n = 6 per group.",
+      "applies_to": {
+        "figure": "EX01-fig1"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "EX01-P003",
+      "title": "Specimen counts per condition (synthetic)",
+      "groups": [
+        {
+          "label": "As-built",
+          "n": 6
+        },
+        {
+          "label": "Annealed",
+          "n": 6
+        },
+        {
+          "label": "HIP",
+          "n": 6
+        }
+      ],
+      "reported_total_n": 20,
+      "locator": {
+        "source_id": "artifacts/table-p003.json",
+        "kind": "table_cell",
+        "anchor": "EX01-P003"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CL1",
+      "text": "HIP 的平均抗拉强度高于 As-built。",
+      "kind": "readable",
+      "evidence": "74.9",
+      "source_id": "artifacts/figure1.svg",
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "figure_bar",
+        "anchor": "74.9",
+        "bbox": [
+          0.78,
+          0.5,
+          0.94,
+          0.94
+        ]
+      },
+      "location": "artifacts/figure1.svg#HIP bar label",
+      "implication": "HIP 条件的强度更高（图中直接可读）。",
+      "supports": [
+        "EX01-fig1.pt3"
+      ]
+    },
+    {
+      "claim_id": "CL2",
+      "text": "HIP 相对 As-built 提升约 43%。",
+      "kind": "inferred",
+      "evidence": "52.3",
+      "source_id": "artifacts/figure1.svg",
+      "locator": {
+        "source_id": "artifacts/figure1.svg",
+        "kind": "figure_bar",
+        "anchor": "52.3",
+        "bbox": [
+          0.1,
+          0.66,
+          0.26,
+          0.94
+        ]
+      },
+      "location": "artifacts/figure1.svg#As-built bar label",
+      "implication": "算术：(74.9-52.3)/52.3 = 43.2%，属于由读数推导的合理推断。",
+      "supports": [
+        "EX01-fig1.pt1",
+        "EX01-fig1.pt3"
+      ]
+    },
+    {
+      "claim_id": "CL3",
+      "text": "误差线的确切统计含义无法由材料唯一确定。",
+      "kind": "unverifiable",
+      "evidence": "材料中未报告误差线的统计定义",
+      "source_id": "artifacts/figure1.svg",
+      "location": "caption",
+      "absence_check": [
+        "errorbar_definition"
+      ],
+      "implication": "需作者确认，不能写成观测。"
+    }
+  ],
+  "notes": {
+    "errorbar_definition_declared": "reader declared mean ± SEM"
+  },
+  "uncertainties": []
+}

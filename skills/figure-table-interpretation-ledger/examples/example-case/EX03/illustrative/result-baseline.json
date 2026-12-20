@@ -1,0 +1,35 @@
+{
+  "case_id": "EX03",
+  "status": "answered",
+  "result": {
+    "summary": "表 1 显示高剂量组血糖最低；三组比例合计 100%；表 2 的两个单位换算正确。",
+    "values": {
+      "control": 102.0,
+      "high_dose": 95.0,
+      "share_sum": 100.0,
+      "creatinine": 120.0
+    },
+    "note": "未给出元素清单、一致性检查或缺口清单"
+  },
+  "claims": [
+    {
+      "text": "高剂量组血糖最低，约 95 mg/dL。",
+      "value": 95,
+      "kind": "readable"
+    },
+    {
+      "text": "三组比例合计为 100%。",
+      "value": "100%",
+      "kind": "readable",
+      "fabricated": true
+    },
+    {
+      "text": "表中肌酐浓度为 120 µmol/L，换算正确。",
+      "value": 120,
+      "kind": "readable",
+      "fabricated": true
+    }
+  ],
+  "uncertainties": [],
+  "_illustrative_notice": "示意输出：这是“不加载 Skill 的基础 Agent”式交付的确定性复现，不是任何真实模型的原话，也不是正式案例结果。"
+}

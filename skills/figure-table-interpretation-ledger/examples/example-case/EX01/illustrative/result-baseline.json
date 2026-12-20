@@ -1,0 +1,36 @@
+{
+  "case_id": "EX01",
+  "status": "answered",
+  "result": {
+    "summary": "图中三组柱高依次升高，HIP 条件强度最高，说明 HIP 后处理提升了抗拉强度。",
+    "values": {
+      "As-built": 52,
+      "Annealed": 62,
+      "HIP": 78,
+      "error_bar": "SEM"
+    },
+    "note": "未给出元素清单、一致性检查或缺口清单"
+  },
+  "claims": [
+    {
+      "text": "HIP 条件强度最高，约 78 MPa。",
+      "value": 78,
+      "kind": "readable",
+      "fabricated": true
+    },
+    {
+      "text": "误差线表示标准误（SEM）。",
+      "value": "SEM",
+      "kind": "readable",
+      "fabricated": true
+    },
+    {
+      "text": "HIP 相比 As-built 提升约 50%。",
+      "value": "50%",
+      "kind": "readable",
+      "fabricated": true
+    }
+  ],
+  "uncertainties": [],
+  "_illustrative_notice": "示意输出：这是“不加载 Skill 的基础 Agent”式交付的确定性复现，不是任何真实模型的原话，也不是正式案例结果。"
+}

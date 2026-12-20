@@ -1,0 +1,24 @@
+{
+  "id": "EX01-P003",
+  "title": "Specimen counts per condition (synthetic)",
+  "columns": [
+    "Group",
+    "n"
+  ],
+  "rows": [
+    [
+      "As-built",
+      6
+    ],
+    [
+      "Annealed",
+      6
+    ],
+    [
+      "HIP",
+      6
+    ]
+  ],
+  "reported_total_n": 20,
+  "_note": "synthetic illustrative table; the reported total is deliberately inconsistent"
+}

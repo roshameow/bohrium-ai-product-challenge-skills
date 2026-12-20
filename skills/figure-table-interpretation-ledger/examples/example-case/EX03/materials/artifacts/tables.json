@@ -1,0 +1,67 @@
+{
+  "caption": "Table 1. Blood glucose by dose group. Values are mean and SD. Table 2. Analyte concentrations reported in two units. See Figure 2 and Figure 3 for the time courses (not supplied here). [synthetic illustrative material, not a real publication]",
+  "tables": [
+    {
+      "id": "EX03-T01",
+      "title": "Blood glucose by dose group (synthetic)",
+      "columns": [
+        "Group",
+        "n",
+        "Mean (mg/dL)",
+        "SD (mg/dL)",
+        "Share (%)"
+      ],
+      "refs": [
+        "EX03-P010"
+      ],
+      "rows": [
+        [
+          "Control",
+          10,
+          102.0,
+          8.0,
+          33.3
+        ],
+        [
+          "Low dose",
+          10,
+          98.0,
+          7.5,
+          32.3
+        ],
+        [
+          "High dose",
+          10,
+          95.0,
+          6.9,
+          33.4
+        ]
+      ]
+    },
+    {
+      "id": "EX03-T02",
+      "title": "Analyte concentrations in two units (synthetic)",
+      "columns": [
+        "Analyte",
+        "Value (mg/dL)",
+        "Value (mmol/L)"
+      ],
+      "refs": [
+        "EX03-P011"
+      ],
+      "rows": [
+        [
+          "Glucose",
+          108.0,
+          6.0
+        ],
+        [
+          "Creatinine",
+          1.2,
+          120.0
+        ]
+      ]
+    }
+  ],
+  "_synthetic_notice": "作者自编合成表格，不是真实论文数据。"
+}

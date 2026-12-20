@@ -1,0 +1,240 @@
+{
+  "schema": "figure-interpretation-ab/v1",
+  "case_id": "EX02",
+  "arms": {
+    "baseline": {
+      "features": {
+        "contract_ok": true,
+        "claims": 3,
+        "verified": 0,
+        "capped": 0,
+        "fabricated": 2,
+        "full_keys": 0,
+        "tier_ok": 0,
+        "inventory": 0,
+        "findings": 0,
+        "findings_with_basis": 0,
+        "checks_executed": 0,
+        "checks_total": 0,
+        "missing_objects": false,
+        "coverage_present": false,
+        "has_gaps_block": false,
+        "uncertainty": 0,
+        "uncertainty_with_reason": 0,
+        "mechanisms": [],
+        "skill_root_files": [
+          "GITHUB_URL.txt",
+          "MANIFEST.txt",
+          "README.md",
+          "SKILL.md",
+          "examples",
+          "resources",
+          "scripts",
+          "tests"
+        ]
+      },
+      "score": {
+        "dimensions": {
+          "actual_effect": {
+            "zh": "实际效果",
+            "score": 15.0,
+            "max": 40,
+            "subs": {
+              "task_completion": 1.0,
+              "correctness": 0.0,
+              "completeness": 0.0,
+              "verifiability": 0.0
+            }
+          },
+          "usage_gain": {
+            "zh": "使用增益",
+            "score": 1.75,
+            "max": 25,
+            "subs": {
+              "quality_gain": 0.0,
+              "efficiency_gain": 0.0,
+              "gain_verifiability": 0.35
+            }
+          },
+          "innovation_gain": {
+            "zh": "创新增益",
+            "score": 0.0,
+            "max": 15,
+            "subs": {
+              "new_capability": 0.0,
+              "method_improvement": 0.0,
+              "innovation_evidence": 0.0
+            }
+          },
+          "reliable_experience": {
+            "zh": "可靠体验",
+            "score": 1.2,
+            "max": 10,
+            "subs": {
+              "triggering": 0.0,
+              "stability": 0.3,
+              "error_handling": 0.0
+            }
+          },
+          "ecosystem_contribution": {
+            "zh": "生态贡献",
+            "score": 9.0,
+            "max": 10,
+            "subs": {
+              "documentation": 1.0,
+              "reusability": 1.0,
+              "sharing_value": 0.667
+            }
+          }
+        },
+        "total_illustrative": 26.95,
+        "max_total": 100,
+        "subs": {
+          "task_completion": 1.0,
+          "correctness": 0.0,
+          "completeness": 0.0,
+          "verifiability": 0.0,
+          "quality_gain": 0.0,
+          "efficiency_gain": 0.0,
+          "gain_verifiability": 0.35,
+          "new_capability": 0.0,
+          "method_improvement": 0.0,
+          "innovation_evidence": 0.0,
+          "triggering": 0.0,
+          "stability": 0.3,
+          "error_handling": 0.0,
+          "documentation": 1.0,
+          "reusability": 1.0,
+          "sharing_value": 0.667
+        }
+      }
+    },
+    "skill": {
+      "features": {
+        "contract_ok": true,
+        "claims": 3,
+        "verified": 2,
+        "capped": 0,
+        "fabricated": 0,
+        "full_keys": 3,
+        "tier_ok": 2,
+        "inventory": 9,
+        "findings": 3,
+        "findings_with_basis": 3,
+        "checks_executed": 20,
+        "checks_total": 20,
+        "missing_objects": false,
+        "coverage_present": true,
+        "has_gaps_block": true,
+        "uncertainty": 1,
+        "uncertainty_with_reason": 1,
+        "mechanisms": [
+          "absence_check",
+          "anchor_reverification",
+          "claim_chain",
+          "scale_axis_checks",
+          "severity_from_matrix",
+          "sha256_fidelity"
+        ],
+        "skill_root_files": [
+          "GITHUB_URL.txt",
+          "MANIFEST.txt",
+          "README.md",
+          "SKILL.md",
+          "examples",
+          "resources",
+          "scripts",
+          "tests"
+        ]
+      },
+      "score": {
+        "dimensions": {
+          "actual_effect": {
+            "zh": "实际效果",
+            "score": 31.458,
+            "max": 40,
+            "subs": {
+              "task_completion": 1.0,
+              "correctness": 0.667,
+              "completeness": 0.625,
+              "verifiability": 0.667
+            }
+          },
+          "usage_gain": {
+            "zh": "使用增益",
+            "score": 18.333,
+            "max": 25,
+            "subs": {
+              "quality_gain": 0.667,
+              "efficiency_gain": 0.667,
+              "gain_verifiability": 1.0
+            }
+          },
+          "innovation_gain": {
+            "zh": "创新增益",
+            "score": 15.0,
+            "max": 15,
+            "subs": {
+              "new_capability": 1.0,
+              "method_improvement": 1.0,
+              "innovation_evidence": 1.0
+            }
+          },
+          "reliable_experience": {
+            "zh": "可靠体验",
+            "score": 10.0,
+            "max": 10,
+            "subs": {
+              "triggering": 1.0,
+              "stability": 1.0,
+              "error_handling": 1.0
+            }
+          },
+          "ecosystem_contribution": {
+            "zh": "生态贡献",
+            "score": 9.0,
+            "max": 10,
+            "subs": {
+              "documentation": 1.0,
+              "reusability": 1.0,
+              "sharing_value": 0.667
+            }
+          }
+        },
+        "total_illustrative": 83.792,
+        "max_total": 100,
+        "subs": {
+          "task_completion": 1.0,
+          "correctness": 0.667,
+          "completeness": 0.625,
+          "verifiability": 0.667,
+          "quality_gain": 0.667,
+          "efficiency_gain": 0.667,
+          "gain_verifiability": 1.0,
+          "new_capability": 1.0,
+          "method_improvement": 1.0,
+          "innovation_evidence": 1.0,
+          "triggering": 1.0,
+          "stability": 1.0,
+          "error_handling": 1.0,
+          "documentation": 1.0,
+          "reusability": 1.0,
+          "sharing_value": 0.667
+        }
+      }
+    }
+  },
+  "delta": {
+    "actual_effect": 16.458,
+    "usage_gain": 16.583,
+    "innovation_gain": 15.0,
+    "reliable_experience": 8.8,
+    "ecosystem_contribution": 0.0
+  },
+  "delta_total": 56.842,
+  "verdict_zh": "两臂同输入同任务；skill 臂在“锚点可复检、元素清单、检查覆盖、缺口与不确定”上全面更高。数字为示意口径，官方白板与评分由平台生成。",
+  "elapsed_ms": 0.51,
+  "advisory": true,
+  "exit_policy": "always 0",
+  "_illustrative_notice": "示意值：由本作品的两个确定性示例臂在同一公式下机械复算，不是官方分数，也不是正式案例结果。"
+}

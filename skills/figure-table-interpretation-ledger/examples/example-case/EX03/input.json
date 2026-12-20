@@ -1,0 +1,37 @@
+{
+  "case_id": "EX03",
+  "topic_id": "阅读 02",
+  "topic_title": "科研图表解析（示例/synthetic）",
+  "domain": "合成示例：字面表格（分组 n、百分比、双单位）+ 未给像素的图注缺口",
+  "source": {
+    "paper_id": "SYNTH-EX03",
+    "title": "Synthetic literal-table case",
+    "doi": "10.0000/synthetic.example.03",
+    "source_url": "https://example.invalid/synthetic"
+  },
+  "task_instruction": "解析全部字面表格；提取表头、分组、条件与不确定性；未报告量明确标注。",
+  "output_contract": {
+    "case_id": "原样保留",
+    "status": "answered|partial|insufficient_evidence|input_error",
+    "result": "题目主结果",
+    "claims": "每条关键结论附 kind、evidence、source_id、location",
+    "uncertainties": "未报告、无法判断、冲突和人工复核项"
+  },
+  "adaptation_flags": [
+    "table"
+  ],
+  "case_input_version": "synthetic-illustrative-v1",
+  "organizer_supplied_scope": {
+    "id": "SYNTH-EX03-SCOPE",
+    "actual_scientific_domain": "合成示例",
+    "required_actual_image_files": [],
+    "required_literal_source_table_ids": [
+      "EX03-T01",
+      "EX03-T02"
+    ],
+    "task": "逐一解析全部字面表格。",
+    "unprovided_objects": "只有图注、未给像素的图列为缺口，不构造。",
+    "note": "作者自编合成示例，不是组织方案例。"
+  },
+  "_synthetic_notice": "作者自编合成示例，绝不是组织方固定案例，也不是官方答案。"
+}

@@ -1,0 +1,210 @@
+{
+  "case_id": "EX02",
+  "objects": [
+    {
+      "object_id": "EX02-fig2",
+      "kind": "image",
+      "file": "artifacts/figure2.svg",
+      "panels": [
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "a",
+      "figure": "EX02-fig2",
+      "label": "a"
+    },
+    {
+      "panel_id": "b",
+      "figure": "EX02-fig2",
+      "label": "b"
+    }
+  ],
+  "axes": [
+    {
+      "element_id": "EX02-fig2.a.y",
+      "panel_id": "a",
+      "axis": "y",
+      "label": "Fluorescence (a.u.)",
+      "unit": "a.u.",
+      "scale_type": "linear",
+      "ticks": [
+        0,
+        200,
+        400,
+        600
+      ],
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "axis_label_text",
+        "anchor": "Fluorescence (a.u.)"
+      }
+    },
+    {
+      "element_id": "EX02-fig2.b.y",
+      "panel_id": "b",
+      "axis": "y",
+      "label": "Fluorescence (a.u.)",
+      "unit": "a.u.",
+      "scale_type": "log10",
+      "ticks": [
+        1,
+        10,
+        100,
+        1000
+      ],
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "axis_label_text",
+        "anchor": "log10 scale"
+      }
+    },
+    {
+      "element_id": "EX02-fig2.x",
+      "panel_id": "a",
+      "axis": "x",
+      "label": "Time (min)",
+      "unit": "min",
+      "scale_type": "linear",
+      "ticks": [
+        0,
+        10,
+        20,
+        30
+      ],
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "axis_label_text",
+        "anchor": "Time (min)"
+      }
+    }
+  ],
+  "legend_entries": [
+    {
+      "element_id": "EX02-fig2.leg1",
+      "token": "Fluorescence (a.u.)",
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "legend_text",
+        "anchor": "(a)"
+      }
+    }
+  ],
+  "series": [
+    {
+      "element_id": "EX02-fig2.s1",
+      "panel_id": "a",
+      "name": "Fluorescence (a.u.)",
+      "legend_token": "Fluorescence (a.u.)",
+      "axis_y": "y",
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "figure_curve",
+        "anchor": "(a)"
+      }
+    }
+  ],
+  "points": [
+    {
+      "element_id": "EX02-fig2.a.pt1",
+      "panel_id": "a",
+      "axis_x": "x",
+      "axis_y": "y",
+      "x": 30,
+      "y": 1200,
+      "decimals": 0,
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "figure_point",
+        "anchor": "1200",
+        "bbox": [
+          0.2,
+          0.28,
+          0.34,
+          0.4
+        ]
+      }
+    }
+  ],
+  "error_bars": [
+    {
+      "element_id": "EX02-fig2.eb1",
+      "panel_id": "a",
+      "series": "EX02-fig2.s1",
+      "definition": "ci95",
+      "value": 22.0,
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "caption_text",
+        "anchor": "Error bars denote 95% CI"
+      }
+    }
+  ],
+  "significance": [],
+  "captions": [
+    {
+      "source_id": "artifacts/figure2.svg",
+      "kind": "caption_text",
+      "anchor": "Figure 2. (a) Fluorescence over time. (b) The same data plotted on a log10 scale. Error bars denote 95% CI. (c) Control condition, not shown.",
+      "applies_to": {
+        "figure": "EX02-fig2"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CL1",
+      "text": "在 (b) 的对数轴上荧光在 10–30 min 近似指数增长。",
+      "kind": "inferred",
+      "evidence": "log10 scale",
+      "source_id": "artifacts/figure2.svg",
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "caption_text",
+        "anchor": "plotted on a log10 scale"
+      },
+      "location": "artifacts/figure2.svg#Figure 2 caption",
+      "implication": "对数轴上近似直线 → 指数增长；属于合理推断。",
+      "supports": [
+        "EX02-fig2.b.y"
+      ]
+    },
+    {
+      "claim_id": "CL2",
+      "text": "处理组与对照组差异显著。",
+      "kind": "readable",
+      "significance_claim": true,
+      "evidence": "(a)",
+      "source_id": "artifacts/figure2.svg",
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "figure_panel",
+        "anchor": "(a)"
+      },
+      "location": "artifacts/figure2.svg#panel (a)",
+      "implication": "需要显著性标记或 p 值支撑。",
+      "supports": []
+    },
+    {
+      "claim_id": "CL3",
+      "text": "(c) 面板的具体数值无法确定。",
+      "kind": "unverifiable",
+      "evidence": "材料未提供 (c) 的像素",
+      "source_id": "artifacts/figure2.svg",
+      "locator": {
+        "source_id": "artifacts/figure2.svg",
+        "kind": "caption_text",
+        "anchor": "(c) Control condition, not shown"
+      },
+      "location": "caption",
+      "absence_check": [
+        "panel_letters"
+      ],
+      "implication": "列为缺口，不构造。"
+    }
+  ],
+  "uncertainties": []
+}

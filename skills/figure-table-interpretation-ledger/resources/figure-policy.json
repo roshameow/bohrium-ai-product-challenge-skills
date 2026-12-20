@@ -1,0 +1,1022 @@
+{
+  "schema_version": "figure-interpretation-policy/v1",
+  "ledger_schema": "figure-interpretation-ledger/v1",
+  "single_source_of_constants": true,
+  "title_zh": "科研图表与表格解读判定策略",
+  "title_en": "Scientific figure & table interpretation policy",
+  "runtime": {
+    "input_case": "/input/case.json",
+    "input_task": "/input/task.md",
+    "work_dir": "/app/work",
+    "output_dir": "/app/output",
+    "result_file": "/app/output/result.json",
+    "skill_dir": "/skills/weekly-skill",
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "fixed_cases": 3,
+    "repetitions_per_condition": 3,
+    "note_zh": "模型/来源/案例版本、运行时间、预算与真实原生轨迹由平台记录；本包从不编造基准分数。"
+  },
+  "package_limits": {
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256"
+    ],
+    "no_symlinks": true,
+    "all_utf8": true
+  },
+  "output_contract": {
+    "note_zh": "契约来自案例自身的 output_contract；本包按它映射，绝不为了填字段而编造内容。",
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "optional_fields": [
+      "evidence",
+      "changes",
+      "contract_conformance",
+      "notes"
+    ],
+    "fallback_required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "status_values": [
+      "answered",
+      "partial",
+      "insufficient_evidence",
+      "input_error"
+    ],
+    "claim_kinds": [
+      "readable",
+      "inferred",
+      "unverifiable",
+      "conflict"
+    ],
+    "claim_kind_zh": {
+      "readable": "图中直接可读",
+      "inferred": "合理推断",
+      "unverifiable": "无法确定",
+      "conflict": "材料冲突"
+    },
+    "claim_required_keys": [
+      "kind",
+      "evidence",
+      "source_id",
+      "location"
+    ],
+    "result_keys": {
+      "element_inventory": "逐元素清单（面板/坐标轴/单位/刻度/系列/数据点/误差线/显著性/比例尺/表格列行/图注）",
+      "consistency_findings": "确定性一致性检查结果（含未被满足的检查与依据）",
+      "claim_chain": "claim → evidence → implication 链，只引用图表真正支持的内容",
+      "coverage": "本案例的必做对象覆盖面与分级",
+      "gaps": "未提供像素的图注缺口与材料外对象清单"
+    },
+    "status_map_zh": {
+      "answered": "所给任务对象均已解析",
+      "partial": "部分对象未解析（运行性或材料缺口），其余已解析",
+      "insufficient_evidence": "材料不可读/覆盖度过低，无法给出可复核读数",
+      "input_error": "输入契约不可解析（case.json 缺失或无法映射）"
+    }
+  },
+  "element_kinds": {
+    "panel": {
+      "zh": "子图/面板",
+      "anchor": "caption_letter_or_figure_label",
+      "tier_pref": 1
+    },
+    "axis": {
+      "zh": "坐标轴",
+      "anchor": "axis_label_text",
+      "tier_pref": 1
+    },
+    "tick": {
+      "zh": "刻度",
+      "anchor": "tick_label_text",
+      "tier_pref": 1
+    },
+    "series": {
+      "zh": "数据系列/曲线",
+      "anchor": "legend_entry_or_caption",
+      "tier_pref": 1
+    },
+    "data_point": {
+      "zh": "数据点/柱高",
+      "anchor": "point_or_bar_or_cell",
+      "tier_pref": 1
+    },
+    "legend_entry": {
+      "zh": "图例条目",
+      "anchor": "legend_text",
+      "tier_pref": 1
+    },
+    "error_bar": {
+      "zh": "误差线",
+      "anchor": "caption_or_legend_errorbar_text",
+      "tier_pref": 1
+    },
+    "significance_marker": {
+      "zh": "显著性标记",
+      "anchor": "caption_or_figure_star_text",
+      "tier_pref": 1
+    },
+    "scale_bar": {
+      "zh": "比例尺",
+      "anchor": "scale_bar_text_or_caption",
+      "tier_pref": 1
+    },
+    "annotation": {
+      "zh": "图内注记",
+      "anchor": "in_figure_text",
+      "tier_pref": 1
+    },
+    "inset": {
+      "zh": "插图",
+      "anchor": "inset_label_or_caption",
+      "tier_pref": 2
+    },
+    "table_header": {
+      "zh": "表头",
+      "anchor": "table_cell_text",
+      "tier_pref": 1
+    },
+    "table_row_label": {
+      "zh": "表行标签",
+      "anchor": "table_cell_text",
+      "tier_pref": 1
+    },
+    "table_value": {
+      "zh": "表内数值",
+      "anchor": "table_cell_text",
+      "tier_pref": 1
+    },
+    "caption": {
+      "zh": "图注/表注",
+      "anchor": "caption_text",
+      "tier_pref": 2
+    },
+    "body_text": {
+      "zh": "正文说明",
+      "anchor": "body_sentence",
+      "tier_pref": 3
+    }
+  },
+  "scale_types": [
+    "linear",
+    "log10",
+    "log2",
+    "ln",
+    "categorical",
+    "dual",
+    "date",
+    "unknown"
+  ],
+  "scale_types_log": [
+    "log10",
+    "log2",
+    "ln"
+  ],
+  "scale_types_zh": {
+    "linear": "线性",
+    "log10": "以 10 为底对数",
+    "log2": "以 2 为底对数",
+    "ln": "自然对数",
+    "categorical": "分类",
+    "dual": "双轴",
+    "date": "时间/日期",
+    "unknown": "未知"
+  },
+  "error_bar_definitions": [
+    "sd",
+    "sem",
+    "ci95",
+    "ci_other",
+    "min_max",
+    "iqr",
+    "range",
+    "unknown"
+  ],
+  "error_bar_definition_zh": {
+    "sd": "标准差 SD",
+    "sem": "标准误 SEM",
+    "ci95": "95% 置信区间",
+    "ci_other": "其它置信水平",
+    "min_max": "最小–最大",
+    "iqr": "四分位距",
+    "range": "极差",
+    "unknown": "未标注"
+  },
+  "evidence_tiers": {
+    "1": {
+      "zh": "原图片像素上的轴/刻度/图例/数据点或原表单元格数值",
+      "class": "figure_or_table_pixels_or_cells"
+    },
+    "2": {
+      "zh": "图注/表注文字（caption）",
+      "class": "caption_text"
+    },
+    "3": {
+      "zh": "正文说明段落",
+      "class": "body_text"
+    },
+    "4": {
+      "zh": "元数据 / case.json / 文件名与标签",
+      "class": "metadata"
+    },
+    "5": {
+      "zh": "仅有交叉引用（“见补充材料”）而无内容",
+      "class": "cross_reference_only"
+    }
+  },
+  "met_tier_max": 2,
+  "ok_absence_tier": 5,
+  "claim_kind_policy": {
+    "readable": {
+      "zh": "图中直接可读",
+      "max_tier": 2,
+      "requires_anchor": "verified",
+      "requires_element": true,
+      "requires_rationale": false
+    },
+    "inferred": {
+      "zh": "合理推断",
+      "max_tier": 3,
+      "requires_anchor": "verified",
+      "requires_element": true,
+      "requires_rationale": true
+    },
+    "unverifiable": {
+      "zh": "无法确定",
+      "max_tier": 5,
+      "requires_anchor": "absence_check",
+      "requires_element": false,
+      "requires_rationale": true
+    },
+    "conflict": {
+      "zh": "材料冲突",
+      "max_tier": 2,
+      "requires_anchor": "verified",
+      "requires_element": true,
+      "requires_rationale": true
+    }
+  },
+  "consistency_checks": [
+    {
+      "id": "C01",
+      "name_zh": "单位与轴标签一致",
+      "inputs": [
+        "axis.unit",
+        "axis.label"
+      ],
+      "rule": "轴/列声明的单位必须出现在标签中（或标签中的单位与之同族同量级）；标签中的单位与声明单位直接冲突即为错误。",
+      "limit_key": "unit_label_required",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C02",
+      "name_zh": "单位量级（不把 mV 当 V）",
+      "inputs": [
+        "axis.unit",
+        "axis.label"
+      ],
+      "rule": "同一单位族但不同 10 的幂（mV vs V、kPa vs Pa、µL vs mL…）必须报错并给出倍数。",
+      "limit_key": "unit_pair_rel_tolerance",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C03",
+      "name_zh": "线性刻度等距",
+      "inputs": [
+        "axis.scale_type",
+        "axis.ticks"
+      ],
+      "rule": "线性轴上相邻刻度差必须相等（相对容差内），否则刻度被误读或轴非线性。",
+      "limit_key": "tick_rel_tolerance",
+      "finding_type": "inconsistency",
+      "criticality": "standard"
+    },
+    {
+      "id": "C04",
+      "name_zh": "对数/线性刻度与间隔一致",
+      "inputs": [
+        "axis.scale_type",
+        "axis.ticks"
+      ],
+      "rule": "对数轴相邻刻度必须是等比；线性轴必须等差。把等比间隔的轴声明为线性（或反之）即为错误——这是“把对数轴当线性轴”的直接判据。",
+      "limit_key": "log_spacing_rel_tolerance",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C05",
+      "name_zh": "坐标轴方向与刻度序",
+      "inputs": [
+        "axis.direction",
+        "axis.ticks"
+      ],
+      "rule": "声明的轴方向必须与刻度数值单调序一致（升/降）。",
+      "limit_key": "tick_rel_tolerance",
+      "finding_type": "inconsistency",
+      "criticality": "standard"
+    },
+    {
+      "id": "C06",
+      "name_zh": "数据点落在轴范围内",
+      "inputs": [
+        "axis.ticks",
+        "data_point.value"
+      ],
+      "rule": "声明用于某轴的每个读数必须落在该轴 [min,max] 刻度内（放宽一个刻度步长）。轴外读数只会是误读或错配轴。",
+      "limit_key": "value_range_tolerance_frac",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C07",
+      "name_zh": "误差线定义与图注一致",
+      "inputs": [
+        "error_bar.definition",
+        "caption text"
+      ],
+      "rule": "误差线语义（SD/SEM/95%CI/范围）必须与图注/表注文字一致；图注未标注误差线含义时定义只能是 unknown/inferred，不能写成 readable。",
+      "limit_key": "errorbar_caption_required",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C08",
+      "name_zh": "误差线符号与可负性",
+      "inputs": [
+        "error_bar.value",
+        "data_point.value"
+      ],
+      "rule": "误差幅值必须 > 0；对浓度/计数等非负量，estimate − error < 0 即为异常。",
+      "limit_key": "errorbar_min_value",
+      "finding_type": "inconsistency",
+      "criticality": "standard"
+    },
+    {
+      "id": "C09",
+      "name_zh": "面板与图注字母对应",
+      "inputs": [
+        "panel.id",
+        "caption letters"
+      ],
+      "rule": "每个声明面板必须能在图注或图内找到对应字母；图注中出现而清单里没有的字母是缺项（缺口），不能凭空补图。",
+      "limit_key": "panel_caption_required",
+      "finding_type": "missing_element",
+      "criticality": "standard"
+    },
+    {
+      "id": "C10",
+      "name_zh": "图例与系列对应",
+      "inputs": [
+        "series",
+        "legend_entry"
+      ],
+      "rule": "每个系列必须能映射到图例条目或图注命名；每个图例条目必须映射到系列。",
+      "limit_key": "legend_series_required",
+      "finding_type": "missing_element",
+      "criticality": "standard"
+    },
+    {
+      "id": "C11",
+      "name_zh": "分组 n 之和等于总数 N（零容差）",
+      "inputs": [
+        "table n cells"
+      ],
+      "rule": "表内各分组样本量之和必须等于报告的总 N（整数，零容差）。",
+      "limit_key": "n_abs_tolerance",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C12",
+      "name_zh": "表内算术与百分比合计",
+      "inputs": [
+        "table numeric cells"
+      ],
+      "rule": "声明的合计/均值/百分比必须能由表内数值复算出来（百分比合计到 100 或声明的合计）。",
+      "limit_key": "pct_tolerance_pp",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C13",
+      "name_zh": "双单位换算一致",
+      "inputs": [
+        "dual unit cells"
+      ],
+      "rule": "同一量同时给出两种单位时，必须满足公开换算系数（容差内）。",
+      "limit_key": "unit_pair_rel_tolerance",
+      "finding_type": "conflict",
+      "criticality": "standard"
+    },
+    {
+      "id": "C14",
+      "name_zh": "比例尺换算一致",
+      "inputs": [
+        "scale_bar",
+        "object pixels"
+      ],
+      "rule": "实际尺寸 = (目标像素 / 比例尺像素) × 比例尺标注长度；声明换算必须与算术一致。",
+      "limit_key": "scale_bar_rel_tolerance",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C15",
+      "name_zh": "显著性结论有图中证据",
+      "inputs": [
+        "claim text",
+        "significance_marker / caption p"
+      ],
+      "rule": "断言“显著差异/显著相关”的结论必须挂到显著性标记或图注中的检验统计量/p 值；否则该 claim 不能是 readable，必须降级为 inferred/unverifiable。",
+      "limit_key": "significance_claim_required",
+      "finding_type": "unsupported_claim",
+      "criticality": "critical"
+    },
+    {
+      "id": "C16",
+      "name_zh": "每条结论都有可复核定位",
+      "inputs": [
+        "claim.kind/evidence/source_id/location"
+      ],
+      "rule": "每条 claim 必须带 kind/evidence/source_id/location 四键且定位可复核；缺键或引文不存在即封顶为待复核。",
+      "limit_key": "claim_keys_required",
+      "finding_type": "unsupported_claim",
+      "criticality": "critical"
+    },
+    {
+      "id": "C17",
+      "name_zh": "分类顺序与图注/表内一致",
+      "inputs": [
+        "axis.categories",
+        "caption/table order"
+      ],
+      "rule": "分类轴或表行的顺序必须与图注/表内的呈现顺序一致，除非图注明确声明了排序依据。",
+      "limit_key": "category_order_required",
+      "finding_type": "inconsistency",
+      "criticality": "standard"
+    },
+    {
+      "id": "C18",
+      "name_zh": "必做对象覆盖",
+      "inputs": [
+        "case.organizer_supplied_scope",
+        "parsed objects"
+      ],
+      "rule": "scope 列出的每张实际图片与每个字面表格 id 都必须至少被解析出一个对应元素；缺一即为缺口，运行记 partial，绝不补造。",
+      "limit_key": "coverage_floor",
+      "finding_type": "missing_element",
+      "criticality": "critical"
+    },
+    {
+      "id": "C19",
+      "name_zh": "原文件保真（sha256）",
+      "inputs": [
+        "scope.required_actual_image_files[].sha256",
+        "actual file"
+      ],
+      "rule": "对 scope 声明的每个实际图片文件重算 sha256，必须与声明值一致；缺失或不一致记 input_error 线索。",
+      "limit_key": "fidelity_required",
+      "finding_type": "conflict",
+      "criticality": "critical"
+    },
+    {
+      "id": "C20",
+      "name_zh": "读数精度声明",
+      "inputs": [
+        "data_point.value",
+        "data_point.decimals"
+      ],
+      "rule": "像素读数必须给出小数位/近似标记；缺精度说明只作建议（S4），不影响判定。",
+      "limit_key": "precision_advisory",
+      "finding_type": "advisory",
+      "criticality": "standard"
+    }
+  ],
+  "consistency_check_count": 20,
+  "limits": {
+    "unit_label_required": true,
+    "unit_pair_rel_tolerance": 0.1,
+    "tick_rel_tolerance": 0.02,
+    "log_spacing_rel_tolerance": 0.05,
+    "value_range_tolerance_frac": 0.02,
+    "errorbar_caption_required": true,
+    "errorbar_min_value": 0.0,
+    "panel_caption_required": true,
+    "legend_series_required": true,
+    "n_abs_tolerance": 0.0,
+    "pct_tolerance_pp": 0.5,
+    "scale_bar_rel_tolerance": 0.05,
+    "significance_claim_required": true,
+    "claim_keys_required": true,
+    "category_order_required": true,
+    "coverage_floor": 0.5,
+    "fidelity_required": true,
+    "precision_advisory": true,
+    "tick_min_count": 3,
+    "numeric_min_decimals": 1,
+    "quote_min_chars": 2,
+    "quote_max_chars": 400,
+    "quote_context_chars": 120
+  },
+  "unit_families": {
+    "V": [
+      "V",
+      "mV",
+      "µV",
+      "uV",
+      "kV"
+    ],
+    "Pa": [
+      "Pa",
+      "kPa",
+      "MPa",
+      "GPa"
+    ],
+    "m": [
+      "nm",
+      "µm",
+      "um",
+      "mm",
+      "cm",
+      "m",
+      "km"
+    ],
+    "g": [
+      "ng",
+      "µg",
+      "ug",
+      "mg",
+      "g",
+      "kg"
+    ],
+    "L": [
+      "nL",
+      "µL",
+      "uL",
+      "mL",
+      "L"
+    ],
+    "s": [
+      "ns",
+      "µs",
+      "us",
+      "ms",
+      "s",
+      "min",
+      "h"
+    ],
+    "M": [
+      "pM",
+      "nM",
+      "µM",
+      "uM",
+      "mM",
+      "M"
+    ],
+    "Hz": [
+      "Hz",
+      "kHz",
+      "MHz",
+      "GHz"
+    ],
+    "bar": [
+      "mbar",
+      "bar"
+    ],
+    "A": [
+      "nA",
+      "µA",
+      "uA",
+      "mA",
+      "A"
+    ],
+    "W": [
+      "µW",
+      "uW",
+      "mW",
+      "W",
+      "kW",
+      "MW"
+    ],
+    "J": [
+      "mJ",
+      "J",
+      "kJ",
+      "MJ"
+    ],
+    "%": [
+      "%",
+      "percent",
+      "pct"
+    ]
+  },
+  "unit_prefix_order": {
+    "p": -12,
+    "n": -9,
+    "µ": -6,
+    "u": -6,
+    "m": -3,
+    "c": -2,
+    "d": -1,
+    "": 0,
+    "k": 3,
+    "M": 6,
+    "G": 9,
+    "T": 12
+  },
+  "unit_conversions": {
+    "mg/dL->mmol/L:glucose": 0.0555555556,
+    "mg/dL->mmol/L:cholesterol": 0.02586,
+    "g/dL->g/L": 10.0,
+    "mg/dL->µmol/L:creatinine": 88.4,
+    "mmHg->kPa": 0.1333224,
+    "kg->lb": 2.2046226,
+    "cm->in": 0.39370079,
+    "µm->nm": 1000.0,
+    "Pa->kPa": 0.001,
+    "V->mV": 1000.0,
+    "m/s->km/h": 3.6,
+    "J->cal": 0.23900574,
+    "eV->J": 1.602176634e-19
+  },
+  "unit_conversion_semantics": "key \"A->B\" with factor F means value_B = value_A * F.",
+  "unit_conversion_note_zh": "同一量双单位时按公开系数复算（value_B = value_A × F）；表未收录的单位对记 unverifiable 并弃权，不判冲突。",
+  "errorbar_caption_markers": {
+    "sd": [
+      "SD",
+      "s.d.",
+      "std",
+      "standard deviation",
+      "标准差"
+    ],
+    "sem": [
+      "SEM",
+      "s.e.m.",
+      "s.e.",
+      "standard error",
+      "标准误"
+    ],
+    "ci95": [
+      "95% CI",
+      "95%CI",
+      "95 % CI",
+      "confidence interval",
+      "置信区间"
+    ],
+    "ci_other": [
+      "90% CI",
+      "99% CI",
+      "credible interval"
+    ],
+    "min_max": [
+      "min–max",
+      "min-max",
+      "range",
+      "范围"
+    ],
+    "iqr": [
+      "IQR",
+      "interquartile",
+      "四分位"
+    ]
+  },
+  "significance_markers": [
+    "*",
+    "**",
+    "***",
+    "****",
+    "†",
+    "‡",
+    "§",
+    "ns",
+    "n.s.",
+    "NS"
+  ],
+  "significance_words": [
+    "p <",
+    "p<",
+    "p =",
+    "P <",
+    "P<",
+    "significant",
+    "显著",
+    "差异有统计学意义"
+  ],
+  "absence_probe_library": {
+    "errorbar_definition": [
+      "(?i)(SD|s\\.d\\.|SEM|s\\.e\\.m\\.|standard deviation|standard error|95\\s*%\\s*CI|confidence interval|±|标准差|标准误|置信区间)"
+    ],
+    "unit_declaration": [
+      "\\(([^)]{1,14})\\)",
+      "(?i)\\b(MPa|kPa|GPa|mV|kV|nm|µm|mm|cm|mL|µL|mg|µg|kg|Hz|kHz|MHz|%|torr|bar|mbar|Å|eV|K|°C)\\b"
+    ],
+    "sample_size": [
+      "(?i)\\bn\\s*=\\s*\\d+",
+      "(?i)\\bN\\s*=\\s*\\d+",
+      "样本量",
+      "每组"
+    ],
+    "scale_type": [
+      "(?i)\\blog\\b",
+      "对数",
+      "linear",
+      "线性",
+      "semilog",
+      "log[- ]?linear"
+    ],
+    "axis_label": [
+      "\\(([^)]{1,20})\\)\\s*$",
+      "(?i)\\b(axis|坐标轴|x 轴|y 轴|横轴|纵轴)\\b"
+    ],
+    "panel_letters": [
+      "\\(([a-hA-H])\\)",
+      "\\b([a-hA-H])\\)\\s",
+      "图\\s*[0-9]+\\s*\\(([a-hA-H])\\)"
+    ],
+    "statistical_test": [
+      "(?i)\\b(t-test|ANOVA|Mann[- ]Whitney|Wilcoxon|χ2|chi-square|Kruskal|Tukey|Bonferroni|检验)\\b"
+    ]
+  },
+  "severity_levels": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "severity_zh": {
+    "S1": "致命：任务对象读错或必做对象缺失，结论按原文不能成立",
+    "S2": "重大：影响读数正确性、可复现性或可核查性",
+    "S3": "一般：局部不一致或完整性瑕疵",
+    "S4": "建议：表述/精度层面的改进提示"
+  },
+  "severity_weights": {
+    "S1": 8,
+    "S2": 4,
+    "S3": 2,
+    "S4": 1
+  },
+  "finding_types": [
+    "conflict",
+    "missing_element",
+    "unsupported_claim",
+    "inconsistency",
+    "advisory"
+  ],
+  "finding_type_zh": {
+    "conflict": "与材料/算术冲突（有正向反驳证据）",
+    "missing_element": "必做元素缺失或未解析",
+    "unsupported_claim": "结论缺少图中证据或定位",
+    "inconsistency": "局部不一致（规范/顺序/符号）",
+    "advisory": "建议性提示"
+  },
+  "severity_matrix": {
+    "conflict": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "missing_element": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "inconsistency": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "advisory": {
+      "critical": "S4",
+      "standard": "S4"
+    },
+    "pending_recheck": {
+      "critical": "S2",
+      "standard": "S3"
+    }
+  },
+  "grading": {
+    "dimension_coverage_floor": 0.5,
+    "overall_coverage_min": 0.5,
+    "coverage_formula": "coverage = 可判定行 / (可判定行 + 待复核行 + 未检查行)",
+    "coverage_excludes": [
+      "not_applicable"
+    ],
+    "verdict_for_the_run": [
+      "answered",
+      "partial",
+      "insufficient_evidence",
+      "input_error"
+    ],
+    "verdict_for_interpretation": [
+      "clean",
+      "review"
+    ],
+    "verdict_zh": {
+      "clean": "读数与证据闭环，可直接采信",
+      "review": "存在待复核或缺口，需人工/二次复核（是复查提示，绝不是拒答）"
+    },
+    "element_index_formula": "Σ severity_weight（只计 severity_confirmed=true 的行）",
+    "pending_excluded_from_index": true
+  },
+  "status_mapping": [
+    {
+      "when": "case.json 缺失或无法解析/无法映射契约",
+      "status": "input_error"
+    },
+    {
+      "when": "coverage < overall_coverage_min 或材料完全不可读",
+      "status": "insufficient_evidence"
+    },
+    {
+      "when": "存在未解析的必做对象（缺口）或 case 状态为 part",
+      "status": "partial"
+    },
+    {
+      "when": "其余",
+      "status": "answered"
+    }
+  ],
+  "status_mapping_zh": {
+    "answered": "必做对象均解析且读数有证据",
+    "partial": "部分对象未解析/材料缺口，其余已解析并注明限制",
+    "insufficient_evidence": "材料不可读或覆盖度过低",
+    "input_error": "输入契约不可解析"
+  },
+  "rules": [
+    "A01 只读真实文件：/input/case.json、task.md 及其指名的每个文件是唯一事实依据；文件名、标签与本 Skill 只是导航。",
+    "A02 先落盘：展开解析前先把带准确 case_id 与契约字段的 /app/output/result.json 写出，再增量改进。",
+    "A03 每条正向读数都要有 locator{source_id, kind, anchor}，anchor 必须是真实文件的逐字切片；由 evidence_check 独立复检。",
+    "A04 三态结论语义：readable=图中直接可读；inferred=合理推断（必须写理由）；unverifiable=材料未报告/无法判断。不可混用。",
+    "A05 引文复检 not_found/misplaced 的行封顶为待复核（pending_recheck），封顶不影响运行 exit 0。",
+    "A06 “未报告”没有可引句子：该行必须带 absence_check（被执行的探针 id 与命中数），使第二位复核者能用一段真实原文推翻它。",
+    "A07 只复算能解析的数字；解析失败一律 unverifiable 并弃权，绝不算作 conflict。",
+    "A08 必做对象与缺口分开：scope 内图片/表格未解析=缺口；只有图注而无像素的图=未提供的缺口，明确列出，不构造点/轴/误差线。",
+    "A09 严重度由公开矩阵推导，不允许自由设定：severity = severity_matrix[finding_type][criticality]。",
+    "A10 criticality 公开：若该检查不满足会动摇任务对象读数/结论则为 critical，否则 standard；未列出的检查默认 standard。",
+    "A11 不适用（not_applicable）必须给理由并从 coverage 分母移除，避免把物理上不存在的对象当缺陷。",
+    "A12 探针在等长展平文本上执行（换行→空格，偏移 1:1 映射回原文），避免折行截断造成“报告了却判成没报告”。",
+    "A13 探针窗口只用定长字符类，禁止依赖行边界。",
+    "A14 脚本恒 exit 0：只有顾问层，没有任何拒答开关或 fail-closed 闸门；弃权是评分输出，不是拒绝。",
+    "A15 重复运行逐字节一致：同一输入产出同一 result.json（见 self_test 与 resource_guard）。",
+    "A16 爱惜预算：每个案例 ≤64 次模型请求、≤900 秒、每次回复 ≤16384 tokens；脚本自身总耗时 < 1 秒。",
+    "A17 不编造：缺失的软件状态、科学数据、误差线与基准分数一律不写。",
+    "A18 圆整容差：由打印值复算时必须传播末位小数的圆整（stat±半个末位），否则会算出假冲突。",
+    "A19 单位族与量级检查必须给出倍数（field, offending value, limit）以便第二位复核者复现。",
+    "A20 输出契约自定义/未知时保留实质账本，映射已知字段，其余进 contract_conformance.missing，并把运行降级为 partial。"
+  ],
+  "rule_count": 20,
+  "forbidden_design_phrases": [
+    "fail-closed",
+    "refuse to run",
+    "abort on",
+    "exit 1 on invalid",
+    "hard gate",
+    "reject input",
+    "must not continue",
+    "stop if"
+  ],
+  "misjudgement_control": [
+    {
+      "symptom": "把非数据元素当数据（坐标轴标题、网格线、图例框、比例尺当数据点）",
+      "control": "element_kinds 必须声明 kind；series/data_point 必须有 panel_id 与轴映射，否则记 advisory。"
+    },
+    {
+      "symptom": "把所有东西都标成“有问题”",
+      "control": "finding 只在有正向反驳证据时判 conflict；其余进 pending_recheck/not_checked/advisory。"
+    },
+    {
+      "symptom": "把“未标注”写成 0 或猜测值",
+      "control": "未报告量写 unverifiable 并给 absence_check，绝不填数值。"
+    },
+    {
+      "symptom": "把对数轴当线性轴",
+      "control": "C04 用刻度间隔判据（等差 vs 等比）双向检查，给出 offending value 与容差。"
+    },
+    {
+      "symptom": "跨子图错配编号",
+      "control": "每个 element/claim 带 panel_id，C09 校验面板字母与图注一致。"
+    },
+    {
+      "symptom": "图表不支持的解释被写成观测",
+      "control": "C15 要求显著性断言挂到标记/检验统计量，否则 claim 降级；claim 链只引 readable 证据。"
+    },
+    {
+      "symptom": "把 scope 未提供的图当缺项",
+      "control": "A08 把“scope 内未解析”和“scope 外未提供”分列，后者只记缺口不补造。"
+    }
+  ],
+  "gate_absence_statement": "本包所有脚本恒 exit 0，只做诊断与确定性复算；没有任何 fail-closed 闸门、没有拒绝合法输入的阈值。status 的四个取值是输出语义，不是拒答开关。",
+  "resource_guard": {
+    "input_multiple": 3,
+    "max_total_seconds": 60,
+    "max_single_seconds": 10,
+    "max_child_rss_mib": 512,
+    "note_zh": "资源守卫用约 3 倍随包示例的输入量；PASS/FAIL 是资源诊断，绝不是拒答。"
+  },
+  "ab_rubric": {
+    "note_zh": "示意打分口径：用可机检的代理指标把两臂放在同一公式下复跑，用于说明“更准更全”，不是官方评分；官方白板与评分由平台生成。",
+    "dimensions": {
+      "actual_effect": {
+        "zh": "实际效果",
+        "weight": 40,
+        "subs": {
+          "task_completion": 15,
+          "correctness": 15,
+          "completeness": 5,
+          "verifiability": 5
+        }
+      },
+      "usage_gain": {
+        "zh": "使用增益",
+        "weight": 25,
+        "subs": {
+          "quality_gain": 15,
+          "efficiency_gain": 5,
+          "gain_verifiability": 5
+        }
+      },
+      "innovation_gain": {
+        "zh": "创新增益",
+        "weight": 15,
+        "subs": {
+          "new_capability": 5,
+          "method_improvement": 5,
+          "innovation_evidence": 5
+        }
+      },
+      "reliable_experience": {
+        "zh": "可靠体验",
+        "weight": 10,
+        "subs": {
+          "triggering": 3,
+          "stability": 4,
+          "error_handling": 3
+        }
+      },
+      "ecosystem_contribution": {
+        "zh": "生态贡献",
+        "weight": 10,
+        "subs": {
+          "documentation": 3,
+          "reusability": 4,
+          "sharing_value": 3
+        }
+      }
+    },
+    "required_element_kinds": [
+      "axis",
+      "data_point",
+      "error_bar",
+      "legend_entry",
+      "caption",
+      "table",
+      "panel",
+      "significance_marker"
+    ],
+    "mechanism_flags": [
+      "severity_from_matrix",
+      "sha256_fidelity",
+      "anchor_reverification",
+      "absence_check",
+      "scale_axis_checks",
+      "claim_chain"
+    ],
+    "proxies_zh": {
+      "task_completion": "status 合法 + claims≥1 + 必做对象均已解析 的均值",
+      "correctness": "锚点通过独立复检且未被封顶的 claim 占比（含被标为 fabricated 的扣分）",
+      "completeness": "清单覆盖的必需元素类型数 / 必需类型数",
+      "verifiability": "四键齐全且证据层级 ≤ met_tier_max 的 claim 占比",
+      "quality_gain": "correctness 的绝对值（两臂同式；增益=两臂差）",
+      "efficiency_gain": "通过复检的锚点数 / 声明锚点数",
+      "gain_verifiability": "两臂输出是否都落盘且可复跑",
+      "new_capability": "已执行（非 not_checked）的公开检查数 / 20",
+      "method_improvement": "带完整 {field,offending_value,limit} 的发现占比",
+      "innovation_evidence": "命中的机制标志数 / 机制标志总数",
+      "triggering": "是否存在可触发的元素清单与检查块",
+      "stability": "是否有 coverage 与确定性声明",
+      "error_handling": "带 reason_zh 的 uncertainty 占比 + 是否有 gaps 块",
+      "documentation": "SKILL.md/README/资源/示例/MANIFEST 齐备度",
+      "reusability": "脚本/资源/示例/测试可复用件齐备度",
+      "sharing_value": "是否含可分享的题集/评分口径/缺陷库"
+    },
+    "max_total": 100
+  }
+}

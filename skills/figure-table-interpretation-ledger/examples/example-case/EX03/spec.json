@@ -1,0 +1,200 @@
+{
+  "case_id": "EX03",
+  "objects": [
+    {
+      "object_id": "EX03-T01",
+      "kind": "table",
+      "table_id": "EX03-T01"
+    },
+    {
+      "object_id": "EX03-T02",
+      "kind": "table",
+      "table_id": "EX03-T02"
+    }
+  ],
+  "panels": [],
+  "axes": [],
+  "series": [],
+  "points": [],
+  "error_bars": [],
+  "significance": [],
+  "captions": [
+    {
+      "source_id": "artifacts/tables.json",
+      "kind": "caption_text",
+      "anchor": "Table 1. Blood glucose by dose group. Values are mean and SD. Table 2. Analyte concentrations reported in two units.",
+      "applies_to": {
+        "table": "EX03-T01"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "table_id": "EX03-T01",
+      "title": "Blood glucose by dose group (synthetic)",
+      "header": [
+        "Group",
+        "n",
+        "Mean (mg/dL)",
+        "SD (mg/dL)",
+        "Share (%)"
+      ],
+      "column_units": [
+        "",
+        "",
+        "mg/dL",
+        "mg/dL",
+        "%"
+      ],
+      "rows": [
+        [
+          "Control",
+          10,
+          102.0,
+          8.0,
+          33.3
+        ],
+        [
+          "Low dose",
+          10,
+          98.0,
+          7.5,
+          32.3
+        ],
+        [
+          "High dose",
+          10,
+          95.0,
+          6.9,
+          33.4
+        ]
+      ],
+      "groups": [
+        {
+          "label": "Control",
+          "n": 10
+        },
+        {
+          "label": "Low dose",
+          "n": 10
+        },
+        {
+          "label": "High dose",
+          "n": 10
+        }
+      ],
+      "reported_total_n": 30,
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "EX03-T01"
+      }
+    },
+    {
+      "table_id": "EX03-T02",
+      "title": "Analyte concentrations in two units (synthetic)",
+      "header": [
+        "Analyte",
+        "Value (mg/dL)",
+        "Value (mmol/L)"
+      ],
+      "column_units": [
+        "",
+        "mg/dL",
+        "mmol/L"
+      ],
+      "rows": [
+        [
+          "Glucose",
+          108.0,
+          6.0
+        ],
+        [
+          "Creatinine",
+          1.2,
+          120.0
+        ]
+      ],
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "EX03-T02"
+      }
+    }
+  ],
+  "unit_pairs": [
+    {
+      "pair_id": "EX03-T02-glucose",
+      "value_a": 108.0,
+      "unit_a": "mg/dL",
+      "value_b": 6.0,
+      "unit_b": "mmol/L",
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "108.0"
+      }
+    },
+    {
+      "pair_id": "EX03-T02-creatinine",
+      "value_a": 1.2,
+      "unit_a": "mg/dL",
+      "value_b": 120.0,
+      "unit_b": "µmol/L",
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "1.2"
+      }
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "CL1",
+      "text": "高剂量组平均血糖低于对照组。",
+      "kind": "readable",
+      "evidence": "95.0",
+      "source_id": "artifacts/tables.json",
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "95.0"
+      },
+      "location": "artifacts/tables.json#EX03-T01 row High dose",
+      "implication": "表内数值直接支持（102.0 → 95.0 mg/dL）。",
+      "supports": [
+        "EX03-T01"
+      ]
+    },
+    {
+      "claim_id": "CL2",
+      "text": "三组比例合计约为 100%。",
+      "kind": "inferred",
+      "evidence": "33.3",
+      "source_id": "artifacts/tables.json",
+      "locator": {
+        "source_id": "artifacts/tables.json",
+        "kind": "table_cell",
+        "anchor": "33.3"
+      },
+      "location": "artifacts/tables.json#EX03-T01 Share (%)",
+      "implication": "33.3+32.3+33.4 = 99.0，与 100 差 1.0；按 C12 记为不一致。",
+      "supports": [
+        "EX03-T01"
+      ]
+    },
+    {
+      "claim_id": "CL3",
+      "text": "误差线的统计含义未在材料中报告。",
+      "kind": "unverifiable",
+      "evidence": "材料未报告误差线定义",
+      "source_id": "artifacts/tables.json",
+      "location": "caption",
+      "absence_check": [
+        "errorbar_definition"
+      ],
+      "implication": "无法判断项，不写成事实。"
+    }
+  ],
+  "uncertainties": []
+}

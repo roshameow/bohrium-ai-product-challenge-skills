@@ -1,0 +1,584 @@
+{
+  "case_id": "EX03",
+  "status": "answered",
+  "status_zh": "所给任务对象均已解析",
+  "result": {
+    "schema": "figure-interpretation-ledger/v1",
+    "policy_sha256": "e02b4e84decc72696736246e49783ee542284e35637b9960129abf76f8a32b86",
+    "element_inventory": [
+      {
+        "element_id": "EX03-T01",
+        "declared_kind": "table",
+        "kind_zh": "字面表格",
+        "panel_id": null,
+        "label": "Blood glucose by dose group (synthetic)",
+        "unit": ", , mg/dL, mg/dL, %",
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": 30,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/tables.json",
+          "kind": "table_cell",
+          "anchor": "EX03-T01"
+        }
+      },
+      {
+        "element_id": "EX03-T02",
+        "declared_kind": "table",
+        "kind_zh": "字面表格",
+        "panel_id": null,
+        "label": "Analyte concentrations in two units (synthetic)",
+        "unit": ", mg/dL, mmol/L",
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/tables.json",
+          "kind": "table_cell",
+          "anchor": "EX03-T02"
+        }
+      }
+    ],
+    "consistency_findings": [
+      {
+        "check_id": "C12",
+        "finding_type": "inconsistency",
+        "criticality": "critical",
+        "basis": {
+          "field": "EX03-T01.Share (%)",
+          "offending_value": "sum=99.00",
+          "limit": "100 ± 0.5"
+        },
+        "message_zh": "表 EX03-T01 的“Share (%)”百分比合计为 99.00，不等于 100（容差 0.5）。",
+        "locator": {
+          "source_id": "artifacts/tables.json",
+          "kind": "table_cell",
+          "anchor": "EX03-T01"
+        },
+        "item_id": "EX03-T01",
+        "severity": "S2",
+        "severity_confirmed": true,
+        "severity_weight": 4
+      },
+      {
+        "check_id": "C13",
+        "finding_type": "conflict",
+        "criticality": "standard",
+        "basis": {
+          "field": "EX03-T02-creatinine",
+          "offending_value": "mg/dL=1.2 -> µmol/L=120",
+          "limit": "expected µmol/L=106.08 (factor 88.4)"
+        },
+        "message_zh": "双单位不一致：1.2 mg/dL 按系数 88.4 应为 106.1 µmol/L，表中为 120 µmol/L。",
+        "locator": {
+          "source_id": "artifacts/tables.json",
+          "kind": "table_cell",
+          "anchor": "1.2"
+        },
+        "item_id": "EX03-T02-creatinine",
+        "severity": "S2",
+        "severity_confirmed": true,
+        "severity_weight": 4
+      }
+    ],
+    "consistency_checks": [
+      {
+        "check_id": "C01",
+        "name_zh": "单位与轴标签一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C02",
+        "name_zh": "单位量级（不把 mV 当 V）",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C03",
+        "name_zh": "线性刻度等距",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C04",
+        "name_zh": "对数/线性刻度与间隔一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C05",
+        "name_zh": "坐标轴方向与刻度序",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C06",
+        "name_zh": "数据点落在轴范围内",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C07",
+        "name_zh": "误差线定义与图注一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C08",
+        "name_zh": "误差线符号与可负性",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C09",
+        "name_zh": "面板与图注字母对应",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C10",
+        "name_zh": "图例与系列对应",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C11",
+        "name_zh": "分组 n 之和等于总数 N（零容差）",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C12",
+        "name_zh": "表内算术与百分比合计",
+        "status": "finding",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": ""
+      },
+      {
+        "check_id": "C13",
+        "name_zh": "双单位换算一致",
+        "status": "finding",
+        "finding_type": "conflict",
+        "criticality": "standard",
+        "reason_zh": ""
+      },
+      {
+        "check_id": "C14",
+        "name_zh": "比例尺换算一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C15",
+        "name_zh": "显著性结论有图中证据",
+        "status": "pass",
+        "finding_type": "unsupported_claim",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C16",
+        "name_zh": "每条结论都有可复核定位",
+        "status": "pass",
+        "finding_type": "unsupported_claim",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C17",
+        "name_zh": "分类顺序与图注/表内一致",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C18",
+        "name_zh": "必做对象覆盖",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C19",
+        "name_zh": "原文件保真（sha256）",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C20",
+        "name_zh": "读数精度声明",
+        "status": "pass",
+        "finding_type": "advisory",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      }
+    ],
+    "claim_chain": [
+      {
+        "claim_id": "CL1",
+        "text": "高剂量组平均血糖低于对照组。",
+        "kind": "readable",
+        "kind_zh": "图中直接可读",
+        "effective_kind": "readable",
+        "effective_kind_zh": "图中直接可读",
+        "evidence": "95.0",
+        "source_id": "artifacts/tables.json",
+        "location": "artifacts/tables.json#EX03-T01 row High dose",
+        "implication": "表内数值直接支持（102.0 → 95.0 mg/dL）。",
+        "supports": [
+          "EX03-T01"
+        ],
+        "anchor_status": "verified",
+        "tier": 1,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": true
+      },
+      {
+        "claim_id": "CL2",
+        "text": "三组比例合计约为 100%。",
+        "kind": "inferred",
+        "kind_zh": "合理推断",
+        "effective_kind": "inferred",
+        "effective_kind_zh": "合理推断",
+        "evidence": "33.3",
+        "source_id": "artifacts/tables.json",
+        "location": "artifacts/tables.json#EX03-T01 Share (%)",
+        "implication": "33.3+32.3+33.4 = 99.0，与 100 差 1.0；按 C12 记为不一致。",
+        "supports": [
+          "EX03-T01"
+        ],
+        "anchor_status": "verified",
+        "tier": 1,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": true
+      },
+      {
+        "claim_id": "CL3",
+        "text": "误差线的统计含义未在材料中报告。",
+        "kind": "unverifiable",
+        "kind_zh": "无法确定",
+        "effective_kind": "unverifiable",
+        "effective_kind_zh": "无法确定",
+        "evidence": "材料未报告误差线定义",
+        "source_id": "artifacts/tables.json",
+        "location": "caption",
+        "implication": "无法判断项，不写成事实。",
+        "supports": [],
+        "anchor_status": "absence_recorded",
+        "tier": 5,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": false
+      }
+    ],
+    "coverage": {
+      "checks_coverage": 1.0,
+      "required_object_coverage": 1.0,
+      "required_images": [],
+      "required_tables": [
+        "EX03-T01",
+        "EX03-T02"
+      ],
+      "parsed_images": [],
+      "parsed_tables": [
+        "EX03-T01",
+        "EX03-T02"
+      ],
+      "missing_images": [],
+      "missing_tables": [],
+      "elements": 2,
+      "claims": 3,
+      "interpretation_verdict": "review",
+      "verdict_reasons": [
+        "未提供像素的图注缺口 2 项",
+        "存在 S1×0 / S2×2"
+      ]
+    },
+    "gaps": {
+      "unprovided_figure_gaps": [
+        {
+          "token": "Figure 2",
+          "found_in": "artifacts/tables.json",
+          "reason_zh": "材料只在文字中提及该图，未提供对应像素；按修订 v2 列为缺口，不构造其点/轴/误差线。"
+        },
+        {
+          "token": "Figure 3",
+          "found_in": "artifacts/tables.json",
+          "reason_zh": "材料只在文字中提及该图，未提供对应像素；按修订 v2 列为缺口，不构造其点/轴/误差线。"
+        }
+      ],
+      "missing_required_images": [],
+      "missing_required_tables": [],
+      "note_zh": "scope 内未解析的对象是缺口；只在文字里出现、未给像素的图是“未提供的缺口”，两者都列出，都不构造内容。"
+    },
+    "severity_summary": {
+      "counts": {
+        "S1": 0,
+        "S2": 2,
+        "S3": 0,
+        "S4": 0
+      },
+      "finding_index": 8,
+      "matrix": {
+        "conflict": {
+          "critical": "S1",
+          "standard": "S2"
+        },
+        "missing_element": {
+          "critical": "S1",
+          "standard": "S2"
+        },
+        "unsupported_claim": {
+          "critical": "S2",
+          "standard": "S3"
+        },
+        "inconsistency": {
+          "critical": "S2",
+          "standard": "S3"
+        },
+        "advisory": {
+          "critical": "S4",
+          "standard": "S4"
+        },
+        "pending_recheck": {
+          "critical": "S2",
+          "standard": "S3"
+        }
+      },
+      "weights": {
+        "S1": 8,
+        "S2": 4,
+        "S3": 2,
+        "S4": 1
+      }
+    }
+  },
+  "claims": [
+    {
+      "kind": "readable",
+      "kind_zh": "图中直接可读",
+      "evidence": "95.0",
+      "source_id": "artifacts/tables.json",
+      "location": "artifacts/tables.json#EX03-T01 row High dose",
+      "text": "高剂量组平均血糖低于对照组。",
+      "implication": "表内数值直接支持（102.0 → 95.0 mg/dL）。",
+      "anchor_status": "verified",
+      "evidence_tier": 1
+    },
+    {
+      "kind": "inferred",
+      "kind_zh": "合理推断",
+      "evidence": "33.3",
+      "source_id": "artifacts/tables.json",
+      "location": "artifacts/tables.json#EX03-T01 Share (%)",
+      "text": "三组比例合计约为 100%。",
+      "implication": "33.3+32.3+33.4 = 99.0，与 100 差 1.0；按 C12 记为不一致。",
+      "anchor_status": "verified",
+      "evidence_tier": 1
+    },
+    {
+      "kind": "unverifiable",
+      "kind_zh": "无法确定",
+      "evidence": "材料未报告误差线定义",
+      "source_id": "artifacts/tables.json",
+      "location": "caption",
+      "text": "误差线的统计含义未在材料中报告。",
+      "implication": "无法判断项，不写成事实。",
+      "anchor_status": "absence_recorded",
+      "evidence_tier": 5
+    }
+  ],
+  "uncertainties": [
+    {
+      "item": "Figure 2",
+      "kind": "unprovided_figure",
+      "reason_zh": "材料只在文字中提及该图，未提供对应像素；按修订 v2 列为缺口，不构造其点/轴/误差线。",
+      "found_in": "artifacts/tables.json"
+    },
+    {
+      "item": "Figure 3",
+      "kind": "unprovided_figure",
+      "reason_zh": "材料只在文字中提及该图，未提供对应像素；按修订 v2 列为缺口，不构造其点/轴/误差线。",
+      "found_in": "artifacts/tables.json"
+    }
+  ],
+  "evidence": {
+    "input_dir": "examples/example-case/EX03/materials",
+    "case_path": "examples/example-case/EX03/input.json",
+    "materials": [
+      {
+        "path": "artifacts/tables.json",
+        "kind": "json",
+        "bytes": 1375,
+        "sha256": "36ee2b5df853bf19d744db982d6f86dc6273ad8513c87c80986949ebc595e53c",
+        "extraction_quality": "native",
+        "tier_default": 1
+      }
+    ],
+    "image_fidelity": [],
+    "table_fidelity": [
+      {
+        "table_id": "EX03-T01",
+        "present": true,
+        "json_source": "artifacts/tables.json",
+        "json_path": "tables[0].id",
+        "keys": [
+          "columns",
+          "id",
+          "refs",
+          "rows",
+          "title"
+        ],
+        "row_count": 3,
+        "column_count": 5
+      },
+      {
+        "table_id": "EX03-T02",
+        "present": true,
+        "json_source": "artifacts/tables.json",
+        "json_path": "tables[1].id",
+        "keys": [
+          "columns",
+          "id",
+          "refs",
+          "rows",
+          "title"
+        ],
+        "row_count": 2,
+        "column_count": 3
+      }
+    ],
+    "required_images": [],
+    "required_tables": [
+      "EX03-T01",
+      "EX03-T02"
+    ],
+    "anchor_counts": {
+      "verified": 6,
+      "not_found": 1,
+      "absence_recorded": 1
+    },
+    "verified_anchors": 6,
+    "capped_anchors": [
+      "?"
+    ],
+    "scope_id": "SYNTH-EX03-SCOPE"
+  },
+  "changes": [
+    {
+      "what": "material_probe",
+      "why": "登记真实文件并核对 scope 的 sha256/表 id"
+    },
+    {
+      "what": "evidence_check",
+      "why": "独立复检每条声明的定位是否真的在材料里"
+    },
+    {
+      "what": "consistency_audit",
+      "why": "执行公开的 20 条确定性一致性检查"
+    },
+    {
+      "what": "severity_grade",
+      "why": "由公开矩阵推导严重度与状态，不自由设定"
+    }
+  ],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "present_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "missing_fields": [],
+    "status_value_valid": true,
+    "claim_kinds_valid": true
+  },
+  "notes": {
+    "policy_schema": "figure-interpretation-policy/v1",
+    "policy_sha256": "e02b4e84decc72696736246e49783ee542284e35637b9960129abf76f8a32b86",
+    "advisory_scripts": true,
+    "exit_policy": "all scripts exit 0; abstention is a graded output, not a refusal",
+    "budget": {
+      "input_case": "/input/case.json",
+      "input_task": "/input/task.md",
+      "work_dir": "/app/work",
+      "output_dir": "/app/output",
+      "result_file": "/app/output/result.json",
+      "skill_dir": "/skills/weekly-skill",
+      "budget_max_model_requests_per_case": 64,
+      "budget_max_case_seconds": 900,
+      "budget_max_response_tokens": 16384,
+      "fixed_cases": 3,
+      "repetitions_per_condition": 3,
+      "note_zh": "模型/来源/案例版本、运行时间、预算与真实原生轨迹由平台记录；本包从不编造基准分数。"
+    },
+    "generated_by": "figure_ledger.py",
+    "steps": [
+      {
+        "script": "material_probe",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "evidence_check",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "consistency_audit",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "severity_grade",
+        "rc": 0,
+        "error": null
+      }
+    ]
+  }
+}

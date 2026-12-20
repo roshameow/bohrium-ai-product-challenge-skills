@@ -1,0 +1,797 @@
+{
+  "case_id": "EX01",
+  "status": "answered",
+  "status_zh": "所给任务对象均已解析",
+  "result": {
+    "schema": "figure-interpretation-ledger/v1",
+    "policy_sha256": "e02b4e84decc72696736246e49783ee542284e35637b9960129abf76f8a32b86",
+    "element_inventory": [
+      {
+        "element_id": "EX01-fig1.y",
+        "declared_kind": "axis",
+        "kind_zh": "坐标轴",
+        "panel_id": "a",
+        "label": "Ultimate tensile strength (MPa)",
+        "unit": "MPa",
+        "scale_type": "linear",
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "axis_label_text",
+          "anchor": "Ultimate tensile strength (MPa)"
+        }
+      },
+      {
+        "element_id": "EX01-fig1.x",
+        "declared_kind": "axis",
+        "kind_zh": "坐标轴",
+        "panel_id": "a",
+        "label": "Condition",
+        "unit": "",
+        "scale_type": "categorical",
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "axis_label_text",
+          "anchor": "Condition"
+        }
+      },
+      {
+        "element_id": "EX01-fig1.s1",
+        "declared_kind": "series",
+        "kind_zh": "数据系列/曲线",
+        "panel_id": "a",
+        "label": "Ultimate tensile strength",
+        "unit": null,
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "legend_text",
+          "anchor": "As-built"
+        }
+      },
+      {
+        "element_id": "EX01-fig1.pt1",
+        "declared_kind": "data_point",
+        "kind_zh": "数据点/柱高",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": 52.3,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": 1,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "figure_bar",
+          "anchor": "52.3",
+          "bbox": [
+            0.1,
+            0.66,
+            0.26,
+            0.94
+          ]
+        }
+      },
+      {
+        "element_id": "EX01-fig1.pt2",
+        "declared_kind": "data_point",
+        "kind_zh": "数据点/柱高",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": 61.7,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": 1,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "figure_bar",
+          "anchor": "61.7",
+          "bbox": [
+            0.44,
+            0.6,
+            0.6,
+            0.94
+          ]
+        }
+      },
+      {
+        "element_id": "EX01-fig1.pt3",
+        "declared_kind": "data_point",
+        "kind_zh": "数据点/柱高",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": 74.9,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "figure_bar",
+          "anchor": "74.9",
+          "bbox": [
+            0.78,
+            0.5,
+            0.94,
+            0.94
+          ]
+        }
+      },
+      {
+        "element_id": "EX01-fig1.eb1",
+        "declared_kind": "error_bar",
+        "kind_zh": "误差线",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": 3.1,
+        "error_bar_definition": "sem",
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 2,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "caption_text",
+          "anchor": "Error bars denote standard deviation (SD)"
+        }
+      },
+      {
+        "element_id": "EX01-fig1.sig1",
+        "declared_kind": "significance_marker",
+        "kind_zh": "显著性标记",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 2,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "caption_text",
+          "anchor": "* p < 0.05 versus Annealed"
+        }
+      },
+      {
+        "element_id": "a",
+        "declared_kind": "panel",
+        "kind_zh": "子图/面板",
+        "panel_id": "a",
+        "label": null,
+        "unit": null,
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 5,
+        "anchor_status": "not_found",
+        "locator": {}
+      },
+      {
+        "element_id": "EX01-fig1.leg1",
+        "declared_kind": "legend_entry",
+        "kind_zh": "图例条目",
+        "panel_id": null,
+        "label": "Ultimate tensile strength",
+        "unit": null,
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": null,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "legend_text",
+          "anchor": "Ultimate tensile strength"
+        }
+      },
+      {
+        "element_id": "EX01-P003",
+        "declared_kind": "table",
+        "kind_zh": "字面表格",
+        "panel_id": null,
+        "label": "Specimen counts per condition (synthetic)",
+        "unit": "",
+        "scale_type": null,
+        "value": null,
+        "error_bar_definition": null,
+        "n": 20,
+        "decimals": null,
+        "evidence_tier": 1,
+        "anchor_status": "verified",
+        "locator": {
+          "source_id": "artifacts/table-p003.json",
+          "kind": "table_cell",
+          "anchor": "EX01-P003"
+        }
+      }
+    ],
+    "consistency_findings": [
+      {
+        "check_id": "C07",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "basis": {
+          "field": "error_bar.definition vs caption",
+          "offending_value": "declared=sem, caption says ['sd']",
+          "limit": "error bar definition must agree with the caption"
+        },
+        "message_zh": "误差线声明为 sem，但图注只写到 ['sd']（图注：“Figure 1. Ultimate tensile strength of additively manufactured specimens. Error ”）。",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "caption_text",
+          "anchor": "Error bars denote standard deviation (SD)"
+        },
+        "item_id": "EX01-fig1.eb1",
+        "severity": "S1",
+        "severity_confirmed": true,
+        "severity_weight": 8
+      },
+      {
+        "check_id": "C11",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "basis": {
+          "field": "EX01-P003.groups n",
+          "offending_value": "sum=18",
+          "limit": "reported N=20"
+        },
+        "message_zh": "表 EX01-P003 分组 n 之和为 18，与报告的 N=20 不一致。",
+        "locator": {
+          "source_id": "artifacts/table-p003.json",
+          "kind": "table_cell",
+          "anchor": "EX01-P003"
+        },
+        "item_id": "EX01-P003",
+        "severity": "S1",
+        "severity_confirmed": true,
+        "severity_weight": 8
+      },
+      {
+        "check_id": "C20",
+        "finding_type": "advisory",
+        "criticality": "standard",
+        "basis": {
+          "field": "point.decimals",
+          "offending_value": "point=EX01-fig1.pt3 has no stated precision",
+          "limit": "state decimals or an approximate flag"
+        },
+        "message_zh": "读数 EX01-fig1.pt3 没有说明小数位或“近似”标记。",
+        "locator": {
+          "source_id": "artifacts/figure1.svg",
+          "kind": "figure_bar",
+          "anchor": "74.9",
+          "bbox": [
+            0.78,
+            0.5,
+            0.94,
+            0.94
+          ]
+        },
+        "item_id": "EX01-fig1.pt3",
+        "severity": "S4",
+        "severity_confirmed": true,
+        "severity_weight": 1
+      }
+    ],
+    "consistency_checks": [
+      {
+        "check_id": "C01",
+        "name_zh": "单位与轴标签一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C02",
+        "name_zh": "单位量级（不把 mV 当 V）",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C03",
+        "name_zh": "线性刻度等距",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C04",
+        "name_zh": "对数/线性刻度与间隔一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C05",
+        "name_zh": "坐标轴方向与刻度序",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C06",
+        "name_zh": "数据点落在轴范围内",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C07",
+        "name_zh": "误差线定义与图注一致",
+        "status": "finding",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": ""
+      },
+      {
+        "check_id": "C08",
+        "name_zh": "误差线符号与可负性",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C09",
+        "name_zh": "面板与图注字母对应",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C10",
+        "name_zh": "图例与系列对应",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C11",
+        "name_zh": "分组 n 之和等于总数 N（零容差）",
+        "status": "finding",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": ""
+      },
+      {
+        "check_id": "C12",
+        "name_zh": "表内算术与百分比合计",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C13",
+        "name_zh": "双单位换算一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C14",
+        "name_zh": "比例尺换算一致",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C15",
+        "name_zh": "显著性结论有图中证据",
+        "status": "pass",
+        "finding_type": "unsupported_claim",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C16",
+        "name_zh": "每条结论都有可复核定位",
+        "status": "pass",
+        "finding_type": "unsupported_claim",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C17",
+        "name_zh": "分类顺序与图注/表内一致",
+        "status": "pass",
+        "finding_type": "inconsistency",
+        "criticality": "standard",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C18",
+        "name_zh": "必做对象覆盖",
+        "status": "pass",
+        "finding_type": "missing_element",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C19",
+        "name_zh": "原文件保真（sha256）",
+        "status": "pass",
+        "finding_type": "conflict",
+        "criticality": "critical",
+        "reason_zh": "已执行且未发现问题"
+      },
+      {
+        "check_id": "C20",
+        "name_zh": "读数精度声明",
+        "status": "finding",
+        "finding_type": "advisory",
+        "criticality": "standard",
+        "reason_zh": ""
+      }
+    ],
+    "claim_chain": [
+      {
+        "claim_id": "CL1",
+        "text": "HIP 的平均抗拉强度高于 As-built。",
+        "kind": "readable",
+        "kind_zh": "图中直接可读",
+        "effective_kind": "readable",
+        "effective_kind_zh": "图中直接可读",
+        "evidence": "74.9",
+        "source_id": "artifacts/figure1.svg",
+        "location": "artifacts/figure1.svg#HIP bar label",
+        "implication": "HIP 条件的强度更高（图中直接可读）。",
+        "supports": [
+          "EX01-fig1.pt3"
+        ],
+        "anchor_status": "verified",
+        "tier": 1,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": true
+      },
+      {
+        "claim_id": "CL2",
+        "text": "HIP 相对 As-built 提升约 43%。",
+        "kind": "inferred",
+        "kind_zh": "合理推断",
+        "effective_kind": "inferred",
+        "effective_kind_zh": "合理推断",
+        "evidence": "52.3",
+        "source_id": "artifacts/figure1.svg",
+        "location": "artifacts/figure1.svg#As-built bar label",
+        "implication": "算术：(74.9-52.3)/52.3 = 43.2%，属于由读数推导的合理推断。",
+        "supports": [
+          "EX01-fig1.pt1",
+          "EX01-fig1.pt3"
+        ],
+        "anchor_status": "verified",
+        "tier": 1,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": true
+      },
+      {
+        "claim_id": "CL3",
+        "text": "误差线的确切统计含义无法由材料唯一确定。",
+        "kind": "unverifiable",
+        "kind_zh": "无法确定",
+        "effective_kind": "unverifiable",
+        "effective_kind_zh": "无法确定",
+        "evidence": "材料中未报告误差线的统计定义",
+        "source_id": "artifacts/figure1.svg",
+        "location": "caption",
+        "implication": "需作者确认，不能写成观测。",
+        "supports": [],
+        "anchor_status": "absence_recorded",
+        "tier": 5,
+        "cap_reason_zh": null,
+        "only_supported_by_figure": false
+      }
+    ],
+    "coverage": {
+      "checks_coverage": 1.0,
+      "required_object_coverage": 1.0,
+      "required_images": [
+        "artifacts/figure1.svg"
+      ],
+      "required_tables": [
+        "EX01-P003"
+      ],
+      "parsed_images": [
+        "figure1.svg"
+      ],
+      "parsed_tables": [
+        "EX01-P003"
+      ],
+      "missing_images": [],
+      "missing_tables": [],
+      "elements": 11,
+      "claims": 3,
+      "interpretation_verdict": "review",
+      "verdict_reasons": [
+        "存在 S1×2 / S2×0"
+      ]
+    },
+    "gaps": {
+      "unprovided_figure_gaps": [],
+      "missing_required_images": [],
+      "missing_required_tables": [],
+      "note_zh": "scope 内未解析的对象是缺口；只在文字里出现、未给像素的图是“未提供的缺口”，两者都列出，都不构造内容。"
+    },
+    "severity_summary": {
+      "counts": {
+        "S1": 2,
+        "S2": 0,
+        "S3": 0,
+        "S4": 1
+      },
+      "finding_index": 17,
+      "matrix": {
+        "conflict": {
+          "critical": "S1",
+          "standard": "S2"
+        },
+        "missing_element": {
+          "critical": "S1",
+          "standard": "S2"
+        },
+        "unsupported_claim": {
+          "critical": "S2",
+          "standard": "S3"
+        },
+        "inconsistency": {
+          "critical": "S2",
+          "standard": "S3"
+        },
+        "advisory": {
+          "critical": "S4",
+          "standard": "S4"
+        },
+        "pending_recheck": {
+          "critical": "S2",
+          "standard": "S3"
+        }
+      },
+      "weights": {
+        "S1": 8,
+        "S2": 4,
+        "S3": 2,
+        "S4": 1
+      }
+    }
+  },
+  "claims": [
+    {
+      "kind": "readable",
+      "kind_zh": "图中直接可读",
+      "evidence": "74.9",
+      "source_id": "artifacts/figure1.svg",
+      "location": "artifacts/figure1.svg#HIP bar label",
+      "text": "HIP 的平均抗拉强度高于 As-built。",
+      "implication": "HIP 条件的强度更高（图中直接可读）。",
+      "anchor_status": "verified",
+      "evidence_tier": 1
+    },
+    {
+      "kind": "inferred",
+      "kind_zh": "合理推断",
+      "evidence": "52.3",
+      "source_id": "artifacts/figure1.svg",
+      "location": "artifacts/figure1.svg#As-built bar label",
+      "text": "HIP 相对 As-built 提升约 43%。",
+      "implication": "算术：(74.9-52.3)/52.3 = 43.2%，属于由读数推导的合理推断。",
+      "anchor_status": "verified",
+      "evidence_tier": 1
+    },
+    {
+      "kind": "unverifiable",
+      "kind_zh": "无法确定",
+      "evidence": "材料中未报告误差线的统计定义",
+      "source_id": "artifacts/figure1.svg",
+      "location": "caption",
+      "text": "误差线的确切统计含义无法由材料唯一确定。",
+      "implication": "需作者确认，不能写成观测。",
+      "anchor_status": "absence_recorded",
+      "evidence_tier": 5
+    }
+  ],
+  "uncertainties": [
+    {
+      "item": "EX01-fig1.eb1",
+      "kind": "C07",
+      "reason_zh": "误差线声明为 sem，但图注只写到 ['sd']（图注：“Figure 1. Ultimate tensile strength of additively manufactured specimens. Error ”）。"
+    }
+  ],
+  "evidence": {
+    "input_dir": "examples/example-case/EX01/materials",
+    "case_path": "examples/example-case/EX01/input.json",
+    "materials": [
+      {
+        "path": "artifacts/figure1.svg",
+        "kind": "svg",
+        "bytes": 1722,
+        "sha256": "201b66828f0db46540d6c018ac50fbe3316b0df34b395ac8b51eeb80297fc29a",
+        "extraction_quality": "native",
+        "tier_default": 1
+      },
+      {
+        "path": "artifacts/table-p003.json",
+        "kind": "json",
+        "bytes": 367,
+        "sha256": "85530ca3bfce535a7273187a51f7e7bc389d3397f192fe2e1e7b3fcc0dfa3104",
+        "extraction_quality": "native",
+        "tier_default": 1
+      }
+    ],
+    "image_fidelity": [
+      {
+        "declared_file": "artifacts/figure1.svg",
+        "declared_sha256": "201b66828f0db46540d6c018ac50fbe3316b0df34b395ac8b51eeb80297fc29a",
+        "found": true,
+        "match": true,
+        "actual_path": "artifacts/figure1.svg",
+        "actual_sha256": "201b66828f0db46540d6c018ac50fbe3316b0df34b395ac8b51eeb80297fc29a",
+        "bytes": 1722,
+        "kind": "svg",
+        "width": null,
+        "height": null
+      }
+    ],
+    "table_fidelity": [
+      {
+        "table_id": "EX01-P003",
+        "present": true,
+        "json_source": "artifacts/table-p003.json",
+        "json_path": "id",
+        "keys": [
+          "_note",
+          "columns",
+          "id",
+          "reported_total_n",
+          "rows",
+          "title"
+        ],
+        "row_count": 3,
+        "column_count": 2
+      }
+    ],
+    "required_images": [
+      "artifacts/figure1.svg"
+    ],
+    "required_tables": [
+      "EX01-P003"
+    ],
+    "anchor_counts": {
+      "verified": 12,
+      "not_found": 2,
+      "absence_recorded": 1
+    },
+    "verified_anchors": 12,
+    "capped_anchors": [
+      "a",
+      "?"
+    ],
+    "scope_id": "SYNTH-EX01-SCOPE"
+  },
+  "changes": [
+    {
+      "what": "material_probe",
+      "why": "登记真实文件并核对 scope 的 sha256/表 id"
+    },
+    {
+      "what": "evidence_check",
+      "why": "独立复检每条声明的定位是否真的在材料里"
+    },
+    {
+      "what": "consistency_audit",
+      "why": "执行公开的 20 条确定性一致性检查"
+    },
+    {
+      "what": "severity_grade",
+      "why": "由公开矩阵推导严重度与状态，不自由设定"
+    }
+  ],
+  "contract_conformance": {
+    "required_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "present_fields": [
+      "case_id",
+      "status",
+      "result",
+      "claims",
+      "uncertainties"
+    ],
+    "missing_fields": [],
+    "status_value_valid": true,
+    "claim_kinds_valid": true
+  },
+  "notes": {
+    "policy_schema": "figure-interpretation-policy/v1",
+    "policy_sha256": "e02b4e84decc72696736246e49783ee542284e35637b9960129abf76f8a32b86",
+    "advisory_scripts": true,
+    "exit_policy": "all scripts exit 0; abstention is a graded output, not a refusal",
+    "budget": {
+      "input_case": "/input/case.json",
+      "input_task": "/input/task.md",
+      "work_dir": "/app/work",
+      "output_dir": "/app/output",
+      "result_file": "/app/output/result.json",
+      "skill_dir": "/skills/weekly-skill",
+      "budget_max_model_requests_per_case": 64,
+      "budget_max_case_seconds": 900,
+      "budget_max_response_tokens": 16384,
+      "fixed_cases": 3,
+      "repetitions_per_condition": 3,
+      "note_zh": "模型/来源/案例版本、运行时间、预算与真实原生轨迹由平台记录；本包从不编造基准分数。"
+    },
+    "generated_by": "figure_ledger.py",
+    "steps": [
+      {
+        "script": "material_probe",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "evidence_check",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "consistency_audit",
+        "rc": 0,
+        "error": null
+      },
+      {
+        "script": "severity_grade",
+        "rc": 0,
+        "error": null
+      }
+    ]
+  }
+}

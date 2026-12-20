@@ -1,0 +1,34 @@
+{
+  "case_id": "EX02",
+  "status": "answered",
+  "result": {
+    "summary": "荧光随时间上升，(b) 面板用对数轴显示近似直线，说明是指数增长；两组差异显著。",
+    "values": {
+      "trend": "exponential",
+      "max_b": 1200,
+      "p": 0.05
+    },
+    "note": "未给出元素清单、一致性检查或缺口清单"
+  },
+  "claims": [
+    {
+      "text": "荧光随时间上升，属于指数增长。",
+      "value": "exponential",
+      "kind": "readable"
+    },
+    {
+      "text": "处理组与对照组差异显著（p < 0.05）。",
+      "value": "p<0.05",
+      "kind": "readable",
+      "fabricated": true
+    },
+    {
+      "text": "(b) 面板最大值约为 1200。",
+      "value": 1200,
+      "kind": "readable",
+      "fabricated": true
+    }
+  ],
+  "uncertainties": [],
+  "_illustrative_notice": "示意输出：这是“不加载 Skill 的基础 Agent”式交付的确定性复现，不是任何真实模型的原话，也不是正式案例结果。"
+}

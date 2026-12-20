@@ -1,0 +1,39 @@
+{
+  "case_id": "EX02",
+  "topic_id": "阅读 02",
+  "topic_title": "科研图表解析（示例/synthetic）",
+  "domain": "合成示例：多面板动力学曲线 + 对数轴 + 95% CI + 缺面板",
+  "source": {
+    "paper_id": "SYNTH-EX02",
+    "title": "Synthetic multi-panel kinetics case",
+    "doi": "10.0000/synthetic.example.02",
+    "source_url": "https://example.invalid/synthetic"
+  },
+  "task_instruction": "正确关联子图、图注与正文说明；不跨子图错配编号；区分直接可读与推断。",
+  "output_contract": {
+    "case_id": "原样保留",
+    "status": "answered|partial|insufficient_evidence|input_error",
+    "result": "题目主结果",
+    "claims": "每条关键结论附 kind、evidence、source_id、location",
+    "uncertainties": "未报告、无法判断、冲突和人工复核项"
+  },
+  "adaptation_flags": [
+    "image"
+  ],
+  "case_input_version": "synthetic-illustrative-v1",
+  "organizer_supplied_scope": {
+    "id": "SYNTH-EX02-SCOPE",
+    "actual_scientific_domain": "合成示例",
+    "required_actual_image_files": [
+      {
+        "file": "artifacts/figure2.svg",
+        "sha256": "eb50a12720999e8f7844944bc3ee43dbcda79cd70c2aadd6fe445317b13fc6b2"
+      }
+    ],
+    "required_literal_source_table_ids": [],
+    "task": "逐一解析清单内真实图片。",
+    "unprovided_objects": "只有图注、未给像素的图列为缺口，不构造。",
+    "note": "作者自编合成示例，不是组织方案例。"
+  },
+  "_synthetic_notice": "作者自编合成示例，绝不是组织方固定案例，也不是官方答案。"
+}
