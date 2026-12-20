@@ -84,3 +84,7 @@ The same package format, one directory per work:
 | Schedulable protocol generation | [`challenge-cf1995b5`](https://play.bohrium.com/challenge/challenge-cf1995b5/guide) | [`skills/schedulable-protocol-generation`](skills/schedulable-protocol-generation) |
 | Academic presentation template adaptation | [`ppt-710fbc72`](https://play.bohrium.com/challenge/ppt-710fbc72/guide) | [`skills/academic-presentation-template-adaptation`](skills/academic-presentation-template-adaptation) |
 | Systematic literature review | [`challenge-51977f9b`](https://play.bohrium.com/challenge/challenge-51977f9b/guide) | [`skills/systematic-literature-review`](skills/systematic-literature-review) |
+
+| Figure table interpretation ledger | [`challenge-f35e4ca5`](https://play.bohrium.com/challenge/challenge-f35e4ca5/guide) | [`skills/figure-table-interpretation-ledger`](skills/figure-table-interpretation-ledger) |
+| Paper to academic deck ledger | [`ppt-c7b80f0d`](https://play.bohrium.com/challenge/ppt-c7b80f0d/guide) | [`skills/paper-to-academic-deck-ledger`](skills/paper-to-academic-deck-ledger) |
+| Federation evidence ledger | [`challenge-5c918ff0`](https://play.bohrium.com/challenge/challenge-5c918ff0/guide) | [`skills/federation-evidence-ledger`](skills/federation-evidence-ledger) |
