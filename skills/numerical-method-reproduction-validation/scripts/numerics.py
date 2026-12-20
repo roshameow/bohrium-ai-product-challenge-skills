@@ -31,6 +31,7 @@ import argparse
 import ast
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import math
 import os
@@ -39,6 +40,7 @@ import re
 import subprocess
 import sys
 import time
+import zlib
 
 VERSION = "1.1.0"
 
@@ -418,6 +420,17 @@ def inventory_input(input_dir, max_text_bytes=8 * 1024 * 1024):
                 "readable": readable,
                 "line_count": len(text.splitlines()) if readable else None,
             })
+            if rows[-1]["format"] == "pdf":
+                # A PDF is a supplied research material, not an opaque binary:
+                # record how much of it can actually be read and how many pages
+                # it carries, so a page-anchored pointer is possible.
+                pages, meta = material_text_pages(full)
+                rows[-1]["pages"] = len(pages) if pages else None
+                rows[-1]["page_text_chars"] = meta.get("chars") if pages else None
+                rows[-1]["text_extractable"] = bool(pages)
+                rows[-1]["text_quality"] = meta.get("quality") if pages else None
+                if meta.get("error"):
+                    rows[-1]["reading_error"] = meta["error"]
     return rows
 
 
@@ -551,6 +564,379 @@ def environment_snapshot():
 
 
 # ---------------------------------------------------------------------------
+# Page-anchored material reading (PDF and other non-text materials)
+#
+# The statement asks for page / paragraph / field locators on the key
+# conclusions and for every conclusion to resolve back to the supplied
+# material. A PDF paper cannot be read by read_text_lenient, so it used to be
+# recorded as an unverified locator. This bounded, standard-library-only
+# reader extracts per-page text from a PDF (FlateDecode and uncompressed
+# content streams, object streams, literal and hexadecimal strings) so an
+# excerpt can be verified against the page that carries it and a real page
+# number can be recorded. It never raises: an unreadable or encrypted PDF
+# keeps the previous locator-only behaviour.
+# ---------------------------------------------------------------------------
+
+PDF_READ_LIMITS = {
+    "max_bytes": 32 * 1024 * 1024,
+    "max_pages": 400,
+    "max_stream_bytes": 8 * 1024 * 1024,
+    "max_chars_per_page": 40000,
+    "max_chars_total": 600000,
+}
+_PDF_OBJ_RE = re.compile(rb"(?m)^(\d+)\s+\d+\s+obj")
+_PDF_STREAM_RE = re.compile(rb"stream\r?\n")
+_PDF_PAGE_RE = re.compile(rb"/Type\s*/Page\b")
+_PDF_PAGES_RE = re.compile(rb"/Type\s*/Pages\b")
+_PDF_REF_RE = re.compile(rb"(\d+)\s+\d+\s+R")
+_PDF_DELIMS = b" \t\r\n/[]()<>{}"
+
+
+def _pdf_tokens(data):
+    """Yield ('str'|'hex'|'name'|'num'|'op', value) tokens of a content stream."""
+    index, size = 0, len(data)
+    while index < size:
+        char = data[index:index + 1]
+        if char in b" \t\r\n":
+            index += 1
+            continue
+        if char == b"(":
+            index += 1
+            depth, buf = 1, bytearray()
+            while index < size:
+                current = data[index:index + 1]
+                if current == b"\\" and index + 1 < size:
+                    buf += current + data[index + 1:index + 2]
+                    index += 2
+                    continue
+                if current == b"(":
+                    depth += 1
+                elif current == b")":
+                    depth -= 1
+                    if depth == 0:
+                        index += 1
+                        break
+                buf += current
+                index += 1
+            yield ("str", bytes(buf))
+            continue
+        if char == b"<":
+            index += 1
+            buf = bytearray()
+            while index < size and data[index:index + 1] != b">":
+                buf += data[index:index + 1]
+                index += 1
+            index += 1
+            yield ("hex", bytes(buf))
+            continue
+        if char == b"/":
+            cursor = index + 1
+            while cursor < size and data[cursor:cursor + 1] not in _PDF_DELIMS:
+                cursor += 1
+            yield ("name", data[index:cursor])
+            index = cursor
+            continue
+        if char.isdigit() or char in b"+-.":
+            cursor = index
+            while cursor < size and data[cursor:cursor + 1] in b"0123456789+-.eE":
+                cursor += 1
+            try:
+                yield ("num", float(data[index:cursor]))
+            except ValueError:
+                yield ("op", data[index:cursor])
+            index = cursor
+            continue
+        cursor = index
+        while cursor < size and data[cursor:cursor + 1] not in _PDF_DELIMS:
+            cursor += 1
+        if cursor == index:
+            cursor += 1
+        yield ("op", data[index:cursor])
+        index = cursor
+
+
+_PDF_TEXT_CACHE = {}
+
+
+def _pdf_decode_stream(body, stream):
+    """Decode a stream payload with the filters this reader understands."""
+    if stream is None:
+        return None
+    if b"/Filter" not in body:
+        return stream
+    if b"/FlateDecode" in body:
+        for attempt in (lambda: zlib.decompress(stream),
+                        lambda: zlib.decompressobj().decompress(stream),
+                        lambda: zlib.decompressobj(-15).decompress(stream)):
+            try:
+                return attempt()
+            except zlib.error:
+                continue
+        return None
+    if b"/ASCIIHexDecode" in body:
+        digits = re.sub(rb"[^0-9A-Fa-f]", b"", stream.split(b">")[0])
+        if len(digits) % 2:
+            digits = digits[:-1]
+        try:
+            return bytes.fromhex(digits.decode("ascii"))
+        except ValueError:
+            return None
+    return None
+
+
+def _pdf_escape_decode(raw):
+    out = bytearray()
+    index = 0
+    simple = {b"n": b"\n", b"r": b"\r", b"t": b"\t",
+              b"b": b"\b", b"f": b"\f"}
+    while index < len(raw):
+        char = raw[index:index + 1]
+        if char != b"\\":
+            out += char
+            index += 1
+            continue
+        nxt = raw[index + 1:index + 2]
+        if nxt in simple:
+            out += simple[nxt]
+            index += 2
+        elif nxt.isdigit():
+            digits = b""
+            cursor = index + 1
+            while cursor < len(raw) and len(digits) < 3 \
+                    and raw[cursor:cursor + 1].isdigit():
+                digits += raw[cursor:cursor + 1]
+                cursor += 1
+            try:
+                out += bytes([int(digits.decode("ascii"), 8) & 0xFF])
+            except ValueError:
+                pass
+            index = cursor
+        elif nxt in (b"\n", b"\r"):
+            index += 2
+        else:
+            out += nxt
+            index += 2
+    return out.decode("latin-1")
+
+
+def _pdf_text_from_content(content):
+    parts, line = [], []
+    for kind, value in _pdf_tokens(content or b""):
+        if kind == "str":
+            line.append(_pdf_escape_decode(value))
+            continue
+        if kind == "hex":
+            digits = re.sub(rb"[^0-9A-Fa-f]", b"", value)
+            if len(digits) % 2:
+                digits = digits[:-1]
+            try:
+                line.append(bytes.fromhex(digits.decode("ascii"))
+                            .decode("latin-1"))
+            except (ValueError, UnicodeDecodeError):
+                pass
+            continue
+        if kind == "op":
+            if value in (b"Tj", b"TJ", b"'", b'"'):
+                if line:
+                    parts.append("".join(line))
+                    line = []
+                parts.append(" ")
+            elif value in (b"Td", b"TD", b"T*", b"ET"):
+                if line:
+                    parts.append("".join(line))
+                    line = []
+                parts.append("\n")
+            continue
+        if kind == "num":
+            try:
+                if float(value) <= -100:
+                    line.append(" ")
+            except (TypeError, ValueError):
+                pass
+    if line:
+        parts.append("".join(line))
+    text = "".join(parts)
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\n{2,}", "\n", text)
+    return text.strip()
+
+
+def _pdf_load_objects(raw):
+    objs = {}
+    matches = list(_PDF_OBJ_RE.finditer(raw))
+    for index, match in enumerate(matches):
+        num = int(match.group(1))
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(raw)
+        chunk = raw[match.start():end]
+        stream_at = _PDF_STREAM_RE.search(chunk)
+        if stream_at:
+            stream = chunk[stream_at.end():]
+            stream_end = stream.rfind(b"endstream")
+            if stream_end >= 0:
+                stream = stream[:stream_end]
+            objs[num] = (chunk[:stream_at.start()], stream)
+        elif num not in objs:
+            objs[num] = (chunk, None)
+    # expand object streams: modern PDFs keep page dictionaries inside them
+    for _num, (body, stream) in list(objs.items()):
+        if stream is None or b"/ObjStm" not in body:
+            continue
+        data = _pdf_decode_stream(body, stream)
+        if not data:
+            continue
+        tokens = data[:4096].split()
+        if len(tokens) < 2:
+            continue
+        try:
+            count, first_offset = int(tokens[0]), int(tokens[1])
+        except ValueError:
+            continue
+        pairs, cursor = [], 2
+        while len(pairs) < count and cursor + 1 < len(tokens):
+            try:
+                pairs.append((int(tokens[cursor]), int(tokens[cursor + 1])))
+            except ValueError:
+                break
+            cursor += 2
+        for i, (member_num, offset) in enumerate(pairs):
+            start = first_offset + offset
+            stop = (first_offset + pairs[i + 1][1]) if i + 1 < len(pairs) \
+                else len(data)
+            if 0 <= start < len(data):
+                objs.setdefault(member_num, (data[start:stop], None))
+    return objs
+
+
+def _pdf_walk_pages(objs, num, order, seen, depth):
+    if num in seen or depth > 8 or num not in objs:
+        return
+    seen.add(num)
+    body = objs[num][0]
+    if _PDF_PAGE_RE.search(body) and not _PDF_PAGES_RE.search(body):
+        order.append(num)
+        return
+    kids = re.search(rb"/Kids\s*\[(.+?)\]", body, re.S)
+    if not kids:
+        return
+    for kid in _PDF_REF_RE.findall(kids.group(1)):
+        _pdf_walk_pages(objs, int(kid), order, seen, depth + 1)
+
+
+def _pdf_page_order(objs):
+    order = []
+    for num, (body, _stream) in objs.items():
+        if re.search(rb"/Type\s*/Catalog\b", body):
+            ref = re.search(rb"/Pages\s*(\d+)\s+\d+\s+R", body)
+            if ref:
+                _pdf_walk_pages(objs, int(ref.group(1)), order, set(), 0)
+            break
+    if not order:
+        order = sorted(num for num, (body, _stream) in objs.items()
+                       if _PDF_PAGE_RE.search(body))
+    return [num for num in order
+            if num in objs and _PDF_PAGE_RE.search(objs[num][0])]
+
+
+def _pdf_stream_text(entry, limits):
+    body, stream = entry
+    data = _pdf_decode_stream(body, stream)
+    if not data:
+        return ""
+    if len(data) > limits["max_stream_bytes"]:
+        data = data[:limits["max_stream_bytes"]]
+    return _pdf_text_from_content(data)
+
+
+def _pdf_page_text(page_body, objs, limits):
+    refs = []
+    inline = re.search(rb"/Contents\s*(\d+)\s+\d+\s+R", page_body)
+    if inline:
+        refs = [int(inline.group(1))]
+    else:
+        array = re.search(rb"/Contents\s*\[(.+?)\]", page_body, re.S)
+        if array:
+            refs = [int(x) for x in _PDF_REF_RE.findall(array.group(1))]
+    chunks = []
+    for ref in refs:
+        entry = objs.get(ref)
+        if entry and entry[1] is not None:
+            chunks.append(_pdf_stream_text(entry, limits))
+    return "\n".join(chunk for chunk in chunks if chunk)
+
+
+def read_pdf_pages(path, limits=None):
+    """Return (pages, meta) for a PDF. pages is [] when nothing is readable."""
+    lim = dict(PDF_READ_LIMITS)
+    if limits:
+        lim.update(limits)
+    meta = {"extractor": "pdf_text", "page_count": 0, "chars": 0,
+            "truncated": False, "quality": None, "error": None}
+    try:
+        if os.path.getsize(path) > lim["max_bytes"]:
+            meta["error"] = "file is larger than the reader budget"
+            meta["truncated"] = True
+            return [], meta
+        with open(path, "rb") as handle:
+            raw = handle.read(lim["max_bytes"])
+    except OSError as exc:
+        meta["error"] = "cannot read: %s" % exc
+        return [], meta
+    if raw[:5] != b"%PDF-":
+        meta["error"] = "not a PDF header"
+        return [], meta
+    if b"/Encrypt" in raw:
+        meta["error"] = "the PDF is encrypted; text is not extractable"
+        return [], meta
+    objs = _pdf_load_objects(raw)
+    order = _pdf_page_order(objs)
+    if not order:
+        order = [num for num in sorted(objs)
+                 if objs[num][1] is not None and b"BT" in (objs[num][1] or b"")]
+    meta["page_count_total"] = len(order)
+    if len(order) > lim["max_pages"]:
+        meta["truncated"] = True
+    pages, total = [], 0
+    for num in order[:lim["max_pages"]]:
+        entry = objs.get(num)
+        if not entry:
+            continue
+        if _PDF_PAGE_RE.search(entry[0]):
+            page_text = _pdf_page_text(entry[0], objs, lim)
+        else:
+            page_text = _pdf_stream_text(entry, lim)
+        if len(page_text) > lim["max_chars_per_page"]:
+            page_text = page_text[:lim["max_chars_per_page"]]
+        pages.append(page_text)
+        total += len(page_text)
+        if total >= lim["max_chars_total"]:
+            meta["truncated"] = True
+            break
+    meta["page_count"] = len(pages)
+    meta["chars"] = total
+    if not pages:
+        meta["error"] = "no page content stream could be decoded"
+        return [], meta
+    letters = sum(1 for page in pages for ch in page
+                  if ch.isascii() and ch.isalpha())
+    meta["quality"] = "ok" if letters >= 0.2 * max(1, total) else "low"
+    return pages, meta
+
+
+def material_text_pages(path, limits=None):
+    """(pages, meta) for a non-text material; ([], {}) when it is not a PDF."""
+    if os.path.splitext(path)[1].lower() != ".pdf":
+        return [], {}
+    try:
+        stat = os.stat(path)
+        key = (os.path.abspath(path), stat.st_size, int(stat.st_mtime))
+    except OSError:
+        key = (os.path.abspath(path), None, None)
+    if key not in _PDF_TEXT_CACHE:
+        _PDF_TEXT_CACHE[key] = read_pdf_pages(path, limits)
+    return _PDF_TEXT_CACHE[key]
+
+
+# ---------------------------------------------------------------------------
 # Evidence resolution
 # ---------------------------------------------------------------------------
 
@@ -622,10 +1008,36 @@ def resolve_evidence(input_dir, case_doc, evidence):
         pass
     text, _enc, readable = read_text_lenient(target)
     if not readable:
+        where = "%s%s" % (path, (" (" + locator + ")") if locator else "")
+        pages, meta = material_text_pages(target)
+        if pages:
+            needle = normalize_ws(excerpt).lower()
+            hit = None
+            for index, page_text in enumerate(pages):
+                if needle and needle in normalize_ws(page_text).lower():
+                    hit = index + 1
+                    break
+            if hit:
+                # The excerpt was found in the extracted text of a real page:
+                # the material itself verifies the pointer, so a page number is
+                # recorded instead of an unverified locator.
+                return {"verified": True, "exact": True, "level": "exact",
+                        "where": "%s (page %d)" % (path, hit), "page": hit,
+                        "pages": len(pages),
+                        "extractor": meta.get("extractor"),
+                        "locator": locator or None}
+            return {"verified": True, "exact": False, "level": "locator_only",
+                    "where": where, "pages": len(pages),
+                    "extractor": meta.get("extractor"),
+                    "reason": ("extracted text from %d page(s); the excerpt is not "
+                               "present in it, so the locator is retained without "
+                               "machine verification" % len(pages))}
+        note = "binary/non-text material: locator retained, excerpt " \
+               "cannot be machine-verified"
+        if meta.get("error"):
+            note = "%s (%s)" % (note, meta["error"])
         return {"verified": True, "exact": False, "level": "locator_only",
-                "where": "%s%s" % (path, (" (" + locator + ")") if locator else ""),
-                "reason": "binary/non-text material: locator retained, excerpt "
-                          "cannot be machine-verified"}
+                "where": where, "reason": note}
     if excerpt.lower() in normalize_ws(text).lower():
         return {"verified": True, "exact": True, "level": "exact",
                 "where": "%s%s" % (path, (" (" + locator + ")" if locator else ""))}
@@ -693,14 +1105,24 @@ def scaffold_spec(case, case_path, materials):
         })
     checklist = []
     for row in decl["materials"]:
-        checklist.append({
+        item = {
             "item": row.get("name"),
             "kind": "material",
             "status": row.get("status") or "unclear",
             "note": None,
             "evidence": [],
             "_auto_from": "case.json",
-        })
+        }
+        # keep the case's own provenance declaration in the scaffold so it is
+        # not silently dropped on the way from case.json to the result
+        content = row.get("content") or {}
+        for key in MATERIAL_DECLARED_KEYS:
+            value = content.get(key)
+            if value not in (None, ""):
+                item[key] = value
+        if content.get("sha256"):
+            item["sha256"] = content["sha256"]
+        checklist.append(item)
     return {
         "case_id": case_id,
         "case_path": case_path,
@@ -1801,9 +2223,238 @@ def _build_change_records(spec, runs, materials, comparisons, refusals):
     return records
 
 
+# ---------------------------------------------------------------------------
+# Declared material provenance and dependencies
+#
+# The statement asks whether "the code, data, parameters, dependencies and
+# licences the paper declares are located to a concrete version". A case that
+# declares a version, licence, repository URL, commit or application
+# requirement for a material used to have those fields dropped from the
+# delivered record; only a free-text note survived. They are now carried
+# through the material checklist, the source inventory and a dedicated
+# provenance artifact. Observed facts (sha256, page count, imports) come from
+# the actual files; nothing is invented.
+# ---------------------------------------------------------------------------
+
+MATERIAL_DECLARED_KEYS = ("version", "license", "source_url", "url", "commit",
+                         "requires_application")
+
+_STDLIB_FALLBACK = {
+    "abc", "argparse", "ast", "asyncio", "base64", "bisect", "calendar",
+    "cmath", "collections", "contextlib", "copy", "csv", "dataclasses",
+    "datetime", "decimal", "enum", "functools", "gc", "getpass", "glob",
+    "gzip", "hashlib", "heapq", "html", "http", "importlib", "inspect",
+    "io", "ipaddress", "itertools", "json", "keyword", "linecache",
+    "logging", "math", "multiprocessing", "numbers", "operator", "os",
+    "pathlib", "pickle", "platform", "pprint", "queue", "random", "re",
+    "shlex", "shutil", "signal", "site", "socket", "sqlite3", "ssl",
+    "stat", "statistics", "string", "struct", "subprocess", "sys",
+    "tempfile", "textwrap", "threading", "time", "timeit", "traceback",
+    "types", "typing", "unicodedata", "unittest", "urllib", "uuid",
+    "warnings", "weakref", "xml", "zipfile", "zlib",
+}
+
+
+def _case_material_records(case):
+    """name -> the case's own declaration object for a supplied material."""
+    out = {}
+    if not isinstance(case, dict):
+        return out
+    materials, _ptr = _first_dict_with(case, _CASE_MATERIAL_KEYS)
+    for row in materials:
+        if isinstance(row, dict):
+            name = row.get("name") or row.get("path") or row.get("id")
+            if name:
+                out[str(name)] = row
+    return out
+
+
+def _module_kind(name):
+    """Classify an imported top-level module honestly (stdlib/third_party)."""
+    if not name:
+        return None
+    names = getattr(sys, "stdlib_module_names", None)
+    if names:
+        return "stdlib" if name in names else "third_party"
+    if name in _STDLIB_FALLBACK:
+        return "stdlib"
+    try:
+        spec = importlib.util.find_spec(name)
+    except (ImportError, ValueError, AttributeError):
+        return "unresolved"
+    if spec is None:
+        return "missing"
+    origin = spec.origin or ""
+    if origin and "site-packages" not in origin and "dist-packages" not in origin \
+            and origin.startswith(sys.prefix):
+        return "stdlib"
+    return "third_party"
+
+
+def _version_tuple(value):
+    parts = re.findall(r"\d+", str(value))
+    if not parts:
+        return None
+    return tuple(int(p) for p in parts[:5])
+
+
+def _constraint_satisfied(constraint, actual):
+    """A leading-operator numeric constraint vs an observed version, or None."""
+    match = re.match(r"\s*(>=|<=|==|!=|>|<|=)\s*([0-9][0-9.]*)", str(constraint))
+    if not match or actual in (None, ""):
+        return None
+    operator, wanted = match.group(1), match.group(2)
+    left, right = _version_tuple(actual), _version_tuple(wanted)
+    if left is None or right is None:
+        return None
+    padded = right + (0,) * max(0, len(left) - len(right))
+    left_padded = left + (0,) * max(0, len(right) - len(left))
+    if operator == ">=":
+        return left_padded >= padded
+    if operator == "<=":
+        return left_padded <= padded
+    if operator == ">":
+        return left_padded > padded
+    if operator == "<":
+        return left_padded < padded
+    if operator == "!=":
+        return left_padded != padded
+    return left_padded == padded
+
+
+def _declared_dependencies(case):
+    if not isinstance(case, dict):
+        return []
+    for key in ("dependencies", "requirements", "packages", "depends_on",
+                "environment_dependencies"):
+        rows = case.get(key)
+        if isinstance(rows, list):
+            return [r for r in rows if isinstance(r, (dict, str))]
+        if isinstance(rows, dict):
+            return [dict(v, name=k) if isinstance(v, dict)
+                    else {"name": k, "constraint": v} for k, v in rows.items()]
+    return []
+
+
+def _dependency_view(case, env, modules):
+    """Declared dependencies against the observed environment and imports."""
+    declared = _declared_dependencies(case)
+    rows, declared_names = [], set()
+    for item in declared:
+        if isinstance(item, str):
+            item = {"name": item}
+        name = item.get("name") or item.get("package") or item.get("id")
+        if not name:
+            continue
+        declared_names.add(norm_key(name))
+        constraint = item.get("constraint") or item.get("version") \
+            or item.get("spec") or item.get("requirement")
+        observed = _environment_lookup(env, name)
+        rows.append({
+            "name": name,
+            "declared_constraint": constraint,
+            "kind": item.get("kind") or "declared",
+            "observed": observed,
+            "observed_source": ("environment snapshot" if observed is not None
+                                else "not recorded by the environment snapshot"),
+            "satisfied": _constraint_satisfied(constraint, observed),
+            "imported_by_candidate": bool(
+                _module_kind(name) != "stdlib"
+                and any(name in (m.get("imports") or []) for m in modules)),
+        })
+    observed = sorted({imp for module in modules
+                       for imp in (module.get("imports") or [])})
+    for name in observed:
+        if norm_key(name) in declared_names:
+            continue
+        kind = _module_kind(name)
+        if kind == "stdlib":
+            continue
+        rows.append({
+            "name": name,
+            "declared_constraint": None,
+            "kind": "observed_import",
+            "observed": None,
+            "observed_source": "candidate code (ast)",
+            "satisfied": None,
+            "imported_by_candidate": True,
+            "note": ("imported by a candidate module but not declared by the "
+                     "case; classified %s" % kind),
+        })
+    return rows
+
+
+def _material_provenance(spec, case_doc, materials, modules):
+    """Declared + observed provenance per supplied material, never invented."""
+    declared = _case_material_records(case_doc)
+    spec_items = {}
+    for item in spec.get("materials_checklist") or []:
+        if item.get("item"):
+            spec_items[str(item["item"])] = item
+    modules_by_path = {m.get("path"): m for m in modules}
+    rows = []
+    for material in materials:
+        path = material.get("path")
+        declared_row = declared.get(path) or {}
+        spec_row = spec_items.get(path) or {}
+        row = {"path": path, "format": material.get("format"),
+               "sha256": material.get("sha256"), "bytes": material.get("bytes")}
+        for key in MATERIAL_DECLARED_KEYS:
+            value = spec_row.get(key)
+            if value in (None, ""):
+                value = declared_row.get(key)
+            if value in (None, ""):
+                value = declared_row.get("source_url" if key == "url" else key)
+            if value not in (None, ""):
+                row[key] = value
+        declared_sha = spec_row.get("sha256") or declared_row.get("sha256") \
+            or declared_row.get("checksum")
+        if declared_sha:
+            row["declared_sha256"] = declared_sha
+            row["sha256_match"] = (str(declared_sha) == str(material.get("sha256")))
+        if material.get("format") == "pdf":
+            pages, meta = material_text_pages(material.get("full") or "")
+            row["pages"] = len(pages) if pages else None
+            row["text_extractable"] = bool(pages)
+            if pages:
+                row["page_text_chars"] = meta.get("chars")
+                row["page_heads"] = [
+                    {"page": index + 1, "chars": len(page_text),
+                     "head": normalize_ws(page_text)[:200]}
+                    for index, page_text in enumerate(pages[:30])]
+            elif meta.get("error"):
+                row["reading_error"] = meta["error"]
+        module = modules_by_path.get(path)
+        if module:
+            row["imports"] = module.get("imports") or []
+        rows.append(row)
+    return rows
+
+
+def _enrich_source(source, provenance_by_path):
+    """Fold declared + observed material provenance into a source row."""
+    row = dict(source)
+    record = provenance_by_path.get(str(row.get("path")))
+    if not isinstance(record, dict):
+        return row
+    for key in MATERIAL_DECLARED_KEYS:
+        if record.get(key) not in (None, "") and key not in row:
+            row[key] = record[key]
+    if record.get("declared_sha256"):
+        row["declared_sha256"] = record["declared_sha256"]
+        row["sha256_match"] = record.get("sha256_match")
+    if record.get("format") == "pdf":
+        row["pages"] = record.get("pages")
+        row["text_extractable"] = record.get("text_extractable")
+    return row
+
+
 def build_substantive(spec, runs, input_dir, case_doc, materials):
     errors, warnings = validate_spec(spec, input_dir, case_doc)
     env = environment_snapshot()
+    modules = discover_python_modules(materials)
+    case_materials = _case_material_records(case_doc)
+    material_by_path = {m.get("path"): m for m in materials}
     comparisons = [finalize_comparison(spec, c) for c in compare_all(spec, runs)]
     attr_ledger, attr_failures = attach_attributions(
         spec, comparisons, input_dir, case_doc)
@@ -1904,11 +2555,39 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
         status = item.get("status") or "unclear"
         if status not in MATERIAL_STATUS:
             status = "unclear"
-        checklist.append({
+        row = {
             "item": item.get("item"), "kind": item.get("kind"),
             "status": status, "note": item.get("note"),
             "evidence": item.get("evidence") or [],
-        })
+        }
+        # The case's own declaration of a version, licence, repository, commit
+        # or application requirement is carried through instead of being
+        # dropped from the delivered record (statement: "code, data, parameters,
+        # dependencies and licences located to a concrete version").
+        declared_row = case_materials.get(str(item.get("item"))) or {}
+        for key in MATERIAL_DECLARED_KEYS:
+            value = item.get(key)
+            if value in (None, ""):
+                value = declared_row.get(key)
+            if value in (None, ""):
+                value = declared_row.get("source_url" if key == "url" else key)
+            if value not in (None, ""):
+                row[key] = value
+        declared_sha = item.get("sha256") or declared_row.get("sha256") \
+            or declared_row.get("checksum")
+        material = material_by_path.get(str(item.get("item")))
+        if declared_sha:
+            row["declared_sha256"] = declared_sha
+            if material:
+                row["observed_sha256"] = material.get("sha256")
+                row["sha256_match"] = (str(declared_sha)
+                                       == str(material.get("sha256")))
+        if material and material.get("format") == "pdf":
+            row["pages"] = material.get("pages")
+            row["text_extractable"] = material.get("text_extractable")
+        checklist.append(row)
+    material_provenance = _material_provenance(spec, case_doc, materials, modules)
+    dependencies = _dependency_view(case_doc, env, modules)
     refusals = []
     for p in unresolved_params:
         refusals.append({"kind": "parameter_unresolved",
@@ -2058,6 +2737,8 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
         "materials_checklist": checklist,
         "refusals": refusals,
         "evidence_matrix": ledger,
+        "dependencies": dependencies,
+        "material_provenance": material_provenance,
         "uncertainty": {
             "unknowns": [r["reason"] for r in refusals],
             "completeness": {
@@ -2081,10 +2762,12 @@ def build_substantive(spec, runs, input_dir, case_doc, materials):
                                 "against the supplied materials, not to the "
                                 "original authors' code, data or full benchmark."),
         },
-        "sources": spec.get("sources") or [
-            {"source_id": "S%02d" % (i + 1), "path": m["path"],
-             "sha256": m["sha256"], "format": m["format"]}
-            for i, m in enumerate(materials)],
+        "sources": [_enrich_source(source, {r["path"]: r
+                                            for r in material_provenance})
+                    for source in (spec.get("sources") or [
+                        {"source_id": "S%02d" % (i + 1), "path": m["path"],
+                         "sha256": m["sha256"], "format": m["format"]}
+                        for i, m in enumerate(materials)])],
         "warnings": warnings,
     }
     return substantive, failures, attr_failures
@@ -2219,6 +2902,12 @@ _FIELD_SYNONYMS = [
     (("crosschecks", "crosscheck", "methodcomparison", "crossmethod",
       "crossmethodcomparison", "intermethodcomparison", "agreement"),
      ("cross_checks",)),
+    (("dependencies", "dependency", "deps", "requirements", "packages",
+      "environmentdependencies", "thirdparty"),
+     ("dependencies",)),
+    (("materialprovenance", "materialsprovenance", "provenanceofmaterials",
+      "materialversions", "licenses", "licence", "versionedmaterials"),
+     ("material_provenance",)),
     (("convergence", "convergencestudy", "convergencestudies", "orderstudy",
       "stepsize study", "stepsizeStudy", "stepsizeconvergence", "orders"),
      ("convergence",)),
@@ -2393,6 +3082,8 @@ def build_result(substantive, contract, contract_ptr):
             "environment": substantive["environment"],
             "environment_findings": substantive["environment_findings"],
             "materials_checklist": substantive["materials_checklist"],
+            "dependencies": substantive.get("dependencies", []),
+            "material_provenance": substantive.get("material_provenance", []),
             "refusals": substantive["refusals"],
             "evidence": substantive["evidence_matrix"],
             "uncertainty": substantive["uncertainty"],
@@ -2701,6 +3392,8 @@ def cmd_finalize(args):
                substantive["environment"])
     write_json(os.path.join(args.output, "materials_checklist.json"),
                substantive["materials_checklist"])
+    write_json(os.path.join(args.output, "material_provenance.json"),
+               substantive["material_provenance"])
     with open(os.path.join(args.output, "evidence_matrix.jsonl"), "w",
               encoding="utf-8") as handle:
         for row in substantive["evidence_matrix"]:

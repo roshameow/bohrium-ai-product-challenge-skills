@@ -29,6 +29,10 @@
 - `/app/output/result.json`：严格保留题目 `output_contract` 的字段、类型与
   `case_id`；缺失的必填字段置空并记入 `uncertainty.completeness.gaps`，绝不编造，
 也不因此把已产出的结果降级。
+- `/app/output/material_provenance.json`：每个材料的声明元数据（版本/许可/仓库/
+  commit/校验和/需申请）与观察事实（格式、字节数、sha256、PDF 页数与逐页首段、
+  候选代码 import）合并在一条记录里；`result.json` 的 `dependencies` 字段给出
+  声明依赖与实测环境的对齐结果。
 
 **关键规则**：证据不解析的摘录 → 校验失败；候选没跑成 → `not_run`；没有声明值
 → `no_reference`；有声明值没容差 → `no_tolerance_declared`；超出容差且没有带
@@ -52,7 +56,7 @@
 3. **归因证据**：基础做法常给出看似合理的解释；本作品的归因只有“受控原因 + 证据
    可解析”才成立，否则保留为 `unexplained_deviation`。
 
-包内自证（`tests/run_tests.py`，**151 项检查全部通过**；
+包内自证（`tests/run_tests.py`，**182 项检查全部通过**；
 `tests/case_shape_matrix.py`，**32 个案例形态全部通过**）：端到端合成案例（RK4 与
 Heun 两个候选积分器）复现出多种判决——RK4 在 1e-7 相对容差内
 （`within_tolerance`，裕度约 5.1）、Heun 超出但被“二阶方法”证据解释
@@ -75,4 +79,20 @@ Heun 两个候选积分器）复现出多种判决——RK4 在 1e-7 相对容�
 `substantive_result.json` 还带有按序的 `change_records` 决策日志。
 
 本作品不宣称已知分数或排名；模型、运行时与官方对照由平台记录。作品本体、来源
-规则、容差与归因规则、环境快照、reducer 参考与测试均可被他人复用与复跑。
+规则、容差与归因规则、环境快照、reader 与 reducer 参考、材料阅读与版本/许可
+规则以及测试均可被他人复用与复跑。
+
+本版还针对题面“找得齐（代码/数据/参数/依赖/许可证定位到具体版本）”与“证据保留
+页码/段落/字段/图表定位”补齐两件事：
+
+1. **论文 PDF 按页阅读**。用纯标准库、有界的 PDF 阅读器逐页抽取文本（支持
+   FlateDecode 内容流、对象流、字面量/十六进制字符串、Tj/TJ/Td 等文本算子），
+   所以证据不必停留在未校验的 locator：摘录命中某一真实页时记 `level: exact`
+   并写入页码（`page`/`pages`），未命中则保留已校验的 locator 并说明原因；加密、
+   扫描或 CID 字体 PDF 仍退回 locator 并记录阅读错误，绝不编造内容。
+2. **材料版本/许可/仓库/依赖随结果交付**。案例声明的 `version` / `license` /
+   `url` / `commit` / 校验和 / `requires_application` 不再丢失，而是进入
+   `materials`（材料清单行）、`sources`、`material_provenance.json` 与
+   `material_provenance` 字段；案例声明的依赖会与环境快照、候选代码 `ast`
+   解析出的 import 对齐，输出 `dependencies`（含 `satisfied` 判定与未声明 import）。
+   缺失数据“需向作者申请”也作为显式登记保留。

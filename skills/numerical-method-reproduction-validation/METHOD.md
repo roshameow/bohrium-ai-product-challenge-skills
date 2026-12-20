@@ -34,6 +34,29 @@ one or more evidence entries. Conflicts between the paper and code defaults are
 kept, not resolved silently. Unresolved parameters are first-class gaps. See
 `references/parameter-provenance-rules.md`.
 
+## Material reading and declared provenance
+
+A supplied material is either read or it is not, and the result says which.
+Text materials are matched excerpt-by-excerpt; a **PDF paper is read page by
+page** by the bounded standard-library extractor in `scripts/numerics.py`, so an
+evidence pointer can carry a real `page` number and the excerpt is verified
+against the text of that page. An encrypted, scanned or CID-encoded PDF that the
+extractor cannot read keeps the previous `locator_only` verdict with the reading
+error attached -- it is never reported `missing`, and no conclusion is invented
+from unread text. See `references/material-reading-and-provenance.md`.
+
+Alongside the run facts, the case's own declaration of a material is carried
+through rather than dropped: `version`, `license`, `url`/`source_url`, `commit`,
+a declared `sha256` (compared with the observed hash) and
+`requires_application`. It appears in the `materials` checklist rows, in
+`sources`, in the `material_provenance` field and in the
+`material_provenance.json` artifact, together with observed facts (`format`,
+`bytes`, `sha256`, `pages`, `page_text_chars`, per-page heads, `imports`).
+Declared dependencies are reconciled with the environment snapshot and with the
+imports observed by `ast` in the candidate modules into the `dependencies`
+field; an import that is neither declared nor standard-library is listed rather
+than silently absent.
+
 ## Running model
 
 Candidate code is imported **by file path** in a fresh subprocess with
@@ -79,6 +102,12 @@ field that cannot be sourced as a gap in `uncertainty.completeness`.
 
 - a provenance gate that makes "which value is the paper's?" auditable per
   parameter, including unit conversions, instead of a prose choice;
+- page-anchored reading of a supplied PDF paper: a locator can be a real page
+  number and the excerpt is verified against that page, while an unreadable PDF
+  stays an honest locator instead of a fabricated citation;
+- declared material provenance (version, licence, repository, commit, checksum,
+  "available on request") and dependency reconciliation, so "the case declares
+  v1.2.0 under MIT" is a recorded fact rather than free text that is dropped;
 - a tolerance gate that makes "did it reproduce?" a graded verdict, with a
   margin and a sensitivity study rather than a bare pass/fail;
 - an evidence-gated deviation ledger that refuses unsourced explanations and

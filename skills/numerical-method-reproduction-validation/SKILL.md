@@ -14,9 +14,10 @@ description: >-
   论文复现、方法验证、参数复原、结果比较、容差分析、收敛阶、差异归因、复现报告、
   numerical method reproduction, tolerance comparison, tolerance sensitivity,
   convergence-order study, cross-method agreement, deviation attribution,
-  parameter provenance or run-log validation, when a case supplies a paper,
-  candidate code and an output contract. Refuses to report a number it cannot
-  source.
+  parameter provenance, page-anchored paper reading, declared material
+  version/licence/repository provenance, dependency reconciliation or run-log
+  validation, when a case supplies a paper, candidate code and an output
+  contract. Refuses to report a number it cannot source.
 ---
 
 # Running and validating numerical methods from research papers
@@ -54,6 +55,7 @@ repositories, or as a substitute for the original authors' code and data.
 | Final artifacts | `/app/output` (`result.json` + audit artifacts + `run_logs/`) |
 | Installed Skill path | `/skills/weekly-skill` |
 | Dependencies | Python 3.9+ standard library only; candidate code may use numpy/scipy but is executed in a separate subprocess |
+| PDF materials | read page by page by a bounded standard-library extractor; every case-declared material field it carries (version, licence, URL, commit, checksum, application requirement) is reported |
 | Determinism | identical input + spec + runs yield byte-identical `result.json` |
 
 `/app/output/result.json` keeps the exact `case_id` and **every field, name and
@@ -100,8 +102,8 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
 `contract_mapping.json`, `parameter_table.json`, `comparison_table.json`,
 `deviation_attribution.json`, `tolerance_sensitivity.json`,
 `cross_method_comparison.json`, `convergence.json`, `replay.json`,
-`environment.json`, `materials_checklist.json`, `evidence_matrix.jsonl`,
-`REPORT.md` and `run_logs/run_<method>.jsonl`.
+`environment.json`, `materials_checklist.json`, `material_provenance.json`,
+`evidence_matrix.jsonl`, `REPORT.md` and `run_logs/run_<method>.jsonl`.
 `render --output /app/output` rebuilds `REPORT.md`.
 
 ## What each stage requires
@@ -113,7 +115,9 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
    exact excerpt. A value reported in another unit carries `reported_value`,
    `reported_unit` and a `conversion` note so the unit change is visible.
    Paper-versus-code conflicts keep both values, set `conflict_with`, and are
-   counted unresolved, never silently resolved.
+   counted unresolved, never silently resolved. A PDF paper is read page by
+   page, so the locator can be `page N` and the excerpt is verified against the
+   text of that page (`references/material-reading-and-provenance.md`).
 2. **Actual run.** `run` imports the candidate module by path inside a separate
    subprocess (`scripts/run_probe.py`), sets deterministic seeds, calls the
    declared entry point with the declared parameters and inputs, captures
@@ -152,6 +156,15 @@ python3 /skills/weekly-skill/scripts/numerics.py validate \
    ordered log of the decisions actually taken (case loaded, spec authored,
    each method run, each comparison graded, each refusal, validated). See
    `references/reproducibility-and-replay.md`.
+10. **Located, versioned materials.** Every supplied material is inventoried
+    with its real checksum, bytes, format and page count, and the case's own
+    declaration of a version, licence, repository URL, commit, checksum or
+    "available on request" requirement is carried into `materials`,
+    `sources`, `material_provenance.json` and the `material_provenance` field
+    instead of being dropped. Declared dependencies are reconciled with the
+    environment snapshot and the `ast`-observed candidate imports into the
+    `dependencies` field. See
+    `references/material-reading-and-provenance.md`.
 
 ## Non-negotiable invariants
 

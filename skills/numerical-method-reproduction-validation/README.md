@@ -7,7 +7,9 @@ tolerances, it produces a checkable reproduction record:
 
 - a **parameter table with provenance** (paper / appendix / case / code default /
   inferred / assumed / missing, each with a resolving evidence excerpt, unit and
-  any stated-to-run unit conversion);
+  any stated-to-run unit conversion); a **PDF paper is read page by page** by a
+  bounded standard-library extractor, so a locator can be `page N` and the excerpt
+  is verified against the text of that page;
 - an **actual run** of each candidate method in an isolated subprocess, with the
   module hash, seeds, wall time, captured stdout/stderr and captured errors;
 - an **environment snapshot** (python, platform, cpu count, best-effort
@@ -27,7 +29,12 @@ tolerances, it produces a checkable reproduction record:
   `properties`, a `fields` list, a required-only JSON Schema, a `$ref`/`$defs`
   schema or a bare list of field names -- with an honest `uncertainty.completeness`
   gap list and explicit refusals when evidence is missing (an open item never
-  downgrades a produced answer), and an ordered `change_records` decision log.
+  downgrades a produced answer), and an ordered `change_records` decision log;
+- the **declared provenance of every material** (version, licence, repository
+  URL, commit, checksum, "available on request") carried into `materials`,
+  `sources`, `material_provenance.json` and the `material_provenance` field, plus
+  a `dependencies` record that reconciles the case's declared dependencies with
+  the environment snapshot and the candidate imports observed by `ast`.
 
 It never fabricates a parameter, value, environment fact or cause, and never
 calls a number "reproduced" without a declared tolerance.
@@ -64,18 +71,19 @@ SUBMISSION.md                  good-task / good-work / good-effect summary
 GITHUB_URL.txt                 public link + in-package path
 scripts/numerics.py            engine + CLI (stdlib only)
 scripts/run_probe.py           isolated candidate runner (stdlib only)
-tests/run_tests.py             deterministic behaviour suite (151 checks)
+tests/run_tests.py             deterministic behaviour suite (182 checks)
 tests/case_shape_matrix.py     32 synthetic case shapes
 tests/validate_package.py      packaging limits and hygiene checks
 references/                    provenance, tolerance, sensitivity, methods,
-                               convergence, replay, contract, failure, env, reducers
+                               convergence, replay, contract, failure, env,
+                               reducers, material reading and provenance
 examples/                      clearly-labelled synthetic example
 ```
 
 ## Tests
 
 ```bash
-python3 tests/run_tests.py          # 151 behaviour checks
+python3 tests/run_tests.py          # 182 behaviour checks
 python3 tests/case_shape_matrix.py  # 32 case shapes
 python3 tests/validate_package.py
 ```
@@ -85,8 +93,11 @@ python3 tests/validate_package.py
 - The Skill reproduces and validates the **candidate methods supplied with a
   case**. It does not run the original authors' full pipeline, access private
   repositories, or reproduce a full public benchmark.
-- PDFs and other binary materials are recorded by locator; their excerpts are
-  not machine-verified and the run is reported as `locator_only`.
+- PDFs and other binary materials are recorded by locator when the bounded
+  page extractor cannot read them (encrypted, scanned or CID-encoded text); a
+  read PDF yields page-anchored, machine-verified excerpts, an unreadable one
+  keeps a verified locator and reports the reading error instead of inventing
+  content.
 - Environment snapshots rely on `importlib.metadata`; a package that is present
   but not metadata-visible is reported `null`, never guessed.
 - Attribution quality depends on the evidence the materials contain; an

@@ -70,6 +70,9 @@ The engine reads the declared field names in every shape and never treats
   "materials_checklist": [
     {"item": "reference_dataset.csv", "kind": "data", "status": "missing",
      "note": "declared by the paper but not supplied",
+     "version": "v1.2.0", "license": "MIT", "url": "https://…",
+     "commit": "b57e3f2", "requires_application": true,
+     "sha256": "…declared checksum, compared with the observed file hash…",
      "evidence": [{"path": "materials/paper.md", "excerpt": "reference_dataset.csv"}]}
   ],
   "environment_claims": [
@@ -97,9 +100,13 @@ The engine reads the declared field names in every shape and never treats
 ```
 
 Allowed `status` in `materials_checklist`: `located`, `missing`, `unclear`,
-`not_required`. Evidence is always `{path|pointer, locator?, excerpt}` and the
-excerpt must appear in the referenced text (whitespace-normalised,
-case-insensitive).
+`not_required`. Optional declared provenance per row: `version`, `license`,
+`url`/`source_url`, `commit`, `requires_application`, `sha256`. When the case
+declares any of these for the same material, the spec value wins only if it is
+present; otherwise the case's declaration is used. Evidence is always
+`{path|pointer, locator?, excerpt}` and the excerpt must appear in the referenced
+text (whitespace-normalised, case-insensitive); for a readable PDF the excerpt is
+matched against the extracted text of a page and the matching page is recorded.
 
 ## Output-contract field mapping
 
@@ -129,9 +136,18 @@ The first matching synonym wins.
 | `evidence_matrix` | `evidence`, `evidence_matrix`, `citations` |
 | `sources` | `sources`, `references`, `bibliography` |
 | `uncertainty` | `uncertainty`, `uncertainties`, `caveats` |
+| `dependencies` (declared + observed) | `dependencies`, `dependency`, `deps`, `requirements`, `packages`, `environment_dependencies`, `third_party` |
+| `material_provenance` (declared + observed per material) | `material_provenance`, `materials_provenance`, `provenance_of_materials`, `material_versions`, `licenses`, `licence`, `versioned_materials` |
 
 If the case declares no contract, the documented default shape is emitted (all
-substantive fields above, plus `change_records`, `uncertainty` and `sources`).
+substantive fields above, plus `change_records`, `uncertainty`, `sources`,
+`dependencies` and `material_provenance`).
+
+`case.json` may also declare a `dependencies` block (`dependencies` /
+`requirements` / `packages` / `depends_on`, as a list or a mapping): it is
+reported as the `dependencies` field with the observed environment value and a
+computed `satisfied` flag for a leading-operator numeric constraint, plus any
+candidate import that is neither declared nor standard-library.
 
 `convergence` entries report `observed_order_vs_param`,
 `observed_order_vs_inverse_param`, `expected_order`, `matched_convention` and

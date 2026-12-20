@@ -877,6 +877,191 @@ def test_attempt3_extensions(tmp):
     eq(value, records, "the change-records contract synonym maps")
 
 
+# ---------------------------------------------------------------------------
+# 16. Page-anchored material reading and declared material provenance
+# ---------------------------------------------------------------------------
+
+def _write_minimal_pdf(path, pages):
+    """Write a small valid PDF (FlateDecode content streams) at test time."""
+    import zlib
+
+    def esc(text):
+        out = []
+        for ch in text:
+            if ch in "()\\":
+                out.append("\\" + ch)
+            elif 32 <= ord(ch) < 127:
+                out.append(ch)
+            else:
+                out.append(" ")
+        return "".join(out)
+
+    objects, streams = {}, {}
+    n_pages = len(pages)
+    page_ids = [3 + 2 * i for i in range(n_pages)]
+    content_ids = [4 + 2 * i for i in range(n_pages)]
+    font_id = 3 + 2 * n_pages
+    kids = " ".join("%d 0 R" % i for i in page_ids)
+    objects[1] = b"<< /Type /Catalog /Pages 2 0 R >>"
+    objects[2] = ("<< /Type /Pages /Kids [%s] /Count %d >>"
+                  % (kids, n_pages)).encode("ascii")
+    for i, pid in enumerate(page_ids):
+        objects[pid] = ("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+                        "/Resources << /Font << /F1 %d 0 R >> >> /Contents %d 0 R >>"
+                        % (font_id, content_ids[i])).encode("ascii")
+    objects[font_id] = (b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+                        b"/Encoding /WinAnsiEncoding >>")
+    for i, cid in enumerate(content_ids):
+        body = ["BT", "/F1 12 Tf", "72 720 Td"]
+        for line in pages[i]:
+            body.append("(%s) Tj" % esc(line))
+            body.append("0 -14 Td")
+        body.append("ET")
+        raw = ("\n".join(body) + "\n").encode("ascii")
+        packed = zlib.compress(raw, 9)
+        streams[cid] = packed
+        objects[cid] = ("<< /Length %d /Filter /FlateDecode >>\nstream\n"
+                        % len(packed)).encode("ascii")
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = {}
+    for num in sorted(objects):
+        offsets[num] = len(out)
+        out += ("%d 0 obj\n" % num).encode("ascii") + objects[num]
+        if num in streams:
+            out += streams[num] + b"\nendstream"
+        out += b"\nendobj\n"
+    xref_at = len(out)
+    count = max(objects) + 1
+    out += ("xref\n0 %d\n" % count).encode("ascii") + b"0000000000 65535 f \n"
+    for num in range(1, count):
+        if num in offsets:
+            out += ("%010d 00000 n \n" % offsets[num]).encode("ascii")
+        else:
+            out += b"0000000000 65535 f \n"
+    out += ("trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
+            % (count, xref_at)).encode("ascii")
+    write(path, "")
+    with open(path, "wb") as handle:
+        handle.write(bytes(out))
+
+
+def test_material_reading_and_provenance(tmp):
+    root = os.path.join(tmp, "reading")
+    os.makedirs(os.path.join(root, "materials"), exist_ok=True)
+    pdf = os.path.join(root, "materials", "paper.pdf")
+    page1 = "The step count is N = 1000 and y0 = 0.5."
+    page1b = "The final value is y(5) = 0.9428256."
+    _write_minimal_pdf(pdf, [[page1, page1b],
+                             ["Candidate code is released v1.2.0 under the MIT licence."]])
+    write(os.path.join(root, "m.py"),
+          "def solve(N=1000):\n    return {'final': 0.9428256186, 'steps': N}\n")
+    write(os.path.join(root, "notes.txt"), "The step count is N = 1000.\n")
+    case = {
+        "case_id": "c-reading",
+        "dependencies": [{"name": "python", "constraint": ">=3.9", "kind": "runtime"}],
+        "materials": [
+            {"name": "materials/paper.pdf", "status": "located", "version": "v1.2.0",
+             "license": "MIT", "url": "https://example.org/repo"},
+            {"name": "materials/reference_dataset.csv", "status": "missing",
+             "requires_application": True},
+        ],
+    }
+    write_json(os.path.join(root, "case.json"), case)
+    spec = {
+        "case_id": "c-reading",
+        "methods": [{
+            "method_id": "M01",
+            "invoke": {"mode": "direct", "module": "m.py", "callable": "solve"},
+            "params": [{"name": "N", "value": 1000, "source_kind": "paper",
+                        "evidence": [{"path": "materials/paper.pdf", "locator": "page 1",
+                                      "excerpt": page1}]}],
+            "outputs": [{"metric_id": "MET01", "path": "/final", "reduce": "identity"},
+                        {"metric_id": "MET02", "path": "/steps", "reduce": "identity"}],
+        }],
+        "metrics": [{
+            "metric_id": "MET01", "name": "final_value", "claimed_value": 0.9428256,
+            "claimed_evidence": [{"path": "materials/paper.pdf", "locator": "page 1",
+                                  "excerpt": page1b}],
+            "tolerance": {"kind": "relative", "value": 1e-6,
+                          "evidence": [{"pointer": "/metrics/0", "excerpt": "final_value"}]},
+        }],
+        "materials_checklist": [
+            {"item": "materials/paper.pdf", "kind": "document", "status": "located",
+             "evidence": [{"path": "materials/paper.pdf", "locator": "page 1",
+                           "excerpt": page1}]},
+            {"item": "materials/reference_dataset.csv", "kind": "data",
+             "status": "missing",
+             "evidence": [{"path": "notes.txt", "excerpt": "The step count is N = 1000."}]},
+        ],
+        "environment_claims": [], "attributions": [],
+        "policy": {"timeout_seconds": 30},
+    }
+    write_json(os.path.join(root, "spec.json"), spec)
+
+    pages, meta = numerics.read_pdf_pages(pdf)
+    eq(len(pages), 2, "pdf reader finds both pages")
+    check(page1 in pages[0], "pdf reader extracts a literal string with parentheses")
+    eq(meta.get("extractor"), "pdf_text", "pdf reader reports its extractor")
+
+    exact = numerics.resolve_evidence(root, case, {
+        "path": "materials/paper.pdf", "locator": "page 1", "excerpt": page1b})
+    eq(exact["level"], "exact", "pdf evidence resolves on the real page")
+    eq(exact["page"], 1, "pdf evidence records the page number")
+    eq(exact["pages"], 2, "pdf evidence records the page count")
+    second = numerics.resolve_evidence(root, case, {
+        "path": "materials/paper.pdf", "locator": "page 2",
+        "excerpt": "released v1.2.0 under the MIT licence"})
+    eq(second["page"], 2, "pdf evidence finds the excerpt on the second page")
+    missed = numerics.resolve_evidence(root, case, {
+        "path": "materials/paper.pdf", "excerpt": "this sentence is not in the pdf"})
+    eq(missed["verified"], True, "an unread pdf excerpt stays a retained locator")
+    eq(missed["exact"], False, "an unread pdf excerpt is not called verified text")
+    plain = numerics.resolve_evidence(root, case, {
+        "path": "notes.txt", "excerpt": "The step count is N = 1000."})
+    eq(plain["level"], "exact", "plain text material still verifies exactly")
+
+    work = os.path.join(tmp, "reading_work")
+    out = os.path.join(tmp, "reading_out")
+    os.makedirs(work, exist_ok=True)
+    shutil.copy(os.path.join(root, "spec.json"), os.path.join(work, "spec.json"))
+    p = run_cli(["run", "--input", root, "--work", work, "--output", out])
+    eq(p.returncode, 0, "reading fixture run exit 0")
+    p = run_cli(["finalize", "--input", root, "--work", work, "--output", out])
+    eq(p.returncode, 0, "reading fixture finalize exit 0")
+    p = run_cli(["validate", "--input", root, "--work", work, "--output", out])
+    eq(p.returncode, 0, "reading fixture validate exit 0")
+
+    result = json.load(open(os.path.join(out, "result.json"), encoding="utf-8"))
+    checklist = {row["item"]: row for row in result["materials_checklist"]}
+    eq(checklist["materials/paper.pdf"].get("version"), "v1.2.0",
+       "declared material version reaches the checklist")
+    eq(checklist["materials/paper.pdf"].get("license"), "MIT",
+       "declared material licence reaches the checklist")
+    eq(checklist["materials/paper.pdf"].get("url"), "https://example.org/repo",
+       "declared material url reaches the checklist")
+    eq(checklist["materials/reference_dataset.csv"].get("requires_application"), True,
+       "application requirement reaches the checklist")
+    sources = {row["path"]: row for row in result["sources"]}
+    eq(sources["materials/paper.pdf"].get("pages"), 2,
+       "source inventory records the pdf page count")
+    eq(sources["materials/paper.pdf"].get("license"), "MIT",
+       "source inventory records the declared licence")
+    check("pages" not in sources["m.py"], "a non-pdf source gains no page field")
+    deps = result["dependencies"]
+    eq(len(deps), 1, "only declared dependencies are listed")
+    eq(deps[0]["name"], "python", "declared dependency name preserved")
+    if sys.version_info[:2] >= (3, 9):
+        eq(deps[0]["satisfied"], True, "declared >=3.9 constraint is satisfied")
+    provenance = json.load(open(os.path.join(out, "material_provenance.json"),
+                               encoding="utf-8"))
+    paper = [row for row in provenance if row["path"] == "materials/paper.pdf"][0]
+    eq(paper["pages"], 2, "provenance artifact records the page count")
+    eq(paper["text_extractable"], True, "provenance artifact records extractability")
+    eq(paper["page_heads"][0]["page"], 1, "provenance artifact heads pages in order")
+    check(page1 in paper["page_heads"][0]["head"],
+          "provenance artifact carries the extracted page head")
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="numerics_tests_")
     started = time.time()
@@ -896,6 +1081,7 @@ def main():
         test_edge_cases(tmp)
         test_rigor_extensions(tmp)
         test_attempt3_extensions(tmp)
+        test_material_reading_and_provenance(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     elapsed = time.time() - started

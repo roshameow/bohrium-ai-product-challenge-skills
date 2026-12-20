@@ -2,7 +2,7 @@
 
 ## What is verified
 
-`tests/run_tests.py` (151 checks, runs offline, writes only in a temp dir):
+`tests/run_tests.py` (182 checks, runs offline, writes only in a temp dir):
 
 - **Contract discovery / coercion**: top-level and nested contract keys, required
   extraction, type coercion (`string`/`array`/`object`/`number`), nested object
@@ -64,6 +64,17 @@
   the `change_records` contract synonym maps.
 - **Material edges (attempt 3)**: zero-byte and malformed-JSON materials are
   inventoried and degraded to text; an over-size material is `locator_only`.
+- **Page-anchored reading and declared provenance (attempt 5)**: a PDF built at
+  test time with FlateDecode content streams is read page by page (literal
+  strings with escaped parentheses included); an excerpt is resolved to the real
+  page that carries it with `level: exact`, `page` and `pages` recorded; an
+  excerpt that is not in the extracted text stays a verified `locator_only`
+  (never a false failure); a plain text material still resolves exactly; a case
+  that declares a material `version` / `license` / `url` / `requires_application`
+  has those carried into the checklist and the source inventory; a non-PDF source
+  gains no `pages` field; a declared `>=3.9` dependency is reconciled with the
+  observed interpreter; and the `material_provenance.json` artifact carries the
+  page count, extractability and per-page heads.
 
 `tests/case_shape_matrix.py` (32 synthetic shapes, offline, temp dir only)
 exercises the case *shapes* rather than the logic: missing parameters,
@@ -98,8 +109,11 @@ materials, a metric unit mismatch and the change-record log. See
 - The **real cases** were not available at build time. The bundled example is
   synthetic and clearly labelled; it exercises the interface and the verdict
   branches, not any particular paper.
-- PDF and other binary materials are handled by locator only; their excerpts are
-  not machine-verified (`locator_only`).
+- PDF and other binary materials are read page by page when the bounded
+  extractor can decode them; an encrypted, scanned or CID-encoded PDF is still
+  handled by locator only and the reading error is reported instead of content
+  being invented. The extractor is not a full PDF renderer: unsupported filters,
+  embedded-font CMaps and image-only pages are outside its scope.
 - Environment snapshots depend on `importlib.metadata` visibility; a present but
   metadata-invisible package is reported `null`.
 - The `adapter` invoke mode (Agent-written wrapper around awkward candidate APIs)
