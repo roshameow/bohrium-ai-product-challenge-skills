@@ -1,0 +1,345 @@
+{
+  "schema": "paper-to-academic-deck-policy/v1",
+  "skill_name": "paper-to-academic-deck-ledger",
+  "version": "1.0.0",
+  "statement_id": "ppt-c7b80f0d",
+  "single_source_of_constants": true,
+  "principle_zh": "本文件是本 Skill 唯一常量源。SKILL.md 公开列出的每个阈值、词表与规则都来自这里；脚本不内置隐藏约定，只用这里的值，并在输出里写出 limit_key / offending value / limit 的依据。所有数值阈值集中在 thresholds 段，其他段落只用 limit_key 引用它。",
+
+  "budget": {
+    "max_model_requests_per_case": 64,
+    "max_case_seconds": 900,
+    "max_response_tokens": 16384,
+    "cases_per_condition": 3,
+    "repetitions_per_condition": 3,
+    "max_skill_files": 50,
+    "max_skill_file_bytes": 500000,
+    "max_skill_total_bytes": 2000000,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_wall_seconds": 60,
+    "resource_guard_single_call_seconds": 10,
+    "resource_guard_memory_mib": 512,
+    "resource_guard_example_multiplier": 3
+  },
+
+  "slide_types": {
+    "taxonomy": ["title", "motivation", "method", "figure-explanation", "result", "limitation", "conclusion"],
+    "zh_label": {
+      "title": "标题页", "motivation": "问题/动机页", "method": "方法页",
+      "figure-explanation": "图表讲解页", "result": "结果页", "limitation": "限制页", "conclusion": "结论页"
+    },
+    "purpose_zh": {
+      "title": "题目、作者、场合、一句话贡献",
+      "motivation": "研究问题、缺口与目标；只放论文明确写出的问题",
+      "method": "核心做法、数据/材料、关键条件；名称与论文一致",
+      "figure-explanation": "一页一个图表主张，保留编号、单位、图注、条件",
+      "result": "主结论及其支撑证据；区分报告事实与推导值",
+      "limitation": "论文自述的限制与边界；未报告时如实弃权",
+      "conclusion": "贡献、意义与下一步；不得超出论文结论范围"
+    },
+    "required_for_mainline": ["title", "motivation", "method", "figure-explanation", "result", "limitation", "conclusion"],
+    "min_pages_per_type": {
+      "title": 1, "motivation": 1, "method": 1, "figure-explanation": 1, "result": 1, "conclusion": 1
+    },
+    "required_page_roles": ["title", "motivation", "method", "figure-explanation", "result", "conclusion"],
+    "role_to_slide_type": {
+      "title": "title", "cover": "title",
+      "problem": "motivation", "motivation": "motivation", "gap": "motivation", "objective": "motivation", "background": "motivation",
+      "method": "method", "methods": "method", "data": "method", "materials": "method", "approach": "method",
+      "figure": "figure-explanation", "figure_explanation": "figure-explanation", "figure-explanation": "figure-explanation",
+      "results_figure": "figure-explanation", "results_table": "figure-explanation", "results_chart": "figure-explanation",
+      "result": "result", "results": "result", "comparison": "result", "finding": "result",
+      "limitation": "limitation", "limitations": "limitation", "boundary": "limitation", "caveat": "limitation",
+      "conclusion": "conclusion", "summary": "conclusion", "takeaway": "conclusion", "outlook": "conclusion", "agenda": "conclusion"
+    },
+    "mainline_sequence": ["title", "motivation", "method", "figure-explanation", "result", "limitation", "conclusion"],
+    "first_slide_type": "title",
+    "last_slide_type": "conclusion",
+    "max_slides_absolute_limit_key": "max_slides_absolute",
+    "default_slide_count_limit_key": "default_slide_count",
+    "order_rule_zh": "mainline_sequence 中各类型按其首次出现位置排序；允许 figure-explanation 与 result 交错（先证据后结论），但不允许 conclusion 出现在 result 之前。"
+  },
+
+  "layout_preferences": {
+    "by_slide_type": {
+      "title": ["Title Slide", "标题幻灯片", "Title Only", "标题", "Section Header", "节标题"],
+      "motivation": ["Title and Content", "标题和内容", "Two Content", "两栏内容", "Content with Caption"],
+      "method": ["Title and Content", "标题和内容", "Two Content", "两栏内容", "Content with Caption"],
+      "figure-explanation": ["Picture with Caption", "图片与标题", "Title and Content", "标题和内容", "Content with Caption", "Title Only", "标题"],
+      "result": ["Title and Content", "标题和内容", "Two Content", "两栏内容", "Comparison"],
+      "limitation": ["Title and Content", "标题和内容", "Content with Caption"],
+      "conclusion": ["Title and Content", "标题和内容", "Title Only", "标题", "Section Header"]
+    },
+    "placeholder_preference": {
+      "title": ["title", "ctrTitle", "subTitle"],
+      "body": ["body", "obj", "subTitle", "content"]
+    }
+  },
+
+  "text_rules": {
+    "limit_keys": {
+      "title_max_chars_cjk": "title_max_chars_cjk", "title_max_chars_latin": "title_max_chars_latin",
+      "bullet_max_chars_cjk": "bullet_max_chars_cjk", "bullet_max_chars_latin": "bullet_max_chars_latin",
+      "max_bullets_per_slide": "max_bullets_per_slide", "max_bullet_levels": "max_bullet_levels",
+      "max_total_visible_chars_cjk": "max_total_visible_chars_cjk", "max_total_visible_chars_latin": "max_total_visible_chars_latin",
+      "notes_min_chars": "notes_min_chars", "notes_max_chars": "notes_max_chars", "notes_repeat_overlap_max": "notes_repeat_overlap_max",
+      "min_body_font_pt": "min_body_font_pt", "min_title_font_pt": "min_title_font_pt", "overflow_ratio_flag": "overflow_ratio_flag",
+      "overflow_ratio_advisory": "overflow_ratio_advisory"
+    },
+    "min_bullets_per_content_slide": 1,
+    "notes_required_sections": ["explain", "transition"],
+    "notes_caveat_required_slide_types": ["figure-explanation", "result", "limitation", "conclusion"],
+    "notes_optional_sections": ["emphasis", "qa_backup"],
+    "title_font_pt_limit_key": "title_font_pt",
+    "body_font_pt_limit_key": "body_font_pt",
+    "notes_font_pt_limit_key": "notes_font_pt",
+    "font_staircase_limit_key": "font_staircase_pt",
+    "count_rules_zh": "CJK 字符按 1 个字符计；拉丁词按其实际字符数计。两条阈值都写出，判定时取与文本语言对应的一条。"
+  },
+
+  "evidence_rules": {
+    "kind_vocabulary": ["reported_fact", "derived_value", "interpretation", "unknown"],
+    "kind_zh": {"reported_fact": "论文报告的事实", "derived_value": "由论文数值推导", "interpretation": "作者解释", "unknown": "无法判定"},
+    "verbatim_required_for": ["reported_fact", "derived_value", "interpretation"],
+    "quote_min_chars_limit_key": "quote_min_chars",
+    "quote_max_chars_limit_key": "quote_max_chars",
+    "locator_required_for": ["reported_fact", "derived_value", "interpretation"],
+    "locator_min_chars": 6,
+    "verification_states": ["verified", "verified_moved", "not_found", "unverifiable", "not_checked"],
+    "verification_credit": {"verified": 1.0, "verified_moved": 0.6, "not_found": 0.0, "unverifiable": 0.0, "not_checked": 0.0},
+    "independent_reverification": true,
+    "locator_patterns": [
+      "page", "p\\.", "pp\\.", "§", "sec\\.", "section", "fig\\.", "figure", "table", "eq\\.", "equation", "abstract", "摘要", "第", "图", "表", "公式", "页"
+    ],
+    "evidence_tier": {
+      "table_or_figure_data": 1, "body_text": 2, "abstract_only": 3, "metadata_record": 4, "filename_or_pointer_only": 5
+    },
+    "met_tier_max_limit_key": "met_tier_max",
+    "probe_coverage": {
+      "number": ["\\d+\\.\\d+", "\\d+%", "p\\s*<", "p\\s*=", "n\\s*=", "95%", "SD", "SE", "CI", "±", "g/L", "mg/dL", "kg", "mL", "°C", "mm", "cm"],
+      "limitation": ["limitation", "limitations", "future work", "caveat", "局限", "限制", "不足", "展望", "后续工作"],
+      "contribution": ["we propose", "we present", "we show", "our method", "our approach", "this paper", "本文", "我们提出", "本研究"],
+      "conclusion": ["conclusion", "in conclusion", "we conclude", "结论", "综上"],
+      "sample_size": ["sample size", "n\\s*=", "participants", "样本量", "受试者", "例数"],
+      "statistics": ["p\\s*[<=]", "95%\\s*CI", "confidence interval", "标准差", "标准误", "置信区间"]
+    }
+  },
+
+  "figure_rules": {
+    "object_kinds": ["experimental_data", "table_data", "schematic", "model_diagram", "qualitative_image", "equation", "unknown"],
+    "kind_zh": {
+      "experimental_data": "实验/实测数据图", "table_data": "数据表", "schematic": "示意图",
+      "model_diagram": "模型/流程图示", "qualitative_image": "定性图片（显微、影像、照片）",
+      "equation": "公式", "unknown": "无法判定"
+    },
+    "quantitative_evidence_kinds": ["experimental_data", "table_data"],
+    "schematic_cannot_support_quantitative_claim": true,
+    "must_preserve": ["object_id", "caption", "units", "conditions", "source_locator"],
+    "relabel_rules": [
+      "保留论文原始编号（Figure N / Fig. N / Table N / 图 N / 表 N）作为唯一主标识，允许在页面标题上另起叙述句但必须在证据映射里同时给出原始编号。",
+      "不允许改写图注里的条件、单位、样本量与显著性表述。",
+      "同一对象跨页重复使用时，每页都要重新登记 locator，不得只写一次。"
+    ],
+    "figure_ref_patterns": [
+      "(?i)Figure \\d+[a-z]?", "(?i)Fig\\. \\d+[a-z]?", "(?i)Fig\\.\\d+[a-z]?", "(?i)Figures? \\d+", "(?i)Table \\d+", "(?i)Tables? \\d+",
+      "(?i)Eq\\.? \\d+", "(?i)Equation \\d+", "(?i)Supplementary Figure \\d+", "附图 ?\\d+", "图 ?\\d+", "表 ?\\d+", "公式 ?\\d+"
+    ],
+    "caption_prefix_patterns": [
+      "(?i)^Figure \\d+", "(?i)^Fig\\.? \\d+", "(?i)^TABLE? \\d+", "(?i)^Table \\d+", "^图 ?\\d+", "^表 ?\\d+"
+    ],
+    "migration_states": ["reused_verbatim", "reused_relabelled", "regenerated_from_data", "raster_figure_labelled", "omitted_reasoned", "not_extractable"],
+    "schematic_as_quantitative_evidence": "forbidden"
+  },
+
+  "abstention": {
+    "is_output_not_refusal": true,
+    "grades": ["supported", "partially_supported", "contradicted", "not_stated_in_source", "not_checked"],
+    "grade_zh": {
+      "supported": "论文明确支持", "partially_supported": "只支持一部分/需要条件",
+      "contradicted": "与论文冲突", "not_stated_in_source": "论文未报告", "not_checked": "材料未提供或不可解析"
+    },
+    "credit": {"supported": 1.0, "partially_supported": 0.5, "contradicted": 0.0, "not_stated_in_source": 0.0, "not_checked": 0.0},
+    "pause_reason_keys": ["probes_searched", "zero_hit", "material_status"],
+    "placeholder_policy_zh": "论文未报告的内容不得为了页数而补造。允许在页面上保留一条显式的待补说明（例如“本文未报告样本量”），并同步写入 abstention 表；这不是拒答，而是被计分的输出。"
+  },
+
+  "six_elements": {
+    "keys": ["main_line", "page_structure", "figure_reference", "narration_logic", "template_constraint", "export_render"],
+    "zh_label": {
+      "main_line": "论文主线", "page_structure": "页结构", "figure_reference": "图表引用",
+      "narration_logic": "讲解逻辑", "template_constraint": "模板约束", "export_render": "导出渲染"
+    },
+    "required": true,
+    "element_checks": {
+      "main_line": "required slide types present in order 且 mainline 序列不含未知类型",
+      "page_structure": "每页恰有一个 claim、bullets 数与层级合规、标题/正文层级分明",
+      "figure_reference": "每个 figure_ref 都能在源材料索引里定位到真实编号，且迁移记录完整",
+      "narration_logic": "每页 notes 非空、含 transition 与 caveat、与页面文字重叠不超过阈值",
+      "template_constraint": "模板/起始演示的母版、版式、主题部件哈希未变，页数等于约束页数",
+      "export_render": "PDF 与逐页 PNG 均存在且页数与幻灯片数一致"
+    }
+  },
+
+  "coverage": {
+    "floor_pass_limit_key": "coverage_floor_pass",
+    "floor_review_limit_key": "coverage_floor_review",
+    "dimension_floor_limit_key": "dimension_floor",
+    "status_vocabulary": {
+      "pass": "全部通过", "partial": "部分满足（可见于 basis）", "missing": "缺失",
+      "not_applicable": "本案例不适用（离开分母）"
+    },
+    "deck_grade_vocabulary": ["ready", "review", "insufficient_source", "failed"],
+    "deck_grade_zh": {
+      "ready": "可用：主线、证据、模板、渲染四项齐全，且无未闭合的必填项",
+      "review": "待复核：有明确列出缺口或未验证片段，需要人看一眼",
+      "insufficient_source": "源材料不足：材料不可读或关键页缺失，账本如实弃权",
+      "failed": "失败：没有可用主产物"
+    },
+    "review_verdict_vocabulary": ["clean", "review"],
+    "review_verdict_zh": {"clean": "自检通过", "review": "自检有提示，不拒绝运行"}
+  },
+
+  "template_rules": {
+    "preserve_parts": [
+      "ppt/slideMasters/", "ppt/slideLayouts/", "ppt/theme/", "ppt/notesMasters/",
+      "ppt/presProps.xml", "ppt/viewProps.xml", "ppt/tableStyles.xml", "ppt/media/"
+    ],
+    "preserve_part_hash_required": true,
+    "slide_creation": "every output slide must reference a real existing slide layout of the selected template package",
+    "fallback_when_no_template": "build a self-contained deck with an explicit generated theme, and record template_constraint=not_applicable with the reason",
+    "fallback_when_layout_missing": "choose the closest existing layout by capability and record requested/selected/fallback in change-log",
+    "placeholder_shortage": "when a route needs more placeholders than the layout provides, add native text boxes inside the safe area and record it; never silently drop content",
+    "safe_area_margin_emu_limit_key": "safe_area_margin_emu",
+    "slide_default_emu_limit_key": "slide_default_emu",
+    "generated_theme_name": "Paper2Deck Generated",
+    "generated_accent_colors": ["1F3864", "2E74B5", "C00000", "404040", "595959"],
+    "footer_rule_zh": "页脚/页码沿用模板部件；模板没有时不得凭空添加非模板页脚，只记 limitation。"
+  },
+
+  "render_rules": {
+    "backend_order": ["organizer_office_renderer", "libreoffice", "soffice", "keynote", "builtin_preview"],
+    "page_preview_prefix": "slide-",
+    "parity_required": ["slide_count", "pdf_pages", "png_previews"],
+    "record": ["backend", "command", "exit_code", "artifacts", "hashes", "known_limitations"],
+    "min_pdf_bytes_limit_key": "min_render_pdf_bytes",
+    "render_timeout_seconds": 120
+  },
+
+  "thresholds": {
+    "title_max_chars_cjk": 24,
+    "title_max_chars_latin": 68,
+    "bullet_max_chars_cjk": 32,
+    "bullet_max_chars_latin": 96,
+    "max_bullets_per_slide": 4,
+    "max_bullet_levels": 2,
+    "max_total_visible_chars_cjk": 240,
+    "max_total_visible_chars_latin": 640,
+    "min_bullets_per_content_slide": 1,
+    "notes_min_chars": 80,
+    "notes_max_chars": 900,
+    "notes_repeat_overlap_max": 0.72,
+    "title_font_pt": 28,
+    "body_font_pt": 18,
+    "body_font_pt_secondary": 16,
+    "notes_font_pt": 12,
+    "min_body_font_pt": 14,
+    "min_title_font_pt": 22,
+    "max_title_font_pt": 40,
+    "font_staircase_pt": [40, 32, 28, 24, 22, 18, 16, 14],
+    "fit_cjk_char_width_em": 1.0,
+    "fit_latin_char_width_em": 0.54,
+    "fit_line_height_em": 1.18,
+    "fit_slot_padding_pt": 6,
+    "overflow_ratio_flag": 1.0,
+    "overflow_ratio_advisory": 0.9,
+    "quote_min_chars": 24,
+    "quote_max_chars": 500,
+    "locator_min_chars": 6,
+    "met_tier_max": 2,
+    "coverage_floor_pass": 0.85,
+    "coverage_floor_review": 0.55,
+    "dimension_floor": 0.5,
+    "max_number_drift_ratio": 0.01,
+    "slide_count_tolerance": 0,
+    "notes_evidence_pointer_required": true,
+    "max_slides_absolute": 40,
+    "default_slide_count": 9,
+    "safe_area_margin_emu": 182880,
+    "slide_default_emu": [12192000, 6858000],
+    "min_render_pdf_bytes": 800,
+    "precheck_time_budget_ms": 1000,
+    "min_render_png_bytes": 1000
+  },
+
+  "design_profiles": {
+    "profiles": ["empirical_experiment", "observational_study", "computational_model", "systematic_review", "qualitative_study", "method_development", "case_report", "review_or_survey", "other"],
+    "probe": {
+      "empirical_experiment": ["randomized", "randomly assigned", "controlled trial", "in vitro", "in vivo", "受试", "实验组", "对照组", "随机分组"],
+      "observational_study": ["cohort", "cross-sectional", "case-control", "survey", "observational", "队列", "横断面", "病例对照", "受访者"],
+      "computational_model": ["simulation", "modeling", "Finite Element", "Monte Carlo", "benchmark", "仿真", "建模", "数值", "基准测试"],
+      "systematic_review": ["systematic review", "meta-analysis", "PRISMA", "PROSPERO", "系统评价", "荟萃分析", "元分析"],
+      "qualitative_study": ["interview", "focus group", "thematic analysis", "grounded theory", "定性", "访谈", "主题分析"],
+      "method_development": ["we propose a method", "we develop", "algorithm", "framework", "新方法", "算法", "框架"],
+      "case_report": ["case report", "single case", "病例报告", "个案"],
+      "review_or_survey": ["review", "survey of the literature", "综述", "研究进展"]
+    },
+    "presentation_implications": {
+      "empirical_experiment": "必须有方法页（含分组/对照）、图表讲解页（结果图，标统计量）、限制页（外部效度）",
+      "observational_study": "必须有方法页（人群/暴露/结局）、结果页（效应量与区间）、限制页（混杂与因果边界）",
+      "computational_model": "必须有方法页（模型与参数）、结果页（基准/误差）、限制页（假设边界）",
+      "systematic_review": "必须有方法页（检索与筛选）、结果页（合并效应/异质性）、限制页（证据质量）",
+      "qualitative_study": "必须有方法页（取样与分析）、结果页（主题与引语）、限制页（可迁移性）",
+      "method_development": "必须有方法页（算法/框架）、结果页（对比基准）、限制页（适用条件）",
+      "case_report": "必须有方法页（病例描述）、结果页（关键发现）、限制页（个例外推）",
+      "review_or_survey": "必须有方法页（覆盖范围）、结果页（分类结论）、限制页（叙述性偏差）",
+      "other": "按论文自述结构决定方法/结果/限制页的最小集"
+    }
+  },
+
+  "rules": [
+    {"id": "A01", "text": "实际输入文件与原论文是唯一事实依据；不按文件名或领域标签补造内容或数据。"},
+    {"id": "A02", "text": "每一页恰有一个主张（claim）；没有 claim 的页只能是标题页或纯 section 页，并在计划里显式声明。"},
+    {"id": "A03", "text": "每个 reported_fact / derived_value / interpretation 主张必须带 locator 与 verbatim quote；quote 必须是真实源的切片。"},
+    {"id": "A04", "text": "quote 由 evidence check 在被引范围内独立重定位：verified / verified_moved / not_found / unverifiable / not_checked。"},
+    {"id": "A05", "text": "not_found 或 unverifiable 的主张封顶为待复核（advisory），不因缺证据而拒绝整次运行。"},
+    {"id": "A06", "text": "页面上的数字与单位必须能在被引位置找到；推导值必须写出公式与来源数值。"},
+    {"id": "A07", "text": "解释不了的数字记 unverifiable，不得当成冲突，也不得为了好看而改写数值。"},
+    {"id": "A08", "text": "schematic / model_diagram / qualitative_image 不得作为量化结论的证据；figure 迁移记录必须写出该对象的 kind。"},
+    {"id": "A09", "text": "图表引用必须保留原始编号、图注条件、单位与 panel 标记；跨页复用要重新登记 locator。"},
+    {"id": "A10", "text": "论文没有报告的内容记 abstention（not_stated_in_source）并列出被执行的探针，绝不补造条目。"},
+    {"id": "A11", "text": "模板约束：输出页码必须来自所选模板/起始演示的母版与版式；保留部件的哈希必须与输入一致。"},
+    {"id": "A12", "text": "字号不得低于 min_body_font_pt；内容装不下时先减字数、再换版式、最后才换页，而不是压字号。"},
+    {"id": "A13", "text": "讲解备注与页面文字分离生成：notes 必须含 explain / transition / caveat，与页面文字重叠不超过阈值。"},
+    {"id": "A14", "text": "导出渲染必须给出 PDF 与逐页 PNG；页数、PDF 页数、PNG 数三者相等。渲染失败时如实记 partial，不伪造。"},
+    {"id": "A15", "text": "所有脚本都是顾问层：任何入口 exit 0；没有 --strict 闸门，没有任何能拒绝合法输入的阈值。"},
+    {"id": "A16", "text": "同一输入重复运行产出逐字节一致的计划、账本与 result.json；不使用墙钟时间戳作为结果内容。"},
+    {"id": "A17", "text": "页数受案例约束：固定页数不允许超出；未指定时默认 9 页，并记录实际采用的页数。"},
+    {"id": "A18", "text": "每个被执行的阈值都写 limit_key / offending value / limit，使第二位复核者能复现同一判断。"}
+  ],
+
+  "forbidden_gate_terms": ["--strict", "raise SystemExit(1)", "sys.exit(1)", "sys.exit(2)", "exit(1)", "exit(2)", "return 1", "return 2", "blocking_issues"],
+
+  "rubric_weights": {
+    "actual_effect": 40, "usage_gain": 25, "innovation_gain": 15, "reliability": 10, "ecosystem": 10,
+    "actual_effect_subweights": {"task_completion": 15, "result_correctness": 15, "result_completeness": 5, "result_verifiability": 5},
+    "usage_gain_subweights": {"quality_gain": 15, "efficiency_gain": 5, "gain_verifiability": 5},
+    "innovation_gain_subweights": {"new_capability": 5, "method_improvement": 5, "innovation_evidence": 5},
+    "reliability_subweights": {"trigger_and_usability": 3, "run_stability": 4, "exception_handling": 3},
+    "ecosystem_subweights": {"documentation": 3, "resource_reusability": 4, "sharing_value": 3},
+    "github_link_bonus": 5
+  },
+
+  "ab_scoring": {
+    "baseline_arm_model": "a general Agent's paper-to-slide output reproduced deterministically from the same synthetic input (paragraph-to-bullet dumping, no locators, no notes discipline, no figure migration record, no render)",
+    "skill_arm_model": "this Skill's own deterministic output on the same synthetic input",
+    "subscore_basis": {
+      "task_completion": "required slide types present and editable deck declared",
+      "result_correctness": "mean verification credit of claims + numeric/figure audit pass ratio",
+      "result_completeness": "share of the six elements covered",
+      "result_verifiability": "page-gold-standard present + locators present + evidence map present",
+      "quality_gain": "skill correctness - baseline correctness, mapped onto the 15-point subweight",
+      "efficiency_gain": "drop in manual-lookup items per deck",
+      "gain_verifiability": "both arms stored under one input digest with labelled illustrative notice"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "case_id": "SYN-EX02",
+  "task": "把给定摘要整理成 6 页学术汇报。",
+  "materials": {
+    "paper": "materials/abstract.md"
+  },
+  "constraints": {
+    "audience": "课题组例会",
+    "duration_minutes": 8,
+    "slide_count": 6,
+    "language": "zh",
+    "full_source_rules": "只能用摘要里出现的事实",
+    "uncertainty_rules": "摘要未报告的内容必须如实弃权"
+  },
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "complete",
+          "partial",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  }
+}

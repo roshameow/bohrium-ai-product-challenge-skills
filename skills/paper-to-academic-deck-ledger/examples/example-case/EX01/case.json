@@ -1,0 +1,55 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "case_id": "SYN-EX01",
+  "task": "Turn the supplied paper into a 9-page seminar deck.",
+  "materials": {
+    "paper": "materials/paper-fulltext.md",
+    "template": "materials/template.pptx"
+  },
+  "constraints": {
+    "audience": "graduate seminar",
+    "duration_minutes": 12,
+    "slide_count": 9,
+    "language": "en",
+    "full_source_rules": "every slide claim must be locatable",
+    "uncertainty_rules": "grade abstention for anything the paper does not report"
+  },
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "complete",
+          "partial",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  }
+}

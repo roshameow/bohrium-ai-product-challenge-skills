@@ -1,0 +1,151 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "build": null,
+  "content_preservation": {},
+  "evidence_map": {},
+  "fidelity_audit": {},
+  "figure_assets": {},
+  "figure_migration": {},
+  "input_signature": "78ab3633015724ef35aa2ef252e8ad9f2f904eeb5c89bb1862bf05cba12efc54",
+  "package": null,
+  "page_gold_standard": {},
+  "render_manifest": null,
+  "result": {
+    "case_id": "baseline",
+    "changes": [
+      {
+        "action": "bulk paste from the paper",
+        "seq": 1
+      }
+    ],
+    "evidence": {},
+    "result": {
+      "editable_presentation": null
+    },
+    "status": "partial",
+    "summary": "paragraph text dumped into slides",
+    "uncertainties": []
+  },
+  "slide_plan": {
+    "note": "paragraph-to-slide dumping: no locators, no notes discipline, no figure record",
+    "schema": "baseline-dump/v1",
+    "slides": [
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Simulating turbulent flow is expensive. We develop a graph-neural surrogate trained on 1,200 finite-element cases. Compared with a baseline solver on a held-out set the surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime."
+          },
+          {
+            "level": 0,
+            "text": "Simulating turbulent flow is expensive. We develop a graph-neural surrogate trained on 1,200 finite-element cases. Compared with a baseline solver on a held-out set the surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime."
+          }
+        ],
+        "claim": "Simulating turbulent flow is expensive. We develop a graph-neural surrogate trained on 1,200 finite-element cases. Compared with a baseline solver on a held-out set the surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime.",
+        "figure_refs": [],
+        "index": 1,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "Simulating turbulent flow is expensive. We develop a graph-neural surrogate trained on 1,200 finite-element cases. Compared with a baseline solver on a held-out set the surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime.",
+        "title": "Abstract"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration."
+          },
+          {
+            "level": 0,
+            "text": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration."
+          }
+        ],
+        "claim": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration.",
+        "figure_refs": [],
+        "index": 2,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration.",
+        "title": "1 Introduction"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "We use a graph-neural network with 6 message-passing layers; training used 1,200 cases and evaluation 240 held-out cases."
+          },
+          {
+            "level": 0,
+            "text": "We use a graph-neural network with 6 message-passing layers; training used 1,200 cases and evaluation 240 held-out cases."
+          }
+        ],
+        "claim": "We use a graph-neural network with 6 message-passing layers; training used 1,200 cases and evaluation 240 held-out cases.",
+        "figure_refs": [],
+        "index": 3,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "We use a graph-neural network with 6 message-passing layers; training used 1,200 cases and evaluation 240 held-out cases.",
+        "title": "2 Methods"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Figure 1 is a schematic of the surrogate architecture, not measured data. Figure 2 compares the surrogate with the baseline solver on the held-out set. Across the 240 held-out cases the mean relative error fell from 12% to 3.1%."
+          },
+          {
+            "level": 0,
+            "text": "Figure 1 is a schematic of the surrogate architecture, not measured data. Figure 2 compares the surrogate with the baseline solver on the held-out set. Across the 240 held-out cases the mean relative error fell from 12% to 3.1%."
+          }
+        ],
+        "claim": "Figure 1 is a schematic of the surrogate architecture, not measured data. Figure 2 compares the surrogate with the baseline solver on the held-out set. Across the 240 held-out cases the mean relative error fell from 12% to 3.1%.",
+        "figure_refs": [],
+        "index": 4,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "Figure 1 is a schematic of the surrogate architecture, not measured data. Figure 2 compares the surrogate with the baseline solver on the held-out set. Across the 240 held-out cases the mean relative error fell from 12% to 3.1%.",
+        "title": "3 Results"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "The surrogate generalises across the tested geometries, though the training distribution was narrow."
+          },
+          {
+            "level": 0,
+            "text": "The surrogate generalises across the tested geometries, though the training distribution was narrow."
+          }
+        ],
+        "claim": "The surrogate generalises across the tested geometries, though the training distribution was narrow.",
+        "figure_refs": [],
+        "index": 5,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "The surrogate generalises across the tested geometries, though the training distribution was narrow.",
+        "title": "4 Discussion"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested."
+          },
+          {
+            "level": 0,
+            "text": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested."
+          }
+        ],
+        "claim": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested.",
+        "figure_refs": [],
+        "index": 6,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested.",
+        "title": "5 Conclusion"
+      }
+    ]
+  },
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "validation": {}
+}

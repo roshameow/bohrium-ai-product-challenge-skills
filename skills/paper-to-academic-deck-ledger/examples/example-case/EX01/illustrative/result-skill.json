@@ -1,0 +1,1568 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "build": {
+    "fonts": {
+      "body_pt": 18,
+      "min_body_pt": 14,
+      "notes_pt": 12,
+      "title_pt": 28
+    },
+    "generated_template": false,
+    "layout_decisions": [
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title Slide",
+        "selected": "Title Slide",
+        "slide": 1,
+        "slide_type": "title"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title and Content",
+        "selected": "Title and Content",
+        "slide": 2,
+        "slide_type": "motivation"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title and Content",
+        "selected": "Title and Content",
+        "slide": 3,
+        "slide_type": "method"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Picture with Caption",
+        "selected": "Title and Content",
+        "slide": 4,
+        "slide_type": "figure-explanation"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Picture with Caption",
+        "selected": "Title and Content",
+        "slide": 5,
+        "slide_type": "figure-explanation"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Picture with Caption",
+        "selected": "Title and Content",
+        "slide": 6,
+        "slide_type": "figure-explanation"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title and Content",
+        "selected": "Title and Content",
+        "slide": 7,
+        "slide_type": "result"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title and Content",
+        "selected": "Title and Content",
+        "slide": 8,
+        "slide_type": "limitation"
+      },
+      {
+        "fallback": false,
+        "reason": "preference-order",
+        "requested": "Title and Content",
+        "selected": "Title and Content",
+        "slide": 9,
+        "slide_type": "conclusion"
+      }
+    ],
+    "layout_names_used": [
+      "Title Slide",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content",
+      "Title and Content"
+    ],
+    "limitations": [
+      "3 figure/table object(s) have no extracted image asset; they are referenced by id and locator only (export the figure renderer output to add them)"
+    ],
+    "media": [],
+    "notes_mode": "embedded+sidecar",
+    "overflow": [],
+    "preserved_parts_changed": [],
+    "preserved_parts_missing": [],
+    "slide_count": 9,
+    "status": "partial",
+    "template": "/private/var/folders/gv/zdqdzd713071xv2106wkhh980000gn/T/pd2ex-di1ufejf/work/staged/target.pptx"
+  },
+  "case_id": "SYN-EX01",
+  "content_preservation": {
+    "mapped": 0,
+    "note_zh": "起始演示的每个内容单元要么映射到新页，要么在 omissions 里写明理由；不静默丢弃。",
+    "omitted": [],
+    "records": [],
+    "schema": "content-preservation/v1",
+    "starting_deck_units": 0
+  },
+  "evidence_map": {
+    "case_id": "SYN-EX01",
+    "evidence_rules": {
+      "met_tier_max": 2,
+      "verbatim_required_for": [
+        "reported_fact",
+        "derived_value",
+        "interpretation"
+      ],
+      "verification_states": [
+        "verified",
+        "verified_moved",
+        "not_found",
+        "unverifiable",
+        "not_checked"
+      ]
+    },
+    "input_signature": "c11f69120698e307179c73754dc33f2012627ba06ae4beebce2eb76a991c12a1",
+    "note_zh": "每页主张 -> locator -> 原文切片 -> 独立重定位结果；not_found/verified_moved 一律封顶为待复核。",
+    "schema": "evidence-map/v1",
+    "slides": [
+      {
+        "blocks": [],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 1,
+        "slide_type": "title",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "section": "Abstract",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+              "quote_norm_chars": 104,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+        "claim_kind": "reported_fact",
+        "mean_credit": 1.0,
+        "slide": 2,
+        "slide_type": "motivation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S2.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Abstract",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+              "quote_norm_chars": 114,
+              "state": "verified"
+            }
+          },
+          {
+            "id": "S2.2",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "section": "Abstract",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+              "quote_norm_chars": 65,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "mean_credit": 1.0,
+        "slide": 3,
+        "slide_type": "method",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S3.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Methods",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+              "quote_norm_chars": 114,
+              "state": "verified"
+            }
+          },
+          {
+            "id": "S3.2",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "section": "Methods",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+              "quote_norm_chars": 65,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 4,
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F1.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Figure 1 shows the drift error over 24 hours for both groups.",
+            "section": "Results",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "Figure 1 shows the drift error over 24 hours for both groups.",
+              "quote_norm_chars": 61,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 5,
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F2.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+            "section": "Results",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+              "quote_norm_chars": 67,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 6,
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F3.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+            "section": "Results",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+              "quote_norm_chars": 83,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "mean_credit": 1.0,
+        "slide": 7,
+        "slide_type": "result",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "R1.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Results",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+              "quote_norm_chars": 114,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 8,
+        "slide_type": "limitation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "L1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+            "section": "Discussion",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+              "quote_norm_chars": 122,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      },
+      {
+        "blocks": [],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "mean_credit": 1.0,
+        "slide": 9,
+        "slide_type": "conclusion",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "C1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "section": "Conclusion",
+            "verification": {
+              "basis": {
+                "field": "quote",
+                "limit": "verbatim slice of cited page",
+                "offending_value": "found"
+              },
+              "credit": 1.0,
+              "found_page": 1,
+              "locator": "p.1 Abstract",
+              "match": "verbatim_in_cited_location",
+              "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+              "quote_norm_chars": 104,
+              "state": "verified"
+            }
+          }
+        ],
+        "uncertainty": ""
+      }
+    ]
+  },
+  "fidelity_audit": {
+    "case_id": "SYN-EX01",
+    "figure_records": [
+      {
+        "caption": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "kind": "experimental_data",
+        "locator": "p.1 Figure 1",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 1",
+        "quantitative_use": true,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 4
+      },
+      {
+        "caption": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "kind": "schematic",
+        "locator": "p.1 Figure 2",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 2",
+        "quantitative_use": false,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 5
+      },
+      {
+        "caption": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "kind": "table_data",
+        "locator": "p.1 Table 1",
+        "migration_state": "reused_relabelled",
+        "object_id": "Table 1",
+        "quantitative_use": true,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 6
+      }
+    ],
+    "note_zh": "数字与单位必须挂在被引切片上；示意图/模型图/定性图片不得作为量化结论的证据（规则 A08）。",
+    "numeric_findings": [],
+    "objects_non_quantitative": [
+      {
+        "caption": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "kind": "schematic",
+        "locator": "p.1 Figure 2",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 2",
+        "quantitative_use": false,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 5
+      }
+    ],
+    "objects_quantitative": [
+      {
+        "caption": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "kind": "experimental_data",
+        "locator": "p.1 Figure 1",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 1",
+        "quantitative_use": true,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 4
+      },
+      {
+        "caption": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "kind": "table_data",
+        "locator": "p.1 Table 1",
+        "migration_state": "reused_relabelled",
+        "object_id": "Table 1",
+        "quantitative_use": true,
+        "resolved_in_index": true,
+        "schematic_flag": false,
+        "slide": 6
+      }
+    ],
+    "schema": "fidelity-audit/v1",
+    "schematic_as_quantitative_flagged": 0
+  },
+  "figure_assets": {
+    "assets": [
+      {
+        "kind": "experimental_data",
+        "object_id": "Figure 1",
+        "reason": "no bounding-box data for this page",
+        "slide": 4,
+        "state": "not_extractable"
+      },
+      {
+        "kind": "schematic",
+        "object_id": "Figure 2",
+        "reason": "no bounding-box data for this page",
+        "slide": 5,
+        "state": "not_extractable"
+      },
+      {
+        "kind": "table_data",
+        "object_id": "Table 1",
+        "reason": "no bounding-box data for this page",
+        "slide": 6,
+        "state": "not_extractable"
+      }
+    ],
+    "attached": 0,
+    "tools": {
+      "mutool": false,
+      "pdftoppm": false,
+      "pdftotext": false
+    },
+    "wanted": 3,
+    "warnings": [
+      "no PDF source; figure regions cannot be located"
+    ]
+  },
+  "figure_migration": {
+    "policy_notes": [
+      "保留论文原始编号（Figure N / Fig. N / Table N / 图 N / 表 N）作为唯一主标识，允许在页面标题上另起叙述句但必须在证据映射里同时给出原始编号。",
+      "不允许改写图注里的条件、单位、样本量与显著性表述。",
+      "同一对象跨页重复使用时，每页都要重新登记 locator，不得只写一次。"
+    ],
+    "records": [
+      {
+        "caption": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "kind": "experimental_data",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 1",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": true,
+        "slide": 4,
+        "source_locator": "p.1 Figure 1"
+      },
+      {
+        "caption": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "kind": "schematic",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 2",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": false,
+        "slide": 8,
+        "source_locator": "p.1 Figure 2"
+      },
+      {
+        "caption": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "kind": "table_data",
+        "migration_state": "reused_relabelled",
+        "object_id": "Table 1",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": true,
+        "slide": 9,
+        "source_locator": "p.1 Table 1"
+      }
+    ],
+    "schema": "figure-migration/v1"
+  },
+  "input_signature": "c11f69120698e307179c73754dc33f2012627ba06ae4beebce2eb76a991c12a1",
+  "package": {
+    "boundary_notes": true,
+    "docs": 3,
+    "examples": 3,
+    "examples_labelled": true,
+    "gap_table": true,
+    "resources": 4,
+    "scripts": 12,
+    "skill_md": true
+  },
+  "page_gold_standard": {
+    "case_id": "SYN-EX01",
+    "note_zh": "页级金标准：每页可接受的主张、必须存在的定位与对象、以及复核方式。",
+    "pages": [
+      {
+        "acceptance": "one claim, <= title budget, states the page's message",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "source_id": "S1.1",
+            "verification": "verified"
+          }
+        ],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 1,
+        "slide_type": "title",
+        "status": "pass"
+      },
+      {
+        "acceptance": "the paper's own problem/gap, no invented motivation",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "source_id": "S2.1",
+            "verification": "verified"
+          },
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "source_id": "S2.2",
+            "verification": "verified"
+          }
+        ],
+        "claim": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+        "claim_kind": "reported_fact",
+        "required_locators": [
+          "p.1 Abstract",
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 2,
+        "slide_type": "motivation",
+        "status": "pass"
+      },
+      {
+        "acceptance": "method names and conditions exactly as written",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "source_id": "S3.1",
+            "verification": "verified"
+          },
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "source_id": "S3.2",
+            "verification": "verified"
+          }
+        ],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "required_locators": [
+          "p.1 Abstract",
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 3,
+        "slide_type": "method",
+        "status": "pass"
+      },
+      {
+        "acceptance": "one figure/table claim with preserved id, units and caption conditions",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "Figure 1 shows the drift error over 24 hours for both groups.",
+            "source_id": "F1.1",
+            "verification": "verified"
+          },
+          {
+            "check": "figure_migration",
+            "kind": "experimental_data",
+            "locator": "p.1 Figure 1",
+            "migration_state": "reused_relabelled",
+            "object_id": "Figure 1"
+          }
+        ],
+        "claim": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [
+          "Figure 1"
+        ],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 4,
+        "slide_type": "figure-explanation",
+        "status": "pass"
+      },
+      {
+        "acceptance": "one figure/table claim with preserved id, units and caption conditions",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+            "source_id": "F2.1",
+            "verification": "verified"
+          },
+          {
+            "check": "figure_migration",
+            "kind": "schematic",
+            "locator": "p.1 Figure 2",
+            "migration_state": "reused_relabelled",
+            "object_id": "Figure 2"
+          }
+        ],
+        "claim": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [
+          "Figure 2"
+        ],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 5,
+        "slide_type": "figure-explanation",
+        "status": "pass"
+      },
+      {
+        "acceptance": "one figure/table claim with preserved id, units and caption conditions",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+            "source_id": "F3.1",
+            "verification": "verified"
+          },
+          {
+            "check": "figure_migration",
+            "kind": "table_data",
+            "locator": "p.1 Table 1",
+            "migration_state": "reused_relabelled",
+            "object_id": "Table 1"
+          }
+        ],
+        "claim": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [
+          "Table 1"
+        ],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 6,
+        "slide_type": "figure-explanation",
+        "status": "pass"
+      },
+      {
+        "acceptance": "main result; numbers and units match the cited slice",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "source_id": "R1.1",
+            "verification": "verified"
+          }
+        ],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 7,
+        "slide_type": "result",
+        "status": "pass"
+      },
+      {
+        "acceptance": "the paper's own limits, or an explicit abstention record",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+            "source_id": "L1.1",
+            "verification": "verified"
+          }
+        ],
+        "claim": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 8,
+        "slide_type": "limitation",
+        "status": "pass"
+      },
+      {
+        "acceptance": "no claim beyond the paper's conclusion",
+        "checks": [
+          {
+            "check": "evidence_slice",
+            "credit": 1.0,
+            "locator": "p.1 Abstract",
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "source_id": "C1.1",
+            "verification": "verified"
+          }
+        ],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "required_locators": [
+          "p.1 Abstract"
+        ],
+        "required_objects": [],
+        "reviewer_note_zh": "复核者按 locator 重开源文件，逐条比对 quote 与页内主张；数值与单位逐字核对。",
+        "slide": 9,
+        "slide_type": "conclusion",
+        "status": "pass"
+      }
+    ],
+    "schema": "page-gold-standard/v1"
+  },
+  "render_manifest": {
+    "backend": "builtin_preview",
+    "known_limitations": [
+      "builtin_preview renders the plan model (base-14 Helvetica, ASCII only; CJK approximated) — not a PowerPoint-fidelity render"
+    ],
+    "parity": {
+      "pdf_pages": 9,
+      "png_previews": 9,
+      "slide_count": 9
+    },
+    "pdf_bytes": 6032,
+    "previews": 9,
+    "schema": "render-manifest/v1",
+    "status": "complete"
+  },
+  "result": {
+    "case_id": "SYN-EX01",
+    "changes": [
+      {
+        "action": "discovered and hashed case inputs without modifying them",
+        "seq": 1
+      },
+      {
+        "action": "extracted paper text and recorded extraction quality",
+        "seq": 2
+      },
+      {
+        "action": "saved an early partial result before planning",
+        "seq": 3
+      },
+      {
+        "action": "built/normalised the page-level slide plan with locators and abstention",
+        "seq": 4
+      },
+      {
+        "action": "verified verbatim slices independently and audited numbers/units/figures",
+        "seq": 5
+      },
+      {
+        "action": "compiled the editable deck from real template layouts",
+        "seq": 6
+      },
+      {
+        "action": "rendered PDF + per-slide PNG previews and recorded the backend",
+        "seq": 7
+      },
+      {
+        "action": "finalised result.json against the case output_contract",
+        "seq": 8
+      }
+    ],
+    "evidence": {},
+    "result": {
+      "content_preservation_ledger": "content-preservation.json",
+      "deck_inventory": "deck-inventory.json",
+      "editable_presentation": "presentation.pptx",
+      "fidelity_audit": "fidelity-audit.json",
+      "figure_table_migration_record": "figure-migration.json",
+      "page_gold_standard": "page-gold-standard.json",
+      "page_level_evidence_map": "evidence-map.json",
+      "page_plan": "slide-plan.json",
+      "render_record": "render-manifest.json",
+      "source_files_and_locations": "source-index.json",
+      "speaker_notes": "speaker-notes.json",
+      "validation": "validation-report.json"
+    },
+    "status": "complete",
+    "uncertainties": [
+      {
+        "item": "rendering",
+        "reason_zh": "builtin_preview renders the plan model (base-14 Helvetica, ASCII only; CJK approximated) — not a PowerPoint-fidelity render",
+        "status": "partial"
+      }
+    ]
+  },
+  "slide_plan": {
+    "abstention": [],
+    "audience": null,
+    "auto": true,
+    "case_id": "SYN-EX01",
+    "deck_id": "SYN-EX01",
+    "design_profile": {
+      "implication": "必须有方法页（含分组/对照）、图表讲解页（结果图，标统计量）、限制页（外部效度）",
+      "profile": "empirical_experiment",
+      "scores": {
+        "case_report": 0,
+        "computational_model": 0,
+        "empirical_experiment": 2,
+        "method_development": 0,
+        "observational_study": 0,
+        "qualitative_study": 0,
+        "review_or_survey": 0,
+        "systematic_review": 0
+      }
+    },
+    "duration_minutes": 12,
+    "figure_migration": [
+      {
+        "caption": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "kind": "experimental_data",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 1",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": true,
+        "slide": 4,
+        "source_locator": "p.1 Figure 1"
+      },
+      {
+        "caption": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "kind": "schematic",
+        "migration_state": "reused_relabelled",
+        "object_id": "Figure 2",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": false,
+        "slide": 8,
+        "source_locator": "p.1 Figure 2"
+      },
+      {
+        "caption": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "kind": "table_data",
+        "migration_state": "reused_relabelled",
+        "object_id": "Table 1",
+        "preserved": [
+          "object_id",
+          "caption",
+          "source_locator"
+        ],
+        "quantitative_use": true,
+        "slide": 9,
+        "source_locator": "p.1 Table 1"
+      }
+    ],
+    "language": "en",
+    "omissions": [],
+    "schema": "paper-to-academic-deck-plan/v1",
+    "slide_count_declared": 9,
+    "slide_count_padded": true,
+    "slide_count_source": "case.json",
+    "slides": [
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "We propose a two-stage filter that couples a moving-average front end with a learned residual…"
+          }
+        ],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 1,
+        "layout": null,
+        "role": "title",
+        "slide_type": "title",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "section": "Abstract"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "",
+          "emphasis": "",
+          "explain": "Open by naming the title-slide claim, then hand over to the motivation page.",
+          "qa_backup": "if asked, point at the paper title and the contribution sentence.",
+          "transition": "transition to: The median drift error fell from 18% to 5.4% (n = 48, p < 0.001)."
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "Two-Stage Filtering Reduces Bench Sensor Drift",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to…"
+          },
+          {
+            "level": 0,
+            "text": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001)."
+          }
+        ],
+        "claim": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+        "claim_kind": "reported_fact",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 2,
+        "layout": null,
+        "role": "motivation",
+        "slide_type": "motivation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S2.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Abstract"
+          },
+          {
+            "id": "S2.2",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "section": "Abstract"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "",
+          "emphasis": "say aloud: 48s",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: In a randomized bench experiment with 48 sensors we reduced the…"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to…"
+          },
+          {
+            "level": 0,
+            "text": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001)."
+          }
+        ],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 3,
+        "layout": null,
+        "role": "method",
+        "slide_type": "method",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "S3.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Methods"
+          },
+          {
+            "id": "S3.2",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "The median drift error fell from 18% to 5.4% (n = 48, p < 0.001).",
+            "section": "Methods"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "",
+          "emphasis": "say aloud: 48s",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: Figure 1 shows the drift error over 24 hours for both groups."
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "In a randomized bench experiment with 48 sensors we reduced the…",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Figure 1 shows the drift error over 24 hours for both groups."
+          }
+        ],
+        "claim": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [
+          {
+            "caption": "Figure 1 shows the drift error over 24 hours for both groups.",
+            "kind": "experimental_data",
+            "locator": "p.1 Figure 1",
+            "migration_state": "reused_relabelled",
+            "object_id": "Figure 1"
+          }
+        ],
+        "index": 4,
+        "layout": null,
+        "role": "figure-explanation",
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F1.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Figure 1 shows the drift error over 24 hours for both groups.",
+            "section": "Results"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "state the conditions and limits exactly as written in the cited source, and say what the paper does not claim.",
+          "emphasis": "say aloud: 1s",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: In a randomized bench experiment with 48 sensors we reduced the…"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "Figure 1 shows the drift error over 24 hours for both groups.",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Figure 2 is a schematic of the two-stage filter, not measured data."
+          }
+        ],
+        "claim": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [
+          {
+            "caption": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+            "kind": "schematic",
+            "locator": "p.1 Figure 2",
+            "migration_state": "reused_relabelled",
+            "object_id": "Figure 2"
+          }
+        ],
+        "index": 5,
+        "layout": null,
+        "role": "figure-explanation",
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F2.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+            "section": "Results"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "state the conditions and limits exactly as written in the cited source, and say what the paper does not claim.",
+          "emphasis": "say aloud: 2",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: Table 1 lists the per-band results;"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Table 1 lists the per-band results; the improvement held in every temperature band."
+          }
+        ],
+        "claim": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [
+          {
+            "caption": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+            "kind": "table_data",
+            "locator": "p.1 Table 1",
+            "migration_state": "reused_relabelled",
+            "object_id": "Table 1"
+          }
+        ],
+        "index": 6,
+        "layout": null,
+        "role": "figure-explanation",
+        "slide_type": "figure-explanation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "F3.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "Table 1 lists the per-band results; the improvement held in every temperature band.",
+            "section": "Results"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "state the conditions and limits exactly as written in the cited source, and say what the paper does not claim.",
+          "emphasis": "say aloud: 1",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "close the talk and invite questions"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "Table 1 lists the per-band results;",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to…"
+          }
+        ],
+        "claim": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "claim_kind": "reported_fact",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 7,
+        "layout": null,
+        "role": "result",
+        "slide_type": "result",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "R1.1",
+            "kind": "reported_fact",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+            "section": "Results"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "state the conditions and limits exactly as written in the cited source, and say what the paper does not claim.",
+          "emphasis": "say aloud: 48s",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: ## 5 Limitations We did not test sensors in the field,"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "In a randomized bench experiment with 48 sensors we reduced the…",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "## 5 Limitations We did not test sensors in the field,only on the bench,"
+          }
+        ],
+        "claim": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 8,
+        "layout": null,
+        "role": "limitation",
+        "slide_type": "limitation",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "L1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "## 5 Limitations We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+            "section": "Discussion"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "say explicitly that these are the paper's own stated limits.",
+          "emphasis": "say aloud: 5L",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: We propose a two-stage filter that couples a moving-average front…"
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "## 5 Limitations We did not test sensors in the field,",
+        "uncertainty": ""
+      },
+      {
+        "abstention_page": false,
+        "auto": true,
+        "blocks": [],
+        "bullets": [
+          {
+            "level": 0,
+            "text": "We propose a two-stage filter that couples a moving-average front end with a learned residual…"
+          }
+        ],
+        "claim": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+        "claim_kind": "interpretation",
+        "figure_path": null,
+        "figure_refs": [],
+        "index": 9,
+        "layout": null,
+        "role": "conclusion",
+        "slide_type": "conclusion",
+        "source_units": [],
+        "sources": [
+          {
+            "id": "C1.1",
+            "kind": "interpretation",
+            "locator": "p.1 Abstract",
+            "page": 1,
+            "quote": "We propose a two-stage filter that couples a moving-average front end with a learned residual corrector.",
+            "section": "Conclusion"
+          }
+        ],
+        "speaker_notes": {
+          "caveat": "state the conditions and limits exactly as written in the cited source, and say what the paper does not claim.",
+          "emphasis": "",
+          "explain": "Open by naming the page claim, then point at p.1 Abstract and explain how it follows from the source; do not read the bullets aloud.",
+          "qa_backup": "if asked, re-open p.1 Abstract and quote the slice verbatim.",
+          "transition": "transition to: Figure 2 is a schematic of the two-stage filter, not measured data."
+        },
+        "table": null,
+        "text_blocks": [],
+        "title": "We propose a two-stage filter that couples a moving-average front…",
+        "uncertainty": ""
+      }
+    ]
+  },
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "validation": {
+    "advisory_only": true,
+    "blocking_gate": null,
+    "case_id": "SYN-EX01",
+    "finding_counts": {
+      "missing": 0,
+      "not_applicable": 0,
+      "not_checked": 0,
+      "partial": 1,
+      "pass": 2
+    },
+    "note_zh": "技术自检不代表科学正确；页级科学复核仍由 page-gold-standard.json 承担。",
+    "review_items": [
+      {
+        "basis": {
+          "field": "render_backend",
+          "limit": "tool-fidelity render",
+          "offending_value": "builtin_preview renders the plan model (base-14 Helvetica, ASCII only; CJK approximated) — not a PowerPoint-fidelity render"
+        },
+        "field": "render_backend",
+        "limit": "tool-fidelity render",
+        "limit_key": null,
+        "note": "",
+        "offending_value": "builtin_preview renders the plan model (base-14 Helvetica, ASCII only; CJK approximated) — not a PowerPoint-fidelity render",
+        "scope": "export_render",
+        "slide": null,
+        "status": "partial"
+      }
+    ],
+    "review_verdict": "review",
+    "schema": "validation-report/v1",
+    "six_element_coverage": {
+      "coverage": 0.833,
+      "deck_grade": "review",
+      "deck_grade_zh": "待复核：有明确列出缺口或未验证片段，需要人看一眼",
+      "elements": {
+        "export_render": {
+          "check": "PDF 与逐页 PNG 均存在且页数与幻灯片数一致",
+          "findings": 2,
+          "status": "partial",
+          "zh": "导出渲染"
+        },
+        "figure_reference": {
+          "check": "每个 figure_ref 都能在源材料索引里定位到真实编号，且迁移记录完整",
+          "findings": 0,
+          "status": "pass",
+          "zh": "图表引用"
+        },
+        "main_line": {
+          "check": "required slide types present in order 且 mainline 序列不含未知类型",
+          "findings": 0,
+          "status": "pass",
+          "zh": "论文主线"
+        },
+        "narration_logic": {
+          "check": "每页 notes 非空、含 transition 与 caveat、与页面文字重叠不超过阈值",
+          "findings": 0,
+          "status": "pass",
+          "zh": "讲解逻辑"
+        },
+        "page_structure": {
+          "check": "每页恰有一个 claim、bullets 数与层级合规、标题/正文层级分明",
+          "findings": 0,
+          "status": "pass",
+          "zh": "页结构"
+        },
+        "template_constraint": {
+          "check": "模板/起始演示的母版、版式、主题部件哈希未变，页数等于约束页数",
+          "findings": 1,
+          "status": "pass",
+          "zh": "模板约束"
+        }
+      }
+    }
+  }
+}

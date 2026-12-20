@@ -1,0 +1,24 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "slides": [
+    {
+      "slide": 1,
+      "part": "starting-slide-1",
+      "units": [
+        {
+          "unit_id": "S001-U001",
+          "text": "Graph-neural surrogate for flow prediction (draft title)"
+        },
+        {
+          "unit_id": "S001-U002",
+          "text": "Simulation cost dominates the design loop."
+        },
+        {
+          "unit_id": "S001-U003",
+          "text": "Six message-passing layers, trained on 1,200 cases."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "call": [
+    "python3 scripts/ingest.py --input EX01 --work /app/work --output /app/output",
+    "python3 scripts/plan.py --work /app/work --output /app/output",
+    "python3 scripts/figures.py --work /app/work --output /app/output",
+    "python3 scripts/check.py --work /app/work --output /app/output --stage plan",
+    "python3 scripts/build.py --work /app/work --output /app/output",
+    "python3 scripts/render.py --work /app/work --output /app/output",
+    "python3 scripts/check.py --work /app/work --output /app/output --stage bundle",
+    "python3 scripts/result.py finalize --work /app/work --output /app/output --case EX01/case.json"
+  ],
+  "input": "EX01",
+  "note_zh": "输入文件即本目录（case.json + task.md + materials/）。",
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only."
+}

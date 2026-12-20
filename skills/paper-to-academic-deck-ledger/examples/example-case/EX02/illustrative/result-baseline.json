@@ -1,0 +1,56 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "build": null,
+  "content_preservation": {},
+  "evidence_map": {},
+  "fidelity_audit": {},
+  "figure_assets": {},
+  "figure_migration": {},
+  "input_signature": "501fbe56c55116ee4ba4d4f82aeefdfa4b55d9a9505dd7317e97e4a5bd049ae1",
+  "package": null,
+  "page_gold_standard": {},
+  "render_manifest": null,
+  "result": {
+    "case_id": "baseline",
+    "changes": [
+      {
+        "action": "bulk paste from the paper",
+        "seq": 1
+      }
+    ],
+    "evidence": {},
+    "result": {
+      "editable_presentation": null
+    },
+    "status": "partial",
+    "summary": "paragraph text dumped into slides",
+    "uncertainties": []
+  },
+  "slide_plan": {
+    "note": "paragraph-to-slide dumping: no locators, no notes discipline, no figure record",
+    "schema": "baseline-dump/v1",
+    "slides": [
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "城市热岛强度在夏季显著上升，绿地被认为可以缓解热岛。本研究基于某市 2018—2023 年的遥感与气象记录，分析绿地覆盖率与热岛强度的关联。结果显示，绿地覆盖率每提高 10 个百分点，夜间热岛强度下降约 0.6 摄氏度。研究未开展实地测量，也无法判定因果关系。"
+          },
+          {
+            "level": 0,
+            "text": "城市热岛强度在夏季显著上升，绿地被认为可以缓解热岛。本研究基于某市 2018—2023 年的遥感与气象记录，分析绿地覆盖率与热岛强度的关联。结果显示，绿地覆盖率每提高 10 个百分点，夜间热岛强度下降约 0.6 摄氏度。研究未开展实地测量，也无法判定因果关系。"
+          }
+        ],
+        "claim": "城市热岛强度在夏季显著上升，绿地被认为可以缓解热岛。本研究基于某市 2018—2023 年的遥感与气象记录，分析绿地覆盖率与热岛强度的关联。结果显示，绿地覆盖率每提高 10 个百分点，夜间热岛强度下降约 0.6 摄氏度。研究未开展实地测量，也无法判定因果关系。",
+        "figure_refs": [],
+        "index": 1,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "城市热岛强度在夏季显著上升，绿地被认为可以缓解热岛。本研究基于某市 2018—2023 年的遥感与气象记录，分析绿地覆盖率与热岛强度的关联。结果显示，绿地覆盖率每提高 10 个百分点，夜间热岛强度下降约 0.6 摄氏度。研究未开展实地测量，也无法判定因果关系。",
+        "title": "摘要"
+      }
+    ]
+  },
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "validation": {}
+}

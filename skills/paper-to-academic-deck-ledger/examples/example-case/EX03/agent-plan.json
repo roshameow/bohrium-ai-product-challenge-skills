@@ -1,0 +1,344 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "deck_id": "EX03",
+  "language": "en",
+  "slide_count_declared": 8,
+  "slides": [
+    {
+      "index": 1,
+      "slide_type": "title",
+      "role": "title",
+      "title": "A graph-neural surrogate for flow",
+      "claim": "We develop a graph-neural surrogate trained on 1,200 finite-element cases.",
+      "claim_kind": "reported_fact",
+      "bullets": [
+        {
+          "text": "graph-neural surrogate, 1,200 training cases",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S1.1",
+          "locator": "p.1 Abstract",
+          "page": 1,
+          "quote": "We develop a graph-neural surrogate trained on 1,200 finite-element cases.",
+          "kind": "reported_fact"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Open with the surrogate's purpose; do not read the bullet.",
+        "transition": "transition to the simulation-cost problem",
+        "caveat": "state the training distribution exactly as written.",
+        "qa_backup": "re-open p.1 Abstract if asked about the training set."
+      }
+    },
+    {
+      "index": 2,
+      "slide_type": "motivation",
+      "role": "motivation",
+      "title": "Simulation dominates the design loop",
+      "claim": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration.",
+      "claim_kind": "interpretation",
+      "bullets": [
+        {
+          "text": "high-fidelity simulation dominates design",
+          "level": 0
+        },
+        {
+          "text": "surrogates promise faster exploration",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S2.1",
+          "locator": "p.1 1 Introduction",
+          "page": 1,
+          "quote": "High-fidelity simulation dominates the design loop, and surrogates promise faster exploration.",
+          "kind": "interpretation"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Frame the cost problem before the method page.",
+        "transition": "transition to the architecture",
+        "caveat": "this is the authors' framing, not a measured result.",
+        "qa_backup": "re-open the introduction sentence."
+      },
+      "source_units": [
+        "S001-U002"
+      ]
+    },
+    {
+      "index": 3,
+      "slide_type": "method",
+      "role": "method",
+      "title": "Six message-passing layers",
+      "claim": "We use a graph-neural network with 6 message-passing layers.",
+      "claim_kind": "reported_fact",
+      "bullets": [
+        {
+          "text": "graph-neural network, 6 layers",
+          "level": 0
+        },
+        {
+          "text": "1,200 training / 240 held-out cases",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S3.1",
+          "locator": "p.1 2 Methods",
+          "page": 1,
+          "quote": "We use a graph-neural network with 6 message-passing layers; training used 1,200 cases and evaluation 240 held-out cases.",
+          "kind": "reported_fact"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Describe the architecture and the split without reading it aloud.",
+        "transition": "transition to the architecture schematic",
+        "caveat": "conditions exactly as written in the methods sentence.",
+        "qa_backup": "re-open the methods sentence."
+      },
+      "source_units": [
+        "S001-U003"
+      ]
+    },
+    {
+      "index": 4,
+      "slide_type": "figure-explanation",
+      "role": "figure_explanation",
+      "title": "Architecture schematic, not data",
+      "claim": "Figure 1 is a schematic of the surrogate architecture, not measured data.",
+      "claim_kind": "reported_fact",
+      "bullets": [
+        {
+          "text": "schematic of the surrogate architecture",
+          "level": 0
+        },
+        {
+          "text": "no measured values on this object",
+          "level": 0
+        }
+      ],
+      "figure_refs": [
+        {
+          "object_id": "Figure 1",
+          "kind": "schematic",
+          "caption": "Figure 1 is a schematic of the surrogate architecture, not measured data.",
+          "locator": "p.1 Figure 1",
+          "migration_state": "omitted_reasoned"
+        }
+      ],
+      "sources": [
+        {
+          "id": "S4.1",
+          "locator": "p.1 3 Results",
+          "page": 1,
+          "quote": "Figure 1 is a schematic of the surrogate architecture, not measured data.",
+          "kind": "reported_fact"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Explain the pipeline diagram; state that it is not measured data.",
+        "transition": "transition to the comparison",
+        "caveat": "This object never carries a number (rule A08).",
+        "qa_backup": "re-open the Results sentence if asked."
+      }
+    },
+    {
+      "index": 5,
+      "slide_type": "figure-explanation",
+      "role": "results_figure",
+      "title": "Error falls 12% to 3.1%",
+      "claim": "Across the 240 held-out cases the mean relative error fell from 12% to 3.1%.",
+      "claim_kind": "reported_fact",
+      "bullets": [
+        {
+          "text": "240 held-out cases",
+          "level": 0
+        },
+        {
+          "text": "mean relative error 12% to 3.1%",
+          "level": 0
+        }
+      ],
+      "figure_refs": [
+        {
+          "object_id": "Figure 2",
+          "kind": "experimental_data",
+          "caption": "Figure 2 compares the surrogate with the baseline solver on the held-out set.",
+          "locator": "p.1 Figure 2",
+          "migration_state": "raster_figure_labelled"
+        }
+      ],
+      "sources": [
+        {
+          "id": "S5.1",
+          "locator": "p.1 3 Results",
+          "page": 1,
+          "quote": "Across the 240 held-out cases the mean relative error fell from 12% to 3.1%.",
+          "kind": "reported_fact"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Say the numbers aloud and point at the comparison figure.",
+        "transition": "transition to the limitation",
+        "caveat": "Only the held-out distribution is measured.",
+        "qa_backup": "re-open the Results sentence for the exact figures."
+      }
+    },
+    {
+      "index": 6,
+      "slide_type": "result",
+      "role": "result",
+      "title": "1/40 runtime, error 12% to 3.1%",
+      "claim": "The surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime.",
+      "claim_kind": "reported_fact",
+      "bullets": [
+        {
+          "text": "runtime 1/40 of the baseline",
+          "level": 0
+        },
+        {
+          "text": "mean relative error 12% to 3.1%",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S6.1",
+          "locator": "p.1 Abstract",
+          "page": 1,
+          "quote": "Compared with a baseline solver on a held-out set the surrogate reduces the mean relative error from 12% to 3.1% while using 1/40 of the runtime.",
+          "kind": "reported_fact"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Two numbers: accuracy and cost; do not editorialise.",
+        "transition": "transition to the limits",
+        "caveat": "Both numbers are for the held-out set only.",
+        "qa_backup": "re-open the abstract sentence."
+      }
+    },
+    {
+      "index": 7,
+      "slide_type": "limitation",
+      "role": "limitation",
+      "title": "Training distribution was narrow",
+      "claim": "The surrogate generalises across the tested geometries, though the training distribution was narrow.",
+      "claim_kind": "interpretation",
+      "bullets": [
+        {
+          "text": "narrow training distribution",
+          "level": 0
+        },
+        {
+          "text": "broader distributions remain untested",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S7.1",
+          "locator": "p.1 4 Discussion",
+          "page": 1,
+          "quote": "The surrogate generalises across the tested geometries, though the training distribution was narrow.",
+          "kind": "interpretation"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "State the limit as the authors write it.",
+        "transition": "transition to the conclusion",
+        "caveat": "The paper states no field validation here.",
+        "qa_backup": "re-open the Discussion sentence."
+      }
+    },
+    {
+      "index": 8,
+      "slide_type": "conclusion",
+      "role": "conclusion",
+      "title": "Cheaper simulation, untested breadth",
+      "claim": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested.",
+      "claim_kind": "interpretation",
+      "bullets": [
+        {
+          "text": "cost cut substantially",
+          "level": 0
+        },
+        {
+          "text": "broader distributions untested",
+          "level": 0
+        }
+      ],
+      "sources": [
+        {
+          "id": "S8.1",
+          "locator": "p.1 5 Conclusion",
+          "page": 1,
+          "quote": "A graph-neural surrogate can cut simulation cost substantially, but broader distributions remain untested.",
+          "kind": "interpretation"
+        }
+      ],
+      "speaker_notes": {
+        "explain": "Close on the contribution and its boundary.",
+        "transition": "close the talk and invite questions",
+        "caveat": "Nothing beyond the paper's conclusion.",
+        "qa_backup": "re-open the conclusion sentence."
+      }
+    }
+  ],
+  "omissions": [
+    {
+      "unit_id": "S001-U001",
+      "reason": "the draft title is superseded by the paper's own title page (rule A09/A10: a reasoned omission, not a silent drop)"
+    }
+  ],
+  "abstention": [
+    {
+      "item": "field validation of the surrogate",
+      "grade": "not_stated_in_source",
+      "grade_zh": "论文未报告",
+      "probes_searched": [
+        "Discussion/Limitations section",
+        "field"
+      ],
+      "zero_hit": true,
+      "material_status": "text_extracted",
+      "note_zh": "论文未报告实地验证；页面上不补造条目。"
+    }
+  ],
+  "figure_migration": [
+    {
+      "object_id": "Figure 1",
+      "slide": 4,
+      "kind": "schematic",
+      "caption": "Figure 1 is a schematic of the surrogate architecture, not measured data.",
+      "migration_state": "omitted_reasoned",
+      "source_locator": "p.1 Figure 1",
+      "preserved": [
+        "object_id",
+        "caption",
+        "source_locator"
+      ],
+      "quantitative_use": false
+    },
+    {
+      "object_id": "Figure 2",
+      "slide": 5,
+      "kind": "experimental_data",
+      "caption": "Figure 2 compares the surrogate with the baseline solver on the held-out set.",
+      "migration_state": "raster_figure_labelled",
+      "source_locator": "p.1 Figure 2",
+      "preserved": [
+        "object_id",
+        "caption",
+        "units",
+        "conditions",
+        "source_locator"
+      ],
+      "quantitative_use": true
+    }
+  ]
+}

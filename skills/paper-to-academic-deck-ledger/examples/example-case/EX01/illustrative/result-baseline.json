@@ -1,0 +1,170 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "build": null,
+  "content_preservation": {},
+  "evidence_map": {},
+  "fidelity_audit": {},
+  "figure_assets": {},
+  "figure_migration": {},
+  "input_signature": "c11f69120698e307179c73754dc33f2012627ba06ae4beebce2eb76a991c12a1",
+  "package": null,
+  "page_gold_standard": {},
+  "render_manifest": null,
+  "result": {
+    "case_id": "baseline",
+    "changes": [
+      {
+        "action": "bulk paste from the paper",
+        "seq": 1
+      }
+    ],
+    "evidence": {},
+    "result": {
+      "editable_presentation": null
+    },
+    "status": "partial",
+    "summary": "paragraph text dumped into slides",
+    "uncertainties": []
+  },
+  "slide_plan": {
+    "note": "paragraph-to-slide dumping: no locators, no notes discipline, no figure record",
+    "schema": "baseline-dump/v1",
+    "slides": [
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Low-cost environmental sensors drift over long deployments. We propose a two-stage filter that couples a moving-average front end with a learned residual corrector. In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours."
+          },
+          {
+            "level": 0,
+            "text": "Low-cost environmental sensors drift over long deployments. We propose a two-stage filter that couples a moving-average front end with a learned residual corrector. In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours."
+          }
+        ],
+        "claim": "Low-cost environmental sensors drift over long deployments. We propose a two-stage filter that couples a moving-average front end with a learned residual corrector. In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "figure_refs": [],
+        "index": 1,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "Low-cost environmental sensors drift over long deployments. We propose a two-stage filter that couples a moving-average front end with a learned residual corrector. In a randomized bench experiment with 48 sensors we reduced the median drift error from 18% to 5.4% over 24 hours.",
+        "title": "Abstract"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Drift corrupts long-term environmental records, and periodic recalibration is not always feasible in the field."
+          },
+          {
+            "level": 0,
+            "text": "Drift corrupts long-term environmental records, and periodic recalibration is not always feasible in the field."
+          }
+        ],
+        "claim": "Drift corrupts long-term environmental records, and periodic recalibration is not always feasible in the field.",
+        "figure_refs": [],
+        "index": 2,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "Drift corrupts long-term environmental records, and periodic recalibration is not always feasible in the field.",
+        "title": "1 Introduction"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "We randomly assigned 48 sensors to a control group (factory calibration) and a treatment group (two-stage filter). Each sensor logged at 1 Hz for 24 hours."
+          },
+          {
+            "level": 0,
+            "text": "We randomly assigned 48 sensors to a control group (factory calibration) and a treatment group (two-stage filter). Each sensor logged at 1 Hz for 24 hours."
+          }
+        ],
+        "claim": "We randomly assigned 48 sensors to a control group (factory calibration) and a treatment group (two-stage filter). Each sensor logged at 1 Hz for 24 hours.",
+        "figure_refs": [],
+        "index": 3,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "We randomly assigned 48 sensors to a control group (factory calibration) and a treatment group (two-stage filter). Each sensor logged at 1 Hz for 24 hours.",
+        "title": "2 Methods"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "Figure 1 shows the drift error over 24 hours for both groups. The median drift error fell from 18% to 5.4% (n = 48, p < 0.001). Table 1 lists the per-band results; the improvement held in every temperature band. Figure 2 is a schematic of the two-stage filter, not measured data."
+          },
+          {
+            "level": 0,
+            "text": "Figure 1 shows the drift error over 24 hours for both groups. The median drift error fell from 18% to 5.4% (n = 48, p < 0.001). Table 1 lists the per-band results; the improvement held in every temperature band. Figure 2 is a schematic of the two-stage filter, not measured data."
+          }
+        ],
+        "claim": "Figure 1 shows the drift error over 24 hours for both groups. The median drift error fell from 18% to 5.4% (n = 48, p < 0.001). Table 1 lists the per-band results; the improvement held in every temperature band. Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "figure_refs": [],
+        "index": 4,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "Figure 1 shows the drift error over 24 hours for both groups. The median drift error fell from 18% to 5.4% (n = 48, p < 0.001). Table 1 lists the per-band results; the improvement held in every temperature band. Figure 2 is a schematic of the two-stage filter, not measured data.",
+        "title": "3 Results"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "The filter helps under the tested conditions, but the effect depends on the sensor family. We did not test chemical sensors."
+          },
+          {
+            "level": 0,
+            "text": "The filter helps under the tested conditions, but the effect depends on the sensor family. We did not test chemical sensors."
+          }
+        ],
+        "claim": "The filter helps under the tested conditions, but the effect depends on the sensor family. We did not test chemical sensors.",
+        "figure_refs": [],
+        "index": 5,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "The filter helps under the tested conditions, but the effect depends on the sensor family. We did not test chemical sensors.",
+        "title": "4 Discussion"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours."
+          },
+          {
+            "level": 0,
+            "text": "We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours."
+          }
+        ],
+        "claim": "We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+        "figure_refs": [],
+        "index": 6,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "We did not test sensors in the field, only on the bench, and we did not report stability beyond 24 hours.",
+        "title": "5 Limitations"
+      },
+      {
+        "bullets": [
+          {
+            "level": 0,
+            "text": "A two-stage filter can cut bench drift error substantially; field validation is still needed."
+          },
+          {
+            "level": 0,
+            "text": "A two-stage filter can cut bench drift error substantially; field validation is still needed."
+          }
+        ],
+        "claim": "A two-stage filter can cut bench drift error substantially; field validation is still needed.",
+        "figure_refs": [],
+        "index": 7,
+        "slide_type": "content",
+        "sources": [],
+        "speaker_notes": "A two-stage filter can cut bench drift error substantially; field validation is still needed.",
+        "title": "6 Conclusion"
+      }
+    ]
+  },
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "validation": {}
+}

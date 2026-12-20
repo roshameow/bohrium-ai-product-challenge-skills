@@ -1,0 +1,56 @@
+{
+  "_illustrative_notice": "ILLUSTRATIVE EXAMPLE ONLY — synthetic material authored for this package, not an organizer case, not an official answer and not a platform score.",
+  "synthetic_notice": "synthetic_notice: this paper, template and case are authored for the example only.",
+  "case_id": "SYN-EX03",
+  "task": "Adapt the draft deck into a template-native 8-page deck.",
+  "materials": {
+    "paper": "materials/paper-fulltext.md",
+    "starting_deck": "materials/starting-deck.json"
+  },
+  "constraints": {
+    "audience": "methods reading group",
+    "duration_minutes": 10,
+    "slide_count": 8,
+    "language": "en",
+    "starting_deck": "materials/starting-deck.json",
+    "full_source_rules": "keep the draft's scientific units; map every unit",
+    "uncertainty_rules": "report what the paper does not state"
+  },
+  "output_contract": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "case_id",
+      "status",
+      "result",
+      "evidence",
+      "uncertainties",
+      "changes"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "complete",
+          "partial",
+          "failed"
+        ]
+      },
+      "result": {
+        "type": "object"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainties": {
+        "type": "array"
+      },
+      "changes": {
+        "type": "array"
+      }
+    }
+  }
+}
