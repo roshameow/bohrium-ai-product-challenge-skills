@@ -54,3 +54,33 @@ Excluded:
 ## License
 
 No open-source license is granted by default. The repository is publicly viewable for evaluation and reference. Contact the repository owner before redistribution or commercial reuse.
+
+## More skills (December 2026 edition)
+
+The same package format, one directory per work:
+
+| Skill | Challenge | Package |
+|---|---|---|
+| Assumption audited statistical analysis | [`challenge-c0e1e220`](https://play.bohrium.com/challenge/challenge-c0e1e220/guide) | [`skills/assumption-audited-statistical-analysis`](skills/assumption-audited-statistical-analysis) |
+| Auditable research data cleaning | [`challenge-a0e888fa`](https://play.bohrium.com/challenge/challenge-a0e888fa/guide) | [`skills/auditable-research-data-cleaning`](skills/auditable-research-data-cleaning) |
+| Literature update tracker | [`challenge-1e85736f`](https://play.bohrium.com/challenge/challenge-1e85736f/guide) | [`skills/literature-update-tracker`](skills/literature-update-tracker) |
+| Research topic novelty assessment | [`challenge-041f89c5`](https://play.bohrium.com/challenge/challenge-041f89c5/guide) | [`skills/research-topic-novelty-assessment`](skills/research-topic-novelty-assessment) |
+| Research library qa | [`challenge-80dd5ddc`](https://play.bohrium.com/challenge/challenge-80dd5ddc/guide) | [`skills/research-library-qa`](skills/research-library-qa) |
+| Research library ingestion archiving | [`challenge-2bfd9194`](https://play.bohrium.com/challenge/challenge-2bfd9194/guide) | [`skills/research-library-ingestion-archiving`](skills/research-library-ingestion-archiving) |
+| Annotation provenance retrieval | [`challenge-c050aaed`](https://play.bohrium.com/challenge/challenge-c050aaed/guide) | [`skills/annotation-provenance-retrieval`](skills/annotation-provenance-retrieval) |
+| Writing boundary switch | [`challenge-7817b701`](https://play.bohrium.com/challenge/challenge-7817b701/guide) | [`skills/writing-boundary-switch`](skills/writing-boundary-switch) |
+| Experiment result interpretation | [`challenge-8354c69a`](https://play.bohrium.com/challenge/challenge-8354c69a/guide) | [`skills/experiment-result-interpretation`](skills/experiment-result-interpretation) |
+| Experiment parameter optimisation | [`challenge-ec02b694`](https://play.bohrium.com/challenge/challenge-ec02b694/guide) | [`skills/experiment-parameter-optimisation`](skills/experiment-parameter-optimisation) |
+| Discussion drafting hedge discipline | [`challenge-b54a152b`](https://play.bohrium.com/challenge/challenge-b54a152b/guide) | [`skills/discussion-drafting-hedge-discipline`](skills/discussion-drafting-hedge-discipline) |
+| Hedge pruning boundary ledger | [`challenge-44dab433`](https://play.bohrium.com/challenge/challenge-44dab433/guide) | [`skills/hedge-pruning-boundary-ledger`](skills/hedge-pruning-boundary-ledger) |
+| Patent literature search ledger | [`challenge-ad3e9357`](https://play.bohrium.com/challenge/challenge-ad3e9357/guide) | [`skills/patent-literature-search-ledger`](skills/patent-literature-search-ledger) |
+| Research quality appraisal ledger | [`challenge-bace1c46`](https://play.bohrium.com/challenge/challenge-bace1c46/guide) | [`skills/research-quality-appraisal-ledger`](skills/research-quality-appraisal-ledger) |
+| Methods statistics review ledger | [`challenge-9e7302fd`](https://play.bohrium.com/challenge/challenge-9e7302fd/guide) | [`skills/methods-statistics-review-ledger`](skills/methods-statistics-review-ledger) |
+| Argument logic review ledger | [`challenge-16d4414d`](https://play.bohrium.com/challenge/challenge-16d4414d/guide) | [`skills/argument-logic-review-ledger`](skills/argument-logic-review-ledger) |
+| Search coverage omission ledger | [`challenge-0467f5db`](https://play.bohrium.com/challenge/challenge-0467f5db/guide) | [`skills/search-coverage-omission-ledger`](skills/search-coverage-omission-ledger) |
+| Literature extraction cleaning ledger | [`challenge-f4bca185`](https://play.bohrium.com/challenge/challenge-f4bca185/guide) | [`skills/literature-extraction-cleaning-ledger`](skills/literature-extraction-cleaning-ledger) |
+| Cross document comparison matrix | [`challenge-95061011`](https://play.bohrium.com/challenge/challenge-95061011/guide) | [`skills/cross-document-comparison-matrix`](skills/cross-document-comparison-matrix) |
+| Claim source binding drafting | [`challenge-308a6fdc`](https://play.bohrium.com/challenge/challenge-308a6fdc/guide) | [`skills/claim-source-binding-drafting`](skills/claim-source-binding-drafting) |
+| Schedulable protocol generation | [`challenge-cf1995b5`](https://play.bohrium.com/challenge/challenge-cf1995b5/guide) | [`skills/schedulable-protocol-generation`](skills/schedulable-protocol-generation) |
+| Academic presentation template adaptation | [`ppt-710fbc72`](https://play.bohrium.com/challenge/ppt-710fbc72/guide) | [`skills/academic-presentation-template-adaptation`](skills/academic-presentation-template-adaptation) |
+| Systematic literature review | [`challenge-51977f9b`](https://play.bohrium.com/challenge/challenge-51977f9b/guide) | [`skills/systematic-literature-review`](skills/systematic-literature-review) |
