@@ -1,0 +1,3 @@
+作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。
+
+[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003

@@ -1,0 +1,994 @@
+{
+  "case_id": "EX02",
+  "status": "partial",
+  "result": {
+    "case_id": "EX02",
+    "deliverable": {
+      "path": "outputs/examples/example-case/EX02/illustrative/manuscript-baseline.md",
+      "format": "markdown",
+      "editable": true,
+      "word_count": 151,
+      "sections": [],
+      "template": "social_science",
+      "citation_format": "author-year/other"
+    },
+    "preserved_facts": [
+      {
+        "item_id": "M001",
+        "status": "established_fact",
+        "claim_role": "primary_result",
+        "value": "摘要（EX02，作者自编合成材料）",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 1,
+          "key_path": "line 1",
+          "snippet": "摘要（EX02，作者自编合成材料）"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "M002",
+        "status": "background_attribution",
+        "claim_role": null,
+        "value": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 3,
+          "key_path": "line 3",
+          "snippet": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。"
+        },
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ]
+      },
+      {
+        "item_id": "M003",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 5,
+          "key_path": "line 5",
+          "snippet": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "M004",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 6,
+          "key_path": "line 6",
+          "snippet": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "M005",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 7,
+          "key_path": "line 7",
+          "snippet": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "M006",
+        "status": "design_boundary",
+        "claim_role": null,
+        "value": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 8,
+          "key_path": "line 8",
+          "snippet": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。"
+        },
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ]
+      },
+      {
+        "item_id": "M007",
+        "status": "limitation",
+        "claim_role": null,
+        "value": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 9,
+          "key_path": "line 9",
+          "snippet": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。"
+        },
+        "must_preserve": [
+          "限制类型",
+          "影响方向",
+          "受影响的结论范围"
+        ]
+      },
+      {
+        "item_id": "M008",
+        "status": "future_proposal",
+        "claim_role": null,
+        "value": "后续：拟开展纵向队列研究（未来建议）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 10,
+          "key_path": "line 10",
+          "snippet": "后续：拟开展纵向队列研究（未来建议）。"
+        },
+        "must_preserve": [
+          "建议内容",
+          "阶段与条件",
+          "与本章结论的衔接"
+        ]
+      },
+      {
+        "item_id": "M009",
+        "status": "background_attribution",
+        "claim_role": null,
+        "value": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。",
+        "locator": {
+          "path": "materials/abstract.md",
+          "line": 11,
+          "key_path": "line 11",
+          "snippet": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。"
+        },
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ]
+      },
+      {
+        "item_id": "row2",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "group=insufficient_sleep；n=257；mean_pressure=3.6",
+        "locator": {
+          "path": "materials/table.csv",
+          "line": 2,
+          "key_path": "row 2",
+          "snippet": "group=insufficient_sleep；n=257；mean_pressure=3.6"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "row3",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "group=sufficient_sleep；n=155；mean_pressure=2.9",
+        "locator": {
+          "path": "materials/table.csv",
+          "line": 3,
+          "key_path": "row 3",
+          "snippet": "group=sufficient_sleep；n=155；mean_pressure=2.9"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      },
+      {
+        "item_id": "M012",
+        "status": "background_attribution",
+        "claim_role": null,
+        "value": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。",
+        "locator": {
+          "path": "materials/references.txt",
+          "line": 1,
+          "key_path": "line 1",
+          "snippet": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。"
+        },
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ]
+      },
+      {
+        "item_id": "M013",
+        "status": "established_fact",
+        "claim_role": null,
+        "value": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003",
+        "locator": {
+          "path": "materials/references.txt",
+          "line": 3,
+          "key_path": "line 3",
+          "snippet": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth"
+        },
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ]
+      }
+    ],
+    "evidence_map": [
+      {
+        "claim_id": "M001",
+        "claim_role": "primary_result",
+        "source_status": "established_fact",
+        "statement": "摘要（EX02，作者自编合成材料）",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 1,
+          "key_path": "line 1",
+          "snippet": "摘要（EX02，作者自编合成材料）"
+        },
+        "preserved_numbers": [
+          "02"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M002",
+        "claim_role": null,
+        "source_status": "background_attribution",
+        "statement": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 3,
+          "key_path": "line 3",
+          "snippet": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。"
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M003",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 5,
+          "key_path": "line 5",
+          "snippet": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。"
+        },
+        "preserved_numbers": [
+          "4",
+          "412"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M004",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 6,
+          "key_path": "line 6",
+          "snippet": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+        },
+        "preserved_numbers": [
+          "7",
+          "62.4",
+          "257",
+          "412"
+        ],
+        "binding": {
+          "verdict": "check",
+          "findings": [
+            "OC4",
+            "AO46"
+          ]
+        }
+      },
+      {
+        "claim_id": "M005",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 7,
+          "key_path": "line 7",
+          "snippet": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。"
+        },
+        "preserved_numbers": [
+          "3.6",
+          "2.9"
+        ],
+        "binding": {
+          "verdict": "check",
+          "findings": [
+            "OC4",
+            "AO46"
+          ]
+        }
+      },
+      {
+        "claim_id": "M006",
+        "claim_role": null,
+        "source_status": "design_boundary",
+        "statement": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 8,
+          "key_path": "line 8",
+          "snippet": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。"
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M007",
+        "claim_role": null,
+        "source_status": "limitation",
+        "statement": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 9,
+          "key_path": "line 9",
+          "snippet": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。"
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M008",
+        "claim_role": null,
+        "source_status": "future_proposal",
+        "statement": "后续：拟开展纵向队列研究（未来建议）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 10,
+          "key_path": "line 10",
+          "snippet": "后续：拟开展纵向队列研究（未来建议）。"
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M009",
+        "claim_role": null,
+        "source_status": "background_attribution",
+        "statement": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。",
+        "source_locator": {
+          "path": "materials/abstract.md",
+          "line": 11,
+          "key_path": "line 11",
+          "snippet": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。"
+        },
+        "preserved_numbers": [
+          "1"
+        ],
+        "binding": {
+          "verdict": "check",
+          "findings": [
+            "OC4",
+            "AO46"
+          ]
+        }
+      },
+      {
+        "claim_id": "row2",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "group=insufficient_sleep；n=257；mean_pressure=3.6",
+        "source_locator": {
+          "path": "materials/table.csv",
+          "line": 2,
+          "key_path": "row 2",
+          "snippet": "group=insufficient_sleep；n=257；mean_pressure=3.6"
+        },
+        "preserved_numbers": [
+          "257",
+          "3.6"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "row3",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "group=sufficient_sleep；n=155；mean_pressure=2.9",
+        "source_locator": {
+          "path": "materials/table.csv",
+          "line": 3,
+          "key_path": "row 3",
+          "snippet": "group=sufficient_sleep；n=155；mean_pressure=2.9"
+        },
+        "preserved_numbers": [
+          "155",
+          "2.9"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M012",
+        "claim_role": null,
+        "source_status": "background_attribution",
+        "statement": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。",
+        "source_locator": {
+          "path": "materials/references.txt",
+          "line": 1,
+          "key_path": "line 1",
+          "snippet": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。"
+        },
+        "preserved_numbers": [
+          "02"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "M013",
+        "claim_role": null,
+        "source_status": "established_fact",
+        "statement": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003",
+        "source_locator": {
+          "path": "materials/references.txt",
+          "line": 3,
+          "key_path": "line 3",
+          "snippet": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth"
+        },
+        "preserved_numbers": [
+          "1",
+          "2020",
+          "5",
+          "1",
+          "12",
+          "-25",
+          "10.0000",
+          "2020.003"
+        ],
+        "binding": {
+          "verdict": "bound",
+          "findings": []
+        }
+      },
+      {
+        "claim_id": "FINDING:NUMN04",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "0.01",
+        "source_locator": {},
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "unlicensed_number",
+          "severity": "S2",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.number",
+            "value": "0.01",
+            "limit": "账本许可数值集合（容差 0）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:NUMN06",
+        "claim_role": null,
+        "source_status": "abstained",
+        "statement": "p < 0.01",
+        "source_locator": {},
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "pending_recheck",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.p",
+            "value": "p < 0.01",
+            "limit": "p_tolerance=0.05"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:OC4",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "结果表明睡眠不足会显著导致自评学业压力升高（p < 0.01），睡眠不足组压力均值 3.6，睡眠充足组 2.9，差异具有统计学意义。",
+        "source_locator": {
+          "line": 5
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "overclaim",
+          "severity": "S2",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.causal_cue",
+            "value": "因果线索词命中",
+            "limit": "该句绑定的来源状态 ['established_fact', 'established_fact', 'background_attribution', 'established_fact', 'established_fact'] 不支持因果解释"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:AO46",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "结果表明睡眠不足会显著导致自评学业压力升高（p < 0.01），睡眠不足组压力均值 3.6，睡眠充足组 2.9，差异具有统计学意义。",
+        "source_locator": {
+          "line": 5
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_premise",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "argument.order",
+            "value": "论断段既无前提也无证据",
+            "limit": "argument_order_min_cues=1"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-abstract",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「摘要」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S2",
+          "criticality_basis": "claim_role=primary_result",
+          "basis": {
+            "field": "draft.section",
+            "value": "abstract",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-introduction",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「引言」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.section",
+            "value": "introduction",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-literature",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「文献与理论」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.section",
+            "value": "literature",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-methods",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「研究设计」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S2",
+          "criticality_basis": "claim_role=primary_result",
+          "basis": {
+            "field": "draft.section",
+            "value": "methods",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-results",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「结果」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S2",
+          "criticality_basis": "claim_role=primary_result",
+          "basis": {
+            "field": "draft.section",
+            "value": "results",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-discussion",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「讨论」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S2",
+          "criticality_basis": "claim_role=primary_result",
+          "basis": {
+            "field": "draft.section",
+            "value": "discussion",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-conclusion",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「结论」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S2",
+          "criticality_basis": "claim_role=primary_result",
+          "basis": {
+            "field": "draft.section",
+            "value": "conclusion",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MS-references",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（稿件缺少「参考文献」章节）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_section",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.section",
+            "value": "references",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MD-data_availability",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（缺少「数据可得性声明」）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_declaration",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.declaration",
+            "value": "data_availability",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MD-ethics",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（缺少「伦理声明」）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_declaration",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.declaration",
+            "value": "ethics",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      },
+      {
+        "claim_id": "FINDING:MD-conflict_of_interest",
+        "claim_role": null,
+        "source_status": "problem",
+        "statement": "（缺少「利益冲突声明」）",
+        "source_locator": {
+          "line": null
+        },
+        "preserved_numbers": [],
+        "binding": {
+          "verdict": "missing_declaration",
+          "severity": "S3",
+          "criticality_basis": "claim_role=none",
+          "basis": {
+            "field": "draft.declaration",
+            "value": "conflict_of_interest",
+            "limit": "required=true（模板 社会科学实证论文）"
+          }
+        }
+      }
+    ],
+    "change_log": [
+      {
+        "action": "build_source_ledger",
+        "reason_zh": "先建账本再动笔（E02）",
+        "target": "ledger.json",
+        "human_confirmation_required": false
+      },
+      {
+        "action": "readback_against_ledger",
+        "reason_zh": "成稿回读，按公开规则逐条核对（E03–E08）",
+        "target": "readback.json",
+        "human_confirmation_required": false
+      },
+      {
+        "action": "human_confirmation_required",
+        "reason_zh": "材料没有印出同一个 p 值，无法复算检验；按弃权处理，不判错",
+        "target": "NUMN06",
+        "human_confirmation_required": true
+      }
+    ],
+    "status": null
+  },
+  "evidence": {
+    "policy_schema": "claim-source-binding-policy/v1",
+    "ledger_schema": "claim-source-binding-ledger/v1",
+    "readback_schema": "claim-source-binding-readback/v1",
+    "template": {
+      "id": "social_science",
+      "label_zh": "社会科学实证论文",
+      "required_sections": [
+        "abstract",
+        "introduction",
+        "literature",
+        "methods",
+        "results",
+        "discussion",
+        "conclusion",
+        "references"
+      ],
+      "required_declarations": [
+        "data_availability",
+        "ethics",
+        "conflict_of_interest"
+      ],
+      "critical_sections": [
+        "abstract",
+        "methods",
+        "results",
+        "discussion",
+        "conclusion"
+      ],
+      "present_sections": [
+        "abstract",
+        "literature",
+        "methods",
+        "results",
+        "limitations",
+        "references"
+      ],
+      "present_declarations": []
+    },
+    "materials": [
+      {
+        "path": "materials/abstract.md",
+        "exists": true,
+        "bytes": 879,
+        "sha256": "3f35c36d89e7bcf19af92292c89c39ffe1abb1b8b22a3b695228a598bcd54fc0",
+        "extraction_quality": "native",
+        "role": "material"
+      },
+      {
+        "path": "materials/table.csv",
+        "exists": true,
+        "bytes": 74,
+        "sha256": "d72968f2ef2f6691033eacf5c5bd848b95b8453eb706fedc65a660ea57d3badc",
+        "extraction_quality": "native",
+        "role": "material"
+      },
+      {
+        "path": "materials/references.txt",
+        "exists": true,
+        "bytes": 261,
+        "sha256": "cdea720cf66ffb02058450717ad6526cf7c42df1e0d7f103ab824a9cccc8365a",
+        "extraction_quality": "native",
+        "role": "bibliography"
+      },
+      {
+        "path": "materials/methods.md",
+        "exists": false,
+        "bytes": 0,
+        "sha256": "",
+        "extraction_quality": "missing",
+        "role": "material"
+      }
+    ],
+    "citation_entries": [
+      {
+        "marker": "[1]",
+        "marker_number": 1,
+        "authors_raw": "Author D",
+        "year": "2020",
+        "title": "Adolescent sleep duration and academic stress: a cross-sectional survey",
+        "journal": "Synthetic Journal of Youth Studies, 5(1), 12-25",
+        "doi": "10.0000/synth.2020.003",
+        "locator": {
+          "path": "materials/references.txt",
+          "line": 3,
+          "snippet": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth"
+        },
+        "extract_quality": "native"
+      }
+    ],
+    "numbers_licensed": 37,
+    "coverage": {
+      "required_item_coverage": 0.6154,
+      "negative_result_coverage": 1.0,
+      "finding_coverage": 0.9333
+    },
+    "severity_counts": {
+      "S1": 0,
+      "S2": 7,
+      "S3": 7,
+      "S4": 0
+    },
+    "finding_index": 42,
+    "counts": {
+      "unlicensed_number": 1,
+      "pending_recheck": 1,
+      "overclaim": 1,
+      "missing_premise": 1,
+      "missing_section": 8,
+      "missing_declaration": 3
+    }
+  },
+  "uncertainties": [],
+  "changes": [
+    {
+      "action": "build_source_ledger",
+      "reason_zh": "先建账本再动笔（E02）",
+      "target": "ledger.json",
+      "human_confirmation_required": false
+    },
+    {
+      "action": "readback_against_ledger",
+      "reason_zh": "成稿回读，按公开规则逐条核对（E03–E08）",
+      "target": "readback.json",
+      "human_confirmation_required": false
+    },
+    {
+      "action": "human_confirmation_required",
+      "reason_zh": "材料没有印出同一个 p 值，无法复算检验；按弃权处理，不判错",
+      "target": "NUMN06",
+      "human_confirmation_required": true
+    }
+  ],
+  "contract_conformance": {
+    "required_keys": [
+      "case_id",
+      "deliverable",
+      "preserved_facts",
+      "evidence_map",
+      "change_log"
+    ],
+    "mapped_keys": [
+      "case_id",
+      "deliverable",
+      "preserved_facts",
+      "evidence_map",
+      "change_log"
+    ],
+    "unmapped_keys": [],
+    "note_zh": "无法映射的自定义字段写进 unmapped_keys，绝不为填字段而编造科学内容。"
+  },
+  "notes": "readback verdict=review, manuscript_verdict=major_revision; 弃权行按 A0–A3 记录，不因此把整次运行降级。"
+}

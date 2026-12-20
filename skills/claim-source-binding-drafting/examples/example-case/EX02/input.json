@@ -1,0 +1,29 @@
+{
+  "case_id": "EX02",
+  "question_id": "EX",
+  "case_version": "author-synthetic-1",
+  "task": "根据给定的摘要、分组表与文献条目，撰写一篇横断面问卷研究的章节稿（中文，编辑目标 500–800 字）。材料只提供摘要与分组表，方法细节缺失：不得补写方法细节，须在方法节与结果中显式标注材料缺口。只用给定材料，不联网。",
+  "materials": [
+    "materials/abstract.md",
+    "materials/table.csv",
+    "materials/references.txt",
+    "materials/methods.md"
+  ],
+  "material_base": "relative-to-this-input.json",
+  "template": "social_science",
+  "citation_format": "bracket",
+  "output_contract": {
+    "case_id": "原样保留",
+    "deliverable": "可编辑的目标文稿（章节稿）",
+    "preserved_facts": "数字、单位、术语和来源不可凭空改变",
+    "evidence_map": "关键论断到来源定位的映射",
+    "change_log": "修改动作、原因、人工确认项和未解决问题"
+  },
+  "network": "not_needed",
+  "budget": {"model_requests": 64, "seconds": 900, "response_tokens": 16384},
+  "source": {
+    "nature": "作者自编合成材料，用于演示分级弃权（材料缺口）；不是组织方案例",
+    "date": "2026-12-20",
+    "permission": "随本作品一起公开与复现"
+  }
+}

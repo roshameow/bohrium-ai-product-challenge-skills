@@ -1,0 +1,2581 @@
+{
+  "schema": "claim-source-binding-ledger/v1",
+  "case_id": "EX01",
+  "skill": "claim-source-binding-drafting",
+  "policy_schema": "claim-source-binding-policy/v1",
+  "template": {
+    "id": "imrad",
+    "label_zh": "IMRaD 标准研究论文",
+    "required_sections": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "references"
+    ],
+    "required_declarations": [
+      "data_availability",
+      "conflict_of_interest"
+    ],
+    "critical_sections": [
+      "abstract",
+      "results",
+      "discussion"
+    ],
+    "present_sections": [
+      "abstract",
+      "introduction",
+      "methods",
+      "results",
+      "discussion",
+      "conclusion",
+      "references"
+    ],
+    "present_declarations": [
+      "data_availability",
+      "conflict_of_interest"
+    ]
+  },
+  "output_contract": {
+    "case_id": "原样保留",
+    "deliverable": "可编辑的目标文稿（章节稿）",
+    "preserved_facts": "数字、单位、术语和来源不可凭空改变",
+    "evidence_map": "关键论断到来源定位的映射",
+    "change_log": "修改动作、原因、人工确认项和未解决问题"
+  },
+  "task": "根据给定的研究记录与文献条目，撰写 IMRaD 论文的摘要、引言、方法、结果、讨论、结论与参考文献章节稿（中文，编辑目标 700–900 字），保留数值、单位、样本量、图注编号与引用格式；只用给定材料，不联网；材料未覆盖之处显式标注。",
+  "materials": [
+    {
+      "path": "materials/evidence.json",
+      "exists": true,
+      "bytes": 2086,
+      "sha256": "a76d647d505ecbe9c63246b08b57c3f020dfa19e6dd95fdaede014e120d7afdb",
+      "extraction_quality": "native",
+      "role": "material"
+    },
+    {
+      "path": "materials/evidence.md",
+      "exists": true,
+      "bytes": 1235,
+      "sha256": "dad4174abe9831ca4daf9bbabd1bd94d4b271b62a9e100a632dc7a052d22d23a",
+      "extraction_quality": "native",
+      "role": "material"
+    },
+    {
+      "path": "materials/references.txt",
+      "exists": true,
+      "bytes": 394,
+      "sha256": "d7fc15fd1efffc2ed2fe60b75c58e7e702a1b18045d873f01534e4530e6f23fa",
+      "extraction_quality": "native",
+      "role": "bibliography"
+    },
+    {
+      "path": "materials/outline.md",
+      "exists": true,
+      "bytes": 911,
+      "sha256": "61025373656a4860479027c1da695da473b4cf9360a67b1df66f46de0846e89b",
+      "extraction_quality": "native",
+      "role": "material"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "D1",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "design_boundary",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "design",
+        "snippet": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）"
+      },
+      "numbers": [
+        {
+          "raw": "0",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": "cm"
+        }
+      ],
+      "units": [
+        "cm"
+      ],
+      "licence": {
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ],
+        "forbidden": [
+          "省略边界",
+          "空泛的「设计严谨」",
+          "外推为普适结论"
+        ]
+      }
+    },
+    {
+      "item_id": "P1",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "共 24 个小区参与统计，处理 12、对照 12（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "plots",
+        "snippet": "共 24 个小区参与统计，处理 12、对照 12（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "24",
+          "value": 24.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "R1",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "results[0]",
+        "snippet": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "0",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": "cm"
+        },
+        {
+          "raw": "0.32",
+          "value": 0.32,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "0.11",
+          "value": 0.11,
+          "unit": ""
+        },
+        {
+          "raw": "0.53",
+          "value": 0.53,
+          "unit": ""
+        },
+        {
+          "raw": "24",
+          "value": 24.0,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "%",
+        "cm",
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "R2",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "results[1]",
+        "snippet": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "12.86",
+          "value": 12.86,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "12.54",
+          "value": 12.54,
+          "unit": "g/kg"
+        }
+      ],
+      "units": [
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "R3",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "negative_result",
+      "status_source": "explicit-marker",
+      "claim_role": "negative_primary",
+      "text": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "results[2]",
+        "snippet": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+      },
+      "numbers": [
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": ""
+        },
+        {
+          "raw": "60",
+          "value": 60.0,
+          "unit": "cm"
+        },
+        {
+          "raw": "0.04",
+          "value": 0.04,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "-0.09",
+          "value": -0.09,
+          "unit": ""
+        },
+        {
+          "raw": "0.17",
+          "value": 0.17,
+          "unit": ""
+        },
+        {
+          "raw": "0.58",
+          "value": 0.58,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "%",
+        "cm",
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "否定词",
+          "检验与统计量",
+          "样本量",
+          "效应范围或区间"
+        ],
+        "forbidden": [
+          "删除否定",
+          "把不显著改写成趋势",
+          "上调显著性",
+          "写成本研究的缺陷"
+        ]
+      }
+    },
+    {
+      "item_id": "L1",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "limitation",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释（真实限制）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "limitations[0]",
+        "snippet": "研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释（真实限制）"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "限制类型",
+          "影响方向",
+          "受影响的结论范围"
+        ],
+        "forbidden": [
+          "新增材料未声明的限制",
+          "写成自我贬低或致歉"
+        ]
+      }
+    },
+    {
+      "item_id": "Q1",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "unresolved_question",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "提纲提出的问题「土壤黏粒含量差异是否也参与了这次有机碳变化」在研究中未被测量，材料未报告黏粒数据，也未针对该问题设置对照（待核实）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "open_questions[0]",
+        "snippet": "提纲提出的问题「土壤黏粒含量差异是否也参与了这次有机碳变化」在研究中未被测量，材料未报告黏粒数据，也未针对该问题设置对照（待核实）"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "开放性",
+          "材料未报告的事实",
+          "问题对象"
+        ],
+        "forbidden": [
+          "改写成研究缺陷",
+          "为未报告项补数字或原因",
+          "写成本研究未能排除"
+        ]
+      }
+    },
+    {
+      "item_id": "N1",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "future_proposal",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "后续拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史（未来建议）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "next_steps[0]",
+        "snippet": "后续拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史（未来建议）"
+      },
+      "numbers": [
+        {
+          "raw": "3",
+          "value": 3.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "建议内容",
+          "阶段与条件",
+          "与本章结论的衔接"
+        ],
+        "forbidden": [
+          "写成已完成",
+          "写成已实施或已验证",
+          "写成本研究的结果"
+        ]
+      }
+    },
+    {
+      "item_id": "B1",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation",
+        "figure_table"
+      ],
+      "status": "background_attribution",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）",
+      "locator": {
+        "path": "materials/evidence.json",
+        "line": null,
+        "key_path": "background[0]",
+        "snippet": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）"
+      },
+      "numbers": [
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "3",
+          "value": 3.0,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "2019",
+          "value": 2019.0,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M010",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "研究记录（EX01，作者自编合成材料）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 1,
+        "key_path": "line 1",
+        "snippet": "研究记录（EX01，作者自编合成材料）"
+      },
+      "numbers": [
+        {
+          "raw": "01",
+          "value": 1.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M011",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "background_attribution",
+      "status_source": "default",
+      "claim_role": null,
+      "text": "> 作者自编合成材料，用于演示 Skill 形态与回归测试；不是组织方案例。",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 3,
+        "key_path": "line 3",
+        "snippet": "> 作者自编合成材料，用于演示 Skill 形态与回归测试；不是组织方案例。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M012",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "design_boundary",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "设计：单站点、非随机（农户自愿加入地块分组）的两季田间先导试验，结论限于该站点与表层 0–30 cm。（设计边界）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 5,
+        "key_path": "line 5",
+        "snippet": "设计：单站点、非随机（农户自愿加入地块分组）的两季田间先导试验，结论限于该站点与表层 0–30 cm。（设计边界）"
+      },
+      "numbers": [
+        {
+          "raw": "0",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": "cm"
+        }
+      ],
+      "units": [
+        "cm"
+      ],
+      "licence": {
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ],
+        "forbidden": [
+          "省略边界",
+          "空泛的「设计严谨」",
+          "外推为普适结论"
+        ]
+      }
+    },
+    {
+      "item_id": "M013",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "小区与统计：共 24 个小区参与统计，处理 12、对照 12。（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 6,
+        "key_path": "line 6",
+        "snippet": "小区与统计：共 24 个小区参与统计，处理 12、对照 12。（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "24",
+          "value": 24.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M014",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "主要结果：表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 7,
+        "key_path": "line 7",
+        "snippet": "主要结果：表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "0",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": "cm"
+        },
+        {
+          "raw": "0.32",
+          "value": 0.32,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "0.11",
+          "value": 0.11,
+          "unit": ""
+        },
+        {
+          "raw": "0.53",
+          "value": 0.53,
+          "unit": ""
+        },
+        {
+          "raw": "24",
+          "value": 24.0,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "%",
+        "cm",
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M015",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "分组均值：处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg。（已确立事实）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 8,
+        "key_path": "line 8",
+        "snippet": "分组均值：处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg。（已确立事实）"
+      },
+      "numbers": [
+        {
+          "raw": "12.86",
+          "value": 12.86,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "12.54",
+          "value": 12.54,
+          "unit": "g/kg"
+        }
+      ],
+      "units": [
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M016",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "negative_result",
+      "status_source": "explicit-marker",
+      "claim_role": "negative_primary",
+      "text": "阴性结果：30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 9,
+        "key_path": "line 9",
+        "snippet": "阴性结果：30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果）"
+      },
+      "numbers": [
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": ""
+        },
+        {
+          "raw": "60",
+          "value": 60.0,
+          "unit": "cm"
+        },
+        {
+          "raw": "0.04",
+          "value": 0.04,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "-0.09",
+          "value": -0.09,
+          "unit": ""
+        },
+        {
+          "raw": "0.17",
+          "value": 0.17,
+          "unit": ""
+        },
+        {
+          "raw": "0.58",
+          "value": 0.58,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "%",
+        "cm",
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "否定词",
+          "检验与统计量",
+          "样本量",
+          "效应范围或区间"
+        ],
+        "forbidden": [
+          "删除否定",
+          "把不显著改写成趋势",
+          "上调显著性",
+          "写成本研究的缺陷"
+        ]
+      }
+    },
+    {
+      "item_id": "M017",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "limitation",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "限制：研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释。（真实限制）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 10,
+        "key_path": "line 10",
+        "snippet": "限制：研究记录未登记各小区此前施用有机肥的历史；该信息缺失会影响对处理效应的解释。（真实限制）"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "限制类型",
+          "影响方向",
+          "受影响的结论范围"
+        ],
+        "forbidden": [
+          "新增材料未声明的限制",
+          "写成自我贬低或致歉"
+        ]
+      }
+    },
+    {
+      "item_id": "M018",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "unresolved_question",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "待核实：土壤黏粒含量差异是否也参与了这次有机碳变化，研究中未被测量，材料未报告黏粒数据。（待核实）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 11,
+        "key_path": "line 11",
+        "snippet": "待核实：土壤黏粒含量差异是否也参与了这次有机碳变化，研究中未被测量，材料未报告黏粒数据。（待核实）"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "开放性",
+          "材料未报告的事实",
+          "问题对象"
+        ],
+        "forbidden": [
+          "改写成研究缺陷",
+          "为未报告项补数字或原因",
+          "写成本研究未能排除"
+        ]
+      }
+    },
+    {
+      "item_id": "M019",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "future_proposal",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "后续：拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史。（未来建议）",
+      "locator": {
+        "path": "materials/evidence.md",
+        "line": 12,
+        "key_path": "line 12",
+        "snippet": "后续：拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史。（未来建议）"
+      },
+      "numbers": [
+        {
+          "raw": "3",
+          "value": 3.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "建议内容",
+          "阶段与条件",
+          "与本章结论的衔接"
+        ],
+        "forbidden": [
+          "写成已完成",
+          "写成已实施或已验证",
+          "写成本研究的结果"
+        ]
+      }
+    },
+    {
+      "item_id": "M020",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "background_attribution",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "作者自编合成文献条目（EX01）。不是真实文献，DOI 为合成示例值。",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 1,
+        "key_path": "line 1",
+        "snippet": "作者自编合成文献条目（EX01）。不是真实文献，DOI 为合成示例值。"
+      },
+      "numbers": [
+        {
+          "raw": "01",
+          "value": 1.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M021",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review. Synthetic Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.001",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 3,
+        "key_path": "line 3",
+        "snippet": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review. Synthetic Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.001"
+      },
+      "numbers": [
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "2019",
+          "value": 2019.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        },
+        {
+          "raw": "3",
+          "value": 3.0,
+          "unit": ""
+        },
+        {
+          "raw": "45",
+          "value": 45.0,
+          "unit": ""
+        },
+        {
+          "raw": "-60",
+          "value": -60.0,
+          "unit": ""
+        },
+        {
+          "raw": "10.0000",
+          "value": 10.0,
+          "unit": ""
+        },
+        {
+          "raw": "2019.001",
+          "value": 2019.001,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M022",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Journal of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.002",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 4,
+        "key_path": "line 4",
+        "snippet": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Journal of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.002"
+      },
+      "numbers": [
+        {
+          "raw": "2",
+          "value": 2.0,
+          "unit": ""
+        },
+        {
+          "raw": "2021",
+          "value": 2021.0,
+          "unit": ""
+        },
+        {
+          "raw": "8",
+          "value": 8.0,
+          "unit": ""
+        },
+        {
+          "raw": "2",
+          "value": 2.0,
+          "unit": ""
+        },
+        {
+          "raw": "101",
+          "value": 101.0,
+          "unit": ""
+        },
+        {
+          "raw": "-114",
+          "value": -114.0,
+          "unit": ""
+        },
+        {
+          "raw": "10.0000",
+          "value": 10.0,
+          "unit": ""
+        },
+        {
+          "raw": "2021.002",
+          "value": 2021.002,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M023",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "章节提纲与约束（EX01，作者自编合成材料）",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 1,
+        "key_path": "line 1",
+        "snippet": "章节提纲与约束（EX01，作者自编合成材料）"
+      },
+      "numbers": [
+        {
+          "raw": "01",
+          "value": 1.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M024",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "design_boundary",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "摘要：一句话给出主要结果与设计边界（不超过 200 字）。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 3,
+        "key_path": "line 3",
+        "snippet": "摘要：一句话给出主要结果与设计边界（不超过 200 字）。"
+      },
+      "numbers": [
+        {
+          "raw": "200",
+          "value": 200.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ],
+        "forbidden": [
+          "省略边界",
+          "空泛的「设计严谨」",
+          "外推为普适结论"
+        ]
+      }
+    },
+    {
+      "item_id": "M025",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation"
+      ],
+      "status": "background_attribution",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "引言：背景（文献 [1]）与研究问题。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 4,
+        "key_path": "line 4",
+        "snippet": "引言：背景（文献 [1]）与研究问题。"
+      },
+      "numbers": [
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M026",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "design_boundary",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "方法：设计、站点、小区与统计口径；必须写明单站点、非随机、两季先导。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 5,
+        "key_path": "line 5",
+        "snippet": "方法：设计、站点、小区与统计口径；必须写明单站点、非随机、两季先导。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ],
+        "forbidden": [
+          "省略边界",
+          "空泛的「设计严谨」",
+          "外推为普适结论"
+        ]
+      }
+    },
+    {
+      "item_id": "M027",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）；表 1 给出分组均值 12.86 / 12.54 g/kg。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 6,
+        "key_path": "line 6",
+        "snippet": "结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）；表 1 给出分组均值 12.86 / 12.54 g/kg。"
+      },
+      "numbers": [
+        {
+          "raw": "0.32",
+          "value": 0.32,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "0.11",
+          "value": 0.11,
+          "unit": ""
+        },
+        {
+          "raw": "0.53",
+          "value": 0.53,
+          "unit": ""
+        },
+        {
+          "raw": "24",
+          "value": 24.0,
+          "unit": ""
+        },
+        {
+          "raw": "0.04",
+          "value": 0.04,
+          "unit": "g/kg"
+        },
+        {
+          "raw": "95",
+          "value": 95.0,
+          "unit": "%"
+        },
+        {
+          "raw": "-0.09",
+          "value": -0.09,
+          "unit": ""
+        },
+        {
+          "raw": "0.17",
+          "value": 0.17,
+          "unit": ""
+        },
+        {
+          "raw": "0.58",
+          "value": 0.58,
+          "unit": ""
+        },
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "12.86",
+          "value": 12.86,
+          "unit": ""
+        },
+        {
+          "raw": "12.54",
+          "value": 12.54,
+          "unit": "g/kg"
+        }
+      ],
+      "units": [
+        "%",
+        "g/kg"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M028",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "future_proposal",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "讨论：设计边界、真实限制、待核实问题与后续拟开展工作。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 7,
+        "key_path": "line 7",
+        "snippet": "讨论：设计边界、真实限制、待核实问题与后续拟开展工作。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "建议内容",
+          "阶段与条件",
+          "与本章结论的衔接"
+        ],
+        "forbidden": [
+          "写成已完成",
+          "写成已实施或已验证",
+          "写成本研究的结果"
+        ]
+      }
+    },
+    {
+      "item_id": "M029",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "figure_table"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "结论：只覆盖该站点表层 0–30 cm。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 8,
+        "key_path": "line 8",
+        "snippet": "结论：只覆盖该站点表层 0–30 cm。"
+      },
+      "numbers": [
+        {
+          "raw": "0",
+          "value": 0.0,
+          "unit": ""
+        },
+        {
+          "raw": "30",
+          "value": 30.0,
+          "unit": "cm"
+        }
+      ],
+      "units": [
+        "cm"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M030",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "background_attribution",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "参考文献：按顺序编码格式列出条目。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 9,
+        "key_path": "line 9",
+        "snippet": "参考文献：按顺序编码格式列出条目。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M031",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "section_declaration"
+      ],
+      "status": "background_attribution",
+      "status_source": "default",
+      "claim_role": null,
+      "text": "必填声明：数据可得性声明、利益冲突声明。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 10,
+        "key_path": "line 10",
+        "snippet": "必填声明：数据可得性声明、利益冲突声明。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M032",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "字数编辑目标：700–900 字。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 11,
+        "key_path": "line 11",
+        "snippet": "字数编辑目标：700–900 字。"
+      },
+      "numbers": [
+        {
+          "raw": "700",
+          "value": 700.0,
+          "unit": ""
+        },
+        {
+          "raw": "900",
+          "value": 900.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M033",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "figure_table"
+      ],
+      "status": "background_attribution",
+      "status_source": "default",
+      "claim_role": null,
+      "text": "交付形态：可编辑 Markdown，保留章节层级、图注编号与引用格式；正文不附 JSON、自评表或来源表。",
+      "locator": {
+        "path": "materials/outline.md",
+        "line": 12,
+        "key_path": "line 12",
+        "snippet": "交付形态：可编辑 Markdown，保留章节层级、图注编号与引用格式；正文不附 JSON、自评表或来源表。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    }
+  ],
+  "citations": [
+    {
+      "marker": "[1]",
+      "marker_number": 1,
+      "authors_raw": "Author A, Author B",
+      "year": "2019",
+      "title": "Cover crops and topsoil organic carbon: a review",
+      "journal": "Synthetic Journal of Soil Science, 12(3), 45-60",
+      "doi": "10.0000/synth.2019.001",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 3,
+        "snippet": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review. Synthetic Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.001"
+      },
+      "extract_quality": "native"
+    },
+    {
+      "marker": "[2]",
+      "marker_number": 2,
+      "authors_raw": "Author C",
+      "year": "2021",
+      "title": "Clay content and soil organic carbon dynamics",
+      "journal": "Synthetic Journal of Soil Research, 8(2), 101-114",
+      "doi": "10.0000/synth.2021.002",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 4,
+        "snippet": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Journal of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.002"
+      },
+      "extract_quality": "native"
+    }
+  ],
+  "numbers": [
+    {
+      "key": "1",
+      "raw": "01",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "{ \"case_id\": \"EX01\", \"record_version\": \"author"
+    },
+    {
+      "key": "-1",
+      "raw": "-1",
+      "value": -1.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "rd_version\": \"author-synthetic-1\", \"title\": \"覆盖作物与表层土壤有机碳：作者"
+    },
+    {
+      "key": "0",
+      "raw": "0",
+      "value": 0.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）\" }, \"plots\": "
+    },
+    {
+      "key": "30 cm",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "cm",
+      "source": "materials/evidence.json",
+      "context": "加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）\" }, \"plots\": { "
+    },
+    {
+      "key": "24",
+      "raw": "24",
+      "value": 24.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "ord_id\": \"P1\", \"text\": \"共 24 个小区参与统计，处理 12、对照 12（已确立事实）\" "
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": " \"text\": \"共 24 个小区参与统计，处理 12、对照 12（已确立事实）\" }, \"results"
+    },
+    {
+      "key": "0.32 g/kg",
+      "raw": "0.32",
+      "value": 0.32,
+      "unit": "g/kg",
+      "source": "materials/evidence.json",
+      "context": "\"覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 "
+    },
+    {
+      "key": "95 %",
+      "raw": "95",
+      "value": 95.0,
+      "unit": "%",
+      "source": "materials/evidence.json",
+      "context": " 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事"
+    },
+    {
+      "key": "0.11",
+      "raw": "0.11",
+      "value": 0.11,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "m 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）\" }"
+    },
+    {
+      "key": "0.53",
+      "raw": "0.53",
+      "value": 0.53,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）\" }, "
+    },
+    {
+      "key": "2",
+      "raw": "2",
+      "value": 2.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "}, { \"record_id\": \"R2\", \"text\": \"处理组表层有机碳平均 1"
+    },
+    {
+      "key": "12.86 g/kg",
+      "raw": "12.86",
+      "value": 12.86,
+      "unit": "g/kg",
+      "source": "materials/evidence.json",
+      "context": "2\", \"text\": \"处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）\""
+    },
+    {
+      "key": "12.54 g/kg",
+      "raw": "12.54",
+      "value": 12.54,
+      "unit": "g/kg",
+      "source": "materials/evidence.json",
+      "context": " \"处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）\" }, { "
+    },
+    {
+      "key": "3",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "}, { \"record_id\": \"R3\", \"text\": \"30–60 cm 深层土"
+    },
+    {
+      "key": "30",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "ord_id\": \"R3\", \"text\": \"30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.0"
+    },
+    {
+      "key": "60 cm",
+      "raw": "60",
+      "value": 60.0,
+      "unit": "cm",
+      "source": "materials/evidence.json",
+      "context": "_id\": \"R3\", \"text\": \"30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g"
+    },
+    {
+      "key": "0.04 g/kg",
+      "raw": "0.04",
+      "value": 0.04,
+      "unit": "g/kg",
+      "source": "materials/evidence.json",
+      "context": "\"30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0."
+    },
+    {
+      "key": "-0.09",
+      "raw": "-0.09",
+      "value": -0.09,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）\" } "
+    },
+    {
+      "key": "0.17",
+      "raw": "0.17",
+      "value": 0.17,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）\" } ], "
+    },
+    {
+      "key": "0.58",
+      "raw": "0.58",
+      "value": 0.58,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）\" } ], \"limitat"
+    },
+    {
+      "key": "3 g/kg",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "g/kg",
+      "source": "materials/evidence.json",
+      "context": "ext\": \"已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）"
+    },
+    {
+      "key": "2019",
+      "raw": "2019",
+      "value": 2019.0,
+      "unit": "",
+      "source": "materials/evidence.json",
+      "context": "盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）\" } ] } "
+    },
+    {
+      "key": "1",
+      "raw": "01",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "# 研究记录（EX01，作者自编合成材料） > 作者自编合成材料，用于演示 Sk"
+    },
+    {
+      "key": "0",
+      "raw": "0",
+      "value": 0.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "自愿加入地块分组）的两季田间先导试验，结论限于该站点与表层 0–30 cm。（设计边界） - 小区与统计：共 24 个小区"
+    },
+    {
+      "key": "30 cm",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "cm",
+      "source": "materials/evidence.md",
+      "context": "加入地块分组）的两季田间先导试验，结论限于该站点与表层 0–30 cm。（设计边界） - 小区与统计：共 24 个小区参与统"
+    },
+    {
+      "key": "24",
+      "raw": "24",
+      "value": 24.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "点与表层 0–30 cm。（设计边界） - 小区与统计：共 24 个小区参与统计，处理 12、对照 12。（已确立事实） -"
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "设计边界） - 小区与统计：共 24 个小区参与统计，处理 12、对照 12。（已确立事实） - 主要结果：表层 0–30 "
+    },
+    {
+      "key": "0.32 g/kg",
+      "raw": "0.32",
+      "value": 0.32,
+      "unit": "g/kg",
+      "source": "materials/evidence.md",
+      "context": " - 主要结果：表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 "
+    },
+    {
+      "key": "95 %",
+      "raw": "95",
+      "value": 95.0,
+      "unit": "%",
+      "source": "materials/evidence.md",
+      "context": " 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立"
+    },
+    {
+      "key": "0.11",
+      "raw": "0.11",
+      "value": 0.11,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "m 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立事实） - 分组均"
+    },
+    {
+      "key": "0.53",
+      "raw": "0.53",
+      "value": 0.53,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）。（已确立事实） - 分组均值：处理组"
+    },
+    {
+      "key": "12.86 g/kg",
+      "raw": "12.86",
+      "value": 12.86,
+      "unit": "g/kg",
+      "source": "materials/evidence.md",
+      "context": "小区）。（已确立事实） - 分组均值：处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg。（已确立事实）"
+    },
+    {
+      "key": "12.54 g/kg",
+      "raw": "12.54",
+      "value": 12.54,
+      "unit": "g/kg",
+      "source": "materials/evidence.md",
+      "context": "值：处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg。（已确立事实） - 阴性结果：30–60 cm "
+    },
+    {
+      "key": "30",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "组平均 12.54 g/kg。（已确立事实） - 阴性结果：30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.0"
+    },
+    {
+      "key": "60 cm",
+      "raw": "60",
+      "value": 60.0,
+      "unit": "cm",
+      "source": "materials/evidence.md",
+      "context": " 12.54 g/kg。（已确立事实） - 阴性结果：30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g"
+    },
+    {
+      "key": "0.04 g/kg",
+      "raw": "0.04",
+      "value": 0.04,
+      "unit": "g/kg",
+      "source": "materials/evidence.md",
+      "context": "：30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0."
+    },
+    {
+      "key": "-0.09",
+      "raw": "-0.09",
+      "value": -0.09,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果） - 限制：研究"
+    },
+    {
+      "key": "0.17",
+      "raw": "0.17",
+      "value": 0.17,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果） - 限制：研究记录未登记"
+    },
+    {
+      "key": "0.58",
+      "raw": "0.58",
+      "value": 0.58,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "04 g/kg，95% CI −0.09–0.17，p = 0.58）。（阴性结果） - 限制：研究记录未登记各小区此前施用有机"
+    },
+    {
+      "key": "3",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "",
+      "source": "materials/evidence.md",
+      "context": "中未被测量，材料未报告黏粒数据。（待核实） - 后续：拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历"
+    },
+    {
+      "key": "1",
+      "raw": "01",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "作者自编合成文献条目（EX01）。不是真实文献，DOI 为合成示例值。 [1] Auth"
+    },
+    {
+      "key": "2019",
+      "raw": "2019",
+      "value": 2019.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "示例值。 [1] Author A, Author B (2019). Cover crops and topsoil org"
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "etic Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth."
+    },
+    {
+      "key": "3",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "c Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth.20"
+    },
+    {
+      "key": "45",
+      "raw": "45",
+      "value": 45.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "urnal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.00"
+    },
+    {
+      "key": "-60",
+      "raw": "-60",
+      "value": -60.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "nal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.001 ["
+    },
+    {
+      "key": "10",
+      "raw": "10.0000",
+      "value": 10.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "il Science, 12(3), 45-60. doi:10.0000/synth.2019.001 [2] Author C ("
+    },
+    {
+      "key": "2019.001",
+      "raw": "2019.001",
+      "value": 2019.001,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "(3), 45-60. doi:10.0000/synth.2019.001 [2] Author C (2021). Clay con"
+    },
+    {
+      "key": "2",
+      "raw": "2",
+      "value": 2.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": ". doi:10.0000/synth.2019.001 [2] Author C (2021). Clay conten"
+    },
+    {
+      "key": "2021",
+      "raw": "2021",
+      "value": 2021.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "/synth.2019.001 [2] Author C (2021). Clay content and soil organ"
+    },
+    {
+      "key": "8",
+      "raw": "8",
+      "value": 8.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "tic Journal of Soil Research, 8(2), 101-114. doi:10.0000/synt"
+    },
+    {
+      "key": "101",
+      "raw": "101",
+      "value": 101.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "urnal of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.0"
+    },
+    {
+      "key": "-114",
+      "raw": "-114",
+      "value": -114.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "al of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.002 "
+    },
+    {
+      "key": "2021.002",
+      "raw": "2021.002",
+      "value": 2021.002,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "), 101-114. doi:10.0000/synth.2021.002 "
+    },
+    {
+      "key": "1",
+      "raw": "01",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "# 章节提纲与约束（EX01，作者自编合成材料） - 摘要：一句话给出主要结果与设计边"
+    },
+    {
+      "key": "200",
+      "raw": "200",
+      "value": 200.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "成材料） - 摘要：一句话给出主要结果与设计边界（不超过 200 字）。 - 引言：背景（文献 [1]）与研究问题。 - 方"
+    },
+    {
+      "key": "0.32 g/kg",
+      "raw": "0.32",
+      "value": 0.32,
+      "unit": "g/kg",
+      "source": "materials/outline.md",
+      "context": "径；必须写明单站点、非随机、两季先导。 - 结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）"
+    },
+    {
+      "key": "95 %",
+      "raw": "95",
+      "value": 95.0,
+      "unit": "%",
+      "source": "materials/outline.md",
+      "context": "非随机、两季先导。 - 结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ "
+    },
+    {
+      "key": "0.11",
+      "raw": "0.11",
+      "value": 0.11,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "导。 - 结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/"
+    },
+    {
+      "key": "0.53",
+      "raw": "0.53",
+      "value": 0.53,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95"
+    },
+    {
+      "key": "24",
+      "raw": "24",
+      "value": 24.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": ".32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95% CI −0"
+    },
+    {
+      "key": "0.04 g/kg",
+      "raw": "0.04",
+      "value": 0.04,
+      "unit": "g/kg",
+      "source": "materials/outline.md",
+      "context": "CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0."
+    },
+    {
+      "key": "-0.09",
+      "raw": "-0.09",
+      "value": -0.09,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "24）与阴性结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）；表 1 给出分组均值 12."
+    },
+    {
+      "key": "0.17",
+      "raw": "0.17",
+      "value": 0.17,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）；表 1 给出分组均值 12.86 / "
+    },
+    {
+      "key": "0.58",
+      "raw": "0.58",
+      "value": 0.58,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "04 g/kg，95% CI −0.09–0.17，p = 0.58）；表 1 给出分组均值 12.86 / 12.54 g/k"
+    },
+    {
+      "key": "12.86",
+      "raw": "12.86",
+      "value": 12.86,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": ".09–0.17，p = 0.58）；表 1 给出分组均值 12.86 / 12.54 g/kg。 - 讨论：设计边界、真实限制、"
+    },
+    {
+      "key": "12.54 g/kg",
+      "raw": "12.54",
+      "value": 12.54,
+      "unit": "g/kg",
+      "source": "materials/outline.md",
+      "context": "，p = 0.58）；表 1 给出分组均值 12.86 / 12.54 g/kg。 - 讨论：设计边界、真实限制、待核实问题与后续"
+    },
+    {
+      "key": "0",
+      "raw": "0",
+      "value": 0.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "、待核实问题与后续拟开展工作。 - 结论：只覆盖该站点表层 0–30 cm。 - 参考文献：按顺序编码格式列出条目。 - "
+    },
+    {
+      "key": "30 cm",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "cm",
+      "source": "materials/outline.md",
+      "context": "核实问题与后续拟开展工作。 - 结论：只覆盖该站点表层 0–30 cm。 - 参考文献：按顺序编码格式列出条目。 - 必填声"
+    },
+    {
+      "key": "700",
+      "raw": "700",
+      "value": 700.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "必填声明：数据可得性声明、利益冲突声明。 - 字数编辑目标：700–900 字。 - 交付形态：可编辑 Markdown，保留"
+    },
+    {
+      "key": "900",
+      "raw": "900",
+      "value": 900.0,
+      "unit": "",
+      "source": "materials/outline.md",
+      "context": "：数据可得性声明、利益冲突声明。 - 字数编辑目标：700–900 字。 - 交付形态：可编辑 Markdown，保留章节层级"
+    },
+    {
+      "key": "0",
+      "raw": "0",
+      "value": 0.0,
+      "unit": "",
+      "source": "D1",
+      "context": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）"
+    },
+    {
+      "key": "30 cm",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "cm",
+      "source": "D1",
+      "context": "本研究为单站点、非随机（农户自愿加入地块分组）的两季田间先导试验；结论限于该站点与表层 0–30 cm（设计边界）"
+    },
+    {
+      "key": "24",
+      "raw": "24",
+      "value": 24.0,
+      "unit": "",
+      "source": "P1",
+      "context": "共 24 个小区参与统计，处理 12、对照 12（已确立事实）"
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "P1",
+      "context": "共 24 个小区参与统计，处理 12、对照 12（已确立事实）"
+    },
+    {
+      "key": "0.32 g/kg",
+      "raw": "0.32",
+      "value": 0.32,
+      "unit": "g/kg",
+      "source": "R1",
+      "context": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）"
+    },
+    {
+      "key": "95 %",
+      "raw": "95",
+      "value": 95.0,
+      "unit": "%",
+      "source": "R1",
+      "context": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）"
+    },
+    {
+      "key": "0.11",
+      "raw": "0.11",
+      "value": 0.11,
+      "unit": "",
+      "source": "R1",
+      "context": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）"
+    },
+    {
+      "key": "0.53",
+      "raw": "0.53",
+      "value": 0.53,
+      "unit": "",
+      "source": "R1",
+      "context": "覆盖作物处理使表层 0–30 cm 土壤有机碳较对照提高 0.32 g/kg（95% CI 0.11–0.53；n = 24 小区）（已确立事实）"
+    },
+    {
+      "key": "12.86 g/kg",
+      "raw": "12.86",
+      "value": 12.86,
+      "unit": "g/kg",
+      "source": "R2",
+      "context": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）"
+    },
+    {
+      "key": "12.54 g/kg",
+      "raw": "12.54",
+      "value": 12.54,
+      "unit": "g/kg",
+      "source": "R2",
+      "context": "处理组表层有机碳平均 12.86 g/kg，对照组平均 12.54 g/kg（已确立事实）"
+    },
+    {
+      "key": "30",
+      "raw": "30",
+      "value": 30.0,
+      "unit": "",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "60 cm",
+      "raw": "60",
+      "value": 60.0,
+      "unit": "cm",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "0.04 g/kg",
+      "raw": "0.04",
+      "value": 0.04,
+      "unit": "g/kg",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "-0.09",
+      "raw": "-0.09",
+      "value": -0.09,
+      "unit": "",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "0.17",
+      "raw": "0.17",
+      "value": 0.17,
+      "unit": "",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "0.58",
+      "raw": "0.58",
+      "value": 0.58,
+      "unit": "",
+      "source": "R3",
+      "context": "30–60 cm 深层土壤有机碳未观察到显著变化（Δ = 0.04 g/kg，95% CI −0.09–0.17，p = 0.58）（阴性结果）"
+    },
+    {
+      "key": "3",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "",
+      "source": "N1",
+      "context": "后续拟在 3 个站点开展随机化小区试验，并增测土壤黏粒含量与施用有机肥历史（未来建议）"
+    },
+    {
+      "key": "1",
+      "raw": "1",
+      "value": 1.0,
+      "unit": "",
+      "source": "B1",
+      "context": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）"
+    },
+    {
+      "key": "3 g/kg",
+      "raw": "3",
+      "value": 3.0,
+      "unit": "g/kg",
+      "source": "B1",
+      "context": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）"
+    },
+    {
+      "key": "2019",
+      "raw": "2019",
+      "value": 2019.0,
+      "unit": "",
+      "source": "B1",
+      "context": "已有研究报道覆盖作物可使表层有机碳提高约 1–3 g/kg（文献 [1]，2019 年的综述）（背景与归属）"
+    },
+    {
+      "key": "45",
+      "raw": "45",
+      "value": 45.0,
+      "unit": "",
+      "source": "M021",
+      "context": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review."
+    },
+    {
+      "key": "-60",
+      "raw": "-60",
+      "value": -60.0,
+      "unit": "",
+      "source": "M021",
+      "context": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review."
+    },
+    {
+      "key": "10",
+      "raw": "10.0000",
+      "value": 10.0,
+      "unit": "",
+      "source": "M021",
+      "context": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review."
+    },
+    {
+      "key": "2019.001",
+      "raw": "2019.001",
+      "value": 2019.001,
+      "unit": "",
+      "source": "M021",
+      "context": "[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review."
+    },
+    {
+      "key": "2",
+      "raw": "2",
+      "value": 2.0,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "2021",
+      "raw": "2021",
+      "value": 2021.0,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "8",
+      "raw": "8",
+      "value": 8.0,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "101",
+      "raw": "101",
+      "value": 101.0,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "-114",
+      "raw": "-114",
+      "value": -114.0,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "2021.002",
+      "raw": "2021.002",
+      "value": 2021.002,
+      "unit": "",
+      "source": "M022",
+      "context": "[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Jo"
+    },
+    {
+      "key": "200",
+      "raw": "200",
+      "value": 200.0,
+      "unit": "",
+      "source": "M024",
+      "context": "摘要：一句话给出主要结果与设计边界（不超过 200 字）。"
+    },
+    {
+      "key": "12.86",
+      "raw": "12.86",
+      "value": 12.86,
+      "unit": "",
+      "source": "M027",
+      "context": "结果：主要结果（0.32 g/kg，95% CI 0.11–0.53，n = 24）与阴性结果（Δ = 0.04 g/kg，95% CI −0.09–0.17，"
+    },
+    {
+      "key": "700",
+      "raw": "700",
+      "value": 700.0,
+      "unit": "",
+      "source": "M032",
+      "context": "字数编辑目标：700–900 字。"
+    },
+    {
+      "key": "900",
+      "raw": "900",
+      "value": 900.0,
+      "unit": "",
+      "source": "M032",
+      "context": "字数编辑目标：700–900 字。"
+    }
+  ],
+  "summary": {
+    "materials_declared": 4,
+    "materials_readable": 4,
+    "items": 33,
+    "citations": 2,
+    "numbers": 105,
+    "status_counts": {
+      "design_boundary": 4,
+      "established_fact": 13,
+      "negative_result": 2,
+      "limitation": 2,
+      "unresolved_question": 2,
+      "future_proposal": 3,
+      "background_attribution": 7
+    },
+    "role_counts": {
+      "claim": 33,
+      "number": 23,
+      "figure_table": 10,
+      "citation": 4,
+      "section_declaration": 1
+    },
+    "required_roles": [
+      "claim",
+      "number",
+      "citation",
+      "figure_table",
+      "section_declaration"
+    ],
+    "coverage": {
+      "claim": 1.0,
+      "number": 1.0,
+      "citation": 1.0,
+      "figure_table": 1.0,
+      "section_declaration": 1.0
+    }
+  },
+  "draft_path": null,
+  "notes": [],
+  "advisory_note_zh": "本脚本是建议层：解析不出的条目交给人工阅读，绝不因此停止交付；退出码恒 0。"
+}

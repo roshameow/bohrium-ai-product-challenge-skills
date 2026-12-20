@@ -1,0 +1,99 @@
+{
+  "schema": "section-templates/v1",
+  "note_zh": "可复用的学科模板注册表。每个模板给出 required 章节与必填声明字段；缺失项只能被显式标注为 missing，绝不允许自动补齐内容。模板是数据，不改脚本即可增补。",
+  "default_template": "imrad",
+  "templates": {
+    "imrad": {
+      "label_zh": "IMRaD 标准研究论文",
+      "sections": [
+        {"id": "abstract", "label_zh": "摘要", "aliases": ["abstract", "摘要"], "required": true, "critical": true},
+        {"id": "introduction", "label_zh": "引言", "aliases": ["introduction", "引言", "背景"], "required": true, "critical": false},
+        {"id": "methods", "label_zh": "方法", "aliases": ["methods", "method", "materials and methods", "材料与方法", "方法"], "required": true, "critical": false},
+        {"id": "results", "label_zh": "结果", "aliases": ["results", "结果"], "required": true, "critical": true},
+        {"id": "discussion", "label_zh": "讨论", "aliases": ["discussion", "讨论"], "required": true, "critical": true},
+        {"id": "conclusion", "label_zh": "结论", "aliases": ["conclusion", "conclusions", "结论"], "required": false, "critical": false},
+        {"id": "references", "label_zh": "参考文献", "aliases": ["references", "参考文献", "bibliography"], "required": true, "critical": false}
+      ],
+      "declarations": [
+        {"id": "data_availability", "label_zh": "数据可得性声明", "aliases": ["data availability", "数据可得性", "数据可用性"], "required": true},
+        {"id": "conflict_of_interest", "label_zh": "利益冲突声明", "aliases": ["conflict of interest", "competing interests", "利益冲突"], "required": true},
+        {"id": "funding", "label_zh": "基金声明", "aliases": ["funding", "基金", "资助"], "required": false},
+        {"id": "ethics", "label_zh": "伦理声明", "aliases": ["ethics", "伦理"], "required": false}
+      ]
+    },
+    "imrad_clinical": {
+      "label_zh": "临床研究报告（CONSORT 风格）",
+      "sections": [
+        {"id": "abstract", "label_zh": "摘要", "aliases": ["abstract", "摘要"], "required": true, "critical": true},
+        {"id": "introduction", "label_zh": "引言", "aliases": ["introduction", "引言", "背景"], "required": true, "critical": false},
+        {"id": "methods", "label_zh": "方法", "aliases": ["methods", "method", "材料与方法", "方法"], "required": true, "critical": true},
+        {"id": "results", "label_zh": "结果", "aliases": ["results", "结果"], "required": true, "critical": true},
+        {"id": "discussion", "label_zh": "讨论", "aliases": ["discussion", "讨论"], "required": true, "critical": true},
+        {"id": "conclusion", "label_zh": "结论", "aliases": ["conclusion", "conclusions", "结论"], "required": true, "critical": true},
+        {"id": "references", "label_zh": "参考文献", "aliases": ["references", "参考文献"], "required": true, "critical": false}
+      ],
+      "declarations": [
+        {"id": "ethics", "label_zh": "伦理声明", "aliases": ["ethics", "伦理", "ethics approval"], "required": true},
+        {"id": "informed_consent", "label_zh": "知情同意声明", "aliases": ["informed consent", "知情同意"], "required": true},
+        {"id": "trial_registration", "label_zh": "试验注册号", "aliases": ["registration", "注册号", "trial registration"], "required": true},
+        {"id": "data_availability", "label_zh": "数据可得性声明", "aliases": ["data availability", "数据可得性", "数据可用性"], "required": true},
+        {"id": "conflict_of_interest", "label_zh": "利益冲突声明", "aliases": ["conflict of interest", "利益冲突"], "required": true},
+        {"id": "funding", "label_zh": "基金声明", "aliases": ["funding", "基金", "资助"], "required": true},
+        {"id": "author_contributions", "label_zh": "作者贡献声明", "aliases": ["author contributions", "作者贡献"], "required": false}
+      ]
+    },
+    "review_meta": {
+      "label_zh": "系统综述 / 荟萃分析",
+      "sections": [
+        {"id": "abstract", "label_zh": "摘要", "aliases": ["abstract", "摘要"], "required": true, "critical": true},
+        {"id": "introduction", "label_zh": "引言", "aliases": ["introduction", "引言", "背景"], "required": true, "critical": false},
+        {"id": "methods", "label_zh": "检索与纳入方法", "aliases": ["methods", "search strategy", "方法", "检索策略"], "required": true, "critical": true},
+        {"id": "results", "label_zh": "结果", "aliases": ["results", "结果"], "required": true, "critical": true},
+        {"id": "discussion", "label_zh": "讨论", "aliases": ["discussion", "讨论"], "required": true, "critical": true},
+        {"id": "conclusion", "label_zh": "结论", "aliases": ["conclusion", "conclusions", "结论"], "required": false, "critical": false},
+        {"id": "references", "label_zh": "参考文献", "aliases": ["references", "参考文献"], "required": true, "critical": false}
+      ],
+      "declarations": [
+        {"id": "data_availability", "label_zh": "数据可得性声明", "aliases": ["data availability", "数据可得性", "数据可用性"], "required": true},
+        {"id": "conflict_of_interest", "label_zh": "利益冲突声明", "aliases": ["conflict of interest", "利益冲突"], "required": true},
+        {"id": "funding", "label_zh": "基金声明", "aliases": ["funding", "基金", "资助"], "required": false},
+        {"id": "protocol_registration", "label_zh": "方案注册", "aliases": ["protocol registration", "PROSPERO", "方案注册"], "required": false}
+      ]
+    },
+    "social_science": {
+      "label_zh": "社会科学实证论文",
+      "sections": [
+        {"id": "abstract", "label_zh": "摘要", "aliases": ["abstract", "摘要"], "required": true, "critical": true},
+        {"id": "introduction", "label_zh": "引言", "aliases": ["introduction", "引言"], "required": true, "critical": false},
+        {"id": "literature", "label_zh": "文献与理论", "aliases": ["literature", "background", "理论", "文献"], "required": true, "critical": false},
+        {"id": "methods", "label_zh": "研究设计", "aliases": ["methods", "method", "data and methods", "方法", "研究设计"], "required": true, "critical": true},
+        {"id": "results", "label_zh": "结果", "aliases": ["results", "结果"], "required": true, "critical": true},
+        {"id": "discussion", "label_zh": "讨论", "aliases": ["discussion", "讨论"], "required": true, "critical": true},
+        {"id": "limitations", "label_zh": "局限", "aliases": ["limitations", "局限", "限制"], "required": false, "critical": false},
+        {"id": "conclusion", "label_zh": "结论", "aliases": ["conclusion", "conclusions", "结论"], "required": true, "critical": true},
+        {"id": "references", "label_zh": "参考文献", "aliases": ["references", "参考文献"], "required": true, "critical": false}
+      ],
+      "declarations": [
+        {"id": "data_availability", "label_zh": "数据可得性声明", "aliases": ["data availability", "数据可得性", "数据可用性"], "required": true},
+        {"id": "ethics", "label_zh": "伦理声明", "aliases": ["ethics", "伦理"], "required": true},
+        {"id": "conflict_of_interest", "label_zh": "利益冲突声明", "aliases": ["conflict of interest", "利益冲突"], "required": true},
+        {"id": "funding", "label_zh": "基金声明", "aliases": ["funding", "基金", "资助"], "required": false}
+      ]
+    },
+    "other": {
+      "label_zh": "通用章节模板（未声明学科时）",
+      "sections": [
+        {"id": "abstract", "label_zh": "摘要", "aliases": ["abstract", "摘要"], "required": true, "critical": true},
+        {"id": "introduction", "label_zh": "引言", "aliases": ["introduction", "引言", "背景"], "required": true, "critical": false},
+        {"id": "methods", "label_zh": "方法", "aliases": ["methods", "method", "方法"], "required": true, "critical": false},
+        {"id": "results", "label_zh": "结果", "aliases": ["results", "结果"], "required": true, "critical": true},
+        {"id": "discussion", "label_zh": "讨论", "aliases": ["discussion", "讨论"], "required": true, "critical": true},
+        {"id": "references", "label_zh": "参考文献", "aliases": ["references", "参考文献"], "required": true, "critical": false}
+      ],
+      "declarations": [
+        {"id": "data_availability", "label_zh": "数据可得性声明", "aliases": ["data availability", "数据可得性", "数据可用性"], "required": true},
+        {"id": "conflict_of_interest", "label_zh": "利益冲突声明", "aliases": ["conflict of interest", "利益冲突"], "required": true}
+      ]
+    }
+  }
+}

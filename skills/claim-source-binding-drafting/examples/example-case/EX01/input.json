@@ -1,0 +1,29 @@
+{
+  "case_id": "EX01",
+  "question_id": "EX",
+  "case_version": "author-synthetic-1",
+  "task": "根据给定的研究记录与文献条目，撰写 IMRaD 论文的摘要、引言、方法、结果、讨论、结论与参考文献章节稿（中文，编辑目标 700–900 字），保留数值、单位、样本量、图注编号与引用格式；只用给定材料，不联网；材料未覆盖之处显式标注。",
+  "materials": [
+    "materials/evidence.json",
+    "materials/evidence.md",
+    "materials/references.txt",
+    "materials/outline.md"
+  ],
+  "material_base": "relative-to-this-input.json",
+  "template": "imrad",
+  "citation_format": "bracket",
+  "output_contract": {
+    "case_id": "原样保留",
+    "deliverable": "可编辑的目标文稿（章节稿）",
+    "preserved_facts": "数字、单位、术语和来源不可凭空改变",
+    "evidence_map": "关键论断到来源定位的映射",
+    "change_log": "修改动作、原因、人工确认项和未解决问题"
+  },
+  "network": "not_needed",
+  "budget": {"model_requests": 64, "seconds": 900, "response_tokens": 16384},
+  "source": {
+    "nature": "作者自编合成材料，用于演示 Skill 形态与回归测试；不是组织方案例，也不是任何固定案例的材料或答案",
+    "date": "2026-12-20",
+    "permission": "随本作品一起公开与复现"
+  }
+}

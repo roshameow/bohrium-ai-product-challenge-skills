@@ -1,0 +1,784 @@
+{
+  "schema": "claim-source-binding-policy/v1",
+  "single_source_of_constants": true,
+  "skill_name": "claim-source-binding-drafting",
+  "version": "1.0.0",
+  "generated": "2026-12-20",
+  "note_zh": "本文件是本 Skill 的唯一常量源。SKILL.md §7 的公开阈值表、resources/writing-protocol.md §7 的阈值表、各脚本执行的每个常量都必须与本文件的 thresholds 逐值相等；tests/equivalence_policy.py 与 scripts/precheck.py 在启动时核验三者一致。",
+  "statuses": {
+    "established_fact": {
+      "label_zh": "已确立事实",
+      "criterion_zh": "材料直接给出的观测结果、数值、区间、方向或计数",
+      "must_preserve": [
+        "数值",
+        "单位",
+        "区间",
+        "方向",
+        "比较基线",
+        "样本量"
+      ],
+      "forbidden": [
+        "削弱性限定",
+        "生造机制",
+        "把关联写成因果"
+      ],
+      "markers_zh": [
+        "已确立事实",
+        "established_fact",
+        "结果",
+        "观测"
+      ]
+    },
+    "negative_result": {
+      "label_zh": "阴性结果",
+      "criterion_zh": "材料明确写出的未观察到 / 无显著差异 / 未检测到",
+      "must_preserve": [
+        "否定词",
+        "检验与统计量",
+        "样本量",
+        "效应范围或区间"
+      ],
+      "forbidden": [
+        "删除否定",
+        "把不显著改写成趋势",
+        "上调显著性",
+        "写成本研究的缺陷"
+      ],
+      "markers_zh": [
+        "阴性结果",
+        "negative_result",
+        "未观察到",
+        "无显著",
+        "未检测到"
+      ]
+    },
+    "design_boundary": {
+      "label_zh": "设计边界",
+      "criterion_zh": "设计类型、随机化与盲法、站点或中心数、阶段、覆盖范围",
+      "must_preserve": [
+        "设计类型",
+        "随机化或盲法状态",
+        "站点与阶段",
+        "覆盖范围与验证层级"
+      ],
+      "forbidden": [
+        "省略边界",
+        "空泛的「设计严谨」",
+        "外推为普适结论"
+      ],
+      "markers_zh": [
+        "设计边界",
+        "design_boundary",
+        "单站点",
+        "非随机",
+        "先导"
+      ]
+    },
+    "limitation": {
+      "label_zh": "真实限制",
+      "criterion_zh": "材料自己承认的局限及其影响方向",
+      "must_preserve": [
+        "限制类型",
+        "影响方向",
+        "受影响的结论范围"
+      ],
+      "forbidden": [
+        "新增材料未声明的限制",
+        "写成自我贬低或致歉"
+      ],
+      "markers_zh": [
+        "真实限制",
+        "limitation",
+        "限制",
+        "缺失会影响"
+      ]
+    },
+    "unresolved_question": {
+      "label_zh": "待核实问题",
+      "criterion_zh": "提纲或材料提出但未被回答、未被报告、未被检验的问题",
+      "must_preserve": [
+        "开放性",
+        "材料未报告的事实",
+        "问题对象"
+      ],
+      "forbidden": [
+        "改写成研究缺陷",
+        "为未报告项补数字或原因",
+        "写成本研究未能排除"
+      ],
+      "markers_zh": [
+        "待核实",
+        "unresolved",
+        "尚未核实",
+        "材料未报告",
+        "本研究未检验"
+      ]
+    },
+    "future_proposal": {
+      "label_zh": "未来建议",
+      "criterion_zh": "材料中的建议、后续工作、拟开展内容",
+      "must_preserve": [
+        "建议内容",
+        "阶段与条件",
+        "与本章结论的衔接"
+      ],
+      "forbidden": [
+        "写成已完成",
+        "写成已实施或已验证",
+        "写成本研究的结果"
+      ],
+      "markers_zh": [
+        "未来建议",
+        "future_proposal",
+        "后续",
+        "拟"
+      ]
+    },
+    "background_attribution": {
+      "label_zh": "背景与归属",
+      "criterion_zh": "他人工作、文献、引注与外部背景",
+      "must_preserve": [
+        "引注标记",
+        "归属对象",
+        "文献条目字段"
+      ],
+      "forbidden": [
+        "把他人工作写成本研究结果",
+        "省略归属"
+      ],
+      "markers_zh": [
+        "背景",
+        "background",
+        "文献",
+        "已有研究",
+        "综述"
+      ]
+    }
+  },
+  "status_resolution_order_zh": [
+    "材料中显式声明的状态",
+    "关键词推断",
+    "归入背景（未分类）"
+  ],
+  "roles": {
+    "claim": {
+      "label_zh": "论断",
+      "criterion_zh": "一句话表达的分析性结论或解释"
+    },
+    "number": {
+      "label_zh": "数值",
+      "criterion_zh": "材料中可核对的数字、比例、计数、p 值、区间"
+    },
+    "unit_pair": {
+      "label_zh": "单位对",
+      "criterion_zh": "同一量以两种单位出现或需要换算的条目"
+    },
+    "statistic": {
+      "label_zh": "检验统计量",
+      "criterion_zh": "带统计量的推断性报告（检验名、df、p）"
+    },
+    "citation": {
+      "label_zh": "文献条目",
+      "criterion_zh": "材料中给出的参考文献条目及其字段"
+    },
+    "figure_table": {
+      "label_zh": "图表与图注",
+      "criterion_zh": "表格、图、图注编号与其数值"
+    },
+    "section_declaration": {
+      "label_zh": "章节与声明字段",
+      "criterion_zh": "模板要求的章节、数据可得性/伦理/利益冲突/基金声明"
+    },
+    "term": {
+      "label_zh": "术语与缩写",
+      "criterion_zh": "专业术语、缩写、单位符号的口径"
+    }
+  },
+  "binding": {
+    "verdicts": {
+      "bound": {
+        "label_zh": "已绑定",
+        "criterion_zh": "论断所在的句子可由账本条目（材料定位或文献条目）直接支持"
+      },
+      "partial": {
+        "label_zh": "部分支持",
+        "criterion_zh": "材料只支持句子的一部分（例如样本量支持、结论不支持的拆分项）"
+      },
+      "unbound": {
+        "label_zh": "未绑定",
+        "criterion_zh": "该句在账本中找不到任何可支撑条目"
+      },
+      "unverifiable": {
+        "label_zh": "无法判断",
+        "criterion_zh": "只剩题录/摘要/本条目标签，材料未提供可判断支持关系的正文"
+      }
+    },
+    "citation_kinds": {
+      "supporting": {
+        "label_zh": "支撑性引用",
+        "criterion_zh": "文献条目支持其所在论断"
+      },
+      "decorative": {
+        "label_zh": "装饰性引用",
+        "criterion_zh": "文献条目与所在论断无支持关系"
+      },
+      "mismatch": {
+        "label_zh": "引用错配",
+        "criterion_zh": "正文引用标记与条目字段（作者/年份/期刊/DOI）不一致"
+      },
+      "unresolved": {
+        "label_zh": "无法核对",
+        "criterion_zh": "只给标记、未给条目，或条目字段缺失且无法从材料判定"
+      }
+    }
+  },
+  "finding_types": {
+    "unlicensed_number": {
+      "label_zh": "无来源数值",
+      "criterion_zh": "稿件出现材料账本中没有的数值"
+    },
+    "fact_deviation": {
+      "label_zh": "事实偏离",
+      "criterion_zh": "数值、方向、单位或样本量与材料不一致"
+    },
+    "unit_inconsistency": {
+      "label_zh": "单位不一致",
+      "criterion_zh": "同一量的两种单位不满足公开换算系数，或前后单位口径不一致"
+    },
+    "count_mismatch": {
+      "label_zh": "计数不一致",
+      "criterion_zh": "分组 n 之和与报告总 N 不符，或百分比与人数不满足公开容差"
+    },
+    "overclaim": {
+      "label_zh": "过度确定",
+      "criterion_zh": "在非既成状态上使用过度确定词，或把关联写成因果"
+    },
+    "unsupported_claim": {
+      "label_zh": "无来源论断",
+      "criterion_zh": "论断在账本中无支撑条目"
+    },
+    "citation_unbound": {
+      "label_zh": "引用未绑定",
+      "criterion_zh": "引用与所在论断无支持关系（装饰性引用）"
+    },
+    "citation_mismatch": {
+      "label_zh": "引用错配",
+      "criterion_zh": "正文引用标记与文献条目字段不一致"
+    },
+    "missing_section": {
+      "label_zh": "章节缺失",
+      "criterion_zh": "模板要求的章节在稿件中缺失"
+    },
+    "missing_declaration": {
+      "label_zh": "声明缺失",
+      "criterion_zh": "模板要求的声明字段（数据可得性/伦理/利益冲突/基金）缺失"
+    },
+    "missing_premise": {
+      "label_zh": "论证跳跃",
+      "criterion_zh": "论断缺少前提，或证据出现在论断之前"
+    },
+    "format_loss": {
+      "label_zh": "形态丢失",
+      "criterion_zh": "章节层级、图注编号或引用格式在成稿中丢失"
+    },
+    "hedge_on_established": {
+      "label_zh": "事实被削弱",
+      "criterion_zh": "已确立事实上出现削弱性限定"
+    },
+    "advisory": {
+      "label_zh": "建议",
+      "criterion_zh": "可改进的写法或非阻断性建议"
+    },
+    "pending_recheck": {
+      "label_zh": "待复核",
+      "criterion_zh": "有片段但层级过低、位置无法确认或材料为节选，无法据此判定"
+    },
+    "abstained": {
+      "label_zh": "弃权",
+      "criterion_zh": "材料不足以支撑该行判断，按 A0–A3 分级弃权"
+    },
+    "checked_pass": {
+      "label_zh": "通过",
+      "criterion_zh": "所需证据在材料中报告且满足层级要求"
+    }
+  },
+  "severity_levels": {
+    "S1": {
+      "label_zh": "致命",
+      "weight": 8
+    },
+    "S2": {
+      "label_zh": "重大",
+      "weight": 4
+    },
+    "S3": {
+      "label_zh": "一般",
+      "weight": 2
+    },
+    "S4": {
+      "label_zh": "建议",
+      "weight": 1
+    }
+  },
+  "severity_matrix": {
+    "unlicensed_number": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "fact_deviation": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "count_mismatch": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unit_inconsistency": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "overclaim": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "citation_mismatch": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "citation_unbound": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "missing_section": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "missing_declaration": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "missing_premise": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "format_loss": {
+      "critical": "S3",
+      "standard": "S3"
+    },
+    "hedge_on_established": {
+      "critical": "S3",
+      "standard": "S4"
+    },
+    "advisory": {
+      "critical": "S4",
+      "standard": "S4"
+    },
+    "pending_recheck": {
+      "critical": "S2",
+      "standard": "S3"
+    }
+  },
+  "criticality_rule_zh": "criticality 由账本里的 claim_role 推导：claim_role ∈ critical_claim_roles 的论断算 critical（不满足就会动摇结论），其余算 standard。不允许自由设定。",
+  "critical_claim_roles": [
+    "main_conclusion",
+    "primary_result",
+    "negative_primary"
+  ],
+  "abstention_grades": {
+    "A0_not_applicable": {
+      "label_zh": "不适用",
+      "criterion_zh": "任务声明超出范围，或按学科模板方法学上不适用",
+      "credit": "excluded"
+    },
+    "A1_material_absent": {
+      "label_zh": "材料缺失",
+      "criterion_zh": "该行所需材料被声明但未提供，或完全不可解析",
+      "credit": "abstain"
+    },
+    "A2_verbatim_insufficient": {
+      "label_zh": "证据层级不足",
+      "criterion_zh": "只有摘要、题录或文件名级证据，无法据此判定",
+      "credit": "abstain"
+    },
+    "A3_conflict": {
+      "label_zh": "材料冲突",
+      "criterion_zh": "材料之间口径冲突，按来源优先级仍无法取高者",
+      "credit": "abstain"
+    }
+  },
+  "source_priority_zh": [
+    "案例任务要求",
+    "案例共用输出契约",
+    "resources/writing-protocol.md",
+    "SKILL.md"
+  ],
+  "thresholds": {
+    "active_statuses": 7,
+    "active_binding_verdicts": 4,
+    "active_citation_kinds": 4,
+    "active_abstention_grades": 4,
+    "unlicensed_number_tolerance": 0,
+    "pct_tolerance_pp": 0.5,
+    "p_tolerance": 0.05,
+    "ci_rounding_tolerance": 0.0,
+    "unit_pair_rel_tolerance": 0.1,
+    "n_sum_abs_tolerance": 0,
+    "verbatim_min_chars": 12,
+    "locator_overlap_min": 2,
+    "section_coverage_min": 1.0,
+    "declaration_coverage_min": 1.0,
+    "required_role_coverage_min": 1.0,
+    "overcitation_marker_count": 3,
+    "negative_result_parity_min": 0.6,
+    "argument_order_min_cues": 1,
+    "dimension_coverage_floor": 0.5,
+    "overall_coverage_min": 0.5,
+    "precheck_time_budget_ms": 1000,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "package_max_files": 50,
+    "package_max_file_bytes": 500000,
+    "package_max_total_bytes": 2000000,
+    "ab_dimension_weights": {
+      "实际效果": 40,
+      "使用增益": 25,
+      "创新增益": 15,
+      "可靠体验": 10,
+      "生态贡献": 10
+    },
+    "ab_focal_weights": {
+      "D1_fact_bound": 40,
+      "D2_citation_bound": 30,
+      "D3_section_completeness": 20,
+      "D4_editable_delivery": 10
+    },
+    "github_bonus_max": 5
+  },
+  "unit_factors": {
+    "glucose": {
+      "mg/dL": 18.0,
+      "mmol/L": 1.0,
+      "note_zh": "血糖 mg/dL ↔ mmol/L"
+    },
+    "cholesterol": {
+      "mg/dL": 0.02586,
+      "mmol/L": 1.0,
+      "note_zh": "胆固醇 mg/dL ↔ mmol/L"
+    },
+    "hemoglobin": {
+      "g/dL": 1.0,
+      "g/L": 10.0,
+      "note_zh": "血红蛋白 g/dL ↔ g/L"
+    },
+    "creatinine": {
+      "mg/dL": 1.0,
+      "umol/L": 88.4,
+      "note_zh": "肌酐 mg/dL ↔ µmol/L"
+    },
+    "blood_pressure": {
+      "mmHg": 1.0,
+      "kPa": 0.133322,
+      "note_zh": "血压 mmHg ↔ kPa（1 mmHg = 0.133322 kPa）"
+    },
+    "body_mass": {
+      "kg": 1.0,
+      "lb": 2.20462,
+      "note_zh": "体重 kg ↔ lb"
+    },
+    "length_m": {
+      "m": 1.0,
+      "cm": 100.0,
+      "mm": 1000.0,
+      "note_zh": "长度 m ↔ cm ↔ mm"
+    },
+    "mass_g": {
+      "g": 1.0,
+      "mg": 1000.0,
+      "kg": 0.001,
+      "note_zh": "质量 g ↔ mg ↔ kg"
+    },
+    "volume_l": {
+      "L": 1.0,
+      "mL": 1000.0,
+      "uL": 1000000.0,
+      "note_zh": "体积 L ↔ mL ↔ µL"
+    },
+    "concentration": {
+      "mg/L": 1.0,
+      "mg/mL": 0.001,
+      "g/L": 0.001,
+      "note_zh": "浓度 mg/L ↔ mg/mL ↔ g/L"
+    },
+    "time_s": {
+      "s": 1.0,
+      "min": 0.0166667,
+      "h": 0.000277778,
+      "note_zh": "时间 s ↔ min ↔ h"
+    },
+    "proportion": {
+      "%": 100.0,
+      "proportion": 1.0,
+      "note_zh": "百分比 ↔ 比例"
+    }
+  },
+  "cues": {
+    "section_headings": [
+      "abstract",
+      "摘要",
+      "introduction",
+      "引言",
+      "背景",
+      "methods",
+      "method",
+      "材料与方法",
+      "方法",
+      "results",
+      "结果",
+      "discussion",
+      "讨论",
+      "conclusion",
+      "conclusions",
+      "结论",
+      "references",
+      "参考文献"
+    ],
+    "declaration_fields": [
+      "data availability",
+      "数据可得性",
+      "数据可用性",
+      "ethics",
+      "伦理",
+      "animals",
+      "informed consent",
+      "知情同意",
+      "conflict of interest",
+      "利益冲突",
+      "funding",
+      "基金",
+      "author contributions",
+      "作者贡献",
+      "acknowledg",
+      "致谢"
+    ],
+    "certainty_cues": [
+      "证明",
+      "证实",
+      "确证",
+      "必然",
+      "毫无疑问",
+      "充分说明",
+      "完全归因",
+      "确立了因果关系",
+      "proves",
+      "demonstrates conclusively",
+      "definitively"
+    ],
+    "causal_cues": [
+      "导致",
+      "致使",
+      "造成了",
+      "因为",
+      "因此归因于",
+      "caused",
+      "resulted in",
+      "because of"
+    ],
+    "hedge_cues": [
+      "可能",
+      "或许",
+      "也许",
+      "似乎",
+      "大概",
+      "在一定程度上",
+      "据推测",
+      "或可",
+      "maybe",
+      "possibly",
+      "perhaps",
+      "somewhat"
+    ],
+    "claim_cues": [
+      "表明",
+      "显示",
+      "说明",
+      "可见",
+      "提示",
+      "indicate",
+      "suggest",
+      "show",
+      "reveal",
+      "demonstrate"
+    ],
+    "premise_cues": [
+      "由于",
+      "鉴于",
+      "基于",
+      "考虑到",
+      "因为",
+      "在……条件下",
+      "given",
+      "because",
+      "since",
+      "based on"
+    ],
+    "evidence_cues": [
+      "见表",
+      "见图",
+      "见附录",
+      "数据见",
+      "表 ",
+      "图 ",
+      "（n = ",
+      "n = ",
+      "table ",
+      "figure ",
+      "appendix"
+    ],
+    "future_cues": [
+      "后续",
+      "拟",
+      "计划",
+      "将进一步",
+      "future work",
+      "we plan",
+      "will be"
+    ],
+    "open_question_cues": [
+      "待核实",
+      "尚未核实",
+      "材料未报告",
+      "本研究未检验",
+      "未设置对照",
+      "尚不清楚",
+      "unresolved",
+      "not reported"
+    ],
+    "negative_cues": [
+      "未观察到",
+      "无显著",
+      "未检测到",
+      "没有显著",
+      "未出现",
+      "not observed",
+      "no significant",
+      "did not detect"
+    ]
+  },
+  "number_exemptions": {
+    "year_range": [
+      1900,
+      2099
+    ],
+    "doi_pattern_key": "doi",
+    "citation_pattern_keys": [
+      "citation_bracket",
+      "citation_numeric_bracket_full",
+      "citation_author_year"
+    ],
+    "figure_number_cues": [
+      "表",
+      "图",
+      "Table",
+      "Figure",
+      "Fig.",
+      "Eq.",
+      "式",
+      "第 ",
+      "阶段"
+    ],
+    "note_zh": "N04（无来源数值）的公开豁免：年份（1900–2099）、DOI 串、引用标记内的数字、紧跟图表/公式线索词的编号。豁免规则在 writing-protocol.md §5 逐条公开，脚本按名读取；豁免只影响 unlicensed_number，不影响其他复算。"
+  },
+  "patterns": {
+    "citation_bracket": "\\[\\d+(?:[-,]\\d+)*\\]",
+    "citation_author_year": "[（(][A-Z][A-Za-z\\u00C0-\\u024F'\\-]+(?:\\s+(?:et al\\.?|and|&|\\u3001))?[^()（）]{0,40}?\\b(?:19|20)\\d{2}[a-z]?[)）]",
+    "citation_numeric_bracket_full": "【\\d+】",
+    "number_token": "[-+]?\\d+(?:\\.\\d+)?(?:[eE][-+]?\\d+)?",
+    "p_value": "\\b[pP]\\s*[=<>]\\s*0?\\.\\d+",
+    "ci": "(?:95\\s*%\\s*(?:CI|置信区间)|confidence interval)",
+    "doi": "10\\.\\d{4,9}/[-._;()/:A-Za-z0-9]+",
+    "figure_caption": "(?:^|\\n)\\s*(?:图|表|Figure|Table|Fig\\.)\\s*\\d+",
+    "year": "(?:19|20)\\d{2}"
+  },
+  "rules": [
+    {
+      "id": "E01",
+      "text_zh": "只用当前给定材料；不联网；不补材料未支持的事实、数字、引注、机制或缺陷。"
+    },
+    {
+      "id": "E02",
+      "text_zh": "先建账本再动笔：账本里没有的论断不进正文。"
+    },
+    {
+      "id": "E03",
+      "text_zh": "数值、单位、样本量、统计量与图注必须逐项指回材料定位；不允许无来源数字（容差 0）。"
+    },
+    {
+      "id": "E04",
+      "text_zh": "已确立事实直陈；阴性结果保留否定与检验；待核实问题保持开放口径，不得改写为研究缺陷。"
+    },
+    {
+      "id": "E05",
+      "text_zh": "每条引用必须绑定其所在论断；装饰性引用、引用错配与无法核对应分别报告。"
+    },
+    {
+      "id": "E06",
+      "text_zh": "论证顺序为 论断→前提→证据；缺前提或证据倒置要报告。"
+    },
+    {
+      "id": "E07",
+      "text_zh": "章节与声明字段按声明的学科模板齐备；缺失项显式标注而不补齐。"
+    },
+    {
+      "id": "E08",
+      "text_zh": "交付形态为可编辑文本：保留章节层级、图注编号与引用格式；正文不附 JSON、自评表或动作标签。"
+    },
+    {
+      "id": "E09",
+      "text_zh": "材料不足以支撑判断时按 A0–A3 分级弃权；弃权是计分输出，不是拒答。"
+    },
+    {
+      "id": "E10",
+      "text_zh": "严重度由公开 severity_matrix 推导，不允许自由设定。"
+    },
+    {
+      "id": "E11",
+      "text_zh": "每条判定必须带（字段 / 冒犯值 / 限值）三要素依据，使第二复核者可复现。"
+    },
+    {
+      "id": "E12",
+      "text_zh": "脚本恒 exit 0，无 --strict 开关，不因材料格式、缺失或冲突而停止交付。"
+    },
+    {
+      "id": "E13",
+      "text_zh": "材料口径冲突时按 source_priority_zh 取高者，并在正文与账本显式声明冲突。"
+    },
+    {
+      "id": "E14",
+      "text_zh": "资源哈希与包口径由 MANIFEST.txt 提供；不编造任何基准分数或官方案例结果。"
+    }
+  ],
+  "forbidden_gate_words": [
+    "--strict",
+    "fail-closed",
+    "fail_closed",
+    "sys.exit(1)",
+    "raise SystemExit(1)",
+    "refuse",
+    "reject_input"
+  ],
+  "delivery_form_rules_zh": [
+    "主交付物是可编辑的章节稿（Markdown 或纯文本），按声明的模板保留章节层级",
+    "图注与表注保留编号，正文引用保留原格式（顺序编码或著者-年份）",
+    "正文不附 JSON、来源表、自评表、动作标签或「已启用某 Skill」的声明",
+    "机器记录只写 /app/work/，结构化结果只写 /app/output/result.json"
+  ]
+}

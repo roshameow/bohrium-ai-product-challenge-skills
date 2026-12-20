@@ -1,0 +1,4 @@
+作者自编合成文献条目（EX01）。不是真实文献，DOI 为合成示例值。
+
+[1] Author A, Author B (2019). Cover crops and topsoil organic carbon: a review. Synthetic Journal of Soil Science, 12(3), 45-60. doi:10.0000/synth.2019.001
+[2] Author C (2021). Clay content and soil organic carbon dynamics. Synthetic Journal of Soil Research, 8(2), 101-114. doi:10.0000/synth.2021.002

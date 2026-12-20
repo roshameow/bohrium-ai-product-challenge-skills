@@ -1,0 +1,998 @@
+{
+  "schema": "claim-source-binding-ledger/v1",
+  "case_id": "EX02",
+  "skill": "claim-source-binding-drafting",
+  "policy_schema": "claim-source-binding-policy/v1",
+  "template": {
+    "id": "social_science",
+    "label_zh": "社会科学实证论文",
+    "required_sections": [
+      "abstract",
+      "introduction",
+      "literature",
+      "methods",
+      "results",
+      "discussion",
+      "conclusion",
+      "references"
+    ],
+    "required_declarations": [
+      "data_availability",
+      "ethics",
+      "conflict_of_interest"
+    ],
+    "critical_sections": [
+      "abstract",
+      "methods",
+      "results",
+      "discussion",
+      "conclusion"
+    ],
+    "present_sections": [
+      "abstract",
+      "literature",
+      "methods",
+      "results",
+      "limitations",
+      "references"
+    ],
+    "present_declarations": []
+  },
+  "output_contract": {
+    "case_id": "原样保留",
+    "deliverable": "可编辑的目标文稿（章节稿）",
+    "preserved_facts": "数字、单位、术语和来源不可凭空改变",
+    "evidence_map": "关键论断到来源定位的映射",
+    "change_log": "修改动作、原因、人工确认项和未解决问题"
+  },
+  "task": "根据给定的摘要、分组表与文献条目，撰写一篇横断面问卷研究的章节稿（中文，编辑目标 500–800 字）。材料只提供摘要与分组表，方法细节缺失：不得补写方法细节，须在方法节与结果中显式标注材料缺口。只用给定材料，不联网。",
+  "materials": [
+    {
+      "path": "materials/abstract.md",
+      "exists": true,
+      "bytes": 879,
+      "sha256": "3f35c36d89e7bcf19af92292c89c39ffe1abb1b8b22a3b695228a598bcd54fc0",
+      "extraction_quality": "native",
+      "role": "material"
+    },
+    {
+      "path": "materials/table.csv",
+      "exists": true,
+      "bytes": 74,
+      "sha256": "d72968f2ef2f6691033eacf5c5bd848b95b8453eb706fedc65a660ea57d3badc",
+      "extraction_quality": "native",
+      "role": "material"
+    },
+    {
+      "path": "materials/references.txt",
+      "exists": true,
+      "bytes": 261,
+      "sha256": "cdea720cf66ffb02058450717ad6526cf7c42df1e0d7f103ab824a9cccc8365a",
+      "extraction_quality": "native",
+      "role": "bibliography"
+    },
+    {
+      "path": "materials/methods.md",
+      "exists": false,
+      "bytes": 0,
+      "sha256": "",
+      "extraction_quality": "missing",
+      "role": "material"
+    }
+  ],
+  "items": [
+    {
+      "item_id": "M001",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": "primary_result",
+      "text": "摘要（EX02，作者自编合成材料）",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 1,
+        "key_path": "line 1",
+        "snippet": "摘要（EX02，作者自编合成材料）"
+      },
+      "numbers": [
+        {
+          "raw": "02",
+          "value": 2.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M002",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "background_attribution",
+      "status_source": "default",
+      "claim_role": null,
+      "text": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 3,
+        "key_path": "line 3",
+        "snippet": "> 作者自编合成材料，用于演示 Skill 形态与分级弃权；不是组织方案例。方法材料（materials/methods.md）被声明但未随包提供。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M003",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 5,
+        "key_path": "line 5",
+        "snippet": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。"
+      },
+      "numbers": [
+        {
+          "raw": "4",
+          "value": 4.0,
+          "unit": ""
+        },
+        {
+          "raw": "412",
+          "value": 412.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M004",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 6,
+        "key_path": "line 6",
+        "snippet": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+      },
+      "numbers": [
+        {
+          "raw": "7",
+          "value": 7.0,
+          "unit": ""
+        },
+        {
+          "raw": "62.4",
+          "value": 62.4,
+          "unit": "%"
+        },
+        {
+          "raw": "257",
+          "value": 257.0,
+          "unit": ""
+        },
+        {
+          "raw": "412",
+          "value": 412.0,
+          "unit": ""
+        }
+      ],
+      "units": [
+        "%"
+      ],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M005",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 7,
+        "key_path": "line 7",
+        "snippet": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。"
+      },
+      "numbers": [
+        {
+          "raw": "3.6",
+          "value": 3.6,
+          "unit": ""
+        },
+        {
+          "raw": "2.9",
+          "value": 2.9,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M006",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "design_boundary",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 8,
+        "key_path": "line 8",
+        "snippet": "设计边界：单城市、横断面设计，不能作因果推断（设计边界）。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "设计类型",
+          "随机化或盲法状态",
+          "站点与阶段",
+          "覆盖范围与验证层级"
+        ],
+        "forbidden": [
+          "省略边界",
+          "空泛的「设计严谨」",
+          "外推为普适结论"
+        ]
+      }
+    },
+    {
+      "item_id": "M007",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "figure_table"
+      ],
+      "status": "limitation",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 9,
+        "key_path": "line 9",
+        "snippet": "限制：问卷为自评量表，未做客观睡眠测量（真实限制）。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "限制类型",
+          "影响方向",
+          "受影响的结论范围"
+        ],
+        "forbidden": [
+          "新增材料未声明的限制",
+          "写成自我贬低或致歉"
+        ]
+      }
+    },
+    {
+      "item_id": "M008",
+      "role": "claim",
+      "roles": [
+        "claim"
+      ],
+      "status": "future_proposal",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "后续：拟开展纵向队列研究（未来建议）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 10,
+        "key_path": "line 10",
+        "snippet": "后续：拟开展纵向队列研究（未来建议）。"
+      },
+      "numbers": [],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "建议内容",
+          "阶段与条件",
+          "与本章结论的衔接"
+        ],
+        "forbidden": [
+          "写成已完成",
+          "写成已实施或已验证",
+          "写成本研究的结果"
+        ]
+      }
+    },
+    {
+      "item_id": "M009",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation"
+      ],
+      "status": "background_attribution",
+      "status_source": "explicit-marker",
+      "claim_role": null,
+      "text": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。",
+      "locator": {
+        "path": "materials/abstract.md",
+        "line": 11,
+        "key_path": "line 11",
+        "snippet": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。"
+      },
+      "numbers": [
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "row2",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "group=insufficient_sleep；n=257；mean_pressure=3.6",
+      "locator": {
+        "path": "materials/table.csv",
+        "line": 2,
+        "key_path": "row 2",
+        "snippet": "group=insufficient_sleep；n=257；mean_pressure=3.6"
+      },
+      "numbers": [
+        {
+          "raw": "257",
+          "value": 257.0,
+          "unit": ""
+        },
+        {
+          "raw": "3.6",
+          "value": 3.6,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "row3",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "group=sufficient_sleep；n=155；mean_pressure=2.9",
+      "locator": {
+        "path": "materials/table.csv",
+        "line": 3,
+        "key_path": "row 3",
+        "snippet": "group=sufficient_sleep；n=155；mean_pressure=2.9"
+      },
+      "numbers": [
+        {
+          "raw": "155",
+          "value": 155.0,
+          "unit": ""
+        },
+        {
+          "raw": "2.9",
+          "value": 2.9,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    },
+    {
+      "item_id": "M012",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number"
+      ],
+      "status": "background_attribution",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 1,
+        "key_path": "line 1",
+        "snippet": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。"
+      },
+      "numbers": [
+        {
+          "raw": "02",
+          "value": 2.0,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "引注标记",
+          "归属对象",
+          "文献条目字段"
+        ],
+        "forbidden": [
+          "把他人工作写成本研究结果",
+          "省略归属"
+        ]
+      }
+    },
+    {
+      "item_id": "M013",
+      "role": "claim",
+      "roles": [
+        "claim",
+        "number",
+        "citation"
+      ],
+      "status": "established_fact",
+      "status_source": "keyword",
+      "claim_role": null,
+      "text": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 3,
+        "key_path": "line 3",
+        "snippet": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth"
+      },
+      "numbers": [
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "2020",
+          "value": 2020.0,
+          "unit": ""
+        },
+        {
+          "raw": "5",
+          "value": 5.0,
+          "unit": ""
+        },
+        {
+          "raw": "1",
+          "value": 1.0,
+          "unit": ""
+        },
+        {
+          "raw": "12",
+          "value": 12.0,
+          "unit": ""
+        },
+        {
+          "raw": "-25",
+          "value": -25.0,
+          "unit": ""
+        },
+        {
+          "raw": "10.0000",
+          "value": 10.0,
+          "unit": ""
+        },
+        {
+          "raw": "2020.003",
+          "value": 2020.003,
+          "unit": ""
+        }
+      ],
+      "units": [],
+      "licence": {
+        "must_preserve": [
+          "数值",
+          "单位",
+          "区间",
+          "方向",
+          "比较基线",
+          "样本量"
+        ],
+        "forbidden": [
+          "削弱性限定",
+          "生造机制",
+          "把关联写成因果"
+        ]
+      }
+    }
+  ],
+  "citations": [
+    {
+      "marker": "[1]",
+      "marker_number": 1,
+      "authors_raw": "Author D",
+      "year": "2020",
+      "title": "Adolescent sleep duration and academic stress: a cross-sectional survey",
+      "journal": "Synthetic Journal of Youth Studies, 5(1), 12-25",
+      "doi": "10.0000/synth.2020.003",
+      "locator": {
+        "path": "materials/references.txt",
+        "line": 3,
+        "snippet": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sectional survey. Synthetic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth"
+      },
+      "extract_quality": "native"
+    }
+  ],
+  "numbers": [
+    {
+      "key": "2",
+      "raw": "02",
+      "value": 2.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "# 摘要（EX02，作者自编合成材料） > 作者自编合成材料，用于演示 Sk"
+    },
+    {
+      "key": "4",
+      "raw": "4",
+      "value": 4.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "hods.md）被声明但未随包提供。 - 调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事"
+    },
+    {
+      "key": "412",
+      "raw": "412",
+      "value": 412.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "）被声明但未随包提供。 - 调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。 - 主要结"
+    },
+    {
+      "key": "7",
+      "raw": "7",
+      "value": 7.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "横断面问卷调查（已确立事实）。 - 主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+    },
+    {
+      "key": "62.4 %",
+      "raw": "62.4",
+      "value": 62.4,
+      "unit": "%",
+      "source": "materials/abstract.md",
+      "context": "确立事实）。 - 主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。 - 分组差异：睡眠不足"
+    },
+    {
+      "key": "257",
+      "raw": "257",
+      "value": 257.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": " - 主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。 - 分组差异：睡眠不足组的自评学"
+    },
+    {
+      "key": "3.6",
+      "raw": "3.6",
+      "value": 3.6,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "已确立事实）。 - 分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。 - 设计边界：单城市、"
+    },
+    {
+      "key": "2.9",
+      "raw": "2.9",
+      "value": 2.9,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。 - 设计边界：单城市、横断面设计，不能作因"
+    },
+    {
+      "key": "1",
+      "raw": "1",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/abstract.md",
+      "context": "- 背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。 "
+    },
+    {
+      "key": "257",
+      "raw": "257",
+      "value": 257.0,
+      "unit": "",
+      "source": "materials/table.csv",
+      "context": "n_pressure insufficient_sleep,257,3.6 sufficient_sleep,155,2.9 "
+    },
+    {
+      "key": "3.6",
+      "raw": "3.6",
+      "value": 3.6,
+      "unit": "",
+      "source": "materials/table.csv",
+      "context": "essure insufficient_sleep,257,3.6 sufficient_sleep,155,2.9 "
+    },
+    {
+      "key": "155",
+      "raw": "155",
+      "value": 155.0,
+      "unit": "",
+      "source": "materials/table.csv",
+      "context": "leep,257,3.6 sufficient_sleep,155,2.9 "
+    },
+    {
+      "key": "2.9",
+      "raw": "2.9",
+      "value": 2.9,
+      "unit": "",
+      "source": "materials/table.csv",
+      "context": ",257,3.6 sufficient_sleep,155,2.9 "
+    },
+    {
+      "key": "2",
+      "raw": "02",
+      "value": 2.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "作者自编合成文献条目（EX02）。不是真实文献，DOI 为合成示例值。 [1] Auth"
+    },
+    {
+      "key": "1",
+      "raw": "1",
+      "value": 1.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "条目（EX02）。不是真实文献，DOI 为合成示例值。 [1] Author D (2020). Adolescent "
+    },
+    {
+      "key": "2020",
+      "raw": "2020",
+      "value": 2020.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "文献，DOI 为合成示例值。 [1] Author D (2020). Adolescent sleep duration a"
+    },
+    {
+      "key": "5",
+      "raw": "5",
+      "value": 5.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "tic Journal of Youth Studies, 5(1), 12-25. doi:10.0000/synth."
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "urnal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.00"
+    },
+    {
+      "key": "-25",
+      "raw": "-25",
+      "value": -25.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "nal of Youth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003 "
+    },
+    {
+      "key": "10",
+      "raw": "10.0000",
+      "value": 10.0,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "uth Studies, 5(1), 12-25. doi:10.0000/synth.2020.003 "
+    },
+    {
+      "key": "2020.003",
+      "raw": "2020.003",
+      "value": 2020.003,
+      "unit": "",
+      "source": "materials/references.txt",
+      "context": "(1), 12-25. doi:10.0000/synth.2020.003 "
+    },
+    {
+      "key": "2",
+      "raw": "02",
+      "value": 2.0,
+      "unit": "",
+      "source": "M001",
+      "context": "摘要（EX02，作者自编合成材料）"
+    },
+    {
+      "key": "4",
+      "raw": "4",
+      "value": 4.0,
+      "unit": "",
+      "source": "M003",
+      "context": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。"
+    },
+    {
+      "key": "412",
+      "raw": "412",
+      "value": 412.0,
+      "unit": "",
+      "source": "M003",
+      "context": "调查对象：某市 4 所中学的 412 名学生参与了本次横断面问卷调查（已确立事实）。"
+    },
+    {
+      "key": "7",
+      "raw": "7",
+      "value": 7.0,
+      "unit": "",
+      "source": "M004",
+      "context": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+    },
+    {
+      "key": "62.4 %",
+      "raw": "62.4",
+      "value": 62.4,
+      "unit": "%",
+      "source": "M004",
+      "context": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+    },
+    {
+      "key": "257",
+      "raw": "257",
+      "value": 257.0,
+      "unit": "",
+      "source": "M004",
+      "context": "主要结果：睡眠时长不足 7 小时的学生占 62.4%（257/412）（已确立事实）。"
+    },
+    {
+      "key": "3.6",
+      "raw": "3.6",
+      "value": 3.6,
+      "unit": "",
+      "source": "M005",
+      "context": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。"
+    },
+    {
+      "key": "2.9",
+      "raw": "2.9",
+      "value": 2.9,
+      "unit": "",
+      "source": "M005",
+      "context": "分组差异：睡眠不足组的自评学业压力均值 3.6，睡眠充足组 2.9（已确立事实）。"
+    },
+    {
+      "key": "1",
+      "raw": "1",
+      "value": 1.0,
+      "unit": "",
+      "source": "M009",
+      "context": "背景：已有研究报道青少年睡眠时长与学业压力相关（文献 [1]）（背景与归属）。"
+    },
+    {
+      "key": "155",
+      "raw": "155",
+      "value": 155.0,
+      "unit": "",
+      "source": "row3",
+      "context": "group=sufficient_sleep；n=155；mean_pressure=2.9"
+    },
+    {
+      "key": "2020",
+      "raw": "2020",
+      "value": 2020.0,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    },
+    {
+      "key": "5",
+      "raw": "5",
+      "value": 5.0,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    },
+    {
+      "key": "12",
+      "raw": "12",
+      "value": 12.0,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    },
+    {
+      "key": "-25",
+      "raw": "-25",
+      "value": -25.0,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    },
+    {
+      "key": "10",
+      "raw": "10.0000",
+      "value": 10.0,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    },
+    {
+      "key": "2020.003",
+      "raw": "2020.003",
+      "value": 2020.003,
+      "unit": "",
+      "source": "M013",
+      "context": "[1] Author D (2020). Adolescent sleep duration and academic stress: a cross-sect"
+    }
+  ],
+  "summary": {
+    "materials_declared": 4,
+    "materials_readable": 3,
+    "items": 13,
+    "citations": 1,
+    "numbers": 37,
+    "status_counts": {
+      "established_fact": 7,
+      "background_attribution": 3,
+      "design_boundary": 1,
+      "limitation": 1,
+      "future_proposal": 1
+    },
+    "role_counts": {
+      "claim": 13,
+      "number": 9,
+      "figure_table": 1,
+      "citation": 2
+    },
+    "required_roles": [
+      "claim",
+      "number",
+      "citation",
+      "figure_table",
+      "section_declaration"
+    ],
+    "coverage": {
+      "claim": 1.0,
+      "number": 1.0,
+      "citation": 1.0,
+      "figure_table": 1.0,
+      "section_declaration": 0.0
+    }
+  },
+  "draft_path": null,
+  "notes": [
+    "材料被声明但未提供：materials/methods.md（相关行按 A1_material_absent 弃权）"
+  ],
+  "advisory_note_zh": "本脚本是建议层：解析不出的条目交给人工阅读，绝不因此停止交付；退出码恒 0。"
+}
