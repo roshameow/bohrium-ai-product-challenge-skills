@@ -345,6 +345,67 @@ def screen_record(record: dict, terms: list[str]) -> dict:
             "note_zh": f"命中的主题词：{'、'.join(matched)}。"}
 
 
+def retrieval_audit(records, policy):
+    """Review order & bibliographic discrepancies; never change rubric grades."""
+    tiers = policy["selection"]["source_tiers"]
+    order = sorted((i for i, r in enumerate(records) if r["decision"] == "include"),
+                   key=lambda i: (-len(set(t.casefold() for t in records[i]["matched_terms"])), i))
+    groups, pending = {}, []
+    for i, row in enumerate(records):
+        doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "",
+                     row["doi"].strip().casefold())
+        key = doi if re.fullmatch(r"10\.\d{4,9}/\S+", doi) else f"row:{i}"
+        # The source row index disambiguates repeated local record IDs.
+        def observe(field, source, value):
+            if isinstance(value, bool) or not isinstance(value, (str, int)):
+                return
+            clean = " ".join(str(value).split()).casefold()
+            if clean in {"", "n/a", "unknown", "null", "未提供", "未知"}:
+                return
+            source = str(source or "unclassified")
+            entry = {"row": i, "source": source, "value": value,
+                     "tier": tiers.get(source, tiers["unclassified"])}
+            groups.setdefault((key, field), {})[(i, source, clean)] = entry
+
+        declared = row["raw"].get("conflict")
+        if declared is not None:
+            obj = declared if isinstance(declared, dict) else {}
+            field = str(obj.get("field") or "").strip()
+            values = obj.get("values")
+            if field and isinstance(values, list):
+                for item in values:
+                    if isinstance(item, dict):
+                        observe(field, item.get("source"), item.get("value"))
+            if not field or not isinstance(values, list) or len(values) < 2 or any(
+                    not isinstance(x, dict) or not x.get("source") or x.get("value") is None
+                    for x in values):
+                pending.append(i)
+        for field in ("title", "year", "journal"):
+            observe(field, row["source"], row[field])
+
+    clashes = []
+    for (key, field), indexed in groups.items():
+        if len({k[2] for k in indexed}) < 2:
+            continue
+        level = min(x["tier"] for x in indexed.values())
+        preferred = {k[2]: x["value"] for k, x in indexed.items() if x["tier"] == level}
+        tie = len(preferred) > 1
+        clashes.append({"identity": key, "field": field, "raw_by_source": list(indexed.values()),
+                        "resolved_value": None if tie else next(iter(preferred.values())),
+                        "manual_review": tie, "resolution_basis":
+                        f"最高优先来源层级 {level}：" + ("取值不一致，待复核" if tie else "取值一致或唯一")})
+    return {
+        "candidates": [{"rank": rank, "row": i, "record_id": records[i]["record_id"],
+                        "hits": len({t.casefold() for t in records[i]["matched_terms"]})}
+                       for rank, i in enumerate(order, 1)],
+        "order_basis": "按命中主题词去重数降序，同分沿用原序。仅供检索复核，不表示研究质量。",
+        "scope_note": ("给定材料没有题录；不代表不存在相关文献。" if not records else
+                       "本批题录无纳入项；参见各条筛选理由。" if not order else
+                       f"仅据本批材料纳入 {len(order)} 条。"),
+        "conflicts": clashes, "incomplete_declarations": pending,
+    }
+
+
 def build_selection(materials: list[dict], case: dict, policy: dict) -> dict:
     terms = term_set(case)
     records, queries, graph, omissions = [], [], [], []
@@ -365,7 +426,7 @@ def build_selection(materials: list[dict], case: dict, policy: dict) -> dict:
                     "year": record.get("year"),
                     "journal": str(record.get("journal") or ""),
                     "import_state": record.get("import_state", "not_supplied"),
-                    "raw": {k: record.get(k) for k in ("title", "doi", "year", "source", "abstract")
+                    "raw": {k: record.get(k) for k in ("title", "doi", "year", "source", "abstract", "conflict")
                             if k in record},
                     **screen,
                 })
@@ -420,6 +481,7 @@ def build_selection(materials: list[dict], case: dict, policy: dict) -> dict:
         "detail_zh": "本 Skill 不做实时联网覆盖，也不对全局新颖性/最新发表作断言；只对给定材料负责。",
     })
     return {
+        **retrieval_audit(records, policy),
         "topic_terms": terms,
         "records": records,
         "queries": queries,
@@ -742,6 +804,13 @@ def render_markdown(ledger: dict, policy: dict) -> str:
     for record in sel["records"]:
         lines.append(f"| {record['record_id']} | {record['source']} | {record['decision']} | "
                      f"{record['reason_code']} | {record['relevance_basis'][:60]} | {record['import_state']} |")
+    lines += ["", sel["scope_note"], sel["order_basis"],
+              "复核顺序：" + " → ".join(x["record_id"] for x in sel["candidates"])]
+    for issue in sel["conflicts"]:
+        lines.append(f"- {issue['identity']} / {issue['field']}：{issue['raw_by_source']}；"
+                     f"{issue['resolution_basis']}，建议值：{issue['resolved_value']}")
+    if sel["incomplete_declarations"]:
+        lines.append(f"- 声明不完整，请回查题录（从 0 起）：{sel['incomplete_declarations']}")
     lines += ["", f"计数对账：{sel['reconciled_counts']}", "", "### 遗漏与覆盖声明", ""]
     for omission in sel["omissions"]:
         lines.append(f"- `{omission['kind']}`：{omission['detail_zh']}")
@@ -771,7 +840,8 @@ def main(argv: list[str] | None = None) -> int:
         ledger = {"schema": "research-quality-appraisal-ledger/v1",
                   "case_id": case_path.stem, "status": "failed", "notes": [f"无法读取案例输入：{error}"],
                   "result": {"summary": "案例输入不可读，未产出评价。", "documents": [],
-                             "grades": {"corpus_grade": "insufficient_evidence"}, "appraisal": {}, "selection": {}},
+                             "grades": {"corpus_grade": "insufficient_evidence"}, "appraisal": {"abstain_total": 0},
+                             "selection": {"reconciled_counts": {}}},
                   "evidence": {}, "uncertainties": [], "changes": [], "documents": [], "appraisal": {"rows": []},
                   "contract_conformance": {"required_fields": [], "mapped_fields": [], "missing": []},
                   "policy": {"version": policy["version"], "sha256": policy_sha}}
@@ -784,7 +854,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.markdown:
         md = pathlib.Path(args.markdown)
         md.parent.mkdir(parents=True, exist_ok=True)
-        md.write_text(render_markdown(ledger, policy), encoding="utf-8")
+        md.write_text(ledger["notes"][0] if ledger["status"] == "failed" else render_markdown(ledger, policy), encoding="utf-8")
     if args.result:
         payload = map_contract(case if isinstance(case, dict) else {}, ledger)
         res = pathlib.Path(args.result)

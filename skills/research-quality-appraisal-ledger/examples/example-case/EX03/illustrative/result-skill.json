@@ -2777,6 +2777,24 @@
       "core_item_count": 16
     },
     "selection": {
+      "candidates": [
+        {
+          "rank": 1,
+          "row": 0,
+          "record_id": "R1",
+          "hits": 1
+        },
+        {
+          "rank": 2,
+          "row": 1,
+          "record_id": "R2",
+          "hits": 1
+        }
+      ],
+      "order_basis": "按命中主题词去重数降序，同分沿用原序。仅供检索复核，不表示研究质量。",
+      "scope_note": "仅据本批材料纳入 2 条。",
+      "conflicts": [],
+      "incomplete_declarations": [],
       "topic_terms": [
         "夜间血压变异性",
         "强化降压",
