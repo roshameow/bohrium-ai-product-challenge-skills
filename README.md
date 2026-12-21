@@ -88,3 +88,5 @@ The same package format, one directory per work:
 | Paper to academic deck ledger | [`ppt-c7b80f0d`](https://play.bohrium.com/challenge/ppt-c7b80f0d/guide) | [`skills/paper-to-academic-deck-ledger`](skills/paper-to-academic-deck-ledger) |
 | Federation evidence ledger | [`challenge-5c918ff0`](https://play.bohrium.com/challenge/challenge-5c918ff0/guide) | [`skills/federation-evidence-ledger`](skills/federation-evidence-ledger) |
 | Multi-step scientific data analysis | [`agent-6aefb2fd`](https://play.bohrium.com/challenge/agent-6aefb2fd/guide) | [`skills/scientific-multistep-data-analysis`](skills/scientific-multistep-data-analysis) |
+| Editable academic deck compiler | [`ppt-6ad93034`](https://play.bohrium.com/challenge/ppt-6ad93034/guide) | [`skills/editable-academic-deck-compiler`](skills/editable-academic-deck-compiler) |
+| Standards-compliant artwork export and file validation | [`challenge-aa714625`](https://play.bohrium.com/challenge/challenge-aa714625/guide) | [`skills/standards-compliant-artwork-export`](skills/standards-compliant-artwork-export) |
