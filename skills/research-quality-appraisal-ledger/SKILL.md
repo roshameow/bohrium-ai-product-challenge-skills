@@ -278,19 +278,6 @@ case's `output_contract`:
 - a partial result must identify its limits: 部分结果必须说明其限制（哪些材料/字段/环节未完成、影响是什么、
   下一步需要什么证据）。
 
-## 题录复核（不参与研究质量评级）
-
-先看 `result.selection.scope_note`：无题录、筛选后无纳入、未联网检索是不同状态。
-`candidates` 只排已纳入项，按不区分大小写的不同命中词数降序、同分沿原序，
-`row` 是 records 的零起下标；请按条目证据评质量，不要拿检索次序代替等级。
-
-`conflicts` 汇总同 DOI 的题名、年份和期刊分歧，兼收单条声明的
-`conflict: {field, values: [{source, value}, ...]}`。忽略 DOI 链接前缀、大小写，
-不凭相似题名合并；忽略缺值，空白与大小写差异不作冲突。按 policy.selection.source_tiers
-取数值最小的来源，同级异值留空并标 manual_review。回查 raw_by_source 和原题录，
-不要覆盖原文。incomplete_declarations 给出需检查声明结构的行号。示例 EX01 的 R6
-是两库年份分歧，并非两篇研究结论矛盾。
-
 ## Second reviewer (人工复核入口)
 
 ```bash

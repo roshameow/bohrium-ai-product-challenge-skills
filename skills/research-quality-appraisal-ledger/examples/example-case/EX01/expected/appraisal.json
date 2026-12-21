@@ -4880,64 +4880,6 @@
       "core_item_count": 16
     },
     "selection": {
-      "candidates": [
-        {
-          "rank": 1,
-          "row": 0,
-          "record_id": "R1",
-          "hits": 3
-        },
-        {
-          "rank": 2,
-          "row": 1,
-          "record_id": "R2",
-          "hits": 2
-        },
-        {
-          "rank": 3,
-          "row": 2,
-          "record_id": "R3",
-          "hits": 2
-        },
-        {
-          "rank": 4,
-          "row": 5,
-          "record_id": "R6",
-          "hits": 2
-        },
-        {
-          "rank": 5,
-          "row": 6,
-          "record_id": "R7",
-          "hits": 2
-        }
-      ],
-      "order_basis": "按命中主题词去重数降序，同分沿用原序。仅供检索复核，不表示研究质量。",
-      "scope_note": "仅据本批材料纳入 5 条。",
-      "conflicts": [
-        {
-          "identity": "10.0000/synth.sleep.0004",
-          "field": "year",
-          "raw_by_source": [
-            {
-              "row": 5,
-              "source": "crossref",
-              "value": 2020,
-              "tier": 2
-            },
-            {
-              "row": 5,
-              "source": "europepmc",
-              "value": 2019,
-              "tier": 3
-            }
-          ],
-          "resolved_value": 2020,
-          "manual_review": false,
-          "resolution_basis": "最高优先来源层级 2：取值一致或唯一"
-        }
-      ],
-      "incomplete_declarations": [],
       "topic_terms": [
         "睡眠时长",
         "认知功能",
@@ -5086,21 +5028,7 @@
             "doi": "10.0000/synth.sleep.0004",
             "year": 2020,
             "source": "crossref",
-            "abstract": "Prevalence study of short sleep duration among community-dwelling older adults; cognitive function was a secondary outcome.",
-            "conflict": {
-              "field": "year",
-              "values": [
-                {
-                  "source": "crossref",
-                  "value": 2020
-                },
-                {
-                  "source": "europepmc",
-                  "value": 2019
-                }
-              ],
-              "note": "两个注册库给出的出版年不一致；保留两组原始值，按 source_tier 取 crossref（tier 2）为准。"
-            }
+            "abstract": "Prevalence study of short sleep duration among community-dwelling older adults; cognitive function was a secondary outcome."
           },
           "decision": "include",
           "reason_code": "topic_match",
