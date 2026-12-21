@@ -1,0 +1,157 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "attempts": [
+  {
+   "attempted": false,
+   "reason": "no LibreOffice/soffice on PATH: Human-readable Office render fidelity was NOT exercised on this host",
+   "status": "not_exercised",
+   "step": "office_engine"
+  },
+  {
+   "attempts": [
+    {
+     "backend": "poppler_pdftoppm",
+     "reason": "pdftoppm not on PATH",
+     "status": "not_installed"
+    },
+    {
+     "backend": "macos_coregraphics",
+     "command": "CGPDFDocument -> CGBitmapContext -> CGImageDestination",
+     "dpi": 90,
+     "exit_code": 0,
+     "pages": 9
+    }
+   ],
+   "backend": "macos_coregraphics",
+   "dpi": 90,
+   "images": [
+    "/tmp/ea-o/previews/slide-01.png",
+    "/tmp/ea-o/previews/slide-02.png",
+    "/tmp/ea-o/previews/slide-03.png",
+    "/tmp/ea-o/previews/slide-04.png",
+    "/tmp/ea-o/previews/slide-05.png",
+    "/tmp/ea-o/previews/slide-06.png",
+    "/tmp/ea-o/previews/slide-07.png",
+    "/tmp/ea-o/previews/slide-08.png",
+    "/tmp/ea-o/previews/slide-09.png"
+   ],
+   "ok": true,
+   "step": "pdf_rasterise"
+  }
+ ],
+ "contact_sheet": {
+  "columns": 3,
+  "height_px": 858,
+  "ok": true,
+  "pages": 9,
+  "path": "/tmp/ea-o/contact-sheet.png",
+  "width_px": 1488
+ },
+ "export_artifact": {
+  "backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+  "backend_note_zh": "本机没有 LibreOffice/PowerPoint：PDF 由随包 PDF 写出器读取真实 presentation.pptx 生成，属真实导出件，但不是 Office 引擎渲染；保真度限制已声明。",
+  "font_substitution": [
+   {
+    "from": "Calibri Light",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "major_latin",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "Calibri",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "minor_latin",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "等线 Light",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "major_ea",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "等线",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "minor_ea",
+    "to": "Helvetica / STSong-Light (CID)"
+   }
+  ],
+  "glyph_note_zh": "拉丁文用 base-14 Helvetica；中文用预定义 CID 字体 STSong-Light (UniGB-UCS2-H)，是否落到字形取决于查看器的字体替换；逐页预览另有字体来源记录。",
+  "office_engine_exercised": false,
+  "page_count": 9,
+  "pdf_bytes": 9830,
+  "pdf_path": "/tmp/ea-o/presentation.pdf",
+  "pdf_sha256": "821ecd114231f4eeefb2e4c83b48c0bb791e2c562fe3c6962b770ccb8a1e9c91",
+  "rendered_from": "presentation.pptx",
+  "used_images": 0
+ },
+ "font_substitution": [
+  {
+   "from": "Calibri Light",
+   "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+   "slot": "major_latin",
+   "to": "Helvetica / STSong-Light (CID)"
+  },
+  {
+   "from": "Calibri",
+   "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+   "slot": "minor_latin",
+   "to": "Helvetica / STSong-Light (CID)"
+  },
+  {
+   "from": "等线 Light",
+   "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+   "slot": "major_ea",
+   "to": "Helvetica / STSong-Light (CID)"
+  },
+  {
+   "from": "等线",
+   "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+   "slot": "minor_ea",
+   "to": "Helvetica / STSong-Light (CID)"
+  }
+ ],
+ "font_substitution_findings": [],
+ "honesty_zh": "失败的后端记录为 not_exercised 并写明原因；没有真实渲染就不写 PDF/PNG，也不以退出码代替渲染成功（规则 A14）。",
+ "not_exercised": [
+  {
+   "capability": "office_engine_render",
+   "declared_in": "SKILL.md 限制一节",
+   "reason": "no LibreOffice/soffice on PATH: Human-readable Office render fidelity was NOT exercised on this host"
+  }
+ ],
+ "notes_pages": 9,
+ "page_count": 9,
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "pptx": {
+  "bytes": 34006,
+  "path": "presentation.pptx",
+  "sha256": "5a34df4a1b9bdd2d692156fc6c5d38715de20d2531f725c29e256af96f578daf"
+ },
+ "previews": {
+  "backend": "macos_coregraphics",
+  "count": 9,
+  "dir": "previews",
+  "font_sources": null,
+  "glyph_fidelity": "PDF rasterised (CJK substitution viewer-dependent)",
+  "images": [
+   "/tmp/ea-o/previews/slide-01.png",
+   "/tmp/ea-o/previews/slide-02.png",
+   "/tmp/ea-o/previews/slide-03.png",
+   "/tmp/ea-o/previews/slide-04.png",
+   "/tmp/ea-o/previews/slide-05.png",
+   "/tmp/ea-o/previews/slide-06.png",
+   "/tmp/ea-o/previews/slide-07.png",
+   "/tmp/ea-o/previews/slide-08.png",
+   "/tmp/ea-o/previews/slide-09.png"
+  ],
+  "ink_ratio_note_zh": "抽样统计（默认每隔 2 行/2 列取样），用于字体替换检测",
+  "ink_ratios": {
+   "slide-01.png": 0.007002,
+   "slide-02.png": 0.012249,
+   "slide-03.png": 0.012194,
+   "slide-04.png": 0.015365
+  }
+ },
+ "schema": "editable-academic-deck-render-manifest/v1"
+}

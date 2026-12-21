@@ -1,0 +1,309 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "by_check": {
+  "D01": 2,
+  "D03": 1,
+  "D04": 1,
+  "D05": 1,
+  "D07": 3,
+  "D09": 1,
+  "D12": 1,
+  "D15": 2
+ },
+ "checks_run": 12,
+ "claims_scanned": 29,
+ "conflicts": [
+  {
+   "binds_to": "C2",
+   "check_id": "D01",
+   "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）",
+   "delta": 5.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.55,
+   "limit_key": "pct_tolerance_pp",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "百分比三数一致 k/n/pct",
+   "observed": "7/20 (30.0%",
+   "recomputed": 35.0,
+   "scope": "material_source",
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D03",
+   "context": "20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）。 糖化指标 6.5% 与 46 mmol/",
+   "derived_finding_type": "value_mismatch",
+   "lang": "en",
+   "limit": 0.5,
+   "limit_key": "pp_vs_pct_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "百分点 vs 百分比变化不混用",
+   "note_zh": "原文以百分点差值 6.0 表达相对变化；相对变化应为 50.0000%（D03）",
+   "observed": "From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）",
+   "recomputed": {
+    "percentage_points": 6.0,
+    "relative_percent": 50.0
+   },
+   "scope": "material_source",
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D04",
+   "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30",
+   "delta": 3.4,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.5,
+   "limit_key": "round_drift_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "印出值 vs 由原始数字复算的舍入漂移",
+   "observed": "18.4% (约 15%)",
+   "recomputed": 18.4,
+   "scope": "material_source",
+   "tolerance": 1.05,
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D12",
+   "context": "(约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示",
+   "delta": 5.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.0,
+   "limit_key": "n_flow_abs_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "分组人数之和 = 报告总 N（整数零容差）",
+   "observed": {
+    "reported_total": 100.0,
+    "subgroup_values": [
+     40.0,
+     35.0,
+     30.0
+    ]
+   },
+   "recomputed": 105.0,
+   "scope": "material_source",
+   "verdict": "conflict"
+  }
+ ],
+ "limits_note_zh": "它不判断数字在科学上是否正确，只检查同一材料内的自洽性与换算；无法解析或绑定不唯一的写法只会弃权，不会被误判为冲突。",
+ "note_zh": "只有能解析的数字才判 conflict；解析失败一律 unverifiable 并弃权（规则 A07）。每条都带 observed / recomputed / limit_key / limit / locator / context。",
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "results": [
+  {
+   "binds_to": "C8",
+   "check_id": "D07",
+   "context": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min",
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.1,
+   "limit_key": "unit_pair_rel_tolerance",
+   "locator": "material.md#§方法¶4",
+   "name_zh": "同一量双单位换算一致",
+   "observed": "126 mg/dL (7.0 mmol/L)",
+   "reason": "unit pair mg/dL<->mmol/L is ambiguous without an analyte name; abstaining instead of guessing (rule A07)",
+   "recomputed": null,
+   "scope": "material_source",
+   "verdict": "unverifiable"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D07",
+   "context": "估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。",
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.1,
+   "limit_key": "unit_pair_rel_tolerance",
+   "locator": "material.md#§方法¶4",
+   "name_zh": "同一量双单位换算一致",
+   "observed": "2.5 h (150 min)",
+   "pair": "time_h_min",
+   "recomputed": 150.0,
+   "rel": 0.0,
+   "scope": "material_source",
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D15",
+   "context": "估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。",
+   "derived_finding_type": "value_mismatch",
+   "factor": 60.0,
+   "limit": 0.1,
+   "limit_key": "unit_pair_rel_tolerance",
+   "locator": "material.md#§方法¶4",
+   "name_zh": "时间/规模单位换算一致（h/min/s, km/m）",
+   "observed": "2.5 h (150 min",
+   "recomputed": 150.0,
+   "rel": 0.0,
+   "scope": "material_source",
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D01",
+   "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）",
+   "delta": 5.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.55,
+   "limit_key": "pct_tolerance_pp",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "百分比三数一致 k/n/pct",
+   "observed": "7/20 (30.0%",
+   "recomputed": 35.0,
+   "scope": "material_source",
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D01",
+   "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%",
+   "delta": 0.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.55,
+   "limit_key": "pct_tolerance_pp",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "百分比三数一致 k/n/pct",
+   "observed": "14/20 (70.0%",
+   "recomputed": 70.0,
+   "scope": "material_source",
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D03",
+   "context": "20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）。 糖化指标 6.5% 与 46 mmol/",
+   "derived_finding_type": "value_mismatch",
+   "lang": "en",
+   "limit": 0.5,
+   "limit_key": "pp_vs_pct_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "百分点 vs 百分比变化不混用",
+   "note_zh": "原文以百分点差值 6.0 表达相对变化；相对变化应为 50.0000%（D03）",
+   "observed": "From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）",
+   "recomputed": {
+    "percentage_points": 6.0,
+    "relative_percent": 50.0
+   },
+   "scope": "material_source",
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D04",
+   "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30",
+   "delta": 3.4,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.5,
+   "limit_key": "round_drift_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "印出值 vs 由原始数字复算的舍入漂移",
+   "observed": "18.4% (约 15%)",
+   "recomputed": 18.4,
+   "scope": "material_source",
+   "tolerance": 1.05,
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D05",
+   "context": "se in the reported rate（原文如此，供数值复算演示）。 糖化指标 6.5% 与 46 mmol/mol 为两套单位（此处为演示单位对）。 重复实验的估计值为 18.0 (95% CI: 4.1 - 31.9)，区间关于点估计对称。",
+   "delta": 0.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.0,
+   "limit_key": "ci_symmetry_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "置信区间关于点估计对称",
+   "observed": "18.0 (95% CI: 4.1 - 31.9",
+   "recomputed": {
+    "lower_gap": 13.9,
+    "upper_gap": 13.9
+   },
+   "scope": "material_source",
+   "tolerance": 0.15,
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C2",
+   "check_id": "D12",
+   "context": "(约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示",
+   "delta": 5.0,
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.0,
+   "limit_key": "n_flow_abs_tolerance",
+   "locator": "material.md#§结果¶5",
+   "name_zh": "分组人数之和 = 报告总 N（整数零容差）",
+   "observed": {
+    "reported_total": 100.0,
+    "subgroup_values": [
+     40.0,
+     35.0,
+     30.0
+    ]
+   },
+   "recomputed": 105.0,
+   "scope": "material_source",
+   "verdict": "conflict"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D07",
+   "context": "3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。 我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.1,
+   "limit_key": "unit_pair_rel_tolerance",
+   "locator": "page:4",
+   "name_zh": "同一量双单位换算一致",
+   "observed": "2.5 h (150 min)",
+   "pair": "time_h_min",
+   "recomputed": 150.0,
+   "rel": 0.0,
+   "scope": "page",
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C8",
+   "check_id": "D15",
+   "context": "3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。 我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+   "derived_finding_type": "value_mismatch",
+   "factor": 60.0,
+   "limit": 0.1,
+   "limit_key": "unit_pair_rel_tolerance",
+   "locator": "page:4",
+   "name_zh": "时间/规模单位换算一致（h/min/s, km/m）",
+   "observed": "2.5 h (150 min",
+   "recomputed": 150.0,
+   "rel": 0.0,
+   "scope": "page",
+   "verdict": "consistent"
+  },
+  {
+   "binds_to": "C7",
+   "check_id": "D09",
+   "derived_finding_type": "value_mismatch",
+   "limit": 0.05,
+   "limit_key": "chart_claim_rel_tolerance",
+   "name_zh": "图表缓存数据 = 页面主张数值（数据绑定）",
+   "observed": {
+    "chart_values": [
+     7.0,
+     14.0,
+     9.0,
+     20.0,
+     20.0,
+     10.0
+    ],
+    "claim_numbers": []
+   },
+   "page": 6,
+   "reason": "claim carries no number to bind, or the chart has no cached data",
+   "recomputed": null,
+   "scope": "material_source",
+   "verdict": "unverifiable"
+  }
+ ],
+ "schema": "editable-academic-deck-numeric-audit/v1",
+ "totals": {
+  "conflict": 4,
+  "consistent": 6,
+  "unverifiable": 2
+ }
+}

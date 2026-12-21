@@ -1,0 +1,632 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "audience": "导师与课题组组会",
+ "deck_id": "EX01",
+ "draft": true,
+ "duration_seconds": 600,
+ "language": "zh-CN",
+ "mode": "generate",
+ "omissions": [
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0001"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0003"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0004"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0005"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0007"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0009"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0010"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0012"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0015"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0017"
+  },
+  {
+   "reason": "not selected by the deterministic draft; available for the agent to promote",
+   "unit_id": "SU0019"
+  }
+ ],
+ "slide_count": 9,
+ "slides": [
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "text": "Synthetic EX01 case"
+    }
+   ],
+   "claim": "Synthetic EX01 case",
+   "claim_kind": "interpretation",
+   "evidence_checks": [
+    {
+     "id": "S0",
+     "locator": "material.md#§AUTHOR-AUTHORED SYNTHETIC RESEARCH MATERIAL (自编合¶1",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 2
+    }
+   ],
+   "figure_refs": [],
+   "index": 1,
+   "role": "title",
+   "slide_type": "title",
+   "sources": [
+    {
+     "id": "S0",
+     "kind": "reported_fact",
+     "locator": "material.md#§AUTHOR-AUTHORED SYNTHETIC RESEARCH MATERIAL (自编合¶1",
+     "quote": "> 本文件是作者自编的**合成科研材料**，用于演示本 Skill 的接口与输出形态。",
+     "quote_check": "verified",
+     "tier": 2,
+     "unit_id": "SU0002"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "标题取自材料中最早的小节标题。",
+    "emphasis": "",
+    "explain": "报告主题与范围。",
+    "transition": "先说明为什么这个问题重要。"
+   },
+   "time_seconds": 67,
+   "title": "Synthetic EX01 case"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "text": "研究问题与动机"
+    },
+    {
+     "level": 0,
+     "text": "方法与数据"
+    },
+    {
+     "level": 0,
+     "text": "关键结果"
+    },
+    {
+     "level": 0,
+     "text": "限制与不确定性"
+    },
+    {
+     "level": 0,
+     "text": "结论"
+    }
+   ],
+   "claim": "汇报路线：问题 → 方法 → 结果 → 限制 → 结论",
+   "claim_kind": "interpretation",
+   "evidence_checks": [],
+   "figure_refs": [],
+   "index": 2,
+   "role": "agenda",
+   "slide_type": "agenda",
+   "sources": [],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "给出讲解顺序，便于听众跟上。",
+    "transition": "从研究问题开始。"
+   },
+   "time_seconds": 67,
+   "title": "Synthetic EX01 case"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0006"
+     ],
+     "text": "常驻标样能缓解该问题， 但会占用样品通道。已有综述指出缺少可复算的离线校正流程。"
+    }
+   ],
+   "claim": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S3.1",
+     "locator": "material.md#§背景¶3",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 2
+    }
+   ],
+   "figure_refs": [],
+   "index": 3,
+   "role": "background",
+   "slide_type": "background",
+   "sources": [
+    {
+     "id": "S3.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§背景¶3",
+     "quote": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+     "quote_check": "verified",
+     "tier": 2,
+     "unit_id": "SU0006"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+    "transition": "进入下一页。"
+   },
+   "time_seconds": 67,
+   "title": "背景"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0008"
+     ],
+     "text": "记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。"
+    }
+   ],
+   "claim": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S4.1",
+     "locator": "material.md#§方法¶4",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 2
+    }
+   ],
+   "figure_refs": [],
+   "index": 4,
+   "role": "methods",
+   "slide_type": "methods",
+   "sources": [
+    {
+     "id": "S4.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§方法¶4",
+     "quote": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+     "quote_check": "verified",
+     "tier": 2,
+     "unit_id": "SU0008"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+    "transition": "进入下一页。"
+   },
+   "time_seconds": 67,
+   "title": "方法"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0016"
+     ],
+     "text": "(%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。"
+    }
+   ],
+   "claim": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S5.1",
+     "locator": "material.md#§结果¶11",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    }
+   ],
+   "figure_bindings": [
+    {
+     "editability_kept": false,
+     "kind": "unknown",
+     "migration_state": "labelled_gap",
+     "object_id": "Figure 2",
+     "source": "none",
+     "source_locator": "material.md#§结果¶11"
+    }
+   ],
+   "figure_refs": [
+    {
+     "caption": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+     "kind": "unknown",
+     "locator": "material.md#§结果¶11",
+     "migration_state": "labelled_gap",
+     "object_id": "Figure 2",
+     "object_kind_recorded": "unknown"
+    }
+   ],
+   "index": 5,
+   "role": "results_figure",
+   "slide_type": "results_figure",
+   "sources": [
+    {
+     "id": "S5.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶11",
+     "quote": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0016"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例*",
+    "transition": "下一页把数据换成表格/图表以便核对。"
+   },
+   "time_seconds": 67,
+   "title": "结果"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0011"
+     ],
+     "text": "各漂移模型在三个数据集上的通过率"
+    },
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0013"
+     ],
+     "text": "| 20 | 35.0 |"
+    },
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0014"
+     ],
+     "text": "14 | 20 | 70.0 |"
+    }
+   ],
+   "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S6.1",
+     "locator": "material.md#§结果¶6",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    },
+    {
+     "id": "S6.2",
+     "locator": "material.md#§结果¶8",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    },
+    {
+     "id": "S6.3",
+     "locator": "material.md#§结果¶9",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    }
+   ],
+   "figure_refs": [],
+   "index": 6,
+   "role": "results_table",
+   "slide_type": "results_table",
+   "sources": [
+    {
+     "id": "S6.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶6",
+     "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0011"
+    },
+    {
+     "id": "S6.2",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶8",
+     "quote": "| linear | 7 | 20 | 35.0 |",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0013"
+    },
+    {
+     "id": "S6.3",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶9",
+     "quote": "| quadratic | 14 | 20 | 70.0 |",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0014"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：Table 1. 各漂移模型在三个数据集上的通过率",
+    "transition": "进入下一页。"
+   },
+   "time_seconds": 67,
+   "title": "结果"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0013"
+     ],
+     "text": "| linear | 7 | 20 | 35.0 |"
+    },
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0014"
+     ],
+     "text": "| quadratic | 14 | 20 | 70.0 |"
+    }
+   ],
+   "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S7.1",
+     "locator": "material.md#§结果¶6",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    },
+    {
+     "id": "S7.2",
+     "locator": "material.md#§结果¶8",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    },
+    {
+     "id": "S7.3",
+     "locator": "material.md#§结果¶9",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 1
+    }
+   ],
+   "figure_bindings": [
+    {
+     "editability_kept": true,
+     "kind": "measured_data",
+     "migration_state": "editable_chart",
+     "object_id": "Table 1",
+     "source": "material_table",
+     "source_locator": "SU0012"
+    }
+   ],
+   "figure_refs": [
+    {
+     "caption": "Table 1. 各漂移模型在三个数据集上的通过率",
+     "kind": "measured_data",
+     "locator": "material.md#§结果¶6",
+     "migration_state": "editable_chart",
+     "object_id": "Figure (unlabelled)",
+     "object_kind_recorded": "measured_data"
+    }
+   ],
+   "index": 7,
+   "role": "results_chart",
+   "slide_type": "results_chart",
+   "sources": [
+    {
+     "id": "S7.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶6",
+     "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0011"
+    },
+    {
+     "id": "S7.2",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶8",
+     "quote": "| linear | 7 | 20 | 35.0 |",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0013"
+    },
+    {
+     "id": "S7.3",
+     "kind": "reported_fact",
+     "locator": "material.md#§结果¶9",
+     "quote": "| quadratic | 14 | 20 | 70.0 |",
+     "quote_check": "verified",
+     "tier": 1,
+     "unit_id": "SU0014"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "把同一批读数画成可编辑图表，方便听众看出差异。",
+    "transition": "下一页核对限制与不确定性。"
+   },
+   "time_seconds": 67,
+   "title": "数据图：Table 1. 各漂移模型在三个数据集上的通过率"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0018"
+     ],
+     "text": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。"
+    }
+   ],
+   "claim": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S8.1",
+     "locator": "material.md#§限制¶12",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 2
+    }
+   ],
+   "figure_refs": [],
+   "index": 8,
+   "role": "limitations",
+   "slide_type": "limitations",
+   "sources": [
+    {
+     "id": "S8.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§限制¶12",
+     "quote": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+     "quote_check": "verified",
+     "tier": 2,
+     "unit_id": "SU0018"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+    "transition": "进入下一页。"
+   },
+   "time_seconds": 67,
+   "title": "限制"
+  },
+  {
+   "autofilled": false,
+   "bullets": [
+    {
+     "level": 0,
+     "source_refs": [
+      "SU0020"
+     ],
+     "text": "4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。"
+    }
+   ],
+   "claim": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+   "claim_kind": "reported_fact",
+   "evidence_checks": [
+    {
+     "id": "S9.1",
+     "locator": "material.md#§结论¶13",
+     "quote_check": "verified",
+     "reason": "verbatim slice found at the cited scope",
+     "tier": 2
+    }
+   ],
+   "figure_refs": [],
+   "index": 9,
+   "role": "conclusion",
+   "slide_type": "conclusion",
+   "sources": [
+    {
+     "id": "S9.1",
+     "kind": "reported_fact",
+     "locator": "material.md#§结论¶13",
+     "quote": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+     "quote_check": "verified",
+     "tier": 2,
+     "unit_id": "SU0020"
+    }
+   ],
+   "speaker_notes": {
+    "caveat": "",
+    "emphasis": "",
+    "explain": "本页只讲一条主张：在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性",
+    "transition": "进入下一页。"
+   },
+   "time_seconds": 67,
+   "title": "结论"
+  }
+ ],
+ "validation": {
+  "issue_count": 0,
+  "issue_fields": [],
+  "issues": [],
+  "notes": [
+   {
+    "chars": 38,
+    "page": 1
+   },
+   {
+    "chars": 23,
+    "page": 2
+   },
+   {
+    "chars": 47,
+    "page": 3
+   },
+   {
+    "chars": 55,
+    "page": 4
+   },
+   {
+    "chars": 88,
+    "page": 5
+   },
+   {
+    "chars": 41,
+    "page": 6
+   },
+   {
+    "chars": 37,
+    "page": 7
+   },
+   {
+    "chars": 55,
+    "page": 8
+   },
+   {
+    "chars": 76,
+    "page": 9
+   }
+  ],
+  "slide_count": 9,
+  "total_time_seconds": 603
+ }
+}

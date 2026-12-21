@@ -1,0 +1,306 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "independence": {
+  "ignores_plan_cache": true,
+  "recomputed_from": "/tmp/ea-work/material-index.json"
+ },
+ "met_tier_max": 2,
+ "note_zh": "切片复检在引用范围内进行；misplaced/not_found/层级过低一律封顶为待复核，编造的片段无法通过（规则 A04/A05）。",
+ "pages": [
+  {
+   "claim": "Synthetic EX01 case",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 1,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 2,
+     "computed_tier": 2,
+     "found_anywhere": true,
+     "id": "S0",
+     "independent": true,
+     "locator": "material.md#§AUTHOR-AUTHORED SYNTHETIC RESEARCH MATERIAL (自编合¶1",
+     "quote": "> 本文件是作者自编的**合成科研材料**，用于演示本 Skill 的接口与输出形态。",
+     "quote_chars": 43,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "body_sentence",
+     "tier_ok": true,
+     "unit_id": "SU0002"
+    }
+   ],
+   "role": "title",
+   "slide_type": "title"
+  },
+  {
+   "claim": "汇报路线：问题 → 方法 → 结果 → 限制 → 结论",
+   "locator_kinds": [],
+   "page": 2,
+   "page_state": "no_locator",
+   "references": [],
+   "role": "agenda",
+   "slide_type": "agenda"
+  },
+  {
+   "claim": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 3,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 2,
+     "computed_tier": 2,
+     "found_anywhere": true,
+     "id": "S3.1",
+     "independent": true,
+     "locator": "material.md#§背景¶3",
+     "quote": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+     "quote_chars": 31,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "body_sentence",
+     "tier_ok": true,
+     "unit_id": "SU0006"
+    }
+   ],
+   "role": "background",
+   "slide_type": "background"
+  },
+  {
+   "claim": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 4,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 2,
+     "computed_tier": 2,
+     "found_anywhere": true,
+     "id": "S4.1",
+     "independent": true,
+     "locator": "material.md#§方法¶4",
+     "quote": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+     "quote_chars": 39,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "body_sentence",
+     "tier_ok": true,
+     "unit_id": "SU0008"
+    }
+   ],
+   "role": "methods",
+   "slide_type": "methods"
+  },
+  {
+   "claim": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 5,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S5.1",
+     "independent": true,
+     "locator": "material.md#§结果¶11",
+     "quote": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+     "quote_chars": 90,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0016"
+    }
+   ],
+   "role": "results_figure",
+   "slide_type": "results_figure"
+  },
+  {
+   "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 6,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S6.1",
+     "independent": true,
+     "locator": "material.md#§结果¶6",
+     "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+     "quote_chars": 25,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0011"
+    },
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S6.2",
+     "independent": true,
+     "locator": "material.md#§结果¶8",
+     "quote": "| linear | 7 | 20 | 35.0 |",
+     "quote_chars": 26,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0013"
+    },
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S6.3",
+     "independent": true,
+     "locator": "material.md#§结果¶9",
+     "quote": "| quadratic | 14 | 20 | 70.0 |",
+     "quote_chars": 30,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0014"
+    }
+   ],
+   "role": "results_table",
+   "slide_type": "results_table"
+  },
+  {
+   "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 7,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S7.1",
+     "independent": true,
+     "locator": "material.md#§结果¶6",
+     "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+     "quote_chars": 25,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0011"
+    },
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S7.2",
+     "independent": true,
+     "locator": "material.md#§结果¶8",
+     "quote": "| linear | 7 | 20 | 35.0 |",
+     "quote_chars": 26,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0013"
+    },
+    {
+     "claimed_tier": 1,
+     "computed_tier": 1,
+     "found_anywhere": true,
+     "id": "S7.3",
+     "independent": true,
+     "locator": "material.md#§结果¶9",
+     "quote": "| quadratic | 14 | 20 | 70.0 |",
+     "quote_chars": 30,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "table_figure_appendix",
+     "tier_ok": true,
+     "unit_id": "SU0014"
+    }
+   ],
+   "role": "results_chart",
+   "slide_type": "results_chart"
+  },
+  {
+   "claim": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 8,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 2,
+     "computed_tier": 2,
+     "found_anywhere": true,
+     "id": "S8.1",
+     "independent": true,
+     "locator": "material.md#§限制¶12",
+     "quote": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+     "quote_chars": 39,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "body_sentence",
+     "tier_ok": true,
+     "unit_id": "SU0018"
+    }
+   ],
+   "role": "limitations",
+   "slide_type": "limitations"
+  },
+  {
+   "claim": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+   "locator_kinds": [
+    "material.md"
+   ],
+   "page": 9,
+   "page_state": "verified",
+   "references": [
+    {
+     "claimed_tier": 2,
+     "computed_tier": 2,
+     "found_anywhere": true,
+     "id": "S9.1",
+     "independent": true,
+     "locator": "material.md#§结论¶13",
+     "quote": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+     "quote_chars": 61,
+     "reason": "verbatim slice found at the cited scope",
+     "state": "verified",
+     "tier_location_class": "body_sentence",
+     "tier_ok": true,
+     "unit_id": "SU0020"
+    }
+   ],
+   "role": "conclusion",
+   "slide_type": "conclusion"
+  }
+ ],
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "quote_min_chars": 24,
+ "schema": "editable-academic-deck-evidence-map/v1",
+ "totals": {
+  "misplaced": 0,
+  "not_found": 0,
+  "references": 12,
+  "unverifiable": 0,
+  "verified": 12
+ }
+}

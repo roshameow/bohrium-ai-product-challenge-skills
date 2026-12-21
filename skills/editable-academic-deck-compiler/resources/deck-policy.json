@@ -1,0 +1,1181 @@
+{
+  "schema": "editable-academic-deck-policy/v1",
+  "skill_name": "editable-academic-deck-compiler",
+  "version": "1.0.0",
+  "single_source_of_constants": true,
+  "note_zh": "本文件是本 Skill 唯一常量源；SKILL.md、README.md、deck-protocol.md 与每个脚本里出现的每个阈值都必须与本文件一致（scripts/precheck.py 逐项比对，漂移即 FAIL 诊断）。",
+  "thresholds": {
+    "precheck_time_budget_ms": 1000,
+    "title_max_chars": 64,
+    "claim_max_chars": 180,
+    "bullet_max_chars": 120,
+    "notes_max_chars": 1200,
+    "agenda_item_max_chars": 90,
+    "bullets_per_page_max": 7,
+    "hierarchy_levels_max": 2,
+    "title_min_pt": 24,
+    "body_min_pt": 14,
+    "caption_min_pt": 11,
+    "note_min_pt": 10,
+    "latin_char_width_factor": 0.52,
+    "cjk_char_width_factor": 1.04,
+    "line_height_factor": 1.25,
+    "overflow_ratio_warn": 0.95,
+    "overflow_ratio_critical": 1.1,
+    "overflow_ratio_tolerance": 0.02,
+    "slide_geometry_tolerance_pt": 2.0,
+    "collision_overlap_ratio": 0.15,
+    "min_gap_pt": 4.0,
+    "figure_min_edge_px": 64,
+    "aspect_distortion_tolerance": 0.02,
+    "quote_min_chars": 24,
+    "quote_max_chars": 320,
+    "quote_context_chars": 120,
+    "met_tier_max": 2,
+    "abstract_only_tier": 3,
+    "metadata_only_tier": 4,
+    "time_min_page_s": 20,
+    "time_per_content_page_s": 75,
+    "time_total_tolerance_s": 30,
+    "pct_tolerance_pp": 0.55,
+    "sum_abs_tolerance": 0.51,
+    "pp_vs_pct_tolerance": 0.5,
+    "round_drift_tolerance": 0.5,
+    "ci_symmetry_tolerance": 0.0,
+    "ratio_rel_tolerance": 0.02,
+    "unit_pair_rel_tolerance": 0.1,
+    "scale_rel_tolerance": 0.02,
+    "chart_claim_rel_tolerance": 0.05,
+    "sigfig_extra_digits": 0,
+    "stat_rel_tolerance": 0.02,
+    "n_flow_abs_tolerance": 0.0,
+    "min_migration_evidence_bytes": 1,
+    "resource_guard_input_multiple": 3,
+    "resource_guard_max_total_seconds": 60,
+    "resource_guard_max_single_seconds": 10,
+    "resource_guard_max_child_rss_mib": 512,
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "render_timeout_seconds": 120,
+    "dimension_coverage_floor": 0.5,
+    "overall_coverage_min": 0.5
+  },
+  "compliance_surfaces": [
+    {
+      "surface_id": "S1",
+      "name_zh": "论文主线",
+      "name_en": "mainline",
+      "from_statement": "结果完整性：覆盖论文主线"
+    },
+    {
+      "surface_id": "S2",
+      "name_zh": "页结构",
+      "name_en": "structure",
+      "from_statement": "任务完成度：页数、页序、每页叙事角色"
+    },
+    {
+      "surface_id": "S3",
+      "name_zh": "图表引用",
+      "name_en": "figure_ref",
+      "from_statement": "结果正确性：数字、图表、图注、引用编号一致"
+    },
+    {
+      "surface_id": "S4",
+      "name_zh": "讲解逻辑",
+      "name_en": "logic",
+      "from_statement": "任务完成度：演讲备注、讲解顺序"
+    },
+    {
+      "surface_id": "S5",
+      "name_zh": "模板约束",
+      "name_en": "template",
+      "from_statement": "模板约束：母版、字号层级、配色、页脚"
+    },
+    {
+      "surface_id": "S6",
+      "name_zh": "导出渲染",
+      "name_en": "render",
+      "from_statement": "导出渲染：不塌版、字体不丢、图片不裁"
+    },
+    {
+      "surface_id": "S7",
+      "name_zh": "交付与诚实性",
+      "name_en": "submission",
+      "from_statement": "结果可核验性：可以支撑他人独立复核并复跑"
+    }
+  ],
+  "compliance_items": [
+    {
+      "item_id": "C1",
+      "surface": "S1",
+      "criticality": "critical",
+      "check_zh": "研究问题、方法、结果、限制四类主线内容各有落点",
+      "basis_field": "content_map.pages[].slide_type"
+    },
+    {
+      "item_id": "C2",
+      "surface": "S1",
+      "criticality": "critical",
+      "check_zh": "每个关键数字/结论都有页级落点与原文定位",
+      "basis_field": "content_map.pages[].sources[]"
+    },
+    {
+      "item_id": "C3",
+      "surface": "S2",
+      "criticality": "critical",
+      "check_zh": "页数等于 workorder 固定页数，页型取自公开分类",
+      "basis_field": "workorder.slide_count"
+    },
+    {
+      "item_id": "C4",
+      "surface": "S2",
+      "criticality": "critical",
+      "check_zh": "每页只承担一条主张、一个叙事角色",
+      "basis_field": "content_map.pages[].claim"
+    },
+    {
+      "item_id": "C5",
+      "surface": "S2",
+      "criticality": "standard",
+      "check_zh": "workorder 要求的必需小节齐备且顺序符合听众/时长",
+      "basis_field": "workorder.required_sections"
+    },
+    {
+      "item_id": "C6",
+      "surface": "S3",
+      "criticality": "critical",
+      "check_zh": "每个图表引用都带对象 ID、图注与定位",
+      "basis_field": "content_map.pages[].figure_refs[]"
+    },
+    {
+      "item_id": "C7",
+      "surface": "S3",
+      "criticality": "critical",
+      "check_zh": "对象种类感知的迁移决策；无数据不得重绘曲线",
+      "basis_field": "figure_migration.objects[].kind"
+    },
+    {
+      "item_id": "C8",
+      "surface": "S3",
+      "criticality": "critical",
+      "check_zh": "图注、编号、单位与原文/数据表一致",
+      "basis_field": "content_map.pages[].figure_refs[].caption"
+    },
+    {
+      "item_id": "C9",
+      "surface": "S4",
+      "criticality": "critical",
+      "check_zh": "每页讲稿备忘存在，且与页面文字分离（独立 notes 部件）",
+      "basis_field": "notes_slides[]"
+    },
+    {
+      "item_id": "C10",
+      "surface": "S4",
+      "criticality": "standard",
+      "check_zh": "每页时长之和满足 workorder 的时长约束",
+      "basis_field": "content_map.pages[].time_seconds"
+    },
+    {
+      "item_id": "C11",
+      "surface": "S5",
+      "criticality": "critical",
+      "check_zh": "由真实母版/版式编译，而非空白重建",
+      "basis_field": "editable_source.template_inheritance"
+    },
+    {
+      "item_id": "C12",
+      "surface": "S5",
+      "criticality": "critical",
+      "check_zh": "主题字体/配色继承；无字面个人字体或颜色",
+      "basis_field": "editable_source.literal_fonts_used"
+    },
+    {
+      "item_id": "C13",
+      "surface": "S5",
+      "criticality": "critical",
+      "check_zh": "母版/版式/主题部件逐字节未改",
+      "basis_field": "validation.part_hashes"
+    },
+    {
+      "item_id": "C14",
+      "surface": "S5",
+      "criticality": "critical",
+      "check_zh": "内容为可编辑对象；无整页截图压平",
+      "basis_field": "editable_source.editable_objects"
+    },
+    {
+      "item_id": "C15",
+      "surface": "S6",
+      "criticality": "critical",
+      "check_zh": "导出件存在且记录后端与是否真实渲染",
+      "basis_field": "export_artifact.backend"
+    },
+    {
+      "item_id": "C16",
+      "surface": "S6",
+      "criticality": "critical",
+      "check_zh": "页数一致：pptx/pdf/png/plan/notes 五处相等",
+      "basis_field": "export_artifact.page_count"
+    },
+    {
+      "item_id": "C17",
+      "surface": "S6",
+      "criticality": "standard",
+      "check_zh": "溢出/裁切风险按公开阈值带依据记录",
+      "basis_field": "content_map.pages[].overflow_ratio"
+    },
+    {
+      "item_id": "C18",
+      "surface": "S7",
+      "criticality": "critical",
+      "check_zh": "版本与逐页变更记录存在且可回退比较",
+      "basis_field": "change_log.entries[]"
+    },
+    {
+      "item_id": "C19",
+      "surface": "S7",
+      "criticality": "critical",
+      "check_zh": "契约字段完备 + 诚实状态/来源/不确定性/限制",
+      "basis_field": "exceptions.contract_conformance.missing"
+    },
+    {
+      "item_id": "C20",
+      "surface": "S7",
+      "criticality": "standard",
+      "check_zh": "包体合规：文本、≤50 文件、≤500KB/文件、≤2MB、UTF-8、无符号链接",
+      "basis_field": "package_audit"
+    },
+    {
+      "item_id": "C21",
+      "surface": "S7",
+      "criticality": "standard",
+      "check_zh": "确定性 + 无门槛开关（脚本恒 exit 0）",
+      "basis_field": "self_test.advisory"
+    }
+  ],
+  "slide_taxonomy": [
+    {
+      "slide_type": "title",
+      "role": "title",
+      "name_zh": "标题页",
+      "required_block": [
+        "title",
+        "meta"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "agenda",
+      "role": "agenda",
+      "name_zh": "目录/路线",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "background",
+      "role": "background",
+      "name_zh": "背景与问题",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "methods",
+      "role": "methods",
+      "name_zh": "方法",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "results_figure",
+      "role": "results_figure",
+      "name_zh": "结果-图",
+      "required_block": [
+        "figure_ref"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "results_table",
+      "role": "results_table",
+      "name_zh": "结果-表",
+      "required_block": [
+        "table"
+      ],
+      "mandatory_if": "if_tabular_data"
+    },
+    {
+      "slide_type": "results_chart",
+      "role": "results_chart",
+      "name_zh": "结果-数据图",
+      "required_block": [
+        "chart"
+      ],
+      "mandatory_if": "if_measured_data"
+    },
+    {
+      "slide_type": "comparison",
+      "role": "comparison",
+      "name_zh": "对比",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "optional"
+    },
+    {
+      "slide_type": "limitations",
+      "role": "limitations",
+      "name_zh": "限制与不确定性",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "conclusion",
+      "role": "conclusion",
+      "name_zh": "结论",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "always"
+    },
+    {
+      "slide_type": "content",
+      "role": "content",
+      "name_zh": "其他内容页",
+      "required_block": [
+        "bullets"
+      ],
+      "mandatory_if": "optional"
+    }
+  ],
+  "claim_kinds": {
+    "reported_fact": {
+      "tier_ceiling": 1,
+      "desc_zh": "原文直接陈述的事实/数字"
+    },
+    "derived_value": {
+      "tier_ceiling": 1,
+      "desc_zh": "由原文数字复算得到的值"
+    },
+    "interpretation": {
+      "tier_ceiling": 2,
+      "desc_zh": "对原文的解释，不得改写成事实"
+    },
+    "unknown": {
+      "tier_ceiling": 4,
+      "desc_zh": "材料未支持，必须弃权而不是补造"
+    }
+  },
+  "plan_modes": {
+    "generate": {
+      "desc_zh": "由论文从零生成一整版可编辑稿",
+      "needs": [
+        "target_template"
+      ]
+    },
+    "edit": {
+      "desc_zh": "在既有起始稿上按指令改内容/换受众，保留版本可比对",
+      "needs": [
+        "target_template",
+        "starting_deck"
+      ]
+    },
+    "adapt": {
+      "desc_zh": "把起始稿按目标母版迁移，保留源单位映射账本",
+      "needs": [
+        "target_template",
+        "starting_deck"
+      ]
+    }
+  },
+  "object_kinds": {
+    "measured_data": {
+      "name_zh": "可读数数据（坐标轴/数值表）",
+      "editable_redraw": true,
+      "code": "chart_or_table"
+    },
+    "tabular_data": {
+      "name_zh": "表格数据",
+      "editable_redraw": true,
+      "code": "table"
+    },
+    "raster_photo": {
+      "name_zh": "位图照片/显微图",
+      "editable_redraw": false,
+      "code": "picture_with_caption"
+    },
+    "schematic_vector": {
+      "name_zh": "示意图/流程/装置图",
+      "editable_redraw": false,
+      "code": "picture_labelled"
+    },
+    "equation": {
+      "name_zh": "公式",
+      "editable_redraw": false,
+      "code": "text_equation"
+    },
+    "smartart_or_group": {
+      "name_zh": "组合/复杂图形",
+      "editable_redraw": false,
+      "code": "preserve_or_omit"
+    },
+    "unknown": {
+      "name_zh": "种类不明",
+      "editable_redraw": false,
+      "code": "pending_recheck"
+    }
+  },
+  "migration_states": {
+    "editable_chart": {
+      "desc_zh": "由原文数值重建为可编辑图表（数据绑定）",
+      "editability_kept": true
+    },
+    "editable_table": {
+      "desc_zh": "由原文表格重建为可编辑表格",
+      "editability_kept": true
+    },
+    "raster_figure_labelled": {
+      "desc_zh": "保留原始位图并标注编号/图注/单位",
+      "editability_kept": false
+    },
+    "picture_with_caption": {
+      "desc_zh": "原图保真 + 图注",
+      "editability_kept": false
+    },
+    "preserved_visual": {
+      "desc_zh": "保留视觉但可编辑性丢失（已记录）",
+      "editability_kept": false
+    },
+    "text_equation": {
+      "desc_zh": "公式以文本形式保留（未转 OMML 时记录）",
+      "editability_kept": false
+    },
+    "labelled_gap": {
+      "desc_zh": "材料缺图：留定位与标注缺口，不替换无关图片",
+      "editability_kept": false
+    },
+    "reasoned_omit": {
+      "desc_zh": "按 workorder 允许的省略，带具体理由",
+      "editability_kept": null
+    }
+  },
+  "finding_types": {
+    "value_mismatch": {
+      "name_zh": "数字/单位与原文不符",
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "name_zh": "页面主张无原文支持或越界",
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "caption_mismatch": {
+      "name_zh": "图注/编号/面板与图上或原文不一致",
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "figure_fabricated": {
+      "name_zh": "无数据却重绘/占位图冒充结果",
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "template_deviation": {
+      "name_zh": "字体/配色/页脚偏离目标母版",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "master_damage": {
+      "name_zh": "改动母版/版式导致后续页连带变化",
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "overflow_or_clip": {
+      "name_zh": "文字溢出或图片被裁",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "font_substitution": {
+      "name_zh": "导出后字体被替换/字形丢失",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "version_loss": {
+      "name_zh": "迭代后无法回到上一版或说不清交付版",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "taxonomy_violation": {
+      "name_zh": "页型/角色不在公开分类或一页多主张",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "structure_deviation": {
+      "name_zh": "页数/必需小节偏离 workorder",
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "advisory": {
+      "name_zh": "建议性改进",
+      "critical": "S4",
+      "standard": "S4"
+    },
+    "norm_violation": {
+      "name_zh": "报告规范/精度规范偏离（有效数字超标等）",
+      "critical": "S2",
+      "standard": "S3"
+    }
+  },
+  "severity_matrix": {
+    "value_mismatch": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "caption_mismatch": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "figure_fabricated": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "template_deviation": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "master_damage": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "overflow_or_clip": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "font_substitution": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "version_loss": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "taxonomy_violation": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "structure_deviation": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "advisory": {
+      "critical": "S4",
+      "standard": "S4"
+    },
+    "pending_recheck": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "checked_pass": {
+      "critical": "none",
+      "standard": "none"
+    },
+    "not_checked": {
+      "critical": "none",
+      "standard": "none"
+    },
+    "not_applicable": {
+      "critical": "none",
+      "standard": "none"
+    },
+    "norm_violation": {
+      "critical": "S2",
+      "standard": "S3"
+    }
+  },
+  "severity_levels": {
+    "S1": {
+      "weight": 8,
+      "name_zh": "致命",
+      "desc_zh": "主要结论不能按原文方式成立（数字错、图注对不上、无数据重绘、母版被改坏）"
+    },
+    "S2": {
+      "weight": 4,
+      "name_zh": "重大",
+      "desc_zh": "影响可核对性/可复现性/导出可用性，需要实质修改"
+    },
+    "S3": {
+      "weight": 2,
+      "name_zh": "一般",
+      "desc_zh": "模板/版式/文档层面的局部瑕疵"
+    },
+    "S4": {
+      "weight": 1,
+      "name_zh": "建议",
+      "desc_zh": "建议性改进"
+    },
+    "none": {
+      "weight": 0,
+      "name_zh": "无",
+      "desc_zh": "通过或不适用"
+    }
+  },
+  "judgement_levels": {
+    "checked_pass": {
+      "status": "pass",
+      "name_zh": "通过",
+      "credit": 1.0,
+      "when_zh": "所需证据在材料中报告且证据层级 ≤ met_tier_max"
+    },
+    "error": {
+      "status": "problem",
+      "name_zh": "问题",
+      "credit": 0.0,
+      "when_zh": "有正向反驳证据（数字自相矛盾、图注与图上不一致、母版被改坏等可判定错误）"
+    },
+    "insufficient_evidence": {
+      "status": "problem",
+      "name_zh": "问题",
+      "credit": 0.0,
+      "when_zh": "该检查项所需的报告类别在本次材料中缺失（原作者没有报告），不补造判断"
+    },
+    "norm_violation": {
+      "status": "problem",
+      "name_zh": "问题",
+      "credit": 0.0,
+      "when_zh": "有证据表明偏离模板/汇报规范但不改变结论成立性"
+    },
+    "advisory": {
+      "status": "problem",
+      "name_zh": "问题",
+      "credit": 0.0,
+      "when_zh": "可改进的写法/版式建议（S4）"
+    },
+    "pending_recheck": {
+      "status": "pending_recheck",
+      "name_zh": "待复核",
+      "credit": null,
+      "when_zh": "有片段但证据层级过低/定位无法确认/材料为节选，无法据此判定"
+    },
+    "not_checked": {
+      "status": "not_checked",
+      "name_zh": "未检查",
+      "credit": null,
+      "when_zh": "该检查项所需材料被声明但未提供、或无法解析（缺图、扫描件、无文本层）"
+    },
+    "not_applicable": {
+      "status": "not_applicable",
+      "name_zh": "不适用",
+      "credit": null,
+      "when_zh": "workorder 声明超出范围，或按 mode/材料类型方法上不适用"
+    }
+  },
+  "status_vocabulary": {
+    "pass": {
+      "name_zh": "通过",
+      "counted_in_coverage": true
+    },
+    "problem": {
+      "name_zh": "问题",
+      "counted_in_coverage": true
+    },
+    "pending_recheck": {
+      "name_zh": "待复核",
+      "counted_in_coverage": false
+    },
+    "not_checked": {
+      "name_zh": "未检查",
+      "counted_in_coverage": false
+    },
+    "not_applicable": {
+      "name_zh": "不适用",
+      "counted_in_coverage": false,
+      "leaves_denominator": true
+    }
+  },
+  "run_statuses": {
+    "complete": {
+      "name_zh": "完成",
+      "when_zh": "必需产物齐备、验证通过、科学页级复核完成、无未映射必需要源单位"
+    },
+    "partial": {
+      "name_zh": "部分完成",
+      "when_zh": "有可用产物但渲染/可编辑性/证据/保留/溢出/字体保真或契约覆盖不完备"
+    },
+    "unable_to_determine": {
+      "name_zh": "无法判定",
+      "when_zh": "材料不可读或契约不可映射，给出诚实空账本"
+    },
+    "failed": {
+      "name_zh": "失败",
+      "when_zh": "没有可用主产物"
+    }
+  },
+  "evidence_tiers": {
+    "1": {
+      "name_zh": "全文表格/图/附录数据",
+      "class": "table_figure_appendix"
+    },
+    "2": {
+      "name_zh": "全文正文句子",
+      "class": "body_sentence"
+    },
+    "3": {
+      "name_zh": "摘要",
+      "class": "abstract"
+    },
+    "4": {
+      "name_zh": "题录/元数据/标签",
+      "class": "metadata_or_label"
+    },
+    "5": {
+      "name_zh": "仅有文件名或外部引用",
+      "class": "filename_only"
+    }
+  },
+  "evidence_preference": [
+    "table_figure_appendix",
+    "body_sentence",
+    "abstract",
+    "metadata_or_label",
+    "filename_only"
+  ],
+  "numeric_audit": {
+    "checks": [
+      {
+        "check_id": "D01",
+        "name_zh": "百分比三数一致 k/n/pct",
+        "binds_to": "C2",
+        "limit_key": "pct_tolerance_pp",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D02",
+        "name_zh": "各部分之和 = 明示合计",
+        "binds_to": "C2",
+        "limit_key": "sum_abs_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D03",
+        "name_zh": "百分点 vs 百分比变化不混用",
+        "binds_to": "C8",
+        "limit_key": "pp_vs_pct_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D04",
+        "name_zh": "印出值 vs 由原始数字复算的舍入漂移",
+        "binds_to": "C2",
+        "limit_key": "round_drift_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D05",
+        "name_zh": "置信区间关于点估计对称",
+        "binds_to": "C2",
+        "limit_key": "ci_symmetry_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D06",
+        "name_zh": "比值 a/b 一致",
+        "binds_to": "C2",
+        "limit_key": "ratio_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D07",
+        "name_zh": "同一量双单位换算一致",
+        "binds_to": "C8",
+        "limit_key": "unit_pair_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D08",
+        "name_zh": "SI 前缀/量级一致",
+        "binds_to": "C8",
+        "limit_key": "scale_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D09",
+        "name_zh": "图表缓存数据 = 页面主张数值（数据绑定）",
+        "binds_to": "C7",
+        "limit_key": "chart_claim_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D10",
+        "name_zh": "有效数字不得超过来源精度",
+        "binds_to": "C2",
+        "limit_key": "sigfig_extra_digits",
+        "finding_type": "norm_violation"
+      },
+      {
+        "check_id": "D11",
+        "name_zh": "均值/中位数与所列数值一致",
+        "binds_to": "C2",
+        "limit_key": "stat_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D12",
+        "name_zh": "分组人数之和 = 报告总 N（整数零容差）",
+        "binds_to": "C2",
+        "limit_key": "n_flow_abs_tolerance",
+        "finding_type": "value_mismatch"
+      }
+    ],
+    "extra_arithmetic": [
+      {
+        "check_id": "D13",
+        "name_zh": "百分比变化 (new-old)/old 一致",
+        "binds_to": "C2",
+        "limit_key": "ratio_rel_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D14",
+        "name_zh": "行列合计与明细一致（表格内部）",
+        "binds_to": "C8",
+        "limit_key": "sum_abs_tolerance",
+        "finding_type": "value_mismatch"
+      },
+      {
+        "check_id": "D15",
+        "name_zh": "时间/规模单位换算一致（h/min/s, km/m）",
+        "binds_to": "C8",
+        "limit_key": "unit_pair_rel_tolerance",
+        "finding_type": "value_mismatch"
+      }
+    ]
+  },
+  "unit_pairs": {
+    "glucose_mgdl_mmol": {
+      "factor": 18.0,
+      "left": "mg/dL",
+      "right": "mmol/L",
+      "which": "divide_left_by_factor"
+    },
+    "cholesterol_mgdl_mmol": {
+      "factor": 38.67,
+      "left": "mg/dL",
+      "right": "mmol/L",
+      "which": "divide_left_by_factor"
+    },
+    "hemoglobin_gdl_gl": {
+      "factor": 10.0,
+      "left": "g/dL",
+      "right": "g/L",
+      "which": "multiply_left_by_factor"
+    },
+    "creatinine_mgdl_umoll": {
+      "factor": 88.4,
+      "left": "mg/dL",
+      "right": "µmol/L",
+      "which": "multiply_left_by_factor"
+    },
+    "pressure_mmhg_kpa": {
+      "factor": 7.5006,
+      "left": "mmHg",
+      "right": "kPa",
+      "which": "multiply_left_by_factor"
+    },
+    "mass_kg_lb": {
+      "factor": 2.20462,
+      "left": "kg",
+      "right": "lb",
+      "which": "multiply_left_by_factor"
+    },
+    "temp_c_k": {
+      "factor": 273.15,
+      "left": "°C",
+      "right": "K",
+      "which": "add_left_to_offset"
+    },
+    "length_nm_a": {
+      "factor": 0.1,
+      "left": "Å",
+      "right": "nm",
+      "which": "multiply_left_by_factor"
+    },
+    "volume_ml_ul": {
+      "factor": 1000.0,
+      "left": "mL",
+      "right": "µL",
+      "which": "multiply_left_by_factor"
+    },
+    "conc_mmum": {
+      "factor": 1000.0,
+      "left": "mM",
+      "right": "µM",
+      "which": "multiply_left_by_factor"
+    },
+    "energy_j_cal": {
+      "factor": 4.184,
+      "left": "J",
+      "right": "cal",
+      "which": "divide_left_by_factor"
+    },
+    "fraction_percent": {
+      "factor": 100.0,
+      "left": "fraction",
+      "right": "%",
+      "which": "multiply_left_by_factor"
+    },
+    "time_h_min": {
+      "factor": 60.0,
+      "left": "h",
+      "right": "min",
+      "which": "multiply_left_by_factor"
+    },
+    "time_min_s": {
+      "factor": 60.0,
+      "left": "min",
+      "right": "s",
+      "which": "multiply_left_by_factor"
+    },
+    "length_km_m": {
+      "factor": 1000.0,
+      "left": "km",
+      "right": "m",
+      "which": "multiply_left_by_factor"
+    },
+    "mass_kda_da": {
+      "factor": 1000.0,
+      "left": "kDa",
+      "right": "Da",
+      "which": "multiply_left_by_factor"
+    },
+    "dist_mile_km": {
+      "factor": 1.609344,
+      "left": "mi",
+      "right": "km",
+      "which": "multiply_left_by_factor"
+    }
+  },
+  "unit_pair_aliases": {
+    "mg/dl": "glucose_mgdl_mmol",
+    "mmol/l": "glucose_mgdl_mmol"
+  },
+  "rules": [
+    {
+      "rule_id": "A01",
+      "text_zh": "只以 /input/case.json、task.md 及其指名的真实文件为事实依据；文件名、领域标签、网页片段与本 Skill 都只是导航。"
+    },
+    {
+      "rule_id": "A02",
+      "text_zh": "先落盘：在任何解析之前先写出契约形态的 partial result.json，中途中断也不留空包。"
+    },
+    {
+      "rule_id": "A03",
+      "text_zh": "每页只允许一条主张；主张必须挂 locator + 原文切片（verbatim slice），切片由 evidence_check.py 独立复检。"
+    },
+    {
+      "rule_id": "A04",
+      "text_zh": "证据层级由片段实际位置决定，而不是由声明决定；层级 > met_tier_max 的判定封顶为 pending_recheck。"
+    },
+    {
+      "rule_id": "A05",
+      "text_zh": "切片 misplace/not_found → 该行封顶 pending_recheck 并写明原因，绝不放行。"
+    },
+    {
+      "rule_id": "A06",
+      "text_zh": "脚本恒 exit 0；没有 --strict / --block / --refuse 之类的门槛；弃权是输出，不是拒答。"
+    },
+    {
+      "rule_id": "A07",
+      "text_zh": "只有能解析的数字才判 conflict；解析失败一律 unverifiable 并弃权。"
+    },
+    {
+      "rule_id": "A08",
+      "text_zh": "严重度由 severity_matrix[finding_type][criticality] 推导，不允许自由设定；未确认行标 severity_confirmed=false。"
+    },
+    {
+      "rule_id": "A09",
+      "text_zh": "对象种类决定迁移方式：可读数数据才重绘为可编辑图表/表格；位图、示意图、公式、组合对象不得凭空重绘。"
+    },
+    {
+      "rule_id": "A10",
+      "text_zh": "workorder 声明不适用的小节/维度记 not_applicable 并离开分母，避免把合理声明判成缺陷。"
+    },
+    {
+      "rule_id": "A11",
+      "text_zh": "母版/版式/主题部件必须逐字节不变；页面的字体与配色只能引用主题记号（+mj-lt/+mn-lt 等），不得写字面字体名。"
+    },
+    {
+      "rule_id": "A12",
+      "text_zh": "讲稿备注独立成 notes 部件，与页面文字分离；不得把注释放进正文占位符。"
+    },
+    {
+      "rule_id": "A13",
+      "text_zh": "文本长度与层级规则必须是机器可检的：每条违规都带 {field, offending value, limit} 依据。"
+    },
+    {
+      "rule_id": "A14",
+      "text_zh": "渲染必须记录确切命令、退出码、后端与文件哈希；没有真实渲染就记 not_exercised，绝不编造 PDF/PNG 或声称渲染成功。"
+    },
+    {
+      "rule_id": "A15",
+      "text_zh": "版本与逐页变更必须落盘：每页改了什么、为什么改、如何回退。"
+    },
+    {
+      "rule_id": "A16",
+      "text_zh": "同一输入重复运行产出逐字节一致的 plan / evidence-map / result.json（不写墙钟时间戳）。"
+    }
+  ],
+  "grades": {
+    "deck_completeness": {
+      "coverage_formula_zh": "coverage = 可判定条目 /（可判定 + 待复核 + 未检查）；not_applicable 离开分母",
+      "dimension_coverage_floor": 0.5,
+      "overall_coverage_min": 0.5
+    },
+    "verdicts": [
+      "no_findings",
+      "minor_revision",
+      "major_revision",
+      "unsound",
+      "insufficient_evidence"
+    ],
+    "verdict_rules": [
+      {
+        "when": "coverage < overall_coverage_min",
+        "verdict": "insufficient_evidence"
+      },
+      {
+        "when": "存在 S1",
+        "verdict": "unsound"
+      },
+      {
+        "when": "存在 S2",
+        "verdict": "major_revision"
+      },
+      {
+        "when": "只有 S3/S4",
+        "verdict": "minor_revision"
+      },
+      {
+        "when": "无 finding",
+        "verdict": "no_findings"
+      }
+    ]
+  },
+  "ab_weights": {
+    "effectiveness": 40,
+    "usage_gain": 25,
+    "innovation": 15,
+    "reliability": 10,
+    "ecosystem": 10,
+    "github_public_link_extra": 5
+  },
+  "ab_subweights": {
+    "effectiveness": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "usage_gain": {
+      "quality_gain": 15,
+      "efficiency_gain": 5,
+      "gain_verifiability": 5
+    },
+    "innovation": {
+      "new_capability": 5,
+      "method_improvement": 5,
+      "innovation_evidence": 5
+    },
+    "reliability": {
+      "call_usability": 3,
+      "stability": 4,
+      "exception_handling": 3
+    },
+    "ecosystem": {
+      "docs": 3,
+      "reusability": 4,
+      "sharing": 3
+    }
+  },
+  "misjudgement_table": [
+    {
+      "false_positive": "把'材料缺图'判成 figure_fabricated",
+      "guard_zh": "材料缺图 → labelled_gap + not_checked，不是 error"
+    },
+    {
+      "false_positive": "把'workorder 声明省略'判成 structure_deviation",
+      "guard_zh": "workorder 允许的省略 → reasoned_omit + not_applicable"
+    },
+    {
+      "false_positive": "把作品自身未嵌 CJK 字体判成 font_substitution（导出后端缺该字体时）",
+      "guard_zh": "后端字体保真记 font_substitution，作品主题记号缺失记 template_deviation"
+    },
+    {
+      "false_negative": "切片的行内换行被当成 not_found",
+      "guard_zh": "切片复检前先做空白归一化"
+    },
+    {
+      "false_negative": "图表缓存数据与主张数值不同但差值在容差内",
+      "guard_zh": "D09 容差 = chart_claim_rel_tolerance"
+    },
+    {
+      "false_negative": "同一数字在两个来源冲突",
+      "guard_zh": "两源并列进 alternatives，绝不静默覆盖"
+    }
+  ],
+  "forbidden_switches": [
+    "--strict",
+    "--block",
+    "--refuse",
+    "--fail-on-warning",
+    "sys.exit(1)",
+    "SystemExit(1)"
+  ],
+  "workorder_fields": [
+    "case_id",
+    "mode",
+    "audience",
+    "duration_seconds",
+    "slide_count",
+    "language",
+    "target_template",
+    "starting_deck",
+    "required_sections",
+    "allowed_omissions",
+    "full_source_rule",
+    "notes_policy"
+  ],
+  "result_contract_default": [
+    "case_id",
+    "status",
+    "editable_source",
+    "export_artifact",
+    "content_map",
+    "compliance_checks",
+    "exceptions"
+  ],
+  "runtime_contract": {
+    "case_file": "/input/case.json",
+    "task_file": "/input/task.md",
+    "workorder": "/input/artifacts/slide-workorder.json",
+    "material": "/input/material.json",
+    "skill_mount": "/skills/weekly-skill",
+    "workdir": "/app/work",
+    "outputdir": "/app/output",
+    "runtime_url_placeholder": ""
+  }
+}

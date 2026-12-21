@@ -1,0 +1,27 @@
+{
+ "_illustrative_notice": "SYNTHETIC workorder for the author-authored example case; not an organizer file.",
+ "case_id": "EX01",
+ "mode": "generate",
+ "audience": "导师与课题组组会（同行听众）",
+ "duration_seconds": 600,
+ "slide_count": 9,
+ "language": "zh-CN",
+ "target_template": "target-template.pptx",
+ "starting_deck": "",
+ "required_sections": [
+  "title",
+  "agenda",
+  "background",
+  "methods",
+  "results_figure",
+  "limitations",
+  "conclusion"
+ ],
+ "allowed_omissions": [
+  "decorative logo",
+  "reference list beyond the cited 4 sources"
+ ],
+ "full_source_rule": "full_source: every page claim must carry a locator plus a verbatim slice of the material; no paraphrased evidence",
+ "notes_policy": "speaker notes live in separate notesSlide parts and never appear as page text",
+ "synthetic_notice": "AUTHOR-AUTHORED SYNTHETIC FIXTURE (自编合成)."
+}

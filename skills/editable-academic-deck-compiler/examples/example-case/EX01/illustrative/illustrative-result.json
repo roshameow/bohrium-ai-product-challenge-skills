@@ -1,0 +1,1784 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "case_id": "EX01",
+ "compliance_checks": {
+  "criticality_note_zh": "严重度由 severity_matrix[finding_type][criticality] 推导；未确认行标 severity_confirmed=false。",
+  "grade": {
+   "coverage": 1.0,
+   "decided": 21,
+   "finding_index": 0,
+   "judgeable_rows": 21,
+   "not_applicable": 0,
+   "note_zh": "review 是复查提示，绝不是拒答；弃权只降 coverage。",
+   "per_surface": {
+    "S1": {
+     "counted": 2,
+     "coverage": 1.0,
+     "decided": 2,
+     "insufficient_evidence": false
+    },
+    "S2": {
+     "counted": 3,
+     "coverage": 1.0,
+     "decided": 3,
+     "insufficient_evidence": false
+    },
+    "S3": {
+     "counted": 3,
+     "coverage": 1.0,
+     "decided": 3,
+     "insufficient_evidence": false
+    },
+    "S4": {
+     "counted": 2,
+     "coverage": 1.0,
+     "decided": 2,
+     "insufficient_evidence": false
+    },
+    "S5": {
+     "counted": 4,
+     "coverage": 1.0,
+     "decided": 4,
+     "insufficient_evidence": false
+    },
+    "S6": {
+     "counted": 3,
+     "coverage": 1.0,
+     "decided": 3,
+     "insufficient_evidence": false
+    },
+    "S7": {
+     "counted": 4,
+     "coverage": 1.0,
+     "decided": 4,
+     "insufficient_evidence": false
+    }
+   },
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 0
+   },
+   "verdict": "no_findings",
+   "verdict_for_the_review": "clean"
+  },
+  "item_count": 21,
+  "rows": [
+   {
+    "basis": {
+     "field": "content_map.pages[].slide_type",
+     "limit": [
+      "title",
+      "background",
+      "methods",
+      "limitations",
+      "conclusion"
+     ],
+     "value": [
+      "agenda",
+      "background",
+      "conclusion",
+      "limitations",
+      "methods",
+      "results_chart",
+      "results_figure",
+      "results_table",
+      "title"
+     ]
+    },
+    "check_zh": "研究问题、方法、结果、限制四类主线内容各有落点",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "主线页型齐备：['background', 'conclusion', 'limitations', 'methods', 'title']",
+    "evidence": [
+     "slide-plan.json"
+    ],
+    "item_id": "C1",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S1"
+   },
+   {
+    "basis": {
+     "field": "content_map.pages[].sources[].quote_check",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "每个关键数字/结论都有页级落点与原文定位",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "无可核验定位的页：[]；材料自身数值冲突 4 条已记入 exceptions.uncertainties（来源不一致，不算页面缺陷）",
+    "evidence": [
+     "evidence-map.json"
+    ],
+    "item_id": "C2",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S1"
+   },
+   {
+    "basis": {
+     "field": "slide_count",
+     "limit": 9,
+     "value": 9
+    },
+    "check_zh": "页数等于 workorder 固定页数，页型取自公开分类",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "页数 9 / workorder 9；页型全部来自公开分类：True",
+    "evidence": [
+     "slide-plan.json"
+    ],
+    "item_id": "C3",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S2"
+   },
+   {
+    "basis": {
+     "field": "claim_sentences",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "每页只承担一条主张、一个叙事角色",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "一页多主张的页：[]",
+    "evidence": [
+     "plan-issues.json"
+    ],
+    "item_id": "C4",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S2"
+   },
+   {
+    "basis": {
+     "field": "required_sections",
+     "limit": [
+      "title",
+      "agenda",
+      "background",
+      "methods",
+      "results_figure",
+      "limitations",
+      "conclusion"
+     ],
+     "value": []
+    },
+    "check_zh": "workorder 要求的必需小节齐备且顺序符合听众/时长",
+    "criticality": "standard",
+    "derivation": "severity_matrix[checked_pass][standard]",
+    "detail_zh": "缺失必需小节：[]",
+    "evidence": [
+     "slide-plan.json"
+    ],
+    "item_id": "C5",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S2"
+   },
+   {
+    "basis": {
+     "field": "figure_refs",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "每个图表引用都带对象 ID、图注与定位",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "图表引用缺 ID/图注/定位的页：[]",
+    "evidence": [
+     "figure-migration.json"
+    ],
+    "item_id": "C6",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S3"
+   },
+   {
+    "basis": {
+     "field": "figure_migration.objects[].kind",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "对象种类感知的迁移决策；无数据不得重绘曲线",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "对象种类感知的迁移：2 个对象，越界迁移 0 个",
+    "evidence": [
+     "figure-migration.json"
+    ],
+    "item_id": "C7",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S3"
+   },
+   {
+    "basis": {
+     "field": "figure_refs.caption",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "图注、编号、单位与原文/数据表一致",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "图注直引核验/页级数值冲突：0 项",
+    "evidence": [
+     "numeric-audit.json"
+    ],
+    "item_id": "C8",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S3"
+   },
+   {
+    "basis": {
+     "field": "notes_slides[]",
+     "limit": 9,
+     "value": 9
+    },
+    "check_zh": "每页讲稿备忘存在，且与页面文字分离（独立 notes 部件）",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "notes 部件 9 / 页 9，与 slide 部件分离：True",
+    "evidence": [
+     "build-record.json"
+    ],
+    "item_id": "C9",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S4"
+   },
+   {
+    "basis": {
+     "field": "time_seconds",
+     "limit": 570,
+     "value": 603
+    },
+    "check_zh": "每页时长之和满足 workorder 的时长约束",
+    "criticality": "standard",
+    "derivation": "severity_matrix[checked_pass][standard]",
+    "detail_zh": "页级时长合计 603 s / 约束 600 s",
+    "evidence": [
+     "slide-plan.json"
+    ],
+    "item_id": "C10",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S4"
+   },
+   {
+    "basis": {
+     "field": "editable_source.template_inheritance",
+     "limit": "supplied template (or bundled default)",
+     "value": "supplied"
+    },
+    "check_zh": "由真实母版/版式编译，而非空白重建",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "编译来源：supplied；每页引用模板版式：True",
+    "evidence": [
+     "validation-report.json"
+    ],
+    "item_id": "C11",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S5"
+   },
+   {
+    "basis": {
+     "field": "editable_source.literal_fonts_used",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "主题字体/配色继承；无字面个人字体或颜色",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "字面个人字体使用次数：0（页面字体只允许主题记号 +mj-lt/+mn-lt/+mj-ea/+mn-ea）",
+    "evidence": [
+     "validation-report.json"
+    ],
+    "item_id": "C12",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S5"
+   },
+   {
+    "basis": {
+     "field": "validation.part_hashes.changed",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "母版/版式/主题部件逐字节未改",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "母版/版式/主题部件改动：[]",
+    "evidence": [
+     "validation-report.json"
+    ],
+    "item_id": "C13",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S5"
+   },
+   {
+    "basis": {
+     "field": "editable_source.editable_objects",
+     "limit": ">0, flattened_pages=0",
+     "value": 20
+    },
+    "check_zh": "内容为可编辑对象；无整页截图压平",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "可编辑对象 {'chart': 1, 'flattened_pages': 0, 'picture': 0, 'table': 1, 'text': 18, 'total': 20}",
+    "evidence": [
+     "validation-report.json"
+    ],
+    "item_id": "C14",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S5"
+   },
+   {
+    "basis": {
+     "field": "export_artifact.backend",
+     "limit": "a recorded backend",
+     "value": "bundled_pdf_writer (reads the built presentation.pptx)"
+    },
+    "check_zh": "导出件存在且记录后端与是否真实渲染",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "导出后端：bundled_pdf_writer (reads the built presentation.pptx)",
+    "evidence": [
+     "render-manifest.json"
+    ],
+    "item_id": "C15",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S6"
+   },
+   {
+    "basis": {
+     "field": "export_artifact.page_count",
+     "limit": "all equal",
+     "value": [
+      9,
+      9,
+      9,
+      9
+     ]
+    },
+    "check_zh": "页数一致：pptx/pdf/png/plan/notes 五处相等",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "页数一致性 pptx=9 pdf=9 png=9 notes=9",
+    "evidence": [
+     "render-manifest.json"
+    ],
+    "item_id": "C16",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S6"
+   },
+   {
+    "basis": {
+     "field": "content_map.pages[].overflow_ratio",
+     "limit": 1.1,
+     "value": 0.0
+    },
+    "check_zh": "溢出/裁切风险按公开阈值带依据记录",
+    "criticality": "standard",
+    "derivation": "severity_matrix[checked_pass][standard]",
+    "detail_zh": "溢出 critical 页：[]（阈值 warn=0.95 critical=1.1）",
+    "evidence": [
+     "validation-report.json"
+    ],
+    "item_id": "C17",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S6"
+   },
+   {
+    "basis": {
+     "field": "change_log.entries[]",
+     "limit": 9,
+     "value": 9
+    },
+    "check_zh": "版本与逐页变更记录存在且可回退比较",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "变更记录 9 条（覆盖 9 页）",
+    "evidence": [
+     "change-log.json"
+    ],
+    "item_id": "C18",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S7"
+   },
+   {
+    "basis": {
+     "field": "exceptions.contract_conformance.missing",
+     "limit": 0,
+     "value": 0
+    },
+    "check_zh": "契约字段完备 + 诚实状态/来源/不确定性/限制",
+    "criticality": "critical",
+    "derivation": "severity_matrix[checked_pass][critical]",
+    "detail_zh": "契约字段映射见 exceptions.contract_conformance",
+    "evidence": [
+     "result.json"
+    ],
+    "item_id": "C19",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S7"
+   },
+   {
+    "basis": {
+     "field": "package_audit",
+     "limit": "PASS",
+     "value": []
+    },
+    "check_zh": "包体合规：文本、≤50 文件、≤500KB/文件、≤2MB、UTF-8、无符号链接",
+    "criticality": "standard",
+    "derivation": "severity_matrix[checked_pass][standard]",
+    "detail_zh": "包体审计：PASS",
+    "evidence": [
+     "package-audit.json"
+    ],
+    "item_id": "C20",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S7"
+   },
+   {
+    "basis": {
+     "field": "self_test.advisory",
+     "limit": "byte-identical",
+     "value": 4
+    },
+    "check_zh": "确定性 + 无门槛开关（脚本恒 exit 0）",
+    "criticality": "standard",
+    "derivation": "severity_matrix[checked_pass][standard]",
+    "detail_zh": "确定性：同一输入重复运行结果一致 True",
+    "evidence": [
+     "self-test.json"
+    ],
+    "item_id": "C21",
+    "judgement": "checked_pass",
+    "severity": "none",
+    "severity_confirmed": true,
+    "severity_weight": 0,
+    "status": "pass",
+    "surface": "S7"
+   }
+  ],
+  "schema": "editable-academic-deck-compliance/v1"
+ },
+ "content_map": {
+  "case_id": "EX01",
+  "evidence_map_path": "/tmp/ea-work/evidence-map.json",
+  "figure_objects": [
+   {
+    "bound_pages": [
+     7
+    ],
+    "cached_data": {
+     "categories": [
+      "linear",
+      "quadratic",
+      "spline"
+     ],
+     "series": [
+      {
+       "name": "passed",
+       "values": [
+        7.0,
+        14.0,
+        9.0
+       ]
+      },
+      {
+       "name": "total",
+       "values": [
+        20.0,
+        20.0,
+        10.0
+       ]
+      },
+      {
+       "name": "rate",
+       "values": [
+        35.0,
+        70.0,
+        90.0
+       ]
+      }
+     ]
+    },
+    "caption": "Table 1. 各漂移模型在三个数据集上的通过率",
+    "editability_kept": true,
+    "kind": "measured_data",
+    "migration_state": "editable_chart",
+    "object_id": "Table 1",
+    "page": 6,
+    "reason_zh": "数值来自材料自身的表格单元格，因此可重建为可编辑图表；图注与编号沿用材料中的表注",
+    "source": "material_table",
+    "source_kind": "table",
+    "source_locator": "SU0012",
+    "uncertainty": ""
+   },
+   {
+    "caption": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+    "editability_kept": false,
+    "kind": "unknown",
+    "migration_state": "labelled_gap",
+    "object_id": "Figure 2",
+    "page": 5,
+    "reason_zh": "材料未提供可迁移的对象：保留定位与标注缺口，不替换无关图片",
+    "source": "none",
+    "source_locator": "material.md#§结果¶11",
+    "uncertainty": "缺口是不可判定项，不是缺陷"
+   }
+  ],
+  "numeric_audit": {
+   "claims_scanned": 29,
+   "results": [
+    {
+     "binds_to": "C8",
+     "check_id": "D07",
+     "context": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min",
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.1,
+     "limit_key": "unit_pair_rel_tolerance",
+     "locator": "material.md#§方法¶4",
+     "name_zh": "同一量双单位换算一致",
+     "observed": "126 mg/dL (7.0 mmol/L)",
+     "reason": "unit pair mg/dL<->mmol/L is ambiguous without an analyte name; abstaining instead of guessing (rule A07)",
+     "recomputed": null,
+     "scope": "material_source",
+     "verdict": "unverifiable"
+    },
+    {
+     "binds_to": "C8",
+     "check_id": "D07",
+     "context": "估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。",
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.1,
+     "limit_key": "unit_pair_rel_tolerance",
+     "locator": "material.md#§方法¶4",
+     "name_zh": "同一量双单位换算一致",
+     "observed": "2.5 h (150 min)",
+     "pair": "time_h_min",
+     "recomputed": 150.0,
+     "rel": 0.0,
+     "scope": "material_source",
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C8",
+     "check_id": "D15",
+     "context": "估。 血液样本的对照读数按 126 mg/dL (7.0 mmol/L) 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。",
+     "derived_finding_type": "value_mismatch",
+     "factor": 60.0,
+     "limit": 0.1,
+     "limit_key": "unit_pair_rel_tolerance",
+     "locator": "material.md#§方法¶4",
+     "name_zh": "时间/规模单位换算一致（h/min/s, km/m）",
+     "observed": "2.5 h (150 min",
+     "recomputed": 150.0,
+     "rel": 0.0,
+     "scope": "material_source",
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C2",
+     "check_id": "D01",
+     "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）",
+     "delta": 5.0,
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.55,
+     "limit_key": "pct_tolerance_pp",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "百分比三数一致 k/n/pct",
+     "observed": "7/20 (30.0%",
+     "recomputed": 35.0,
+     "scope": "material_source",
+     "verdict": "conflict"
+    },
+    {
+     "binds_to": "C2",
+     "check_id": "D01",
+     "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%",
+     "delta": 0.0,
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.55,
+     "limit_key": "pct_tolerance_pp",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "百分比三数一致 k/n/pct",
+     "observed": "14/20 (70.0%",
+     "recomputed": 70.0,
+     "scope": "material_source",
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C8",
+     "check_id": "D03",
+     "context": "20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）。 糖化指标 6.5% 与 46 mmol/",
+     "derived_finding_type": "value_mismatch",
+     "lang": "en",
+     "limit": 0.5,
+     "limit_key": "pp_vs_pct_tolerance",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "百分点 vs 百分比变化不混用",
+     "note_zh": "原文以百分点差值 6.0 表达相对变化；相对变化应为 50.0000%（D03）",
+     "observed": "From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）",
+     "recomputed": {
+      "percentage_points": 6.0,
+      "relative_percent": 50.0
+     },
+     "scope": "material_source",
+     "verdict": "conflict"
+    },
+    {
+     "binds_to": "C2",
+     "check_id": "D04",
+     "context": "峰位漂移的中位误差从 18.4% (约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30",
+     "delta": 3.4,
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.5,
+     "limit_key": "round_drift_tolerance",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "印出值 vs 由原始数字复算的舍入漂移",
+     "observed": "18.4% (约 15%)",
+     "recomputed": 18.4,
+     "scope": "material_source",
+     "tolerance": 1.05,
+     "verdict": "conflict"
+    },
+    {
+     "binds_to": "C2",
+     "check_id": "D05",
+     "context": "se in the reported rate（原文如此，供数值复算演示）。 糖化指标 6.5% 与 46 mmol/mol 为两套单位（此处为演示单位对）。 重复实验的估计值为 18.0 (95% CI: 4.1 - 31.9)，区间关于点估计对称。",
+     "delta": 0.0,
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.0,
+     "limit_key": "ci_symmetry_tolerance",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "置信区间关于点估计对称",
+     "observed": "18.0 (95% CI: 4.1 - 31.9",
+     "recomputed": {
+      "lower_gap": 13.9,
+      "upper_gap": 13.9
+     },
+     "scope": "material_source",
+     "tolerance": 0.15,
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C2",
+     "check_id": "D12",
+     "context": "(约 15%) 降到 5.4%。命中率 7/20 (30.0%) 提高到 14/20 (70.0%)。 分组结果写成 A 组 40 人、B 组 35 人、C 组 30 人，合计 N = 100 名受试者（此处按原文照录）。 From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示",
+     "delta": 5.0,
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.0,
+     "limit_key": "n_flow_abs_tolerance",
+     "locator": "material.md#§结果¶5",
+     "name_zh": "分组人数之和 = 报告总 N（整数零容差）",
+     "observed": {
+      "reported_total": 100.0,
+      "subgroup_values": [
+       40.0,
+       35.0,
+       30.0
+      ]
+     },
+     "recomputed": 105.0,
+     "scope": "material_source",
+     "verdict": "conflict"
+    },
+    {
+     "binds_to": "C8",
+     "check_id": "D07",
+     "context": "3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。 我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.1,
+     "limit_key": "unit_pair_rel_tolerance",
+     "locator": "page:4",
+     "name_zh": "同一量双单位换算一致",
+     "observed": "2.5 h (150 min)",
+     "pair": "time_h_min",
+     "recomputed": 150.0,
+     "rel": 0.0,
+     "scope": "page",
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C8",
+     "check_id": "D15",
+     "context": "3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。 记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。 我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+     "derived_finding_type": "value_mismatch",
+     "factor": 60.0,
+     "limit": 0.1,
+     "limit_key": "unit_pair_rel_tolerance",
+     "locator": "page:4",
+     "name_zh": "时间/规模单位换算一致（h/min/s, km/m）",
+     "observed": "2.5 h (150 min",
+     "recomputed": 150.0,
+     "rel": 0.0,
+     "scope": "page",
+     "verdict": "consistent"
+    },
+    {
+     "binds_to": "C7",
+     "check_id": "D09",
+     "derived_finding_type": "value_mismatch",
+     "limit": 0.05,
+     "limit_key": "chart_claim_rel_tolerance",
+     "name_zh": "图表缓存数据 = 页面主张数值（数据绑定）",
+     "observed": {
+      "chart_values": [
+       7.0,
+       14.0,
+       9.0,
+       20.0,
+       20.0,
+       10.0
+      ],
+      "claim_numbers": []
+     },
+     "page": 6,
+     "reason": "claim carries no number to bind, or the chart has no cached data",
+     "recomputed": null,
+     "scope": "material_source",
+     "verdict": "unverifiable"
+    }
+   ]
+  },
+  "omitted_units": 4,
+  "page_count": 9,
+  "pages": [
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "Synthetic EX01 case"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "Synthetic EX01 case",
+    "claim_kind": "interpretation",
+    "figure_refs": [],
+    "index": 1,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "title",
+    "slide_type": "title",
+    "sources": [
+     {
+      "id": "S0",
+      "kind": "reported_fact",
+      "locator": "material.md#§AUTHOR-AUTHORED SYNTHETIC RESEARCH MATERIAL (自编合¶1",
+      "quote": "> 本文件是作者自编的**合成科研材料**，用于演示本 Skill 的接口与输出形态。",
+      "quote_check": "verified",
+      "tier": 2,
+      "unit_id": "SU0002"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "标题取自材料中最早的小节标题。",
+     "emphasis": "",
+     "explain": "报告主题与范围。",
+     "transition": "先说明为什么这个问题重要。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "Synthetic EX01 case"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "研究问题与动机"
+     },
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "方法与数据"
+     },
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "关键结果"
+     },
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "限制与不确定性"
+     },
+     {
+      "level": 0,
+      "source_refs": [],
+      "text": "结论"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "汇报路线：问题 → 方法 → 结果 → 限制 → 结论",
+    "claim_kind": "interpretation",
+    "figure_refs": [],
+    "index": 2,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "agenda",
+    "slide_type": "agenda",
+    "sources": [],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "给出讲解顺序，便于听众跟上。",
+     "transition": "从研究问题开始。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "Synthetic EX01 case"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0006"
+      ],
+      "text": "常驻标样能缓解该问题， 但会占用样品通道。已有综述指出缺少可复算的离线校正流程。"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+    "claim_kind": "reported_fact",
+    "figure_refs": [],
+    "index": 3,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "background",
+    "slide_type": "background",
+    "sources": [
+     {
+      "id": "S3.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§背景¶3",
+      "quote": "低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+      "quote_check": "verified",
+      "tier": 2,
+      "unit_id": "SU0006"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：低场谱仪的温漂与电源漂移会让峰位缓慢移动，导致跨批次比较失效。",
+     "transition": "进入下一页。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "背景"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0008"
+      ],
+      "text": "记录以便与临床阈值对齐。 校正流程的判定量为相对误差，阈值设为 5% 以下视为通过。 时间预算：单次配准 2.5 h (150 min)，批处理 30 min。"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+    "claim_kind": "reported_fact",
+    "figure_refs": [],
+    "index": 4,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "methods",
+    "slide_type": "methods",
+    "sources": [
+     {
+      "id": "S4.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§方法¶4",
+      "quote": "我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+      "quote_check": "verified",
+      "tier": 2,
+      "unit_id": "SU0008"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：我们在 3 个公开数据集上重建基线，使用 4 个典型漂移模型，并用留一法评估。",
+     "transition": "进入下一页。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "方法"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0016"
+      ],
+      "text": "(%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+    "claim_kind": "reported_fact",
+    "figure_refs": [
+     {
+      "caption": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+      "kind": "unknown",
+      "locator": "material.md#§结果¶11",
+      "migration_state": "labelled_gap",
+      "object_id": "Figure 2",
+      "object_kind_recorded": "unknown"
+     }
+    ],
+    "index": 5,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "results_figure",
+    "slide_type": "results_figure",
+    "sources": [
+     {
+      "id": "S5.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶11",
+      "quote": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0016"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例*",
+     "transition": "下一页把数据换成表格/图表以便核对。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "结果"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0011"
+      ],
+      "text": "各漂移模型在三个数据集上的通过率"
+     },
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0013"
+      ],
+      "text": "| 20 | 35.0 |"
+     },
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0014"
+      ],
+      "text": "14 | 20 | 70.0 |"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+    "claim_kind": "reported_fact",
+    "figure_refs": [],
+    "index": 6,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "results_table",
+    "slide_type": "results_table",
+    "sources": [
+     {
+      "id": "S6.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶6",
+      "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0011"
+     },
+     {
+      "id": "S6.2",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶8",
+      "quote": "| linear | 7 | 20 | 35.0 |",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0013"
+     },
+     {
+      "id": "S6.3",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶9",
+      "quote": "| quadratic | 14 | 20 | 70.0 |",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0014"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：Table 1. 各漂移模型在三个数据集上的通过率",
+     "transition": "进入下一页。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "结果"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0013"
+      ],
+      "text": "| linear | 7 | 20 | 35.0 |"
+     },
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0014"
+      ],
+      "text": "| quadratic | 14 | 20 | 70.0 |"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "Table 1. 各漂移模型在三个数据集上的通过率",
+    "claim_kind": "reported_fact",
+    "figure_refs": [
+     {
+      "caption": "Table 1. 各漂移模型在三个数据集上的通过率",
+      "kind": "measured_data",
+      "locator": "material.md#§结果¶6",
+      "migration_state": "editable_chart",
+      "object_id": "Figure (unlabelled)",
+      "object_kind_recorded": "measured_data"
+     }
+    ],
+    "index": 7,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "results_chart",
+    "slide_type": "results_chart",
+    "sources": [
+     {
+      "id": "S7.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶6",
+      "quote": "Table 1. 各漂移模型在三个数据集上的通过率",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0011"
+     },
+     {
+      "id": "S7.2",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶8",
+      "quote": "| linear | 7 | 20 | 35.0 |",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0013"
+     },
+     {
+      "id": "S7.3",
+      "kind": "reported_fact",
+      "locator": "material.md#§结果¶9",
+      "quote": "| quadratic | 14 | 20 | 70.0 |",
+      "quote_check": "verified",
+      "tier": 1,
+      "unit_id": "SU0014"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "把同一批读数画成可编辑图表，方便听众看出差异。",
+     "transition": "下一页核对限制与不确定性。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "数据图：Table 1. 各漂移模型在三个数据集上的通过率"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0018"
+      ],
+      "text": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+    "claim_kind": "reported_fact",
+    "figure_refs": [],
+    "index": 8,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "limitations",
+    "slide_type": "limitations",
+    "sources": [
+     {
+      "id": "S8.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§限制¶12",
+      "quote": "本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+      "quote_check": "verified",
+      "tier": 2,
+      "unit_id": "SU0018"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：本流程只在离线数据上验证，未做前瞻性临床评估；样本量有限，95% CI 较宽。",
+     "transition": "进入下一页。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "限制"
+   },
+   {
+    "autofilled": false,
+    "bullets": [
+     {
+      "level": 0,
+      "source_refs": [
+       "SU0020"
+      ],
+      "text": "4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。"
+     }
+    ],
+    "changed_from_source_slide": null,
+    "claim": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+    "claim_kind": "reported_fact",
+    "figure_refs": [],
+    "index": 9,
+    "layout": null,
+    "notes_separated_from_page_text": true,
+    "open_gap": null,
+    "overflow_level": "ok",
+    "overflow_ratio": 0.0,
+    "role": "conclusion",
+    "slide_type": "conclusion",
+    "sources": [
+     {
+      "id": "S9.1",
+      "kind": "reported_fact",
+      "locator": "material.md#§结论¶13",
+      "quote": "在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性。",
+      "quote_check": "verified",
+      "tier": 2,
+      "unit_id": "SU0020"
+     }
+    ],
+    "speaker_notes": {
+     "caveat": "",
+     "emphasis": "",
+     "explain": "本页只讲一条主张：在不引入外部标样的前提下，离线自校准可以把中位漂移压到 5.4%，满足 5% 以下的通过标准， 但需要更多数据验证泛化性",
+     "transition": "进入下一页。"
+    },
+    "taxonomy_note": null,
+    "time_seconds": 67,
+    "title": "结论"
+   }
+  ],
+  "preservation_ledger_path": "/tmp/ea-work/content-preservation-ledger.json",
+  "preserved_units": 12,
+  "schema": "editable-academic-deck-content-map/v1",
+  "unmapped_units": 0
+ },
+ "contract_conformance": {
+  "declared": [
+   "case_id",
+   "status",
+   "editable_source",
+   "export_artifact",
+   "content_map",
+   "compliance_checks",
+   "exceptions"
+  ],
+  "declared_mode": "list",
+  "extra_used": [],
+  "missing": [],
+  "note_zh": "必需字段无法产出时列在这里并降级为 partial；绝不为填字段编造科学内容。",
+  "provided": [
+   "case_id",
+   "compliance_checks",
+   "content_map",
+   "editable_source",
+   "exceptions",
+   "export_artifact",
+   "status"
+  ],
+  "required": [
+   "case_id",
+   "status",
+   "editable_source",
+   "export_artifact",
+   "content_map",
+   "compliance_checks",
+   "exceptions"
+  ],
+  "strict": false
+ },
+ "editable_source": {
+  "bytes": 34006,
+  "charts": [
+   {
+    "categories": 3,
+    "external_data_rid": "rId1",
+    "part": "ppt/charts/chart1.xml",
+    "rels": [
+     {
+      "rid": "rId1",
+      "target": "../embeddings/Microsoft_Excel_Worksheet1.xlsx",
+      "type": "http://schemas.openxmlformats.org/officeDocument/2006/relationships/package"
+     }
+    ],
+    "series": 3,
+    "workbook": "ppt/embeddings/Microsoft_Excel_Worksheet1.xlsx"
+   }
+  ],
+  "editable_objects": {
+   "chart": 1,
+   "flattened_pages": 0,
+   "picture": 0,
+   "table": 1,
+   "text": 18,
+   "total": 20
+  },
+  "literal_fonts_used": 0,
+  "media": [],
+  "notes_parts": [
+   "ppt/notesSlides/notesSlide1.xml",
+   "ppt/notesSlides/notesSlide2.xml",
+   "ppt/notesSlides/notesSlide3.xml",
+   "ppt/notesSlides/notesSlide4.xml",
+   "ppt/notesSlides/notesSlide5.xml",
+   "ppt/notesSlides/notesSlide6.xml",
+   "ppt/notesSlides/notesSlide7.xml",
+   "ppt/notesSlides/notesSlide8.xml",
+   "ppt/notesSlides/notesSlide9.xml"
+  ],
+  "notes_policy": "speaker notes live in separate ppt/notesSlides parts (rule A12); slide text never carries them",
+  "path": "presentation.pptx",
+  "sha256": "5a34df4a1b9bdd2d692156fc6c5d38715de20d2531f725c29e256af96f578daf",
+  "slide_count": 9,
+  "template_inheritance": {
+   "master_parts_verbatim": 16,
+   "notes_master": null,
+   "slides_use_template_layouts": true,
+   "theme_fonts_from_template": {
+    "major_cs": "+mj-cs",
+    "major_ea": "等线 Light",
+    "major_latin": "Calibri Light",
+    "minor_cs": "+mn-cs",
+    "minor_ea": "等线",
+    "minor_latin": "Calibri",
+    "source": "ppt/theme/theme1.xml"
+   }
+  },
+  "template_path": "/tmp/ea-cases/EX01/target-template.pptx",
+  "template_source": "supplied"
+ },
+ "exceptions": {
+  "abstentions": [],
+  "advisory": {
+   "issue_count": 4,
+   "path": "advisory.json"
+  },
+  "changes": [
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§AUTHOR-AUTHORED SYNTHETIC RESEARCH MATERIAL (自编合¶1",
+    "layout_choice_basis": "role title -> layout name contains 'title slide'",
+    "mapped_units": [
+     "SU0002"
+    ],
+    "page": 1,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "title",
+    "template_layout": "ppt/slideLayouts/slideLayout1.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": null,
+    "layout_choice_basis": "role agenda -> layout name contains 'title and content'",
+    "mapped_units": [],
+    "page": 2,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "agenda",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§背景¶3",
+    "layout_choice_basis": "role background -> layout name contains 'title and content'",
+    "mapped_units": [
+     "SU0006"
+    ],
+    "page": 3,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "background",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§方法¶4",
+    "layout_choice_basis": "role methods -> layout name contains 'title and content'",
+    "mapped_units": [
+     "SU0008"
+    ],
+    "page": 4,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "methods",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "figure_refs",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§结果¶11",
+    "layout_choice_basis": "role results_figure -> layout name contains 'two content'",
+    "mapped_units": [
+     "SU0016"
+    ],
+    "page": 5,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "results_figure",
+    "template_layout": "ppt/slideLayouts/slideLayout4.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§结果¶6",
+    "layout_choice_basis": "role results_table -> layout name contains 'title and content'",
+    "mapped_units": [
+     "SU0011",
+     "SU0013",
+     "SU0014"
+    ],
+    "page": 6,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "results_table",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "figure_refs",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§结果¶6",
+    "layout_choice_basis": "role results_chart -> layout name contains 'two content'",
+    "mapped_units": [
+     "SU0011",
+     "SU0013",
+     "SU0014"
+    ],
+    "page": 7,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "results_chart",
+    "template_layout": "ppt/slideLayouts/slideLayout4.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§限制¶12",
+    "layout_choice_basis": "role limitations -> layout name contains 'title and content'",
+    "mapped_units": [
+     "SU0018"
+    ],
+    "page": 8,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "limitations",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   },
+   {
+    "action": "created_from_scratch",
+    "changed_fields": [
+     "title",
+     "claim",
+     "bullets",
+     "speaker_notes"
+    ],
+    "from_source": "material.md#§结论¶13",
+    "layout_choice_basis": "role conclusion -> layout name contains 'title and content'",
+    "mapped_units": [
+     "SU0020"
+    ],
+    "page": 9,
+    "plan_sha256_note": "plan hash is recorded in build-record.json",
+    "reason_zh": "按 workorder 的页数/听众/时长组织；每页一条主张，备注独立成 notes 部件",
+    "revert_method_zh": "同一输入 + 同一 slide-plan.json（sha256 见本记录）确定性重跑即可回到本版；PPTX 内不含时间戳，可直接逐页比对",
+    "slide_type": "conclusion",
+    "template_layout": "ppt/slideLayouts/slideLayout2.xml"
+   }
+  ],
+  "contract_conformance": {
+   "declared": [
+    "case_id",
+    "status",
+    "editable_source",
+    "export_artifact",
+    "content_map",
+    "compliance_checks",
+    "exceptions"
+   ],
+   "declared_mode": "list",
+   "extra_used": [],
+   "missing": [],
+   "note_zh": "必需字段无法产出时列在这里并降级为 partial；绝不为填字段编造科学内容。",
+   "provided": [
+    "case_id",
+    "compliance_checks",
+    "content_map",
+    "editable_source",
+    "exceptions",
+    "export_artifact",
+    "status"
+   ],
+   "required": [
+    "case_id",
+    "status",
+    "editable_source",
+    "export_artifact",
+    "content_map",
+    "compliance_checks",
+    "exceptions"
+   ],
+   "strict": false
+  },
+  "limitations": [
+   {
+    "id": "L1",
+    "text_zh": "技术性文件检查（部件哈希、rels 解析、XML 合法性、几何边界）不认证演示科学质量或版式美观（题面原文如此）。"
+   },
+   {
+    "id": "L2",
+    "text_zh": "离线不能验证 LibreOffice/PowerPoint 的渲染保真度；本机未安装office 渲染引擎时记 not_exercised，不据此编造 PDF/PNG。"
+   },
+   {
+    "id": "L3",
+    "text_zh": "导出 PDF 的字体是替代字体（Latin 用 base-14、CJK 用预定义 CMap）；逐页预览另记字体来源，字形保真度按后端声明。"
+   }
+  ],
+  "not_exercised": [
+   {
+    "capability": "office_engine_render",
+    "declared_in": "SKILL.md 限制一节",
+    "reason": "no LibreOffice/soffice on PATH: Human-readable Office render fidelity was NOT exercised on this host"
+   }
+  ],
+  "risks": [],
+  "uncertainties": [
+   {
+    "id": "U3",
+    "kind": "source_inconsistency",
+    "text_zh": "材料自身存在数值/单位不一致，共 4 条；页面按原文照录并保留定位，不替作者改数。逐条见 content_map.numeric_audit.results 中 verdict=conflict。"
+   },
+   {
+    "id": "U3.rows",
+    "kind": "source_inconsistency_rows",
+    "rows": [
+     {
+      "check_id": "D01",
+      "limit": 0.55,
+      "limit_key": "pct_tolerance_pp",
+      "locator": "material.md#§结果¶5",
+      "observed": "7/20 (30.0%",
+      "recomputed": "35.0"
+     },
+     {
+      "check_id": "D03",
+      "limit": 0.5,
+      "limit_key": "pp_vs_pct_tolerance",
+      "locator": "material.md#§结果¶5",
+      "observed": "From 12% to 18%, i.e. 6% increase in the reported rate（原文如此，供数值复算演示）",
+      "recomputed": "{'percentage_points': 6.0, 'relative_percent': 50.0}"
+     },
+     {
+      "check_id": "D04",
+      "limit": 0.5,
+      "limit_key": "round_drift_tolerance",
+      "locator": "material.md#§结果¶5",
+      "observed": "18.4% (约 15%)",
+      "recomputed": "18.4"
+     },
+     {
+      "check_id": "D12",
+      "limit": 0.0,
+      "limit_key": "n_flow_abs_tolerance",
+      "locator": "material.md#§结果¶5",
+      "observed": "{'reported_total': 100.0, 'subgroup_values': [40.0, 35.0, 30.0]}",
+      "recomputed": "105.0"
+     }
+    ]
+   },
+   {
+    "id": "U1",
+    "kind": "evidence_depth",
+    "text_zh": "证据层级 > met_tier_max 的判定封顶为待复核（pending_recheck），并在 compliance rows 中逐条列出。"
+   },
+   {
+    "id": "U2",
+    "kind": "extraction",
+    "text_zh": "材料抽取质量：native"
+   }
+  ]
+ },
+ "export_artifact": {
+  "backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+  "contact_sheet": "/tmp/ea-o/contact-sheet.png",
+  "font_substitution": [
+   {
+    "from": "Calibri Light",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "major_latin",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "Calibri",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "minor_latin",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "等线 Light",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "major_ea",
+    "to": "Helvetica / STSong-Light (CID)"
+   },
+   {
+    "from": "等线",
+    "reason_zh": "离线无法嵌入任意主题字体；PDF 用 base-14 与预定义 CJK CMap",
+    "slot": "minor_ea",
+    "to": "Helvetica / STSong-Light (CID)"
+   }
+  ],
+  "not_exercised": [
+   {
+    "capability": "office_engine_render",
+    "declared_in": "SKILL.md 限制一节",
+    "reason": "no LibreOffice/soffice on PATH: Human-readable Office render fidelity was NOT exercised on this host"
+   }
+  ],
+  "office_engine_exercised": false,
+  "page_count": 9,
+  "page_count_consistency": {
+   "consistent": true,
+   "counts": {
+    "notes": 9,
+    "pdf": 9,
+    "plan": 9,
+    "pptx": 9,
+    "previews": 9
+   },
+   "limit": "all equal to the pptx slide count"
+  },
+  "pdf_path": "/tmp/ea-o/presentation.pdf",
+  "pdf_sha256": "821ecd114231f4eeefb2e4c83b48c0bb791e2c562fe3c6962b770ccb8a1e9c91",
+  "previews": {
+   "backend": "macos_coregraphics",
+   "count": 9,
+   "dir": "previews",
+   "glyph_fidelity": "PDF rasterised (CJK substitution viewer-dependent)"
+  }
+ },
+ "notes": {
+  "artifacts": [
+   "build-record.json",
+   "change-log.json",
+   "contact-sheet.png",
+   "content-preservation-ledger.json",
+   "evidence-map.json",
+   "figure-migration.json",
+   "presentation.pdf",
+   "presentation.pptx",
+   "render-manifest.json",
+   "result.json",
+   "slide-plan.json",
+   "validation-report.json"
+  ],
+  "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+  "schema": "editable-academic-deck-result/v1",
+  "skill": "editable-academic-deck-compiler",
+  "status_vocabulary_note_zh": "complete/partial/unable_to_determine/failed 只描述运行性；科学证据缺失只让某一条弃权，不让整次运行失败。"
+ },
+ "status": "complete"
+}

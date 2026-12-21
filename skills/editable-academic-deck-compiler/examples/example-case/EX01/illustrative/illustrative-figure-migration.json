@@ -1,0 +1,199 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "buildable": {
+  "charts": [
+   {
+    "categories": [
+     "linear",
+     "quadratic",
+     "spline"
+    ],
+    "locator": "SU0012",
+    "reason_zh": "可读数数据来自材料自身的表格单元格，因此重建为可编辑图表并保留数据绑定",
+    "scope": "material.md#§结果",
+    "series": [
+     {
+      "name": "passed",
+      "source_values": [
+       "7",
+       "14",
+       "9"
+      ],
+      "values": [
+       7.0,
+       14.0,
+       9.0
+      ]
+     },
+     {
+      "name": "total",
+      "source_values": [
+       "20",
+       "20",
+       "10"
+      ],
+      "values": [
+       20.0,
+       20.0,
+       10.0
+      ]
+     },
+     {
+      "name": "rate",
+      "source_values": [
+       "35.0",
+       "70.0",
+       "90.0"
+      ],
+      "values": [
+       35.0,
+       70.0,
+       90.0
+      ]
+     }
+    ],
+    "source": "material_table",
+    "units": [
+     "SU0012",
+     "SU0013",
+     "SU0014",
+     "SU0015"
+    ]
+   }
+  ],
+  "pictures": [],
+  "tables": [
+   {
+    "locator": "SU0012",
+    "rows": [
+     [
+      "model",
+      "passed",
+      "total",
+      "rate"
+     ],
+     [
+      "linear",
+      "7",
+      "20",
+      "35.0"
+     ],
+     [
+      "quadratic",
+      "14",
+      "20",
+      "70.0"
+     ],
+     [
+      "spline",
+      "9",
+      "10",
+      "90.0"
+     ]
+    ],
+    "scope": "material.md#§结果",
+    "source": "material_table",
+    "units": [
+     "SU0012",
+     "SU0013",
+     "SU0014",
+     "SU0015"
+    ]
+   }
+  ]
+ },
+ "migration_states_declared": [
+  "editable_chart",
+  "editable_table",
+  "labelled_gap",
+  "picture_with_caption",
+  "preserved_visual",
+  "raster_figure_labelled",
+  "reasoned_omit",
+  "text_equation"
+ ],
+ "mode": "generate",
+ "not_exercised": [
+  {
+   "capability": "figure_media_extraction",
+   "reason": "no PDF-embedded image and no starting-deck media were present in this case; extraction was not exercised"
+  }
+ ],
+ "object_count": 2,
+ "object_kinds_declared": [
+  "equation",
+  "measured_data",
+  "raster_photo",
+  "schematic_vector",
+  "smartart_or_group",
+  "tabular_data",
+  "unknown"
+ ],
+ "objects": [
+  {
+   "bound_pages": [
+    7
+   ],
+   "cached_data": {
+    "categories": [
+     "linear",
+     "quadratic",
+     "spline"
+    ],
+    "series": [
+     {
+      "name": "passed",
+      "values": [
+       7.0,
+       14.0,
+       9.0
+      ]
+     },
+     {
+      "name": "total",
+      "values": [
+       20.0,
+       20.0,
+       10.0
+      ]
+     },
+     {
+      "name": "rate",
+      "values": [
+       35.0,
+       70.0,
+       90.0
+      ]
+     }
+    ]
+   },
+   "caption": "Table 1. 各漂移模型在三个数据集上的通过率",
+   "editability_kept": true,
+   "kind": "measured_data",
+   "migration_state": "editable_chart",
+   "object_id": "Table 1",
+   "page": 6,
+   "reason_zh": "数值来自材料自身的表格单元格，因此可重建为可编辑图表；图注与编号沿用材料中的表注",
+   "source": "material_table",
+   "source_kind": "table",
+   "source_locator": "SU0012",
+   "uncertainty": ""
+  },
+  {
+   "caption": "Figure 2. 中位漂移误差随采样时间下降的曲线（轴：时间 (h) 与误差 (%)，含误差棒）——作者注明 本案例**不提供**该图的实际图片文件，用于演示\"材料缺图\"的处置。",
+   "editability_kept": false,
+   "kind": "unknown",
+   "migration_state": "labelled_gap",
+   "object_id": "Figure 2",
+   "page": 5,
+   "reason_zh": "材料未提供可迁移的对象：保留定位与标注缺口，不替换无关图片",
+   "source": "none",
+   "source_locator": "material.md#§结果¶11",
+   "uncertainty": "缺口是不可判定项，不是缺陷"
+  }
+ ],
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "rules_note_zh": "对象种类决定迁移方式：measured_data/tabular_data 才允许重绘为可编辑图表或表格，且数值必须来自材料文本；位图、示意图、公式一律保留原字节并标注（规则 A09）。",
+ "schema": "editable-academic-deck-figure-migration/v1",
+ "template_layouts_available": 5
+}

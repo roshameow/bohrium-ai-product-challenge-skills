@@ -1,0 +1,375 @@
+{
+ "_illustrative_notice": "ILLUSTRATIVE OUTPUT: produced by actually running this Skill on the author-authored synthetic case EX01 (examples/example-case/EX01). It is NOT an organizer case result and NOT an official answer. Binary artifacts (presentation.pptx / presentation.pdf / previews/*.png) are created at run time and are therefore not shipped in this text-only package. Re-run with tests/run_tests.py or the README §2 command sequence.",
+ "checks": {
+  "charts": [
+   {
+    "cached_series": [
+     [
+      7.0,
+      14.0,
+      9.0
+     ],
+     [
+      20.0,
+      20.0,
+      10.0
+     ],
+     [
+      35.0,
+      70.0,
+      90.0
+     ]
+    ],
+    "categories": 3,
+    "has_external_data": true,
+    "part": "ppt/charts/chart1.xml",
+    "series": 3
+   }
+  ],
+  "collisions": [],
+  "editable_objects": {
+   "chart": 1,
+   "flattened_pages": 0,
+   "picture": 0,
+   "table": 1,
+   "text": 18,
+   "total": 20
+  },
+  "literal_font_examples": [],
+  "literal_fonts_used": 0,
+  "notes_separation": {
+   "notes_parts": 9,
+   "pages_with_notes_text": 9,
+   "separate_parts": true,
+   "slides": 9
+  },
+  "out_of_bounds": [],
+  "overflow": {
+   "critical": 1.1,
+   "rows": [
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.1852,
+     "page": 1,
+     "shape": "Title 1"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.1974,
+     "page": 1,
+     "shape": "Content 1"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 2,
+     "shape": "Title 2"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.3606,
+     "page": 2,
+     "shape": "Content 2"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 3,
+     "shape": "Title 3"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.0721,
+     "page": 3,
+     "shape": "Content 3"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 4,
+     "shape": "Title 4"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.1442,
+     "page": 4,
+     "shape": "Content 4"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 5,
+     "shape": "Title 5"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.1442,
+     "page": 5,
+     "shape": "Content 5"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 6,
+     "shape": "Title 6"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.2163,
+     "page": 6,
+     "shape": "Content 6"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.3889,
+     "page": 7,
+     "shape": "Title 7"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.2885,
+     "page": 7,
+     "shape": "Content 7"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 8,
+     "shape": "Title 8"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.0721,
+     "page": 8,
+     "shape": "Content 8"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.4444,
+     "page": 9,
+     "shape": "Title 9"
+    },
+    {
+     "basis": {
+      "line_height_factor": 1.25,
+      "overflow_ratio_critical": 1.1,
+      "overflow_ratio_warn": 0.95
+     },
+     "level": "ok",
+     "overflow_ratio": 0.0721,
+     "page": 9,
+     "shape": "Content 9"
+    }
+   ],
+   "warn": 0.95,
+   "worst_ratio": 0.4444
+  },
+  "package_integrity": {
+   "content_type_gaps": [],
+   "dangling_rids": [],
+   "unresolved_rels": [],
+   "wellformed": {
+    "checked": 58,
+    "not_wellformed": [],
+    "ok": true
+   }
+  },
+  "page_count_consistency": {
+   "consistent": true,
+   "counts": {
+    "notes": 9,
+    "pdf": 9,
+    "plan": 9,
+    "pptx": 9,
+    "previews": 9
+   },
+   "limit": "all equal to the pptx slide count"
+  },
+  "part_hashes": {
+   "changed": [],
+   "compared": 19,
+   "unchanged": 19
+  },
+  "template_inheritance": {
+   "layouts_available": 5,
+   "resolved": [
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout1.xml",
+     "slide": "ppt/slides/slide1.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide2.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide3.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide4.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout4.xml",
+     "slide": "ppt/slides/slide5.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide6.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout4.xml",
+     "slide": "ppt/slides/slide7.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide8.xml"
+    },
+    {
+     "in_template": true,
+     "layout": "ppt/slideLayouts/slideLayout2.xml",
+     "slide": "ppt/slides/slide9.xml"
+    }
+   ],
+   "slides_use_template_layouts": true
+  }
+ },
+ "finding_count": 0,
+ "findings": [],
+ "notes_from_build": [
+  {
+   "chars": 64,
+   "part": "ppt/notesSlides/notesSlide1.xml"
+  },
+  {
+   "chars": 42,
+   "part": "ppt/notesSlides/notesSlide2.xml"
+  },
+  {
+   "chars": 66,
+   "part": "ppt/notesSlides/notesSlide3.xml"
+  },
+  {
+   "chars": 74,
+   "part": "ppt/notesSlides/notesSlide4.xml"
+  },
+  {
+   "chars": 107,
+   "part": "ppt/notesSlides/notesSlide5.xml"
+  },
+  {
+   "chars": 60,
+   "part": "ppt/notesSlides/notesSlide6.xml"
+  },
+  {
+   "chars": 56,
+   "part": "ppt/notesSlides/notesSlide7.xml"
+  },
+  {
+   "chars": 74,
+   "part": "ppt/notesSlides/notesSlide8.xml"
+  },
+  {
+   "chars": 95,
+   "part": "ppt/notesSlides/notesSlide9.xml"
+  }
+ ],
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "pptx_sha256": "5a34df4a1b9bdd2d692156fc6c5d38715de20d2531f725c29e256af96f578daf",
+ "schema": "editable-academic-deck-validation/v1",
+ "scope_note_zh": "技术性检查不认证演示科学质量或版式美观（题面原文）；它只核验继承、可编辑性、几何、页数与包完整性。",
+ "verdict": "ok"
+}

@@ -1,0 +1,998 @@
+{
+ "by_case": {
+  "EX01": {
+   "base_total": 37.836,
+   "delta": 52.952,
+   "skill_total": 90.788
+  },
+  "EX02": {
+   "base_total": 37.836,
+   "delta": 45.139,
+   "skill_total": 82.975
+  },
+  "EX03": {
+   "base_total": 37.836,
+   "delta": 45.726,
+   "skill_total": 83.562
+  }
+ },
+ "cases": [
+  "EX01",
+  "EX02",
+  "EX03"
+ ],
+ "note_zh": "两侧记录都被保存，任何人可用 scripts/ab_harness.py 在同一合成输入上复跑；分值是按题面公开子权重计算的示意值，不是平台分数，也不冒充正式案例结果。",
+ "notice": "ILLUSTRATIVE A/B on author-authored synthetic cases; not an organizer case, not an official score.",
+ "policy_sha256": "9513cb0e99a33bca7216ab5abcb7cf1d767ecb5f5f9253928c8bb3c2d9920b90",
+ "records": [
+  {
+   "arm": "A_base_agent",
+   "carried_numeric_conflicts": 4,
+   "case_id": "EX01",
+   "compliance_coverage": 0.0,
+   "editable_objects": {
+    "chart": 0,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 0,
+    "text": 18,
+    "total": 18
+   },
+   "element_coverage": {
+    "figure_ref": 0,
+    "logic": 0,
+    "mainline": 0,
+    "render": 1,
+    "structure": 0,
+    "template": 1
+   },
+   "expected_page_count": 9,
+   "export_backend": "naive_text_pdf",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "整段塞入文本框；无页级主张、无定位、无备注分离"
+    },
+    {
+     "id": "L2",
+     "text_zh": "没有图表迁移与数值复算，材料自身的矛盾数字被原样搬上页面"
+    },
+    {
+     "id": "L3",
+     "text_zh": "没有逐页预览与版本记录，导出前无法自检"
+    }
+   ],
+   "not_exercised": [
+    "figure_migration",
+    "numeric_recomputation",
+    "office_engine_render"
+   ],
+   "notes_pages": 0,
+   "numeric_conflicts_detected": 0,
+   "numeric_unverifiable_abstained": 0,
+   "office_engine_exercised": false,
+   "page_count": 9,
+   "pages_with_verified_slice": 0,
+   "plan_issues": 0,
+   "pptx_bytes": 20563,
+   "pptx_sha256": "00076067ef7bae8b37363c362a53d7308fcb8515d7c095136630e1e1fa77cd5c",
+   "records_present": [
+    "presentation.pdf",
+    "presentation.pptx",
+    "result.json",
+    "slide-plan.json"
+   ],
+   "required_roles_present": 1,
+   "result_status": "partial",
+   "rework_pages_manual": 9,
+   "roles": [
+    "content"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 0
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 2,
+   "verified_reference_count": 0
+  },
+  {
+   "arm": "B_skill",
+   "case_id": "EX01",
+   "compliance_coverage": 1.0,
+   "editable_objects": {
+    "chart": 1,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 1,
+    "text": 18,
+    "total": 20
+   },
+   "element_coverage": {
+    "figure_ref": 1,
+    "logic": 1,
+    "mainline": 1,
+    "render": 1,
+    "structure": 1,
+    "template": 1
+   },
+   "expected_page_count": 9,
+   "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "技术性文件检查（部件哈希、rels 解析、XML 合法性、几何边界）不认证演示科学质量或版式美观（题面原文如此）。"
+    },
+    {
+     "id": "L2",
+     "text_zh": "离线不能验证 LibreOffice/PowerPoint 的渲染保真度；本机未安装office 渲染引擎时记 not_exercised，不据此编造 PDF/PNG。"
+    },
+    {
+     "id": "L3",
+     "text_zh": "导出 PDF 的字体是替代字体（Latin 用 base-14、CJK 用预定义 CMap）；逐页预览另记字体来源，字形保真度按后端声明。"
+    }
+   ],
+   "not_exercised": [
+    "office_engine_render"
+   ],
+   "notes_pages": 9,
+   "numeric_conflicts_detected": 4,
+   "numeric_unverifiable_abstained": 2,
+   "office_engine_exercised": false,
+   "page_count": 9,
+   "pages_with_verified_slice": 8,
+   "plan_issues": 0,
+   "pptx_bytes": 34006,
+   "pptx_sha256": "5a34df4a1b9bdd2d692156fc6c5d38715de20d2531f725c29e256af96f578daf",
+   "records_present": [
+    "build-record.json",
+    "change-log.json",
+    "contact-sheet.png",
+    "content-preservation-ledger.json",
+    "evidence-map.json",
+    "figure-migration.json",
+    "presentation.pdf",
+    "presentation.pptx",
+    "render-manifest.json",
+    "result.json",
+    "slide-plan.json",
+    "validation-report.json"
+   ],
+   "required_roles_present": 9,
+   "result_status": "complete",
+   "rework_pages_manual": 0,
+   "roles": [
+    "agenda",
+    "background",
+    "conclusion",
+    "limitations",
+    "methods",
+    "results_chart",
+    "results_figure",
+    "results_table",
+    "title"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 0
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 0,
+   "verified_reference_count": 12
+  },
+  {
+   "arm": "A_base_agent",
+   "carried_numeric_conflicts": 4,
+   "case_id": "EX02",
+   "compliance_coverage": 0.0,
+   "editable_objects": {
+    "chart": 0,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 0,
+    "text": 12,
+    "total": 12
+   },
+   "element_coverage": {
+    "figure_ref": 0,
+    "logic": 0,
+    "mainline": 0,
+    "render": 1,
+    "structure": 0,
+    "template": 1
+   },
+   "expected_page_count": 6,
+   "export_backend": "naive_text_pdf",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "整段塞入文本框；无页级主张、无定位、无备注分离"
+    },
+    {
+     "id": "L2",
+     "text_zh": "没有图表迁移与数值复算，材料自身的矛盾数字被原样搬上页面"
+    },
+    {
+     "id": "L3",
+     "text_zh": "没有逐页预览与版本记录，导出前无法自检"
+    }
+   ],
+   "not_exercised": [
+    "figure_migration",
+    "numeric_recomputation",
+    "office_engine_render"
+   ],
+   "notes_pages": 0,
+   "numeric_conflicts_detected": 0,
+   "numeric_unverifiable_abstained": 0,
+   "office_engine_exercised": false,
+   "page_count": 6,
+   "pages_with_verified_slice": 0,
+   "plan_issues": 0,
+   "pptx_bytes": 16671,
+   "pptx_sha256": "6571bea0b3cc306048dbb50773855e5db214e4286ee61010398c85c76fa3a635",
+   "records_present": [
+    "presentation.pdf",
+    "presentation.pptx",
+    "result.json",
+    "slide-plan.json"
+   ],
+   "required_roles_present": 1,
+   "result_status": "partial",
+   "rework_pages_manual": 6,
+   "roles": [
+    "content"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 0
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 2,
+   "verified_reference_count": 0
+  },
+  {
+   "arm": "B_skill",
+   "case_id": "EX02",
+   "compliance_coverage": 1.0,
+   "editable_objects": {
+    "chart": 0,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 1,
+    "text": 12,
+    "total": 13
+   },
+   "element_coverage": {
+    "figure_ref": 1,
+    "logic": 1,
+    "mainline": 0,
+    "render": 1,
+    "structure": 1,
+    "template": 1
+   },
+   "expected_page_count": 6,
+   "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "技术性文件检查（部件哈希、rels 解析、XML 合法性、几何边界）不认证演示科学质量或版式美观（题面原文如此）。"
+    },
+    {
+     "id": "L2",
+     "text_zh": "离线不能验证 LibreOffice/PowerPoint 的渲染保真度；本机未安装office 渲染引擎时记 not_exercised，不据此编造 PDF/PNG。"
+    },
+    {
+     "id": "L3",
+     "text_zh": "导出 PDF 的字体是替代字体（Latin 用 base-14、CJK 用预定义 CMap）；逐页预览另记字体来源，字形保真度按后端声明。"
+    }
+   ],
+   "not_exercised": [
+    "office_engine_render"
+   ],
+   "notes_pages": 6,
+   "numeric_conflicts_detected": 4,
+   "numeric_unverifiable_abstained": 2,
+   "office_engine_exercised": false,
+   "page_count": 6,
+   "pages_with_verified_slice": 5,
+   "plan_issues": 2,
+   "pptx_bytes": 23317,
+   "pptx_sha256": "9add67d80e5f300c7c8b5aa18a82473a538ba45e86f64b0f33e7c0a552851f46",
+   "records_present": [
+    "build-record.json",
+    "change-log.json",
+    "contact-sheet.png",
+    "content-preservation-ledger.json",
+    "evidence-map.json",
+    "figure-migration.json",
+    "presentation.pdf",
+    "presentation.pptx",
+    "render-manifest.json",
+    "result.json",
+    "slide-plan.json",
+    "validation-report.json"
+   ],
+   "required_roles_present": 6,
+   "result_status": "complete",
+   "rework_pages_manual": 0,
+   "roles": [
+    "agenda",
+    "background",
+    "methods",
+    "results_figure",
+    "results_table",
+    "title"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 2
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 0,
+   "verified_reference_count": 7
+  },
+  {
+   "arm": "A_base_agent",
+   "carried_numeric_conflicts": 4,
+   "case_id": "EX03",
+   "compliance_coverage": 0.0,
+   "editable_objects": {
+    "chart": 0,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 0,
+    "text": 10,
+    "total": 10
+   },
+   "element_coverage": {
+    "figure_ref": 0,
+    "logic": 0,
+    "mainline": 0,
+    "render": 1,
+    "structure": 0,
+    "template": 1
+   },
+   "expected_page_count": 5,
+   "export_backend": "naive_text_pdf",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "整段塞入文本框；无页级主张、无定位、无备注分离"
+    },
+    {
+     "id": "L2",
+     "text_zh": "没有图表迁移与数值复算，材料自身的矛盾数字被原样搬上页面"
+    },
+    {
+     "id": "L3",
+     "text_zh": "没有逐页预览与版本记录，导出前无法自检"
+    }
+   ],
+   "not_exercised": [
+    "figure_migration",
+    "numeric_recomputation",
+    "office_engine_render"
+   ],
+   "notes_pages": 0,
+   "numeric_conflicts_detected": 0,
+   "numeric_unverifiable_abstained": 0,
+   "office_engine_exercised": false,
+   "page_count": 5,
+   "pages_with_verified_slice": 0,
+   "plan_issues": 0,
+   "pptx_bytes": 12356,
+   "pptx_sha256": "cea10cc7516a4e9be16bc96d540d67b2ae93797e3e2c2fb25b7520dd045eeef8",
+   "records_present": [
+    "presentation.pdf",
+    "presentation.pptx",
+    "result.json",
+    "slide-plan.json"
+   ],
+   "required_roles_present": 1,
+   "result_status": "partial",
+   "rework_pages_manual": 5,
+   "roles": [
+    "content"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 0
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 2,
+   "verified_reference_count": 0
+  },
+  {
+   "arm": "B_skill",
+   "case_id": "EX03",
+   "compliance_coverage": 1.0,
+   "editable_objects": {
+    "chart": 1,
+    "flattened_pages": 0,
+    "picture": 0,
+    "table": 0,
+    "text": 10,
+    "total": 11
+   },
+   "element_coverage": {
+    "figure_ref": 1,
+    "logic": 1,
+    "mainline": 0,
+    "render": 1,
+    "structure": 1,
+    "template": 1
+   },
+   "expected_page_count": 5,
+   "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+   "honest_limits": [
+    {
+     "id": "L1",
+     "text_zh": "技术性文件检查（部件哈希、rels 解析、XML 合法性、几何边界）不认证演示科学质量或版式美观（题面原文如此）。"
+    },
+    {
+     "id": "L2",
+     "text_zh": "离线不能验证 LibreOffice/PowerPoint 的渲染保真度；本机未安装office 渲染引擎时记 not_exercised，不据此编造 PDF/PNG。"
+    },
+    {
+     "id": "L3",
+     "text_zh": "导出 PDF 的字体是替代字体（Latin 用 base-14、CJK 用预定义 CMap）；逐页预览另记字体来源，字形保真度按后端声明。"
+    }
+   ],
+   "not_exercised": [
+    "office_engine_render"
+   ],
+   "notes_pages": 5,
+   "numeric_conflicts_detected": 4,
+   "numeric_unverifiable_abstained": 2,
+   "office_engine_exercised": false,
+   "page_count": 5,
+   "pages_with_verified_slice": 4,
+   "plan_issues": 2,
+   "pptx_bytes": 21139,
+   "pptx_sha256": "118fd2ea646b561e7af06339bfe5a1a6c529f8e8fa26a34b910987c27e25551e",
+   "records_present": [
+    "build-record.json",
+    "change-log.json",
+    "contact-sheet.png",
+    "content-preservation-ledger.json",
+    "evidence-map.json",
+    "figure-migration.json",
+    "presentation.pdf",
+    "presentation.pptx",
+    "render-manifest.json",
+    "result.json",
+    "slide-plan.json",
+    "validation-report.json"
+   ],
+   "required_roles_present": 5,
+   "result_status": "complete",
+   "rework_pages_manual": 0,
+   "roles": [
+    "agenda",
+    "background",
+    "methods",
+    "results_figure",
+    "title"
+   ],
+   "severity_counts": {
+    "S1": 0,
+    "S2": 0,
+    "S3": 0,
+    "S4": 2
+   },
+   "template_inheritance": true,
+   "unverified_reference_count": 0,
+   "validation_findings": 0,
+   "verified_reference_count": 4
+  }
+ ],
+ "same_input_confirmation": {
+  "both_records_stored": true,
+  "differ_only_in": "whether the Skill pipeline runs (arm B) or the naive dump runs (arm A)",
+  "inputs": "identical synthetic case directories for both arms"
+ },
+ "schema": "editable-academic-deck-ab/v1",
+ "scores": [
+  {
+   "arm": "A_base_agent",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 1.333,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 1.667,
+     "correctness": 0.0,
+     "task_completion": 4.286,
+     "verifiability": 0.0
+    },
+    "innovation": {
+     "innovation_evidence": 2.5,
+     "method_improvement": 3.3,
+     "new_capability": 1.5
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 3.0,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 0.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 2.25
+    }
+   },
+   "case_id": "EX01",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 0.3333,
+    "correctness": 0.0,
+    "docs": 1.0,
+    "efficiency_gain": 0.0,
+    "exception_handling": 1.0,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 0.5,
+    "method_improvement": 0.66,
+    "new_capability": 0.3,
+    "quality_gain": 0.15,
+    "reusability": 0.3333,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 0.2857,
+    "verifiability": 0.0
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 9,
+    "export_backend": "naive_text_pdf",
+    "notes_pages": 0,
+    "numeric_conflicts_detected": 0,
+    "page_count": 9,
+    "pages_with_verified_slice": 0,
+    "pptx_sha256": "00076067ef7bae8b37363c362a53d7308fcb8515d7c095136630e1e1fa77cd5c",
+    "records_present": [
+     "presentation.pdf",
+     "presentation.pptx",
+     "result.json",
+     "slide-plan.json"
+    ],
+    "rework_pages_manual": 9,
+    "roles": [
+     "content"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 0
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 37.836
+  },
+  {
+   "arm": "B_skill",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 4.0,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 5.0,
+     "correctness": 13.833,
+     "task_completion": 15.0,
+     "verifiability": 2.222
+    },
+    "innovation": {
+     "innovation_evidence": 5.0,
+     "method_improvement": 5.0,
+     "new_capability": 5.0
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 1.9,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 5.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 10.833
+    }
+   },
+   "case_id": "EX01",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 1.0,
+    "correctness": 0.9222,
+    "docs": 1.0,
+    "efficiency_gain": 1.0,
+    "exception_handling": 0.6333,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 1.0,
+    "method_improvement": 1.0,
+    "new_capability": 1.0,
+    "quality_gain": 0.7222,
+    "reusability": 1.0,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 1.0,
+    "verifiability": 0.4444
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 9,
+    "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+    "notes_pages": 9,
+    "numeric_conflicts_detected": 4,
+    "page_count": 9,
+    "pages_with_verified_slice": 8,
+    "pptx_sha256": "5a34df4a1b9bdd2d692156fc6c5d38715de20d2531f725c29e256af96f578daf",
+    "records_present": [
+     "build-record.json",
+     "change-log.json",
+     "contact-sheet.png",
+     "content-preservation-ledger.json",
+     "evidence-map.json",
+     "figure-migration.json",
+     "presentation.pdf",
+     "presentation.pptx",
+     "render-manifest.json",
+     "result.json",
+     "slide-plan.json",
+     "validation-report.json"
+    ],
+    "rework_pages_manual": 0,
+    "roles": [
+     "agenda",
+     "background",
+     "conclusion",
+     "limitations",
+     "methods",
+     "results_chart",
+     "results_figure",
+     "results_table",
+     "title"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 12
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 90.788
+  },
+  {
+   "arm": "A_base_agent",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 1.333,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 1.667,
+     "correctness": 0.0,
+     "task_completion": 4.286,
+     "verifiability": 0.0
+    },
+    "innovation": {
+     "innovation_evidence": 2.5,
+     "method_improvement": 3.3,
+     "new_capability": 1.5
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 3.0,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 0.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 2.25
+    }
+   },
+   "case_id": "EX02",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 0.3333,
+    "correctness": 0.0,
+    "docs": 1.0,
+    "efficiency_gain": 0.0,
+    "exception_handling": 1.0,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 0.5,
+    "method_improvement": 0.66,
+    "new_capability": 0.3,
+    "quality_gain": 0.15,
+    "reusability": 0.3333,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 0.2857,
+    "verifiability": 0.0
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 6,
+    "export_backend": "naive_text_pdf",
+    "notes_pages": 0,
+    "numeric_conflicts_detected": 0,
+    "page_count": 6,
+    "pages_with_verified_slice": 0,
+    "pptx_sha256": "6571bea0b3cc306048dbb50773855e5db214e4286ee61010398c85c76fa3a635",
+    "records_present": [
+     "presentation.pdf",
+     "presentation.pptx",
+     "result.json",
+     "slide-plan.json"
+    ],
+    "rework_pages_manual": 6,
+    "roles": [
+     "content"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 0
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 37.836
+  },
+  {
+   "arm": "B_skill",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 3.333,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 4.167,
+     "correctness": 13.25,
+     "task_completion": 13.714,
+     "verifiability": 1.944
+    },
+    "innovation": {
+     "innovation_evidence": 5.0,
+     "method_improvement": 5.0,
+     "new_capability": 3.5
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 1.9,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 5.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 8.167
+    }
+   },
+   "case_id": "EX02",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 0.8333,
+    "correctness": 0.8833,
+    "docs": 1.0,
+    "efficiency_gain": 1.0,
+    "exception_handling": 0.6333,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 1.0,
+    "method_improvement": 1.0,
+    "new_capability": 0.7,
+    "quality_gain": 0.5444,
+    "reusability": 0.8333,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 0.9143,
+    "verifiability": 0.3889
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 6,
+    "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+    "notes_pages": 6,
+    "numeric_conflicts_detected": 4,
+    "page_count": 6,
+    "pages_with_verified_slice": 5,
+    "pptx_sha256": "9add67d80e5f300c7c8b5aa18a82473a538ba45e86f64b0f33e7c0a552851f46",
+    "records_present": [
+     "build-record.json",
+     "change-log.json",
+     "contact-sheet.png",
+     "content-preservation-ledger.json",
+     "evidence-map.json",
+     "figure-migration.json",
+     "presentation.pdf",
+     "presentation.pptx",
+     "render-manifest.json",
+     "result.json",
+     "slide-plan.json",
+     "validation-report.json"
+    ],
+    "rework_pages_manual": 0,
+    "roles": [
+     "agenda",
+     "background",
+     "methods",
+     "results_figure",
+     "results_table",
+     "title"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 7
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 82.975
+  },
+  {
+   "arm": "A_base_agent",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 1.333,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 1.667,
+     "correctness": 0.0,
+     "task_completion": 4.286,
+     "verifiability": 0.0
+    },
+    "innovation": {
+     "innovation_evidence": 2.5,
+     "method_improvement": 3.3,
+     "new_capability": 1.5
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 3.0,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 0.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 2.25
+    }
+   },
+   "case_id": "EX03",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 0.3333,
+    "correctness": 0.0,
+    "docs": 1.0,
+    "efficiency_gain": 0.0,
+    "exception_handling": 1.0,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 0.5,
+    "method_improvement": 0.66,
+    "new_capability": 0.3,
+    "quality_gain": 0.15,
+    "reusability": 0.3333,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 0.2857,
+    "verifiability": 0.0
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 5,
+    "export_backend": "naive_text_pdf",
+    "notes_pages": 0,
+    "numeric_conflicts_detected": 0,
+    "page_count": 5,
+    "pages_with_verified_slice": 0,
+    "pptx_sha256": "cea10cc7516a4e9be16bc96d540d67b2ae93797e3e2c2fb25b7520dd045eeef8",
+    "records_present": [
+     "presentation.pdf",
+     "presentation.pptx",
+     "result.json",
+     "slide-plan.json"
+    ],
+    "rework_pages_manual": 5,
+    "roles": [
+     "content"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 0
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 37.836
+  },
+  {
+   "arm": "B_skill",
+   "breakdown": {
+    "ecosystem": {
+     "docs": 3.0,
+     "reusability": 3.333,
+     "sharing": 3.0
+    },
+    "effectiveness": {
+     "completeness": 4.167,
+     "correctness": 12.9,
+     "task_completion": 12.429,
+     "verifiability": 1.333
+    },
+    "innovation": {
+     "innovation_evidence": 5.0,
+     "method_improvement": 5.0,
+     "new_capability": 5.0
+    },
+    "reliability": {
+     "call_usability": 3.0,
+     "exception_handling": 1.9,
+     "stability": 4.0
+    },
+    "usage_gain": {
+     "efficiency_gain": 5.0,
+     "gain_verifiability": 5.0,
+     "quality_gain": 9.5
+    }
+   },
+   "case_id": "EX03",
+   "fractions": {
+    "call_usability": 1.0,
+    "completeness": 0.8333,
+    "correctness": 0.86,
+    "docs": 1.0,
+    "efficiency_gain": 1.0,
+    "exception_handling": 0.6333,
+    "gain_verifiability": 1.0,
+    "innovation_evidence": 1.0,
+    "method_improvement": 1.0,
+    "new_capability": 1.0,
+    "quality_gain": 0.6333,
+    "reusability": 0.8333,
+    "sharing": 1.0,
+    "stability": 1.0,
+    "task_completion": 0.8286,
+    "verifiability": 0.2667
+   },
+   "max_total": 100,
+   "measurements": {
+    "expected_page_count": 5,
+    "export_backend": "bundled_pdf_writer (reads the built presentation.pptx)",
+    "notes_pages": 5,
+    "numeric_conflicts_detected": 4,
+    "page_count": 5,
+    "pages_with_verified_slice": 4,
+    "pptx_sha256": "118fd2ea646b561e7af06339bfe5a1a6c529f8e8fa26a34b910987c27e25551e",
+    "records_present": [
+     "build-record.json",
+     "change-log.json",
+     "contact-sheet.png",
+     "content-preservation-ledger.json",
+     "evidence-map.json",
+     "figure-migration.json",
+     "presentation.pdf",
+     "presentation.pptx",
+     "render-manifest.json",
+     "result.json",
+     "slide-plan.json",
+     "validation-report.json"
+    ],
+    "rework_pages_manual": 0,
+    "roles": [
+     "agenda",
+     "background",
+     "methods",
+     "results_figure",
+     "title"
+    ],
+    "template_inheritance": true,
+    "verified_reference_count": 4
+   },
+   "score_nature_zh": "按题面公开子权重计算的示意分；机器可核验的分子分母都列在 fractions 与 measurements 中，任何人都可以用同一合成输入复跑。",
+   "total": 83.562
+  }
+ ]
+}

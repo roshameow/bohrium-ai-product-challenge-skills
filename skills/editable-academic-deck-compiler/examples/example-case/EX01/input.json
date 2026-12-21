@@ -1,0 +1,28 @@
+{
+ "_illustrative_notice": "AUTHOR-AUTHORED SYNTHETIC CASE (自编合成案例) for interface demonstration only. It is NOT an organizer case and NOT an official answer. The real target-template.pptx is supplied by the platform at runtime; this example ships a reproducible text-only workorder and generates its stand-in template with scripts/make_synthetic_case.py.",
+ "case_id": "EX01",
+ "title": "离线漂移校正流程：组会汇报",
+ "mode": "generate",
+ "task": "Read the supplied research material and produce an editable, template-native academic deck with a page-level claim/source map, separate speaker notes, an honest render record and result.json that keeps every output_contract field.",
+ "constraints": {
+  "audience": "导师与课题组组会（同行听众）",
+  "duration_seconds": 600,
+  "slide_count": 9,
+  "language": "zh-CN",
+  "target_template": "target-template.pptx",
+  "starting_deck": null
+ },
+ "materials": [
+  "material.md"
+ ],
+ "output_contract": [
+  "case_id",
+  "status",
+  "editable_source",
+  "export_artifact",
+  "content_map",
+  "compliance_checks",
+  "exceptions"
+ ],
+ "synthetic_notice": "SYNTHETIC: author-authored fixture; no formal paper, no official answer."
+}
