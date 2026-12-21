@@ -1,0 +1,18 @@
+{
+  "case_id": "EX01-journal-tiff",
+  "written_before_running": true,
+  "derived_by_hand_before_running": {
+    "expected_status": "success",
+    "expected_all_pass": true,
+    "expected_failed_metrics": [],
+    "reasoning": "Every requirement in requirements.json is measurable on a written TIFF: format, physical size from resolution tags, dpi tag, RGB mode, LZW compression tag, minimum line width from the real source figure (raised to 0.5 pt), file size, no vector requirement, and 4 px content margins after layout."
+  },
+  "illustrative_notice": "Hand-written expectation recorded before the first run; corrections are appended below rather than silently overwritten.",
+  "corrections_after_run": [],
+  "expected": {
+    "status": "success",
+    "all_pass": true,
+    "expected_failed_metrics": [],
+    "expected_file_name": "figure-EX01.tiff"
+  }
+}

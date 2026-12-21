@@ -1,0 +1,19 @@
+{
+  "case_id": "EX02-vector-pdf-wrapper",
+  "written_before_running": true,
+  "derived_by_hand_before_running": {
+    "expected_status": "success",
+    "expected_all_pass": true,
+    "expected_failed_metrics": [],
+    "reasoning": "Nested technical requirements are unwrapped with the wrapper case id inherited. A 90x60 mm PDF keeps an exact MediaBox, matplotlib vector content with pdf.fonttype=42 embeds the DejaVu Sans program, and the requested DPI is testable by rendering the written file at 144 dpi."
+  },
+  "illustrative_notice": "Hand-written expectation recorded before the first run; corrections are appended below rather than silently overwritten.",
+  "corrections_after_run": [],
+  "expected": {
+    "status": "success",
+    "all_pass": true,
+    "expected_failed_metrics": [],
+    "expected_file_name": "figure-EX02.pdf",
+    "expected_unrecognised_field": "unknown_publisher_rule"
+  }
+}

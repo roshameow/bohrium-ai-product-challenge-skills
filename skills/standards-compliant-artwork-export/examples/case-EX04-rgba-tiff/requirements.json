@@ -1,0 +1,16 @@
+{
+  "case_id": "EX04-transparent-tiff",
+  "file_name": "figure-EX04.tiff",
+  "size_mm": [80, 60],
+  "resolution": {"value": 150},
+  "color_mode": "RGBA",
+  "compression": "deflate",
+  "font_family": "DejaVu Sans",
+  "embed_fonts": false,
+  "transparent": "preserve",
+  "min_line_width_pt": 0.4,
+  "max_file_size_mb": 5,
+  "preserve_vector": false,
+  "minimum_content_margin_px": 2,
+  "notes": "Example case shipped with the Skill: alternate spellings (size_mm, resolution object, lowercase deflate) for a transparent RGBA TIFF."
+}

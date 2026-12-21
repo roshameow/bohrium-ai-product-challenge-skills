@@ -1,0 +1,16 @@
+{
+  "case_id": "EX01-journal-tiff",
+  "file_name": "figure-EX01.tiff",
+  "physical_size": {"width": 180, "height": 120, "unit": "mm"},
+  "dpi": 300,
+  "color_mode": "RGB",
+  "compression": "LZW",
+  "font_family": "DejaVu Sans",
+  "embed_fonts": false,
+  "transparent": false,
+  "min_line_width_pt": 0.5,
+  "max_file_size_mb": 8,
+  "preserve_vector": false,
+  "minimum_content_margin_px": 4,
+  "notes": "Example case shipped with the Skill: a standard journal figure exported as a 300 dpi LZW TIFF."
+}

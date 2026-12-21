@@ -1,0 +1,20 @@
+{
+  "case_id": "EX02-vector-pdf-wrapper",
+  "scoring": {"notes": "wrapper shape example: the technical block is nested and the case id sits on the wrapper"},
+  "output_contract": {"required": ["case_id", "result", "evidence", "status", "uncertainties"]},
+  "technical_requirements": {
+    "file_name": "figure-EX02.pdf",
+    "format": "pdf",
+    "physical_size": "90 x 60 mm",
+    "dpi": 144,
+    "color_mode": "RGB",
+    "font_family": "DejaVu Sans",
+    "embed_fonts": "true",
+    "transparent": "false",
+    "min_line_width_pt": 0.5,
+    "max_file_size_mb": 4,
+    "preserve_vector": "yes",
+    "minimum_content_margin_px": 2,
+    "unknown_publisher_rule": "CMYK proof required for the print house (retained and reported, not silently assumed)"
+  }
+}

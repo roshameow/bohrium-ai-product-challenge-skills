@@ -1,0 +1,18 @@
+{
+  "case_id": "EX04-transparent-tiff",
+  "written_before_running": true,
+  "derived_by_hand_before_running": {
+    "expected_status": "success",
+    "expected_all_pass": true,
+    "expected_failed_metrics": [],
+    "reasoning": "RGBA is an alpha-bearing colour mode, so the exporter treats it as a preserve-transparency requirement, keeps a real alpha band in the TIFF, and deflate is written as tiff_adobe_deflate. The size_mm list and the resolution object exercise alternate input spellings."
+  },
+  "illustrative_notice": "Hand-written expectation recorded before the first run; corrections are appended below rather than silently overwritten.",
+  "corrections_after_run": [],
+  "expected": {
+    "status": "success",
+    "all_pass": true,
+    "expected_failed_metrics": [],
+    "expected_file_name": "figure-EX04.tiff"
+  }
+}

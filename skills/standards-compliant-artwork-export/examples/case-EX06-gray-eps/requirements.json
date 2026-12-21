@@ -1,0 +1,16 @@
+{
+  "case_id": "EX06-gray-eps",
+  "file_name": "figure-EX06.eps",
+  "width_mm": 120,
+  "height_mm": 80,
+  "dpi": 200,
+  "color_mode": "GRAY",
+  "font_family": "DejaVu Sans",
+  "embed_fonts": true,
+  "transparency": false,
+  "min_line_width_pt": 0.4,
+  "max_file_size_mb": 4,
+  "preserve_vector": true,
+  "minimum_content_margin_px": 0,
+  "notes": "Example case shipped with the Skill: a PostScript EPS that must end up in DeviceGray. This case must pass even where Ghostscript is absent, using the shipped pure-Python colour-operator rewrite."
+}

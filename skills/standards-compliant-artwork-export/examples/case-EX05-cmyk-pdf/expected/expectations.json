@@ -1,0 +1,24 @@
+{
+  "case_id": "EX05-cmyk-pdf",
+  "written_before_running": true,
+  "derived_by_hand_before_running": {
+    "expected_status": "success",
+    "expected_all_pass": true,
+    "expected_failed_metrics": [],
+    "reasoning": "A CMYK requirement on vector output is satisfied by either verified Ghostscript conversion or the shipped pure-Python operator rewrite; the remaining metrics (size, vectors, embedded fonts, line width, size cap, margins) must be unchanged by the rewrite, which is re-verified before the converted file becomes the artwork."
+  },
+  "illustrative_notice": "Hand-written expectation recorded before the first run; corrections are appended below rather than silently overwritten.",
+  "expected_conversion_methods": {
+    "ghostscript_present_and_verified": "ghostscript-verified",
+    "ghostscript_absent_or_disabled": "python-operator-rewrite",
+    "rule": "resources/export-policy.json vector_color_conversion.selection"
+  },
+  "corrections_after_run": [],
+  "expected": {
+    "status": "success",
+    "all_pass": true,
+    "expected_failed_metrics": [],
+    "expected_file_name": "figure-EX05.pdf",
+    "expected_color_operators": {"CMYK": ">0", "RGB": 0}
+  }
+}
