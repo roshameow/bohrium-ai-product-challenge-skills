@@ -2,8 +2,8 @@
 
 ## What is machine-verified here
 
-`tests/run_tests.py` (88 checks = unit + end-to-end + a 29-case synthetic
-matrix) proves the mechanics on explicitly synthetic fixtures:
+`tests/run_tests.py` (98 checks = unit + end-to-end + statement deliverable +
+a 29-case synthetic matrix) proves the mechanics on explicitly synthetic fixtures:
 
 | Area | Checks |
 |---|---|
@@ -23,6 +23,7 @@ matrix) proves the mechanics on explicitly synthetic fixtures:
 | Evolution | an unevidenced authored merge is rejected; an evidenced one survives |
 | Representatives | every phase gets representatives; coverage lists observed topics |
 | End to end | prepare/finalize/validate pass on the shipped example; the four products are present; `result.json` keeps the exact keys and `case_id`; a second finalize is byte-identical |
+| Synthesis statement | `statement`/`synthesis`/`review_statement`/`narrative` map to a non-empty bounded synthesis statement; gap/relation statements carry exact evidence and record ids; default shape exposes `synthesis_statement` and `statements`; partial status and refusals remain visible; 120-record resource test is deterministic and bounded |
 | Negative path | a fabricated excerpt makes `validate` fail and is reported |
 | Robustness | empty records, records without evidence and a malformed `case.json` fail closed without a traceback |
 
@@ -48,6 +49,7 @@ submission (test log, package audit, trace validation, dry-run receipt).
   authoring time, so no claim is made about a specific score.
 - Excerpt verification for PDFs is necessarily `locator_only` unless the Agent
   pastes text extracted from the real PDF; the honest verdict is recorded.
+- The synthesis statement is a deterministic composition of the derived products; it is not an additional independent result and inherits their limitations.
 - The changepoint and fluctuation thresholds are defensible defaults, not a
   domain-tuned statistical model; they are recorded in the run manifest for
   replay and can be overridden per case via `policy`.

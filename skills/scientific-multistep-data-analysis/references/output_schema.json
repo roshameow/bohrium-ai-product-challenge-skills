@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "description": "Field contract for result.json produced by scientific-multistep-data-analysis v1.0.0. All numeric leaves may be null when undefined; status must be ok, partial or failed.",
+  "required_top_level": [
+    "schema_version", "skill", "case_id", "input_id", "created_at", "status",
+    "task", "main_results", "datasets", "rules", "evidence", "figures",
+    "uncertainties", "anomalies", "limitations", "change_records", "checks",
+    "reproduce", "outputs"
+  ],
+  "status_enum": ["ok", "partial", "failed"],
+  "fields": {
+    "case_id": "string; from CLI, case.json, task stem, or input directory",
+    "input_id": "string; <case_id>:<first 12 sha256 chars of primary input>",
+    "status": "ok | partial | failed",
+    "main_results": {
+      "dataset": "string",
+      "shape": {
+        "raw_rows": "int", "raw_columns": "int", "cleaned_rows": "int",
+        "complete_case_analysis_rows": "int", "analysis_columns": "list[string]",
+        "excluded_identifier_columns": "list[string]"
+      },
+      "selected_columns": {
+        "group_column": "string|null", "group_source": "string|null",
+        "target_column": "string|null", "target_source": "string|null",
+        "mentioned_columns": "list[{column, evidence}]", "intent_markers": "object"
+      },
+      "cleaning": {
+        "missing_policy": "string", "outlier_policy": "string",
+        "duplicates_removed": "int", "outlier_rows_flagged": "int",
+        "coerced_non_numeric_cells": "object",
+        "missing_by_column": "object", "cleaned_rows_hash": "sha256 hex"
+      },
+      "descriptive": "object keyed by column: role, n, missing, summary stats or frequencies",
+      "group_comparisons": "null or {group_column, n_levels, group_counts, by_numeric, multiple_testing, inference_caveat}",
+      "categorical_associations": "null or {tests[], multiple_testing}",
+      "correlations": "{status, method, numeric_columns, n_pairs, matrix_r, pairs_ranked, significant_pairs_holm_0.05, caveat}",
+      "regression": "null or {status, target, n, n_predictors, coefficients[], intercept, r_squared, adjusted_r_squared, rmse, mae, f_statistic, f_p_value, residual_diagnostics, vif, holdout, predictions, residuals}",
+      "classification": "null or {status, target, method, k, accuracy, macro_f1, per_class, confusion_matrix, caveat, features}"
+    },
+    "datasets": "list of per-dataset {dataset, is_primary, source, shape, columns[], dictionary_mapping[], cleaning_steps[], selected_columns, descriptive, status}",
+    "rules": "list of cleaning rule records {id, rule, scope, rows_before, rows_after, changed_rows, changed_cells, examples, evidence}",
+    "evidence": {
+      "sources": "list of {path, file_name, format, size_bytes, sha256, status, error?}",
+      "task": "{file_name, sha256, size_bytes, excerpt} or null",
+      "data_dictionary": "{source, n_fields, fields}",
+      "raw_snapshot": "{dataset, source_path, sha256, n_rows, n_columns, columns, first_rows, note}",
+      "code": "{entrypoint, sha256, python_version, stdlib_only, modules[]}",
+      "environment": "{python_version, platform, sqlite_version, network_used}",
+      "artifacts": "list of {path, bytes, sha256, description}"
+    },
+    "figures": "list of {id, path, type, title, why, selection_rule, encoding, data_source, data_summary, n, bytes}",
+    "uncertainties": "list of {topic, detail}",
+    "anomalies": "list of {type, severity, message, ...}",
+    "limitations": "list of strings",
+    "change_records": "list of auditable rule/selection decision records",
+    "checks": "list of {name, status: pass|fail, detail}",
+    "reproduce": "{script, command, independent_check_command, rerun_note}",
+    "outputs": "{result_json, report_md, cleaned_data_csv, reproduce_py, figures_dir}",
+    "output_contract": "echo of supplied contract, when present",
+    "contract_fields": "mapped contract field values, when contract present"
+  }
+}

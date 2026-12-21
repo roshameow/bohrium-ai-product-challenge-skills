@@ -201,6 +201,28 @@ Material text is read through a process-local cache keyed by path and mtime, so
 a large corpus with many evidence entries does not re-read the same file once
 per entry; the cache never persists and cannot change a verdict.
 
+## 7b. Synthesis statement and statements
+
+After the four products, status and refusals are derived, the engine adds:
+
+- `synthesis_statement` — one deterministic, length-bounded (<= 1800 characters)
+  snapshot statement covering the supplied question, finite scope, time trend
+  and year-basis sensitivity, topic evolution phases/events, representative
+  coverage, accepted gaps (or the honest no-gap reason), refusal codes and
+  uncertainty counts. It uses only already-derived values; no new count or
+  external claim is introduced. A contract field named `statement`, `synthesis`,
+  `synthesis_statement`, `research_statement`, `review_statement`,
+  `conclusion_statement`, `narrative`, `review` or `literature_review` maps to
+  it; the legacy `summary`/`answer`/`conclusion` fields use the same statement.
+- `statements` — an evidence-linked list of the derived trend, evolution,
+  representative-selection and gap statements. Each entry carries
+  `statement_id`, `kind`, `statement`, `epistemic_class`, `confidence`,
+  `evidence_records` and any exact `evidence` entries supplied by the author.
+  `claims` / `findings` retain the legacy claim IDs, fields and ordering.
+
+This layer is purely additive: it never relaxes an evidence gate, never creates
+a new refusal code, and never changes a `complete`/`partial` decision.
+
 ## 8. Case-shape matrix
 
 `tests/case_shape_matrix.py` exercises 29 synthetic contract/corpus shapes

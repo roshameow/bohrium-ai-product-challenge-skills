@@ -38,7 +38,7 @@ import os
 import re
 import sys
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DEFAULT_POLICY = {
     "min_total_records_for_inflection": 8,
     "min_local_level": 1.0,
@@ -1423,6 +1423,278 @@ def validate_analysis(analysis, input_dir, case_doc):
 # Substantive result assembly
 # ---------------------------------------------------------------------------
 
+def _clip_text(text, limit=600):
+    text = normalize_ws(text)
+    if len(text) <= limit:
+        return text
+    return text[:max(limit - 3, 0)] + "..."
+
+
+def _clip_sentence(text, limit):
+    text = normalize_ws(text)
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    idx = max(cut.rfind(". "), cut.rfind("; "))
+    if idx > max(limit // 2, 40):
+        return cut[:idx + 1]
+    return _clip_text(text, limit)
+
+
+def _bounded_join(items, limit=6, sep="; "):
+    values = [normalize_ws(x) for x in items if normalize_ws(x)]
+    if len(values) <= limit:
+        return sep.join(values)
+    return sep.join(values[:limit]) + "%s+%d more" % (sep, len(values) - limit)
+
+
+def build_statements(substantive):
+    """Derive bounded, evidence-linked statements from the four products.
+
+    Every statement is a pure function of the substantive fields: it names its
+    epistemic class and carries the record ids (and, for authored claims, the
+    exact evidence entries) needed to trace it back through the evidence matrix.
+    """
+    statements = []
+    trend = substantive.get("time_trend") or {}
+    if trend.get("trend_summary"):
+        dated_ids = sorted({rid for row in (trend.get("annual_counts") or [])
+                            for rid in (row.get("record_ids") or []) if rid})
+        statements.append({
+            "statement_id": "ST-trend",
+            "kind": "time_trend",
+            "statement": normalize_ws(trend.get("trend_summary")),
+            "epistemic_class": "calculation",
+            "confidence": "moderate" if trend.get("trend_supported") else "low",
+            "evidence_records": dated_ids,
+            "evidence": [],
+        })
+    for i, inf in enumerate(trend.get("inflections") or [], 1):
+        statements.append({
+            "statement_id": "ST-inflection-%d" % i,
+            "kind": "time_trend",
+            "statement": ("Sustained %s level shift at %s (span %s, ratio %.2f)."
+                          % (inf.get("direction"), inf.get("at_year"),
+                             inf.get("span"), inf.get("ratio", 0.0))),
+            "epistemic_class": "calculation",
+            "confidence": "moderate",
+            "evidence_records": inf.get("evidence_records", []),
+            "evidence": [],
+        })
+    for i, fluc in enumerate(trend.get("fluctuations") or [], 1):
+        statements.append({
+            "statement_id": "ST-fluctuation-%d" % i,
+            "kind": "time_trend",
+            "statement": ("Single-year deviation at %s (count %s, local mean %s) "
+                          "without persistence." % (fluc.get("at_year"),
+                                                    fluc.get("count"),
+                                                    fluc.get("local_mean"))),
+            "epistemic_class": "calculation",
+            "confidence": "low",
+            "evidence_records": fluc.get("evidence_records", []),
+            "evidence": [],
+        })
+    evolution = substantive.get("topic_evolution") or {}
+    for ev in evolution.get("events") or []:
+        text = ev.get("statement")
+        if not text:
+            if ev.get("type") == "appearance":
+                text = ("Topic %r is first observed in %s (eligibility uses the full corpus)."
+                        % (ev.get("topic"), ev.get("at_year")))
+            elif ev.get("type") == "decline":
+                text = ("No later dated record after %s reports topic %r in this snapshot."
+                        % (ev.get("at_year"), ev.get("topic")))
+            else:
+                text = "%s: %s" % (ev.get("type"), ev.get("topic") or ev.get("topics"))
+        statements.append({
+            "statement_id": ev.get("event_id") or "EV-%d" % (len(statements) + 1),
+            "kind": "topic_evolution",
+            "statement": normalize_ws(text),
+            "epistemic_class": ev.get("epistemic_class", "bounded_inference"),
+            "confidence": ev.get("confidence", "low"),
+            "evidence_records": ev.get("evidence_records", []),
+            "evidence": ev.get("evidence", []),
+        })
+    reps = substantive.get("representative_works") or {}
+    phase_index = {p.get("phase_id"): p for p in (evolution.get("phases") or [])}
+    for block in reps.get("by_phase") or []:
+        phase = phase_index.get(block.get("phase_id")) or {}
+        reps_list = block.get("representatives") or []
+        rids = [r.get("record_id") for r in reps_list if r.get("record_id")]
+        statements.append({
+            "statement_id": "ST-reps-%s" % block.get("phase_id"),
+            "kind": "representative_works",
+            "statement": ("Phase %s (%s, %s-%s) selects %d representative(s) "
+                          "under the per-topic origin/activity, bridging and "
+                          "supplied-citation rule: %s."
+                          % (block.get("phase_id"), block.get("phase_label"),
+                             phase.get("start"), phase.get("end"), len(reps_list),
+                             _bounded_join(rids, 16, ", ") or "none")),
+            "epistemic_class": "calculation",
+            "confidence": "moderate",
+            "evidence_records": rids,
+            "evidence": [],
+        })
+    coverage = reps.get("coverage") or {}
+    if reps.get("by_phase"):
+        statements.append({
+            "statement_id": "ST-reps-coverage",
+            "kind": "representative_works",
+            "statement": ("Representative selection covers %d of %d observed "
+                          "topics; topics without a representative: %s; source "
+                          "types covered: %s."
+                          % (len(coverage.get("topics_covered_by_representatives") or []),
+                             len(coverage.get("topics_observed") or []),
+                             _bounded_join(coverage.get("topics_missing_representative") or [], 8, ", ") or "none",
+                             _bounded_join(coverage.get("source_types_covered") or [], 8, ", ") or "none")),
+            "epistemic_class": "calculation",
+            "confidence": "moderate",
+            "evidence_records": sorted({rid for block in (reps.get("by_phase") or [])
+                                        for rep in (block.get("representatives") or [])
+                                        for rid in [rep.get("record_id")] if rid}),
+            "evidence": [],
+        })
+    gaps_obj = substantive.get("research_gaps") or {}
+    for gap in gaps_obj.get("gaps") or []:
+        statements.append({
+            "statement_id": gap.get("gap_id"),
+            "kind": "research_gap",
+            "statement": normalize_ws(gap.get("statement")),
+            "epistemic_class": gap.get("epistemic_class", "bounded_inference"),
+            "confidence": gap.get("confidence", "low"),
+            "evidence_records": gap.get("raised_by", []),
+            "evidence": gap.get("evidence", []),
+            "checked_scope": gap.get("checked_scope"),
+            "not_global_absence": True,
+        })
+    return statements
+
+
+def build_synthesis_statement(substantive, statements=None):
+    """Compose one deterministic, bounded synthesis statement for the result.
+
+    It summarises the four derived products plus scope and caveats. Every
+    segment is already derived from the supplied record table; no new value or
+    external claim is introduced, and the wording stays snapshot-bounded.
+    """
+    parts = []
+    question = normalize_ws(substantive.get("research_question"))
+    if question:
+        if len(question) <= 155:
+            parts.append("Question: %s" % question)
+    scope = substantive.get("scope") or {}
+    if scope.get("statement"):
+        parts.append(_clip_sentence(scope["statement"], 170))
+    trend = substantive.get("time_trend") or {}
+    if trend.get("trend_summary"):
+        sens = trend.get("year_basis_sensitivity") or {}
+        bases = [row.get("basis") for row in (sens.get("by_basis") or [])
+                 if row.get("basis")]
+        if len(set(bases)) < 2:
+            sens_text = " No second year basis for comparison."
+        elif sens.get("basis_changes_conclusion"):
+            per_basis = []
+            for row in sens.get("by_basis") or []:
+                per_basis.append("%s: up=%s down=%s"
+                                 % (row.get("basis"),
+                                    row.get("inflection_years_up") or [],
+                                    row.get("inflection_years_down") or []))
+            sens_text = (" Year-basis sensitivity changes the detected inflection "
+                         "set across %s (%s)."
+                         % (_bounded_join(bases, 4, ", "),
+                            _clip_text("; ".join(per_basis), 300)))
+        elif bases:
+            sens_text = (" Year-basis sensitivity was recomputed across %s and "
+                         "does not change the detected inflection set."
+                         % _bounded_join(bases, 4, ", "))
+        else:
+            sens_text = ""
+        parts.append(_clip_sentence(
+            "Time trend (%s basis): %s%s"
+            % (trend.get("year_basis") or "unspecified",
+               normalize_ws(trend["trend_summary"]), sens_text), 420))
+    evolution = substantive.get("topic_evolution") or {}
+    topics = evolution.get("topics") or []
+    phases = evolution.get("phases") or []
+    phase_desc = _bounded_join(
+        ["%s %s-%s" % (p.get("phase_id"), p.get("start"), p.get("end"))
+         for p in phases], 6, ", ")
+    accepted_rel = [ev for ev in (evolution.get("events") or [])
+                    if ev.get("type") in ("merge", "split", "term_drift")]
+    calc_events = [ev for ev in (evolution.get("events") or [])
+                   if ev.get("type") in ("appearance", "decline")]
+    if accepted_rel:
+        rel_text = "authored inferences, not onset dates: " + _bounded_join([
+            "%s (%s, %s; %s)" % (ev.get("event_id"), ev.get("type"),
+                                  ev.get("at_year") or "undated",
+                                  _bounded_join(ev.get("evidence_records") or [], 3, ", ")
+                                  or "see excerpts") for ev in accepted_rel], 3)
+    else:
+        rel_text = ("no authored merge/split/term-drift relation with exact "
+                    "evidence was accepted")
+    evo = ("Topic evolution covers %d topic(s) in %d phase(s)%s; derived "
+           "appearance/decline events: %d; evidenced relations: %s."
+           % (len(topics), len(phases),
+              (" (%s)" % phase_desc) if phase_desc else "",
+              len(calc_events), rel_text))
+    parts.append(_clip_sentence(evo, 330))
+    reps = substantive.get("representative_works") or {}
+    coverage = reps.get("coverage") or {}
+    if reps.get("by_phase"):
+        phase_counts = _bounded_join(
+            ["%s: %d rep(s)" % (b.get("phase_id"),
+                                len(b.get("representatives") or []))
+             for b in reps.get("by_phase") or []], 6, ", ")
+        parts.append(_clip_sentence(
+            "Representative works: %d phase(s) with per-topic "
+            "origin/activity plus eligible bridges and optional citation "
+            "leaders (%s); %d of %d observed topics covered."
+            % (len(reps.get("by_phase") or []), phase_counts,
+               len(coverage.get("topics_covered_by_representatives") or []),
+               len(coverage.get("topics_observed") or [])), 220))
+    gaps_obj = substantive.get("research_gaps") or {}
+    gaps = gaps_obj.get("gaps") or []
+    if gaps:
+        # Preserve the range of findings: don't let a long first gap hide
+        # a conflicting result or turn a truncated sentence into a claim.
+        citations = ["%s (%s): %s" % (g.get("gap_id"), g.get("type"),
+                     _bounded_join(g.get("raised_by") or [], 3, ", "))
+                     for g in gaps[:3]]
+        label = "Research gaps (%d accepted): " % len(gaps)
+        index = _clip_text("; ".join(citations), 192)
+        if len(gaps) > 3:
+            index += "; +%d in research_gaps" % (len(gaps) - 3)
+        lead = normalize_ws(gaps[0].get("statement"))
+        detail = " " + lead if len(label + index + lead) < 415 else " See research_gaps."
+        parts.append(label + index + "." + detail)
+    elif gaps_obj:
+        parts.append(_clip_sentence(
+            "Research gaps: no defensible gap was asserted: %s"
+            % normalize_ws(gaps_obj.get("refusal_reason") or
+                           "the supplied records do not support a bounded gap claim"), 280))
+    refusals = substantive.get("refusals") or []
+    if refusals:
+        parts.append(_clip_sentence(
+            "Refusals recorded: %d (%s)."
+            % (len(refusals), ", ".join(r.get("code", "") for r in refusals)), 180))
+    uncertainty = substantive.get("uncertainty") or {}
+    unc_bits = ["evidence_failures=%s" % uncertainty.get("evidence_failures", 0),
+                "locator_only=%s" % uncertainty.get("locator_only_count", 0),
+                "ambiguous_dates=%d" % len(uncertainty.get("ambiguous_dates") or []),
+                "duplicate_groups=%d" % len(uncertainty.get("duplicate_records") or []),
+                "missing_years=%d" % len(uncertainty.get("missing_metadata") or [])]
+    parts.append(_clip_sentence("Uncertainty snapshot: %s." % ", ".join(unc_bits), 180))
+    boundary = ("All counts are calculations from the supplied record table; "
+                "authored evolution and gap statements are bounded inferences, "
+                "not claims of global completeness or global absence.")
+    core = " ".join(parts)
+    if len(core) + len(boundary) + 1 > 1800 and parts[0].startswith("Question: "):
+        core = " ".join(parts[1:])
+    if len(core) + 1 + len(boundary) > 1800:
+        core = _clip_sentence(core, 1800 - len(boundary) - 2)
+    return core + " " + boundary
+
+
 def trend_support(counts, policy):
     """Return (supported, reason). A trend claim needs enough records and years."""
     years = sorted(counts)
@@ -1751,6 +2023,9 @@ def build_substantive(analysis, input_dir, case_doc, contract, materials):
         status["state"] = "partial"
     substantive["status"] = status
     substantive["analysis_warnings"] = analysis_warnings
+    substantive["statements"] = build_statements(substantive)
+    substantive["synthesis_statement"] = build_synthesis_statement(
+        substantive, substantive["statements"])
     return substantive, failures
 
 
@@ -1853,6 +2128,10 @@ def build_result(substantive, contract, contract_ptr):
         result = {
             "case_id": case_id,
             "status": substantive["status"]["state"],
+            "synthesis_statement": substantive.get("synthesis_statement")
+            or _summary_text(substantive),
+            "statements": substantive.get("statements")
+            or _flatten_claims(substantive),
             "time_trend": substantive["time_trend"],
             "topic_evolution": substantive["topic_evolution"],
             "representative_works": substantive["representative_works"],
@@ -1880,7 +2159,12 @@ _FIELD_SYNONYMS = [
     (("caseid",), ("case_id",)),
     (("status", "state", "runstatus", "resultstatus", "outcomestatus"), ("status",)),
     (("summary", "summarytext", "answer", "mainresult", "result", "conclusion",
-      "overall", "abstract", "executivesummary"), ("_summary",)),
+      "overall", "abstract", "executivesummary", "statement", "synthesis",
+      "synthesisstatement", "researchstatement", "reviewstatement",
+      "conclusionstatement", "overallstatement", "narrative", "review",
+      "literaturereview"), ("_summary",)),
+    (("statements", "researchstatements", "conclusionstatements",
+      "synthesisstatements"), ("statements",)),
     (("timetrend", "trend", "trends", "temporal", "temporaltrend", "timeseries",
       "frontier", "frontiertrend", "yeartrend", "publicationtrend",
       "trendanalysis", "frontieranalysis", "timeline"), ("time_trend",)),
@@ -1940,6 +2224,9 @@ def _flatten_claims(substantive):
 
 
 def _summary_text(substantive):
+    statement = substantive.get("synthesis_statement")
+    if statement:
+        return statement
     trend = (substantive.get("time_trend") or {}).get("trend_summary") \
         or "Time trend not summarised."
     gaps_obj = substantive.get("research_gaps") or {}
@@ -2016,7 +2303,7 @@ def _map_field_raw(field, substantive, declared):
                     return substantive["status"], "status object"
                 return substantive["status"]["state"], "status state string"
             if target == ("_summary",):
-                return _summary_text(substantive), "synthesized bounded summary"
+                return _summary_text(substantive), "synthesized bounded statement"
             if target == ("_claims",):
                 return _coerce(_flatten_claims(substantive), declared), "flattened claims"
             if target == ("_confidence",):
@@ -2124,6 +2411,10 @@ def render_report(substantive):
             lines.append("- `%s` — %s%s" % (refusal["code"], refusal["reason"], suffix))
         lines.append("")
     lines.append("**Scope.** %s" % substantive["scope"]["statement"])
+    lines.append("")
+    lines.append("## Research statement")
+    lines.append("")
+    lines.append(substantive.get("synthesis_statement") or _summary_text(substantive))
     lines.append("")
     lines.append("## 1. Time trend (%s basis)" % substantive["time_trend"]["year_basis"])
     lines.append("")

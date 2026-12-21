@@ -99,8 +99,15 @@ Rules:
 | `evidence_matrix.jsonl` | one row per record/claim evidence entry with its verdict |
 | `contract_mapping.json` | field-by-field adaptation decisions |
 | `REPORT.md` | human-readable report derived from the artifacts |
+| `substantive_result.json` fields | includes `synthesis_statement` and `statements` |
 
 ## 3. Contract adaptation rules
+
+The default (no machine contract) result includes `synthesis_statement` and
+`statements` in addition to the documented product fields. A contract with
+`additionalProperties: false` still receives only its declared fields plus
+`case_id`; declare `statement` or `statements` (or a mapped synonym) to expose
+them explicitly.
 
 `scripts/trend.py` discovers the contract wherever it appears
 (`output_contract`, `output_schema`, `result_contract`, `expected_output`, …)
@@ -110,7 +117,8 @@ and maps declared fields to substantive fields by normalised name:
 |---|---|
 | `case_id` | exact `case_id` |
 | `status` / `state` | `status` object, or `status.state` when a string is declared |
-| `summary` / `answer` / `conclusion` / `result` | generated bounded summary |
+| `summary` / `answer` / `conclusion` / `result` / `statement` / `synthesis` / `review_statement` / `narrative` | generated bounded synthesis statement |
+| `statements` / `research_statements` | evidence-linked statement list |
 | `time_trend` / `trend` / `frontier` / `temporal_trend` | `time_trend` |
 | `topic` / `evolution` / `themes` | `topic_evolution` |
 | `phase` / `phases` / `stages` | `topic_evolution.phases` |

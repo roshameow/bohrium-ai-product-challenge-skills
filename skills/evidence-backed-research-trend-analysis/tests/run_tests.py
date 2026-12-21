@@ -453,6 +453,205 @@ def test_duplicate_detection():
           and trend.get_citations({"citations": 4}) == 4)
 
 
+def _statement_fixture():
+    """Build a representative synthetic case that requires a statement field."""
+    td = tempfile.TemporaryDirectory()
+    inp = os.path.join(td.name, "input")
+    work = os.path.join(td.name, "work")
+    out = os.path.join(td.name, "output")
+    os.makedirs(os.path.join(inp, "materials"))
+    write(os.path.join(inp, "materials", "src-01.md"),
+          "# Baseline\n\nYear: 2018\n\nWe measured interfacial resistance growth in a solid electrolyte cell.\n")
+    write(os.path.join(inp, "materials", "src-02.md"),
+          "# Stack pressure\n\nYear: 2019\n\nStack pressure and interface stability are coupled through contact loss.\n")
+    write(os.path.join(inp, "materials", "src-03.md"),
+          "# Review\n\nYear: 2022\n\nThis review states that no supplied study has linked interphase composition to dendrite growth.\n")
+    contract = {
+        "fields": {
+            "case_id": "string",
+            "status": "string",
+            "statement": "string",
+            "statements": "array",
+            "time_trend": "object",
+            "topic_evolution": "object",
+            "representative_works": "object",
+            "research_gaps": "object",
+            "evidence": "array",
+            "uncertainty": "object",
+        },
+        "required": ["case_id", "status", "statement", "time_trend",
+                     "topic_evolution", "representative_works", "research_gaps",
+                     "evidence", "uncertainty"],
+        "additionalProperties": False,
+    }
+    case = {"case_id": "synthetic-statement-unit-001", "_synthetic": True,
+            "research_question": "How has interface stability work evolved and what remains unresolved?",
+            "output_contract": contract}
+    write_json(os.path.join(inp, "case.json"), case)
+    analysis = {
+        "case_id": "synthetic-statement-unit-001",
+        "research_question": case["research_question"],
+        "year_basis": "printed",
+        "records": [
+            {"record_id": "R01", "source_path": "materials/src-01.md",
+             "title": "Baseline", "year": 2018, "source_type": "journal_article",
+             "access": "full_text", "topics": ["interface stability", "solid electrolyte"],
+             "evidence": [{"path": "materials/src-01.md", "locator": "body",
+                           "excerpt": "We measured interfacial resistance growth in a solid electrolyte cell."}]},
+            {"record_id": "R02", "source_path": "materials/src-02.md",
+             "title": "Stack pressure", "year": 2019, "source_type": "journal_article",
+             "access": "full_text", "topics": ["stack pressure", "interface stability"],
+             "evidence": [{"path": "materials/src-02.md", "locator": "body",
+                           "excerpt": "Stack pressure and interface stability are coupled through contact loss."}]},
+            {"record_id": "R03", "source_path": "materials/src-03.md",
+             "title": "Review", "year": 2022, "source_type": "review",
+             "access": "full_text", "topics": ["interface stability", "dendrite growth"],
+             "evidence": [{"path": "materials/src-03.md", "locator": "body",
+                           "excerpt": "This review states that no supplied study has linked interphase composition to dendrite growth."}]},
+        ],
+        "topic_relations": [{
+            "event_id": "EV-merge-stack", "type": "merge",
+            "topics": ["stack pressure", "interface stability"], "at_year": 2019,
+            "statement": "Stack pressure and interface stability become co-reported in 2019.",
+            "evidence": [{"path": "materials/src-02.md", "locator": "body",
+                          "excerpt": "Stack pressure and interface stability are coupled through contact loss."}],
+        }],
+        "gap_claims": [{
+            "gap_id": "GAP1", "type": "repeatedly_raised_unresolved",
+            "statement": "An interphase-composition to dendrite-growth link is not established in the supplied corpus.",
+            "raised_by": ["R01", "R02", "R03"], "resolved_by": [],
+            "checked_scope": {"corpus": "all 3 supplied sources", "years": "2018-2022"},
+            "inclusion_criteria": ["source discusses interface or dendrite evidence"],
+            "exclusion_criteria": ["source reports no interface or dendrite content"],
+            "absence_statement": "No supplied source reports a measured link; this is a retrieval-scope gap, not global absence.",
+            "evidence": [{"path": "materials/src-03.md", "locator": "body",
+                          "excerpt": "This review states that no supplied study has linked interphase composition to dendrite growth."}],
+            "epistemic_class": "bounded_inference", "confidence": "moderate",
+        }],
+    }
+    write_json(os.path.join(work + ".analysis", "analysis.json"), analysis)
+    return td, inp, work, out, case, analysis, os.path.join(work + ".analysis", "analysis.json")
+
+
+def test_statement_deliverable():
+    td, inp, work, out, case, analysis, analysis_path = _statement_fixture()
+    try:
+        materials = trend.inventory_input(inp)
+        contract, ptr = trend.find_contract(case)
+        substantive, failures = trend.build_substantive(analysis, inp, case, contract, materials)
+        result, mapping = trend.build_result(substantive, contract, ptr)
+        check("statement-required-mapped",
+              "a required statement field is mapped to a non-empty synthesis statement",
+              isinstance(result.get("statement"), str) and result["statement"].strip()
+              and result["status"] == "complete" and not mapping.get("_unmapped_required"),
+              (result.get("statement"), result.get("status"), mapping.get("_unmapped_required")))
+        statement = result.get("statement") or ""
+        check("statement-covers-four-products",
+              "the synthesis statement covers trend, evolution, representatives, gaps and scope",
+              "Time trend (printed basis)" in statement
+              and "Topic evolution covers" in statement
+              and "Representative works:" in statement
+              and "Research gaps (1 accepted)" in statement
+              and "retrieval-scope gap" in statement
+              and "global absence" in statement, statement)
+        check("statement-bounded",
+              "the synthesis statement is deterministically length-bounded",
+              len(statement) <= 1800 and not failures, (len(statement), failures))
+        statements = result.get("statements") or []
+        gap_rows = [row for row in statements if row.get("statement_id") == "GAP1"]
+        check("statement-evidence-backlink",
+              "key gap statement carries its exact evidence entry and raised-by record ids",
+              len(gap_rows) == 1
+              and gap_rows[0]["evidence_records"] == ["R01", "R02", "R03"]
+              and gap_rows[0]["evidence"][0]["path"] == "materials/src-03.md"
+              and "linked interphase composition" in gap_rows[0]["evidence"][0]["excerpt"],
+              gap_rows)
+        check("statements-include-relation-and-reps",
+              "statements include the evidenced relation and per-phase representative selection",
+              any(r.get("statement_id") == "EV-merge-stack" and r.get("evidence")
+                  for r in statements)
+              and any(r.get("kind") == "representative_works"
+                      and r.get("evidence_records") for r in statements)
+              and all(r.get("statement_id") for r in statements), statements)
+        check("statement-default-shape",
+              "the default contract-less shape exposes synthesis_statement and statements",
+              "synthesis_statement" in trend.build_result(substantive, None, None)[0]
+              and "statements" in trend.build_result(substantive, None, None)[0])
+        # Synonym coverage without adding a gate elsewhere.
+        synonyms = ["statement", "synthesis", "research_statement",
+                    "review_statement", "conclusion_statement", "narrative"]
+        syn_contract = {"fields": {"case_id": "string", "status": "string",
+                                   **{name: "string" for name in synonyms}},
+                        "required": ["case_id", "status"] + synonyms}
+        syn_result, syn_map = trend.build_result(substantive, syn_contract, "/output_contract")
+        check("statement-synonyms",
+              "statement/synthesis/review/narrative contract names all map to the statement",
+              all(isinstance(syn_result.get(n), str) and syn_result[n].strip()
+                  for n in synonyms)
+              and not syn_map.get("_unmapped_required"), syn_map)
+        # No new gate: an unevidenced gap still makes the run partial and remains visible.
+        bad = json.loads(json.dumps(analysis))
+        bad["gap_claims"][0]["evidence"] = []
+        sub_bad, _ = trend.build_substantive(bad, inp, case, contract, materials)
+        res_bad, _ = trend.build_result(sub_bad, contract, ptr)
+        check("statement-does-not-hide-partial",
+              "an unresolved authored claim still yields partial with refusals, not hidden by the statement",
+              res_bad["status"] == "partial"
+              and any(r["code"] == "REJECTED_GAP_CLAIMS" for r in sub_bad["refusals"])
+              and isinstance(res_bad.get("statement"), str)
+              and "Refusals recorded" in res_bad["statement"],
+              (res_bad.get("status"), sub_bad.get("refusals")))
+        # CLI repeat is byte-identical for result.json and the statement is in REPORT.md.
+        env = {"PYTHONDONTWRITEBYTECODE": "1"}
+        proc = subprocess.run([sys.executable, "-B", TREND, "finalize",
+                               "--input", inp, "--work", work, "--output", out,
+                               "--analysis", analysis_path],
+                              capture_output=True, text=True, env={**os.environ, **env})
+        first = open(os.path.join(out, "result.json"), "rb").read()
+        proc2 = subprocess.run([sys.executable, "-B", TREND, "finalize",
+                                "--input", inp, "--work", work, "--output", out,
+                                "--analysis", analysis_path],
+                               capture_output=True, text=True, env={**os.environ, **env})
+        second = open(os.path.join(out, "result.json"), "rb").read()
+        report = open(os.path.join(out, "REPORT.md"), encoding="utf-8").read()
+        check("statement-deterministic-and-reported",
+              "two finalize runs yield byte-identical result.json and REPORT.md shows the statement",
+              proc.returncode == 0 and proc2.returncode == 0 and first == second
+              and "## Research statement" in report
+              and json.loads(first)["statement"] in report,
+              (proc.returncode, proc2.returncode, first == second))
+        # Deterministic resource check: 120-record corpus keeps the statement bounded,
+        # all records counted, and repeated derivation identical.
+        notes = "materials/bulk.md"
+        bulk_input = os.path.join(td.name, "bulk_input")
+        os.makedirs(os.path.join(bulk_input, "materials"))
+        lines = ["abstract for R%03d marker" % i for i in range(1, 121)]
+        write(os.path.join(bulk_input, notes), "\n".join(lines) + "\n")
+        bulk_case = {"case_id": "bulk-120"}
+        bulk_analysis = {"case_id": "bulk-120", "research_question": "q",
+                         "year_basis": "printed", "records": []}
+        for i in range(1, 121):
+            bulk_analysis["records"].append({
+                "record_id": "R%03d" % i, "year": 2015 + (i % 10),
+                "topics": ["topic%d" % (i % 5)], "title": "t%d" % i,
+                "evidence": [{"path": notes, "locator": "p1",
+                              "excerpt": "abstract for R%03d marker" % i}],
+            })
+        bulk_mats = trend.inventory_input(bulk_input)
+        sub1, fail1 = trend.build_substantive(bulk_analysis, bulk_input, bulk_case, None, bulk_mats)
+        sub2, fail2 = trend.build_substantive(bulk_analysis, bulk_input, bulk_case, None, bulk_mats)
+        total = sum(row["count"] for row in sub1["time_trend"]["annual_counts"])
+        check("statement-resource-bounded",
+              "120-record corpus: all records counted, statement <=1800 chars, repeats identical",
+              total == 120 and not fail1 and not fail2
+              and len(sub1["synthesis_statement"]) <= 1800
+              and sub1["synthesis_statement"] == sub2["synthesis_statement"]
+              and sub1["statements"] == sub2["statements"],
+              (total, len(sub1["synthesis_statement"]), fail1))
+    finally:
+        td.cleanup()
+
+
 # ---------------------------------------------------------------------------
 # End-to-end checks
 # ---------------------------------------------------------------------------
@@ -584,6 +783,7 @@ def main():
     test_trend_support_and_refusals()
     test_duplicate_detection()
     test_basis_strict_and_binary_honesty()
+    test_statement_deliverable()
     test_end_to_end_example()
     test_contract_recompute_and_negative()
     test_empty_and_malformed()

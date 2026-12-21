@@ -17,7 +17,12 @@
    `caseId`, `id`, `task_id`, `sample_id`, `item_id`, depth-bounded) and records
    the pointer it used under `_case_id_pointer`; record ids inside a corpus are
    skipped.
-5. Map by normalised name using the table in `OUTPUT_CONTRACT.md`.
+5. Map by normalised name using the table in `OUTPUT_CONTRACT.md`. A field
+   named `statement`, `synthesis`, `synthesis_statement`, `research_statement`,
+   `review_statement`, `conclusion_statement`, `narrative`, `review` or
+   `literature_review` receives the deterministic bounded
+   `synthesis_statement`; `statements` / `research_statements` receive the
+   evidence-linked statement list (and `claims` / `findings` retain the legacy claim list, not the new statement schema).
 6. Coerce explicitly by declared type: `string` -> compact JSON for structured
    values; `array` -> wrap; `object` -> wrap; number -> parse or null. A declared
    `enum` is satisfied with the nearest honest member (for example

@@ -15,8 +15,10 @@ description: >-
 
 Turn a finite, supplied corpus into four *checkable* products — a time trend, a
 topic evolution with explicit phases, representative works per phase, and
-scope-bounded research gaps — where **every number is derivable from the record
-table and every claim is anchored to an exact source passage**.
+scope-bounded research gaps — plus one deterministic bounded synthesis
+statement (`synthesis_statement`) with an evidence-linked `statements` list,
+where **every number is derivable from the record table and every claim is
+anchored to an exact source passage**.
 
 This Skill does not search the web, does not claim global recall, and never
 promotes "the first N search hits" to a frontier, keyword heat to a trend, a
@@ -48,7 +50,10 @@ statistical meta-analysis.
 | Determinism | byte-identical core artifacts for identical input, analysis and policy |
 
 `/app/output/result.json` keeps the exact `case_id` and **every field, name and
-type of the real `output_contract`**. A required contract field that no supplied
+type of the real `output_contract`**, including a contract field named
+`statement` / `synthesis` / `review_statement` / `narrative` (mapped to the
+bounded synthesis statement) and `statements` / `research_statements` (mapped to
+the evidence-linked statement list). A required contract field that no supplied
 evidence can populate is left null and reported, which forces `partial` instead
 of invention. Read the actual `/input/case.json`; a filename or label is not
 evidence.
@@ -86,10 +91,14 @@ python3 /skills/weekly-skill/scripts/trend.py validate \
   --input /input --work /app/work --output /app/output
 ```
 
-`finalize` writes `result.json`, `substantive_result.json`,
-`trend_table.json`, `topic_evolution.json`, `research_gaps.json`,
-`coverage.json`, `evidence_matrix.jsonl`, `contract_mapping.json` and
-`REPORT.md`. Re-running `render --output /app/output` rebuilds `REPORT.md`.
+`finalize` writes `result.json`, `substantive_result.json` (including
+`synthesis_statement` and `statements`), `trend_table.json`,
+`topic_evolution.json`, `research_gaps.json`, `coverage.json`,
+`evidence_matrix.jsonl`, `contract_mapping.json` and `REPORT.md`.
+The default (contract-less) `result.json` shape now carries
+`synthesis_statement` and `statements`; a contract with
+`additionalProperties: false` receives them only when declared under a mapped
+name, preserving contract-first behaviour. Re-running `render --output /app/output` rebuilds `REPORT.md`.
 
 ## What each product requires
 
@@ -194,7 +203,7 @@ Full rules: `references/time-window-rules.md`,
 ## Self-check before delivery
 
 ```bash
-python3 /skills/weekly-skill/tests/run_tests.py         # 88 checks incl. 29-case matrix
+python3 /skills/weekly-skill/tests/run_tests.py         # 98 checks incl. 29-case matrix
 python3 /skills/weekly-skill/tests/validate_package.py  # packaging limits and hygiene
 ```
 
@@ -205,5 +214,17 @@ one/two-year corpora, a single-year spike, missing/ambiguous dates, duplicates,
 CJK titles, evidenced and unevidenced topic merges, no defensible gap,
 supplied-only citation leaders, unmappable nested required fields and enum status
 fields.
+
+### Synthesis statement
+
+`synthesis_statement` is a deterministic, snapshot-bounded string derived only
+from the four products, scope and uncertainty: question, finite scope, trend
+with year-basis sensitivity, topic evolution phases/events, per-phase
+representative coverage, accepted bounded gaps (or the honest no-gap reason),
+refusal codes and uncertainty counts. `statements` lists each derived
+calculation or bounded-inference statement with `statement_id`, `kind`,
+`evidence_records` and exact `evidence` entries where authored. This is
+additive: it introduces no new validation gate and does not change any
+refusal or status rule. A topic’s first dated appearance is not the year it reached a threshold: eligibility is computed over the full snapshot. With only one year basis, sensitivity is not testable. Check the gap IDs and cited records, including unresolved conflicts, before interpreting the summary.
 
 `VALIDATION.md` records what those checks cover and what remains unverified.

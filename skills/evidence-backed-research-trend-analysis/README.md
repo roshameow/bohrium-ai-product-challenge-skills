@@ -4,7 +4,8 @@ A standalone, deterministic, standard-library-only Skill that turns a finite
 supplied corpus into an **auditable research-frontier and trend analysis**: an
 annual time trend with an explicit year basis, a topic evolution with phases,
 representative works per phase, and scope-bounded research gaps — each claim
-anchored to an exact source passage.
+anchored to an exact source passage — plus one deterministic bounded synthesis
+statement (`synthesis_statement`) and an evidence-linked `statements` list.
 
 - `SKILL.md` — the runtime protocol the Agent follows.
 - `METHOD.md` — every decision rule (changepoints, fluctuations, basis
@@ -52,12 +53,15 @@ python3 scripts/trend.py validate --input "$TMP/input" --work "$TMP/work" --outp
 ```
 
 `examples/minimal-example.md` shows the input, the call and the (labelled)
-sample output.
+sample output. The default result shape exposes `synthesis_statement` and
+`statements`; a contract field named `statement`, `synthesis`, `review`,
+`research_statement` or `narrative` maps to the same bounded synthesis
+statement, while `statements` / `research_statements` expose the statement list. Legacy claims and findings retain their own schema.
 
 ## Self-check
 
 ```bash
-python3 tests/run_tests.py         # 88 deterministic checks (unit + e2e + 29-case matrix)
+python3 tests/run_tests.py         # 98 deterministic checks (unit + e2e + statement + 29-case matrix)
 python3 tests/validate_package.py  # limits, hygiene, frontmatter, secrets
 ```
 

@@ -1,0 +1,27 @@
+{
+  "columns": {
+    "id": {
+      "description": "row identifier",
+      "role": "identifier"
+    },
+    "arm": {
+      "description": "experimental arm",
+      "role": "categorical"
+    },
+    "x_measure": {
+      "description": "measured predictor x",
+      "unit": "mg/L",
+      "role": "numeric"
+    },
+    "response": {
+      "description": "measured response",
+      "unit": "mV",
+      "role": "numeric"
+    },
+    "covariate": {
+      "description": "auxiliary covariate",
+      "unit": "units",
+      "role": "numeric"
+    }
+  }
+}

@@ -217,7 +217,7 @@
         "interface stability"
       ],
       "at_year": 2019,
-      "statement": "Stack pressure and interface stability become co-reported after 2019, indicating the two topics merged into a coupled research line.",
+      "statement": "R05 (2019) links stack pressure to interface stability through contact loss. The topics already co-occur in R03 (2018); the 2019 interpretation does not date their first co-occurrence.",
       "epistemic_class": "bounded_inference",
       "confidence": "moderate",
       "evidence": [
