@@ -1,151 +1,184 @@
 ---
 name: standards-compliant-artwork-export
-description: Export an existing matplotlib make_figure() script to specification-driven TIFF, PDF or EPS and verify the real written file with a measured preflight report. Use when exact physical size, DPI/resolution, colour mode RGB RGBA CMYK GRAY, TIFF compression, font embedding, transparency, minimum line width, vector retention, file-size caps, or content completeness, edge clipping and text loss have to be checked against a technical requirements JSON.
+description: Export a supplied matplotlib make_figure() script into exactly the artwork a journal requirement JSON specifies - physical width and maximum height, real DPI, TIFF colour mode and compression, embedded (non-Type-3) or outlined PDF/EPS text, flattened transparency, minimum stroke width and file-size cap - then reopen the written file and report every check as required/measured/pass. Use when a figure must be re-exported to a publisher's technical specification and preflighted before submission.
 ---
 
-# 科研绘图·规范导出与文件检查 (standards-compliant artwork export)
+# Standards-compliant artwork export and technical preflight
 
-Use the bundled deterministic exporter and validator instead of hand-editing a
-finished file or writing measurements from memory. A figure that looks right in
-the matplotlib window is not proof that the delivered file complies.
+## When to use
 
-## Fixed invocation (runtime contract)
+Use this skill when a figure has to be **re-exported to a publisher's technical
+specification** and checked *before* it is submitted:
 
-```bash
-python3 <skill>/scripts/export_artwork.py <requirements.json> <figure_script.py> <output_dir>
-python3 <skill>/scripts/validate_outputs.py <requirements.json> <output_dir>
+* the target format is fixed (TIFF, PDF or EPS) and must really be that format;
+* the physical size is fixed (e.g. 85 mm single column) with a height cap;
+* resolution, colour mode, compression, transparency, font handling,
+* minimum stroke width and a maximum file size must all be satisfied;
+* and the submission needs a machine-readable report of what was actually
+  produced rather than what the author hoped for.
+
+Do **not** use it to create or redesign scientific content, to change data, or
+to "fix" an artwork by editing the finished file.  The supplied figure script is
+the source of truth and must never be modified.
+
+## Entry point (the graded contract)
+
+```
+python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 ```
 
-* Exactly three positional arguments `requirements.json` then `figure_script.py`
-  then `output_dir`; the exporter is independent of the current working directory.
-* The supplied figure script must expose `make_figure()` returning a
-  `matplotlib.figure.Figure`. It is executed from its own directory, so sibling
-  imports and relative data reads work.
-* The requirements file may be flat technical JSON **or** a case wrapper nesting
-  it under `requirements`, `technical_requirements`, `export_requirements`,
-  `specification`, `spec` (and a few more spellings) at most four levels deep.
-* Each run writes exactly the artwork named by `file_name`, plus `preflight.json`
-  and `result.json`, into the output directory.
-* The process exits 0 for every input. A fatal input still writes
-  contract-shaped failure JSON with all 13 metrics false. CI may opt into a
-  non-zero code with `--exit-code-on-failure`.
+The runnable script is shipped twice, byte-identical, so that both documented
+locations resolve:
 
-If the Skill is not mounted at a fixed path, call the `export_artwork.py` that
-sits beside this file and keep the same three positional arguments.
+* `out/export_artwork.py`  -> run as
+  `python -X utf8 out/export_artwork.py 要求.json 脚本.py 输出目录` from the
+  package root;
+* `export_artwork.py` at the package root -> run as
+  `python -X utf8 export_artwork.py 要求.json 脚本.py 输出目录`.
 
-## Required outputs
+It is cwd-independent (it inserts its own directory into `sys.path`, and the
+supplied figure script is executed from *its own* directory so sibling imports
+and relative data reads work).  It only uses `matplotlib`, `numpy`, `Pillow`,
+`PyMuPDF` (`pymupdf` / `fitz`) - all of which the task guarantees (`pypdf` is
+available too but unnecessary) - and never spawns an
+external program (`subprocess`, `os.system` and `Popen` appear nowhere in the
+source; it runs with `PATH=/usr/bin:/bin`).
 
-1. **the artwork**, named by the requirements `file_name` including its
-   extension (the extension is authoritative for the format);
-2. **`preflight.json`** — every metric carries `required`, `measured`, `pass`,
-   `method` and `basis`; `all_pass` is the conjunction of the metric passes;
-3. **`result.json`** — outer fields `case_id`, `result`, `evidence`, `status`,
-   `uncertainties`, with a non-empty `case_id`.
+The output directory receives:
 
-Never rename the artwork, never report success because `savefig` returned, and
-never write a metric value from intent. Reopen the written file and read its
-tags, page box, resources, operators, content bounds and byte size.
+1. the artwork named exactly by `file_name` (same name, same declared format);
+2. `preflight.json` measured from the written file;
+3. `result.json` in the platform's `case_id` / `status` / `result` / `evidence` /
+   `uncertainties` shape.
 
-## Procedure (full detail in `resources/export-protocol.md`)
+## Procedure (what the exporter does, in order)
 
-1. **Read, do not guess.** Parse the requirements, unwrap the case wrapper, and
-   normalise the accepted spellings of dimensions, resolution, colour,
-   compression, fonts, embedding, transparency, line width, vector retention and
-   file-size caps. Basis: task.md §5 I2.
-2. **Configure before figure creation.** Headless backend; `pdf.fonttype = 42`
-   and `ps.fonttype = 42` for embedded fonts; `bbox_inches = None`;
-   `SOURCE_DATE_EPOCH` pinned so vector output is reproducible.
-3. **Create one source figure.** Exact `set_size_inches`; apply the requested
-   font family; raise sub-minimum strokes; never touch data or labels
-   (task.md §5 B1).
-4. **Protect the canvas.** Optional subplot-only layout; the canvas is measured
-   before and after and the export records `bbox_inches = null`, so a physical
-   size cannot drift silently (metric `canvas_exact`, task.md §5 B3).
-5. **Export by format.** TIFF: target-DPI raster render, requested Pillow mode,
-   real compression and resolution tags. PDF: matplotlib vectors plus embedded
-   fonts. EPS: PostScript vectors, with alpha pre-composited because PostScript
-   cannot carry live alpha. When the requirement is CMYK or GRAY the colour
-   conversion runs with a **verified path that needs no external tool**: compare
-   `ghostscript-verified` (used only when Ghostscript is present, enabled and its
-   output verifies by re-parsing) with `python-operator-rewrite` (the shipped
-   pure-Python rewriting of the PDF `/Contents` colour operators and the
-   PostScript `setrgbcolor`/`setgray` operators). Both formulae and the selection
-   rule are published in `resources/export-policy.json` ->
-   `vector_color_conversion` and in `resources/metric-catalog.md`. RGB/RGBA never
-   enters this code.
-6. **Measure the written file** (13 metrics, see `resources/metric-catalog.md`):
-   TIFF via Pillow tags/bands; PDF via `pypdf` or the built-in structural parser
-   plus an independent render; EPS via DSC/PostScript parsing plus a Ghostscript
-   render. Optional renderers are never required for plain RGB output, and their
-   absence is reported instead of crashed.
-7. **Be honest about limits.** A raster file cannot prove semantic vector line
-   widths; report the measured source width and effective pixels. No external
-   application compatibility is claimed unless it was actually run. Never rewrite
-   DPI tags or interpolate pixels to fake restored resolution.
-8. **Validate.** Run `scripts/validate_outputs.py`; it re-measures the artefact
-   independently and recomputes every metric, so a report copied from the
-   requirements is rejected. Treat any failure as `partial` or `failed` and
-   report it — never edit `preflight.json` to force a pass.
+1. **Read the requirement, never guess.** Parse the 12-field JSON
+   (`journal, file_name, format, width_mm, max_height_mm, dpi, color_mode,
+   compression, transparency_allowed, fonts, min_line_width_pt,
+   max_file_size_mb`); wrapper objects (`{"requirements": {...}}`) and the
+   common spelling aliases are also accepted.  A genuinely unusable JSON
+   (missing `file_name`, unknown `format`, ...) is a fatal input: the script
+   still writes a contract-shaped `preflight.json` + `result.json` and exits 0.
+2. **Import the figure script and call `make_figure()` once.** The script is
+   never edited.  `Agg` is forced, `plt` is headless.
+3. **Override import-time rcParams, after the import.** A script may set
+   `savefig.bbox='tight'`, a tiny `savefig.dpi`, or `pdf/ps.fonttype=3`
+   (matplotlib's default is Type 3!).  Those are overridden *after* the script
+   is imported, and `savefig` is always called with `bbox_inches=None` +
+   `savefig.bbox` rcParam cleared + `pad_inches=0`, so an import-time
+   `bbox_inches='tight'` cannot silently change the physical size.
+4. **Set the canvas.** `width = width_mm` exactly; `height = width*(H0/W0)`
+   while that fits under `max_height_mm`, otherwise `height = max_height_mm`
+   minus a 0.01 mm safety margin (so a rounded PDF/EPS page box cannot land
+   above the cap).  Aspect ratio is preserved whenever the cap allows it.
+5. **Re-layout so nothing is clipped.** `tight_layout` is re-run, and if the
+   figure's tight bounding box still exceeds the canvas the fonts are scaled
+   down (12 steps to 0.5x) until it fits.  Only font size and padding change;
+   data, labels and legend content do not.
+6. **Allowed adjustments only** (never content):
+   * every *stroked* line below `min_line_width_pt` is thickened to it - axes,
+     spines, ticks, grid lines, error bars (line + cap + marker edges), bar
+     edges, legend frame, contour/lines collections; `lw == 0` stays 0;
+   * when `transparency_allowed` is `false`, every semi-transparent object
+     (fills, lines, patches, collections, legend frames, images) is composited
+     onto white with `c_out = alpha*c + (1-alpha)*1.0` and its alpha is cleared,
+     so it *looks the same* on white instead of being dropped or made solid;
+   * `fonts: "outline"` converts every drawn text into filled vector paths by
+     intercepting the renderer during a real `fig.draw` (the same technique
+     matplotlib's SVG backend uses for `svg.fonttype='path'`), covering axis
+     labels, tick labels, legends, offset boxes and mathtext; the text artists
+     are then hidden so no font is written at all;
+   * `pdf.fonttype = ps.fonttype = 42` is always forced, so Type 3 fonts - which
+     many submission systems reject - never appear.
+7. **Write the real format.**
+   * TIFF: rendered at the required DPI into a lossless PNG, flattened on white
+     if needed, converted to RGB / CMYK / Grayscale, saved as a single-page
+     TIFF with the resolution tag and LZW compression when LZW was requested.
+   * PDF / EPS: written as vector output with `dpi = required`, which is also
+     the resampling budget for any embedded raster (matplotlib resamples
+     `imshow`/colour-bar rasters to the save DPI, so their *effective*
+     resolution is measured, not assumed).
+8. **Reopen and measure the written bytes** (Pillow tags / PyMuPDF page box,
+   fonts, drawings, images / DSC + operator parsing for EPS).  `measured`
+   always comes from the file on disk.
+9. **Report honestly.** `pass` per check, `all_pass` is the conjunction.  When
+   the export falls short - a low-resolution raster, a size cap that cannot be
+   met - the failure is reported, never hidden.
 
-## Failure handling
+## Output contract
 
-A fatal input (missing `file_name`, missing dimensions, malformed JSON,
-unsupported format, a figure script that raises or returns a non-Figure, a
-missing required dependency) still writes `preflight.json` with all 13 metrics
-false and `result.json` with `status: failed`, the real exception and no
-artwork claim. Input oddities that can be recovered (a traversal-shaped
-`file_name`, a `format` that disagrees with the extension, an RGBA colour mode
-with no explicit transparency flag, an unrecognised publisher field) are
-sanitised, applied and recorded in `decisions[]` / `uncertainties[]` instead of
-blocking the run.
+`preflight.json`:
 
-## Accepted requirement spellings
+```json
+{
+  "file": "<file_name>",
+  "checks": {
+    "format":            {"required": "PDF", "measured": "PDF", "pass": true},
+    "width_mm":          {"required": 89,    "measured": 88.99, "pass": true},
+    "height_mm":         {"required": "<= 240", "measured": 58.4,  "pass": true},
+    "fonts":             {"required": "embed", "measured": "TrueType", "pass": true},
+    "min_line_width_pt": {"required": ">= 0.5", "measured": 0.5,  "pass": true},
+    "transparency":      {"required": "none", "measured": "none", "pass": true},
+    "file_size_mb":      {"required": "<= 5",  "measured": 0.021, "pass": true}
+  },
+  "all_pass": true
+}
+```
 
-`file_name`/`filename`/`output_file`; `format`/`file_format`; dimensions via
-`physical_size`, `dimensions`, `size`, `"40 x 30 mm"`, `size_mm`, `width_mm`/
-`height_mm`, `width_cm`, `width_in`, `width_pt`, `width`+`height`+`unit`;
-resolution via `dpi`, `resolution_dpi`, `resolution` or its `{value|dpi|x}`
-object, `ppi`; colour via `color_mode`, `color_space`, `colorspace` (`RGB`,
-`RGBA`, `CMYK`, `GRAY`, plus `grey`/`DeviceGrey` aliases); `compression`
-(`LZW`, `TIFF_LZW`, `deflate`, `jpeg`, `packbits`, `none`, `uncompressed`);
-`font_family`/`font`; `embed_fonts`; `transparent`/`transparency`
-(`preserve`/`flatten`); `min_line_width_pt`; `preserve_vector`; content margin
-`minimum_content_margin_px`; size caps `max_file_size_bytes|kb|mb` or
-`"< 5 MB"`.
+Which checks are emitted:
 
-Unrecognised publisher-specific fields are retained in
-`preflight.unrecognised_fields` and listed in `result.uncertainties`; they are
-never silently treated as satisfied (task.md §5 B2).
-
-## Runtime dependencies
-
-* Required by the contract: Python 3 and matplotlib (the supplied script itself
-  returns a matplotlib Figure).
-* Required for TIFF and decoded/raster inspection: Pillow.
-* Optional: `pypdf` (PDF structure), PyMuPDF or Ghostscript (independent
-  render). Ghostscript is used for CMYK/GRAY vector conversion only when its
-  output verifies; otherwise the shipped pure-Python operator rewrite runs, so a
-  CMYK/GRAY case does not fail merely because Ghostscript is absent. Missing
-  optional dependencies never crash plain RGB export; they turn the affected
-  metric into a reported failure, and the report always names the path that ran.
-
-## Package map
-
-| path | role |
+| condition | checks |
 |---|---|
-| `SKILL.md` | this procedure and the runtime contract |
-| `README.md` | install, invocation, inputs/outputs, applicability, recovery, reuse, self-check |
-| `SUBMISSION.md` | 好任务 / 好作品 / 好效果 submission statement |
-| `VALIDATION.md` | what was actually run on the packaged build, with measured numbers |
-| `resources/export-policy.json` | single constant source: thresholds, aliases, modes, budgets, honesty rules |
-| `resources/export-protocol.md` | step-by-step decision rules with an attributed basis |
-| `resources/metric-catalog.md` | the 13 metrics: required/measured/method/basis and failure semantics |
-| `scripts/export_artwork.py` | runtime entry point (export + measured preflight) |
-| `scripts/validate_outputs.py` | independent re-measurement and metric recomputation |
-| `scripts/precheck.py` | fast install pre-check (< 1 s), mirror-drift detection |
-| `scripts/self_test.py` | deterministic behavioural self-test |
-| `scripts/resource_guard.py` | 3× shipped-example resource guard |
-| `scripts/ab_harness.py` | same-input A/B, labelled illustrative |
-| `examples/` | four example cases with real `make_figure()` scripts and hand-written expectations |
-| `tests/` | shape matrix, statement gap matrix, package audit, Ghostscript-free conversion proof, single test entry point |
-| `GITHUB_URL.txt` | public directory link |
+| always | `format`, `width_mm`, `height_mm`, `file_size_mb` |
+| `format == "TIFF"` | `dpi`, `color_mode`, and `compression` when LZW was required |
+| `format` is `PDF`/`EPS` | `fonts`, `min_line_width_pt` |
+| PDF that contains an embedded bitmap | `dpi` (minimum effective raster resolution) |
+| `transparency_allowed == false` | `transparency` |
+
+Units: mm for sizes, dpi for resolution, pt for line width, MB = 1024×1024
+bytes for size, `RGB`/`CMYK`/`Grayscale` for TIFF colour.
+
+## Decision rules (tolerances)
+
+| check | rule |
+|---|---|
+| `format` | real signature of the file (TIFF magic / `%PDF` / `%!PS-Adobe ... EPSF`) and exactly one page/frame |
+| `width_mm` | `|measured - width_mm| <= 0.5 mm` |
+| `height_mm` | `measured <= max_height_mm + 0.01 mm` (the slack absorbs page-box rounding) |
+| TIFF `dpi` | resolution tag equals `dpi` within 0.5, the pixel count equals `round(width_mm/25.4*dpi)` within 1 px, and height never exceeds `round(max_height_mm/25.4*dpi)` - i.e. it was really rendered at that DPI |
+| TIFF `color_mode` | Pillow mode `RGB` / `CMYK` / `L` |
+| TIFF `compression` | tag 259 == 5 (LZW) |
+| PDF/EPS `dpi` | minimum effective resolution of the embedded rasters `>= dpi - 0.5` |
+| `fonts: embed` | at least one embedded font program, text extractable, **no Type 3** |
+| `fonts: outline` | no font programs and no text-showing operators / no extractable text |
+| `min_line_width_pt` | minimum of all stroke widths (PyMuPDF `get_drawings` for PDF, `setlinewidth` operators for EPS) `>= required - 0.001`; "no vector strokes" is only accepted when vector content exists at all |
+| `transparency` | no alpha channel (TIFF) / no `ca` or `CA` in (0,1), no `/SMask`, no `/S /Transparency` group (PDF) / PostScript writes no alpha (EPS) |
+| `file_size_mb` | `bytes <= max_file_size_mb * 1024 * 1024` |
+
+## Honesty rules
+
+* Never claim compatibility with software that was not actually run.
+* Never call an interpolated bitmap "native high-resolution detail": when a
+  raster's *native* resolution (source pixels / placed size) is below the
+  requested DPI, the exporter records that in
+  `result.json.result.native_raster_resolution` and adds an explicit
+  uncertainty note - it does not pretend the file gained detail.
+* Never edit `preflight.json` to force a pass.
+* A failure of the *input* (malformed JSON, a script that raises) still produces
+  a valid `preflight.json` with `all_pass: false` and a `result.json` with
+  `status: "failed"`, the real exception text and no traceback, and the process
+  still exits 0.
+
+## Verifying the skill
+
+```bash
+python3 tests/run_tests.py <package_dir> --out <evidence_dir> --report <report.md>
+```
+
+runs the two official public cases plus twelve fixtures (CMYK/Grayscale TIFF,
+outlined and embedded EPS, an `imshow` PDF with an embedded bitmap, alpha bands,
+an import-time-hostile rcParams script, a very tall figure, an unsatisfiable
+file-size cap, malformed JSON and a raising script) from all three invocation
+locations, re-measures each written file with Pillow / PyMuPDF independently of
+the exporter's own code, and asserts every preflight value.

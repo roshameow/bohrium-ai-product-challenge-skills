@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "scientific-artwork-preflight/v1",
+  "description": "Structure of preflight.json as required by challenge-aa714625. Every value in 'measured' is read back from the written artwork, never copied from the requirement file.",
+  "type": "object",
+  "required": ["file", "checks", "all_pass"],
+  "additionalProperties": false,
+  "properties": {
+    "file": {
+      "type": "string",
+      "description": "basename of the exported artwork (the requirement's file_name)"
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["format", "width_mm", "height_mm", "file_size_mb"],
+      "properties": {
+        "format": {"$ref": "#/$defs/check"},
+        "width_mm": {"$ref": "#/$defs/check"},
+        "height_mm": {"$ref": "#/$defs/check"},
+        "file_size_mb": {"$ref": "#/$defs/check"},
+        "dpi": {"$ref": "#/$defs/check",
+                 "description": "TIFF: real resolution tag + pixel count. PDF: minimum effective resolution of embedded rasters."},
+        "color_mode": {"$ref": "#/$defs/check",
+                        "description": "TIFF only: RGB / CMYK / Grayscale"},
+        "compression": {"$ref": "#/$defs/check",
+                         "description": "TIFF only, emitted when the requirement asks for LZW"},
+        "fonts": {"$ref": "#/$defs/check",
+                   "description": "PDF/EPS only: embed (non Type 3, text extractable) or outline (no fonts, no text)"},
+        "min_line_width_pt": {"$ref": "#/$defs/check",
+                               "description": "PDF/EPS only: minimum of every stroked line width in the file"},
+        "transparency": {"$ref": "#/$defs/check",
+                          "description": "emitted when transparency_allowed is false"}
+      }
+    },
+    "all_pass": {
+      "type": "boolean",
+      "description": "conjunction of every individual check; false whenever any single check fails"
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["required", "measured", "pass"],
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "description": "the requirement value, or its textual bound: numeric for width_mm/dpi, \"<= N\" for height_mm/file_size_mb, \">= N\" for min_line_width_pt, a label for format/fonts, \"none\" for transparency"
+        },
+        "measured": {
+          "description": "measured from the written file: number in mm / dpi / pt / MB, RGB|CMYK|Grayscale, or a short truthful label"
+        },
+        "pass": {"type": "boolean"}
+      }
+    }
+  }
+}

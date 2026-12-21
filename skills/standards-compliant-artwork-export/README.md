@@ -1,151 +1,66 @@
-# Standards-compliant artwork export Skill
+# standards-compliant-artwork-export
 
-A text-only Skill package that exports a supplied matplotlib `make_figure()`
-script to specification-driven TIFF, PDF or EPS and measures the **real written
-file** in a contract-shaped preflight report.
+A reusable, dependency-light Skill for the challenge **科研绘图 - 规范导出与文件检查**
+(challenge-aa714625): export a supplied `make_figure()` matplotlib script into the
+artwork a journal requirement JSON asks for, and preflight the *written* file.
 
-## 1. Invocation
+## Contents
 
-```bash
-python3 scripts/export_artwork.py <requirements.json> <figure_script.py> <output_dir>
-python3 scripts/validate_outputs.py <requirements.json> <output_dir>
+```
+SKILL.md                       agent procedure (the Skill itself)
+README.md                      this file
+SUBMISSION.md                  好任务 / 好作品 / 好效果 submission note
+VALIDATION.md                  generated measured evidence (re-runnable)
+GITHUB_URL.txt                 public repository URL
+MANIFEST.txt                   file list + sha256 (regenerated last)
+out/export_artwork.py          runnable entry point (graded artefact)
+export_artwork.py              byte-identical copy at the package root
+resources/export-protocol.md   step-by-step decision rules and tolerances
+resources/check-schema.json    the preflight.json contract as machine-readable JSON
+tests/fixture_suite.py         text-only fixture definitions (12 cases + 2 official)
+tests/run_tests.py             runs the whole suite, re-measures independently, asserts
 ```
 
-* Three positional arguments, no dependence on the current working directory.
-* `<figure_script.py>` exposes `make_figure()` returning a
-  `matplotlib.figure.Figure`; it runs from its own directory so sibling imports
-  and relative data reads resolve.
-* `<requirements.json>` may be flat or a case wrapper (see §3).
-* Exit code is 0 for every input, including fatal ones, which still write
-  contract-shaped failure JSON. `--exit-code-on-failure` opts a CI caller into a
-  non-zero code.
+## Quick start
 
-## 2. Outputs written into `<output_dir>`
-
-| file | content |
-|---|---|
-| `<file_name>` exactly as the requirements name it | the artwork (TIFF, PDF or EPS; the extension is authoritative) |
-| `preflight.json` | 13 metrics, each with `required`, `measured`, `pass`, `method`, `basis`; `all_pass`; `measured_file`; `source_figure`; `export`; `dependencies`; `decisions`; `unrecognised_fields`; `limitations` |
-| `result.json` | outer fields `case_id`, `result`, `evidence`, `status`, `uncertainties` |
-
-`status` is `success` when all metrics pass, `partial` when the artwork was
-written but a requirement failed, `failed` when no conforming artwork could be
-written (then all 13 metrics are false and no artwork is claimed).
-
-## 3. Inputs
-
-A UTF-8 JSON requirements file. Accepted spellings are published in
-`resources/export-policy.json` → `aliases`:
-
-* `file_name` / `filename` / `output_file` (required; the extension decides the format)
-* dimensions: `physical_size` (object or `"40 x 30 mm"` string), `dimensions`,
-  `size`, `size_mm|cm|in|pt` list, `width_mm`+`height_mm` (mixed units allowed),
-  `width_cm`, `width_in`, `width_pt`, or `width`/`height` plus `unit`
-* resolution: `dpi`, `resolution_dpi`, `resolution` (number or object), `ppi`
-* colour: `color_mode`, `color_space`, `colorspace` → `RGB`, `RGBA`, `CMYK`,
-  `GRAY` (aliases `grey`, `DeviceGrey`, `DeviceRGB`, …)
-* compression: `LZW`, `TIFF_LZW`, `deflate`/`zip`, `jpeg`, `packbits`, `none`/`uncompressed`
-* fonts: `font_family` (string or list), `embed_fonts`
-* transparency: `transparent` / `transparency` (`preserve`, `flatten`, booleans)
-* line width: `min_line_width_pt`; vector retention: `preserve_vector`
-* content margin: `minimum_content_margin_px`
-* size caps: `max_file_size_bytes|kb|mb`, `file_size_limit` (`"< 5 MB"` or object)
-
-A case wrapper nests the technical object under `requirements`,
-`technical_requirements`, `export_requirements`, `specification`, `spec` (plus
-`specs`, `technical`, `figure_spec`, `output`, `case`, `params`, `parameters`,
-`config`) up to four levels deep; `case_id` is inherited from an ancestor.
-
-## 4. How the numbers are produced
-
-`resources/metric-catalog.md` lists all 13 metrics with their basis. In short:
-the exporter reopens the written file (Pillow for TIFF, `pypdf` or the built-in
-PDF structural parser plus an independent render for PDF, DSC/PostScript parsing
-plus a Ghostscript render for EPS) and reads tags, page box, resources,
-operators, content bounds and byte size. Source-side evidence (canvas size
-before/after layout, raised line widths, text extents, font resolution,
-`SOURCE_DATE_EPOCH`) is measured on the real figure object and published
-separately in `source_figure`.
-
-### Colour conversion for CMYK / GRAY
-
-A CMYK or GRAY requirement on vector output is satisfied by a **verified
-conversion path that does not depend on an external tool**:
-
-* `ghostscript-verified` - Ghostscript is present, enabled and its output passes
-  the re-parse checks;
-* `python-operator-rewrite` - the shipped pure-Python rewrite of the PDF
-  `/Contents` colour operators (`rg`/`RG`/`g`/`G` to `k`/`K`, colour-space
-  declarations to `/DeviceCMYK`) or of the PostScript `setrgbcolor`/`setgray`
-  operators, leaving text, fonts, paths, vector operators and the page box
-  untouched.
-
-The exact naive formulae (RGB to CMYK with the `K = 1` edge, Rec.601 RGB to
-GRAY, gray to CMYK, CMYK to GRAY), the clamp, the rounding, the selection order
-and the five verification checks are published in
-`resources/export-policy.json` -> `vector_color_conversion` and summarised in
-`resources/export-protocol.md`. The report always says which path ran, with its
-`method`, `verified` flag and `basis` (`preflight.metrics.color_mode.measured.conversion`
-and `preflight.dependencies.color_conversion`). An RGB or RGBA requirement never
-enters this code, so its vector artefact is byte-identical to a run with
-conversion disabled.
-
-## 5. 适用范围与限制 (applicability and limits)
-
-Applies to: regulation-style delivery of an existing matplotlib figure to
-TIFF/PDF/EPS with physical-size, resolution, colour, compression, font,
-transparency, line-width, vector-retention, file-size and content-completeness
-requirements.
-
-Explicitly out of scope: analysing or redesigning scientific data (task.md §5
-B1); certifying compatibility with an application that was not actually run;
-recovering vector semantics or native resolution from a raster file; converting
-to formats other than TIFF/PDF/EPS. EPS cannot carry live alpha, so a
-preserve-transparency request for EPS is reported as failed. A CMYK or GRAY
-vector requirement is converted by the shipped pure-Python operator rewrite when
-Ghostscript is absent or its output does not verify, so it no longer depends on an
-external tool; if neither path verifies, the colour metric is reported as failed
-rather than claimed. A raster file cannot prove semantic vector line widths — the
-report gives the measured source width and effective rendered pixels instead.
-These limits are listed in every `result.json` as `uncertainties`.
-
-## 6. Failure and recovery
-
-| symptom | meaning | action |
-|---|---|---|
-| `status: failed`, all metrics false | no conforming artwork could be written | read `result.uncertainties` and `preflight.error`; fix the input/dependency and re-run |
-| `status: partial` | artwork written, some requirement failed | read `result.result.failed_metrics`; fix through a reproducible export change |
-| `preflight.unrecognised_fields` non-empty | the requirement cannot be verified by this checker | report the limitation to the user; do not claim it is satisfied |
-| validator reports a mismatch | the report is not reproducible from the file | re-run the exporter; never edit `preflight.json` |
-
-The exporter never refuses a recoverable case: a directory-shaped `file_name` is
-reduced to its basename, a `format`/extension conflict resolves to the extension,
-and both are recorded in `preflight.decisions`.
-
-## 7. Reuse in a new case
-
-1. Put the new `requirements.json` and the supplied `figure_script.py` anywhere.
-2. Run the exporter with the three positional arguments.
-3. Run the validator on the same arguments.
-4. Read `preflight.json` for the measured values and `result.json` for the
-   status, the failed metrics and the uncertainties.
-
-Nothing in the package is specific to the four shipped examples; they exist so
-that the agent can see a worked run for each outcome (all-pass TIFF, wrapped
-vector PDF with sibling assets, honest partial EPS, transparent RGBA TIFF).
-
-## 8. Self-check
+From the package root, exactly as the platform evaluates it:
 
 ```bash
-python3 scripts/precheck.py          # < 1 s install diagnostic, mirror drift check
-python3 scripts/self_test.py         # deterministic behavioural self-test
-python3 tests/ghostscript_free_demo.py  # CMYK PDF + GRAY EPS all-pass with Ghostscript unavailable
-python3 scripts/resource_guard.py    # 3x the largest shipped example
-python3 scripts/ab_harness.py        # same-input A/B, labelled illustrative
-python3 tests/run_tests.py           # everything, including the gap matrix and package audit
+python -X utf8 out/export_artwork.py 输入/要求_示例A.json 输入/fig_example.py out_A
+python -X utf8 out/export_artwork.py 输入/要求_示例B.json 输入/fig_example.py out_B
 ```
 
-Dependencies: Python 3 + matplotlib (required by the supplied figure script),
-Pillow (required for raster output and decoded inspection); optional `pypdf`,
-PyMuPDF, Ghostscript. See `VALIDATION.md` for what was actually measured on the
-packaged build and which checks could not be run on this host.
+Each directory then contains the artwork (`Figure2.tif`, `Fig2.pdf`), the
+measured `preflight.json` and the platform `result.json`.  The same command
+works from inside `out/` (`python -X utf8 export_artwork.py ...`) and with the
+root copy (`python -X utf8 export_artwork.py ...`).
+
+## Requirement fields
+
+`journal` (note only), `file_name`, `format` (`TIFF`/`PDF`/`EPS`), `width_mm`,
+`max_height_mm`, `dpi`, `color_mode` (TIFF), `compression` (TIFF),
+`transparency_allowed`, `fonts` (PDF/EPS), `min_line_width_pt` (PDF/EPS),
+`max_file_size_mb`.
+
+## Runtime dependencies
+
+Only what the task guarantees: Python 3, `matplotlib`, `numpy`, `Pillow`,
+`PyMuPDF` (`pymupdf`/`fitz`) (`pypdf` is available but not needed: the PDF
+measurement engine is PyMuPDF).  **No** Ghostscript, Inkscape or any
+external program is used or required; the exporter contains no `subprocess`,
+`os.system` or `Popen` call at all and has been verified with
+`PATH=/usr/bin:/bin`.
+
+## Limits (stated honestly)
+
+* Text-to-outline conversion supports ordinary and mathtext text, but **not**
+  `text.usetex=True` (LaTeX is an external program); that case is reported as a
+  failure instead of being silently mis-handled.
+* EPS has no alpha in PostScript, so `fonts: "outline"` / `transparency: "none"`
+  are satisfiable, but EPS text *searchability* cannot be verified with the
+  allowed libraries (PyMuPDF cannot open EPS); the report says so.
+* A raster whose native resolution is below the requested DPI is resampled by
+  matplotlib to the requested DPI; the report records both the effective and the
+  native resolution and never claims native detail was restored.
+* A requirement whose file-size cap is smaller than any faithful export can be
+  is reported as a failure, not worked around by degrading the content.
