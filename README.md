@@ -92,3 +92,4 @@ The same package format, one directory per work:
 | Standards-compliant artwork export and file validation | [`challenge-aa714625`](https://play.bohrium.com/challenge/challenge-aa714625/guide) | [`skills/standards-compliant-artwork-export`](skills/standards-compliant-artwork-export) |
 | Local figure edit with version guard | [`challenge-0000dcf9`](https://play.bohrium.com/challenge/challenge-0000dcf9/guide) | [`skills/local-figure-edit-version-guard`](skills/local-figure-edit-version-guard) |
 | Figure text repair (bilingual) | [`challenge-f2630d48`](https://play.bohrium.com/challenge/challenge-f2630d48/guide) | [`skills/figure-text-repair-bilingual`](skills/figure-text-repair-bilingual) |
+| Relation arrow reflow guard | [`challenge-1233bebf`](https://play.bohrium.com/challenge/challenge-1233bebf/guide) | [`skills/relation-arrow-reflow-guard`](skills/relation-arrow-reflow-guard) |
