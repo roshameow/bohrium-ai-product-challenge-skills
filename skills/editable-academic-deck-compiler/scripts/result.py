@@ -408,6 +408,29 @@ def assemble(case: dict, work: pathlib.Path, output: pathlib.Path, policy: dict,
         "omitted_units": (preservation or {}).get("omitted", 0),
         "unmapped_units": (preservation or {}).get("unmapped", 0),
     }
+    declared = material.get("declared_materials") or {}
+    declared_actionable = bool(declared.get("added") or declared.get("missing")
+                               or declared.get("not_extracted") or declared.get("manifest_unparsed"))
+    if declared_actionable:
+        content_map["declared_materials"] = {
+            "schema": "editable-academic-deck-declared-materials-result/v1",
+            "source": declared.get("source"),
+            "manifest_exists": declared.get("manifest_exists"),
+            "manifest_shape": declared.get("manifest_shape"),
+            "manifest_unparsed": declared.get("manifest_unparsed"),
+            "declared_count": declared.get("declared_count"),
+            "resolved_count": declared.get("resolved_count"),
+            "added": [{"id": row.get("id"), "declared_path": row.get("declared_path"),
+                       "role": row.get("role"), "kind_class": row.get("kind_class"),
+                       "ingested": row.get("ingested"), "units_added": row.get("units_added"),
+                       "caption": row.get("caption")} for row in declared.get("added", [])],
+            "missing": [{"id": row.get("id"), "declared_path": row.get("declared_path"),
+                         "role": row.get("role"), "reason_zh": row.get("reason_zh")}
+                        for row in declared.get("missing", [])],
+            "not_extracted": declared.get("not_extracted", []),
+            "note_zh": ("材料清单是声明的输入契约：已按声明的角色把新条目归入证据账本，"
+                        "并把声明了但缺失的材料单独说明（规则 A17）。"),
+        }
     missing_required = []
     for field in contract["required"]:
         if field == "case_id" and not case_id:
@@ -419,6 +442,12 @@ def assemble(case: dict, work: pathlib.Path, output: pathlib.Path, policy: dict,
         not_exercised.append({"capability": "pdf_text_layer",
                               "reason": "the supplied PDF carries no text layer; host OCR tool "
                                         "required and its absence is recorded, not worked around"})
+    for row in declared.get("not_extracted", []) if declared_actionable else []:
+        not_exercised.append({"capability": "declared_material_extraction",
+                              "reason": ("manifest-declared material %s (%s) has no extractor in "
+                                         "this package; its bytes are recorded and no text is "
+                                         "approximated" % (row.get("path"),
+                                                           row.get("kind_class")))})
     exceptions = {
         "contract_conformance": {
             "declared": contract["declared"],
@@ -470,9 +499,31 @@ def assemble(case: dict, work: pathlib.Path, output: pathlib.Path, policy: dict,
         "advisory": {"issue_count": (advisory or {}).get("issue_count"),
                      "path": "advisory.json"},
     }
+    if declared_actionable:
+        missing_rows = declared.get("missing", [])
+        exceptions["limitations"].append({
+            "id": "L4",
+            "text_zh": ("材料清单（%s）声明了 %d 个文件：%d 个已归入证据账本（其中 %d 个是本次才"
+                        "加入的），%d 个声明了但输入里没有。缺失项逐条见 "
+                        "content_map.declared_materials.missing；不拿别的文件冒充，也不猜内容。"
+                        % (declared.get("source"), declared.get("declared_count"),
+                           declared.get("resolved_count"), len(declared.get("added", [])),
+                           len(missing_rows)))})
+        exceptions["uncertainties"].append({
+            "id": "U4", "kind": "declared_material_coverage",
+            "declared_count": declared.get("declared_count"),
+            "resolved_count": declared.get("resolved_count"),
+            "added": [row.get("declared_path") for row in declared.get("added", [])],
+            "missing": [{"declared_path": row.get("declared_path"), "role": row.get("role")}
+                        for row in missing_rows],
+            "not_extracted": [row.get("path") for row in declared.get("not_extracted", [])],
+            "text_zh": ("声明了但未提供的材料只影响引用它们的行（相关判定 not_checked），"
+                        "不会让其余页面失败；已提供的材料按声明角色归入证据账本。")})
     status = status_override
     if not status:
         if missing_required:
+            status = "partial"
+        elif declared.get("missing") and declared.get("resolved_count"):
             status = "partial"
         elif not build_record:
             status = "failed"

@@ -37,11 +37,16 @@ python3 $S/result.py readback --work /app/work --output /app/output --case /inpu
 
 顺序固定；每一步都可以单独重跑（它们只读 `/app/work` 里的 JSON 与 `/app/output` 里的产物）。
 
-## 2. 证据锚定与三态语义（规则 A03/A04/A05）
+## 2. 证据锚定与三态语义（规则 A03/A04/A05/A17）
 
 - 每条判断必须带 `locator` + `quote`，且 `quote` 是**真实文件的原文切片**。
 - `quote_check()` 在**被引范围内**先查：命中 → `verified`；范围内没有、但材料里有 → `misplaced`；
   材料里也没有 → `not_found`；切片 < `quote_min_chars`(24) 或该范围没有文本 → `unverifiable`。
+- **结构化单元的硬例外（规则 A17）**：表行/表头/图注/标题这类**完整结构化单元**本身就是一条记录。
+  当 `quote` 空白归一化后与某个真实结构化单元**完全相等**且长度 ≥ `quote_min_chars_structured`(8) 时，
+  它在被引范围内 → `verified`（并标 `structured_exact: true`）；不在被引范围但材料里有 → 仍 `misplaced`。
+  不是子串模糊匹配：只认“完全等于一个真实单元”，所以 `linear,7,20,35.0` 能通过、改写过的则不能。
+  这一条专门消除“紧凑数据行比 24 字短→假弃权→图/表页无已验切片”的假阴性。
 - 复检前先做空白归一化（`\s+ → 单个空格`），所以跨行折行的切片仍判 `verified`。
 - **层级由片段实际位置决定**：出现该切片的单位里选择最浅的层级；层级 > `met_tier_max`(2) 时
   该判断封顶 `pending_recheck`（真实但太浅）。
@@ -153,7 +158,20 @@ python3 $S/result.py readback --work /app/work --output /app/output --case /inpu
 | 同一数字两处冲突 → 静默取一个 | 两源并列进 `alternatives` |
 | 把"没报告"判成"做错了" | `insufficient_evidence` 与 `error` 分离 |
 
-## 9. 自查清单
+## 9. 声明的材料清单（规则 A17）
+
+1. `ingest.py` 先按后缀走查输入树（与以前一致），再读声明的清单（`material.json` / case 的 `materials`）。
+2. 清单条目**按真实后缀**分类（角色只在后缀没有抽取器时回退）——不拿标签冒充内容。
+3. 走查已找到的条目标 `ingested: extension_walk`（不重复抽取）；走查漏掉的条目按种类增补：
+   - 文本/CSV/TSV/JSON 数据表/PDF/DOCX → 真实单元 + locator（JSON 数据表转真实表格单元，tier 1）；
+   - 独立图像 → `declared_images` → `figures.py` 建 `raster_figure_labelled` 对象（原字节 + 尺寸 + 图注）
+     并挂到图页；
+   - 无抽取器的种类（如 `*.xlsx`）→ `not_extracted` + `not_exercised`。
+4. 声明了但找不到的条目录入 `declared_materials.missing`；至少一个声明材料能解析时运行 `status = partial`，
+   并在 `content_map.declared_materials`、`exceptions.limitations`（L4）、`exceptions.uncertainties`（U4）里说明。
+5. **等价性**：没有清单（或清单条目都已被走查找到、无缺失）时，产物与只靠后缀发现**逐字节一致**。
+
+## 10. 自查清单
 
 - [ ] `python3 scripts/precheck.py` → PASS（< `precheck_time_budget_ms` 1000 ms）。
 - [ ] `python3 scripts/self_test.py` → 全部分组通过。

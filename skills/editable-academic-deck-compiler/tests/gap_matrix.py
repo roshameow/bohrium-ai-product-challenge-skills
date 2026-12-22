@@ -221,6 +221,44 @@ ROWS: list[dict] = [
      "reason": "本机没有 LibreOffice/PowerPoint：human-readable Office 渲染保真度记 "
                "not_exercised，只用随包 PDF 写出器 + CoreGraphics 栅格 + AppKit 系统字体渲染"
                "给出可检证据；该行因此只算 partial。"},
+    {"row": "S40", "area": "技术约定/声明的材料清单被读取", "status": "covered",
+     "requirement": "运行契约要求 inspect actual /input/case.json, material.json and "
+                    "artifacts/slide-workorder.json",
+     "candidate": "ingest.py + deck_common.resolve_material_manifest（规则 A17）：清单条目按真实"
+                  "后缀归入证据账本，逐条记 exists/sha256/ingested/units_added",
+     "evidence": "scripts/self_test.py manifest 组（15 条）；tests/measure.py 声明的形式探针"
+                 "（base 未读 material.json、candidate 读到 5 条声明的材料）",
+     "base_arm": "absent（material.json 只被列入 inventory，从不打开）"},
+    {"row": "S41", "area": "异常处理/声明但缺失的材料要说明", "status": "covered",
+     "requirement": "题面 §3：材料缺失、无法判断和运行失败要分别说明",
+     "candidate": "declared_materials.missing → content_map.declared_materials.missing + "
+                  "exceptions.limitations L4 + exceptions.uncertainties U4 + 运行 status=partial",
+     "evidence": "self_test manifest 组（missing 计数 / L4 / U4 / status 策略等价性）；"
+                 "声明的形式探针上 base 无任何记录、status 仍 complete",
+     "base_arm": "absent（声明了但缺失的材料被静默忽略，status 仍 complete）"},
+    {"row": "S42", "area": "图表插入/声明的独立图像材料", "status": "covered",
+     "requirement": "题面 §1.3：图表插入——哪些图可以重绘、哪些只能引用原图",
+     "candidate": "declared_images → figures.py 建 raster_figure_labelled 对象（原字节 + 真实尺寸 + "
+                  "清单图注）→ build.py 写出 p:pic + ppt/media/imageN.png",
+     "evidence": "self_test manifest 组（媒体部件 + slide5.xml 含 p:pic）；声明的形式探针："
+                 "base 无图像对象、media=0、并错误声称 only no figure media present；"
+                 "candidate 进 ppt/media/image1.png（109,662 字节原字节）且页面预览墨迹比 0.0654 vs 0.010",
+     "base_arm": "absent（声明的图像文件被丢，并错误报 figure_media_extraction 未执行）"},
+    {"row": "S43", "area": "数据表/非 CSV 的结构化表格材料", "status": "covered",
+     "requirement": "题面 §3 输出要求：每页内容对应论文图、表、章节或数据",
+     "candidate": "ingest.json_table_units：清单声明的 JSON 结构化数据表 → 真实 table_header/table_row 单元"
+                  "（tier 1，带 locator）",
+     "evidence": "self_test manifest 组（chem.json 入 units）；声明的形式探针：base 的 "
+                 "units 只有 paper.md/table.csv，candidate 多出 chem.json 12 个单元",
+     "base_arm": "absent（.json 数据表被归为 other，一个单元也不产生）"},
+    {"row": "S44", "area": "可核验性/紧凑数据表的页级证据可验", "status": "covered",
+     "requirement": "题面 §3 输出要求：页级证据映射完成标准「引用准确，未改写事实」",
+     "candidate": "dc.quote_check(..., structured_texts=...) + quote_min_chars_structured=8："
+                  "完全等于一个真实结构化单元的引文仍算 verified",
+     "evidence": "自建形式探针（紧凑 CSV 数据表）：base 的 pages 6/7 全为 unverifiable、"
+                 "readback=review［pages without a verified slice: [6, 7]］；"
+                 "candidate 12/12 verified、readback=PASS、grade=no_findings",
+     "base_arm": "absent（紧凑数据行的引用被假弃权，导出前只能算 review）"},
 ]
 
 

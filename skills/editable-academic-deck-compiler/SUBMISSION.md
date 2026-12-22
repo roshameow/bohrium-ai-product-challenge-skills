@@ -27,6 +27,13 @@
 2. **对位证据**：`plan.py` 给出页级**单主张**计划（11 类公开页型 × 叙事角色），每条主张挂
    `locator` + **原文切片**；`evidence_check.py` 在**被引范围内**独立重验切片，并按片段**实际位置**
    推导证据层级；`misplaced` / `not_found` / 层级过低一律封顶 `pending_recheck`。
+   紧凑数据表也一样：表行/图注/标题这类**完整结构化单元**在空白归一化后与引文完全相等且 ≥
+   `quote_min_chars_structured`(8) 时仍算 `verified`（只认整单元相等，不是子串模糊匹配）。
+2b. **声明的材料清单真的被读（规则 A17）**：`/input/material.json`（或 case 的 `materials`）声明的
+   材料按**真实后缀**增补进证据账本：独立图像材料保留原字节、建 `raster_figure_labelled` 对象并
+   真的在 PPTX 里放图（`ppt/media/imageN.png`）；JSON 结构化数据表转真实表格单元；**声明了但缺失的
+   材料逐条记账并在 `result.json` 里说明**（`declared_materials` + L4 + U4，运行 `partial`）。
+   清单只做增补：没有清单时行为与只靠后缀发现**逐字节一致**。
 3. **对象种类感知迁移**：`figures.py` 先判对象种类——可读数数据（数值必须来自材料自己的表格）
    重建为**可编辑图表 + 内嵌工作簿（数据仍绑定）**；位图/示意图/公式只保留原始字节并标注；
    材料缺图记 `labelled_gap`，**不替换无关图片、不从像素反推曲线**；图注与对象须共享 ≥2 个有意义
@@ -49,7 +56,8 @@
 
 **输入 / 输出**
 
-- 输入：`/input/case.json`、`/input/task.md`、`/input/artifacts/slide-workorder.json`、材料文件、
+- 输入：`/input/case.json`、`/input/task.md`、`/input/material.json`（声明的材料清单）、
+  `/input/artifacts/slide-workorder.json`、材料文件（文本/CSV/JSON 数据表/PDF/DOCX/独立图像）、
   平台提供的 `target-template.pptx`（以及 edit/adapt 模式下的起始稿）。
 - 输出：`/app/output/presentation.pptx`（可编辑、模板原生）、`presentation.pdf`、
   `previews/slide-*.png` + `contact-sheet.png`，以及 `/app/output/result.json` 与一套页级记录
@@ -90,6 +98,15 @@
    `not_exercised`**；同时给出真实 PDF（读真实 PPTX 生成）与 9 张真实预览（CoreGraphics 栅格），
    并记录后端、命令、页数与墨迹比。
 5. **可复跑**：两次运行到同一目录，`result.json` / 计划 / 证据映射 / 渲染清单 / PPTX **逐字节一致**。
+6. **声明清单的形式探针对照**（含 `material.json`、独立图像 PNG、JSON 数据表、一条声明但缺失的 PDF）：
+   基础包**从未打开** `material.json`（无图像对象、无 JSON 表单元、无任何缺失记录，并错误声称
+   “无图像材料”）；本包把 5 条声明读成 4 条已归入、2 条新入账、1 条缺失，并把声明的图像真的放进
+   第 5 页（`ppt/media/image1.png`，109,662 字节原字节，预览墨迹比 0.0654 vs 邻页 0.010），
+   紧凑数据表的第 6/7 页从假弃权变成 12/12 `verified`（`readback: review → PASS`）。
+7. **不给回归**：同一份随包三个示例（EX01/EX02/EX03）在相同参数下与基线对比，文件数/叶新增/
+   叶删除 = `0/0/0`，`presentation.pptx` 与 `presentation.pdf` **全部逐字节相同**；叶变更只有 6 个，
+   都是 `policy_sha256`（常量源改了）与一条补写 A17 的说明句。清单只多一条缺失声明时，PPTX 与
+   页面主张**完全不变**，只有 `status` 从 `complete` 落为 `partial` 并多出 L4/U4。
 
 **效率侧**：A 臂的 9 页全部需要人工重排（`rework_pages_manual = 9`）；B 臂为 0 —— 因为页级结构、
 数字一致性、图注绑定、母版完整性与页数一致性都在导出前由脚本核过。
@@ -104,3 +121,5 @@
 - 探针是启发式：非常规措辞会让某条复算**弃权**（弃权是输出，可见于总数与队列，而不是被猜出的判断）。
 - 本包不含任何账号凭证或 API Key，也不含正式案例的预制答案；`examples/` 里的输入输出全部为
   作者自编合成材料与实跑示意，已逐份标注。
+- 清单声明的 `*.xlsx` 工作薄没有抽取器：逐条记 `not_extracted` + `not_exercised`，不拿文本近似冒充。
+- 声明清单只做**增补**：它不删除也不限制后缀走查已找到的材料（避免清单写得不全时反而丢内容）。

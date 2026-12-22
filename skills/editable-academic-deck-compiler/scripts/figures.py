@@ -156,6 +156,35 @@ def migrate(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
             "uncertainty": ("轴标签/单位需人工核对" if geometry.get("width", 0) < min_edge
                             else ""),
         })
+    declared_images = material.get("declared_images") or []
+    for image in declared_images:
+        path = pathlib.Path(image.get("path", ""))
+        data = path.read_bytes() if path.exists() else b""
+        if not data:
+            continue
+        copy = media_dir / ("declared-%s" % path.name)
+        copy.write_bytes(data)
+        geometry = raster.media_geometry(data)
+        caption = str(image.get("caption") or "")
+        objects.append({
+            "object_id": _object_id(caption, len(objects) + 1),
+            "page": None,
+            "source": "declared_material_image",
+            "source_locator": "%s#declared:%s" % (path.name, image.get("id") or ""),
+            "source_kind": image.get("mime") or "image",
+            "kind": classify_object(caption, image.get("mime") or "image"),
+            "caption": caption[:200], "media_path": str(copy),
+            "media_sha256": dc.sha256_file(copy), "media_bytes": copy.stat().st_size,
+            "dimensions": {"width": geometry.get("width"), "height": geometry.get("height"),
+                           "backend": geometry.get("backend")},
+            "migration_state": policy.get("material_manifest", {}).get(
+                "image_migration_state", "raster_figure_labelled"),
+            "editability_kept": False,
+            "reason_zh": ("清单声明的独立图像材料：保留原始字节并标注编号/图注/单位，"
+                          "数字不从像素反推（规则 A09/A17）"),
+            "uncertainty": ("轴标签/单位需人工核对" if (geometry.get("width") or 0) < min_edge
+                            else ""),
+        })
     starting = source_index.get("starting_deck_inventory")
     if isinstance(starting, dict) and starting.get("slides"):
         starting_path = source_index.get("starting_deck")
@@ -311,7 +340,40 @@ def migrate(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
                  "editability_kept": match.get("editability_kept"),
                  "source": match.get("source"), "source_locator": match.get("source_locator")})
 
-    if not embedded and not (isinstance(starting, dict) and starting.get("slides")):
+    # declared independent figure materials with no planned figure ref still have to land
+    bound_ids = {str(binding.get("object_id"))
+                 for planned in plan.get("slides", [])
+                 for binding in (planned.get("figure_bindings") or [])}
+    for image in [obj for obj in objects if obj.get("source") == "declared_material_image"
+                  and str(obj.get("object_id")) not in bound_ids]:
+        host = next((s for s in plan.get("slides", []) if s.get("slide_type") in
+                     ("results_figure", "results_chart", "results_table")), None)
+        if host is None:
+            image["uncertainty"] = ("清单声明的图像没有可挂载的图/表页，已保留字节与定位但未上页")
+            continue
+        host.setdefault("figure_refs", []).append({
+            "object_id": image.get("object_id"), "kind": image.get("kind"),
+            "caption": image.get("caption"), "locator": image.get("source_locator"),
+            "migration_state": image.get("migration_state")})
+        host.setdefault("figure_bindings", []).append({
+            "object_id": image.get("object_id"), "kind": image.get("kind"),
+            "migration_state": image.get("migration_state"),
+            "editability_kept": image.get("editability_kept"),
+            "source": image.get("source"),
+            "source_locator": image.get("source_locator")})
+        image["bound_pages"] = [host.get("index")]
+        image["page"] = host.get("index")
+        bound_ids.add(str(image.get("object_id")))
+
+    # an unbound source stays out of every page except where it is explicitly anchored: a
+    # declared image that has landed on a page must not be in scope for all pages at once
+    for obj in objects:
+        if obj.get("source") == "declared_material_image" and obj.get("bound_pages") \
+                and not obj.get("page"):
+            obj["page"] = list(obj.get("bound_pages"))[0]
+
+    if not embedded and not (isinstance(starting, dict) and starting.get("slides")) \
+            and not declared_images:
         not_exercised.append({"capability": "figure_media_extraction",
                               "reason": "no PDF-embedded image and no starting-deck media were "
                                         "present in this case; extraction was not exercised"})
@@ -324,9 +386,19 @@ def migrate(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
                "buildable": buildable, "not_exercised": not_exercised,
                "rules_note_zh": ("对象种类决定迁移方式：measured_data/tabular_data 才允许重绘为可编辑"
                                  "图表或表格，且数值必须来自材料文本；位图、示意图、公式一律保留原"
-                                 "字节并标注（规则 A09）。"),
+                                 "字节并标注（规则 A09）；清单声明的独立图像材料同样保留原字节（"
+                                 "规则 A17）。"),
                "mode": workorder.get("mode"),
                "template_layouts_available": len((template.get("inventory") or {}).get("layouts", []))}
+    if declared_images:
+        payload["declared_material_images"] = {
+            "count": len(declared_images),
+            "ids": [str(image.get("id") or "") for image in declared_images],
+            "bound_pages": {str(obj.get("object_id")): (obj.get("bound_pages") or [])
+                            for obj in objects
+                            if obj.get("source") == "declared_material_image"},
+            "note_zh": ("材料清单声明的独立图像材料已归入证据账本并保留原始字节；"
+                        "数字不可从像素可靠读出，因此重绘记 not_exercised（规则 A09/A17）。")}
     dc.write_json(work / "figure-migration.json", payload)
     dc.write_json(output / "figure-migration.json", payload)
     dc.write_json(work / "slide-plan.json", plan)

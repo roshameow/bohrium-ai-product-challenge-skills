@@ -63,6 +63,7 @@ PUBLISHED_THRESHOLDS = {
     "figure_min_edge_px": 64,
     "aspect_distortion_tolerance": 0.02,
     "quote_min_chars": 24,
+    "quote_min_chars_structured": 8,
     "quote_max_chars": 320,
     "quote_context_chars": 120,
     "met_tier_max": 2,
@@ -100,7 +101,7 @@ PUBLISHED_THRESHOLDS = {
 }
 PUBLISHED_COUNTS = {
     "slide_taxonomy": 11, "compliance_surfaces": 7, "compliance_items": 21,
-    "numeric_checks": 12, "extra_arithmetic": 3, "rules": 16, "status_vocabulary": 5,
+    "numeric_checks": 12, "extra_arithmetic": 3, "rules": 17, "status_vocabulary": 5,
     "judgement_levels": 8, "severity_levels": 5, "claim_kinds": 4, "plan_modes": 3,
     "object_kinds": 7, "migration_states": 8, "misjudgement_table": 6,
     "finding_types": 13, "unit_pairs": 17,
