@@ -27,9 +27,6 @@
 | 回滚请求不存在的版本 | 不变 | `basis`（version_id, limit） | `ok=false`，**不改动目标文件** |
 | `status=answered` 但无实测指标 | — | V16 S1 | 回读报 `review` |
 | 重复运行 | — | — | 同输入逐字节一致（A14） |
-| 随附替换素材找不到 | 按其余条件 | `U-asset-file`（fidelity=absent） | 仍写 prompt/changes，不拒答 |
-| 替换素材 sha256 不一致 | 按其余条件 | `U-asset-sha`（fidelity=mismatch） | 仍写 prompt/changes，不拒答 |
-| `output_contract` 要求自定义文件名 | 按其余条件 | `U-contract-alias` | 按同一字节复制到契约文件名 |
 
 ## 原则
 

@@ -281,13 +281,6 @@ python3 /skills/weekly-skill/scripts/edit_guard.py rollback \
   `contract_conformance.missing` 并把 `status` 降为 `partial`（**绝不为填字段而编造**）。
 - 路径类字段默认映射：`figure*`→`figure.png`、`compar*`/`before*`→`before_after.png`、
   `change*`/`record*`/`log*`→`changes.md`；案例给了 `value` 就按 `value`。
-- **契约文件名落地**：若案例 `value` 声明的文件名与默认产物名不同（如
-  `edited_figure.png` / `comparison.png` / `change_log.md`），`finalize` 会把对应默认
-  产物的字节复制到契约文件名，并在 `uncertainties` 记 `U-contract-alias`（同一字节，
-  不新造内容）。
-- **顶层镜像**：`output_contract` 的每个字段除写进 `result` 块外，也在 `result.json`
-  顶层以同名字段出现（题面：result.json 包含 case_id 并满足全部 output_contract 字段）；
-  `result` 块保持不变。
 - 契约缺失时回退到本包默认三字段（`form: "default"`）。
 
 ## 异常与失败处理（Failure policy）
@@ -307,9 +300,6 @@ python3 /skills/weekly-skill/scripts/edit_guard.py rollback \
 | 选错底图 / 丢失已确认改动 | V13 S1（继承区域相对原图不再改动） |
 | 回滚请求不存在的版本 | `ok=false`，**不改动目标文件**，写 `basis` 原因 |
 | 案例要求本包不产出的字段 | 列进 `missing`，`status=partial`，不伪造 |
-| 随附替换素材缺失 | `U-asset-file` uncertainty（`fidelity=absent`），仍继续并写 prompt |
-| 替换素材 sha256 与声明不一致 | `U-asset-sha` uncertainty（`fidelity=mismatch`），不拒答 |
-| `output_contract` 自定义文件名 | 按同一字节复制到契约文件名，记 `U-contract-alias` |
 | 重复运行 | 同一输入产出逐字节一致的结果（A14） |
 
 ## 限制与自查（Limits and self-check）
@@ -321,12 +311,7 @@ python3 /skills/weekly-skill/scripts/edit_guard.py rollback \
 - **PNG 子集**：解码支持 8-bit 非隔行、颜色类型 0/2/3/4/6、滤波 0–4；16-bit、隔行、APNG
   等会记 `unsupported_raster`（诚实弃权），不猜像素。
 - **抗锯齿/压缩**：判定用公开容差 `channel_abs_tolerance=8`，不要求逐字节相同（A18）。
-- **素材替换**：`plan` 从**真实字节**重算 `replace_asset` 的 sha256 并与声明比对
-  （`fidelity = match | mismatch | unverified | absent`；不一致或找不到时记
-  `U-asset-sha` / `U-asset-file` 到 `uncertainties`），把素材路径 / 实际 sha256 /
-  声明 sha256 / 用法写进 `prompt.md` 的 `## 替换素材（replace_asset）` 段、
-  `changes.md` 的替换素材表与 `result.edit_summary.replace_asset`；**不做语义判断**
-  （不知道该素材是否是正确的实验对象）。缺失或哈希不一致只记 uncertainty，不拒答。
+- **素材替换** 只记录 `replace_asset` 的路径与 sha256，不做语义判断。
 - **成组文字与语言版本排版（G04）** 明确不处理。
 - **不捏造**：未落实的改动写「未检出/未保留」，绝不写成已改好；不凭空恢复原图中不存在的
   实验细节。

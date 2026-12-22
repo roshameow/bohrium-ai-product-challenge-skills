@@ -354,7 +354,6 @@ def cmd_verify(args) -> int:
             "edited": {"path": args.edited, "sha256": _sha(args.edited)},
             "original": {"path": args.original, "sha256": _sha(args.original)} if args.original else None,
             "edits": edits,
-            "replace_asset": plan.get("replace_asset"),
             "pixel_metrics": metrics,
             "findings": findings,
             "edit_verdict": verdict,
@@ -435,16 +434,6 @@ def _write_changes(path, diff, plan):
              "> 本记录由确定性脚本 `edit_verify` 从真实字节计算，不含任何未实测的声明。",
              "> comparison 文件 = before | after | diff 三联（左→右），diff 面板中改动像素标红。",
              ""]
-    ra = plan.get("replace_asset") if isinstance(plan.get("replace_asset"), dict) else None
-    if ra:
-        lines += ["## 替换素材（replace_asset）", "",
-                  "| 素材文件 | 实际字节 sha256 | 声明 sha256 | 保真 | 字节数 |",
-                  "|---|---|---|---|---|",
-                  "| %s | `%s` | `%s` | %s | %s |" % (
-                      ra.get("path"), ra.get("computed_sha256"), ra.get("declared_sha256"),
-                      ra.get("fidelity"), ra.get("bytes")),
-                  "",
-                  "> 素材只登记路径与从真实字节重算的 sha256，不判断素材语义是否对应正确实验对象。", ""]
     if m.get("unsupported"):
         lines += ["## 像素指标不可计算", "- 原因: `%s`" % m["unsupported"],
                   "- 已产出：对照图与记录；未产出的部分保持空白，不声明成功。", ""]

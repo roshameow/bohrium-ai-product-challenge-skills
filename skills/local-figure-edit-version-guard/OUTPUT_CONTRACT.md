@@ -34,12 +34,6 @@
   `missing`，**绝不编造**。
 - 没有 `output_contract` → 回退默认三字段（`form: "default"`）：
   `figure → figure.png`、`comparison → before_after.png`、`changes → changes.md`。
-- **契约文件名落地**：`type == "path"` 且案例 `value` 与默认产物名不同时（例：
-  `edited_figure.png` / `comparison.png` / `change_log.md`），`finalize` 把默认产物的
-  字节原样复制到契约文件名，并在 `uncertainties` 记 `U-contract-alias`；`missing` 不再
-  因命名不同而误报。
-- **顶层镜像**：每个 `output_contract` 字段除写进 `result` 块外，也以同名字段出现在
-  `result.json` 顶层（`changes` 顶层值同步为契约字段的值）；`result` 块保持原结构。
 
 本案例（example）的 `output_contract` 形态即：
 
@@ -60,10 +54,7 @@
     "case_id": "…", "round": 2, "base_version": "v2", "base_sha256": "…",
     "edits": [{"edit_id": "E2", "kind": "colour", "object": "…", "from": "#…", "to": "#…", "instruction": "…"}],
     "targets": [{"label": "bar1", "coord": [0.14,0.55,0.26,0.86], "landed": true}],
-    "protects": ["yaxis", "xaxis", "legend", "scalebar"],
-    "replace_asset": {"path": "replacement.png", "computed_sha256": "…",
-                      "declared_sha256": "…", "fidelity": "match | mismatch | unverified | absent",
-                      "bytes": 199}
+    "protects": ["yaxis", "xaxis", "legend", "scalebar"]
   },
   "pixel_metrics": {
     "base_size": [320, 240], "edited_size": [320, 240],

@@ -43,8 +43,6 @@ result_check` 运行，需要时 `rollback`。
 - `resources/edit-protocol.md`：判据协议（区域归一化、方向判定、三态结论、误判对照表、
   自查清单）；`version-ledger-rules.md`：版本台账与回滚规则；
   `image-model-prompt-library.md`：图像模型的局部修改指令模板与反例；
-  `plan` 自动生成的 `prompt.md` 含 `## 替换素材（replace_asset）` 段（素材路径 +
-  从真实字节重算的 sha256 + 用法与目标区域坐标）；
   `failure-policy.md`：失败与弃权处置表。
 - `scripts/pngkit.py`：纯标准库 PNG 编解码 + 几何 + 差异掩码 + 三联对照合成。
 - `scripts/edit_guard.py`：`inventory / plan / commit / rollback / finalize / check`。
@@ -68,9 +66,7 @@ result_check` 运行，需要时 `rollback`。
    `untouched.identity_ratio ≥ untouched_identity_min_ratio`。
 5. **连续性**：本轮底图必须是本轮指定版本且含此前已确认改动；继承区域要满足
    「相对 round-0 原图仍改动比 ≥ `inherited_region_min_ratio`」——**选错底图**会在这里被 V13 抓出。
-6. **交付**：按案例自己的 `output_contract` 组装 `result.json`（字段名/类型/必填）；
-   契约要求的自定义文件名会把默认产物按同一字节落地，契约字段同时镜像到
-   `result.json` 顶层（`result` 块保持原结构），缺失记
+6. **交付**：按案例自己的 `output_contract` 组装 `result.json`（字段名/类型/必填），缺失记
    `missing` 并把 `status` 降为 `partial`；绝不编造字段。
 7. **所有脚本恒 exit 0**：没有 `--strict`、没有任何能拒绝合法输入的阈值；`partial` /
    `not_applied` / `input_error` 是诚实输出，不是拒答。
@@ -118,12 +114,6 @@ result_check` 运行，需要时 `rollback`。
   APNG 记 `unsupported_raster` 并降级 `partial`（弃权，不猜像素）。
 - **素材替换语义**：只登记路径与 sha256，不判断替换素材是否正确。
 - **G04 范围**：成组文字与语言版本排版明确不处理。
-
-- **内容补全实测（本次新做）**：严格按题面构造的 5 个合成案例（含替换素材与两轮继承）上，
-  补上了替换素材 sha256 实测/上屏、`output_contract` 自定义文件名落地、契约字段顶层镜像
-  三处缺口；基线与候选 40 个产物叶子中 36 个逐字节一致、4 个为纯加法超集，10 个状态
-  场景判定完全一致，核心不变量（框外改动 0 像素、保护/未触及区域逐字节一致）保持；
-  5 案例总耗时 1.71 s、峰值 RSS 22.7 MiB。详见 `VALIDATION.md`。
 
 本作品不宣称任何已知分数或排名；它能被他人复用与复跑的是：Skill 本体、判据协议、
 版本台账规则、图像模型指令模板、示例与测试脚本。
