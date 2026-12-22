@@ -93,3 +93,4 @@ The same package format, one directory per work:
 | Local figure edit with version guard | [`challenge-0000dcf9`](https://play.bohrium.com/challenge/challenge-0000dcf9/guide) | [`skills/local-figure-edit-version-guard`](skills/local-figure-edit-version-guard) |
 | Figure text repair (bilingual) | [`challenge-f2630d48`](https://play.bohrium.com/challenge/challenge-f2630d48/guide) | [`skills/figure-text-repair-bilingual`](skills/figure-text-repair-bilingual) |
 | Relation arrow reflow guard | [`challenge-1233bebf`](https://play.bohrium.com/challenge/challenge-1233bebf/guide) | [`skills/relation-arrow-reflow-guard`](skills/relation-arrow-reflow-guard) |
+| Paper equation audit | [`challenge-7c37626c`](https://play.bohrium.com/challenge/challenge-7c37626c/guide) | [`skills/paper-equation-audit`](skills/paper-equation-audit) |
