@@ -85,6 +85,10 @@ panel letters and every object that is not named below.
   `path` / `sha256`；prompt 里写明「把 {object} 替换为给定素材，尺寸/位置对齐到
   {target coord}」。
 - 本包只记录素材的哈希与声明，**不做语义判断**（不知道该素材是否是正确实验对象是评测方的事）。
+- `edit_guard.py plan` 会从真实字节重算素材 sha256 并与声明比对，自动把
+  `## 替换素材（replace_asset）` 段（素材路径 / 实际 sha256 / 声明 sha256 / fidelity /
+  用法与目标区域坐标）写进 `prompt.md`；`edit_verify` 的 `changes.md` 同步给出替换素材表，
+  `result.json` 的 `edit_summary.replace_asset` 保留同一记录。
 
 ## 6. 与脚本的衔接
 

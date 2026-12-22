@@ -449,6 +449,9 @@ def cmd_plan(args):
     spec = spec if isinstance(spec, dict) else {}
     uncertainties = list(uncertainties0)
     findings = []
+    replace_asset, asset_uncertainties = normalize_replace_asset(
+        spec.get("replace_asset") or spec.get("asset"), input_dir, files)
+    uncertainties.extend(asset_uncertainties)
 
     selected, sel_basis, sel_rule = select_base(entries, requested, input_dir, files,
                                                 spec.get("base_version") or spec.get("base"))
@@ -571,7 +574,8 @@ def cmd_plan(args):
         uncertainties.append({"id": "U-inherit-order", "reason_zh": inherited_note,
                               "basis": basis("inherit.round", None, "round recommended")})
 
-    prompt = build_prompt(case, spec, base, edits, targets, protects, inherits, pol)
+    prompt = build_prompt(case, spec, base, edits, targets, protects, inherits, pol,
+                          replace_asset)
     plan = {
         "schema": "local-figure-edit-plan/v1",
         "case_id": (case or {}).get("case_id") or spec.get("case_id"),
@@ -583,7 +587,7 @@ def cmd_plan(args):
         "protects": protects,
         "inherits": inherits,
         "edits": edits,
-        "replace_asset": spec.get("replace_asset") or spec.get("asset"),
+        "replace_asset": replace_asset,
         "output_contract": (inv or {}).get("output_contract") or normalize_contract(case)[0],
         "thresholds_used": {
             "channel_abs_tolerance": lm["channel_abs_tolerance"],
@@ -613,7 +617,72 @@ def cmd_plan(args):
     return 0
 
 
-def build_prompt(case, spec, base, edits, targets, protects, inherits, pol):
+def normalize_replace_asset(raw, input_dir, files):
+    """Resolve a supplied replacement asset (题面: 必要时随附替换素材).
+
+    Additive and advisory: records the declared path, the sha256 recomputed from
+    the REAL bytes, the declared sha256, fidelity (match / mismatch / unverified /
+    absent) and the byte size. Missing files or mismatching hashes become
+    uncertainties with an attributed basis; it never refuses or exits non-zero.
+    """
+    if not raw:
+        return None, []
+    uncertainties = []
+    if isinstance(raw, str):
+        rec = {"path": raw}
+    elif isinstance(raw, dict):
+        rec = dict(raw)
+        if not rec.get("path"):
+            rec["path"] = rec.get("file") or rec.get("rel") or rec.get("name")
+    else:
+        rec = {"path": None, "raw_value": raw}
+    path_str = rec.get("path")
+    declared = rec.get("sha256") or rec.get("declared_sha256")
+    rec["declared_sha256"] = declared
+    resolved = None
+    if path_str:
+        cand = pathlib.Path(str(path_str))
+        if not cand.is_absolute():
+            cand = pathlib.Path(input_dir) / str(path_str)
+        if cand.is_file():
+            resolved = cand
+        else:
+            base_name = pathlib.Path(str(path_str)).name
+            for f in files or []:
+                rel = f.get("rel") or ""
+                if rel == path_str or pathlib.Path(rel).name == base_name:
+                    cand2 = pathlib.Path(f.get("path") or "")
+                    if cand2.is_file():
+                        resolved = cand2
+                    break
+    if resolved is not None:
+        data = resolved.read_bytes()
+        rec["exists"] = True
+        rec["bytes"] = len(data)
+        rec["computed_sha256"] = sha256_bytes(data)
+        if declared:
+            rec["fidelity"] = "match" if declared == rec["computed_sha256"] else "mismatch"
+        else:
+            rec["fidelity"] = "unverified"
+    else:
+        rec["exists"] = False
+        rec["bytes"] = None
+        rec["computed_sha256"] = None
+        rec["fidelity"] = "absent"
+        uncertainties.append({"id": "U-asset-file",
+                              "reason_zh": "声明了替换素材但输入目录中没有可读的该文件",
+                              "basis": basis("replace_asset.path", path_str,
+                                             "file must exist in input dir")})
+    if rec.get("fidelity") == "mismatch":
+        uncertainties.append({"id": "U-asset-sha",
+                              "reason_zh": "替换素材实际字节 sha256 与声明不一致",
+                              "basis": basis("replace_asset.sha256", declared,
+                                             rec.get("computed_sha256"))})
+    return rec, uncertainties
+
+
+def build_prompt(case, spec, base, edits, targets, protects, inherits, pol,
+                 replace_asset=None):
     title = (case or {}).get("title") or spec.get("title") or ""
     kind_map = {"colour": "颜色", "color": "颜色", "material": "材质", "shape": "形状",
                 "asset_replace": "替换素材", "text_scope_out": "（超出本 Skill 范围）"}
@@ -655,6 +724,19 @@ def build_prompt(case, spec, base, edits, targets, protects, inherits, pol):
         g = t.get("region_px")
         lines.append("- %s：%s（归一化坐标）" % (t.get("label") or t.get("object") or t["kind"],
                                                t.get("coord") or t.get("points")))
+    if replace_asset:
+        coords = [t.get("coord") or t.get("points") for t in targets
+                  if t.get("coord") or t.get("points")]
+        lines += [
+            "",
+            "## 替换素材（replace_asset）",
+            "- 素材文件: %s" % (replace_asset.get("path") or "(未给出路径)"),
+            "- 素材实际字节 sha256: %s" % (replace_asset.get("computed_sha256") or "(未找到文件)"),
+            "- 声明 sha256: %s（保真=%s）" % (replace_asset.get("declared_sha256") or "(未声明)",
+                                            replace_asset.get("fidelity")),
+            "- 用法: 把命名目标对象替换为该素材，尺寸/位置对齐到目标区域 %s；"
+            "素材只允许落在目标区域内，其他区域逐像素保持原样。" % (coords or "（见上）"),
+        ]
     lines += [
         "",
         "## 连续版本保护（continuity）",
@@ -869,6 +951,21 @@ def cmd_finalize(args):
         tgt = field_target(name, field.get("value"))
         path = out_dir / tgt
         present = path.exists()
+        materialized_from = None
+        if not present and field.get("type", "path") == "path":
+            canon = field_target(name, None)
+            source = out_dir / canon
+            if tgt != canon and source.exists():
+                try:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(source.read_bytes())
+                    present = True
+                    materialized_from = canon
+                    uncertainties.append({"id": "U-contract-alias",
+                                          "reason_zh": "契约字段要求的文件名与默认产物名不同，已按同一字节复制到契约文件名",
+                                          "basis": basis("output_contract.%s" % name, tgt, canon)})
+                except OSError:
+                    present = False
         if not present and field.get("type", "path") == "path" and tgt == "changes.md":
             path.write_text("# changes.md\n\n> 本文件为 finalize 生成的诚实占位："
                             "verify 步骤未产出修改记录，故此处不声明任何修改。\n"
@@ -881,6 +978,8 @@ def cmd_finalize(args):
         produced[name] = {"type": field.get("type", "path"), "value": tgt,
                           "path": str(path), "present": present,
                           "required": bool(field.get("required", False))}
+        if materialized_from:
+            produced[name]["materialized_from"] = materialized_from
 
     # 2) status
     figure = out_dir / "figure.png"
@@ -926,6 +1025,7 @@ def cmd_finalize(args):
                          None)} for t in (plan or {}).get("targets", [])],
         "protects": [p.get("label") or p.get("object") or p.get("kind")
                      for p in (plan or {}).get("protects", [])],
+        "replace_asset": (plan or {}).get("replace_asset"),
     }
     result_block["pixel_metrics"] = metrics
     result_block["findings"] = (diff or {}).get("findings", []) + findings
@@ -947,6 +1047,18 @@ def cmd_finalize(args):
         "notes": "result.json 由 edit_guard finalize 依据案例 output_contract 组装；"
                  "未造任何未实测的改动；not_applied/partial 是诚实输出而非拒答。",
     }
+    # Additive: mirror every output_contract field at the top level of result.json
+    # (题面: result.json 包含 case_id，并满足本案例 output_contract 规定的全部输出字段),
+    # while keeping the full mapping inside `result` unchanged.
+    reserved = {"case_id", "status", "result", "notes", "uncertainties",
+                "version_ledger", "rollback", "contract_conformance", "edit_verdict"}
+    for name in produced:
+        if name in reserved:
+            continue
+        if name == "changes":
+            payload["changes"] = result_block[name]
+        elif name not in payload:
+            payload[name] = result_block[name]
     result_path = pathlib.Path(args.result) if args.result else (out_dir / "result.json")
     write_json(result_path, payload)
     print(json.dumps({"cmd": "finalize", "result": str(result_path), "status": status,
