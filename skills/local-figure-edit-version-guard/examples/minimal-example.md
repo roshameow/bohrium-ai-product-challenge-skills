@@ -26,7 +26,7 @@ python3 scripts/edit_guard.py inventory --input-dir IN --case IN/case.json --out
 python3 scripts/edit_guard.py plan --input-dir IN --case IN/case.json \
     --inventory WORK/inventory.json --spec IN/edit-spec.json --work WORK \
     --out WORK/plan.json --prompt-out WORK/prompt.md --overlay WORK/mask-overlay.png
-# 图像模型据此产出 figure.png
+python3 scripts/edit_render.py --plan WORK/plan.json --out OUT/figure.png --json
 python3 scripts/edit_verify.py --base IN/current.png --edited OUT/figure.png \
     --plan WORK/plan.json --comparison OUT/before_after.png --changes OUT/changes.md \
     --out WORK/diff.json --json

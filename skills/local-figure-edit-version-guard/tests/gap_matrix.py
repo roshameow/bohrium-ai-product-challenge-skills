@@ -85,9 +85,9 @@ def build_rows():
         lambda: has_all("examples/README.md", ["不是组织方案例", "官方答案", "synthetic"]) and
         has_all("SKILL.md", ["不是组织方案例", "不需要"]))
 
-    row("M5", "平台测试产物", "平台测试需产出：真实修改后的图片（figure.png）",
-        lambda: has_all("SKILL.md", ["figure.png", "edit_verify"]) and
-        all((ROOT / p).exists() for p in ("scripts/edit_verify.py", "tests/fixtures.py")))
+    row("M5", "平台测试产物", "平台测试需产出：真实修改后的图片（figure.png），由随包确定性渲染器写出",
+        lambda: has_all("SKILL.md", ["figure.png", "edit_verify", "edit_render.py"]) and
+        all((ROOT / p).exists() for p in ("scripts/edit_render.py", "scripts/edit_verify.py", "tests/fixtures.py")))
     row("M6", "平台测试产物", "修改前后对照（before_after.png）由脚本真实合成",
         lambda: has_all("SKILL.md", ["before_after.png", "before | after | diff"]) or
         has_all("resources/edit-protocol.md", ["before | after | diff"]))

@@ -12,7 +12,7 @@
 局部修改。这既遵守包体规则，又能离线复跑整条链路。
 
 运行期生成的图像（`figure.png`、`before_after.png`、`mask-overlay.png`）是**平台测试时
-由 AI 产出的结果文件**，不受提交包文本限制，也不在包内。
+由 AI 调用随包 `scripts/edit_render.py`（或外部图像模型）产出的结果文件**，不受提交包文本限制，也不在包内。
 
 ## 两个示例
 
@@ -42,7 +42,7 @@ python3 scripts/edit_guard.py inventory --input-dir IN --case IN/case.json --out
 python3 scripts/edit_guard.py plan --input-dir IN --case IN/case.json \
   --inventory WORK/inventory.json --spec IN/edit-spec.json --work WORK \
   --out WORK/plan.json --prompt-out WORK/prompt.md --overlay WORK/mask-overlay.png
-# …图像模型产出 OUT/figure.png…
+python3 scripts/edit_render.py --plan WORK/plan.json --out OUT/figure.png --json
 python3 scripts/edit_verify.py --base IN/current.png --edited OUT/figure.png \
   --plan WORK/plan.json --comparison OUT/before_after.png --changes OUT/changes.md \
   --out WORK/diff.json --json

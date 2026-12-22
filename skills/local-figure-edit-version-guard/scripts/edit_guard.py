@@ -544,7 +544,10 @@ def cmd_plan(args):
         edits.append({"edit_id": edit.get("edit_id") or edit.get("id") or "E%d" % (i + 1),
                       "kind": (edit.get("kind") or "unknown").lower(),
                       "object": edit.get("object") or edit.get("target_object"),
+                      "object_id": edit.get("object_id"),
                       "from": edit.get("from"), "to": edit.get("to"),
+                      "from_rgb": edit.get("from_rgb"), "to_rgb": edit.get("to_rgb"),
+                      "asset": edit.get("asset") or edit.get("asset_path") or edit.get("source"),
                       "instruction": edit.get("instruction") or edit.get("change"),
                       "locator": edit.get("locator"),
                       "region_index": edit.get("region_index", i)})

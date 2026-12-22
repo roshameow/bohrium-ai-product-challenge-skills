@@ -22,8 +22,8 @@ description: >-
 把「一轮局部修改」变成**可复核的、版本受保护的交付**：先确认底图版本（id + sha256 +
 备份），只在声明的目标区域内改命名对象，保护范围内逐点保持原样，此前已确认的修改必须
 延续，最后产出契约要求的 `figure.png`、`before_after.png`、`changes.md` 与
-`result.json`。真实图像由平台图像模型生成；本包负责**指挥**它该怎么改，并用确定性脚本
-**实测**改没改对、有没有越界、有没有丢历史。
+`result.json`。修改后的图像默认由随包确定性渲染器 `edit_render.py` 在声明目标区域内落笔生成
+（也可把 `prompt.md` 交给平台图像模型执行）；本包用确定性脚本**实测**改没改对、有没有越界、有没有丢历史。
 
 决定本题分数的三件事，本 Skill 正好回答这三件：
 
@@ -47,14 +47,14 @@ description: >-
 
 ## 用途与适用对象
 
-正式参赛**不需要**提前制作测试案例结果文件：平台会把本 Skill 挂到 `/skills/weekly-skill`，由 AI 读它并在固定案例上调用图像模型产出结果。包内 `examples/` 的样例是作者自编的 **synthetic 合成示例**，**不是组织方案例**，也不是官方答案。
+正式参赛**不需要**提前制作测试案例结果文件：平台会把本 Skill 挂到 `/skills/weekly-skill`，由 AI 读它并在固定案例上按工作流产出结果（默认由随包确定性渲染器写 `figure.png`，外部图像模型可选）。包内 `examples/` 的样例是作者自编的 **synthetic 合成示例**，**不是组织方案例**，也不是官方答案。
 
 **触发（load this Skill when）**：题面给出原图、目标对象/修改区域、具体修改说明、保护
 范围、本轮应使用的底图版本（必要时含替换素材），要求**只改图中指定部分并保留其他内容**，
 且可能连续多轮、每轮基于指定版本并保留此前已确认的修改。
 
 **Does:** 清点输入并核对底图 sha256；确定本轮底图版本；把目标/保护范围归一化为可像素
-复核的区域；生成图像模型可执行的局部修改指令（含高亮底图）；实测改动与未改动区域；把
+复核的区域；生成图像模型可执行的局部修改指令（含高亮底图），并默认用确定性渲染器在目标区域内落笔产出 `figure.png`；实测改动与未改动区域；把
 版本登记进只追加的版本台账（含字节备份）；支持回滚到台账里存在的版本；按案例自己的
 `output_contract` 产出 `result.json`；把「没改好 / 越界 / 丢了历史 / 证据不足」如实写进
 结果，而不是猜。
@@ -97,7 +97,10 @@ python3 /skills/weekly-skill/scripts/edit_guard.py plan \
   --work /app/work --out /app/work/plan.json \
   --prompt-out /app/work/prompt.md --overlay /app/work/mask-overlay.png
 
-# 3) 用 /app/work/prompt.md（+ mask-overlay.png 底图）调用图像模型，产出 /app/output/figure.png
+# 3) 确定性局部渲染 figure.png（只改目标区域，保护区域与其他像素不动；外部图像模型可选）
+python3 /skills/weekly-skill/scripts/edit_render.py \
+  --plan /app/work/plan.json --out /app/output/figure.png --json
+# 也可改用 /app/work/prompt.md（+ mask-overlay.png 底图）调用图像模型，把它保存为同一路径
 
 # 4) 实测差异，生成对照与修改记录
 python3 /skills/weekly-skill/scripts/edit_verify.py \
@@ -311,7 +314,9 @@ python3 /skills/weekly-skill/scripts/edit_guard.py rollback \
 - **PNG 子集**：解码支持 8-bit 非隔行、颜色类型 0/2/3/4/6、滤波 0–4；16-bit、隔行、APNG
   等会记 `unsupported_raster`（诚实弃权），不猜像素。
 - **抗锯齿/压缩**：判定用公开容差 `channel_abs_tolerance=8`，不要求逐字节相同（A18）。
-- **素材替换** 只记录 `replace_asset` 的路径与 sha256，不做语义判断。
+- **素材替换** `edit_render.py` 按目标区域拷贝声明的替换素材（如 `reference.png`）像素，不做语义判断。
+- **确定性渲染范围** `edit_render.py` 支持颜色替换（`to_rgb`/`to`）与素材替换（`asset_replace` + `replace_asset`）；
+  自由材质/形状仍可把 `prompt.md` 交给外部图像模型，产物再由 `edit_verify` 实测。
 - **成组文字与语言版本排版（G04）** 明确不处理。
 - **不捏造**：未落实的改动写「未检出/未保留」，绝不写成已改好；不凭空恢复原图中不存在的
   实验细节。
@@ -346,6 +351,7 @@ python3 /skills/weekly-skill/scripts/edit_guard.py rollback \
 - `resources/failure-policy.md` — 失败与弃权处置表。
 - `scripts/pngkit.py` — 纯标准库 PNG 编解码 + 几何 + 差异 + 三联对照合成。
 - `scripts/edit_guard.py` — `inventory / plan / commit / rollback / finalize / check`。
+- `scripts/edit_render.py` — 确定性局部渲染器：按 `plan.json` 写 `figure.png`，只动声明目标区域。
 - `scripts/edit_verify.py` — 像素实测、对照图、`changes.md`、`diff.json`。
 - `scripts/result_check.py` — 结果回读（契约、状态对齐、台账哈希、产物存在）。
 - `scripts/precheck.py` — 快速安装自检（< 1 s，`--json`）。

@@ -6,7 +6,8 @@ Agent 完成「只改指定对象、保留其他内容、跨轮次保住已确�
 
 给定原图、目标对象/区域、修改说明、保护范围与本轮底图版本，本包产出：
 
-- `figure.png` — 由图像模型按本包指令生成的**真实修改后**图；
+- `figure.png` — 由随包确定性渲染器 `edit_render.py` 按 `plan.json` 在目标区域内生成的**真实修改后**图
+  （也可把 `prompt.md` 交给外部图像模型，再走同一套实测）；
 - `before_after.png` — **before ｜ after ｜ diff** 三联对照（diff 面板改动像素标红）；
 - `changes.md` — 简明修改记录（改了什么、目标是否改好、保护是否保持、继承是否延续，逐条带依据）；
 - `result.json` — 严格对齐案例自己 `output_contract` 的元数据（含 `case_id`）；
@@ -48,7 +49,8 @@ python3 scripts/edit_guard.py plan --input-dir /input --case /input/case.json \
   --work /app/work --out /app/work/plan.json \
   --prompt-out /app/work/prompt.md --overlay /app/work/mask-overlay.png
 
-# 3) 图像模型据此产出 /app/output/figure.png
+# 3) 确定性局部渲染 /app/output/figure.png（外部图像模型可选）
+python3 scripts/edit_render.py --plan /app/work/plan.json --out /app/output/figure.png --json
 
 # 4) 实测差异 + 对照 + 记录
 python3 scripts/edit_verify.py --base /input/current.png --edited /app/output/figure.png \
@@ -98,7 +100,7 @@ python3 scripts/edit_guard.py rollback --work /app/work --to v2 \
   科研插图任务。
 - **明确不处理**：成组文字与语言版本排版（G04）；重绘整图 / 重排布局 / 改坐标轴与图例语义；
   凭空恢复或捏造原图中不存在的实验细节。
-- **限制**：像素复核不做目标检测/OCR，目标与保护区域必须由 Agent 归一化为坐标；PNG 解码
+- **限制**：确定性渲染支持颜色替换与素材区域替换，自由材质/形状可改用外部图像模型；像素复核不做目标检测/OCR，目标与保护区域必须由 Agent 归一化为坐标；PNG 解码
   支持 8-bit 非隔行（颜色类型 0/2/3/4/6、滤波 0–4），其余变体诚实弃权；判定使用公开容差
   `channel_abs_tolerance=8`，不要求逐字节相同。
 
@@ -151,6 +153,7 @@ resources/image-model-prompt-library.md  图像模型指令模板与反例
 resources/failure-policy.md     失败与弃权处置表
 scripts/pngkit.py               纯标准库 PNG 编解码 + 几何 + 差异 + 三联对照
 scripts/edit_guard.py           inventory / plan / commit / rollback / finalize / check
+scripts/edit_render.py          确定性局部渲染器（按 plan.json 写 figure.png）
 scripts/edit_verify.py          像素实测 + 对照图 + changes.md + diff.json
 scripts/result_check.py         结果回读
 scripts/precheck.py             快速安装自检（< 1 s）

@@ -19,7 +19,7 @@
    `inherit` 与 `base_version`。**只写材料里真的写了的**。
 3. `plan` — 解析底图版本（id / sha256 / 路径），归一化区域，写出 `plan.json`、
    `prompt.md`、`mask-overlay.png`。
-4. 图像模型 — 用 `prompt.md` + 底图（必要时 `mask-overlay.png`）生成 `figure.png`。
+4. 渲染 — 默认 `edit_render.py --plan plan.json --out figure.png` 确定性写出 `figure.png`（只在目标区域内改，保护区域优先）；也可用 `prompt.md` + 底图（必要时 `mask-overlay.png`）交给图像模型生成同一路径。
 5. `edit_verify` — 实测改动、保护、未触及、继承；写 `diff.json`、`before_after.png`、
    `changes.md`。
 6. `commit` + `finalize` — 只追加版本台账；按案例 `output_contract` 组装 `result.json`。

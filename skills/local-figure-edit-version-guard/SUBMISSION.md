@@ -29,8 +29,8 @@
 # 好作品：Skill 怎么设计
 
 一个纯标准库（Python 3.9+，无网络、无安装、无 NumPy/PIL）的 Skill 包，按
-`inventory → plan → （图像模型产出 figure.png）→ edit_verify → commit → finalize →
-result_check` 运行，需要时 `rollback`。
+`inventory → plan → edit_render（确定性产出 figure.png；外部图像模型可选）→ edit_verify → commit →
+finalize → result_check` 运行，需要时 `rollback`。
 
 **入口与分工**
 
@@ -46,6 +46,7 @@ result_check` 运行，需要时 `rollback`。
   `failure-policy.md`：失败与弃权处置表。
 - `scripts/pngkit.py`：纯标准库 PNG 编解码 + 几何 + 差异掩码 + 三联对照合成。
 - `scripts/edit_guard.py`：`inventory / plan / commit / rollback / finalize / check`。
+- `scripts/edit_render.py`：确定性局部渲染器，读取 `plan.json` 在声明目标区域内写 `figure.png`（颜色替换 / 素材区域替换），保护区域与范围外像素不变。
 - `scripts/edit_verify.py`：像素实测（改动、保护、未触及、继承）+ `before_after.png` +
   `changes.md` + `diff.json`。
 - `scripts/result_check.py`：结果回读（契约、状态对齐、台账哈希、产物存在）。
@@ -80,7 +81,7 @@ result_check` 运行，需要时 `rollback`。
 
 **实际做过的验证**（全部离线、可复跑，命令与数字见 `VALIDATION.md`）；未做过的检查不在本文件声称：
 
-- `scripts/self_test.py`：**164/164** 项行为检查通过；`tests/case_shape_matrix.py`：
+- `scripts/self_test.py`：**166/166** 项行为检查通过；`tests/case_shape_matrix.py`：
   **31/31** 断言通过，覆盖 **13** 种案例形状（单轮、两轮继承、选错底图、保护被破坏、
   目标未改好、尺寸不一致、栅格不可读、缺 `versions.json`、底图版本不存在、无契约、
   坐标越界、无保护范围、`case.json` 不可解析）。
@@ -104,15 +105,15 @@ result_check` 运行，需要时 `rollback`。
 
 - **没有在组织方隐藏案例上跑过**：隐藏输入、白板对照与官方分数由平台提供/生成，本作品
   不包含也不猜测；`SUBMISSION.md` 中的数字全部来自作者自编合成示例。
-- **真实图像模型未在本包内运行**：本包只产出指令与实测；示例的「产物图」由确定性脚本
-  从 `figure-spec.json` 生成。若模型完全不按要求改（重绘整图、改尺寸、改保护对象），
-  本包会**如实报** V04/V07/V08/V11/V12，`status` 降为 `partial`/`not_applied`——它不会
-  把失败写成成功，但也**不能替模型把图改对**。
+- **外部图像模型未在本包内运行**：默认执行器是随包确定性渲染器 `edit_render.py`（支持颜色替换与
+  素材区域替换，实测见 `VALIDATION.md`）；自由材质/形状可改用外部图像模型。若模型完全不按要求改
+  （重绘整图、改尺寸、改保护对象），本包会**如实报** V04/V07/V08/V11/V12，`status` 降为
+  `partial`/`not_applied`——它不会把失败写成成功。
 - **不做像素语义识别**：目标与保护区域必须由 Agent 从 `task.md` 归一化为坐标；归一化
   偏差会导致保护/目标判错，这会体现在 findings 里而不是被自动纠正。
 - **PNG 变体**：解码只支持 8-bit 非隔行（颜色类型 0/2/3/4/6、滤波 0–4）；16-bit、隔行、
   APNG 记 `unsupported_raster` 并降级 `partial`（弃权，不猜像素）。
-- **素材替换语义**：只登记路径与 sha256，不判断替换素材是否正确。
+- **素材替换语义**：按目标区域拷贝声明的替换素材像素，不判断替换素材是否选对。
 - **G04 范围**：成组文字与语言版本排版明确不处理。
 
 本作品不宣称任何已知分数或排名；它能被他人复用与复跑的是：Skill 本体、判据协议、

@@ -30,7 +30,7 @@ REQUIRED_RESOURCES = ["resources/edit-policy.json", "resources/edit-protocol.md"
                       "resources/image-model-prompt-library.md",
                       "resources/failure-policy.md"]
 REQUIRED_SCRIPTS = ["scripts/pngkit.py", "scripts/edit_guard.py", "scripts/edit_verify.py",
-                    "scripts/result_check.py", "scripts/ab_harness.py",
+                    "scripts/edit_render.py", "scripts/result_check.py", "scripts/ab_harness.py",
                     "scripts/self_test.py", "scripts/resource_guard.py"]
 REQUIRED_DOCS = ["SKILL.md", "README.md", "SUBMISSION.md", "VALIDATION.md",
                  "GITHUB_URL.txt", "MANIFEST.txt", "METHOD.md", "OUTPUT_CONTRACT.md",

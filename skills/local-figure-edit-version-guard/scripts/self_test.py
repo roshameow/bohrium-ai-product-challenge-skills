@@ -51,7 +51,7 @@ def group_interface():
                 "resources/version-ledger-rules.md", "resources/image-model-prompt-library.md",
                 "resources/failure-policy.md",
                 "scripts/pngkit.py", "scripts/edit_guard.py", "scripts/edit_verify.py",
-                "scripts/result_check.py", "scripts/precheck.py", "scripts/ab_harness.py",
+                "scripts/edit_render.py", "scripts/result_check.py", "scripts/precheck.py", "scripts/ab_harness.py",
                 "scripts/resource_guard.py",
                 "tests/run_tests.py", "tests/validate_package.py", "tests/gap_matrix.py",
                 "tests/case_shape_matrix.py", "tests/fixtures.py",
@@ -62,7 +62,7 @@ def group_interface():
           and "description:" in skill)
     check("skill.name", "name: local-figure-edit-version-guard" in skill)
     for needle in ("/skills/weekly-skill", "/input/case.json", "/app/output",
-                   "result.json", "output_contract", "rollback"):
+                   "result.json", "output_contract", "rollback", "edit_render.py"):
         check("skill.mentions:%s" % needle, needle in skill, needle)
     policy = read_json(PKG_ROOT / "resources" / "edit-policy.json")
     check("policy.single_source", policy.get("single_source_of_constants") is True)
