@@ -1,0 +1,1004 @@
+{
+  "schema_version": "figure-text-repair-policy/v1",
+  "skill_name": "figure-text-repair-bilingual",
+  "purpose": "Single constant source for every threshold, alias, mode, budget and honesty rule enforced by scripts/label_relayout.py, scripts/locate_text.py, scripts/verify_labels.py, scripts/precheck.py, scripts/self_test.py, scripts/resource_guard.py and scripts/ab_harness.py. scripts/label_relayout.py embeds the same dict as POLICY_MIRROR; scripts/precheck.py compares the two dictionaries for exact equality, so a threshold can never live in two drifting places.",
+  "advisory_exit_code": 0,
+  "exit_code_note": "The runtime tool always exits 0 and always writes contract-shaped outputs, including diagnosed failure shapes. CI may opt into a non-zero code with --exit-code-on-diagnostics.",
+  "platform_limits": {
+    "max_text_files": 50,
+    "max_total_bytes": 2000000,
+    "max_file_bytes": 500000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256"
+    ],
+    "forbidden_names": [
+      "__pycache__",
+      ".DS_Store"
+    ],
+    "no_symlinks": true,
+    "utf8_only": true,
+    "binary_types_not_accepted": [
+      "png",
+      "jpg",
+      "jpeg",
+      "gif",
+      "webp",
+      "bmp",
+      "tif",
+      "tiff",
+      "pdf",
+      "docx",
+      "pptx",
+      "xlsx",
+      "zip",
+      "ttf",
+      "otf",
+      "ttc",
+      "woff",
+      "woff2"
+    ],
+    "basis": "task.md 3-3 file-type row + task.md 4 Harbor Skill resource row"
+  },
+  "output_contract": {
+    "result_file": "result.json",
+    "metadata_keys": [
+      "case_id",
+      "topic_id",
+      "output_root",
+      "source_type",
+      "case_schema",
+      "bank_version",
+      "capability_scope",
+      "task_file",
+      "input_files",
+      "title",
+      "schema_version",
+      "notes",
+      "labels_check",
+      "figure"
+    ],
+    "path_type_keys_only": true,
+    "known_output_keys": {
+      "figure": "figure.png",
+      "labels_check": "labels_check.json"
+    },
+    "basis": "task.md 4 Harbor row /app/output/result.json: carries case_id and every output_contract field; the two observed contracts declare figure and labels_check as required path fields (case.json output_contract)."
+  },
+  "language": {
+    "modes": [
+      "zh",
+      "en",
+      "bilingual"
+    ],
+    "field_aliases": [
+      "output_language",
+      "target_language",
+      "language_requirement",
+      "language_mode",
+      "text_language",
+      "output_lang",
+      "lang",
+      "language",
+      "locale",
+      "版本",
+      "语言版本",
+      "output_versions",
+      "versions"
+    ],
+    "value_aliases": {
+      "zh": [
+        "zh",
+        "cn",
+        "zh-cn",
+        "zh_cn",
+        "zh-hans",
+        "chinese",
+        "simplified chinese",
+        "中文",
+        "简体中文",
+        "汉语",
+        "汉文"
+      ],
+      "en": [
+        "en",
+        "en-us",
+        "en_gb",
+        "english",
+        "english-only",
+        "英文",
+        "英语",
+        "英文版"
+      ],
+      "bilingual": [
+        "zh-en",
+        "en-zh",
+        "zh_en",
+        "zh+en",
+        "bilingual",
+        "both",
+        "dual",
+        "中英双语",
+        "双语",
+        "中英对照",
+        "中英文",
+        "中英"
+      ]
+    },
+    "task_md_language_patterns": [
+      [
+        "bilingual",
+        "中英双语|双语|中英对照|中英文|bilingual|双语言|中英版本"
+      ],
+      [
+        "en",
+        "译为英文|翻译成英文|英文版本|输出英文|改为英文|转成英文|英语版本|english version|in English"
+      ],
+      [
+        "zh",
+        "译为中文|翻译成中文|转中文|改为中文|中文版本|输出中文|中文排版|简体中文|译为汉语|转成中文|中文对照|Chinese version"
+      ]
+    ],
+    "prompt_language_is_no_evidence": true,
+    "default_mode": null,
+    "basis": "task.md 5 已给定信息 (the target output language version is given by the input) + task.md 5 能力边界 (a Chinese task prompt must never by itself flip an English figure to Chinese)."
+  },
+  "spec_keys": {
+    "wrapper_keys": [
+      "case",
+      "case_spec",
+      "spec",
+      "specification",
+      "task",
+      "payload",
+      "input",
+      "inputs",
+      "data",
+      "meta",
+      "metadata",
+      "requirements",
+      "requirement",
+      "config",
+      "configuration",
+      "params",
+      "parameters",
+      "case_data",
+      "case_input"
+    ],
+    "max_wrapper_depth": 4,
+    "array_keys": [
+      "targets",
+      "labels",
+      "label_edits",
+      "edits",
+      "text_edits",
+      "text_corrections",
+      "corrections",
+      "replacements",
+      "fixes",
+      "items",
+      "annotations",
+      "entries",
+      "changes",
+      "operations",
+      "ops",
+      "regions",
+      "texts",
+      "fields",
+      "words",
+      "terms"
+    ],
+    "old_keys": [
+      "old",
+      "old_text",
+      "from",
+      "original",
+      "original_text",
+      "source",
+      "src",
+      "before",
+      "wrong",
+      "current",
+      "text_before",
+      "find",
+      "pattern",
+      "erroneous",
+      "typo",
+      "原文",
+      "修正前",
+      "错误",
+      "原文字",
+      "替换前"
+    ],
+    "new_keys": [
+      "new",
+      "new_text",
+      "to",
+      "replacement",
+      "replacement_text",
+      "target_text",
+      "dest",
+      "after",
+      "correct",
+      "corrected",
+      "expected",
+      "repl",
+      "fix",
+      "target",
+      "value",
+      "修订",
+      "修正后",
+      "正确",
+      "目标文字",
+      "替换后",
+      "改文字"
+    ],
+    "id_keys": [
+      "id",
+      "target_id",
+      "label_id",
+      "key",
+      "name",
+      "object_id",
+      "index",
+      "no",
+      "序号",
+      "编号"
+    ],
+    "box_keys": [
+      "bbox",
+      "box",
+      "rect",
+      "rectangle",
+      "region",
+      "area",
+      "xyxy",
+      "bounds",
+      "coordinates",
+      "coords",
+      "xywh",
+      "location_box",
+      "位置框",
+      "范围",
+      "区域",
+      "坐标"
+    ],
+    "anchor_keys": [
+      "anchor",
+      "position",
+      "location",
+      "place",
+      "corner",
+      "where",
+      "相对位置",
+      "位置"
+    ],
+    "anchor_regions": {
+      "top-left": [
+        0.0,
+        0.0,
+        0.35,
+        0.22
+      ],
+      "top_left": [
+        0.0,
+        0.0,
+        0.35,
+        0.22
+      ],
+      "左上": [
+        0.0,
+        0.0,
+        0.35,
+        0.22
+      ],
+      "左上角": [
+        0.0,
+        0.0,
+        0.35,
+        0.22
+      ],
+      "top-right": [
+        0.65,
+        0.0,
+        1.0,
+        0.22
+      ],
+      "右上": [
+        0.65,
+        0.0,
+        1.0,
+        0.22
+      ],
+      "右上角": [
+        0.65,
+        0.0,
+        1.0,
+        0.22
+      ],
+      "bottom-left": [
+        0.0,
+        0.78,
+        0.35,
+        1.0
+      ],
+      "左下": [
+        0.0,
+        0.78,
+        0.35,
+        1.0
+      ],
+      "左下角": [
+        0.0,
+        0.78,
+        0.35,
+        1.0
+      ],
+      "bottom-right": [
+        0.65,
+        0.78,
+        1.0,
+        1.0
+      ],
+      "右下": [
+        0.65,
+        0.78,
+        1.0,
+        1.0
+      ],
+      "右下角": [
+        0.65,
+        0.78,
+        1.0,
+        1.0
+      ],
+      "bottom-center": [
+        0.3,
+        0.8,
+        0.7,
+        1.0
+      ],
+      "底部": [
+        0.3,
+        0.8,
+        0.7,
+        1.0
+      ],
+      "底部居中": [
+        0.3,
+        0.8,
+        0.7,
+        1.0
+      ],
+      "top-center": [
+        0.3,
+        0.0,
+        0.7,
+        0.2
+      ],
+      "顶部": [
+        0.3,
+        0.0,
+        0.7,
+        0.2
+      ],
+      "标题": [
+        0.1,
+        0.0,
+        0.9,
+        0.14
+      ],
+      "center": [
+        0.3,
+        0.4,
+        0.7,
+        0.65
+      ],
+      "中央": [
+        0.3,
+        0.4,
+        0.7,
+        0.65
+      ],
+      "中间": [
+        0.3,
+        0.4,
+        0.7,
+        0.65
+      ]
+    },
+    "normalized_if_max_le": 1.0,
+    "basis": "task.md 5 输入材料 names the four machine-readable inputs; the observed case.json declares /input/capability_scope.json, /input/font_rules.json, /input/terms.json, /input/task.md and /input/original.png. Aliases are accepted so a hidden case may spell the same field differently (worker rule: reduce a recoverable oddity and record it instead of refusing)."
+  },
+  "targets_file": {
+    "name": "targets.json",
+    "search_order": [
+      "/app/work/targets.json",
+      "./targets.json",
+      "<case_dir>/targets.json",
+      "<input_dir>/targets.json",
+      "<input_dir>/../work/targets.json"
+    ],
+    "schema": {
+      "case_id": "string (optional; inherited from case.json when absent)",
+      "language_mode": "zh | en | bilingual (optional; resolved from the case when absent)",
+      "targets": [
+        {
+          "id": "string (optional; auto-numbered)",
+          "original_text": "string to remove/replace (optional when the box is given)",
+          "replacement_text": "string to draw (required unless a glossary term resolves it)",
+          "box_px": "[x0, y0, x1, y1] in original-image pixel coordinates",
+          "language": "zh | en | bilingual (optional; inherited)",
+          "font_family": "string (optional; overrides rules/policy)",
+          "notes": "string (optional)"
+        }
+      ]
+    },
+    "basis": "The hidden case material is read by the agent; when the label geometry is only described in prose, the agent writes this file from its own reading of task.md and original.png. Everything the engine then does is recorded per target with an attributed basis."
+  },
+  "language_of_text": {
+    "runs": [
+      "cjk",
+      "latin",
+      "digit",
+      "punct",
+      "space",
+      "symbol"
+    ],
+    "cjk_ranges": [
+      [
+        19968,
+        40959
+      ],
+      [
+        13312,
+        19903
+      ],
+      [
+        131072,
+        173791
+      ],
+      [
+        173824,
+        177983
+      ],
+      [
+        12288,
+        12351
+      ],
+      [
+        12352,
+        12447
+      ],
+      [
+        12448,
+        12543
+      ],
+      [
+        12784,
+        12799
+      ],
+      [
+        65280,
+        65519
+      ]
+    ],
+    "cjk_radicals_excluded": [
+      12544,
+      12783
+    ],
+    "full_width_punct": "！＂＃％＆＇（）＊＋，－．／：；＜＝＞？＠［＼］＾＿｀｛｜｝～。、；：（）《》【】“”‘’…－",
+    "basis": "task.md 2 语言版本是否符合要求 + 5 中英双语; runs are the atomic unit for font matching, spacing and line breaks."
+  },
+  "typography": {
+    "min_font_px": 9,
+    "max_font_px": 400,
+    "size_search_step_px": 1,
+    "min_lines": 1,
+    "max_lines": 4,
+    "line_spacing_ratio": 1.16,
+    "cjk_latin_gap_em": 0.25,
+    "box_padding_px": 2,
+    "fit_tolerance_px": 2,
+    "fit_margin_px": 1,
+    "max_box_growth": [
+      1.8,
+      1.6
+    ],
+    "growth_step": 0.1,
+    "growth_requires_free_ink": true,
+    "canvas_min_margin_px": 1,
+    "script_scale": 0.6,
+    "script_rise_em": 0.35,
+    "line_start_forbidden": [
+      "，",
+      "。",
+      "、",
+      "；",
+      "：",
+      "）",
+      "】",
+      "》",
+      "”",
+      "’",
+      "！",
+      "？",
+      "…",
+      ",",
+      ".",
+      ";",
+      ":",
+      ")",
+      "]",
+      "}",
+      "!",
+      "?",
+      "%"
+    ],
+    "line_end_forbidden": [
+      "（",
+      "【",
+      "《",
+      "“",
+      "‘",
+      "(",
+      "[",
+      "{"
+    ],
+    "no_hyphenation_by_default": true,
+    "latin_break_at_space": true,
+    "break_between_cjk": true,
+    "keep_units_with_number": true,
+    "space_before_unit": false,
+    "collapse_repeated_spaces": true,
+    "double_space_regex": "\\s{2,}",
+    "basis": "task.md 2 文字排版是否清楚易读 (line breaks, font size, position, spacing; no overlap, no crowding, no covering key graphics)."
+  },
+  "fonts": {
+    "rules_family_keys": {
+      "cjk": [
+        "cjk_font",
+        "font_cjk",
+        "chinese_font",
+        "zh_font",
+        "han_font",
+        "cjk_family",
+        "中文字体",
+        "中文字体",
+        "汉字字体"
+      ],
+      "latin": [
+        "latin_font",
+        "font_latin",
+        "english_font",
+        "en_font",
+        "western_font",
+        "latin_family",
+        "西文字体",
+        "英文字体"
+      ],
+      "math": [
+        "math_font",
+        "symbol_font",
+        "math_family",
+        "symbols_font",
+        "公式字体",
+        "符号字体"
+      ],
+      "generic": [
+        "font",
+        "font_family",
+        "fontname",
+        "font_name",
+        "typeface",
+        "family",
+        "fonts",
+        "字体"
+      ]
+    },
+    "default_cjk_families": [
+      "Noto Sans CJK SC",
+      "Noto Sans CJK JP",
+      "Noto Serif CJK SC",
+      "Noto Sans SC",
+      "Source Han Sans SC",
+      "Source Han Sans CN",
+      "Source Han Serif SC",
+      "WenQuanYi Zen Hei",
+      "WenQuanYi Micro Hei",
+      "AR PL UMing CN",
+      "AR PL UKai CN",
+      "Droid Sans Fallback",
+      "PingFang SC",
+      "PingFang HK",
+      "Hiragino Sans GB",
+      "Songti SC",
+      "STHeiti",
+      "Heiti SC",
+      "Microsoft YaHei",
+      "SimHei",
+      "SimSun",
+      "Yu Gothic",
+      "Meiryo",
+      "IPAexGothic",
+      "TakaoGothic"
+    ],
+    "default_latin_families": [
+      "Helvetica",
+      "Arial",
+      "Nimbus Sans",
+      "Liberation Sans",
+      "DejaVu Sans",
+      "FreeSans",
+      "Times New Roman",
+      "Nimbus Roman",
+      "Liberation Serif",
+      "DejaVu Serif",
+      "FreeSerif",
+      "Computer Modern Roman",
+      "Latin Modern Roman",
+      "STIXGeneral",
+      "cmr10"
+    ],
+    "default_math_families": [
+      "STIXGeneral",
+      "STIX Two Math",
+      "Latin Modern Math",
+      "Cambria Math",
+      "DejaVu Sans",
+      "Symbola",
+      "DejaVu Serif"
+    ],
+    "search_dirs": [
+      "/usr/share/fonts",
+      "/usr/local/share/fonts",
+      "/app/fonts",
+      "/opt/fonts",
+      "/usr/share/fontconfig",
+      "/etc/fonts",
+      "~/.fonts",
+      "~/.local/share/fonts",
+      "/System/Library/Fonts",
+      "/System/Library/Fonts/Supplemental",
+      "/Library/Fonts",
+      "/usr/share/texlive/texmf-dist/fonts/opentype",
+      "/usr/share/matplotlib/mpl-data/fonts/ttf",
+      "<python>/site-packages/matplotlib/mpl-data/fonts/ttf"
+    ],
+    "extensions": [
+      ".ttf",
+      ".otf",
+      ".ttc",
+      ".otc",
+      ".dfont",
+      ".pfb"
+    ],
+    "fallback_order": [
+      "rules_family",
+      "donor_glyphs",
+      "system_search",
+      "policy_default",
+      "none"
+    ],
+    "tofu_detection": true,
+    "missing_glyph_status": "glyph_missing",
+    "basis": "task.md 5 输入材料 lists font requirements; requirement 2 of the worker brief names font matching for CJK/Latin mixed runs and honest abstention when a glyph is missing."
+  },
+  "rendering": {
+    "backends": [
+      "donor_glyphs",
+      "system_font",
+      "composite_script"
+    ],
+    "donor_max_shift_px": 3,
+    "donor_min_component_px": 2,
+    "donor_column_gap_px": 1,
+    "donor_match_tolerance": 0.35,
+    "ink_threshold": 200,
+    "background_sample_ring_px": 2,
+    "background_sample_quantile": 0.5,
+    "sample_stride": 2,
+    "component_crop_max_px": 2000000,
+    "antialias": true,
+    "fallback_background": [
+      255,
+      255,
+      255
+    ],
+    "basis": "task.md 2 不该改的图形和关系是否保持原样 (only the target label pixels may change) + requirement 2 real rendering checks."
+  },
+  "verification": {
+    "preserved_outside_targets_max_changed_px": 0,
+    "preserved_outside_targets_max_ratio": 0.0,
+    "ink_coverage_min_ratio": 0.55,
+    "ink_coverage_max_ratio": 1.6,
+    "reopen_required": true,
+    "second_measurement_required": true,
+    "reopen_box_match_min_ratio": 0.999,
+    "overlap_min_ink_px": 1,
+    "basis": "task.md 2 不该改的图形和关系是否保持原样 + 4 真实性要求 (results must reflect the real written file, never the plan)."
+  },
+  "label_check_schema": {
+    "required_target_fields": [
+      "id",
+      "status",
+      "checks",
+      "original_text",
+      "replacement_text",
+      "placement"
+    ],
+    "required_check_fields": [
+      "id",
+      "required",
+      "measured",
+      "pass",
+      "method",
+      "basis"
+    ],
+    "status_values": [
+      "corrected",
+      "verified",
+      "unlocated",
+      "glyph_missing",
+      "partial",
+      "skipped"
+    ],
+    "case_fields": [
+      "case_id",
+      "schema_version",
+      "language_requirement",
+      "targets",
+      "checks",
+      "summary",
+      "uncertainties",
+      "decisions"
+    ],
+    "basis": "task.md 3-2 P2 (a label check result is produced) + task.md 3-2 P3 (result.json follows the unified contract)."
+  },
+  "checks": [
+    {
+      "id": "L1",
+      "title": "text_exact",
+      "required": "drawn text equals the required replacement text codepoint for codepoint",
+      "method": "compare the planned string with the required string, then re-verify the ink of the written figure inside the box",
+      "basis": "task.md 2 文字、数字和符号是否准确"
+    },
+    {
+      "id": "L2",
+      "title": "no_scientific_qualifier_dropped",
+      "required": "no token of the required text is deleted to shorten it",
+      "method": "token subsequence test between required and drawn text",
+      "basis": "task.md 5 能力边界 (never drop a scientific qualifier to save space)"
+    },
+    {
+      "id": "L3",
+      "title": "language_conformity",
+      "required": "each text run's script class matches the required language mode (zh / en / bilingual)",
+      "method": "per-run script classification against language_of_text.runs",
+      "basis": "task.md 2 语言版本是否符合要求 + 5 能力边界"
+    },
+    {
+      "id": "L4",
+      "title": "glyph_coverage",
+      "required": "every codepoint has a real glyph in the selected backend; a missing glyph is reported, never faked",
+      "method": "font cmap lookup per backend plus a rendered-ink check of the written figure",
+      "basis": "task.md 2 文字、数字和符号是否准确 + worker honesty rule"
+    },
+    {
+      "id": "L5",
+      "title": "font_match",
+      "required": "the family named by the case font rules is honoured; otherwise the figure's own glyphs (donor) are used and the provenance is recorded",
+      "method": "family match against the discovered font set, else donor-atlas provenance",
+      "basis": "task.md 5 输入材料 (a font requirement is part of the input)"
+    },
+    {
+      "id": "L6",
+      "title": "size_within_box",
+      "required": "planned text extent fits the label box within fit_tolerance_px",
+      "method": "measured line widths/heights versus box size",
+      "basis": "task.md 2 文字排版是否清楚易读"
+    },
+    {
+      "id": "L7",
+      "title": "font_size_not_degenerate",
+      "required": "the chosen font size is at least typography.min_font_px",
+      "method": "planned size versus the published minimum",
+      "basis": "task.md 2 字号失衡 (font size imbalance is listed as a failure)"
+    },
+    {
+      "id": "L8",
+      "title": "line_break_legal",
+      "required": "no line starts with forbidden punctuation, no line ends with an opening bracket, no Latin word split without a hyphen",
+      "method": "per-line boundary classes versus the published break lists",
+      "basis": "task.md 2 换行 (line breaking quality is a scoring point)"
+    },
+    {
+      "id": "L9",
+      "title": "no_overlap_of_protected_ink",
+      "required": "new text ink does not land on protected ink outside its own box",
+      "method": "count protected ink pixels under the planned box on the original image",
+      "basis": "task.md 2 文字重叠、遮挡关键图形"
+    },
+    {
+      "id": "L10",
+      "title": "punctuation_and_space_rules",
+      "required": "CJK/Latin gap applied, repeated spaces collapsed, full/half-width punctuation used per run",
+      "method": "rule violation counter over the planned string",
+      "basis": "requirement 2 (punctuation/space rules) + task.md 2 文字排版"
+    },
+    {
+      "id": "L11",
+      "title": "not_clipped_by_canvas",
+      "required": "the drawn box stays inside the canvas with at least canvas_min_margin_px",
+      "method": "box versus image bounds in the written figure",
+      "basis": "task.md 2 边缘裁切 / 文字是否完整清楚"
+    },
+    {
+      "id": "L12",
+      "title": "render_verified_from_written_file",
+      "required": "the written figure really contains the drawn text, measured by reopening the file",
+      "method": "reopen figure.png, measure ink pixels and their bounding box inside the target box, compare with the plan",
+      "basis": "task.md 4 真实性要求 (never report a plan as a result)"
+    },
+    {
+      "id": "L13",
+      "title": "editable_text_preserved",
+      "required": "an SVG overlay with real text elements and a text/box mapping exists for every corrected label",
+      "method": "parse the written overlay and count text elements plus mapping rows",
+      "basis": "requirement 2 (editable-text preservation) + task.md 3-2 P1 (the figure is the deliverable)"
+    },
+    {
+      "id": "C1",
+      "title": "preserved_outside_targets",
+      "required": "figure.png is pixel-identical to original.png outside every target box",
+      "method": "pixel difference on the two real files, zero changed pixels allowed",
+      "basis": "task.md 2 不该改的图形和关系是否保持原样"
+    },
+    {
+      "id": "C2",
+      "title": "targets_all_processed",
+      "required": "every parsed target has exactly one labels_check entry",
+      "method": "set comparison between parsed targets and entries",
+      "basis": "task.md 2 文字是否完整清楚"
+    },
+    {
+      "id": "C3",
+      "title": "outputs_present",
+      "required": "every required path field of the case output_contract exists under output_root",
+      "method": "existence check per contract key on the real files",
+      "basis": "task.md 3-2 P1/P2/P3 + task.md 4 Harbor result row"
+    },
+    {
+      "id": "C4",
+      "title": "result_contract",
+      "required": "result.json carries a non-empty case_id and every output_contract field",
+      "method": "parse the written result.json",
+      "basis": "task.md 4 Harbor result row"
+    },
+    {
+      "id": "C5",
+      "title": "language_requirement_sourced",
+      "required": "the language decision cites an explicit case field or statement, never the language of the task prompt",
+      "method": "presence and content of the recorded language decision basis",
+      "basis": "task.md 5 能力边界 + task.md 5 已给定信息"
+    },
+    {
+      "id": "C6",
+      "title": "labels_check_shape",
+      "required": "labels_check.json matches the published schema",
+      "method": "schema validation over the written file",
+      "basis": "task.md 3-2 P2"
+    },
+    {
+      "id": "C7",
+      "title": "no_unverified_claims",
+      "required": "no claim of a check that did not run, no invented score",
+      "method": "scan the produced text artifacts for claim markers without a measured value",
+      "basis": "task.md 4 真实性要求 + task.md 3-3 M5"
+    },
+    {
+      "id": "C8",
+      "title": "only_requested_language_versions",
+      "required": "only the language version asked by the case is emitted",
+      "method": "output file inventory versus the recorded language mode",
+      "basis": "task.md 3-2 P1 (no unrequested language version)"
+    },
+    {
+      "id": "C9",
+      "title": "terminology_consistency",
+      "required": "every confirmed glossary term is used in its confirmed form when that label is rendered",
+      "method": "glossary lookup over planned strings",
+      "basis": "task.md 5 已给定信息 (bilingual forms are given) + requirement 2 terminology consistency"
+    },
+    {
+      "id": "C10",
+      "title": "glossary_only_translation",
+      "required": "any term-level language conversion comes from the provided glossary, never from free translation",
+      "method": "provenance tag per converted label",
+      "basis": "task.md 5 能力边界 (the Skill must not decide scientific translations itself)"
+    }
+  ],
+  "honesty_rules": [
+    "H1 No row of the label check may be written from intent: every pass is recomputed from the written figure.",
+    "H2 No external application compatibility may be claimed unless it was actually run.",
+    "H3 No DPI tag rewrite or interpolated upscaling may be presented as restored detail.",
+    "H4 A missing glyph, an absent backend, a font that cannot be found, or a label that cannot be located is reported with its own status and short reason.",
+    "H5 A raster figure cannot prove vector line widths; the measured source width is reported instead.",
+    "H6 The language mode is taken from the case material only, never from the language of the task prompt.",
+    "H7 A diagnostic exit code stays 0 unless the caller opts in with --exit-code-on-diagnostics.",
+    "H8 Nothing in the package needs network access, credentials, a paid model or a manual step to run."
+  ],
+  "budgets": {
+    "max_seconds": 120,
+    "max_rss_mib": 512,
+    "guard_multiplier": 3,
+    "precheck_max_ms": 1000,
+    "basis": "worker rule: a fast public pre-check under 1 second and a resource guard about 3x the shipped example; the runtime budget is platform-declared (64 model requests, 900 seconds)."
+  },
+  "decisions_catalog": [
+    "wrapper_unwrapped",
+    "alias_resolved",
+    "targets_from_task_md",
+    "targets_from_json",
+    "targets_from_glossary",
+    "box_normalised_from_unit_square",
+    "box_from_xywh",
+    "box_from_ltrb",
+    "box_implied_by_size",
+    "language_from_case_field",
+    "language_from_task_md_statement",
+    "language_not_declared",
+    "font_from_rules",
+    "font_from_policy_default",
+    "font_from_donor_atlas",
+    "font_from_system_search",
+    "donor_glyph_reused",
+    "glyph_missing_reported",
+    "size_reduced_to_fit",
+    "wrapped_to_n_lines",
+    "punctuation_normalised",
+    "space_normalised",
+    "cjk_latin_gap_applied",
+    "unlocated_target_reported",
+    "targets_file_used",
+    "targets_file_absent_path_recorded",
+    "output_key_from_contract",
+    "output_key_unknown_reported"
+  ],
+  "glossary": {
+    "en_keys": [
+      "en",
+      "english",
+      "term_en",
+      "src_en",
+      "source_term",
+      "英文",
+      "en_term"
+    ],
+    "zh_keys": [
+      "zh",
+      "cn",
+      "chinese",
+      "term_zh",
+      "target_term",
+      "中文",
+      "zh_term",
+      "dst",
+      "translation"
+    ],
+    "source": "terms.json / glossary.json from the case input; every mapped label records its glossary basis",
+    "basis": "task.md 5 已给定信息: the bilingual forms are provided by the input, so no free translation is attempted"
+  },
+  "locate": {
+    "downscale_max_dim": 1600,
+    "group_gap_px": 18,
+    "box_padding_px": 3,
+    "basis": "task.md 5 输入材料: the label location is part of the input; when it is only described in prose, ink-projection candidates (plus OCR when an engine is installed) help the agent place the boxes it declares.",
+    "line_like_max_height_px": 4,
+    "line_like_min_width_ratio": 0.6,
+    "max_group_width_ratio": 0.9,
+    "min_group_gap_px": 4,
+    "rule_min_run_ratio": 0.3
+  }
+}

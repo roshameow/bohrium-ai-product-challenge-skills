@@ -1,0 +1,1158 @@
+{
+  "schema_version": "figure-text-repair-examples/v1",
+  "notice": "Synthetic example cases written by the Skill author from the published statement scope. They are NOT the hidden official cases, they carry no platform score, and every expectation below was written by hand before the run. The renderer draws the original image deterministically with Pillow so the examples need no binary asset in the package.",
+  "cases": [
+    {
+      "case_id": "EX01",
+      "title": "RA 图 MAPs→MMPs 定点修正（英文、单点错字、字形复用）",
+      "figure": {
+        "size": [
+          900,
+          520
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              40,
+              40,
+              860,
+              480
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              70,
+              70,
+              440,
+              320
+            ],
+            "outline": [
+              90,
+              90,
+              90
+            ],
+            "width": 1
+          },
+          {
+            "op": "rect",
+            "box": [
+              470,
+              70,
+              830,
+              320
+            ],
+            "outline": [
+              90,
+              90,
+              90
+            ],
+            "width": 1
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                80,
+                290
+              ],
+              [
+                200,
+                240
+              ],
+              [
+                320,
+                150
+              ],
+              [
+                435,
+                110
+              ]
+            ],
+            "fill": [
+              200,
+              30,
+              30
+            ],
+            "width": 3
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                480,
+                110
+              ],
+              [
+                600,
+                160
+              ],
+              [
+                720,
+                240
+              ],
+              [
+                825,
+                290
+              ]
+            ],
+            "fill": [
+              30,
+              60,
+              200
+            ],
+            "width": 3
+          },
+          {
+            "op": "ellipse",
+            "box": [
+              90,
+              95,
+              170,
+              175
+            ],
+            "outline": [
+              40,
+              120,
+              40
+            ],
+            "width": 2
+          },
+          {
+            "op": "text",
+            "xy": [
+              250,
+              120
+            ],
+            "text": "MAPs",
+            "size": 34,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              250,
+              190
+            ],
+            "text": "Signal",
+            "size": 26,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              450,
+              400
+            ],
+            "text": "Control",
+            "size": 30,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 科研图文字修正（示例 EX01）\n\n把右侧面板上的标签 `MAPs` 修正为 `MMPs`，只改这处文字，其余图形与关系保持不变。输出语言版本与输入一致：英文。\n",
+        "capability_scope": {
+          "case_id": "EX01",
+          "output_language": "en",
+          "allowed_operations": [
+            "text_replace"
+          ],
+          "forbidden_operations": [
+            "figure_regeneration",
+            "translation"
+          ]
+        },
+        "font_rules": {
+          "latin_font": "Helvetica",
+          "font_size_px": 34,
+          "color": [
+            10,
+            10,
+            10
+          ]
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": {
+        "case_id": "EX01",
+        "language_mode": "en",
+        "targets": [
+          {
+            "id": "T1",
+            "original_text": "MAPs",
+            "replacement_text": "MMPs",
+            "box_px": [
+              195,
+              98,
+              318,
+              146
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "status": "success",
+        "target_status": {
+          "T1": "corrected"
+        },
+        "language_mode": "en",
+        "language_source": "case_field",
+        "donor_glyphs_used": {
+          "T1": true
+        },
+        "failed_checks": [],
+        "preserved_outside_px": 0
+      }
+    },
+    {
+      "case_id": "EX02",
+      "title": "算法流程图按确认词表转中文（中文版本、词表驱动、无自由翻译）",
+      "figure": {
+        "size": [
+          900,
+          560
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              40,
+              40,
+              860,
+              520
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              300,
+              60,
+              600,
+              140
+            ],
+            "outline": [
+              30,
+              30,
+              120
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              300,
+              210,
+              600,
+              290
+            ],
+            "outline": [
+              30,
+              30,
+              120
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              300,
+              360,
+              600,
+              440
+            ],
+            "outline": [
+              30,
+              30,
+              120
+            ],
+            "width": 2
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                450,
+                140
+              ],
+              [
+                450,
+                210
+              ]
+            ],
+            "fill": [
+              30,
+              30,
+              120
+            ],
+            "width": 3
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                450,
+                290
+              ],
+              [
+                450,
+                360
+              ]
+            ],
+            "fill": [
+              30,
+              30,
+              120
+            ],
+            "width": 3
+          },
+          {
+            "op": "text",
+            "xy": [
+              450,
+              100
+            ],
+            "text": "Data Cleaning",
+            "size": 24,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              450,
+              250
+            ],
+            "text": "Feature Extraction",
+            "size": 24,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              450,
+              400
+            ],
+            "text": "Model Training",
+            "size": 24,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 算法流程图标签转中文（示例 EX02）\n\n按已确认的中英对照词表，把三个处理框内的英文标签改成对应中文，流程结构与箭头保持不变。\n",
+        "capability_scope": {
+          "case_id": "EX02",
+          "output_language": "中文",
+          "allowed_operations": [
+            "text_replace_from_glossary"
+          ],
+          "forbidden_operations": [
+            "structure_change",
+            "free_translation"
+          ],
+          "targets": [
+            {
+              "id": "L1",
+              "original_text": "Data Cleaning",
+              "region": {
+                "x": 300,
+                "y": 60,
+                "width": 300,
+                "height": 80
+              }
+            },
+            {
+              "id": "L2",
+              "original_text": "Feature Extraction",
+              "region": {
+                "x": 300,
+                "y": 210,
+                "width": 300,
+                "height": 80
+              }
+            },
+            {
+              "id": "L3",
+              "original_text": "Model Training",
+              "region": {
+                "x": 300,
+                "y": 360,
+                "width": 300,
+                "height": 80
+              }
+            }
+          ]
+        },
+        "font_rules": {
+          "latin_font": "Helvetica",
+          "line_spacing_ratio": 1.1
+        },
+        "terms": {
+          "terms": [
+            {
+              "en": "Data Cleaning",
+              "zh": "数据清洗"
+            },
+            {
+              "en": "Feature Extraction",
+              "zh": "特征提取"
+            },
+            {
+              "en": "Model Training",
+              "zh": "模型训练"
+            }
+          ]
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": null,
+      "expect": {
+        "status": "success",
+        "target_status": {
+          "L1": "corrected",
+          "L2": "corrected",
+          "L3": "corrected"
+        },
+        "language_mode": "zh",
+        "language_source": "case_field",
+        "drawn_text": {
+          "L1": "数据清洗",
+          "L2": "特征提取",
+          "L3": "模型训练"
+        },
+        "glossary_driven_targets": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "failed_checks": [],
+        "preserved_outside_px": 0
+      }
+    },
+    {
+      "case_id": "EX03",
+      "title": "横版流程图三处文字与公式修正（单位上标合成、长标签换行）",
+      "figure": {
+        "size": [
+          1000,
+          480
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              30,
+              30,
+              970,
+              440
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              90,
+              90,
+              330,
+              200
+            ],
+            "outline": [
+              90,
+              90,
+              90
+            ],
+            "width": 1
+          },
+          {
+            "op": "rect",
+            "box": [
+              380,
+              90,
+              620,
+              200
+            ],
+            "outline": [
+              90,
+              90,
+              90
+            ],
+            "width": 1
+          },
+          {
+            "op": "rect",
+            "box": [
+              670,
+              90,
+              910,
+              200
+            ],
+            "outline": [
+              90,
+              90,
+              90
+            ],
+            "width": 1
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                330,
+                145
+              ],
+              [
+                380,
+                145
+              ]
+            ],
+            "fill": [
+              0,
+              0,
+              0
+            ],
+            "width": 2
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                620,
+                145
+              ],
+              [
+                670,
+                145
+              ]
+            ],
+            "fill": [
+              0,
+              0,
+              0
+            ],
+            "width": 2
+          },
+          {
+            "op": "line",
+            "points": [
+              [
+                100,
+                300
+              ],
+              [
+                900,
+                300
+              ]
+            ],
+            "fill": [
+              120,
+              120,
+              120
+            ],
+            "width": 2
+          },
+          {
+            "op": "text",
+            "xy": [
+              210,
+              145
+            ],
+            "text": "rate (cms-1)",
+            "size": 20,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              500,
+              145
+            ],
+            "text": "T",
+            "size": 20,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              790,
+              145
+            ],
+            "text": "c",
+            "size": 20,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 横版流程图三处文字与公式修正（示例 EX03）\n\n修正三个框内标签：单位写成上标形式，两个短标签补全为完整的长标签并允许换行。英文版本保持不变。\n",
+        "capability_scope": {
+          "case_id": "EX03",
+          "output_language": "en",
+          "allowed_operations": [
+            "text_replace",
+            "text_expand"
+          ]
+        },
+        "font_rules": {
+          "latin_font": "DejaVu Sans",
+          "math_font": "DejaVu Sans"
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": {
+        "case_id": "EX03",
+        "language_mode": "en",
+        "targets": [
+          {
+            "id": "T1",
+            "original_text": "rate (cms-1)",
+            "replacement_text": "rate (cm⁻¹)",
+            "box_px": [
+              100,
+              110,
+              320,
+              190
+            ]
+          },
+          {
+            "id": "T2",
+            "original_text": "T",
+            "replacement_text": "Temperature (K)",
+            "box_px": [
+              400,
+              105,
+              600,
+              190
+            ]
+          },
+          {
+            "id": "T3",
+            "original_text": "c",
+            "replacement_text": "Concentration (mol L⁻¹)",
+            "box_px": [
+              680,
+              105,
+              900,
+              190
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "status": "success",
+        "target_status": {
+          "T1": "corrected",
+          "T2": "corrected",
+          "T3": "corrected"
+        },
+        "language_mode": "en",
+        "backends_contain": {
+          "T1": [
+            "composite_script"
+          ]
+        },
+        "min_lines": {
+          "T2": 2,
+          "T3": 2
+        },
+        "failed_checks": [],
+        "preserved_outside_px": 0
+      }
+    },
+    {
+      "case_id": "EX04",
+      "title": "技术路线长标题与阈值删除（中文标题换行、标签删除、任务说明中的双语要求）",
+      "figure": {
+        "size": [
+          1000,
+          620
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              40,
+              40,
+              960,
+              580
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "rect",
+            "box": [
+              200,
+              120,
+              800,
+              320
+            ],
+            "outline": [
+              60,
+              60,
+              60
+            ],
+            "width": 2
+          },
+          {
+            "op": "text",
+            "xy": [
+              500,
+              90
+            ],
+            "text": "技术路线",
+            "size": 34,
+            "script": "cjk",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              500,
+              380
+            ],
+            "text": "p<0.05",
+            "size": 22,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          },
+          {
+            "op": "text",
+            "xy": [
+              500,
+              470
+            ],
+            "text": "样本量",
+            "size": 26,
+            "script": "cjk",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 技术路线长标题与阈值删除（示例 EX04）\n\n本图须输出中英文双语版本。标题换成更长的完整表述并在框内换行；删除图内的显著性阈值标注；保留其余图形与关系。\n",
+        "capability_scope": {
+          "case_id": "EX04",
+          "allowed_operations": [
+            "text_replace",
+            "text_len_change",
+            "text_delete"
+          ]
+        },
+        "font_rules": {
+          "cjk_font": "Songti SC",
+          "latin_font": "Helvetica"
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": {
+        "case_id": "EX04",
+        "targets": [
+          {
+            "id": "T1",
+            "original_text": "技术路线",
+            "replacement_text": "基于多尺度融合与自适应阈值的全流程技术路线",
+            "box_px": [
+              350,
+              58,
+              650,
+              124
+            ]
+          },
+          {
+            "id": "T2",
+            "original_text": "p<0.05",
+            "replacement_text": "",
+            "box_px": [
+              450,
+              355,
+              560,
+              405
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "status": "success",
+        "target_status": {
+          "T1": "corrected",
+          "T2": "corrected"
+        },
+        "language_mode": "bilingual",
+        "language_source": "task_md_statement",
+        "min_lines": {
+          "T1": 2
+        },
+        "delete_marks_min": 1,
+        "failed_checks": [],
+        "preserved_outside_px": 0
+      }
+    },
+    {
+      "case_id": "EX05",
+      "title": "案例字体要求无法满足时的诚实降级（要求字体缺失，如实报告而不谎报通过）",
+      "figure": {
+        "size": [
+          760,
+          400
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              30,
+              30,
+              730,
+              370
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "text",
+            "xy": [
+              380,
+              120
+            ],
+            "text": "阈值",
+            "size": 30,
+            "script": "cjk",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 字体要求示例（示例 EX05）\n\n把标签改为更明确的写法，并严格遵守配置里的字体要求。\n",
+        "capability_scope": {
+          "case_id": "EX05",
+          "output_language": "中文"
+        },
+        "font_rules": {
+          "cjk_font": "Nonexistent Scientific Grotesk 2099",
+          "font_size_px": 30
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": {
+        "case_id": "EX05",
+        "language_mode": "zh",
+        "targets": [
+          {
+            "id": "T1",
+            "original_text": "阈值",
+            "replacement_text": "控制线",
+            "box_px": [
+              240,
+              85,
+              520,
+              155
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "status": "partial",
+        "target_status": {
+          "T1": "partial"
+        },
+        "language_mode": "zh",
+        "failed_checks": [
+          "L5"
+        ],
+        "allowed_extra_failed": [
+          "L6"
+        ],
+        "preserved_outside_px": 0
+      }
+    },
+    {
+      "case_id": "EX06",
+      "title": "缺字形时的诚实弃权（字体搜索路径为空，如实报告每个码点缺字）",
+      "figure": {
+        "size": [
+          760,
+          400
+        ],
+        "background": [
+          255,
+          255,
+          255
+        ],
+        "ops": [
+          {
+            "op": "rect",
+            "box": [
+              30,
+              30,
+              730,
+              370
+            ],
+            "outline": [
+              20,
+              20,
+              20
+            ],
+            "width": 2
+          },
+          {
+            "op": "text",
+            "xy": [
+              380,
+              120
+            ],
+            "text": "Cutoff 12",
+            "size": 26,
+            "script": "latin",
+            "anchor": "mm",
+            "fill": [
+              10,
+              10,
+              10
+            ]
+          }
+        ]
+      },
+      "inputs": {
+        "task_md": "# 缺字形示例（示例 EX06）\n\n按替换文字修正标签；若运行时没有该码点的真实字形，请如实报告缺失，不要伪造字形。英文版本。\n",
+        "capability_scope": {
+          "case_id": "EX06",
+          "output_language": "en"
+        },
+        "font_rules": {
+          "latin_font": "DejaVu Sans"
+        }
+      },
+      "contract": {
+        "figure": {
+          "type": "path",
+          "required": true,
+          "value": "figure.png"
+        },
+        "labels_check": {
+          "type": "path",
+          "required": true,
+          "value": "labels_check.json"
+        }
+      },
+      "targets_file": {
+        "case_id": "EX06",
+        "language_mode": "en",
+        "targets": [
+          {
+            "id": "T1",
+            "original_text": "Cutoff 12",
+            "replacement_text": "Cutoff 15",
+            "box_px": [
+              220,
+              85,
+              540,
+              155
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "status": "partial",
+        "target_status": {
+          "T1": "glyph_missing"
+        },
+        "language_mode": "en",
+        "failed_checks": [
+          "L4"
+        ],
+        "missing_glyph_present": true,
+        "preserved_outside_px": 0,
+        "allowed_extra_failed": [
+          "L5",
+          "L6"
+        ]
+      },
+      "policy_override": {
+        "fonts": {
+          "search_dirs": [
+            "/nonexistent-font-directory-for-this-example"
+          ]
+        }
+      }
+    }
+  ]
+}
