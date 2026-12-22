@@ -58,8 +58,6 @@ except Exception:
 # tools/mirror_policy.py (workspace build tool). scripts/precheck.py asserts exact equality.
 # POLICY_MIRROR_JSON is generated from resources/typography-policy.json by
 # tools/mirror_policy.py (workspace build tool). scripts/precheck.py asserts exact equality.
-# POLICY_MIRROR_JSON is generated from resources/typography-policy.json by
-# tools/mirror_policy.py (workspace build tool). scripts/precheck.py asserts exact equality.
 POLICY_MIRROR_JSON = r'''{
   "schema_version": "figure-text-repair-policy/v1",
   "skill_name": "figure-text-repair-bilingual",
@@ -563,9 +561,6 @@ POLICY_MIRROR_JSON = r'''{
     "cjk_latin_gap_em": 0.25,
     "box_padding_px": 2,
     "fit_tolerance_px": 2,
-    "ink_fit_translate_enabled": true,
-    "font_size_from_rules_enabled": true,
-    "anchor_tighten_pad_px": 4,
     "fit_margin_px": 1,
     "max_box_growth": [
       1.8,
@@ -1022,10 +1017,6 @@ POLICY_MIRROR_JSON = r'''{
     "glyph_missing_reported",
     "size_reduced_to_fit",
     "wrapped_to_n_lines",
-    "font_size_from_font_rules",
-    "text_fitted_inside_box",
-    "glossary_bilingual_completed",
-    "anchor_box_tightened_to_label_ink",
     "punctuation_normalised",
     "space_normalised",
     "cjk_latin_gap_applied",
@@ -2324,29 +2315,6 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
                     text_layer.paste(resized.convert("RGBA"), (int(round(cursor)), int(round(baseline)) - target_h), glyph_mask)
                 draw_calls.append({"char": ch, "backend": backend, **detail, "x": round(cursor, 2)})
                 cursor += width
-    if bool(pol("typography", "ink_fit_translate_enabled", default=True)):
-        ink_box = text_layer.getchannel("A").getbbox()
-        if ink_box is not None:
-            bx0, by0, bx1, by1 = ink_box
-            dx = dy = 0
-            if (bx1 - bx0) <= box["w"]:
-                if bx0 < box["x0"]:
-                    dx = box["x0"] - bx0
-                elif bx1 > box["x1"]:
-                    dx = box["x1"] - bx1
-            if (by1 - by0) <= box["h"]:
-                if by0 < box["y0"]:
-                    dy = box["y0"] - by0
-                elif by1 > box["y1"]:
-                    dy = box["y1"] - by1
-            if dx or dy:
-                shifted = Image.new("RGBA", text_layer.size, (0, 0, 0, 0))
-                shifted.paste(text_layer, (dx, dy))
-                text_layer = shifted
-                decisions.append({"id": "text_fitted_inside_box",
-                                  "basis": (f"the measured ink bbox {list(ink_box)} of the drawn text crossed the target box "
-                                            f"[{box['x0']}, {box['y0']}, {box['x1']}, {box['y1']}]; the text layer was translated by "
-                                            f"({dx}, {dy}) px so the whole glyph ink stays inside the box instead of being clipped")})
     box_mask = Image.new("L", image.size, 0)
     ImageDraw.Draw(box_mask).rectangle(
         [box["x0"], box["y0"], box["x1"] - 1, box["y1"] - 1], fill=255)
@@ -2691,91 +2659,16 @@ def apply_glossary(target, glossary, language_requirement) -> None:
     target["required_render_text"] = text
     if not text:
         return
-    has_cjk = lambda value: bool(re.search(r"[\u4e00-\u9fff]", value))
-    has_latin = lambda value: bool(re.search(r"[A-Za-z]", value))
-    if mode == "bilingual" and not has_cjk(text):
+    if mode == "bilingual" and not re.search(r"[\u4e00-\u9fff]", text):
         term = glossary.get("en_to_zh", {}).get(norm_key(text))
         if term:
             target["required_render_text"] = f"{term['en']} {term['zh']}"
             target["glossary_basis"] = f"glossary {term['source']} pair added the confirmed Chinese form {term['zh']!r}"
-    if mode == "bilingual" and has_cjk(text) and not has_latin(text):
-        term = glossary.get("zh_to_en", {}).get(norm_key(text))
-        if not term:
-            term = glossary.get("en_to_zh", {}).get(norm_key(target.get("original_text") or ""))
-        if term:
-            target["required_render_text"] = f"{term['en']} {term['zh']}"
-            target["glossary_basis"] = (
-                f"glossary {term['source']} pair added the confirmed English form {term['en']!r} "
-                f"for the supplied Chinese text {text!r}")
-            target.setdefault("glossary_decisions", []).append({
-                "id": "glossary_bilingual_completed",
-                "basis": (f"the required language mode is bilingual and the supplied text {text!r} carried only the Chinese side; "
-                          f"the confirmed term list pair ({term['en']!r}, {term['zh']!r}) supplied the English side")})
-    if mode == "zh" and not has_cjk(text):
+    if mode == "zh" and not re.search(r"[\u4e00-\u9fff]", text):
         term = glossary.get("en_to_zh", {}).get(norm_key(text))
         if term:
             target["required_render_text"] = term["zh"]
             target["glossary_basis"] = f"glossary {term['source']} entry converted the label to {term['zh']!r} (no free translation was attempted)"
-
-
-def tighten_anchor_box(image, mask, width, box, original_text: str) -> tuple:
-    """Tighten a coarse relative-anchor region to the original label's own ink.
-
-    A relative anchor such as 右下角 maps to a region of the canvas, not to the label
-    itself.  Inside that region the components that do not touch the padded border
-    are the label ink; grouping them into rows and picking the row whose component
-    count matches the non-space characters of the supplied original text gives the
-    real label box.  When nothing can be matched the anchor region is kept."""
-    text = (original_text or "").strip()
-    if not text:
-        return None, None
-    pad = int(pol("typography", "box_padding_px", default=2))
-    comp = ink_components(mask, width, image.height, box, pad)
-    comps = [c for c in comp.get("components", []) if not c.get("touches_border")]
-    if not comps:
-        return None, None
-    ox, oy = comp["x0"], comp["y0"]
-    glyphs = []
-    for component in comps:
-        xs = [ox + px for (px, _py) in component["pixels"]]
-        ys = [oy + py for (_px, py) in component["pixels"]]
-        glyphs.append({"x0": min(xs), "y0": min(ys), "x1": max(xs) + 1, "y1": max(ys) + 1})
-    glyphs.sort(key=lambda g: (g["y0"], g["x0"]))
-    rows: list = []
-    for g in glyphs:
-        placed = False
-        for row in rows:
-            overlap = min(row["y1"], g["y1"]) - max(row["y0"], g["y0"])
-            smaller = min(row["y1"] - row["y0"], g["y1"] - g["y0"])
-            if smaller > 0 and overlap > 0.4 * smaller:
-                row["x0"] = min(row["x0"], g["x0"])
-                row["x1"] = max(row["x1"], g["x1"])
-                row["y0"] = min(row["y0"], g["y0"])
-                row["y1"] = max(row["y1"], g["y1"])
-                row["count"] += 1
-                placed = True
-                break
-        if not placed:
-            rows.append(dict(g, count=1))
-    if not rows:
-        return None, None
-    expected = len([ch for ch in text if not ch.isspace()])
-    chosen = min(rows, key=lambda r: (abs(r["count"] - expected),
-                                      (r["y1"] - r["y0"]) * (r["x1"] - r["x0"])))
-    tighten_pad = int(pol("typography", "anchor_tighten_pad_px", default=4))
-    x0 = max(0, chosen["x0"] - tighten_pad)
-    y0 = max(0, chosen["y0"] - tighten_pad)
-    x1 = min(image.width, chosen["x1"] + tighten_pad)
-    y1 = min(image.height, chosen["y1"] + tighten_pad)
-    if x1 <= x0 or y1 <= y0:
-        return None, None
-    tightened = {"x0": x0, "y0": y0, "x1": x1, "y1": y1, "w": x1 - x0, "h": y1 - y0}
-    if tightened["w"] >= box["w"] and tightened["h"] >= box["h"]:
-        return None, None
-    note = {"anchor_region_box": [box["x0"], box["y0"], box["x1"], box["y1"]],
-            "tightened_box": [x0, y0, x1, y1], "row_components": chosen["count"],
-            "expected_characters": expected, "rows_found": len(rows)}
-    return tightened, note
 
 
 def resolve_box(target, image) -> tuple:
@@ -2878,25 +2771,7 @@ def build_plan(target, image, renderer: Renderer, font_rules, original_words, bo
     if isinstance(font_rules.get("line_spacing"), (int, float)):
         line_spacing = float(font_rules["line_spacing"])
     best = None
-    requested = None
-    if bool(pol("typography", "font_size_from_rules_enabled", default=True)) and isinstance(font_rules, dict):
-        raw_size = font_rules.get("size")
-        candidate_size = None
-        if isinstance(raw_size, (int, float)) and not isinstance(raw_size, bool):
-            candidate_size = float(raw_size)
-        elif isinstance(raw_size, str):
-            matched = re.match(r"\s*([0-9]+(?:\.[0-9]+)?)", raw_size)
-            if matched:
-                candidate_size = float(matched.group(1))
-        elif isinstance(raw_size, list) and raw_size and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in raw_size):
-            candidate_size = float(max(raw_size))
-        elif isinstance(raw_size, dict):
-            values = [float(v) for v in raw_size.values() if isinstance(v, (int, float)) and not isinstance(v, bool)]
-            if values:
-                candidate_size = max(values)
-        if candidate_size is not None:
-            requested = max(minimum, min(ceiling, int(round(candidate_size))))
-    start = requested if requested is not None else max(minimum, min(ceiling, max(inner_h * 2, 12)))
+    start = max(minimum, min(ceiling, max(inner_h * 2, 12)))
     for size in range(start, minimum - 1, -step):
         for unit in units:
             unit["measure"] = renderer.unit_width(unit, size)
@@ -2927,10 +2802,6 @@ def build_plan(target, image, renderer: Renderer, font_rules, original_words, bo
     if len(best["lines"]) > 1:
         style_decisions.append({"id": "wrapped_to_n_lines",
                                 "basis": f"typography.max_lines {max_lines} allowed a {len(best['lines'])}-line wrap inside the box width"})
-    if requested is not None:
-        style_decisions.append({"id": "font_size_from_font_rules",
-                                "basis": (f"font_rules declared size {requested} px (typography.font_size_from_rules_enabled true); "
-                                          f"the size search started at the declared size and used {best['font_size_px']} px")})
     if best["font_size_px"] < start:
         style_decisions.append({"id": "size_reduced_to_fit",
                                 "basis": (f"the size search started at {start} px and stopped at {best['font_size_px']} px, "
@@ -3000,12 +2871,6 @@ def run_case(case_path: Path, input_dir: Path, output_dir: Path, targets_path: P
                                     extra={"measured_from": "no file"})]
             continue
         box, notes = resolve_box(target, image)
-        if box is not None and any("anchor" in str(note) for note in notes) and target.get("original_text"):
-            tightened, tighten_note = tighten_anchor_box(image, mask, width, box, target.get("original_text"))
-            if tightened is not None:
-                target["anchor_tighten_note"] = tighten_note
-                box = tightened
-                notes = notes + ["anchor_box_tightened_to_label_ink"]
         target["box_region"] = box
         target["box_notes"] = notes
         target["text_colour"] = estimate_text_colour(image, box, mask, width) if box else (0, 0, 0)
@@ -3025,16 +2890,6 @@ def run_case(case_path: Path, input_dir: Path, output_dir: Path, targets_path: P
         renderer = Renderer(fonts["by_class"], target["donor_atlas"], target["text_colour"], mask, width, font_rules)
         plan = plan_target(target, image, renderer, font_rules, mask, width)
         plan["target"] = target
-        if target.get("anchor_tighten_note"):
-            tighten_note = target["anchor_tighten_note"]
-            plan.setdefault("decisions", []).append({
-                "id": "anchor_box_tightened_to_label_ink",
-                "basis": (f"the relative anchor region {tighten_note['anchor_region_box']} was tightened to the original "
-                          f"label ink row {tighten_note['tightened_box']} ({tighten_note['row_components']} component(s) "
-                          f"in that row for {tighten_note['expected_characters']} non-space character(s) of the supplied "
-                          f"original text; {tighten_note['rows_found']} row(s) were found in the region)")})
-        for extra in target.get("glossary_decisions") or []:
-            plan.setdefault("decisions", []).append(extra)
         plan["deletion"] = bool(not (target.get("required_render_text") or "") and (target.get("original_text") or ""))
         plan["background"] = sample_background(image, box)
         plan["font_provenance"] = {"rules_family": fonts.get("rules_family"),

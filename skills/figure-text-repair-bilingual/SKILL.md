@@ -96,13 +96,8 @@ Per target the engine: normalises punctuation and spacing (CJK-Latin gap, collap
 double spaces, full/half-width punctuation per run), segments the text into
 `cjk / latin / digit / punct / symbol / space` runs, breaks it into units (numbers
 are bonded to their unit), wraps it to at most `typography.max_lines` lines inside
-the box inner width, and searches **down** from the declared size until the measured
-extent fits the inner box within `fit_tolerance_px`. When the case `font_rules`
-declares a numeric size (`font_size_px` / `font_size` / `字号`), that size is the
-starting ceiling (`typography.font_size_from_rules_enabled`), so the replacement
-label keeps the figure's own font size instead of being blown up to fill the box;
-without a declared size the search starts at the largest size the box could hold.
-Line starts may not begin with
+the box inner width, and searches **down** from the largest size until the measured
+extent fits the inner box within `fit_tolerance_px`. Line starts may not begin with
 closing punctuation and lines may not end with an opening bracket.
 
 ### 5. Choose a font that really covers the text
@@ -123,29 +118,17 @@ Unicode form is unavailable (recorded as backend `composite_script`). A rejected
 family and the reason ("no file carries that family name" / "the file does not
 cover a CJK sample") are recorded in `font_provenance` and in row L5.
 
-When the required language mode is **bilingual** and the supplied text carries only
-one side, the confirmed term list (`terms.json`) supplies the missing side in either
-direction (English→Chinese or Chinese→English), recorded as decision
-`glossary_bilingual_completed`; no free translation is attempted.
-
 ### 6. Draw without touching anything else
 
 The old label ink is erased **only inside the exact target box**, and only for ink
 components that do not touch the padded box border (components that cross the box,
 such as axes or arrows, are treated as protected structure and left alone). The new
 text is drawn on a transparent layer and composited through a box mask, so no pixel
-outside the target box can change. The measured ink bounding box of the drawn text
-is then translated back inside the box when it fits (`typography.ink_fit_translate_enabled`),
-so glyph descenders are not clipped at the box edge. When the required text cannot fit even at
+outside the target box can change. When the required text cannot fit even at
 `typography.min_font_px`, the box is first grown — but only into space that adds
 **zero** ink pixels from the figure (`typography.growth_requires_free_ink`); if
 growth cannot help either, the fit row fails honestly instead of clipping the text
-silently. A **relative anchor** (`右下角`, `中央` …) is a coarse region, not a label:
-when the original text is supplied, the ink components inside the region that do not
-touch the padded border are grouped into text rows, and the row matching the
-original text's character count becomes the real label box
-(`anchor_box_tightened_to_label_ink`, `typography.anchor_tighten_pad_px`); the
-correction is placed at the label, never centred across the whole region.
+silently.
 
 ### 7. Measure the written file again
 
@@ -177,9 +160,6 @@ deliverable and records the reason in `uncertainties`.
 
 * The label box has to be resolvable. Without a box (or a recognisable anchor such
   as `右下角`) the target is reported `unlocated` and the correction is not placed.
-  A recognisable anchor is only a coarse region: when the original text is supplied
-  it is tightened to the label's own ink row before anything is drawn, and the
-  tightening (region, row, component and character counts) is recorded per target.
 * `locate_text.py` is advisory: text inside a large bordered panel is proposed as
   one candidate, so read the figure yourself and declare the boxes.
 * Donor glyphs are used only when the number of column clusters equals the number of

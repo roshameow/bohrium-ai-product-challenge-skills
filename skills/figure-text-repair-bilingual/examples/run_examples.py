@@ -234,6 +234,7 @@ def compare(case: dict, labels_check: dict, engine: dict) -> list:
 
 
 def run_all(pkg: Path, cases_path: Path, only: str | None, work_dir: Path | None, via_root: bool) -> dict:
+    pkg = Path(pkg).resolve()
     spec = json.loads(cases_path.read_text(encoding="utf-8"))
     results = []
     tmp = None
