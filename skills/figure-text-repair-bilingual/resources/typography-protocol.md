@@ -47,6 +47,7 @@ Box shapes and their recorded decisions:
 | `{left,top,right,bottom}` | corners | `box_from_ltrb` |
 | all values ≤ `spec_keys.normalized_if_max_le` | unit square | `box_normalised_from_unit_square` |
 | prose anchor (`右下角`, `中央`, `底部` …) | `spec_keys.anchor_regions` | `box_from_relative_anchor` |
+| prose anchor + supplied original text | region tightened to the label ink row that matches the original character count | `anchor_box_tightened_to_label_ink` |
 | nothing usable | target reported `unlocated` | `unlocated_target_reported` |
 
 ## 3. Typography
@@ -63,11 +64,16 @@ Box shapes and their recorded decisions:
 | full-width punctuation inside a CJK run, half-width inside a Latin run | `language_of_text.full_width_punct` | task.md §2 文字排版 |
 | no space before `%` / `°` | `typography.space_before_unit` | unit convention |
 
-Size search: from `min(typography.max_font_px, inner_h × 2)` down to
+Size search: when `font_rules` declares a numeric size it is the starting ceiling
+(`typography.font_size_from_rules_enabled`, decision `font_size_from_font_rules`);
+otherwise from `min(typography.max_font_px, inner_h × 2)` down to
 `typography.min_font_px` in `typography.size_search_step_px` steps, stopping at the
 first size whose measured extent fits `inner_w/h = box − 2 × fit_margin_px` within
-`typography.fit_tolerance_px` and at most `typography.max_lines` lines. Basis:
-task.md §2 字号失衡 / 换行.
+`typography.fit_tolerance_px` and at most `typography.max_lines` lines. After drawing,
+the measured ink bbox of the text is translated inside the box when it fits
+(`typography.ink_fit_translate_enabled`, decision `text_fitted_inside_box`), so the
+reported `clipped_px` is 0 for every label whose ink fits. Basis:
+task.md §2 字号失衡 / 换行 / 文字是否完整清楚.
 
 ## 4. Fonts
 

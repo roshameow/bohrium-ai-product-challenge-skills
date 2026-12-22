@@ -40,8 +40,12 @@ is the only opt-in non-zero exit code.
 `/input/case.json` (required), `/input/task.md`, `/input/capability_scope.json`,
 `/input/font_rules.json`, `/input/terms.json` (all optional but read when present),
 `/input/original.png`, and an optional `targets.json` written from the published
-schema. Every accepted field alias, value alias and box shape is published in
-`resources/typography-policy.json` and explained in
+schema. A numeric `font_size` / `font_size_px` in `font_rules.json` is honoured as
+the starting size of the replacement label; when the required language is bilingual
+and the supplied text carries only one side, the confirmed term list supplies the
+other side; a relative anchor (`右下角`) is tightened to the original label's own ink
+row when the original text is supplied. Every accepted field alias, value alias and
+box shape is published in `resources/typography-policy.json` and explained in
 `resources/labels-check-schema.md`.
 
 ## Outputs

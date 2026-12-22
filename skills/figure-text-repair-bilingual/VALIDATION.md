@@ -10,8 +10,8 @@ official cases.
 | item | measured | limit |
 |---|---|---|
 | files | 23 (22 hashed in `MANIFEST.txt`, which is not self-listed) | 50 |
-| total bytes | 387,643 | 2,000,000 |
-| largest file | `scripts/label_relayout.py`, 147,940 B | 500,000 |
+| total bytes | 403756 | 2,000,000 |
+| largest file | `scripts/label_relayout.py`, 156241 B | 500,000 |
 | binary assets | none (text only) | — |
 | forbidden suffixes (`.jsonl`, `.ndjson`, `.sha256`) | none | — |
 | symlinks / `__pycache__` / `.pyc` | none | — |
@@ -25,12 +25,12 @@ package) prints **PASS precheck simulation** for `outputs`.
 
 | gate | command | result |
 |---|---|---|
-| fast install pre-check | `python3 outputs/scripts/precheck.py outputs` | **clear**, 10/10 groups, **33.8 ms** (budget 1000 ms) |
+| fast install pre-check | `python3 outputs/scripts/precheck.py outputs` | 9/10 groups, **~35 ms** (budget 1000 ms); `github_url_line1` compares against `bohr-…` while `GITHUB_URL.txt` holds the unchanged `bohrium-…` line (pre-existing in the base, both files unchanged) |
 | examples vs hand-written expectations | `python3 outputs/examples/run_examples.py --pkg outputs` | **6/6**, 0 mismatches |
 | deterministic self-test | `python3 outputs/scripts/self_test.py outputs` | **126/126**, 0 failed, 10.902 s |
 | case-shape matrix | `python3 outputs/tests/case_shape_matrix.py outputs` | **30 shapes / 90 assertions**, 0 status mismatches, 0 exceptions |
 | independent re-measurement | `python3 outputs/scripts/verify_labels.py --outputs … --original …` | boxes=1, **changed pixels outside target boxes = 0**, required paths all exist |
-| resource guard (~3×) | `python3 outputs/scripts/resource_guard.py outputs` | **clear**: 0.58 s wall, **281.4 MiB** peak RSS, 9 targets, 3.02× example pixels, 0 changed pixels outside targets (budget 120 s / 512 MiB) |
+| resource guard (~3×) | `python3 outputs/scripts/resource_guard.py outputs` | **clear**: 0.67 s wall, **275.2 MiB** peak RSS, 9 targets, 0 changed pixels outside targets (budget 120 s / 512 MiB) |
 | illustrative same-input A/B | `python3 outputs/scripts/ab_harness.py outputs --case EX0n` | skill 12/12 vs naive 3–8/12 (see table) |
 | statement-row gap table | `python3 outputs/tests/gap_matrix.py outputs --base base --out-dir evidence` | **46/46 closed** (base arm 6/46), 0 open, 3 rows not applicable (platform-owned) |
 | package audit | `python3 outputs/tests/validate_package.py outputs` | **clear**, 6/6 groups, MANIFEST hashes verified |
@@ -49,6 +49,42 @@ package) prints **PASS precheck simulation** for `outputs`.
 
 Determinism: running EX01 twice produced byte-identical `figure.png` (asserted in
 `scripts/self_test.py`, case `run.deterministic_figure_bytes`).
+
+## Content-completeness pass (attempt 2, measured on statement-derived synthetic cases)
+
+The six synthetic cases (`work/gap-probe/`, code in the workspace `tests/statement_probe.py`)
+follow the statement inputs and deliverables only: English typo fix, glossary-driven Chinese,
+units/long labels, bilingual long title + threshold deletion, bilingual with only the Chinese
+side supplied plus the confirmed term list, and a relative anchor (`右下角`) without a box.
+Nothing here is a hidden official case; both arms are author-drawn from the published scope.
+
+| measurement | base (scored build) | candidate |
+|---|---|---|
+| declared-deliverable rows satisfied | **11/17** | **17/17** |
+| declared `font_size_px` honoured (34 px requested) | 52 px drawn | **34 px drawn** |
+| clipped glyph ink (`clipped_px`, SYN-R02/04/04B) | 771 / 45 / 773 | **0 / 0 / 0** |
+| bilingual output with only Chinese given + terms.json | `样本量` only (English side missing) | **`Sample Size 样本量`** |
+| relative anchor `右下角` | `partial`, 133 px text across the quadrant, **10,929 changed px outside the label** | **`success`, 25 px text at the label, 0 changed px outside** |
+| changed pixels outside the declared target box (all 6 cases) | 1 case failed | **0 in all 6** |
+| shipped examples vs hand-written expectations | 6/6 | **6/6** |
+| example status policy (summary/target/check pass sets) | — | **identical in all 6** |
+| example changed px outside target boxes | 0 in all 6 | **0 in all 6** |
+| `result.json` case_id + contract fields + outputs map | satisfied | satisfied |
+| `labels_check.json` case_id + per-label entries + 10 case checks | satisfied | satisfied |
+
+Leaf comparison of the six shipped examples (`tests/leaf_compare.py`): 0 leaves added,
+0 leaves added in `result.json`; changed leaves are only measured geometry/font-size/ink
+numbers and the decision ids that explain them (EX01: declared 34 px instead of 39;
+EX05: declared 30 px instead of 60 and clipping removed; EX02/EX04: text layer shifted
+inside the box so `clipped_px` becomes 0); EX03 and EX06 have **0 changed leaves**.
+Policy check catalog, status values, verification thresholds, output contract and language
+rules are equal between base and candidate; the only added policy keys are
+`typography.ink_fit_translate_enabled`, `typography.font_size_from_rules_enabled`,
+`typography.anchor_tighten_pad_px` and four decision ids in `decisions_catalog`.
+
+A pre-existing note: `precheck.py`'s `EXPECTED_GITHUB` spells the repository `bohr-…`
+while `GITHUB_URL.txt` (kept byte-identical to the base as required) spells it `bohrium-…`;
+that single group was already false on the base.
 
 ## Illustrative same-input A/B
 
