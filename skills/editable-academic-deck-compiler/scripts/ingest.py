@@ -33,8 +33,6 @@ ROLE_BY_NAME = {
     "case.json": "case",
     "task.md": "task",
     "material.json": "material_manifest",
-    "materials.json": "material_manifest",
-    "material-manifest.json": "material_manifest",
     "slide-workorder.json": "workorder",
     "workorder.json": "workorder",
     "target-template.pptx": "target_template",
@@ -341,191 +339,6 @@ def text_units(text: str, file_name: str) -> tuple[list[dict], dict[str, str]]:
     return units, scopes
 
 
-def _json_rows(payload) -> list[dict]:
-    """Rows of a declared structured data table (JSON); never invents values."""
-    if isinstance(payload, dict):
-        for key in ("rows", "data", "records", "items", "entries", "table"):
-            if isinstance(payload.get(key), list):
-                return _json_rows(payload[key])
-        if payload and all(isinstance(v, dict) for v in payload.values()):
-            out = []
-            for key, value in payload.items():
-                row = dict(value)
-                row.setdefault("key", key)
-                out.append(row)
-            return out
-        if payload and all(not isinstance(v, (list, dict)) for v in payload.values()):
-            return [{"key": key, "value": value} for key, value in payload.items()]
-        return []
-    if isinstance(payload, list):
-        rows = []
-        for item in payload:
-            if isinstance(item, dict):
-                rows.append(dict(item))
-            elif isinstance(item, (list, tuple)):
-                rows.append({"col%d" % (i + 1): value for i, value in enumerate(item)})
-            else:
-                rows.append({"value": item})
-        return rows
-    return []
-
-
-def json_table_units(payload, file_name: str) -> tuple[list[dict], dict[str, str]]:
-    """A manifest-declared structured data table becomes real table units (rule A17)."""
-    rows = _json_rows(payload)
-    if not rows:
-        text = json.dumps(payload, ensure_ascii=False, indent=1) if payload is not None else ""
-        return text_units(text, file_name)
-    header: list[str] = []
-    for row in rows:
-        for key in row.keys():
-            if str(key) not in header:
-                header.append(str(key))
-
-    def render(value) -> str:
-        if isinstance(value, str):
-            return value
-        if value is None:
-            return ""
-        return json.dumps(value, ensure_ascii=False)
-
-    scope = "%s#§data" % file_name
-    counter = 0
-    header_cells = [str(name) for name in header]
-    header_text = "|".join(header_cells)
-    counter += 1
-    units: list[dict] = [{"unit_id": "SU%04d" % counter, "file": file_name,
-                         "locator": "%s#§data¶1" % file_name, "scope": scope, "page": None,
-                         "section": "data", "kind": "table_header", "tier": 1,
-                         "text": header_text, "chars": len(header_text),
-                         "cells": header_cells}]
-    scopes: dict[str, str] = {scope: header_text}
-    for row in rows:
-        counter += 1
-        cells = [render(row.get(name, "")) for name in header]
-        text = "|".join(cells)
-        scopes[scope] = (scopes.get(scope, "") + "\n" + text).strip()
-        units.append({"unit_id": "SU%04d" % counter, "file": file_name,
-                      "locator": "%s#§data¶%d" % (file_name, counter), "scope": scope,
-                      "page": None, "section": "data", "kind": "table_row", "tier": 1,
-                      "text": text, "chars": len(text), "cells": cells})
-    return units, scopes
-
-
-def ingest_declared_materials(input_dir: pathlib.Path, case: dict, policy: dict,
-                             files: list, material_files: list[str], units: list[dict],
-                             scopes: dict[str, str], paper: dict | None) -> dict:
-    """Read the declared material manifest and fold its entries into the evidence ledger.
-
-    Purely additive (rule A17): the suffix walk keeps everything it already found, and
-    the manifest additively contributes -- figures supplied as standalone image files,
-    structured data tables in JSON, files whose role is declared but whose suffix the
-    walk ignores, and an honest record of materials that were declared but are absent.
-    No manifest -> no entries -> the extension walk stands alone, exactly as before.
-    """
-    manifest = dc.resolve_material_manifest(input_dir, case or {}, policy)
-    declared_paths = [str(p) for p in files]
-    rows: list[dict] = []
-    images: list[dict] = []
-    not_extracted: list[dict] = []
-    added: list[dict] = []
-    for entry in manifest.get("entries", []):
-        resolved = dc.resolve_declared_path(input_dir, entry.get("path"), declared_paths)
-        row = {"id": entry.get("id") or "", "role": entry.get("role") or "",
-               "declared_path": entry.get("path") or "", "caption": entry.get("caption") or "",
-               "resolved_path": resolved, "exists": bool(resolved), "bytes": 0, "sha256": "",
-               "kind_class": "", "ingested": "", "units_added": 0, "reason_zh": ""}
-        if not resolved:
-            row["reason_zh"] = ("清单声明了该材料，但输入目录里找不到它；按声明记录为缺失，"
-                                "不猜内容，也不拿别的文件冒充")
-            rows.append(row)
-            continue
-        row["bytes"] = os.path.getsize(resolved)
-        row["sha256"] = dc.sha256_file(resolved)
-        klass = dc.declared_material_class(entry, resolved, policy)
-        row["kind_class"] = klass
-        if resolved in material_files:
-            row["ingested"] = "extension_walk"
-            rows.append(row)
-            continue
-        try:
-            name = pathlib.Path(resolved).name
-            if klass == "text":
-                text = pathlib.Path(resolved).read_text(encoding="utf-8", errors="replace")
-                new_units, new_scopes = text_units(text, name)
-            elif klass == "table":
-                new_units, new_scopes = table_units(pathlib.Path(resolved))
-            elif klass == "json_table":
-                new_units, new_scopes = json_table_units(dc.read_json(resolved, None), name)
-            elif klass == "docx":
-                extracted = docx_text(pathlib.Path(resolved))
-                new_units, new_scopes = text_units("\n\n".join(extracted["paragraphs"]), name)
-            elif klass == "pdf":
-                data = pathlib.Path(resolved).read_bytes()
-                extracted = pdf_page_texts(data)
-                new_units, new_scopes = [], {}
-                for page, page_text in sorted(extracted["pages"].items()):
-                    if not page_text.strip():
-                        continue
-                    per_page, per_scopes = text_units(page_text, name)
-                    for unit in per_page:
-                        unit["page"] = page
-                        unit["scope"] = "%s#p%d" % (name, page)
-                        unit["locator"] = unit["locator"].replace("#§body", "#p%d" % page)
-                    new_units += per_page
-                    for body in per_scopes.values():
-                        key = "%s#p%d" % (name, page)
-                        new_scopes[key] = (new_scopes.get(key, "") + "\n" + body).strip()
-                if not paper:
-                    paper = {"path": resolved, "kind": "pdf", "pages": extracted["page_count"],
-                             "chars": sum(len(t) for t in extracted["pages"].values()),
-                             "extraction_quality": extracted["extraction_quality"],
-                             "has_font_objects": extracted["has_font_objects"]}
-            elif klass == "image":
-                images.append({"id": row["id"] or name, "role": row["role"] or "figure_image",
-                               "path": resolved, "file": name, "caption": row["caption"],
-                               "bytes": row["bytes"], "sha256": row["sha256"],
-                               "mime": {".png": "image/png", ".jpg": "image/jpeg",
-                                        ".jpeg": "image/jpeg", ".gif": "image/gif",
-                                        ".bmp": "image/bmp"}.get(pathlib.Path(resolved).suffix.lower(),
-                                                                  "image/unknown")})
-                row["ingested"] = "declared_role:image"
-                rows.append(row)
-                added.append(row)
-                continue
-            else:
-                row["ingested"] = "not_extracted"
-                row["reason_zh"] = ("清单声明了该材料，但本包没有该种类（%s）的抽取器；"
-                                    "记为未抽取，不拿文本近似冒充" % (klass or "unknown"))
-                not_extracted.append({"id": row["id"], "path": resolved,
-                                      "kind_class": klass or "unknown",
-                                      "reason_zh": row["reason_zh"]})
-                rows.append(row)
-                continue
-            units += new_units
-            for scope, body in new_scopes.items():
-                scopes[scope] = (scopes.get(scope, "") + "\n" + body).strip() if scope in scopes \
-                    else body
-            material_files.append(resolved)
-            row["ingested"] = "declared_role:%s" % klass
-            row["units_added"] = len(new_units)
-            added.append(row)
-        except Exception as exc:                                  # noqa: BLE001
-            row["ingested"] = "failed"
-            row["reason_zh"] = "清单声明的材料无法抽取：%s: %s" % (type(exc).__name__, exc)
-        rows.append(row)
-    missing = [r for r in rows if not r["exists"]]
-    return {"manifest": {"source": manifest.get("source", ""), "exists": manifest.get("exists"),
-                         "shape": manifest.get("shape"),
-                         "unparsed": manifest.get("unparsed"),
-                         "declared_count": len(rows),
-                         "resolved_count": len([r for r in rows if r["exists"]]),
-                         "added_count": len(added), "missing_count": len(missing)},
-            "units": units, "scopes": scopes, "paper": paper,
-            "material_files": material_files, "rows": rows, "images": images,
-            "not_extracted": not_extracted, "added": added, "missing": missing}
-
-
 def table_units(path: pathlib.Path) -> tuple[list[dict], dict[str, str]]:
     rows = []
     delimiter = "\t" if path.suffix.lower() == ".tsv" else ","
@@ -715,14 +528,6 @@ def ingest(input_dir: pathlib.Path, work: pathlib.Path, output: pathlib.Path,
         except Exception as exc:                              # noqa: BLE001
             starting_inventory = {"error": "%s: %s" % (type(exc).__name__, exc)}
 
-    # declared material manifest (material.json / case.json materials), rule A17 -----
-    declared = ingest_declared_materials(input_dir, case if isinstance(case, dict) else {},
-                                        policy, files, material_files, units, scopes, paper)
-    units = declared["units"]
-    scopes = declared["scopes"]
-    paper = declared["paper"]
-    material_files = declared["material_files"]
-
     material_index = {
         "schema": "editable-academic-deck-material-index/v1",
         "policy_schema": policy.get("schema"),
@@ -735,24 +540,6 @@ def ingest(input_dir: pathlib.Path, work: pathlib.Path, output: pathlib.Path,
         "ocr": {"attempted": False, "tool": None, "reason": (
             "no text layer: host OCR tool must be used; recorded as not_exercised "
             "when the host OCR tool is unavailable")},
-        "declared_materials": {
-            "schema": "editable-academic-deck-declared-materials/v1",
-            "source": declared["manifest"]["source"],
-            "manifest_exists": declared["manifest"]["exists"],
-            "manifest_shape": declared["manifest"]["shape"],
-            "manifest_unparsed": declared["manifest"].get("unparsed"),
-            "declared_count": declared["manifest"]["declared_count"],
-            "resolved_count": declared["manifest"]["resolved_count"],
-            "added_count": declared["manifest"]["added_count"],
-            "missing_count": declared["manifest"]["missing_count"],
-            "entries": declared["rows"],
-            "missing": declared["missing"],
-            "added": declared["added"],
-            "not_extracted": declared["not_extracted"],
-            "note_zh": ("清单是增补（规则 A17）：后缀走查已找到的材料保持原样，清单额外贡献独立"
-                        "图像材料与结构化数据表；声明了但缺失的材料单独记账。"),
-        },
-        "declared_images": declared["images"],
     }
     dc.write_json(work / "material-index.json", material_index)
 
@@ -774,7 +561,6 @@ def ingest(input_dir: pathlib.Path, work: pathlib.Path, output: pathlib.Path,
         "starting_deck": starting_path,
         "starting_deck_inventory": starting_inventory,
         "material": material_index["paper"],
-        "material_manifest": declared["manifest"],
         "policy_sha256": dc.policy_sha256(),
         "budget": {k: policy.get("thresholds", {}).get(k) for k in
                    ("budget_max_model_requests_per_case", "budget_max_case_seconds",
@@ -786,15 +572,11 @@ def ingest(input_dir: pathlib.Path, work: pathlib.Path, output: pathlib.Path,
     import result as result_mod                               # noqa: E402  (local import)
     result_mod.write_result(output, case=case, work=work, policy=policy,
                             layout=result_mod.initial_layout(), status="partial")
-    returned = {"work": str(work), "output": str(output), "files": len(files),
-                "units": len(units), "scopes": len(scopes),
-                "template": bool(template_inventory), "starting_deck": bool(starting_inventory),
-                "extraction_quality": material_index["paper"]["extraction_quality"],
-                "mode": workorder.get("mode"), "slide_count": workorder.get("slide_count"),
-                "declared_materials": declared["manifest"]["declared_count"],
-                "declared_added": declared["manifest"]["added_count"],
-                "declared_missing": declared["manifest"]["missing_count"]}
-    return returned
+    return {"work": str(work), "output": str(output), "files": len(files),
+            "units": len(units), "scopes": len(scopes),
+            "template": bool(template_inventory), "starting_deck": bool(starting_inventory),
+            "extraction_quality": material_index["paper"]["extraction_quality"],
+            "mode": workorder.get("mode"), "slide_count": workorder.get("slide_count")}
 
 
 def main(argv: list[str] | None = None) -> int:

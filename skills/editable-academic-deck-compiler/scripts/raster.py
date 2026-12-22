@@ -365,16 +365,16 @@ class PdfWriter:
         image_ids = {}
         for image in self.images:
             if image["kind"] == "jpeg":
-                body = ((("<< /Type /XObject /Subtype /Image /Width %d /Height %d "
-                          "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode "
-                          "/Length %d >>\nstream\n") % (image["width"], image["height"],
-                                                        len(image["data"]))).encode()
+                body = (("<< /Type /XObject /Subtype /Image /Width %d /Height %d "
+                         "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode "
+                         "/Length %d >>\nstream\n") % (image["width"], image["height"],
+                                                       len(image["data"])).encode()
                         + image["data"] + b"\nendstream")
             else:
-                body = ((("<< /Type /XObject /Subtype /Image /Width %d /Height %d "
-                          "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode "
-                          "/Length %d >>\nstream\n") % (image["width"], image["height"],
-                                                        len(image["data"]))).encode()
+                body = (("<< /Type /XObject /Subtype /Image /Width %d /Height %d "
+                         "/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode "
+                         "/Length %d >>\nstream\n") % (image["width"], image["height"],
+                                                       len(image["data"])).encode()
                         + image["data"] + b"\nendstream")
             image_ids[image["name"]] = add(body)
         resources = ("<< /Font << /F1 %d 0 R /F2 %d 0 R /F3 %d 0 R >> /XObject << %s >> "

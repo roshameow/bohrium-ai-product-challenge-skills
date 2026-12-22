@@ -37,22 +37,12 @@
 |-|-|-|
 | `editable_chart` | 是 | 材料表格提供可读数数值 |
 | `editable_table` | 是 | 材料表格/起始稿表格 |
-| `raster_figure_labelled` | 否（已记录） | 位图/示意图保留原始字节 + 编号/图注；**含清单声明的独立图像材料**（规则 A17） |
+| `raster_figure_labelled` | 否（已记录） | 位图/示意图保留原始字节 + 编号/图注 |
 | `picture_with_caption` | 否（已记录） | 起始稿位图按原字节迁移 |
 | `preserved_visual` | 否（已记录） | 组合/复杂对象保留视觉 |
 | `text_equation` | 否（已记录） | 公式以文本保留 |
 | `labelled_gap` | 否 | 材料缺图：留定位与标注缺口，**不替换无关图片** |
 | `reasoned_omit` | — | workorder 允许的省略，带具体理由 |
-
-## 声明清单里的独立图像材料（规则 A17）
-
-- `material.json` 声明为图像的材料（`*.png` / `*.jpg` 等）在 `declared_images` 里逐条登记
-  （path / bytes / sha256 / caption / role），`figures.py` 把它们建成 `raster_figure_labelled` 对象：
-  **原字节复制进 `work/media/`** + 真实尺寸（`raster.media_geometry`）+ 清单里的图注/编号。
-- 若计划里有对应图页（`results_figure` / `results_chart` / `results_table`），该对象被挂载并在 PPTX 里
-  写出 `p:pic` + `ppt/media/imageN.png`（`build.py` 按可用区域等比缩放，`validate_deck.py` 检查越界/碰撞）。
-- **数字不从像素反推**：即使图注含“误差/曲线/趋势”这类词，位图仍是 `raster_figure_labelled`
-  （`editability_kept = false`），重绘能力记 `not_exercised`（规则 A09）。
 
 ## 明确不做
 

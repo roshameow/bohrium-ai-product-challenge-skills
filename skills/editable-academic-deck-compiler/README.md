@@ -4,7 +4,7 @@
 
 | 项 | 值 |
 |-|-|
-| 版本 | 1.1.0（`resources/deck-policy.json` 的 `version`；1.1.0 加入规则 A17：声明的材料清单被真正读取） |
+| 版本 | 1.0.0（`resources/deck-policy.json` 的 `version`） |
 | 语言 | Python 3.9+（在 macOS 15 / Python 3.12.7 上实测） |
 | 依赖 | **仅标准库**：`zipfile` / `xml.etree.ElementTree` / `zlib` / `struct` / `re` / `subprocess`。不依赖 python-pptx、lxml、Pillow、reportlab、numpy。 |
 | 可选宿主工具 | `soffice`/`libreoffice`（真实 Office 引擎渲染）、`pdftoppm`（poppler 栅格）、macOS CoreGraphics/AppKit（PDF 栅格与系统字体预览）。缺失时对应的能力记 `not_exercised`，不影响主流程。 |
@@ -60,9 +60,8 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
 | `/input/case.json` | 读 | 案例、`output_contract`、约束；`case_id` 必须保留 |
 | `/input/task.md` | 读 | 题面（唯一事实依据之一） |
 | `/input/artifacts/slide-workorder.json` | 读 | `mode`/`audience`/`duration_seconds`/`slide_count`/`language`/`target_template`/`starting_deck`/`required_sections`/`allowed_omissions`/`full_source_rule`/`notes_policy` |
-| `/input/material.json`（或 case 的 `materials` 清单） | 读 | 声明的材料清单：读入后按**真实后缀**把条目归入证据账本，逐条记录 `exists`/`sha256`/`ingested`/`units_added`（规则 A17） |
 | `/app/work/source-index.json` | 写 | 每个输入文件：path/role/bytes/sha256/extraction_quality + workorder 解析结果 |
-| `/app/work/material-index.json` | 写 | `units[]`（`SU####`：file/locator/scope/page/section/kind/tier/text[/cells]）与 `scopes`；`declared_materials`（清单逐条账本 + `missing`/`added`/`not_extracted`）；`declared_images`（声明的图像材料） |
+| `/app/work/material-index.json` | 写 | `units[]`（`SU####`：file/locator/scope/page/section/kind/tier/text[/cells]）与 `scopes` |
 | `/app/work/slide-plan.json` | 读写 | 页级计划 + `validation`（机器可检观察项，每条带 `{field, value, limit}`） |
 | `/app/work/evidence-map.json` | 写 | 每条切片的复检状态、**由实际位置推导**的层级、`page_state` |
 | `/app/work/figure-migration.json` | 写 | `objects[]`（kind / migration_state / 字节 / 哈希 / 尺寸 / 后端）+ `buildable` |
@@ -88,10 +87,6 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
 4. **确定性复算**：D01–D15，容差含**印出数末位半格**；无法解析一律弃权。
 5. **模板零破坏**：母版/版式/主题部件逐字节不变；页面只引用版式；字体只走主题记号（`+mj-lt` 等）。
 6. **诚实渲染**：后端链 + 每条尝试 + `not_exercised` + 字体替换检测；没有真实渲染就不写 PDF/PNG。
-7. **声明的材料清单真正被读取（规则 A17）**：`ingest.py` 先按后缀走查，再把清单条目按真实后缀
-   增补进账本：独立图像材料保留真实字节、建 `raster_figure_labelled` 对象并挂到图页（真的写进
-   `ppt/media/` 并被 PDF 导出）；JSON 结构化数据表转真实表格单元；声明了但缺失的材料逐条记
-   入 `missing` 并在 `result.json` 说明。清单只做增补，没有清单时行为与以前**逐字节一致**。
 
 ## 5. 适用场景
 
@@ -109,9 +104,6 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
   `font_substitution`。字体最忠实的预览来自 AppKit 通道（记录字体来源与替换）。
 - 内嵌工作簿只做结构校验，未在 Excel/LibreOffice 打开（记 `not_exercised`）。
 - 探针是启发式：非常规措辞会让某条复算**弃权**（可见于 `totals.unverifiable`），不会被猜成判断。
-- 结构化短引文只在**完全等于**一个真实结构化单元（表行/表头/图注/标题）且 ≥ `quote_min_chars_structured = 8`
-  时才算 `verified`；不是子串模糊匹配，`misplaced`/`not_found` 语义不变。
-- 清单声明的 `*.xlsx` 工作薄没有抽取器：逐条记 `not_extracted` + `not_exercised`，**不用文本近似冒充**。
 - 不从位图像素反推数据点；不做"看起来像"的近似重绘。
 
 ## 7. 失败处理与恢复

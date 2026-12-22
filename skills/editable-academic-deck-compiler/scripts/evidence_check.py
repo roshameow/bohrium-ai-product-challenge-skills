@@ -44,7 +44,6 @@ def check(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
     met_tier_max = int(limits.get("met_tier_max", 2))
     scopes = material.get("scopes") or {}
     full_text = material.get("full_text", "")
-    structured_units = dc.structured_quote_texts(material, policy)
     pages = []
     verified = misplaced = not_found = unverifiable = 0
     for slide in plan.get("slides", []):
@@ -56,8 +55,7 @@ def check(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
             if not scope_body:
                 scope_body = _best_scope(scopes, locator)
             quote = str(ref.get("quote") or "")
-            primary = dc.quote_check(quote, scope_body, full_text, policy,
-                                     structured_texts=structured_units)
+            primary = dc.quote_check(quote, scope_body, full_text, policy)
             # independent second pass: containment against the whole material
             anywhere = dc.locate_quote(full_text, quote)
             located = tier_from_location(material, quote)

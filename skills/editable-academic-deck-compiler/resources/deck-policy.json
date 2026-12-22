@@ -1,7 +1,7 @@
 {
   "schema": "editable-academic-deck-policy/v1",
   "skill_name": "editable-academic-deck-compiler",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "single_source_of_constants": true,
   "note_zh": "本文件是本 Skill 唯一常量源；SKILL.md、README.md、deck-protocol.md 与每个脚本里出现的每个阈值都必须与本文件一致（scripts/precheck.py 逐项比对，漂移即 FAIL 诊断）。",
   "thresholds": {
@@ -29,7 +29,6 @@
     "figure_min_edge_px": 64,
     "aspect_distortion_tolerance": 0.02,
     "quote_min_chars": 24,
-    "quote_min_chars_structured": 8,
     "quote_max_chars": 320,
     "quote_context_chars": 120,
     "met_tier_max": 2,
@@ -1038,10 +1037,6 @@
     {
       "rule_id": "A16",
       "text_zh": "同一输入重复运行产出逐字节一致的 plan / evidence-map / result.json（不写墙钟时间戳）。"
-    },
-    {
-      "rule_id": "A17",
-      "text_zh": "声明的材料清单（material.json / case.json 的 materials）必须真正被读取：按每个文件的真实后缀把新条目归入证据账本（含独立图像材料与结构化数据表），清单角色只在后缀没有抽取器时回退使用；声明了但缺失的材料单独记账并在 result.json 里说明；声明不限制走查得到的材料，只做增补，缺清单时退回按后缀发现。"
     }
   ],
   "grades": {
@@ -1182,74 +1177,5 @@
     "workdir": "/app/work",
     "outputdir": "/app/output",
     "runtime_url_placeholder": ""
-  },
-  "material_manifest": {
-    "note_zh": "声明的材料清单（material.json）是输入契约的一部分；本包读取它、按声明的角色归入证据账本，并把声明了但缺失的材料单独记账（规则 A17）。文件种类以真实后缀判定，清单角色只作回退（不依据标签补造）。",
-    "file_name": "material.json",
-    "file_names": [
-      "material.json",
-      "materials.json",
-      "material-manifest.json"
-    ],
-    "list_keys": [
-      "materials",
-      "files",
-      "entries",
-      "items",
-      "manifest",
-      "sources",
-      "assets",
-      "resources",
-      "documents"
-    ],
-    "role_classes": {
-      "paper_text": "text",
-      "paper_markdown": "text",
-      "text": "text",
-      "markdown": "text",
-      "paper_docx": "docx",
-      "docx": "docx",
-      "data_table": "table",
-      "table": "table",
-      "csv": "table",
-      "tsv": "table",
-      "json_table": "json_table",
-      "structured_table": "json_table",
-      "data_json": "json_table",
-      "paper_pdf": "pdf",
-      "pdf": "pdf",
-      "figure_image": "image",
-      "image": "image",
-      "figure": "image",
-      "raster": "image",
-      "data_workbook": "workbook",
-      "xlsx": "workbook",
-      "workbook": "workbook"
-    },
-    "extension_classes": {
-      ".md": "text",
-      ".txt": "text",
-      ".json": "json_table",
-      ".csv": "table",
-      ".tsv": "table",
-      ".pdf": "pdf",
-      ".docx": "docx",
-      ".xlsx": "workbook",
-      ".png": "image",
-      ".jpg": "image",
-      ".jpeg": "image",
-      ".gif": "image",
-      ".bmp": "image"
-    },
-    "structured_unit_kinds": [
-      "table_row",
-      "table_header",
-      "section_heading",
-      "figure_caption",
-      "table_caption",
-      "data_row"
-    ],
-    "image_migration_state": "raster_figure_labelled",
-    "declared_scope_section": "data"
   }
 }

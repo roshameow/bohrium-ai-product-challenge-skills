@@ -293,7 +293,6 @@ def validate_plan(plan: dict, material: dict, workorder: dict, policy: dict) -> 
     issues: list[dict] = []
     full_text = material.get("full_text", "")
     scopes = material.get("scopes") or {}
-    structured_units = dc.structured_quote_texts(material, policy)
     notes_text_check = []
 
     slides = plan.get("slides") or []
@@ -382,8 +381,7 @@ def validate_plan(plan: dict, material: dict, workorder: dict, policy: dict) -> 
             scope = scopes.get(locator.split("¶")[0], "")
             if not scope:
                 scope = best_match_scope(scopes, locator)
-            result = dc.quote_check(str(ref.get("quote") or ""), scope, full_text, policy,
-                                    structured_texts=structured_units)
+            result = dc.quote_check(str(ref.get("quote") or ""), scope, full_text, policy)
             ref["quote_check"] = result["state"]
             checks.append({"id": ref.get("id"), "locator": locator,
                            "quote_check": result["state"], "tier": ref.get("tier", 2),

@@ -56,8 +56,3 @@ results_chart → comparison → limitations → conclusion → content`）。`p
 **说明**：要点文字来自材料原文切片 → 需要按 `bullet_max_chars` 截短时，截短发生在**页面文字**
 上；`sources[].quote` 仍然是原文切片，由 `evidence_check.py` 独立复检，所以「页面变短」不会
 让证据链变短。
-
-**结构化短引文（规则 A17）**：页型把表格/图页当主要内容时，表行本身可能短于 `quote_min_chars`(24)。
-这类**完整结构化单元**（表行/表头/图注/标题）在空白归一化后与引文**完全相等**且长度 ≥
-`quote_min_chars_structured`(8) 时仍算 `verified`，因此一张紧凑数据表也能给出已验证据映射，
-而不是产出“页面上有映射但检不出来”的假阴性。

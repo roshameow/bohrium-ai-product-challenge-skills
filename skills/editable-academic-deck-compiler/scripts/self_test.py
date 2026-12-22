@@ -92,7 +92,7 @@ def suite(tmp: pathlib.Path, keep: bool) -> dict:
     record("policy", "21 compliance items over 7 surfaces",
            len(policy.get("compliance_items", [])) == 21
            and len({i["surface"] for i in policy["compliance_items"]}) == 7)
-    record("policy", "17 rules published", len(policy.get("rules", [])) == 17)
+    record("policy", "16 rules published", len(policy.get("rules", [])) == 16)
     record("policy", "12 numeric checks + 3 extra arithmetic",
            len(policy.get("numeric_audit", {}).get("checks", [])) == 12
            and len(policy.get("numeric_audit", {}).get("extra_arithmetic", [])) == 3)
@@ -331,105 +331,6 @@ def suite(tmp: pathlib.Path, keep: bool) -> dict:
     record("render", "geometry preview fallback is labelled box_glyph",
            _geometry_probe(policy, tmp))
 
-    # --- declared material manifest (rule A17) -----------------------------
-    probe = tmp / "manifest-probe"
-    cases_declared = _manifest_probe_case(probe / "declared", cases / "EX01", policy,
-                                         with_declared_missing=False)
-    cases_declared_miss = _manifest_probe_case(probe / "declared-missing", cases / "EX01", policy,
-                                              with_declared_missing=True)
-    normalised = dc.normalise_material_manifest(
-        {"materials": [{"id": "M1", "role": "figure_image", "path": "a/f2.png",
-                        "caption": "Figure 2"}]})
-    record("manifest", "manifest shapes normalise (object list / role map / path list)",
-           len(normalised) == 1 and normalised[0]["path"] == "a/f2.png"
-           and len(dc.normalise_material_manifest({"paper_text": "p.md"})) == 1
-           and len(dc.normalise_material_manifest(["p.md", "t.csv"])) == 2)
-    resolved = dc.resolve_material_manifest(cases_declared,
-                                           {"materials": ["material.json"]}, policy)
-    record("manifest", "the declared manifest is actually read (source + shape recorded)",
-           resolved["exists"] and resolved["source"].endswith("material.json")
-           and resolved["shape"].endswith("list"), resolved["source"])
-    record("manifest", "the real suffix decides the format, a generic declared role does not win",
-           dc.declared_material_class({"role": "data_table"},
-                                      str(cases_declared / "materials" / "chem.json"), policy)
-           == "json_table"
-           and dc.declared_material_class({"role": "figure_image"},
-                                          str(cases_declared / "materials" / "figure2.png"),
-                                          policy) == "image"
-           and dc.declared_material_class({"role": "figure_image"},
-                                          str(cases_declared / "materials" / "paper.bin"),
-                                          policy) == "image")
-    record("manifest", "a declared-but-absent material resolves to nothing (no guessing)",
-           dc.resolve_declared_path(cases_declared, "materials/spectrum.pdf", []) == "")
-    work_p = tmp / "manifest-work-present"
-    out_p = tmp / "manifest-output-present"
-    work_p.mkdir(parents=True, exist_ok=True)
-    out_p.mkdir(parents=True, exist_ok=True)
-    step_results = pipeline(cases_declared, work_p, out_p)
-    record("manifest", "the declared-material pipeline exits 0 at every step",
-           all(item["rc"] == 0 for item in step_results.values()))
-    work_m = tmp / "manifest-work-partial"
-    out_m = tmp / "manifest-output-partial"
-    work_m.mkdir(parents=True, exist_ok=True)
-    out_m.mkdir(parents=True, exist_ok=True)
-    pipeline(cases_declared_miss, work_m, out_m)
-    material_p = dc.read_json(work_p / "material-index.json", {}) or {}
-    result_p = dc.read_json(out_p / "result.json", {}) or {}
-    result_m = dc.read_json(out_m / "result.json", {}) or {}
-    figure_p = dc.read_json(work_p / "figure-migration.json", {}) or {}
-    build_p = dc.read_json(work_p / "build-record.json", {}) or {}
-    declared_p = material_p.get("declared_materials") or {}
-    record("manifest", "declared entries are folded into the ledger (walk vs newly added)",
-           declared_p.get("declared_count") == 4 and declared_p.get("added_count") == 2
-           and declared_p.get("missing_count") == 0,
-           json.dumps({k: declared_p.get(k) for k in ("declared_count", "added_count",
-                                                      "missing_count")}))
-    record("manifest", "a declared standalone figure becomes a byte-preserved real object",
-           any(o.get("source") == "declared_material_image"
-               and o.get("migration_state")
-               == (policy.get("material_manifest") or {}).get("image_migration_state")
-               and o.get("media_bytes") and (o.get("dimensions") or {}).get("width") == 241
-               for o in figure_p.get("objects", []))
-           and bool(material_p.get("declared_images")))
-    record("manifest", "the declared figure really lands in the deck (media part + picture shape)",
-           len(build_p.get("media") or []) == 1
-           and "ppt/media/image1.png" in pptx_io.Package.read(out_p / "presentation.pptx").names()
-           and "<p:pic>" in pptx_io.Package.read(out_p / "presentation.pptx")
-           .get("ppt/slides/slide5.xml").decode("utf-8"))
-    record("manifest", "a declared structured data table becomes real table units",
-           any(str(u.get("file") or "") == "chem.json"
-               for u in material_p.get("units", [])))
-    record("manifest", "the false 'no figure media present' note is not written",
-           all(n.get("capability") != "figure_media_extraction"
-               for n in figure_p.get("not_exercised", [])))
-    record("manifest", "declared coverage surfaces in result.json (content_map + exceptions)",
-           bool(((result_p.get("content_map") or {}).get("declared_materials") or {})
-                .get("added"))
-           and any(x.get("id") == "L4"
-                   for x in result_p.get("exceptions", {}).get("limitations", []))
-           and any(x.get("id") == "U4"
-                   for x in result_p.get("exceptions", {}).get("uncertainties", [])))
-    record("manifest", "status policy: complete when every declared material resolves",
-           result_p.get("status") == "complete", str(result_p.get("status")))
-    record("manifest", "status policy: partial when a declared material is absent, and said so",
-           result_m.get("status") == "partial"
-           and bool(((result_m.get("content_map") or {}).get("declared_materials") or {})
-                    .get("missing"))
-           and ((dc.read_json(work_m / "material-index.json", {}) or {})
-                .get("declared_materials") or {}).get("missing_count") == 1,
-           str(result_m.get("status")))
-    deck_p = hashlib.sha256((out_p / "presentation.pptx").read_bytes()).hexdigest()
-    deck_m = hashlib.sha256((out_m / "presentation.pptx").read_bytes()).hexdigest()
-    page_types_p = json.dumps(dc.read_json(out_p / "result.json", {}).get("content_map", {})
-                              .get("pages", []), sort_keys=True)
-    page_types_m = json.dumps(dc.read_json(out_m / "result.json", {}).get("content_map", {})
-                              .get("pages", []), sort_keys=True)
-    record("manifest", "status-policy equivalence: the DECK is unchanged by a manifest gap",
-           deck_p == deck_m and len(deck_p) == 64,
-           "%s vs %s" % (deck_p[:12], deck_m[:12]))
-    record("manifest", "status-policy equivalence: page claims are unchanged by a manifest gap",
-           page_types_p == page_types_m)
-
     # --- determinism ---------------------------------------------------------
     names = ["result.json", "slide-plan.json", "evidence-map.json",
              "render-manifest.json", "validation-report.json", "content-preservation-ledger.json"]
@@ -526,83 +427,6 @@ def _missing_field_probe(tmp: pathlib.Path, policy: dict) -> bool:
     payload = result_mod.assemble(case, work, output, policy)
     missing = payload["contract_conformance"]["missing"]
     return payload["status"] == "partial" and "unknown_field" in missing
-
-
-def _probe_png(width: int = 241, height: int = 163) -> bytes:
-    import struct
-    import zlib
-
-    def px(x, y):
-        return ((x * 3) % 256, (y * 5) % 256, ((x + y) * 2) % 256)
-
-    raw = b"".join(b"\x00" + b"".join(bytes(px(x, y)) for x in range(width))
-                   for y in range(height))
-
-    def chunk(tag, data):
-        return (struct.pack(">I", len(data)) + tag + data
-                + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF))
-
-    return (b"\x89PNG\r\n\x1a\n"
-            + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
-            + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
-
-
-def _manifest_probe_case(base: pathlib.Path, template_case: pathlib.Path, policy: dict,
-                        with_declared_missing: bool) -> pathlib.Path:
-    """A statement-shaped probe: the declared manifest names every kind of material.
-
-    Two variants differ ONLY in whether the manifest additionally declares one absent
-    file -- which is what the status-policy equivalence test compares.
-    """
-    import shutil
-
-    if base.exists():
-        shutil.rmtree(base)
-    (base / "artifacts").mkdir(parents=True)
-    (base / "materials").mkdir(parents=True)
-    shutil.copy2(template_case / "target-template.pptx", base / "target-template.pptx")
-    (base / "task.md").write_text(
-        "题面：交付可编辑演示文件 / 页级证据映射 / 渲染与版本记录；材料缺失要分别说明.\n",
-        encoding="utf-8")
-    (base / "materials" / "paper.md").write_text(
-        "# 离线漂移校正\n\n## 背景\n\n低场谱仪的温漂会让峰位移动，跨批次比较失效。\n\n"
-        "## 方法\n\n我们在 3 个公开数据集上重建基线。\n\n"
-        "## 结果\n\n峰位漂移的中位误差从 18.4% 降到 5.4%。\n\n"
-        "Figure 2. 中位漂移误差随采样时间下降（轴：时间 (h) 与误差 (%)）。\n\n"
-        "## 结论\n\n离线自校准把中位漂移压到 5.4%。\n",
-        encoding="utf-8")
-    (base / "materials" / "table.csv").write_text(
-        "model,passed,total,rate\nlinear,7,20,35.0\nquadratic,14,20,70.0\n", encoding="utf-8")
-    (base / "materials" / "chem.json").write_text(
-        json.dumps([{"batch": "A", "read_mg_dl": 126, "read_mmol_l": 7.0}],
-                   ensure_ascii=False) + "\n", encoding="utf-8")
-    (base / "materials" / "figure2.png").write_bytes(_probe_png())
-    manifest = {"materials": [
-        {"id": "M1", "role": "paper_text", "path": "materials/paper.md"},
-        {"id": "M2", "role": "data_table", "path": "materials/table.csv"},
-        {"id": "M3", "role": "figure_image", "path": "materials/figure2.png",
-         "caption": "Figure 2. 中位漂移误差随采样时间下降（轴：时间 (h) 与误差 (%)）"},
-        {"id": "M4", "role": "data_table", "path": "materials/chem.json"}]}
-    if with_declared_missing:
-        manifest["materials"].append({"id": "M9", "role": "paper_pdf",
-                                      "path": "materials/spectrum.pdf"})
-    (base / "material.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
-                                        encoding="utf-8")
-    (base / "artifacts" / "slide-workorder.json").write_text(json.dumps(
-        {"case_id": base.name, "mode": "generate", "audience": "组会",
-         "duration_seconds": 600, "slide_count": 9, "language": "zh-CN",
-         "target_template": "target-template.pptx", "starting_deck": "",
-         "required_sections": ["title", "agenda", "background", "methods",
-                               "results_table", "results_figure", "conclusion"],
-         "allowed_omissions": [], "full_source_rule": "verbatim slices only",
-         "notes_policy": "separate notes parts"}, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8")
-    (base / "case.json").write_text(json.dumps(
-        {"case_id": base.name, "title": "离线漂移校正", "mode": "generate",
-         "materials": ["material.json"],
-         "output_contract": list(policy.get("result_contract_default", []))},
-        ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    return base
 
 
 def _fabrication_probe(tmp: pathlib.Path) -> bool:

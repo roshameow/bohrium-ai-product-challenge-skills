@@ -58,7 +58,7 @@ PNG 预览并记录后端；把结果映射到案例自己的 `output_contract`�
 |-|-|
 | Case + task | `/input/case.json`, `/input/task.md` |
 | Workorder | `/input/artifacts/slide-workorder.json`（模式/听众/时长/页数/必需小节/是否允许省略） |
-| Material | `/input/material.json` + 它指名的每个真实文件（PDF/文本/表格/独立图像/起始稿 PPTX）；清单被**真正读取**（规则 A17），声明了但缺失的材料单独记账 |
+| Material | `/input/material.json` + 它指名的每个真实文件（PDF/文本/表格/起始稿 PPTX） |
 | 目标母版 | workorder 里的 `target_template`（真实 `target-template.pptx`） |
 | Mounted Skill | `/skills/weekly-skill/` |
 | Work artefacts | `/app/work/`（source-index / material-index / slide-plan / evidence-map / figure-migration / numeric-audit / build-record / change-log / content-preservation-ledger / validation-report / render-manifest / readback） |
@@ -183,21 +183,6 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
 图注与对象必须共享 ≥2 个有意义 token（拉丁词 ≥4 字母或中文二元组）才允许绑定 —— 这条规则专门挡住
 "把通过率表格冒充误差曲线图"的**数据错绑**。
 
-## 声明的材料清单（规则 A17）
-
-`/input/material.json`（或 case 自己的 `materials` 清单）是**声明的输入契约**，不是装饰。`ingest.py` 先走查输入树（后缀发现），再把清单里的条目**增补**进证据账本：
-
-| 声明/真实文件 | 处理 |
-|-|-|
-| 清单存在，条目按**真实后缀**分类（角色只作回退，不拿标签冒充内容） | 文本/CSV-TSV/JSON 数据表/PDF/DOCX → 真实 `SU####` 单元 + locator |
-| 独立图像材料（`*.png` / `*.jpg` 等，清单声明） | 记入 `declared_images`；`figures.py` 建 `raster_figure_labelled` 对象：**保留原始字节** + 真实尺寸 + 清单里的图注/编号；若计划里有对应图页则挂载并真的在 PPTX 里放图（`ppt/media/imageN.png`），数字**不从像素反推** |
-| JSON 结构化数据表 | 行/列表转真实表格单元（tier 1），可与其它表一样被引用、复算、建可编辑图 |
-| 声明了但输入里没有 | 逐条记进 `material_index.declared_materials.missing`，在 `result.json` 的 `content_map.declared_materials.missing`、`exceptions.limitations`（L4）与 `exceptions.uncertainties`（U4）里**说明**；至少一个声明材料能解析时运行 `status = partial`（只描述运行性，**不是拒答**） |
-| 声明了但本包无抽取器（如 `*.xlsx`） | 记 `not_extracted` + `exceptions.not_exercised`，**不拿文本近似冒充** |
-| 没有清单 | 退回纯后缀发现，行为与以前完全一致（逐字节无差异） |
-
-清单是**增补**：走查已经找到的材料不会被清单限制或删掉。
-
 ## 模板约束与讲稿分离（规则 A11/A12）
 
 - 母版、版式、主题、`presProps/viewProps/tableStyles`、`docProps` 部件**逐字节复制**；只有
@@ -213,12 +198,7 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
 `title_max_chars = 64` · `claim_max_chars = 180` · `bullet_max_chars = 120` ·
 `bullets_per_page_max = 7` · `hierarchy_levels_max = 2` · `notes_max_chars = 1200` ·
 `title_min_pt = 24` · `body_min_pt = 14` · `overflow_ratio_warn = 0.95` ·
-`overflow_ratio_critical = 1.10` · `quote_min_chars = 24` · `quote_min_chars_structured = 8` · `met_tier_max = 2`
-
-**结构化短引文的硬条件**：`quote_min_chars = 24` 是面向散文的长度阀值。当一个引文**完全等于**
-一个结构化材料单元（表行/表头/图注/标题，已空白归一化）且长度 ≥ `quote_min_chars_structured = 8` 时，
-它是**完整的原文切片**（例如 `linear,7,20,35.0` 是一整条数据记录，不是被截断的碎片）→ `verified`；
-仅当仍在被引范围内才算，所以语义不变：`misplaced` 仍封顶 `pending_recheck`，改写仍 `not_found`。
+`overflow_ratio_critical = 1.10` · `quote_min_chars = 24` · `met_tier_max = 2`
 
 ## 渲染与诚实性（规则 A14）
 
@@ -276,7 +256,7 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
   字体替换记录、预览后端与字形保真度、页数一致性；
 - `content_map`：逐页 `index/slide_type/role/title/claim/claim_kind/bullets/figure_refs/
   sources(locator+quote+quote_check+tier)/speaker_notes/time_seconds/layout/overflow_ratio/open_gap`
-  + `figure_objects` + `numeric_audit` + 保留账本计数 +（仅当清单有新增/缺失时）`declared_materials`；
+  + `figure_objects` + `numeric_audit` + 保留账本计数；
 - `compliance_checks`：21 条检查项（7 个审查面）× `judgement/status/severity/basis{field,value,limit}`
   + `grade`（coverage / per_surface / finding_index / verdict）；
 - `exceptions`：`contract_conformance`（declared/required/strict/missing）、`uncertainties`、
@@ -290,9 +270,7 @@ python3 $S/result.py readback  --work /app/work --output /app/output --case /inp
 | Condition | Handling |
 |-|-|-|
 | 材料不可读 / 无可读文本 | `status = unable_to_determine`，给出诚实空账本；不写"材料没有问题" |
-| 材料被声明但未提供 | 逐条记进 `declared_materials.missing`，在 `content_map.declared_materials.missing` + `exceptions.limitations`（L4）+ `exceptions.uncertainties`（U4）里说明路径与影响；至少一个声明材料能解析时运行 `partial`（只描述运行性） |
-| 材料清单声明了独立图像 | 建 `raster_figure_labelled` 对象（原字节 + 尺寸 + 图注）并挂到图页；数字不从像素反推 |
-| 清单声明了本包无抽取器的文件（如 `*.xlsx`） | 记 `not_extracted` + `exceptions.not_exercised`，不拿文本近似冒充 |
+| 材料被声明但未提供 | 记录缺失路径与影响，相关行 `not_checked`，运行 `partial` |
 | 只有摘要 | 层级 3 → 该行封顶 `pending_recheck`；写明覆盖限制 |
 | PDF 无文本层 | 记 `requires_ocr`；宿主 OCR 按页处理并保留页边界、标明抽取质量；无 OCR 工具则记 `not_exercised` |
 | 图表不可解析 | 记 `not_checked`（材料不可解析），**不是** `insufficient_evidence`（作者未报告） |
@@ -363,15 +341,12 @@ python3 /skills/weekly-skill/scripts/validate_package.py --root .   # 包体审�
    `validate_deck.py` 比对部件哈希、几何、溢出、碰撞、页数一致性与包完整性。
 6. **诚实渲染记录**：后端链 + 每次尝试的命令/退出码/页数 + `not_exercised` + **字体替换检测**
    （只用真实渲染，绝不拿退出码代替成功）。
-7. **声明清单真正被读取（规则 A17）**：`material.json` 声明的材料（含**独立图像文件**与**JSON 结构化数据表**）
-   被按真实后缀归入证据账本，声明的图像保字节挂页、声明的 JSON 表转真实表格单元；声明了但缺失的
-   材料逐条记账并在 `result.json` 里说明。没有清单时行为与纯后缀发现**逐字节一致**（可机检的等价性）。
 
 ## 随包资源（Resources）
 
 - `resources/deck-policy.json` — **单一常量源**（`single_source_of_constants: true`，SHA-256 记在每份记录里）：
   11 类页型 / 7 个审查面 / 21 条检查项 / 12 类缺陷 / S1–S4 矩阵 / 5 档证据层级 / 15 条数值复算 /
-  17 个单位对 / 3 个模式 / 7 类对象 / 8 种迁移状态 / 17 条规则（A01–A17）/ 误判对照表 / 全部阈值。
+  17 个单位对 / 3 个模式 / 7 类对象 / 8 种迁移状态 / 16 条规则（A01–A16）/ 误判对照表 / 全部阈值。
 - `resources/deck-protocol.md` — 判据协议：流程、公开阈值表、三态语义、复算与容差推导、
   模板继承规则、第二复核者流程、误判对照表、自查清单。
 - `resources/slide-taxonomy.md` — 11 类页型 × 叙事角色 × 必需块 × 机器可检文本规则。
