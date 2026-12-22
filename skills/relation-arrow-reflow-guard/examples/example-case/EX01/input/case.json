@@ -1,0 +1,20 @@
+{
+  "case_id": "EX01",
+  "topic_id": "G02",
+  "title": "TFEE 机制图反向汇聚箭头校正（横版保持；作者自编 synthetic 示例）",
+  "task_file": "/input/task.md",
+  "output_contract": {
+    "figure": {
+      "type": "path",
+      "required": true,
+      "value": "figure.png"
+    },
+    "changes": {
+      "type": "path",
+      "required": true,
+      "value": "changes.md"
+    }
+  },
+  "output_root": "/app/output",
+  "case_schema": "author-synthetic-example-v1"
+}

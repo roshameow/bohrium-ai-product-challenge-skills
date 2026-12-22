@@ -1,0 +1,64 @@
+{
+  "case_id": "EX01",
+  "basis": "Agent 目视检查产物 figure.png 后逐条读回（与渲染规格一致）",
+  "nodes_present": [
+    "N1",
+    "N2",
+    "N3",
+    "N4",
+    "N5"
+  ],
+  "labels_present": [
+    "TFEE",
+    "受体",
+    "通路A",
+    "通路B",
+    "结局"
+  ],
+  "edges": [
+    {
+      "edge_id": "E1",
+      "drawn_from": "N1",
+      "drawn_to": "N3",
+      "arrowhead_at": "to",
+      "basis": "箭头在 N3 端"
+    },
+    {
+      "edge_id": "E2",
+      "drawn_from": "N2",
+      "drawn_to": "N3",
+      "arrowhead_at": "to",
+      "basis": "已翻转为 N2→N3"
+    },
+    {
+      "edge_id": "E3",
+      "drawn_from": "N3",
+      "drawn_to": "N4",
+      "arrowhead_at": "to",
+      "basis": "已重连到声明端点 N4"
+    },
+    {
+      "edge_id": "E4",
+      "drawn_from": "N4",
+      "drawn_to": "N5",
+      "arrowhead_at": "to",
+      "basis": "已改为单向箭头"
+    },
+    {
+      "edge_id": "E5",
+      "drawn_from": "N1",
+      "drawn_to": "N5",
+      "arrowhead_at": "unknown",
+      "basis": "方向不可判定，按弃权保留原方向"
+    },
+    {
+      "edge_id": "E6",
+      "drawn_from": "N2",
+      "drawn_to": "N4",
+      "arrowhead_at": "to",
+      "basis": "已补画声明连线"
+    }
+  ],
+  "overlap_pairs": [],
+  "label_clipped": []
+}

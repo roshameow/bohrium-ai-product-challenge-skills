@@ -1,0 +1,95 @@
+{
+  "width": 320,
+  "height": 220,
+  "line_thickness": 3,
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "TFEE",
+      "rect": [
+        0.05,
+        0.36,
+        0.21,
+        0.5
+      ]
+    },
+    {
+      "id": "N2",
+      "label": "受体",
+      "rect": [
+        0.05,
+        0.68,
+        0.21,
+        0.82
+      ]
+    },
+    {
+      "id": "N3",
+      "label": "通路A",
+      "rect": [
+        0.34,
+        0.36,
+        0.52,
+        0.5
+      ]
+    },
+    {
+      "id": "N4",
+      "label": "通路B",
+      "rect": [
+        0.34,
+        0.68,
+        0.52,
+        0.82
+      ]
+    },
+    {
+      "id": "N5",
+      "label": "结局",
+      "rect": [
+        0.68,
+        0.5,
+        0.84,
+        0.64
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "drawn_from": "N1",
+      "drawn_to": "N3",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E2",
+      "drawn_from": "N2",
+      "drawn_to": "N3",
+      "arrowhead_at": "from"
+    },
+    {
+      "id": "E3",
+      "drawn_from": "N3",
+      "drawn_to": "N5",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E4",
+      "drawn_from": "N4",
+      "drawn_to": "N5",
+      "arrowhead_at": "both"
+    },
+    {
+      "id": "E5",
+      "drawn_from": "N1",
+      "drawn_to": "N5",
+      "arrowhead_at": "unknown"
+    },
+    {
+      "id": "X1",
+      "drawn_from": "N1",
+      "drawn_to": "N2",
+      "arrowhead_at": "to"
+    }
+  ]
+}

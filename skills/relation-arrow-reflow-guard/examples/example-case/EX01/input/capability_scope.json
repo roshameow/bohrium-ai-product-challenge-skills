@@ -1,0 +1,26 @@
+{
+  "case_id": "EX01",
+  "allowed_modifications": [
+    "arrow_direction",
+    "arrow_endpoint",
+    "edge_add_remove_declared"
+  ],
+  "forbidden_modifications": [
+    "drop_node",
+    "drop_label",
+    "drop_relation",
+    "invent_node",
+    "invent_relation",
+    "change_meaning"
+  ],
+  "preserve": [
+    "all_nodes",
+    "all_labels",
+    "all_relations",
+    "meanings"
+  ],
+  "target_layout": {
+    "orientation": "landscape",
+    "reading_order": "left_to_right"
+  }
+}

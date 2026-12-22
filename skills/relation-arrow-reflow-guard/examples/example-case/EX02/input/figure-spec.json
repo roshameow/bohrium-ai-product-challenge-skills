@@ -1,0 +1,111 @@
+{
+  "width": 340,
+  "height": 230,
+  "line_thickness": 3,
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "配体",
+      "rect": [
+        0.04,
+        0.4,
+        0.17,
+        0.52
+      ]
+    },
+    {
+      "id": "N2",
+      "label": "受体",
+      "rect": [
+        0.24,
+        0.4,
+        0.38,
+        0.52
+      ]
+    },
+    {
+      "id": "N3",
+      "label": "激酶A",
+      "rect": [
+        0.46,
+        0.18,
+        0.6,
+        0.3
+      ]
+    },
+    {
+      "id": "N4",
+      "label": "激酶B",
+      "rect": [
+        0.46,
+        0.62,
+        0.6,
+        0.74
+      ]
+    },
+    {
+      "id": "N5",
+      "label": "转录因子",
+      "rect": [
+        0.68,
+        0.4,
+        0.84,
+        0.52
+      ]
+    },
+    {
+      "id": "N6",
+      "label": "靶基因",
+      "rect": [
+        0.86,
+        0.62,
+        0.98,
+        0.74
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "drawn_from": "N1",
+      "drawn_to": "N2",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E2",
+      "drawn_from": "N2",
+      "drawn_to": "N3",
+      "arrowhead_at": "from"
+    },
+    {
+      "id": "E3",
+      "drawn_from": "N2",
+      "drawn_to": "N4",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E4",
+      "drawn_from": "N3",
+      "drawn_to": "N6",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E5",
+      "drawn_from": "N4",
+      "drawn_to": "N5",
+      "arrowhead_at": "both"
+    },
+    {
+      "id": "E6",
+      "drawn_from": "N5",
+      "drawn_to": "N6",
+      "arrowhead_at": "to"
+    },
+    {
+      "id": "E7",
+      "drawn_from": "N1",
+      "drawn_to": "N6",
+      "arrowhead_at": "both"
+    }
+  ]
+}

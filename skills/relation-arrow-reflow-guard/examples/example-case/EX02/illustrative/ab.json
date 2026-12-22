@@ -1,0 +1,46 @@
+{
+  "arm_a_without_skill": {
+    "basis": {
+      "edges_ok_in_original": 4,
+      "edges_total": 7,
+      "orientation_matches_target": false,
+      "source": "plan.observations (measured on the original synthetic figure)"
+    },
+    "components": {
+      "arrow_direction": 0.571429,
+      "clarity_layout": 0.0,
+      "content_completeness": 1.0,
+      "delivery": 0.0
+    },
+    "score": 47.143
+  },
+  "arm_b_with_skill": {
+    "basis": {
+      "contract_coverage": 1.0,
+      "figure_readable": true,
+      "label_coverage": 1.0,
+      "node_coverage": 1.0,
+      "orientation_ok": true,
+      "overlap_count": 0,
+      "source": "verification.json (measured on produced figure + readback)"
+    },
+    "components": {
+      "arrow_direction": 1.0,
+      "clarity_layout": 1.0,
+      "content_completeness": 1.0,
+      "delivery": 1.0
+    },
+    "score": 100.0
+  },
+  "delta": 52.857,
+  "illustrative": true,
+  "input": "EX02 (author-synthetic example)",
+  "note_zh": "示意 A/B：同一 EX02 输入，按 resources/relation-policy.json -> ab_rubric 的公开权重计算；不是官方分数，不是基准测试；arm A 为未使用 Skill 的脚本化基线（原图保持不变、不交付契约），arm B 来自实测 verification.json。",
+  "schema": "relation-arrow-illustrative-ab/v1",
+  "weights": {
+    "arrow_direction": 30,
+    "clarity_layout": 25,
+    "content_completeness": 30,
+    "delivery": 15
+  }
+}

@@ -1,0 +1,443 @@
+{
+  "schema_version": "relation-arrow-reflow-policy/v1",
+  "single_source_of_constants": true,
+  "skill_name": "relation-arrow-reflow-guard",
+  "topic_id": "G02",
+  "statement_title_zh": "科研绘图｜关系图的箭头校正与版面重排",
+  "note_zh": "本文件是本包唯一的常量源：所有被执行的阈值、状态取值、严重度矩阵与预算都在这里；SKILL.md 的「公开常量总表」与 scripts/precheck.py 的镜像表必须与它一致，漂移即故障。",
+  "runtime": {
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "input_case": "/input/case.json",
+    "input_task": "/input/task.md",
+    "work_dir": "/app/work",
+    "output_dir": "/app/output",
+    "mounted_skill_dir": "/skills/weekly-skill",
+    "submission_entry": "/app/submission/SKILL.md",
+    "determinism_required": true
+  },
+  "package_limits": {
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256"
+    ],
+    "symlinks_allowed": false,
+    "binary_in_package_allowed": false
+  },
+  "resource_guard": {
+    "input_multiple": 3,
+    "max_total_seconds": 60,
+    "max_single_seconds": 10,
+    "max_child_rss_mib": 512
+  },
+  "limits": {
+    "channel_abs_tolerance": 8,
+    "changed_frac_min": 0.002,
+    "ink_threshold": 245,
+    "ink_coverage_min": 0.002,
+    "ink_coverage_max": 0.95,
+    "min_orientation_aspect": 1.05,
+    "orientation_tolerance_px": 0,
+    "node_coverage_min": 1.0,
+    "label_coverage_min": 1.0,
+    "edge_direction_match_min": 1.0,
+    "endpoint_match_min": 1.0,
+    "prompt_coverage_min": 1.0,
+    "edge_observation_coverage_min": 1.0,
+    "coverage_min": 1.0,
+    "extra_edge_max": 0,
+    "overlap_max": 0,
+    "layout_margin": 0.06,
+    "layout_node_min_w": 0.16,
+    "layout_node_min_h": 0.075,
+    "layout_node_max_w": 0.36,
+    "layout_char_w_cjk": 0.017,
+    "layout_char_w_ascii": 0.0095,
+    "layout_label_pad_w": 0.035,
+    "layout_node_fill_max": 0.86,
+    "layout_max_passes": 6,
+    "layout_min_box_scale": 0.55,
+    "layout_overlap_tolerance_frac": 0.0,
+    "region_coord_min": 0.0,
+    "region_coord_max": 1.0,
+    "compare_gap_px": 6
+  },
+  "limits_extra": {
+    "case_id_required": true,
+    "input_hash_required": true,
+    "relations_required": true,
+    "abstain_required": true,
+    "extra_edge_handling_required": true,
+    "orientation_required": true,
+    "figure_required": true,
+    "changes_required": true,
+    "status_evidence_alignment": true,
+    "no_fabricated_objects": true,
+    "no_delete_to_make_space": true,
+    "readback_basis_required": true
+  },
+  "output_contract": {
+    "status_values": [
+      "answered",
+      "partial",
+      "input_error"
+    ],
+    "verdict_values": [
+      "clean",
+      "review"
+    ],
+    "default_fields": [
+      {
+        "name": "figure",
+        "type": "path",
+        "value": "figure.png"
+      },
+      {
+        "name": "changes",
+        "type": "path",
+        "value": "changes.md"
+      }
+    ],
+    "required_meta": [
+      "case_id"
+    ],
+    "extra_top_level": [
+      "status",
+      "result",
+      "changes",
+      "contract_conformance",
+      "corrections",
+      "observations",
+      "measurements",
+      "findings",
+      "uncertainties",
+      "abstentions",
+      "notes"
+    ]
+  },
+  "edge_directions": [
+    "directed",
+    "both",
+    "none"
+  ],
+  "arrowhead_positions": [
+    "to",
+    "from",
+    "both",
+    "none",
+    "unknown"
+  ],
+  "direction_outcomes": [
+    "ok",
+    "reversed",
+    "arrowhead_mismatch",
+    "endpoint_wrong",
+    "missing_edge",
+    "extra_edge",
+    "direction_unknown",
+    "observation_missing"
+  ],
+  "orientations": [
+    "portrait",
+    "landscape"
+  ],
+  "layout_axes": [
+    "top_to_bottom",
+    "left_to_right"
+  ],
+  "finding_types": [
+    "conflict",
+    "missing_element",
+    "unsupported_claim",
+    "inconsistency",
+    "advisory"
+  ],
+  "severity_levels": [
+    {
+      "id": "S1",
+      "label_zh": "致命",
+      "weight": 8,
+      "meaning_zh": "关系方向/端点不成立、内容丢失或成品不可读，任务结论不成立"
+    },
+    {
+      "id": "S2",
+      "label_zh": "重大",
+      "weight": 4,
+      "meaning_zh": "影响可复核性、版面要求或交付契约"
+    },
+    {
+      "id": "S3",
+      "label_zh": "一般",
+      "weight": 2,
+      "meaning_zh": "局部不一致或完整性瑕疵"
+    },
+    {
+      "id": "S4",
+      "label_zh": "建议",
+      "weight": 1,
+      "meaning_zh": "记录/精度层面的改进提示"
+    }
+  ],
+  "severity_matrix": {
+    "conflict": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "missing_element": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "inconsistency": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "advisory": {
+      "critical": "S4",
+      "standard": "S4"
+    }
+  },
+  "criticality_definition_zh": "若该检查不成立就会动摇「箭头连接与方向是否正确 / 节点标签内容是否完整 / 版面是否符合要求且清楚」这三件中的任何一件，则为 critical；否则为 standard。",
+  "consistency_check_count": 18,
+  "consistency_checks": [
+    {
+      "id": "V01",
+      "name": "case.json 可解析且含 case_id",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "case_id_required"
+    },
+    {
+      "id": "V02",
+      "name": "输入材料清单与 sha256 可核对",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "limit_key": "input_hash_required"
+    },
+    {
+      "id": "V03",
+      "name": "relations.json 可规范化为节点与关系清单且非空",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "relations_required"
+    },
+    {
+      "id": "V04",
+      "name": "每个声明关系都有观察记录（无遗漏证据）",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "edge_observation_coverage_min"
+    },
+    {
+      "id": "V05",
+      "name": "每条需修正的连线都在提示词中生成明确修正指令",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "prompt_coverage_min"
+    },
+    {
+      "id": "V06",
+      "name": "方向不可判定时诚实弃权而非猜测",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "limit_key": "abstain_required"
+    },
+    {
+      "id": "V07",
+      "name": "观察到的多余连线被标出并安排移除",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit_key": "extra_edge_handling_required"
+    },
+    {
+      "id": "V08",
+      "name": "版面规划节点框与标签框无重叠",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit_key": "overlap_max"
+    },
+    {
+      "id": "V09",
+      "name": "版面规划采用目标朝向与阅读顺序",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit_key": "orientation_required"
+    },
+    {
+      "id": "V10",
+      "name": "图稿存在且为可读栅格、非空白",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "ink_coverage_min"
+    },
+    {
+      "id": "V11",
+      "name": "图稿相对原图确有变化（尺寸或像素）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "limit_key": "changed_frac_min"
+    },
+    {
+      "id": "V12",
+      "name": "成品朝向符合目标版面要求",
+      "criticality": "critical",
+      "finding_type": "conflict",
+      "limit_key": "min_orientation_aspect"
+    },
+    {
+      "id": "V13",
+      "name": "成品节点与标签完整保留",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "node_coverage_min"
+    },
+    {
+      "id": "V14",
+      "name": "成品连线方向与输入语义一致",
+      "criticality": "critical",
+      "finding_type": "conflict",
+      "limit_key": "edge_direction_match_min"
+    },
+    {
+      "id": "V15",
+      "name": "成品无多余或捏造连线",
+      "criticality": "critical",
+      "finding_type": "conflict",
+      "limit_key": "extra_edge_max"
+    },
+    {
+      "id": "V16",
+      "name": "成品读回无节点/标签重叠遮挡",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit_key": "overlap_max"
+    },
+    {
+      "id": "V17",
+      "name": "output_contract 字段完整且指向真实产物",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit_key": "coverage_min"
+    },
+    {
+      "id": "V18",
+      "name": "status 与实际证据一致，不把未验证写成已验证",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "limit_key": "status_evidence_alignment"
+    }
+  ],
+  "rule_count": 18,
+  "rules": [
+    {
+      "id": "A01",
+      "text_zh": "先落盘：先用真实输入产出带准确 case_id 与契约字段的诚实产物，再迭代改进；产物必须实际写出。"
+    },
+    {
+      "id": "A02",
+      "text_zh": "关系清单是唯一事实来源：节点、连线、端点、箭头方向与含义全部来自 relations.json，不从图中臆测科学关系。"
+    },
+    {
+      "id": "A03",
+      "text_zh": "先观察再修正：对原图的每条声明关系写一条观察记录（含 drawn_from/drawn_to/arrowhead_at/basis），没有观察就记 observation_missing。"
+    },
+    {
+      "id": "A04",
+      "text_zh": "方向语义：directed 要求箭头在 target 端；both 要求两端箭头；none 要求无箭头；不一致分别归 reversed/arrowhead_mismatch/endpoint_wrong。"
+    },
+    {
+      "id": "A05",
+      "text_zh": "不猜测：箭头的方向在输入材料与图中无法判定时，写 direction_unknown 并保留原方向，在 changes.md 中如实声明弃权。"
+    },
+    {
+      "id": "A06",
+      "text_zh": "不删内容腾空间：重排不得删除或合并任何节点、标签或声明关系；多余连线只按 observation 中明确的 extra_edge 移除。"
+    },
+    {
+      "id": "A07",
+      "text_zh": "版面确定性：按关系做最长路径分层，层内按前驱重心与 id 排序，节点框尺寸由标签长度估算，重叠时按公开迭代规则缩小直到无重叠。"
+    },
+    {
+      "id": "A08",
+      "text_zh": "朝向：横版 landscape 要求 w/h ≥ min_orientation_aspect；竖版 portrait 要求 h/w ≥ min_orientation_aspect；规划与成品都要核对。"
+    },
+    {
+      "id": "A09",
+      "text_zh": "提示词必须可执行：每个 non-ok 修正与每条关系都在 prompt.md 中出现，含端点 id、箭头方向、含义与保留清单。"
+    },
+    {
+      "id": "A10",
+      "text_zh": "像素实测：成品尺寸、朝向、空白度、与差异均由字节解码实测，不用意图代替数字。"
+    },
+    {
+      "id": "A11",
+      "text_zh": "成品读回：readback.json 必须由 observing Agent 对实际成品图给出，节点/标签/连线方向/重叠逐项记录并带 basis。"
+    },
+    {
+      "id": "A12",
+      "text_zh": "对齐案例自己的 output_contract，而不是本包默认字段；字段无法映射时列为缺口并降级 partial。"
+    },
+    {
+      "id": "A13",
+      "text_zh": "读数口径公开：每条 finding 都带 {field, offending_value, limit, severity}，第二位复核者可复现。"
+    },
+    {
+      "id": "A14",
+      "text_zh": "同一输入重复运行必须逐字节一致；排序、哈希、浮点格式化都必须确定。"
+    },
+    {
+      "id": "A15",
+      "text_zh": "未提供的素材不构造：缺口写入 uncertainties 与 abstentions，不用猜测填补。"
+    },
+    {
+      "id": "A16",
+      "text_zh": "预算意识：先落盘、再清点、再迭代，迭代次数受 64 请求 / 900 秒 / 16384 tokens 约束。"
+    },
+    {
+      "id": "A17",
+      "text_zh": "顾问层：所有入口恒 exit 0；没有 strict，没有任何能拒绝合法输入的阈值；FAIL 只是诊断。"
+    },
+    {
+      "id": "A18",
+      "text_zh": "抗噪：压缩/抗锯齿会带来少量通道差，像素差异判定使用公开容差 channel_abs_tolerance。"
+    }
+  ],
+  "ab_rubric": {
+    "max_total": 100,
+    "weights": {
+      "arrow_direction": 30,
+      "clarity_layout": 25,
+      "content_completeness": 30,
+      "delivery": 15
+    },
+    "source_zh": "口径对齐题面四个评分维度（连线和箭头方向是否正确 / 节点标签连线是否清楚无遮挡 / 内容是否完整、版面是否符合要求 / 修改后的图稿是否可直接使用），本包只在示意 A/B 里使用这些权重。"
+  },
+  "verdict_definition_zh": {
+    "clean": "输入诊断、提示词、成品读回与交付契约全部有实测证据支撑。",
+    "review": "存在待复核项或未验证项；这是复查提示，不是拒答。"
+  },
+  "status_definition_zh": {
+    "answered": "图稿可读且朝向达标，读回证明节点/标签/关系方向全部一致且无多余连线，契约字段齐全。",
+    "partial": "产物已产出但存在方向弃权、证据缺口、读回缺失或不达标项；保留证据与人工接管位置。",
+    "input_error": "case.json 缺失/不可解析，或图稿/关键输入不可读；仍产出契约形态的诚实记录。"
+  },
+  "notes_prompt": {
+    "prompt_language": "zh-CN first, english keywords appended",
+    "hard_instructions": [
+      "只按 relations.json 的节点与关系重绘：节点 id、标签文本、关系 id、含义、端点与箭头方向必须一致",
+      "箭头方向：directed 箭头在 target 端；both 两端都有箭头；none 无箭头",
+      "不得删除、合并、改名任何节点、标签或声明的关系来腾出空间",
+      "版面朝向遵循目标朝向，节点与标签互不遮挡，连线不穿过节点框",
+      "方向被标为 unknown 的连线保持原图方向，不要猜测，在说明中注明",
+      "输出真实可读的 PNG 图稿，不要占据位图之外的格式"
+    ]
+  }
+}

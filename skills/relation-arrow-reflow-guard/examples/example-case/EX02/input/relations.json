@@ -1,0 +1,80 @@
+{
+  "diagram_id": "EX02",
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "配体"
+    },
+    {
+      "id": "N2",
+      "label": "受体"
+    },
+    {
+      "id": "N3",
+      "label": "激酶A"
+    },
+    {
+      "id": "N4",
+      "label": "激酶B"
+    },
+    {
+      "id": "N5",
+      "label": "转录因子"
+    },
+    {
+      "id": "N6",
+      "label": "靶基因"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "source": "N1",
+      "target": "N2",
+      "direction": "directed",
+      "meaning": "结合"
+    },
+    {
+      "id": "E2",
+      "source": "N2",
+      "target": "N3",
+      "direction": "directed",
+      "meaning": "磷酸化"
+    },
+    {
+      "id": "E3",
+      "source": "N2",
+      "target": "N4",
+      "direction": "directed",
+      "meaning": "招募"
+    },
+    {
+      "id": "E4",
+      "source": "N3",
+      "target": "N5",
+      "direction": "directed",
+      "meaning": "激活"
+    },
+    {
+      "id": "E5",
+      "source": "N4",
+      "target": "N5",
+      "direction": "directed",
+      "meaning": "抑制"
+    },
+    {
+      "id": "E6",
+      "source": "N5",
+      "target": "N6",
+      "direction": "directed",
+      "meaning": "启动转录"
+    },
+    {
+      "id": "E7",
+      "source": "N1",
+      "target": "N6",
+      "direction": "both",
+      "meaning": "反馈"
+    }
+  ]
+}

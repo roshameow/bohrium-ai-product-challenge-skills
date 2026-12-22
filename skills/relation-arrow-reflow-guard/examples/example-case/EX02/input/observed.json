@@ -1,0 +1,55 @@
+{
+  "case_id": "EX02",
+  "basis": "Agent 目视检查原图（synthetic 渲染自 figure-spec.json），逐条记录端点与箭头",
+  "observations": [
+    {
+      "edge_id": "E1",
+      "drawn_from": "N1",
+      "drawn_to": "N2",
+      "arrowhead_at": "to",
+      "basis": "箭头在 N2 端"
+    },
+    {
+      "edge_id": "E2",
+      "drawn_from": "N2",
+      "drawn_to": "N3",
+      "arrowhead_at": "from",
+      "basis": "箭头指向 N2，与声明 N2→N3 相反"
+    },
+    {
+      "edge_id": "E3",
+      "drawn_from": "N2",
+      "drawn_to": "N4",
+      "arrowhead_at": "to",
+      "basis": "箭头在 N4 端"
+    },
+    {
+      "edge_id": "E4",
+      "drawn_from": "N3",
+      "drawn_to": "N6",
+      "arrowhead_at": "to",
+      "basis": "连线连到 N6，而声明端点是 N5"
+    },
+    {
+      "edge_id": "E5",
+      "drawn_from": "N4",
+      "drawn_to": "N5",
+      "arrowhead_at": "both",
+      "basis": "两端都有箭头，而声明为单向"
+    },
+    {
+      "edge_id": "E6",
+      "drawn_from": "N5",
+      "drawn_to": "N6",
+      "arrowhead_at": "to",
+      "basis": "箭头在 N6 端"
+    },
+    {
+      "edge_id": "E7",
+      "drawn_from": "N1",
+      "drawn_to": "N6",
+      "arrowhead_at": "both",
+      "basis": "两端箭头，与声明双向一致"
+    }
+  ]
+}

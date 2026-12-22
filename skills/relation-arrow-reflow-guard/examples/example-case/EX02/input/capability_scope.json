@@ -1,0 +1,26 @@
+{
+  "case_id": "EX02",
+  "allowed_modifications": [
+    "arrow_direction",
+    "arrow_endpoint",
+    "layout_reflow"
+  ],
+  "forbidden_modifications": [
+    "drop_node",
+    "drop_label",
+    "drop_relation",
+    "invent_node",
+    "invent_relation",
+    "change_meaning"
+  ],
+  "preserve": [
+    "all_nodes",
+    "all_labels",
+    "all_relations",
+    "meanings"
+  ],
+  "target_layout": {
+    "orientation": "portrait",
+    "reading_order": "top_to_bottom"
+  }
+}

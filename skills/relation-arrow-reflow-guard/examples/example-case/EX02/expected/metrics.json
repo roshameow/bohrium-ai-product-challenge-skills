@@ -1,0 +1,54 @@
+{
+  "case_id": "EX02",
+  "checks_passed": 18,
+  "checks_total": 18,
+  "contract": {
+    "coverage": 1.0,
+    "missing": [],
+    "required": [
+      "figure",
+      "changes"
+    ]
+  },
+  "diff": {
+    "applicable": false,
+    "changed_frac": null,
+    "changed_pixels": null,
+    "figure_dimensions": [
+      240,
+      360
+    ],
+    "original_dimensions": [
+      340,
+      230
+    ]
+  },
+  "figure": {
+    "aspect_h_over_w": 1.5,
+    "height": 360,
+    "ink_coverage": 0.088634,
+    "readable": true,
+    "width": 240
+  },
+  "findings": [],
+  "plan_metrics": {
+    "abstention_count": 0,
+    "correction_count": 3,
+    "edge_count": 7,
+    "extra_edge_count": 0,
+    "observation_coverage_ratio": 1.0,
+    "observed_edge_count": 7,
+    "prompt_coverage_ratio": 1.0
+  },
+  "readback": {
+    "edge_match_ratio": 1.0,
+    "extra_edge_count": 0,
+    "label_coverage": 1.0,
+    "node_coverage": 1.0,
+    "overlap_count": 0,
+    "present": true
+  },
+  "status": "answered",
+  "target_orientation": "portrait",
+  "verdict": "clean"
+}

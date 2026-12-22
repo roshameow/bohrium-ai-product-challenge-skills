@@ -1,0 +1,69 @@
+{
+  "diagram_id": "EX01",
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "TFEE"
+    },
+    {
+      "id": "N2",
+      "label": "受体"
+    },
+    {
+      "id": "N3",
+      "label": "通路A"
+    },
+    {
+      "id": "N4",
+      "label": "通路B"
+    },
+    {
+      "id": "N5",
+      "label": "结局"
+    }
+  ],
+  "edges": [
+    {
+      "id": "E1",
+      "source": "N1",
+      "target": "N3",
+      "direction": "directed",
+      "meaning": "激活"
+    },
+    {
+      "id": "E2",
+      "source": "N2",
+      "target": "N3",
+      "direction": "directed",
+      "meaning": "激活"
+    },
+    {
+      "id": "E3",
+      "source": "N3",
+      "target": "N4",
+      "direction": "directed",
+      "meaning": "促进"
+    },
+    {
+      "id": "E4",
+      "source": "N4",
+      "target": "N5",
+      "direction": "directed",
+      "meaning": "导致"
+    },
+    {
+      "id": "E5",
+      "source": "N1",
+      "target": "N5",
+      "direction": "directed",
+      "meaning": "抑制"
+    },
+    {
+      "id": "E6",
+      "source": "N2",
+      "target": "N4",
+      "direction": "directed",
+      "meaning": "调控"
+    }
+  ]
+}
