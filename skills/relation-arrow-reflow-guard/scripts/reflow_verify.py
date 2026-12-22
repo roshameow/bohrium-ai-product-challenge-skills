@@ -454,13 +454,35 @@ def main(argv=None) -> int:
         figure_name = figure_path.name
         # this invocation WRITES --changes itself, so a contract field that maps to
         # the changes file counts as produced (the figure must already exist).
-        def field_present(value: str) -> bool:
-            if not value:
+        # A path field WITHOUT an explicit `value` falls back on its NAME with the
+        # same mapping `relation_guard finalize` uses (and that OUTPUT_CONTRACT.md
+        # §3 / SKILL.md already publish): figure*/image* -> figure.png,
+        # change*/record*/log*/notes* -> changes.md. Without this the two halves of
+        # the same run disagree on V17 whenever a case names its fields instead of
+        # spelling a filename.
+        contract_defaults = {"figure": "figure.png", "changes": "changes.md",
+                             "comparison": "before_after.png",
+                             "before_after": "before_after.png",
+                             "change_log": "changes.md", "records": "changes.md",
+                             "notes": "changes.md", "image": "figure.png"}
+
+        def field_path(name: str, value: str) -> str:
+            if value:
+                return str(value)
+            low = str(name or "").lower()
+            for key, fallback in contract_defaults.items():
+                if key in low:
+                    return fallback
+            return ""
+
+        def field_present(name: str, value: str) -> bool:
+            target_name = field_path(name, value)
+            if not target_name:
                 return False
-            target = out_dir / str(value)
-            if str(target) == str(changes_path) or str(value) == changes_name:
+            target = out_dir / target_name
+            if str(target) == str(changes_path) or target_name == changes_name:
                 return True
-            if str(target) == str(figure_path) or str(value) == figure_name:
+            if str(target) == str(figure_path) or target_name == figure_name:
                 return figure_path.exists()
             return target.exists()
 
@@ -470,7 +492,7 @@ def main(argv=None) -> int:
                 if spec2.get("required", True):
                     required_fields.append(name)
                 value = spec2.get("value") or ""
-                if not field_present(value):
+                if not field_present(name, value):
                     missing_fields.append(name)
         else:
             required_fields = ["figure", "changes"]

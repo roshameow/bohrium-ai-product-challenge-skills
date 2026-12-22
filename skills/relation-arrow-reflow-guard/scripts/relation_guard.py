@@ -12,6 +12,9 @@ Subcommands
              endpoint_wrong/missing_edge/extra_edge/direction_unknown/
              observation_missing), build the layout plan and prompt.md
   finalize   adapt the case's own output_contract and write result.json
+  render     rasterise the deterministic figure plate: every declared node and
+             label, every declared relation with its arrowhead (or an honest
+             plain connector for an abstained direction), into figure.png
   check      read the result.json back and verify contract + evidence wiring
 
 Single source of constants: resources/relation-policy.json.
@@ -31,6 +34,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import layout_engine  # noqa: E402
+import pngkit  # noqa: E402
 
 PKG_ROOT = HERE.parent
 POLICY_PATH = PKG_ROOT / "resources" / "relation-policy.json"
@@ -697,6 +701,450 @@ def cmd_check(args) -> dict:
     return payload
 
 
+# --------------------------------------------------------------------- render
+# Deterministic figure plate (pure standard library PNG; optional PIL text).
+#
+# What it produces is derived ONLY from plan.json (the single source of truth
+# for nodes / labels / relations / corrections):
+#   outcome == ok                 -> endpoints + arrowhead as observed (== declared)
+#   reversed / arrowhead_mismatch -> declared arrowhead on the declared endpoints
+#   endpoint_wrong                -> declared endpoints + declared arrowhead
+#   missing_edge                  -> the declared relation is drawn
+#   extra_edge                    -> NOT drawn (the correction removes it)
+#   direction_unknown / observation_missing
+#                                 -> ABSTAIN: plain connector, NO arrowhead is
+#                                    invented (the direction stays undetermined)
+# Nothing is guessed, nothing is deleted: every declared node and label is
+# rasterised, every declared relation is present in the produced figure.
+FONT57_ASCII = (
+    "00000000002f000000000300030000543e553e15246f1a00000a2b3624001c1719110007000000003e41000000413e000000"
+    "0a070a000004041f040406010000000101010000010000000040300e01001e211e000020213f2020322d2200002229160000"
+    "0c2a3f280017251900003e2519000003390700001a251a000026291f00000900000000080500000004040a11000505050000"
+    "110a04040002290600003e41495e00302d0b2c30213f25251a1f21230000213f21211e213f252133213f2501031f21390800"
+    "213f25043f213f21000018211f0100213f0c3b21213f2120303f2708273f213f26193f1e21211e00213f2909061e21615e00"
+    "213f29093633253b000003213f2103011f20211f031d2039071f211c211f21330c3321032538250333292533007f41000000"
+    "0106384000417f0000000403040000010101010101020000000c0d0f0800213f2424180f090900001824253f00070b0b0000"
+    "243e2500000629291f00213f240438243d20000004057c0000213f083c24213f200000080f010e01090f01010e0609090600"
+    "213f2909060609293f00090f0901000a0b050000020f121208010708090f01030c0c03070906090709060609000127380701"
+    "0b0d0b0d00083e4100007f00000000413e0800000201020100"
+)
+RENDER_PALETTE = [(232, 240, 254), (252, 232, 230), (232, 245, 233),
+                  (255, 248, 225), (243, 229, 245), (224, 242, 241)]
+RENDER_TEXT_RGB = (26, 32, 44)
+RENDER_EDGE_RGB = (60, 60, 70)
+PIL_FONT_CANDIDATES = (
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJKsc-Regular.otf",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/arphic/uming.ttc",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+    "/System/Library/Fonts/Supplemental/Songti.ttc",
+    "/System/Library/Fonts/STHeiti Light.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+    "C:/Windows/Fonts/msyh.ttc",
+    "C:/Windows/Fonts/simsun.ttc",
+)
+
+
+def _render_limits(policy) -> dict:
+    lim = policy.get("limits", {}) if isinstance(policy, dict) else {}
+    out = {"portrait_w": int(lim.get("render_canvas_portrait_w", 600)),
+           "portrait_h": int(lim.get("render_canvas_portrait_h", 900)),
+           "landscape_w": int(lim.get("render_canvas_landscape_w", 900)),
+           "landscape_h": int(lim.get("render_canvas_landscape_h", 600)),
+           "line": int(lim.get("render_line_thickness", 3)),
+           "head": int(lim.get("render_arrowhead_size", 11)),
+           "outline": int(lim.get("render_box_outline", 2)),
+           "gutter": float(lim.get("render_gutter_frac", 0.035)),
+           "lane": float(lim.get("render_gutter_lane", 0.022)),
+           "font": int(lim.get("render_font_scale", 3))}
+    return out
+
+
+def _glyph_cols(ch):
+    idx = ord(ch) - 32
+    if idx < 0 or idx > 94:
+        return None
+    blob = FONT57_ASCII[10 * idx: 10 * idx + 10]
+    if len(blob) < 10:
+        return None
+    return [int(blob[2 * k: 2 * k + 2], 16) for k in range(5)]
+
+
+def _ascii_layout(text, scale):
+    """5x7 bitmap layout for `text`: (width_px, height_px, rects, missing_chars)."""
+    chars = []
+    missing = []
+    for ch in str(text):
+        g = _glyph_cols(ch)
+        if g is None:
+            g = _glyph_cols(ch.upper())
+        if g is None:
+            missing.append(ch)
+        chars.append(g)
+    rects = []
+    for ci, g in enumerate(chars):
+        if g is None:
+            continue
+        for cx in range(5):
+            col = g[cx]
+            if not col:
+                continue
+            for cy in range(7):
+                if (col >> cy) & 1:
+                    x0 = (ci * 6 + cx) * scale
+                    y0 = cy * scale
+                    rects.append((x0, y0, x0 + scale, y0 + scale))
+    return len(chars) * 6 * scale, 7 * scale, rects, missing
+
+
+def _fill_px(pix, width, height, x0, y0, x1, y1, rgb):
+    rect = (max(0, int(x0)), max(0, int(y0)),
+            min(width, int(x1)), min(height, int(y1)))
+    if rect[2] > rect[0] and rect[3] > rect[1]:
+        pngkit.blend_fill_rect(pix, width, height, rect, rgb, 1.0)
+
+
+def _draw_text_ascii(pix, width, height, text, cx, cy, max_w, max_h, base_scale):
+    scale = max(1, int(base_scale))
+    while scale > 1:
+        tw, th, _rects, _miss = _ascii_layout(text, scale)
+        if tw <= max_w and th <= max_h:
+            break
+        scale -= 1
+    tw, th, rects, missing = _ascii_layout(text, scale)
+    x0 = int(round(cx - tw / 2.0))
+    y0 = int(round(cy - th / 2.0))
+    for (gx0, gy0, gx1, gy1) in rects:
+        _fill_px(pix, width, height, x0 + gx0, y0 + gy0, x0 + gx1, y0 + gy1, RENDER_TEXT_RGB)
+    return {"engine": "stdlib-ascii-5x7", "scale": scale,
+            "text_px": [tw, th], "missing_glyphs": missing}
+
+
+def _pick_pil_font():
+    try:
+        import PIL.ImageFont as _if  # noqa: F401
+    except Exception:  # noqa: BLE001 - PIL is optional, stdlib path stays available
+        return None, None
+    for cand in PIL_FONT_CANDIDATES:
+        path = pathlib.Path(cand)
+        if not path.exists():
+            continue
+        try:
+            from PIL import ImageFont
+            ImageFont.truetype(str(path), 14)
+            return str(path), sha256_file(path)[:16]
+        except Exception:  # noqa: BLE001 - unreadable font: try the next candidate
+            continue
+    return None, None
+
+
+def _pil_fit_size(text, max_w, max_h, font_path, start=None):
+    """Largest point size (<= 30) at which `text` fits the label box."""
+    try:
+        from PIL import ImageFont
+    except Exception:  # noqa: BLE001
+        return None
+    size = int(start) if start else max(9, min(int(max_h * 0.60), 30))
+    while size >= 8:
+        try:
+            box = ImageFont.truetype(font_path, size).getbbox(text)
+        except Exception:  # noqa: BLE001
+            return None
+        if (box[2] - box[0]) <= max_w and (box[3] - box[1]) <= max_h:
+            return size
+        size -= 1
+    return None
+
+
+def _draw_text_pil(pix, width, height, text, cx, cy, max_w, max_h, font_path, size=None):
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:  # noqa: BLE001
+        return None
+    if not size:
+        size = _pil_fit_size(text, max_w, max_h, font_path)
+    if not size:
+        return None
+    box = (0, 0, 0, 0)
+    font = None
+    while size >= 8:
+        font = ImageFont.truetype(font_path, size)
+        box = font.getbbox(text)
+        if (box[2] - box[0]) <= max_w and (box[3] - box[1]) <= max_h:
+            break
+        size -= 1
+    if font is None:
+        return None
+    tw, th = box[2] - box[0], box[3] - box[1]
+    img = Image.frombytes("RGBA", (width, height), bytes(pix))
+    draw = ImageDraw.Draw(img)
+    draw.text((int(round(cx - tw / 2.0 - box[0])), int(round(cy - th / 2.0 - box[1]))),
+              str(text), fill=RENDER_TEXT_RGB + (255,), font=font)
+    pix[:] = img.tobytes()
+    return {"engine": "pil-truetype", "size": size, "text_px": [tw, th],
+            "missing_glyphs": []}
+
+
+def _rect_center(rect):
+    return ((rect[0] + rect[2]) / 2.0, (rect[1] + rect[3]) / 2.0)
+
+
+def _rect_exit(rect, toward):
+    """Point where the ray center(rect) -> toward leaves `rect` (pixel rect)."""
+    cx, cy = _rect_center(rect)
+    dx = float(toward[0]) - cx
+    dy = float(toward[1]) - cy
+    if dx == 0.0 and dy == 0.0:
+        return cx, cy
+    cands = []
+    if dx > 0:
+        cands.append((rect[2] - cx) / dx)
+    elif dx < 0:
+        cands.append((rect[0] - cx) / dx)
+    if dy > 0:
+        cands.append((rect[3] - cy) / dy)
+    elif dy < 0:
+        cands.append((rect[1] - cy) / dy)
+    positive = [t for t in cands if t > 0]
+    t = min(positive) if positive else 1.0
+    return cx + t * dx, cy + t * dy
+
+
+def _draw_thick_line(pix, width, height, p0, p1, rgb, thickness):
+    x0, y0 = p0
+    x1, y1 = p1
+    steps = max(1, int(max(abs(x1 - x0), abs(y1 - y0))))
+    r = max(0, int(thickness) // 2)
+    for k in range(steps + 1):
+        t = k / float(steps)
+        x = int(round(x0 + t * (x1 - x0)))
+        y = int(round(y0 + t * (y1 - y0)))
+        _fill_px(pix, width, height, x - r, y - r, x + r + 1, y + r + 1, rgb)
+
+
+def _draw_arrowhead(pix, width, height, tip, back_toward, rgb, size):
+    dx = float(back_toward[0]) - tip[0]
+    dy = float(back_toward[1]) - tip[1]
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    ux, uy = dx / n, dy / n
+    px, py = -uy, ux
+    half = size * 0.45
+    pts = [(tip[0], tip[1]),
+           (tip[0] + ux * size + px * half, tip[1] + uy * size + py * half),
+           (tip[0] + ux * size - px * half, tip[1] + uy * size - py * half)]
+    pngkit.blend_fill_poly(pix, width, height, pts, rgb, 1.0)
+
+
+def plan_render_edges(plan: dict) -> list:
+    """Per declared relation: where it is drawn and which arrowhead is honest.
+
+    Pure function of plan.json so the same input always gives the same plate.
+    """
+    out = []
+    for row in plan.get("observations", []) or []:
+        outcome = row.get("outcome")
+        if outcome in ("direction_unknown", "observation_missing"):
+            frm, to = row.get("observed_from"), row.get("observed_to")
+            if frm and to:
+                endpoints_source = "observed"
+            else:
+                frm, to = row.get("source"), row.get("target")
+                endpoints_source = "declared (observed endpoints unavailable)"
+            out.append({"edge_id": row.get("id"), "outcome": outcome,
+                        "drawn_from": frm, "drawn_to": to,
+                        "arrowhead_at": "none", "abstained": True,
+                        "endpoints_source": endpoints_source,
+                        "note": "abstain: connector only, no arrowhead invented"})
+            continue
+        out.append({"edge_id": row.get("id"), "outcome": outcome,
+                    "drawn_from": row.get("source"), "drawn_to": row.get("target"),
+                    "arrowhead_at": row.get("required_arrowhead") or "to",
+                    "abstained": False,
+                    "endpoints_source": "observed==declared" if outcome == "ok"
+                                        else "declared (correction)",
+                    "note": "correction applied" if outcome != "ok" else "unchanged"})
+    return out
+
+
+def render_figure(plan: dict, out_path, policy: dict, width=None, height=None,
+                  text_mode="auto") -> dict:
+    """Rasterise the deterministic figure plate described by `plan`."""
+    rl = _render_limits(policy)
+    orientation = plan.get("orientation") or "landscape"
+    if orientation == "portrait":
+        w = int(width or rl["portrait_w"])
+        h = int(height or rl["portrait_h"])
+    else:
+        w = int(width or rl["landscape_w"])
+        h = int(height or rl["landscape_h"])
+    w = max(160, min(4000, w))
+    h = max(160, min(4000, h))
+    pix = bytearray(w * h * 4)
+    white = bytes((255, 255, 255, 255))
+    for i in range(w * h):
+        pix[4 * i:4 * i + 4] = white
+
+    nodes = plan.get("layout", {}).get("nodes", []) or []
+    rects, labels, layers = {}, {}, {}
+    for n in nodes:
+        nid = n.get("id")
+        if nid is None or not n.get("rect"):
+            continue
+        rects[str(nid)] = pngkit.norm_to_px(n["rect"], w, h)
+        labels[str(nid)] = str(n.get("label", nid) or nid)
+        layers[str(nid)] = n.get("layer", 0)
+
+    edges = plan_render_edges(plan)
+    lane_count = {"left": 0, "right": 0}
+    drawn_edges = []
+    for e in edges:
+        a, b = e["drawn_from"], e["drawn_to"]
+        if a not in rects or b not in rects:
+            e = dict(e, drawn=False, not_drawn_reason="endpoint node not in the layout")
+            drawn_edges.append(e)
+            continue
+        ra, rb = rects[a], rects[b]
+        ca, cb = _rect_center(ra), _rect_center(rb)
+        span = abs(int(layers.get(a, 0) or 0) - int(layers.get(b, 0) or 0))
+        heads = []
+        if span <= 1:
+            pa = _rect_exit(ra, cb)
+            pb = _rect_exit(rb, ca)
+            _draw_thick_line(pix, w, h, pa, pb, RENDER_EDGE_RGB, rl["line"])
+            if e["arrowhead_at"] in ("to", "both"):
+                _draw_arrowhead(pix, w, h, pb, pa, RENDER_EDGE_RGB, rl["head"])
+                heads.append({"tip": [round(pb[0], 2), round(pb[1], 2)],
+                              "back": [round(pa[0], 2), round(pa[1], 2)]})
+            if e["arrowhead_at"] in ("from", "both"):
+                _draw_arrowhead(pix, w, h, pa, pb, RENDER_EDGE_RGB, rl["head"])
+                heads.append({"tip": [round(pa[0], 2), round(pa[1], 2)],
+                              "back": [round(pb[0], 2), round(pb[1], 2)]})
+            geom = {"polyline": [[round(pa[0], 2), round(pa[1], 2)],
+                                 [round(pb[0], 2), round(pb[1], 2)]],
+                    "arrowheads": heads}
+            e = dict(e, route="straight", drawn=True, geometry=geom)
+        else:
+            side = "left" if (ca[0] + cb[0]) / 2.0 <= w / 2.0 else "right"
+            lane = lane_count[side]
+            lane_count[side] += 1
+            off = (rl["gutter"] + lane * rl["lane"]) * w
+            gx = off if side == "left" else (w - off)
+            x_a = ra[0] if side == "left" else ra[2]
+            x_b = rb[0] if side == "left" else rb[2]
+            pa = (x_a, ca[1])
+            mid_a = (gx, ca[1])
+            mid_b = (gx, cb[1])
+            pb = (x_b, cb[1])
+            _draw_thick_line(pix, w, h, pa, mid_a, RENDER_EDGE_RGB, rl["line"])
+            _draw_thick_line(pix, w, h, mid_a, mid_b, RENDER_EDGE_RGB, rl["line"])
+            _draw_thick_line(pix, w, h, mid_b, pb, RENDER_EDGE_RGB, rl["line"])
+            toward = (gx, cb[1])
+            if e["arrowhead_at"] in ("to", "both"):
+                _draw_arrowhead(pix, w, h, pb, toward, RENDER_EDGE_RGB, rl["head"])
+                heads.append({"tip": [round(pb[0], 2), round(pb[1], 2)],
+                              "back": [round(toward[0], 2), round(toward[1], 2)]})
+            if e["arrowhead_at"] in ("from", "both"):
+                _draw_arrowhead(pix, w, h, pa, (gx, ca[1]), RENDER_EDGE_RGB, rl["head"])
+                heads.append({"tip": [round(pa[0], 2), round(pa[1], 2)],
+                              "back": [round(gx, 2), round(ca[1], 2)]})
+            geom = {"polyline": [[round(p[0], 2), round(p[1], 2)]
+                                 for p in (pa, mid_a, mid_b, pb)],
+                    "arrowheads": heads}
+            e = dict(e, route="side-gutter:%s" % side, drawn=True, geometry=geom)
+        drawn_edges.append(e)
+
+    font_path, font_sha = _pick_pil_font()
+    text_mode = (text_mode or "auto").lower()
+    # one shared point size so every label reads the same (fitted to the tightest box)
+    pil_size = None
+    if font_path and text_mode in ("auto", "pil") and rects:
+        fits = []
+        for nid in rects:
+            r = rects[nid]
+            fits.append(_pil_fit_size(labels[nid], max(8, int((r[2] - r[0]) - 8)),
+                                      max(8, int((r[3] - r[1]) - 6)), font_path))
+        fits = [f for f in fits if f]
+        pil_size = min(fits) if fits else None
+    node_rows = []
+    for idx, nid in enumerate(sorted(rects, key=lambda k: (labels.get(k, ""), k))):
+        r = rects[nid]
+        fill = RENDER_PALETTE[idx % len(RENDER_PALETTE)]
+        pngkit.blend_fill_rect(pix, w, h, r, fill, 1.0)
+        pngkit.draw_rect_outline(pix, w, h, r, tuple(int(c * 0.55) for c in fill),
+                                 rl["outline"])
+        cx, cy = _rect_center(r)
+        max_w = max(8, int((r[2] - r[0]) - 8))
+        max_h = max(8, int((r[3] - r[1]) - 6))
+        info = None
+        if text_mode in ("auto", "pil") and font_path:
+            info = _draw_text_pil(pix, w, h, labels[nid], cx, cy, max_w, max_h,
+                                  font_path, pil_size)
+        if info is None and text_mode in ("auto", "ascii"):
+            info = _draw_text_ascii(pix, w, h, labels[nid], cx, cy, max_w, max_h, rl["font"])
+        if info is None:
+            info = {"engine": "none", "text_px": [0, 0], "missing_glyphs": list(labels[nid])}
+        node_rows.append({"id": nid, "label": labels[nid],
+                          "rect_norm": [round(v, 6) for v in
+                                        (r[0] / float(w), r[1] / float(h),
+                                         r[2] / float(w), r[3] / float(h))],
+                          "rect_px": list(r), "label_raster": info})
+
+    out_path = pathlib.Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    nbytes = pngkit.write_png(out_path, w, h, pix)
+    abstained = [e for e in drawn_edges if e.get("abstained")]
+    extras = plan.get("extra_observed_edges", []) or []
+    engines = sorted({(n["label_raster"] or {}).get("engine", "none") for n in node_rows})
+    report = {
+        "schema": "relation-arrow-render/v1",
+        "advisory": True,
+        "is_readback": False,
+        "case_id": plan.get("case_id"),
+        "orientation": orientation,
+        "canvas": {"width": w, "height": h, "aspect_h_over_w": round(h / float(w), 6)},
+        "output": {"path": str(out_path), "bytes": nbytes,
+                   "sha256": sha256_file(out_path)},
+        "text": {"mode": text_mode, "engine_used": engines,
+                 "font": font_path, "font_sha16": font_sha,
+                 "missing_glyphs": sorted({str(c) for n in node_rows
+                                           for c in ((n["label_raster"] or {})
+                                                     .get("missing_glyphs") or [])})},
+        "nodes": node_rows,
+        "edges": drawn_edges,
+        "abstained": [{"edge_id": e["edge_id"], "outcome": e["outcome"],
+                       "reason": "direction undeterminable in the material",
+                       "rendered": "plain connector, no arrowhead invented"}
+                      for e in abstained],
+        "removed_extra_edges": [{"edge_id": x.get("edge_id") or
+                                 "%s->%s" % (x.get("from"), x.get("to"))} for x in extras],
+        "counts": {"nodes_drawn": len(node_rows),
+                   "edges_drawn": len([e for e in drawn_edges if e.get("drawn")]),
+                   "edges_declared": len(edges),
+                   "abstentions": len(abstained),
+                   "extra_edges_removed": len(extras)},
+        "note_zh": ("本底版只按 plan.json 确定性地渲染：全部声明节点/标签与关系都在图中；"
+                    "弃权的关系只画连线不画箭头（不猜测方向）；多余连线按修正移除。"
+                    "渲染报告不是读回，成品仍须用 readback.json + reflow_verify.py 实测。"),
+    }
+    return report
+
+
+def cmd_render(args) -> dict:
+    policy = load_policy(args.policy)
+    plan = read_json(args.plan, {}) or {}
+    report = render_figure(plan, args.out, policy, width=args.width, height=args.height,
+                           text_mode=args.text)
+    work = pathlib.Path(args.work) if args.work else pathlib.Path(args.out).resolve().parent
+    report_path = pathlib.Path(args.report) if args.report else (work / "render_report.json")
+    dump_json(report_path, report)
+    report["report_path"] = str(report_path)
+    return report
+
+
 def main(argv=None) -> int:
     policy = load_policy()
     ap = argparse.ArgumentParser(description="relation_guard (advisory, always exit 0)")
@@ -729,6 +1177,16 @@ def main(argv=None) -> int:
     p.add_argument("--work", default=None)
     p.add_argument("--out", default=None)
 
+    p = sub.add_parser("render")
+    p.add_argument("--plan", required=True)
+    p.add_argument("--out", required=True)
+    p.add_argument("--work", default=None)
+    p.add_argument("--report", default=None)
+    p.add_argument("--text", default="auto", choices=["auto", "pil", "ascii", "none"])
+    p.add_argument("--width", type=int, default=None)
+    p.add_argument("--height", type=int, default=None)
+    p.add_argument("--policy", default=None)
+
     args = ap.parse_args(argv)
     try:
         if args.cmd == "inventory":
@@ -737,6 +1195,8 @@ def main(argv=None) -> int:
             payload = cmd_plan(args)
         elif args.cmd == "finalize":
             payload = cmd_finalize(args)
+        elif args.cmd == "render":
+            payload = cmd_render(args)
         else:
             payload = cmd_check(args)
     except Exception as exc:  # noqa: BLE001 - advisory layer: record, never refuse
@@ -744,7 +1204,7 @@ def main(argv=None) -> int:
                    "error": "%s: %s" % (type(exc).__name__, exc),
                    "status": "partial",
                    "note_zh": "运行异常已如实记录；不拒绝、不崩溃。"}
-    if args.cmd in ("inventory", "plan", "finalize"):
+    if args.cmd in ("inventory", "plan", "finalize", "render"):
         print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))
     else:
         print(json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True))

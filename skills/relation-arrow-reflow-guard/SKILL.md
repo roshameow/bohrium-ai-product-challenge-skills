@@ -69,7 +69,7 @@ arrowhead_mismatch）**、**缺失或多余连线（missing_edge / extra_edge）
 | **连线和箭头方向是否正确**（关联关系、方向、连接端点与输入一致） | `plan.observations[].outcome` + `corrections[]`（V05）；成品 `readback.edges[].outcome == ok` 且 `edge_direction_match_ratio ≥ edge_direction_match_min`（V14）；多余连线 `extra_edge_count ≤ extra_edge_max`（V15） |
 | **节点、标签和连线是否清楚**（重排后清楚可读、无杂乱交错或遮挡） | 布局规划 `overlap_count ≤ overlap_max`（V08）；成品读回 `overlap_pairs + label_clipped ≤ overlap_max`（V16）；像素非空白覆盖率在 `[ink_coverage_min, ink_coverage_max]`（V10） |
 | **内容是否完整、版面是否符合要求**（节点/标签/关系完整保留，满足目标版面） | 读回 `node_coverage ≥ node_coverage_min` 且 `label_coverage ≥ label_coverage_min`（V13）；实测高/宽比或宽/高比 `≥ min_orientation_aspect`（V12）；契约字段完整（V17） |
-| **修改后的图稿是否可直接使用**（实际输出图稿可用） | `figure.png` 存在、PNG 可解码、非空白（V10）；相对原图确有变化（尺寸变化或 `changed_frac ≥ changed_frac_min`，V11）；`result.json` 指向真实产物且 status 与证据一致（V17/V18） |
+| **修改后的图稿是否可直接使用**（实际输出图稿可用） | `relation_guard render` 直接把 `figure.png` 落盘（不依赖外部生图模型）；`figure.png` 存在、PNG 可解码、非空白（V10）；相对原图确有变化（尺寸变化或 `changed_frac ≥ changed_frac_min`，V11）；`result.json` 指向真实产物且 status 与证据一致（V17/V18） |
 
 ## 输入与输出契约（Runtime contract）
 
@@ -78,9 +78,9 @@ arrowhead_mismatch）**、**缺失或多余连线（missing_edge / extra_edge）
 | Case + task | `/input/case.json`、`/input/task.md`（`task_file` 所指文件） |
 | 输入材料 | 原图（`original.png`）、`relations.json`（节点/关系/箭头方向/含义）、`capability_scope.json`（允许修改范围 + 目标版面）、必要时 `figure-spec.json`；**只读真实文件**，一切以实际文件为唯一事实依据 |
 | 观察记录（Agent 填） | `/app/work/observed.json`：对**原图**逐条关系的观察，格式见下 |
-| Work artefacts | `/app/work/`（`inventory.json`、`plan.json`、`prompt.md`、`verification.json`、`readback.json`） |
+| Work artefacts | `/app/work/`（`inventory.json`、`plan.json`、`prompt.md`、`render_report.json`、`verification.json`、`readback.json`） |
 | 成品读回（Agent 填） | `/app/work/readback.json`：对**成品图**逐条关系的观察 |
-| 最终产物 | `/app/output/figure.png`（图像模型产出）、`/app/output/changes.md`、`/app/output/result.json` |
+| 最终产物 | `/app/output/figure.png`（`relation_guard render` 确定性底版，可再由图像模型润色）、`/app/output/changes.md`、`/app/output/result.json` |
 | Mounted Skill | `/skills/weekly-skill/`（提交入口 `/app/submission/SKILL.md`） |
 | 提交包形态 | 纯文本，≤50 个 UTF-8 文件、单文件 ≤500 KB、合计 ≤2,000,000 字节、无符号链接、无 `.jsonl`/`.ndjson`/`.sha256` |
 | 依赖 | Python 3.9+ 标准库即可（纯标准库 PNG 编解码，无 NumPy/SciPy/PIL） |
@@ -102,8 +102,15 @@ python3 /skills/weekly-skill/scripts/relation_guard.py plan \
   --observed /app/work/observed.json --work /app/work \
   --out /app/work/plan.json --prompt-out /app/work/prompt.md
 
-# 3) 用 /app/work/prompt.md 调用图像模型，产出 /app/output/figure.png
-#    （保留全部节点/标签/关系；方向 unknown 的连线保持原方向，不猜测）
+# 3) 先把图稿落盘：确定性底版（全部节点/标签 + 全部声明关系 + 箭头）
+#    弃权的关系只画连线不画箭头（不猜方向）；多余连线按修正移除
+python3 /skills/weekly-skill/scripts/relation_guard.py render \
+  --plan /app/work/plan.json --out /app/output/figure.png --work /app/work
+
+# 3b) 推荐：把 /app/output/figure.png 当结构底图交给图像模型做排版润色
+#     （字体/配色/线条样式），只允许润色：不得移动节点、增删关系、改箭头方向；
+#     改用 /app/work/prompt.md 的指令；润色后写回 /app/output/figure.png。
+#     若图像模型不可用，第 3 步的底版就是交付的 /app/output/figure.png。
 
 # 4) 对 /app/output/figure.png 写 /app/work/readback.json（逐条读回成品）
 #    5) 实测成品像素并审计读回，写出 changes.md + verification.json
@@ -187,6 +194,12 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 | `extra_edge` | 观察中有未声明连线 | 修正指令：移除该连线 |
 | `direction_unknown` | 图中箭头方向无法判定 | **弃权**：不生成修正，保留原方向，不猜测 |
 | `observation_missing` | Agent 未提供该关系的观察记录 | 证据缺口：不生成修正，V04 失败 |
+
+**渲染层（`relation_guard render`）**把上表逐条落到 `figure.png`：`ok` 保持观察到的方向；
+`reversed / arrowhead_mismatch / endpoint_wrong / missing_edge` 按修正重画；`extra_edge`
+**不画**；`direction_unknown / observation_missing` **只画连线、不画箭头**（不猜方向）；
+全部声明节点与标签都会画出（不得删除）。画布 600×900（竖版）/ 900×600（横版），跨层
+关系走侧边折线以免穿框；`render_report.json` 逐条记录画成了什么，它**不是读回**。
 
 ## 18 条确定性一致性检查（全部公开，见 `resources/relation-policy.json`）
 
@@ -286,6 +299,11 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 | `layout_overlap_tolerance_frac` | 0.0 |
 | `region_coord_min` / `region_coord_max` | 0.0 / 1.0 |
 | `compare_gap_px` | 6 |
+| `render_canvas_portrait_w` / `render_canvas_portrait_h` | 600 / 900 |
+| `render_canvas_landscape_w` / `render_canvas_landscape_h` | 900 / 600 |
+| `render_line_thickness` / `render_arrowhead_size` / `render_box_outline` | 3 / 14 / 2 |
+| `render_gutter_frac` / `render_gutter_lane` | 0.035 / 0.022 |
+| `render_font_scale` | 3（纯标准库 5×7 ASCII 字模的像素倍率） |
 | `consistency_check_count` | 18（V01–V18） |
 | `active_edge_directions` | 3（directed, both, none） |
 | `active_arrowhead_positions` | 5（to, from, both, none, unknown） |
@@ -343,7 +361,10 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 | 箭头方向无法判定 | `direction_unknown` + `abstentions`（V06 通过）；不生成修正；成品读回 unknown → V14 S1、`partial` |
 | 同一对端点有多条声明关系 | 记 `conflicts`，按 edge_id 分别处理，不合并；无 id 观察记为歧义弃权 |
 | 原图有未声明连线 | `extra_edge` → 修正指令移除（V07）；成品读回仍有 → V15 S1 |
-| 成品图缺失/不可读/空白 | V10 S1；`partial`；`changes.md` 明确写「未测得」 |
+| 成品图缺失/不可读/空白 | V10 S1；`partial`；`changes.md` 明确写「未测得」。先跑 `relation_guard render` 落盘确定性底版，再接图像模型润色 |
+| 图像模型不可用 / 超预算 | 第 3 步的 `render` 底版就是交付图稿：节点框、标签、全部声明关系与箭头已按 `plan.json` 画出 |
+| 方向不可判定的关系 | 底版只画连线、**不画箭头**（不猜方向）；`render_report.abstained[]` + `result.json.abstentions[]` 双记录 |
+| 标签是 CJK 且环境既无 PIL 也无系统字体 | 纯标准库路径只画 ASCII 字模（5×7）；`render_report.text.missing_glyphs` 如实列出未渲染的字符，提示词要求图像模型补排版 |
 | 成品朝向不符 | V12 S1 |
 | `readback.json` 缺失 | V13/V14 S1、`U-readback`；`partial` |
 | 节点/标签被删 | V13 S1，`partial` |
@@ -377,7 +398,10 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 4. **每条发现都带 attributed basis** `{field, offending_value, limit, severity}`，严重度由
    公开矩阵推导，复核者可复现。
 5. **契约适配而非硬编码**：读案例自己的 `output_contract` 映射字段，缺失即降级 `partial`。
-6. **纯标准库离线可跑**：PNG 编解码/布局/验证全部标准库，确定性自检 + <1 s precheck +
+6. **图稿由本包确定性落盘**：`relation_guard render` 用纯标准库 PNG 把 `plan.json` 画成
+   `figure.png`（600×900 竖版 / 900×600 横版），全部声明节点、标签与关系都在图中；
+   弃权关系只画连线不画箭头；跨层关系走侧边折线以免穿框；图像模型只需在此基础上润色。
+7. **纯标准库离线可跑**：PNG 编解码/布局/渲染/验证全部标准库，确定性自检 + <1 s precheck +
    ~3× 示例资源守卫 + 同输入示意 A/B。
 
 ## Resources
@@ -392,7 +416,10 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 - `resources/failure-policy.md` — 失败与弃权处置表。
 - `scripts/pngkit.py` — 纯标准库 PNG 编解码 + 像素差异/空白覆盖率/几何。
 - `scripts/layout_engine.py` — 确定性分层版面规划。
-- `scripts/relation_guard.py` — `inventory / plan / finalize / check`。
+- `scripts/relation_guard.py` — `inventory / plan / render / finalize / check`。
+  `render` 把 `plan.json` 确定性地栅格化为 `figure.png`（节点框 + 标签 + 全部声明关系与箭头；
+  弃权关系只画连线不画箭头；多余连线移除；跨层关系走侧边 gutter 折线），
+  并写出 `render_report.json`（不是读回：成品仍须 `readback.json` + `reflow_verify.py` 实测）。
 - `scripts/reflow_verify.py` — 像素实测 + 读回审计 + 18 检查 + `changes.md` + `verification.json`。
 - `scripts/result_check.py` — 结果回读（契约、产物哈希、状态对齐）。
 - `scripts/precheck.py` — 快速安装自检（< 1 s，`--json`）。

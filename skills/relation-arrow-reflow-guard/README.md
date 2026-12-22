@@ -10,7 +10,8 @@
 - 运行时输出：`/app/output/figure.png`、`/app/output/changes.md`、`/app/output/result.json`
   与 `/app/work/` 下的 `plan.json`、`prompt.md`、`verification.json`、`readback.json`。
 - 适用限制：不做 OCR/目标检测（观察由多模态 Agent 填写）；不负责发现生物机制；不得删除
-  节点/标签/关系；PNG 仅支持 8-bit 非隔行子集；不生成位图（图稿由图像模型产出）。
+  节点/标签/关系；PNG 仅支持 8-bit 非隔行子集；图稿先由 `relation_guard render` 确定性
+  落盘（纯标准库 PNG），图像模型只在此基础上润色。
 
 ## 适用场景（何时加载）
 
@@ -32,7 +33,10 @@ python3 /skills/weekly-skill/scripts/relation_guard.py inventory \
 python3 /skills/weekly-skill/scripts/relation_guard.py plan \
   --input-dir /input --case /input/case.json --observed /app/work/observed.json \
   --work /app/work --out /app/work/plan.json --prompt-out /app/work/prompt.md
-# 图像模型按 prompt.md 产出 /app/output/figure.png；再写 /app/work/readback.json
+# 图稿落盘：确定性底版（节点框 + 标签 + 全部声明关系/箭头；弃权关系不画箭头）
+python3 /skills/weekly-skill/scripts/relation_guard.py render \
+  --plan /app/work/plan.json --out /app/output/figure.png --work /app/work
+# （可选）把 figure.png 当结构底图交图像模型按 prompt.md 润色后写回；再写 readback.json
 python3 /skills/weekly-skill/scripts/reflow_verify.py \
   --case /input/case.json --original /input/original.png --figure /app/output/figure.png \
   --plan /app/work/plan.json --readback /app/work/readback.json \
@@ -56,7 +60,8 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 | `original.png` | 已有关系图（8-bit 非隔行 PNG 可像素实测；其他格式记不可读） |
 | `observed.json`（Agent 填） | 原图逐条观察：`drawn_from/drawn_to/arrowhead_at/basis` |
 | `readback.json`（Agent 填） | 成品逐条读回：节点/标签/关系方向/重叠 |
-| `figure.png`（图像模型产出） | 修正并重排后的真实图稿 |
+| `figure.png`（`render` 底版 / 图像模型润色） | 修正并重排后的真实图稿 |
+| `render_report.json` | 底版渲染报告：画了哪些节点/标签/关系、箭头在哪、哪些弃权只画连线 |
 | `changes.md` | 实测修改说明（像素/朝向/逐条关系/发现/限制） |
 | `result.json` | `case_id` + 案例 `output_contract` 字段 + 测量/发现/不确定性 |
 
@@ -81,6 +86,16 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 `resources/`（单一常量源 policy + 协议/观察/布局/提示词/失败策略）· `scripts/`（10 个纯标准库工具）·
 `tests/`（形状矩阵/包审计/缺口矩阵/入口）· `examples/`（作者自编 synthetic 示例，**不是组织方案例，
 也不是官方答案**，输出明确标注为示意）。
+
+## 图稿落盘（`relation_guard render`）
+
+`plan.json` 是唯一输入：全部声明节点/标签、全部声明关系逐条出图；
+`ok` 保持观察到的方向；`reversed/arrowhead_mismatch/endpoint_wrong/missing_edge` 按修正画出；
+`extra_edge` **不画**（按修正移除）；`direction_unknown / observation_missing` **只画连线、
+不画箭头**（方向未判定，不猜，`render_report.abstained[]` 记录）；跨层关系走侧边折线
+（gutter）以免穿框。画布 600×900（竖版）/ 900×600（横版），高宽比 1.5 ≥ 1.05。
+文字：有 PIL + 系统字体时真排中文，否则退化为纯标准库 5×7 ASCII 字模并把未渲染字符
+如实记入 `render_report.text.missing_glyphs`。底版是**纯标准库、逐字节确定**的。
 
 ## 复用到新案例
 

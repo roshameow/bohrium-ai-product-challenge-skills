@@ -335,6 +335,164 @@ def test_layout():
     check("layout:empty", empty["nodes"] == [] and empty["overlap_count"] == 0, empty)
 
 
+# --------------------------------------------------------------------- D2. render
+def _ink_width_along(figure, tip, back, policy):
+    """Perpendicular ink width just behind `tip` (pixels). Reads the PNG only."""
+    import pngkit
+    w, h, pix = pngkit.read_png(figure)
+    tol = int(policy["limits"]["channel_abs_tolerance"])
+    head = int(policy["limits"].get("render_arrowhead_size", 14))
+    dx, dy = back[0] - tip[0], back[1] - tip[1]
+    n = (dx * dx + dy * dy) ** 0.5 or 1.0
+    ux, uy = dx / n, dy / n
+    px, py = -uy, ux
+    at = int(max(4, round(head * 0.75)))
+    cx, cy = tip[0] + ux * at, tip[1] + uy * at
+    span = head + 4
+    hits = 0
+    for k in range(-span, span + 1):
+        x, y = int(round(cx + px * k)), int(round(cy + py * k))
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        i = 4 * (y * w + x)
+        if (abs(pix[i] - 60) <= tol + 6 and abs(pix[i + 1] - 60) <= tol + 6
+                and abs(pix[i + 2] - 70) <= tol + 6):
+            hits += 1
+    return hits
+
+
+def test_render():
+    import pngkit
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="relrender_"))
+    try:
+        # ---- EX01: landscape, E5 direction_unknown (abstain), X1 undeclared ----
+        inp = setup_input(tmp, "EX01")
+        work, out = tmp / "work", tmp / "output"
+        work.mkdir(); out.mkdir()
+        run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "inventory",
+                 "--input-dir", inp, "--case", inp / "case.json",
+                 "--out", work / "inventory.json"])
+        run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "plan",
+                 "--input-dir", inp, "--case", inp / "case.json",
+                 "--observed", inp / "observed.json", "--work", work,
+                 "--out", work / "plan.json", "--prompt-out", work / "prompt.md"])
+        fig = out / "figure.png"
+        proc = run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "render",
+                        "--plan", work / "plan.json", "--out", fig, "--work", work,
+                        "--text", "ascii"])
+        report = rg.read_json(work / "render_report.json", {}) or {}
+        plan = rg.read_json(work / "plan.json", {}) or {}
+        check("render:exit0", proc.returncode == 0, proc.stderr[-200:])
+        check("render:png_written", fig.exists() and pngkit.is_raster(fig), str(fig))
+        mw, mh, _pix = pngkit.read_png(fig) if fig.exists() else (0, 0, b"")
+        check("render:landscape_orientation",
+              mh > 0 and (mw / float(max(1, mh))) >= LIMITS["min_orientation_aspect"],
+              (mw, mh))
+        check("render:all_declared_nodes_drawn",
+              report.get("counts", {}).get("nodes_drawn") == plan["relations"]["nodes_count"],
+              report.get("counts"))
+        check("render:all_declared_edges_present",
+              report.get("counts", {}).get("edges_drawn") == plan["relations"]["edges_count"],
+              report.get("counts"))
+        abstained = [e["edge_id"] for e in report.get("abstained", [])]
+        check("render:abstained_edge_kept_as_connector",
+              "E5" in abstained and plan.get("abstentions")
+              and plan["abstentions"][0]["edge_id"] == "E5", abstained)
+        check("render:extra_edge_removed",
+              [x["edge_id"] for x in report.get("removed_extra_edges", [])] == ["X1"],
+              report.get("removed_extra_edges"))
+        # isolated geometry: an undetermined relation must stay a plain connector
+        iso_nodes = [{"id": "A", "label": "Alpha"}, {"id": "B", "label": "Beta"},
+                     {"id": "C", "label": "Gamma"}, {"id": "D", "label": "Delta"}]
+        iso_edges = [{"id": "K1", "source": "A", "target": "B", "direction": "directed"},
+                     {"id": "K2", "source": "C", "target": "D", "direction": "directed"}]
+        iso_plan = {
+            "case_id": "ISO", "orientation": "landscape",
+            "observations": [
+                {"id": "K1", "source": "A", "target": "B", "direction": "directed",
+                 "meaning": "", "outcome": "ok", "required_arrowhead": "to",
+                 "observed_from": "A", "observed_to": "B", "observed_arrowhead_at": "to"},
+                {"id": "K2", "source": "C", "target": "D", "direction": "directed",
+                 "meaning": "", "outcome": "direction_unknown", "required_arrowhead": "to",
+                 "observed_from": "C", "observed_to": "D",
+                 "observed_arrowhead_at": "unknown"}],
+            "extra_observed_edges": [], "corrections": [],
+            "abstentions": [{"edge_id": "K2", "outcome": "direction_unknown", "abstain": True}],
+            "layout": layout_engine.compute_layout(iso_nodes, iso_edges, "landscape", LIMITS)}
+        iso_png = out / "iso.png"
+        iso_rep = rg.render_figure(iso_plan, iso_png, POLICY, text_mode="ascii")
+        widths = {}
+        for e in iso_rep["edges"]:
+            poly = e["geometry"]["polyline"]
+            widths[e["edge_id"]] = (_ink_width_along(iso_png, poly[0], poly[1], POLICY),
+                                    _ink_width_along(iso_png, poly[-1], poly[-2], POLICY))
+        check("render:abstained_has_no_invented_arrowhead",
+              max(widths["K2"]) < 6, widths)
+        check("render:determined_edge_has_arrowhead",
+              widths["K1"][1] >= 6 and widths["K1"][0] < 6, widths)
+        # a directed edge that IS determined must carry a real arrowhead
+        ok_head = None
+        for e in report.get("edges", []):
+            if e.get("edge_id") == "E1" and e.get("drawn"):
+                poly = e["geometry"]["polyline"]
+                ok_head = _ink_width_along(fig, poly[-1], poly[-2], POLICY)
+        check("render:directed_edge_has_arrowhead", ok_head is not None and ok_head >= 6,
+              ok_head)
+        # ASCII label ink is really rasterised (EX01 N1 label is "TFEE")
+        if mw:
+            rect = [n for n in report.get("nodes", []) if n["id"] == "N1"][0]["rect_px"]
+            buf = pngkit.read_png(fig)[2]
+            dark = 0
+            for y in range(rect[1] + 2, rect[3] - 2):
+                for x in range(rect[0] + 2, rect[2] - 2):
+                    i = 4 * (y * mw + x)
+                    if (buf[i] + buf[i + 1] + buf[i + 2]) / 3.0 < 130.0:
+                        dark += 1
+            check("render:ascii_label_ink", dark >= 12, dark)
+        # determinism of the pure-stdlib path
+        fig2 = out / "figure2.png"
+        run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "render",
+                 "--plan", work / "plan.json", "--out", fig2, "--work", work,
+                 "--text", "ascii"])
+        check("render:deterministic_bytes",
+              fig.exists() and fig2.exists() and fig.read_bytes() == fig2.read_bytes(),
+              "byte difference")
+
+        # ---- EX02: portrait reflow ----
+        tmp2 = pathlib.Path(tempfile.mkdtemp(prefix="relrender2_"))
+        try:
+            inp2 = setup_input(tmp2, "EX02")
+            work2, out2 = tmp2 / "work", tmp2 / "output"
+            work2.mkdir(); out2.mkdir()
+            run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "inventory",
+                     "--input-dir", inp2, "--case", inp2 / "case.json",
+                     "--out", work2 / "inventory.json"])
+            run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "plan",
+                     "--input-dir", inp2, "--case", inp2 / "case.json",
+                     "--observed", inp2 / "observed.json", "--work", work2,
+                     "--out", work2 / "plan.json", "--prompt-out", work2 / "prompt.md"])
+            figp = out2 / "figure.png"
+            run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "render",
+                     "--plan", work2 / "plan.json", "--out", figp, "--work", work2])
+            pw, ph, _p = pngkit.read_png(figp) if figp.exists() else (0, 0, b"")
+            check("render:portrait_orientation",
+                  ph > 0 and (ph / float(max(1, pw))) >= LIMITS["min_orientation_aspect"],
+                  (pw, ph))
+            rep2 = rg.read_json(work2 / "render_report.json", {}) or {}
+            check("render:portrait_no_abstention", rep2.get("abstained") == [],
+                  rep2.get("abstained"))
+        finally:
+            shutil.rmtree(tmp2, ignore_errors=True)
+
+        # ---- advisory: render on a missing plan still exits 0 ----
+        proc = run_cli([PKG_ROOT / "scripts" / "relation_guard.py", "render",
+                        "--plan", tmp / "nope.json", "--out", tmp / "nope.png",
+                        "--work", tmp])
+        check("render:advisory_exit0_missing_plan", proc.returncode == 0, proc.returncode)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 # --------------------------------------------------------------------- D. failure branches
 def test_failures():
     name = "EX02"
@@ -544,6 +702,7 @@ def main(argv=None) -> int:
         test_e2e()
         test_relations()
         test_layout()
+        test_render()
         test_failures()
         test_determinism()
         test_advisory()

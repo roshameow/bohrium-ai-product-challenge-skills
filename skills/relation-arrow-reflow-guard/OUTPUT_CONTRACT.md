@@ -11,7 +11,8 @@
 | `/app/work/observed.json` | 多模态 Agent | 对原图的逐条观察（`arrowhead_at/basis`） |
 | `/app/work/plan.json` | `relation_guard plan` | 8 类 outcome、修正指令、弃权、版面规划 |
 | `/app/work/prompt.md` | `relation_guard plan` | 图像模型执行指令（含全部关系/节点/布局） |
-| `/app/output/figure.png` | 图像模型 | 修正并重排后的真实图稿（非本包渲染） |
+| `/app/output/figure.png` | `relation_guard render` | 确定性底版：全部声明节点/标签 + 全部声明关系；弃权关系只画连线不画箭头；多余连线移除；跨层关系走侧边折线（可由图像模型按 `prompt.md` 润色后写回） |
+| `/app/work/render_report.json` | `relation_guard render` | 底版渲染报告（画了哪些内容/箭头位置/弃权与移除清单；**不是读回**） |
 | `/app/work/readback.json` | 多模态 Agent | 对成品图的逐条读回（节点/标签/方向/重叠） |
 | `/app/work/verification.json` | `reflow_verify` | 18 检查 + 像素测量 + 读回审计 + status/verdict |
 | `/app/output/changes.md` | `reflow_verify` | 实测修改说明（未测得写「未测得」） |
@@ -42,7 +43,8 @@
   `required`：对应文件存在 → 列入 `present`，否则列入 `missing` 并把 `status` 降为
   `partial`（**绝不为填字段而编造产物**）。
 - 路径类字段没有 `value` 时按名称回退：`figure*`/`image*` → `figure.png`；
-  `change*`/`record*`/`log*`/`notes*` → `changes.md`。
+  `change*`/`record*`/`log*`/`notes*` → `changes.md`。这条回退在 **`finalize` 与
+  `reflow_verify`（V17）里是同一套映射**，两处对同一份产物的结论必须一致。
 - `case` 没有 `output_contract` 时回退默认两字段（`form: "default"`）。
 - `result_check.py` 还会核对：`findings` 每项都有 `{field, offending_value, limit}`；
   `status=answered` 时 `figure.png` 必须可解码且 `verification.json` 无 S1/S2 发现；

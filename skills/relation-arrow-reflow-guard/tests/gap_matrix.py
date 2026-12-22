@@ -27,7 +27,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROW_SPECS = []
 
 # Rows a generic published figure sibling would NOT close (G02-specific work).
-BASE_OPEN = {"P1", "P2", "P3", "I1", "I2", "I3", "D1", "D2", "D3", "D4"}
+BASE_OPEN = {"P1", "P2", "P3", "I1", "I2", "I3", "D1", "D2", "D3", "D4", "R1", "R2"}
 
 
 def row(row_id, table, requirement, closed_fn, note=""):
@@ -96,9 +96,26 @@ def build_rows():
         lambda: has_all("examples/README.md", ["不是组织方案例", "官方答案", "synthetic"]) and
         has_all("SKILL.md", ["不是组织方案例", "不需要"]))
 
-    row("P1", "平台测试产物", "真实修改后的关系图图片（figure.png）",
-        lambda: has_all("SKILL.md", ["figure.png", "reflow_verify"]) and
+    row("P1", "平台测试产物", "真实修改后的关系图图片（figure.png），由包自身命令落盘",
+        lambda: has_all("SKILL.md", ["figure.png", "relation_guard.py render"]) and
+        has_all("scripts/relation_guard.py", ["def render_figure", '"render"',
+                                              'pngkit.write_png', "render_report.json"]) and
         all((ROOT / p).exists() for p in ("scripts/reflow_verify.py", "tests/fixtures.py")))
+
+    row("R1", "平台测试产物", "不依赖外部生图模型也能出图：确定性底版含全部节点/标签/关系与箭头",
+        lambda: has_all("scripts/relation_guard.py", ["FONT57_ASCII", "_draw_arrowhead",
+                                                      "def plan_render_edges",
+                                                      "abstained"]) and
+        has_all("scripts/self_test.py", ["render:abstained_has_no_invented_arrowhead",
+                                         "render:deterministic_bytes",
+                                         "render:all_declared_nodes_drawn"]) and
+        has_all("resources/relation-policy.json", ["render_canvas_portrait_w",
+                                                   "render_arrowhead_size"]) and
+        has_all("README.md", ["relation_guard render", "图稿落盘"]))
+    row("R2", "平台测试产物", "output_contract 字段名映射在 finalize 与 V17 之间一致（无 value 时按名称回退）",
+        lambda: has_all("scripts/reflow_verify.py", ["contract_defaults", "def field_path"]) and
+        has_all("scripts/relation_guard.py", ["contract_conformance", "output_contract"]) and
+        has_all("OUTPUT_CONTRACT.md", ["finalize` 与", "同一套映射"]))
     row("P2", "平台测试产物", "必要的修改说明（changes.md，不限定格式以清晰为准）",
         lambda: has_all("scripts/reflow_verify.py", ["write_changes", "修改说明"]) and
         has_all("SKILL.md", ["changes.md"]))
