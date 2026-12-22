@@ -1,0 +1,26 @@
+{
+  "case_id": "SYNTH-G03-EX02",
+  "topic_id": "G03",
+  "title": "合成示例 EX02：两轮连续修改与回滚",
+  "task_file": "/input/task.md",
+  "output_root": "/app/output",
+  "output_contract": {
+    "figure": {
+      "type": "path",
+      "required": true,
+      "value": "figure.png"
+    },
+    "comparison": {
+      "type": "path",
+      "required": true,
+      "value": "before_after.png"
+    },
+    "changes": {
+      "type": "path",
+      "required": true,
+      "value": "changes.md"
+    }
+  },
+  "source_type": "作者自编合成示例（synthetic，由 build_examples.py 生成）",
+  "case_schema": "author-synthetic-v1"
+}

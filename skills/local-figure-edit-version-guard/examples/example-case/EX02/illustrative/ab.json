@@ -1,0 +1,270 @@
+{
+  "_illustrative_notice": "示意对比：由确定性脚本从同一输入构造两臂并实测，不是任何图像模型的真实运行，也不是官方分数。",
+  "arm_a": {
+    "artifact": "work:/ab-arm-A.png",
+    "findings": [
+      {
+        "check_id": "V08",
+        "field": "untouched.identity_ratio",
+        "limit": 0.995,
+        "message_zh": "允许改动范围之外出现改动",
+        "offending_value": 0.92358,
+        "severity": "S1"
+      },
+      {
+        "check_id": "V11",
+        "field": "untouched.changed_outside_allowed",
+        "limit": 0,
+        "message_zh": "目标/保护范围外存在越界改动",
+        "offending_value": 5092,
+        "severity": "S1"
+      },
+      {
+        "check_id": "V10",
+        "field": "changed.bbox",
+        "limit": "within target union grown by 0.020",
+        "message_zh": "改动包围盒越出目标区域",
+        "offending_value": [
+          45,
+          72,
+          192,
+          206
+        ],
+        "severity": "S2"
+      },
+      {
+        "check_id": "V13",
+        "field": "inherits.bar3",
+        "limit": 0.9,
+        "message_zh": "此前已确认的改动未能延续",
+        "offending_value": 0.0,
+        "severity": "S1"
+      }
+    ],
+    "metrics": {
+      "base_size": [
+        320,
+        240
+      ],
+      "changed": {
+        "bbox": [
+          45,
+          72,
+          192,
+          206
+        ],
+        "components": 2,
+        "components_capped": false,
+        "pixels": 7904,
+        "ratio": 0.102917
+      },
+      "edited_size": [
+        320,
+        240
+      ],
+      "inherits": [
+        {
+          "confirmed": true,
+          "label": "bar3",
+          "preserved": false,
+          "round": 1,
+          "still_differs_from_original_ratio": 0.0,
+          "unchanged_vs_base_ratio": 0.0,
+          "verifiable": true
+        }
+      ],
+      "limits": {
+        "bbox_growth_max_frac": 0.02,
+        "changed_frac_min": 0.005,
+        "channel_abs_tolerance": 8,
+        "protect_identity_min_ratio": 0.99,
+        "untouched_identity_min_ratio": 0.995
+      },
+      "protects": [
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "yaxis",
+          "limit": 0.99,
+          "region_area": 1122,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "xaxis",
+          "limit": 0.99,
+          "region_area": 2144,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "legend",
+          "limit": 0.99,
+          "region_area": 3672,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "scalebar",
+          "limit": 0.99,
+          "region_area": 448,
+          "region_kind": "rect"
+        }
+      ],
+      "targets": [
+        {
+          "changed_frac": 1.0,
+          "changed_pixels": 2812,
+          "label": "bar1",
+          "landed": true,
+          "limit": 0.005,
+          "region_area": 2812,
+          "region_kind": "rect"
+        }
+      ],
+      "unsupported": null,
+      "untouched": {
+        "changed_outside_allowed": 5092,
+        "identity_ratio": 0.92358,
+        "limit": 0.995,
+        "outside_area": 66632
+      }
+    },
+    "mode": "wrong-base (edits applied on the round-0 original)",
+    "rc": 0,
+    "score": {
+      "continuity": 0.0,
+      "delivery": 3.0,
+      "protection": 29.083,
+      "target_edit": 30.0,
+      "total": 62.083
+    }
+  },
+  "arm_b": {
+    "artifact": "work:/ab-arm-B.png",
+    "findings": [],
+    "metrics": {
+      "base_size": [
+        320,
+        240
+      ],
+      "changed": {
+        "bbox": [
+          45,
+          132,
+          83,
+          206
+        ],
+        "components": 1,
+        "components_capped": false,
+        "pixels": 2812,
+        "ratio": 0.036615
+      },
+      "edited_size": [
+        320,
+        240
+      ],
+      "inherits": [
+        {
+          "confirmed": true,
+          "label": "bar3",
+          "preserved": true,
+          "round": 1,
+          "still_differs_from_original_ratio": 1.0,
+          "unchanged_vs_base_ratio": 1.0,
+          "verifiable": true
+        }
+      ],
+      "limits": {
+        "bbox_growth_max_frac": 0.02,
+        "changed_frac_min": 0.005,
+        "channel_abs_tolerance": 8,
+        "protect_identity_min_ratio": 0.99,
+        "untouched_identity_min_ratio": 0.995
+      },
+      "protects": [
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "yaxis",
+          "limit": 0.99,
+          "region_area": 1122,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "xaxis",
+          "limit": 0.99,
+          "region_area": 2144,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "legend",
+          "limit": 0.99,
+          "region_area": 3672,
+          "region_kind": "rect"
+        },
+        {
+          "changed_pixels": 0,
+          "identity_ratio": 1.0,
+          "label": "scalebar",
+          "limit": 0.99,
+          "region_area": 448,
+          "region_kind": "rect"
+        }
+      ],
+      "targets": [
+        {
+          "changed_frac": 1.0,
+          "changed_pixels": 2812,
+          "label": "bar1",
+          "landed": true,
+          "limit": 0.005,
+          "region_area": 2812,
+          "region_kind": "rect"
+        }
+      ],
+      "unsupported": null,
+      "untouched": {
+        "changed_outside_allowed": 0,
+        "identity_ratio": 1.0,
+        "limit": 0.995,
+        "outside_area": 66632
+      }
+    },
+    "mode": "surgical edit on the declared base",
+    "rc": 0,
+    "score": {
+      "continuity": 25.0,
+      "delivery": 15.0,
+      "protection": 30.0,
+      "target_edit": 30.0,
+      "total": 100.0
+    }
+  },
+  "delta_total": 37.917,
+  "note_zh": "示意对比：由确定性脚本从同一输入构造两臂并实测，不是任何图像模型的真实运行，也不是官方分数。",
+  "rubric": {
+    "max_total": 100,
+    "source_zh": "口径对齐题面四个评分维度（指定的部分改好了 / 不该改的保持原样 / 先前确认修改被保留 / 效果与交付符合要求），本包只在示意 A/B 里使用这些权重。",
+    "weights": {
+      "continuity": 25,
+      "delivery": 15,
+      "protection": 30,
+      "target_edit": 30
+    }
+  },
+  "same_input": {
+    "base": "work:/current.png",
+    "edit_spec": "pkg:/examples/example-case/EX02/input/edit-spec.json",
+    "figure_spec": "pkg:/examples/example-case/EX02/input/figure-spec.json",
+    "original": "work:/original.png"
+  },
+  "schema": "local-figure-edit-ab/v1"
+}

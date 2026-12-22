@@ -1,0 +1,58 @@
+{
+  "case": "EX01",
+  "_illustrative_notice": "expectations are measured from the synthetic example, not from an organiser case",
+  "measured": {
+    "unsupported": null,
+    "changed_pixels": 5092,
+    "changed_ratio": 0.066302,
+    "changed_bbox": [
+      154,
+      72,
+      192,
+      206
+    ],
+    "changed_components": 1,
+    "untouched": {
+      "changed_outside_allowed": 0,
+      "identity_ratio": 1.0,
+      "limit": 0.995,
+      "outside_area": 64352
+    },
+    "targets": [
+      {
+        "label": "bar3",
+        "changed_frac": 1.0,
+        "landed": true,
+        "region_area": 5092
+      }
+    ],
+    "protects": [
+      {
+        "label": "yaxis",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "xaxis",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "legend",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "scalebar",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      }
+    ],
+    "inherits": [],
+    "findings": [],
+    "edit_verdict": "clean",
+    "status": "answered",
+    "contract_form": "case:dict",
+    "missing_required": []
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "case": "EX02",
+  "_illustrative_notice": "measured from the synthetic example",
+  "measured": {
+    "unsupported": null,
+    "changed_pixels": 2812,
+    "changed_ratio": 0.036615,
+    "changed_bbox": [
+      45,
+      132,
+      83,
+      206
+    ],
+    "changed_components": 1,
+    "untouched": {
+      "changed_outside_allowed": 0,
+      "identity_ratio": 1.0,
+      "limit": 0.995,
+      "outside_area": 66632
+    },
+    "targets": [
+      {
+        "label": "bar1",
+        "changed_frac": 1.0,
+        "landed": true,
+        "region_area": 2812
+      }
+    ],
+    "protects": [
+      {
+        "label": "yaxis",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "xaxis",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "legend",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      },
+      {
+        "label": "scalebar",
+        "identity_ratio": 1.0,
+        "changed_pixels": 0
+      }
+    ],
+    "inherits": [
+      {
+        "confirmed": true,
+        "label": "bar3",
+        "preserved": true,
+        "round": 1,
+        "still_differs_from_original_ratio": 1.0,
+        "unchanged_vs_base_ratio": 1.0,
+        "verifiable": true
+      }
+    ],
+    "findings": [],
+    "edit_verdict": "clean",
+    "status": "answered",
+    "contract_form": "case:dict",
+    "missing_required": []
+  },
+  "rollback": {
+    "to_v2_ok": true,
+    "to_v99_ok": false
+  }
+}

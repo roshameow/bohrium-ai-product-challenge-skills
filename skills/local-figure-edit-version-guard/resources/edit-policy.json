@@ -1,0 +1,162 @@
+{
+  "schema_version": "local-figure-edit-policy/v1",
+  "ledger_schema": "local-figure-edit-ledger/v1",
+  "single_source_of_constants": true,
+  "skill_name": "local-figure-edit-version-guard",
+  "topic_id": "G03",
+  "statement_title_zh": "科研绘图｜局部修改与连续版本保护",
+  "note_zh": "本文件是本包唯一的常量源：所有被执行的阈值、状态取值、严重度矩阵与预算都在这里；SKILL.md 的「公开常量总表」与 scripts/precheck.py 的镜像表必须与它一致，漂移即故障。",
+  "runtime": {
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "input_case": "/input/case.json",
+    "input_task": "/input/task.md",
+    "work_dir": "/app/work",
+    "output_dir": "/app/output",
+    "mounted_skill_dir": "/skills/weekly-skill",
+    "submission_entry": "/app/submission/SKILL.md",
+    "determinism_required": true
+  },
+  "package_limits": {
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "forbidden_suffixes": [".jsonl", ".ndjson", ".sha256"],
+    "symlinks_allowed": false,
+    "binary_in_package_allowed": false
+  },
+  "resource_guard": {
+    "input_multiple": 3,
+    "max_total_seconds": 60,
+    "max_single_seconds": 10,
+    "max_child_rss_mib": 512
+  },
+  "limits": {
+    "channel_abs_tolerance": 8,
+    "changed_frac_min": 0.005,
+    "protect_identity_min_ratio": 0.99,
+    "untouched_identity_min_ratio": 0.995,
+    "bbox_growth_max_frac": 0.02,
+    "object_count_tolerance": 0,
+    "dimension_mismatch_tolerance_px": 0,
+    "version_ledger_min_entries": 1,
+    "compare_gap_px": 6,
+    "overlap_bbox_min_frac": 0.02,
+    "inherited_region_min_ratio": 0.90,
+    "region_coord_min": 0.0,
+    "region_coord_max": 1.0,
+    "min_region_side_px": 4,
+    "changed_components_per_target_max": 2
+  },
+  "output_contract": {
+    "status_values": ["answered", "partial", "not_applied", "input_error"],
+    "edit_verdict_values": ["clean", "review"],
+    "default_fields": [
+      {"name": "figure", "type": "path", "value": "figure.png"},
+      {"name": "comparison", "type": "path", "value": "before_after.png"},
+      {"name": "changes", "type": "path", "value": "changes.md"}
+    ],
+    "required_meta": ["case_id"],
+    "extra_top_level": ["status", "result", "changes", "contract_conformance", "version_ledger", "rollback", "uncertainties", "notes"]
+  },
+  "edit_kinds": ["colour", "material", "shape", "asset_replace", "text_scope_out"],
+  "region_kinds": ["rect", "polygon", "object_id"],
+  "object_classes": ["target", "protect", "context"],
+  "finding_types": ["conflict", "missing_element", "unsupported_claim", "inconsistency", "advisory"],
+  "severity_levels": [
+    {"id": "S1", "label_zh": "致命", "weight": 8, "meaning_zh": "目标未改好 / 保护范围被破坏 / 选错底图，任务结论不成立"},
+    {"id": "S2", "label_zh": "重大", "weight": 4, "meaning_zh": "影响可复核性、连续性或交付契约"},
+    {"id": "S3", "label_zh": "一般", "weight": 2, "meaning_zh": "局部不一致或完整性瑕疵"},
+    {"id": "S4", "label_zh": "建议", "weight": 1, "meaning_zh": "记录/精度层面的改进提示"}
+  ],
+  "severity_matrix": {
+    "conflict": {"critical": "S1", "standard": "S2"},
+    "missing_element": {"critical": "S1", "standard": "S2"},
+    "unsupported_claim": {"critical": "S2", "standard": "S3"},
+    "inconsistency": {"critical": "S2", "standard": "S3"},
+    "advisory": {"critical": "S4", "standard": "S4"}
+  },
+  "criticality_definition_zh": "若该检查不成立就会动摇「指定部分是否改好 / 不该改的是否保持原样 / 先前确认修改是否延续」这三件中的任何一件，则为 critical；否则为 standard。",
+  "consistency_check_count": 16,
+  "consistency_checks": [
+    {"id": "V01", "name": "声明了本轮底图版本", "criticality": "critical", "finding_type": "missing_element", "limit_key": "version_required"},
+    {"id": "V02", "name": "底图 sha256 与声明一致", "criticality": "critical", "finding_type": "conflict", "limit_key": "fidelity_required"},
+    {"id": "V03", "name": "底图是本轮指定且为已确认的最新版", "criticality": "critical", "finding_type": "conflict", "limit_key": "inherited_region_min_ratio"},
+    {"id": "V04", "name": "产物与底图同尺寸", "criticality": "critical", "finding_type": "conflict", "limit_key": "dimension_mismatch_tolerance_px"},
+    {"id": "V05", "name": "目标区域带可定位声明", "criticality": "critical", "finding_type": "missing_element", "limit_key": "target_required"},
+    {"id": "V06", "name": "保护范围已声明", "criticality": "critical", "finding_type": "missing_element", "limit_key": "protect_required"},
+    {"id": "V07", "name": "保护范围内身份保持", "criticality": "critical", "finding_type": "conflict", "limit_key": "protect_identity_min_ratio"},
+    {"id": "V08", "name": "目标与保护范围之外的像素保持", "criticality": "critical", "finding_type": "conflict", "limit_key": "untouched_identity_min_ratio"},
+    {"id": "V09", "name": "目标区域确实发生声明类型的改动", "criticality": "standard", "finding_type": "unsupported_claim", "limit_key": "changed_frac_min"},
+    {"id": "V10", "name": "改动包围盒不越出目标区域容差", "criticality": "standard", "finding_type": "inconsistency", "limit_key": "bbox_growth_max_frac"},
+    {"id": "V11", "name": "目标/保护范围外无越界改动", "criticality": "critical", "finding_type": "conflict", "limit_key": "channel_abs_tolerance"},
+    {"id": "V12", "name": "对象计数保持", "criticality": "standard", "finding_type": "missing_element", "limit_key": "object_count_tolerance"},
+    {"id": "V13", "name": "此前已确认轮次的改动被延续", "criticality": "critical", "finding_type": "conflict", "limit_key": "inherited_region_min_ratio"},
+    {"id": "V14", "name": "output_contract 字段完整", "criticality": "critical", "finding_type": "missing_element", "limit_key": "coverage_min"},
+    {"id": "V15", "name": "对照与修改记录指向同一底图 sha256", "criticality": "standard", "finding_type": "missing_element", "limit_key": "comparison_required"},
+    {"id": "V16", "name": "status 与实际证据一致", "criticality": "critical", "finding_type": "unsupported_claim", "limit_key": "status_evidence_alignment"}
+  ],
+  "limits_extra": {
+    "version_required": true,
+    "fidelity_required": true,
+    "target_required": true,
+    "protect_required": true,
+    "comparison_required": true,
+    "status_evidence_alignment": true,
+    "coverage_min": 1.0,
+    "region_locator_required": true,
+    "rollback_requires_reason": true,
+    "no_fabricated_objects": true
+  },
+  "rule_count": 18,
+  "rules": [
+    {"id": "A01", "text_zh": "先落盘：任何一步都先写出带准确 case_id 与契约字段的诚实产物，再迭代改进。"},
+    {"id": "A02", "text_zh": "底图三件事：版本 id、sha256、来源路径，缺一即记 uncertainty，绝不用文件名代替内容。"},
+    {"id": "A03", "text_zh": "只改命名对象：改动必须落在声明目标区域内并容忍 bbox_growth_max_frac；越界即 V11。"},
+    {"id": "A04", "text_zh": "保护范围是硬证据：保护区域像素身份比 ≥ protect_identity_min_ratio。"},
+    {"id": "A05", "text_zh": "连续性：本轮底图必须是「本轮指定版本」且包含此前已确认改动；先前确认区域仍需保持改动。"},
+    {"id": "A06", "text_zh": "版本台账只追加，不就地改写历史；每个版本带 sha256 与来源。"},
+    {"id": "A07", "text_zh": "回滚只回退到台账里存在的版本，且必须写原因；回滚本身不改写历史。"},
+    {"id": "A08", "text_zh": "弃权是输出：无法落实的修改记 not_applied/partial 并保留未完成部分，绝不伪造成功。"},
+    {"id": "A09", "text_zh": "不凭空捏造或恢复原图中不存在的实验细节（题面能力边界）。"},
+    {"id": "A10", "text_zh": "成组文字与语言版本排版归属 G04：本包明确不处理。"},
+    {"id": "A11", "text_zh": "对齐案例自己的 output_contract，而不是本包默认字段；字段无法映射时列为缺口。"},
+    {"id": "A12", "text_zh": "读数口径公开：每条像素判定都带 {field, offending_value, limit}。"},
+    {"id": "A13", "text_zh": "对照与记录必须指向同一底图 sha256，否则只是两张无关图。"},
+    {"id": "A14", "text_zh": "同一输入重复运行必须逐字节一致；顺序、排序、哈希都必须确定。"},
+    {"id": "A15", "text_zh": "未提供的素材不构造：只记录缺口，不用猜测填补。"},
+    {"id": "A16", "text_zh": "预算意识：先落盘、再清点、再迭代，迭代次数受预算约束，不在整图上反复重生成。"},
+    {"id": "A17", "text_zh": "顾问层：所有入口恒 exit 0；没有 --strict，没有任何能拒绝合法输入的阈值。"},
+    {"id": "A18", "text_zh": "抗噪：压缩/抗锯齿会带来少量通道差，判定使用公开容差而不是要求逐字节相同。"}
+  ],
+  "ab_rubric": {
+    "max_total": 100,
+    "weights": {
+      "target_edit": 30,
+      "protection": 30,
+      "continuity": 25,
+      "delivery": 15
+    },
+    "source_zh": "口径对齐题面四个评分维度（指定的部分改好了 / 不该改的保持原样 / 先前确认修改被保留 / 效果与交付符合要求），本包只在示意 A/B 里使用这些权重。"
+  },
+  "verdict_definition_zh": {
+    "clean": "三项硬约束（底图版本、保护范围、连续性）全部有实测证据支撑。",
+    "review": "存在待复核项或未落实项；这是复查提示，不是拒答。"
+  },
+  "status_definition_zh": {
+    "answered": "存在可复核的图稿与像素指标，且硬约束全部通过。",
+    "partial": "产物已产出但存在未解析/未落实项；保留证据与人工接管位置。",
+    "not_applied": "本轮声明的修改未能在产物中被检出（诚实输出，不是拒答）。",
+    "input_error": "case.json 缺失/不可解析，或产物路径不可读；仍产出契约形态的诚实空记录。"
+  },
+  "notes_prompt": {
+    "prompt_language": "zh-CN first, english keywords appended",
+    "hard_instructions": [
+      "只改被高亮标注的区域，区域内可改，区域外必须逐像素保持原样",
+      "不要重绘整图，不要改变画布尺寸、坐标轴、刻度、图例、比例尺、其他对象",
+      "输出与底图同尺寸同纵横比",
+      "如无法完成该修改，保留原图并明确说明，不要伪造修改"
+    ]
+  }
+}

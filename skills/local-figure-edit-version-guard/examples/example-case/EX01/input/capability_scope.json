@@ -1,0 +1,21 @@
+{
+  "case_id": "SYNTH-G03-EX01",
+  "topic_id": "G03",
+  "editable_objects": [
+    "bar1",
+    "bar2",
+    "bar3",
+    "bar4"
+  ],
+  "protected_objects": [
+    "yaxis",
+    "xaxis",
+    "legend",
+    "scalebar"
+  ],
+  "out_of_scope_zh": [
+    "成组文字与语言版本排版（G04）",
+    "坐标轴、刻度、单位、图例、比例尺"
+  ],
+  "note_zh": "capability_scope 只声明允许改动的对象与保护对象；它是导航，不是内容。"
+}

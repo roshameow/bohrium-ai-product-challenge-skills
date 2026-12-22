@@ -1,0 +1,15 @@
+{
+  "case_id": "SYNTH-G03-EX01",
+  "base_version": "v1",
+  "note_zh": "sha256 由运行期从真实字节计算（示例的 PNG 是运行期生成的，不随包发布）。",
+  "versions": [
+    {
+      "version_id": "v1",
+      "file": "current.png",
+      "sha256": null,
+      "confirmed": true,
+      "round": 0,
+      "note": "原图（未修改）"
+    }
+  ]
+}

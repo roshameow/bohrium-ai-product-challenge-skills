@@ -1,0 +1,85 @@
+{
+  "case_id": "SYNTH-G03-EX01",
+  "round": 1,
+  "base_version": "v1",
+  "edits": [
+    {
+      "edit_id": "E1",
+      "kind": "colour",
+      "object": "bar3 柱",
+      "object_id": "bar3",
+      "from": "#f0b428",
+      "to": "#1f77b4",
+      "from_rgb": [
+        240,
+        180,
+        40
+      ],
+      "to_rgb": [
+        31,
+        119,
+        180
+      ],
+      "region_index": 0,
+      "instruction": "第 3 根柱由黄色改为蓝色，形状与位置不变",
+      "locator": "input/task.md#round-1"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "rect",
+      "coord": [
+        0.48,
+        0.3,
+        0.6,
+        0.86
+      ],
+      "label": "bar3",
+      "locator": "input/figure-spec.json#objects.bar3.rect"
+    }
+  ],
+  "protect": [
+    {
+      "kind": "rect",
+      "coord": [
+        0.08,
+        0.1,
+        0.1,
+        0.88
+      ],
+      "label": "yaxis"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.08,
+        0.86,
+        0.92,
+        0.89
+      ],
+      "label": "xaxis"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.79,
+        0.14,
+        0.95,
+        0.44
+      ],
+      "label": "legend"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.14,
+        0.92,
+        0.34,
+        0.95
+      ],
+      "label": "scalebar"
+    }
+  ],
+  "inherit": [],
+  "notes_zh": "本轮为第一轮，无先前已确认改动需要继承。"
+}

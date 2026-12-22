@@ -1,0 +1,23 @@
+{
+  "case_id": "SYNTH-G03-EX02",
+  "base_version": "v2",
+  "note_zh": "v1=原图；v2=round1 已确认结果。sha256 由运行期计算。",
+  "versions": [
+    {
+      "version_id": "v1",
+      "file": "original.png",
+      "sha256": null,
+      "confirmed": true,
+      "round": 0,
+      "note": "原图"
+    },
+    {
+      "version_id": "v2",
+      "file": "current.png",
+      "sha256": null,
+      "confirmed": true,
+      "round": 1,
+      "note": "round1 已确认结果"
+    }
+  ]
+}

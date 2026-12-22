@@ -1,0 +1,29 @@
+{
+  "case_id": "SYNTH-G03-EX02",
+  "topic_id": "G03",
+  "editable_objects": [
+    "bar1",
+    "bar2",
+    "bar3",
+    "bar4"
+  ],
+  "protected_objects": [
+    "yaxis",
+    "xaxis",
+    "legend",
+    "scalebar"
+  ],
+  "confirmed_edits": [
+    {
+      "round": 1,
+      "edit_id": "E1",
+      "object": "bar3",
+      "to": "#1f77b4",
+      "confirmed": true
+    }
+  ],
+  "out_of_scope_zh": [
+    "成组文字与语言版本排版（G04）"
+  ],
+  "note_zh": "round1 已确认改动必须被 round2 完整继承。"
+}

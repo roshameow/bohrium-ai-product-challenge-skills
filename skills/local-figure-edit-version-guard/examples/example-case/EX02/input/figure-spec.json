@@ -1,0 +1,147 @@
+{
+  "figure_id": "SYNTH-BAR-01",
+  "note_zh": "合成示意图：一张 320x240 的四柱图，仅用于离线自测与接口演示；不是组织方案例，也不是官方答案。",
+  "synthetic": true,
+  "width": 320,
+  "height": 240,
+  "background": [
+    255,
+    255,
+    255
+  ],
+  "objects": [
+    {
+      "id": "yaxis",
+      "kind": "axis",
+      "rect": [
+        0.08,
+        0.1,
+        0.1,
+        0.88
+      ],
+      "colour": [
+        30,
+        30,
+        30
+      ],
+      "role": "protect"
+    },
+    {
+      "id": "xaxis",
+      "kind": "axis",
+      "rect": [
+        0.08,
+        0.86,
+        0.92,
+        0.89
+      ],
+      "colour": [
+        30,
+        30,
+        30
+      ],
+      "role": "protect"
+    },
+    {
+      "id": "bar1",
+      "kind": "bar",
+      "rect": [
+        0.14,
+        0.55,
+        0.26,
+        0.86
+      ],
+      "colour": [
+        194,
+        60,
+        60
+      ],
+      "role": "series"
+    },
+    {
+      "id": "bar2",
+      "kind": "bar",
+      "rect": [
+        0.31,
+        0.4,
+        0.43,
+        0.86
+      ],
+      "colour": [
+        60,
+        120,
+        194
+      ],
+      "role": "series"
+    },
+    {
+      "id": "bar3",
+      "kind": "bar",
+      "rect": [
+        0.48,
+        0.3,
+        0.6,
+        0.86
+      ],
+      "colour": [
+        240,
+        180,
+        40
+      ],
+      "role": "series"
+    },
+    {
+      "id": "bar4",
+      "kind": "bar",
+      "rect": [
+        0.65,
+        0.5,
+        0.77,
+        0.86
+      ],
+      "colour": [
+        80,
+        170,
+        90
+      ],
+      "role": "series"
+    },
+    {
+      "id": "legend",
+      "kind": "legend",
+      "rect": [
+        0.79,
+        0.14,
+        0.95,
+        0.44
+      ],
+      "colour": [
+        238,
+        238,
+        238
+      ],
+      "frame": [
+        30,
+        30,
+        30
+      ],
+      "role": "protect"
+    },
+    {
+      "id": "scalebar",
+      "kind": "scalebar",
+      "rect": [
+        0.14,
+        0.92,
+        0.34,
+        0.95
+      ],
+      "colour": [
+        30,
+        30,
+        30
+      ],
+      "role": "protect"
+    }
+  ]
+}

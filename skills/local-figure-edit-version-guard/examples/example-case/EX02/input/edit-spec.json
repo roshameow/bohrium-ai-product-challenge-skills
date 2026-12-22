@@ -1,0 +1,99 @@
+{
+  "case_id": "SYNTH-G03-EX02",
+  "round": 2,
+  "base_version": "v2",
+  "edits": [
+    {
+      "edit_id": "E2",
+      "kind": "colour",
+      "object": "bar1 柱",
+      "object_id": "bar1",
+      "from": "#c23c3c",
+      "to": "#9467bd",
+      "from_rgb": [
+        194,
+        60,
+        60
+      ],
+      "to_rgb": [
+        148,
+        103,
+        189
+      ],
+      "region_index": 0,
+      "instruction": "第 1 根柱由红色改为紫色，其余保持不变",
+      "locator": "input/task.md#round-2"
+    }
+  ],
+  "targets": [
+    {
+      "kind": "rect",
+      "coord": [
+        0.14,
+        0.55,
+        0.26,
+        0.86
+      ],
+      "label": "bar1",
+      "locator": "input/figure-spec.json#objects.bar1.rect"
+    }
+  ],
+  "protect": [
+    {
+      "kind": "rect",
+      "coord": [
+        0.08,
+        0.1,
+        0.1,
+        0.88
+      ],
+      "label": "yaxis"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.08,
+        0.86,
+        0.92,
+        0.89
+      ],
+      "label": "xaxis"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.79,
+        0.14,
+        0.95,
+        0.44
+      ],
+      "label": "legend"
+    },
+    {
+      "kind": "rect",
+      "coord": [
+        0.14,
+        0.92,
+        0.34,
+        0.95
+      ],
+      "label": "scalebar"
+    }
+  ],
+  "inherit": [
+    {
+      "edit_id": "E1",
+      "round": 1,
+      "confirmed": true,
+      "kind": "rect",
+      "coord": [
+        0.48,
+        0.3,
+        0.6,
+        0.86
+      ],
+      "label": "bar3"
+    }
+  ],
+  "notes_zh": "round=2；底图必须是包含 round1 已确认改动（bar3 已变蓝）的 v2。"
+}
