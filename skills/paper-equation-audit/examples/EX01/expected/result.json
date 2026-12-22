@@ -1,0 +1,1997 @@
+{
+  "schema": "paper-equation-audit/result-v1",
+  "skill": {
+    "name": "paper-equation-audit",
+    "version": "1.0.0",
+    "policy_digest": "b66fd44356e44152"
+  },
+  "case_id": "EX01-ILLUSTRATIVE",
+  "status": "answered",
+  "status_reason": "all declared deliverables were parsed, attributed and checked without unresolved items",
+  "summary": {
+    "equations_parsed": 2,
+    "equations_by_format": {
+      "mathml": 2,
+      "latex": 0,
+      "plain": 0
+    },
+    "parse_failures": 0,
+    "symbols_total": 5,
+    "symbols_by_basis": {
+      "original_definition": 5,
+      "context_inference": 0,
+      "common_sense_supplement": 0,
+      "unresolved": 0
+    },
+    "unresolved_symbols": 0,
+    "dimension_checks": {
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    "algebraic_checks": {
+      "pass": 1,
+      "fail": 0,
+      "skipped": 1
+    },
+    "numeric_substitution_checks": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 2
+    },
+    "explicit_metric_checks": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 0
+    },
+    "derivation_steps": 1,
+    "derivation_status": "steps_verified",
+    "findings_total": 8,
+    "uncertainty_total": 0,
+    "capabilities": {
+      "formula_representation": true,
+      "recomputable_data": false,
+      "mathml_formulas_found": 2,
+      "explicit_metrics_found": 0
+    },
+    "sources_total": 13,
+    "contract_fields_mapped": 6,
+    "contract_fields_total": 6
+  },
+  "contract": {
+    "status": "answered",
+    "parsed_equations": [
+      {
+        "equation_id": "eq-001",
+        "source_id": "eq-kinetic",
+        "origin_format": "mathml",
+        "locator": {
+          "file": "artifacts/source-formulas.xml",
+          "source_id": "eq-kinetic",
+          "xpath": "/math[1]/disp-formula[1]/math[1]",
+          "line": 4,
+          "quote": "<disp-formula id=\"eq-kinetic\">"
+        },
+        "raw_input": null,
+        "canonical_latex": "{E}_{k} = \\frac{1}{2} m {v}^{2}",
+        "structure_digest": "row(sub(id:E,id:k),op:=,frac(num:1,num:2),id:m,sup(id:v,num:2))",
+        "metrics": {
+          "nodes": 12,
+          "depth": 3,
+          "numbers": 3,
+          "identifiers": 4,
+          "operators": 1,
+          "fractions": 1,
+          "superscripts": 1,
+          "subscripts": 1,
+          "subsups": 0,
+          "sqrts": 0,
+          "fenced": 0,
+          "tables": 0,
+          "functions": 0,
+          "texts": 0,
+          "unknowns": 0,
+          "greek_identifiers": 0,
+          "multi_char_identifiers": 0
+        },
+        "checks": {
+          "roundtrip": {
+            "field": "eq-001.canonical_latex_roundtrip",
+            "verdict": "pass",
+            "offending_value": null,
+            "limit": "roundtrip_structural_identity"
+          }
+        },
+        "annotation_check": null,
+        "symbols_used": [
+          "E_k",
+          "m",
+          "v"
+        ],
+        "ast": {
+          "type": "row",
+          "children": [
+            {
+              "type": "subscript",
+              "base": {
+                "type": "identifier",
+                "name": "E",
+                "greek": false,
+                "multi_char": false,
+                "role": "variable"
+              },
+              "sub": {
+                "type": "identifier",
+                "name": "k",
+                "greek": false,
+                "multi_char": false,
+                "role": "variable"
+              }
+            },
+            {
+              "type": "operator",
+              "value": "="
+            },
+            {
+              "type": "fraction",
+              "num": {
+                "type": "number",
+                "value": "1"
+              },
+              "den": {
+                "type": "number",
+                "value": "2"
+              }
+            },
+            {
+              "type": "identifier",
+              "name": "m",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            },
+            {
+              "type": "superscript",
+              "base": {
+                "type": "identifier",
+                "name": "v",
+                "greek": false,
+                "multi_char": false,
+                "role": "variable"
+              },
+              "sup": {
+                "type": "number",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "equation_id": "eq-002",
+        "source_id": "eq-split",
+        "origin_format": "mathml",
+        "locator": {
+          "file": "artifacts/source-formulas.xml",
+          "source_id": "eq-split",
+          "xpath": "/math[1]/disp-formula[2]/math[1]",
+          "line": 8,
+          "quote": "<disp-formula id=\"eq-split\">"
+        },
+        "raw_input": null,
+        "canonical_latex": "\\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+        "structure_digest": "row(frac(row(id:a,op:+,id:b),num:2),op:=,frac(id:a,num:2),op:+,frac(id:b,num:2))",
+        "metrics": {
+          "nodes": 15,
+          "depth": 4,
+          "numbers": 3,
+          "identifiers": 4,
+          "operators": 3,
+          "fractions": 3,
+          "superscripts": 0,
+          "subscripts": 0,
+          "subsups": 0,
+          "sqrts": 0,
+          "fenced": 0,
+          "tables": 0,
+          "functions": 0,
+          "texts": 0,
+          "unknowns": 0,
+          "greek_identifiers": 0,
+          "multi_char_identifiers": 0
+        },
+        "checks": {
+          "roundtrip": {
+            "field": "eq-002.canonical_latex_roundtrip",
+            "verdict": "pass",
+            "offending_value": null,
+            "limit": "roundtrip_structural_identity"
+          }
+        },
+        "annotation_check": null,
+        "symbols_used": [
+          "a",
+          "b",
+          "a",
+          "b"
+        ],
+        "ast": {
+          "type": "row",
+          "children": [
+            {
+              "type": "fraction",
+              "num": {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "identifier",
+                    "name": "a",
+                    "greek": false,
+                    "multi_char": false,
+                    "role": "variable"
+                  },
+                  {
+                    "type": "operator",
+                    "value": "+"
+                  },
+                  {
+                    "type": "identifier",
+                    "name": "b",
+                    "greek": false,
+                    "multi_char": false,
+                    "role": "variable"
+                  }
+                ]
+              },
+              "den": {
+                "type": "number",
+                "value": "2"
+              }
+            },
+            {
+              "type": "operator",
+              "value": "="
+            },
+            {
+              "type": "fraction",
+              "num": {
+                "type": "identifier",
+                "name": "a",
+                "greek": false,
+                "multi_char": false,
+                "role": "variable"
+              },
+              "den": {
+                "type": "number",
+                "value": "2"
+              }
+            },
+            {
+              "type": "operator",
+              "value": "+"
+            },
+            {
+              "type": "fraction",
+              "num": {
+                "type": "identifier",
+                "name": "b",
+                "greek": false,
+                "multi_char": false,
+                "role": "variable"
+              },
+              "den": {
+                "type": "number",
+                "value": "2"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "variable_table": [
+      {
+        "name": "a",
+        "occurrences": 2,
+        "equations": [
+          "eq-002"
+        ],
+        "paths": [
+          ".children[0].num.children[0]",
+          ".children[2].num"
+        ],
+        "greek": false,
+        "multi_char": false,
+        "definition": "dimensionless constant",
+        "unit": "1",
+        "dimension": "dimensionless",
+        "value_range": null,
+        "basis": "original_definition",
+        "claimed_basis": "original_definition",
+        "verified": true,
+        "auto_extracted": false,
+        "locator": {
+          "file": "task.md",
+          "line": 6,
+          "quote": "The symbols a and b are dimensionless constants.",
+          "verified": true,
+          "verify_note": "quote_found_verbatim",
+          "matched_file": "task.md"
+        },
+        "uncertainty_ids": [],
+        "findings": [],
+        "unit_dimension": "dimensionless",
+        "unit_scale": 1.0,
+        "dimension_vector": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "unit_dimension_consistent": true,
+        "note_provenance": [
+          {
+            "name": "a",
+            "source": "work/symbol-notes.json"
+          }
+        ]
+      },
+      {
+        "name": "b",
+        "occurrences": 2,
+        "equations": [
+          "eq-002"
+        ],
+        "paths": [
+          ".children[0].num.children[2]",
+          ".children[4].num"
+        ],
+        "greek": false,
+        "multi_char": false,
+        "definition": "dimensionless constant",
+        "unit": "1",
+        "dimension": "dimensionless",
+        "value_range": null,
+        "basis": "original_definition",
+        "claimed_basis": "original_definition",
+        "verified": true,
+        "auto_extracted": false,
+        "locator": {
+          "file": "task.md",
+          "line": 6,
+          "quote": "The symbols a and b are dimensionless constants.",
+          "verified": true,
+          "verify_note": "quote_found_verbatim",
+          "matched_file": "task.md"
+        },
+        "uncertainty_ids": [],
+        "findings": [],
+        "unit_dimension": "dimensionless",
+        "unit_scale": 1.0,
+        "dimension_vector": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "unit_dimension_consistent": true,
+        "note_provenance": [
+          {
+            "name": "b",
+            "source": "work/symbol-notes.json"
+          }
+        ]
+      },
+      {
+        "name": "E_k",
+        "occurrences": 1,
+        "equations": [
+          "eq-001"
+        ],
+        "paths": [
+          ".children[0]"
+        ],
+        "greek": false,
+        "multi_char": true,
+        "definition": "kinetic energy",
+        "unit": "J",
+        "dimension": "M L^2 T^-2",
+        "value_range": null,
+        "basis": "original_definition",
+        "claimed_basis": "original_definition",
+        "verified": true,
+        "auto_extracted": false,
+        "locator": {
+          "file": "task.md",
+          "line": 4,
+          "quote": "The kinetic energy E_k is the energy of motion in J.",
+          "verified": true,
+          "verify_note": "quote_found_verbatim",
+          "matched_file": "task.md"
+        },
+        "uncertainty_ids": [],
+        "findings": [],
+        "unit_dimension": "M^1 L^2 T^-2",
+        "unit_scale": 1.0,
+        "dimension_vector": [
+          "1",
+          "2",
+          "-2",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "unit_dimension_consistent": true,
+        "note_provenance": [
+          {
+            "name": "E_k",
+            "source": "work/symbol-notes.json"
+          }
+        ]
+      },
+      {
+        "name": "m",
+        "occurrences": 1,
+        "equations": [
+          "eq-001"
+        ],
+        "paths": [
+          ".children[3]"
+        ],
+        "greek": false,
+        "multi_char": false,
+        "definition": "mass",
+        "unit": "kg",
+        "dimension": "M",
+        "value_range": null,
+        "basis": "original_definition",
+        "claimed_basis": "original_definition",
+        "verified": true,
+        "auto_extracted": false,
+        "locator": {
+          "file": "task.md",
+          "line": 5,
+          "quote": "m is the mass in kg",
+          "verified": true,
+          "verify_note": "quote_found_verbatim",
+          "matched_file": "task.md"
+        },
+        "uncertainty_ids": [],
+        "findings": [],
+        "unit_dimension": "M^1",
+        "unit_scale": 1.0,
+        "dimension_vector": [
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "unit_dimension_consistent": true,
+        "note_provenance": [
+          {
+            "name": "m",
+            "source": "work/symbol-notes.json"
+          }
+        ]
+      },
+      {
+        "name": "v",
+        "occurrences": 1,
+        "equations": [
+          "eq-001"
+        ],
+        "paths": [
+          ".children[4].base"
+        ],
+        "greek": false,
+        "multi_char": false,
+        "definition": "speed",
+        "unit": "m/s",
+        "dimension": "L T^-1",
+        "value_range": null,
+        "basis": "original_definition",
+        "claimed_basis": "original_definition",
+        "verified": true,
+        "auto_extracted": false,
+        "locator": {
+          "file": "task.md",
+          "line": 5,
+          "quote": "v is the speed in m/s",
+          "verified": true,
+          "verify_note": "quote_found_verbatim",
+          "matched_file": "task.md"
+        },
+        "uncertainty_ids": [],
+        "findings": [],
+        "unit_dimension": "L^1 T^-1",
+        "unit_scale": 1.0,
+        "dimension_vector": [
+          "0",
+          "1",
+          "-1",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "unit_dimension_consistent": true,
+        "note_provenance": [
+          {
+            "name": "v",
+            "source": "work/symbol-notes.json"
+          }
+        ]
+      }
+    ],
+    "derivation": {
+      "status": "steps_verified",
+      "reason": "all derivation steps carry an attributed verified basis",
+      "steps": [
+        {
+          "step_id": "s1",
+          "equation_id": "eq-split",
+          "from_latex": "(a+b)/2",
+          "to_latex": "a/2 + b/2",
+          "operation": "distribute division over the sum",
+          "rule": "distributive property of division over addition",
+          "assumption": "a and b are finite",
+          "approximation": null,
+          "boundary_condition": null,
+          "basis": "verified_transform",
+          "claimed_basis": "verified_transform",
+          "verified": true,
+          "source_locator": null,
+          "equivalence": {
+            "holds": true,
+            "points_checked": 5,
+            "max_rel_error": 0.0,
+            "tolerance": 1e-07,
+            "skipped_reason": null
+          },
+          "verdict": "pass",
+          "explanation": "distribute division over the sum; rule=distributive property of division over addition; assumption=a and b are finite",
+          "findings": []
+        }
+      ],
+      "equation_explanations": [
+        {
+          "equation_id": "eq-001",
+          "source_id": "eq-kinetic",
+          "canonical_latex": "{E}_{k} = \\frac{1}{2} m {v}^{2}",
+          "explanation_units": [
+            {
+              "order": 1,
+              "unit": "source_locator",
+              "text": "equation eq-001 from artifacts/source-formulas.xml source_id=eq-kinetic",
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-kinetic",
+                  "xpath": "/math[1]/disp-formula[1]/math[1]",
+                  "line": 4,
+                  "quote": "<disp-formula id=\"eq-kinetic\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            },
+            {
+              "order": 2,
+              "unit": "relation",
+              "text": "left side {E}_{k} = right side \\frac{1}{2} m {v}^{2}",
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-kinetic",
+                  "xpath": "/math[1]/disp-formula[1]/math[1]",
+                  "line": 4,
+                  "quote": "<disp-formula id=\"eq-kinetic\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            },
+            {
+              "order": 3,
+              "unit": "structure_summary",
+              "text": "canonical LaTeX: {E}_{k} = \\frac{1}{2} m {v}^{2}",
+              "metrics": {
+                "nodes": 12,
+                "depth": 3,
+                "fractions": 1,
+                "superscripts": 1,
+                "subscripts": 1,
+                "subsups": 0,
+                "sqrts": 0,
+                "fenced": 0,
+                "tables": 0,
+                "functions": 0
+              },
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-kinetic",
+                  "xpath": "/math[1]/disp-formula[1]/math[1]",
+                  "line": 4,
+                  "quote": "<disp-formula id=\"eq-kinetic\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            }
+          ],
+          "attributed_basis": {
+            "kind": "original_definition",
+            "locator": {
+              "file": "artifacts/source-formulas.xml",
+              "source_id": "eq-kinetic",
+              "xpath": "/math[1]/disp-formula[1]/math[1]",
+              "line": 4,
+              "quote": "<disp-formula id=\"eq-kinetic\">",
+              "verified": true,
+              "verify_note": "quote_found_verbatim",
+              "matched_file": "artifacts/source-formulas.xml"
+            },
+            "verified": true
+          }
+        },
+        {
+          "equation_id": "eq-002",
+          "source_id": "eq-split",
+          "canonical_latex": "\\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+          "explanation_units": [
+            {
+              "order": 1,
+              "unit": "source_locator",
+              "text": "equation eq-002 from artifacts/source-formulas.xml source_id=eq-split",
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-split",
+                  "xpath": "/math[1]/disp-formula[2]/math[1]",
+                  "line": 8,
+                  "quote": "<disp-formula id=\"eq-split\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            },
+            {
+              "order": 2,
+              "unit": "relation",
+              "text": "left side \\frac{a + b}{2} = right side \\frac{a}{2} + \\frac{b}{2}",
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-split",
+                  "xpath": "/math[1]/disp-formula[2]/math[1]",
+                  "line": 8,
+                  "quote": "<disp-formula id=\"eq-split\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            },
+            {
+              "order": 3,
+              "unit": "structure_summary",
+              "text": "canonical LaTeX: \\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+              "metrics": {
+                "nodes": 15,
+                "depth": 4,
+                "fractions": 3,
+                "superscripts": 0,
+                "subscripts": 0,
+                "subsups": 0,
+                "sqrts": 0,
+                "fenced": 0,
+                "tables": 0,
+                "functions": 0
+              },
+              "basis": {
+                "kind": "original_definition",
+                "locator": {
+                  "file": "artifacts/source-formulas.xml",
+                  "source_id": "eq-split",
+                  "xpath": "/math[1]/disp-formula[2]/math[1]",
+                  "line": 8,
+                  "quote": "<disp-formula id=\"eq-split\">",
+                  "verified": true,
+                  "verify_note": "quote_found_verbatim",
+                  "matched_file": "artifacts/source-formulas.xml"
+                },
+                "verified": true
+              }
+            }
+          ],
+          "attributed_basis": {
+            "kind": "original_definition",
+            "locator": {
+              "file": "artifacts/source-formulas.xml",
+              "source_id": "eq-split",
+              "xpath": "/math[1]/disp-formula[2]/math[1]",
+              "line": 8,
+              "quote": "<disp-formula id=\"eq-split\">",
+              "verified": true,
+              "verify_note": "quote_found_verbatim",
+              "matched_file": "artifacts/source-formulas.xml"
+            },
+            "verified": true
+          }
+        }
+      ],
+      "plan_origin": "work/derivation-plan.json"
+    },
+    "verification": {
+      "structure": [
+        {
+          "equation_id": "eq-001",
+          "field": "eq-001.canonical_latex_roundtrip",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "roundtrip_structural_identity"
+        },
+        {
+          "equation_id": "eq-002",
+          "field": "eq-002.canonical_latex_roundtrip",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "roundtrip_structural_identity"
+        }
+      ],
+      "dimension": [
+        {
+          "equation_id": "eq-001",
+          "category": "dimension",
+          "field": "eq-001.dimension",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "M^1 L^2 T^-2",
+          "lhs_dimension": "M^1 L^2 T^-2",
+          "rhs_dimension": "M^1 L^2 T^-2",
+          "relation": "=",
+          "findings": []
+        },
+        {
+          "equation_id": "eq-002",
+          "category": "dimension",
+          "field": "eq-002.dimension",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "dimensionless",
+          "lhs_dimension": "dimensionless",
+          "rhs_dimension": "dimensionless",
+          "relation": "=",
+          "findings": []
+        }
+      ],
+      "algebraic": [
+        {
+          "equation_id": "eq-001",
+          "category": "algebraic",
+          "field": "eq-001.algebraic",
+          "verdict": "skipped",
+          "offending_value": null,
+          "limit": 1e-07,
+          "relation": "=",
+          "points_checked": 6,
+          "max_rel_error": 0.9009984566180448,
+          "tolerance": 1e-07,
+          "reason": "not_an_identity_under_free_symbols (equation may be definitional or conditional; use derivation-plan or substitutions to verify)",
+          "findings": [],
+          "identity_holds": false,
+          "free_symbols": [
+            "E_k",
+            "m",
+            "v"
+          ]
+        },
+        {
+          "equation_id": "eq-002",
+          "category": "algebraic",
+          "field": "eq-002.algebraic",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": 1e-07,
+          "relation": "=",
+          "points_checked": 5,
+          "max_rel_error": 0.0,
+          "tolerance": 1e-07,
+          "reason": null,
+          "findings": [],
+          "identity_holds": true,
+          "free_symbols": [
+            "a",
+            "b"
+          ]
+        }
+      ],
+      "numeric_substitution": [
+        {
+          "equation_id": "eq-001",
+          "category": "numeric_substitution",
+          "field": "eq-001.numeric_substitution",
+          "verdict": "skipped",
+          "offending_value": [
+            "E_k",
+            "m",
+            "v"
+          ],
+          "limit": "value_present_for_every_symbol",
+          "relation": "=",
+          "lhs_value": null,
+          "rhs_value": null,
+          "rel_error": null,
+          "env_used": {
+            "E_k": null,
+            "m": null,
+            "v": null
+          },
+          "reason": "no_substitutions_provided",
+          "findings": [
+            {
+              "rule_id": "A04",
+              "category": "algebraic",
+              "severity": "info",
+              "field": "eq-001.numeric_substitution",
+              "offending_value": [
+                "E_k",
+                "m",
+                "v"
+              ],
+              "limit": "value_present_for_every_symbol",
+              "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+            }
+          ]
+        },
+        {
+          "equation_id": "eq-002",
+          "category": "numeric_substitution",
+          "field": "eq-002.numeric_substitution",
+          "verdict": "skipped",
+          "offending_value": [
+            "a",
+            "b"
+          ],
+          "limit": "value_present_for_every_symbol",
+          "relation": "=",
+          "lhs_value": null,
+          "rhs_value": null,
+          "rel_error": null,
+          "env_used": {
+            "a": null,
+            "b": null
+          },
+          "reason": "no_substitutions_provided",
+          "findings": [
+            {
+              "rule_id": "A04",
+              "category": "algebraic",
+              "severity": "info",
+              "field": "eq-002.numeric_substitution",
+              "offending_value": [
+                "a",
+                "b"
+              ],
+              "limit": "value_present_for_every_symbol",
+              "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+            }
+          ]
+        }
+      ],
+      "explicit_metrics": []
+    },
+    "uncertainty": [],
+    "case_id": "EX01-ILLUSTRATIVE"
+  },
+  "contract_meta": {
+    "declared": true,
+    "fields": 6,
+    "mapped": 6,
+    "unmapped": []
+  },
+  "equations": [
+    {
+      "equation_id": "eq-001",
+      "source_id": "eq-kinetic",
+      "origin_format": "mathml",
+      "locator": {
+        "file": "artifacts/source-formulas.xml",
+        "source_id": "eq-kinetic",
+        "xpath": "/math[1]/disp-formula[1]/math[1]",
+        "line": 4,
+        "quote": "<disp-formula id=\"eq-kinetic\">"
+      },
+      "raw_input": null,
+      "canonical_latex": "{E}_{k} = \\frac{1}{2} m {v}^{2}",
+      "structure_digest": "row(sub(id:E,id:k),op:=,frac(num:1,num:2),id:m,sup(id:v,num:2))",
+      "metrics": {
+        "nodes": 12,
+        "depth": 3,
+        "numbers": 3,
+        "identifiers": 4,
+        "operators": 1,
+        "fractions": 1,
+        "superscripts": 1,
+        "subscripts": 1,
+        "subsups": 0,
+        "sqrts": 0,
+        "fenced": 0,
+        "tables": 0,
+        "functions": 0,
+        "texts": 0,
+        "unknowns": 0,
+        "greek_identifiers": 0,
+        "multi_char_identifiers": 0
+      },
+      "checks": {
+        "roundtrip": {
+          "field": "eq-001.canonical_latex_roundtrip",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "roundtrip_structural_identity"
+        }
+      },
+      "annotation_check": null,
+      "symbols_used": [
+        "E_k",
+        "m",
+        "v"
+      ],
+      "ast": {
+        "type": "row",
+        "children": [
+          {
+            "type": "subscript",
+            "base": {
+              "type": "identifier",
+              "name": "E",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            },
+            "sub": {
+              "type": "identifier",
+              "name": "k",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            }
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "fraction",
+            "num": {
+              "type": "number",
+              "value": "1"
+            },
+            "den": {
+              "type": "number",
+              "value": "2"
+            }
+          },
+          {
+            "type": "identifier",
+            "name": "m",
+            "greek": false,
+            "multi_char": false,
+            "role": "variable"
+          },
+          {
+            "type": "superscript",
+            "base": {
+              "type": "identifier",
+              "name": "v",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            },
+            "sup": {
+              "type": "number",
+              "value": "2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "equation_id": "eq-002",
+      "source_id": "eq-split",
+      "origin_format": "mathml",
+      "locator": {
+        "file": "artifacts/source-formulas.xml",
+        "source_id": "eq-split",
+        "xpath": "/math[1]/disp-formula[2]/math[1]",
+        "line": 8,
+        "quote": "<disp-formula id=\"eq-split\">"
+      },
+      "raw_input": null,
+      "canonical_latex": "\\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+      "structure_digest": "row(frac(row(id:a,op:+,id:b),num:2),op:=,frac(id:a,num:2),op:+,frac(id:b,num:2))",
+      "metrics": {
+        "nodes": 15,
+        "depth": 4,
+        "numbers": 3,
+        "identifiers": 4,
+        "operators": 3,
+        "fractions": 3,
+        "superscripts": 0,
+        "subscripts": 0,
+        "subsups": 0,
+        "sqrts": 0,
+        "fenced": 0,
+        "tables": 0,
+        "functions": 0,
+        "texts": 0,
+        "unknowns": 0,
+        "greek_identifiers": 0,
+        "multi_char_identifiers": 0
+      },
+      "checks": {
+        "roundtrip": {
+          "field": "eq-002.canonical_latex_roundtrip",
+          "verdict": "pass",
+          "offending_value": null,
+          "limit": "roundtrip_structural_identity"
+        }
+      },
+      "annotation_check": null,
+      "symbols_used": [
+        "a",
+        "b",
+        "a",
+        "b"
+      ],
+      "ast": {
+        "type": "row",
+        "children": [
+          {
+            "type": "fraction",
+            "num": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "identifier",
+                  "name": "a",
+                  "greek": false,
+                  "multi_char": false,
+                  "role": "variable"
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "identifier",
+                  "name": "b",
+                  "greek": false,
+                  "multi_char": false,
+                  "role": "variable"
+                }
+              ]
+            },
+            "den": {
+              "type": "number",
+              "value": "2"
+            }
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "fraction",
+            "num": {
+              "type": "identifier",
+              "name": "a",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            },
+            "den": {
+              "type": "number",
+              "value": "2"
+            }
+          },
+          {
+            "type": "operator",
+            "value": "+"
+          },
+          {
+            "type": "fraction",
+            "num": {
+              "type": "identifier",
+              "name": "b",
+              "greek": false,
+              "multi_char": false,
+              "role": "variable"
+            },
+            "den": {
+              "type": "number",
+              "value": "2"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "variables": [
+    {
+      "name": "a",
+      "occurrences": 2,
+      "equations": [
+        "eq-002"
+      ],
+      "paths": [
+        ".children[0].num.children[0]",
+        ".children[2].num"
+      ],
+      "greek": false,
+      "multi_char": false,
+      "definition": "dimensionless constant",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_range": null,
+      "basis": "original_definition",
+      "claimed_basis": "original_definition",
+      "verified": true,
+      "auto_extracted": false,
+      "locator": {
+        "file": "task.md",
+        "line": 6,
+        "quote": "The symbols a and b are dimensionless constants.",
+        "verified": true,
+        "verify_note": "quote_found_verbatim",
+        "matched_file": "task.md"
+      },
+      "uncertainty_ids": [],
+      "findings": [],
+      "unit_dimension": "dimensionless",
+      "unit_scale": 1.0,
+      "dimension_vector": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "unit_dimension_consistent": true,
+      "note_provenance": [
+        {
+          "name": "a",
+          "source": "work/symbol-notes.json"
+        }
+      ]
+    },
+    {
+      "name": "b",
+      "occurrences": 2,
+      "equations": [
+        "eq-002"
+      ],
+      "paths": [
+        ".children[0].num.children[2]",
+        ".children[4].num"
+      ],
+      "greek": false,
+      "multi_char": false,
+      "definition": "dimensionless constant",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_range": null,
+      "basis": "original_definition",
+      "claimed_basis": "original_definition",
+      "verified": true,
+      "auto_extracted": false,
+      "locator": {
+        "file": "task.md",
+        "line": 6,
+        "quote": "The symbols a and b are dimensionless constants.",
+        "verified": true,
+        "verify_note": "quote_found_verbatim",
+        "matched_file": "task.md"
+      },
+      "uncertainty_ids": [],
+      "findings": [],
+      "unit_dimension": "dimensionless",
+      "unit_scale": 1.0,
+      "dimension_vector": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "unit_dimension_consistent": true,
+      "note_provenance": [
+        {
+          "name": "b",
+          "source": "work/symbol-notes.json"
+        }
+      ]
+    },
+    {
+      "name": "E_k",
+      "occurrences": 1,
+      "equations": [
+        "eq-001"
+      ],
+      "paths": [
+        ".children[0]"
+      ],
+      "greek": false,
+      "multi_char": true,
+      "definition": "kinetic energy",
+      "unit": "J",
+      "dimension": "M L^2 T^-2",
+      "value_range": null,
+      "basis": "original_definition",
+      "claimed_basis": "original_definition",
+      "verified": true,
+      "auto_extracted": false,
+      "locator": {
+        "file": "task.md",
+        "line": 4,
+        "quote": "The kinetic energy E_k is the energy of motion in J.",
+        "verified": true,
+        "verify_note": "quote_found_verbatim",
+        "matched_file": "task.md"
+      },
+      "uncertainty_ids": [],
+      "findings": [],
+      "unit_dimension": "M^1 L^2 T^-2",
+      "unit_scale": 1.0,
+      "dimension_vector": [
+        "1",
+        "2",
+        "-2",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "unit_dimension_consistent": true,
+      "note_provenance": [
+        {
+          "name": "E_k",
+          "source": "work/symbol-notes.json"
+        }
+      ]
+    },
+    {
+      "name": "m",
+      "occurrences": 1,
+      "equations": [
+        "eq-001"
+      ],
+      "paths": [
+        ".children[3]"
+      ],
+      "greek": false,
+      "multi_char": false,
+      "definition": "mass",
+      "unit": "kg",
+      "dimension": "M",
+      "value_range": null,
+      "basis": "original_definition",
+      "claimed_basis": "original_definition",
+      "verified": true,
+      "auto_extracted": false,
+      "locator": {
+        "file": "task.md",
+        "line": 5,
+        "quote": "m is the mass in kg",
+        "verified": true,
+        "verify_note": "quote_found_verbatim",
+        "matched_file": "task.md"
+      },
+      "uncertainty_ids": [],
+      "findings": [],
+      "unit_dimension": "M^1",
+      "unit_scale": 1.0,
+      "dimension_vector": [
+        "1",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "unit_dimension_consistent": true,
+      "note_provenance": [
+        {
+          "name": "m",
+          "source": "work/symbol-notes.json"
+        }
+      ]
+    },
+    {
+      "name": "v",
+      "occurrences": 1,
+      "equations": [
+        "eq-001"
+      ],
+      "paths": [
+        ".children[4].base"
+      ],
+      "greek": false,
+      "multi_char": false,
+      "definition": "speed",
+      "unit": "m/s",
+      "dimension": "L T^-1",
+      "value_range": null,
+      "basis": "original_definition",
+      "claimed_basis": "original_definition",
+      "verified": true,
+      "auto_extracted": false,
+      "locator": {
+        "file": "task.md",
+        "line": 5,
+        "quote": "v is the speed in m/s",
+        "verified": true,
+        "verify_note": "quote_found_verbatim",
+        "matched_file": "task.md"
+      },
+      "uncertainty_ids": [],
+      "findings": [],
+      "unit_dimension": "L^1 T^-1",
+      "unit_scale": 1.0,
+      "dimension_vector": [
+        "0",
+        "1",
+        "-1",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "unit_dimension_consistent": true,
+      "note_provenance": [
+        {
+          "name": "v",
+          "source": "work/symbol-notes.json"
+        }
+      ]
+    }
+  ],
+  "derivation": {
+    "status": "steps_verified",
+    "reason": "all derivation steps carry an attributed verified basis",
+    "steps": [
+      {
+        "step_id": "s1",
+        "equation_id": "eq-split",
+        "from_latex": "(a+b)/2",
+        "to_latex": "a/2 + b/2",
+        "operation": "distribute division over the sum",
+        "rule": "distributive property of division over addition",
+        "assumption": "a and b are finite",
+        "approximation": null,
+        "boundary_condition": null,
+        "basis": "verified_transform",
+        "claimed_basis": "verified_transform",
+        "verified": true,
+        "source_locator": null,
+        "equivalence": {
+          "holds": true,
+          "points_checked": 5,
+          "max_rel_error": 0.0,
+          "tolerance": 1e-07,
+          "skipped_reason": null
+        },
+        "verdict": "pass",
+        "explanation": "distribute division over the sum; rule=distributive property of division over addition; assumption=a and b are finite",
+        "findings": []
+      }
+    ],
+    "equation_explanations": [
+      {
+        "equation_id": "eq-001",
+        "source_id": "eq-kinetic",
+        "canonical_latex": "{E}_{k} = \\frac{1}{2} m {v}^{2}",
+        "explanation_units": [
+          {
+            "order": 1,
+            "unit": "source_locator",
+            "text": "equation eq-001 from artifacts/source-formulas.xml source_id=eq-kinetic",
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-kinetic",
+                "xpath": "/math[1]/disp-formula[1]/math[1]",
+                "line": 4,
+                "quote": "<disp-formula id=\"eq-kinetic\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          },
+          {
+            "order": 2,
+            "unit": "relation",
+            "text": "left side {E}_{k} = right side \\frac{1}{2} m {v}^{2}",
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-kinetic",
+                "xpath": "/math[1]/disp-formula[1]/math[1]",
+                "line": 4,
+                "quote": "<disp-formula id=\"eq-kinetic\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          },
+          {
+            "order": 3,
+            "unit": "structure_summary",
+            "text": "canonical LaTeX: {E}_{k} = \\frac{1}{2} m {v}^{2}",
+            "metrics": {
+              "nodes": 12,
+              "depth": 3,
+              "fractions": 1,
+              "superscripts": 1,
+              "subscripts": 1,
+              "subsups": 0,
+              "sqrts": 0,
+              "fenced": 0,
+              "tables": 0,
+              "functions": 0
+            },
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-kinetic",
+                "xpath": "/math[1]/disp-formula[1]/math[1]",
+                "line": 4,
+                "quote": "<disp-formula id=\"eq-kinetic\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          }
+        ],
+        "attributed_basis": {
+          "kind": "original_definition",
+          "locator": {
+            "file": "artifacts/source-formulas.xml",
+            "source_id": "eq-kinetic",
+            "xpath": "/math[1]/disp-formula[1]/math[1]",
+            "line": 4,
+            "quote": "<disp-formula id=\"eq-kinetic\">",
+            "verified": true,
+            "verify_note": "quote_found_verbatim",
+            "matched_file": "artifacts/source-formulas.xml"
+          },
+          "verified": true
+        }
+      },
+      {
+        "equation_id": "eq-002",
+        "source_id": "eq-split",
+        "canonical_latex": "\\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+        "explanation_units": [
+          {
+            "order": 1,
+            "unit": "source_locator",
+            "text": "equation eq-002 from artifacts/source-formulas.xml source_id=eq-split",
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-split",
+                "xpath": "/math[1]/disp-formula[2]/math[1]",
+                "line": 8,
+                "quote": "<disp-formula id=\"eq-split\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          },
+          {
+            "order": 2,
+            "unit": "relation",
+            "text": "left side \\frac{a + b}{2} = right side \\frac{a}{2} + \\frac{b}{2}",
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-split",
+                "xpath": "/math[1]/disp-formula[2]/math[1]",
+                "line": 8,
+                "quote": "<disp-formula id=\"eq-split\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          },
+          {
+            "order": 3,
+            "unit": "structure_summary",
+            "text": "canonical LaTeX: \\frac{a + b}{2} = \\frac{a}{2} + \\frac{b}{2}",
+            "metrics": {
+              "nodes": 15,
+              "depth": 4,
+              "fractions": 3,
+              "superscripts": 0,
+              "subscripts": 0,
+              "subsups": 0,
+              "sqrts": 0,
+              "fenced": 0,
+              "tables": 0,
+              "functions": 0
+            },
+            "basis": {
+              "kind": "original_definition",
+              "locator": {
+                "file": "artifacts/source-formulas.xml",
+                "source_id": "eq-split",
+                "xpath": "/math[1]/disp-formula[2]/math[1]",
+                "line": 8,
+                "quote": "<disp-formula id=\"eq-split\">",
+                "verified": true,
+                "verify_note": "quote_found_verbatim",
+                "matched_file": "artifacts/source-formulas.xml"
+              },
+              "verified": true
+            }
+          }
+        ],
+        "attributed_basis": {
+          "kind": "original_definition",
+          "locator": {
+            "file": "artifacts/source-formulas.xml",
+            "source_id": "eq-split",
+            "xpath": "/math[1]/disp-formula[2]/math[1]",
+            "line": 8,
+            "quote": "<disp-formula id=\"eq-split\">",
+            "verified": true,
+            "verify_note": "quote_found_verbatim",
+            "matched_file": "artifacts/source-formulas.xml"
+          },
+          "verified": true
+        }
+      }
+    ],
+    "plan_origin": "work/derivation-plan.json"
+  },
+  "checks": {
+    "structure": [
+      {
+        "equation_id": "eq-001",
+        "field": "eq-001.canonical_latex_roundtrip",
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": "roundtrip_structural_identity"
+      },
+      {
+        "equation_id": "eq-002",
+        "field": "eq-002.canonical_latex_roundtrip",
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": "roundtrip_structural_identity"
+      }
+    ],
+    "dimension": [
+      {
+        "equation_id": "eq-001",
+        "category": "dimension",
+        "field": "eq-001.dimension",
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": "M^1 L^2 T^-2",
+        "lhs_dimension": "M^1 L^2 T^-2",
+        "rhs_dimension": "M^1 L^2 T^-2",
+        "relation": "=",
+        "findings": []
+      },
+      {
+        "equation_id": "eq-002",
+        "category": "dimension",
+        "field": "eq-002.dimension",
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": "dimensionless",
+        "lhs_dimension": "dimensionless",
+        "rhs_dimension": "dimensionless",
+        "relation": "=",
+        "findings": []
+      }
+    ],
+    "algebraic": [
+      {
+        "equation_id": "eq-001",
+        "category": "algebraic",
+        "field": "eq-001.algebraic",
+        "verdict": "skipped",
+        "offending_value": null,
+        "limit": 1e-07,
+        "relation": "=",
+        "points_checked": 6,
+        "max_rel_error": 0.9009984566180448,
+        "tolerance": 1e-07,
+        "reason": "not_an_identity_under_free_symbols (equation may be definitional or conditional; use derivation-plan or substitutions to verify)",
+        "findings": [],
+        "identity_holds": false,
+        "free_symbols": [
+          "E_k",
+          "m",
+          "v"
+        ]
+      },
+      {
+        "equation_id": "eq-002",
+        "category": "algebraic",
+        "field": "eq-002.algebraic",
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": 1e-07,
+        "relation": "=",
+        "points_checked": 5,
+        "max_rel_error": 0.0,
+        "tolerance": 1e-07,
+        "reason": null,
+        "findings": [],
+        "identity_holds": true,
+        "free_symbols": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "numeric_substitution": [
+      {
+        "equation_id": "eq-001",
+        "category": "numeric_substitution",
+        "field": "eq-001.numeric_substitution",
+        "verdict": "skipped",
+        "offending_value": [
+          "E_k",
+          "m",
+          "v"
+        ],
+        "limit": "value_present_for_every_symbol",
+        "relation": "=",
+        "lhs_value": null,
+        "rhs_value": null,
+        "rel_error": null,
+        "env_used": {
+          "E_k": null,
+          "m": null,
+          "v": null
+        },
+        "reason": "no_substitutions_provided",
+        "findings": [
+          {
+            "rule_id": "A04",
+            "category": "algebraic",
+            "severity": "info",
+            "field": "eq-001.numeric_substitution",
+            "offending_value": [
+              "E_k",
+              "m",
+              "v"
+            ],
+            "limit": "value_present_for_every_symbol",
+            "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+          }
+        ]
+      },
+      {
+        "equation_id": "eq-002",
+        "category": "numeric_substitution",
+        "field": "eq-002.numeric_substitution",
+        "verdict": "skipped",
+        "offending_value": [
+          "a",
+          "b"
+        ],
+        "limit": "value_present_for_every_symbol",
+        "relation": "=",
+        "lhs_value": null,
+        "rhs_value": null,
+        "rel_error": null,
+        "env_used": {
+          "a": null,
+          "b": null
+        },
+        "reason": "no_substitutions_provided",
+        "findings": [
+          {
+            "rule_id": "A04",
+            "category": "algebraic",
+            "severity": "info",
+            "field": "eq-002.numeric_substitution",
+            "offending_value": [
+              "a",
+              "b"
+            ],
+            "limit": "value_present_for_every_symbol",
+            "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+          }
+        ]
+      }
+    ],
+    "explicit_metrics": []
+  },
+  "findings": [
+    {
+      "rule_id": "H02",
+      "category": "honesty",
+      "severity": "info",
+      "field": "capabilities.recomputable_data",
+      "offending_value": false,
+      "limit": "recomputable_raw_data_present",
+      "message": "no recomputable raw data or numeric substitution values were found in the input"
+    },
+    {
+      "rule_id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "field": "variables.a.value_range",
+      "offending_value": null,
+      "limit": "range_present_or_explicit_unknown",
+      "message": "definition has no value range"
+    },
+    {
+      "rule_id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "field": "variables.b.value_range",
+      "offending_value": null,
+      "limit": "range_present_or_explicit_unknown",
+      "message": "definition has no value range"
+    },
+    {
+      "rule_id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "field": "variables.E_k.value_range",
+      "offending_value": null,
+      "limit": "range_present_or_explicit_unknown",
+      "message": "definition has no value range"
+    },
+    {
+      "rule_id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "field": "variables.m.value_range",
+      "offending_value": null,
+      "limit": "range_present_or_explicit_unknown",
+      "message": "definition has no value range"
+    },
+    {
+      "rule_id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "field": "variables.v.value_range",
+      "offending_value": null,
+      "limit": "range_present_or_explicit_unknown",
+      "message": "definition has no value range"
+    },
+    {
+      "rule_id": "A04",
+      "category": "algebraic",
+      "severity": "info",
+      "field": "eq-001.numeric_substitution",
+      "offending_value": [
+        "E_k",
+        "m",
+        "v"
+      ],
+      "limit": "value_present_for_every_symbol",
+      "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+    },
+    {
+      "rule_id": "A04",
+      "category": "algebraic",
+      "severity": "info",
+      "field": "eq-002.numeric_substitution",
+      "offending_value": [
+        "a",
+        "b"
+      ],
+      "limit": "value_present_for_every_symbol",
+      "message": "numeric substitution skipped: no values provided (values are left null, never zero-filled)"
+    }
+  ],
+  "uncertainty": [],
+  "sources": [
+    {
+      "source_id": "eq-kinetic",
+      "equation_id": "eq-001",
+      "kind": "equation_mathml",
+      "file": "artifacts/source-formulas.xml",
+      "line": 4,
+      "quote": "<disp-formula id=\"eq-kinetic\">",
+      "xpath": "/math[1]/disp-formula[1]/math[1]"
+    },
+    {
+      "source_id": "eq-split",
+      "equation_id": "eq-002",
+      "kind": "equation_mathml",
+      "file": "artifacts/source-formulas.xml",
+      "line": 8,
+      "quote": "<disp-formula id=\"eq-split\">",
+      "xpath": "/math[1]/disp-formula[2]/math[1]"
+    },
+    {
+      "source_id": "var:a",
+      "kind": "variable_definition",
+      "file": "task.md",
+      "line": 6,
+      "quote": "The symbols a and b are dimensionless constants.",
+      "verified": true
+    },
+    {
+      "source_id": "var:b",
+      "kind": "variable_definition",
+      "file": "task.md",
+      "line": 6,
+      "quote": "The symbols a and b are dimensionless constants.",
+      "verified": true
+    },
+    {
+      "source_id": "var:E_k",
+      "kind": "variable_definition",
+      "file": "task.md",
+      "line": 4,
+      "quote": "The kinetic energy E_k is the energy of motion in J.",
+      "verified": true
+    },
+    {
+      "source_id": "var:m",
+      "kind": "variable_definition",
+      "file": "task.md",
+      "line": 5,
+      "quote": "m is the mass in kg",
+      "verified": true
+    },
+    {
+      "source_id": "var:v",
+      "kind": "variable_definition",
+      "file": "task.md",
+      "line": 5,
+      "quote": "v is the speed in m/s",
+      "verified": true
+    },
+    {
+      "source_id": "corpus:artifacts/publisher-source.xml",
+      "kind": "input_corpus_file",
+      "file": "artifacts/publisher-source.xml",
+      "chars": 616
+    },
+    {
+      "source_id": "corpus:artifacts/source-formulas.xml",
+      "kind": "input_corpus_file",
+      "file": "artifacts/source-formulas.xml",
+      "chars": 616
+    },
+    {
+      "source_id": "corpus:case.json",
+      "kind": "input_corpus_file",
+      "file": "case.json",
+      "chars": 596
+    },
+    {
+      "source_id": "corpus:derivation-plan.json",
+      "kind": "input_corpus_file",
+      "file": "derivation-plan.json",
+      "chars": 337
+    },
+    {
+      "source_id": "corpus:symbol-notes.json",
+      "kind": "input_corpus_file",
+      "file": "symbol-notes.json",
+      "chars": 1470
+    },
+    {
+      "source_id": "corpus:task.md",
+      "kind": "input_corpus_file",
+      "file": "task.md",
+      "chars": 385
+    }
+  ],
+  "change_records": [
+    {
+      "step": "inventory",
+      "action": "scan_input",
+      "artifacts": [
+        "work/inventory.json"
+      ],
+      "note": "files=6 bytes=4020"
+    },
+    {
+      "step": "parse",
+      "action": "extract_and_canonicalise_equations",
+      "artifacts": [
+        "work/parse.json"
+      ],
+      "note": "equations=2 mathml=2 parse_failures=0"
+    },
+    {
+      "step": "symbols",
+      "action": "attribute_symbol_definitions",
+      "artifacts": [
+        "work/variables.json"
+      ],
+      "note": "variables=5 unresolved=0"
+    },
+    {
+      "step": "explain",
+      "action": "validate_derivation_and_structure",
+      "artifacts": [
+        "work/derivation.json"
+      ],
+      "note": "derivation_status=steps_verified steps=1"
+    },
+    {
+      "step": "check",
+      "action": "dimension_and_algebraic_checks",
+      "artifacts": [
+        "work/checks.json"
+      ],
+      "note": "dimension={'pass': 2, 'fail': 0, 'skipped': 0} algebraic={'pass': 1, 'fail': 0, 'skipped': 1}"
+    },
+    {
+      "step": "finalize",
+      "action": "assemble_result_and_contract",
+      "artifacts": [
+        "result.json",
+        "result.md"
+      ],
+      "note": "status=answered contract_mapped=6/6"
+    }
+  ],
+  "limitations": [
+    "Deterministic standard-library subset only: MathML subset (mrow/mi/mn/mo/mfrac/msup/msub/msubsup/msqrt/mroot/mfenced/mtable/mtext), LaTeX subset, and conservative plain-text lines.",
+    "PDF/image text extraction is performed by the Agent with the platform tools; extracted text must be placed under /app/work so the pipeline can search it (scripts never OCR).",
+    "Algebraic equivalence is checked numerically on a fixed sample grid; no symbolic CAS is bundled. Definitional/law equations are not forced to be identities.",
+    "Missing values, missing definitions and missing formulas are reported as null/skipped/uncertainty; they are never fabricated or zero-filled."
+  ]
+}

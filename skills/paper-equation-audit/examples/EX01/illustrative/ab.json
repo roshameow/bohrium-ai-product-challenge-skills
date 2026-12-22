@@ -1,0 +1,104 @@
+{
+  "label": "illustrative_scripted_ab_not_model_run",
+  "note": "Scripted same-input A/B between a naive no-skill baseliner and the paper-equation-audit pipeline. NOT a model run and NOT an official score. All numbers are measured from the two artifacts produced on this input.",
+  "input": {
+    "path": "pkg:/examples/EX01/input",
+    "reference_equations": 2,
+    "reference_structure": {
+      "fractions": 4,
+      "superscripts": 1,
+      "subscripts": 1,
+      "subsups": 0,
+      "sqrts": 0,
+      "fenced": 0,
+      "tables": 0,
+      "greek_identifiers": 0,
+      "identifiers": 8,
+      "numbers": 6,
+      "operators": 4
+    }
+  },
+  "rubric": {
+    "weights": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "weight_total": 40,
+    "score_scale": "0-100 normalized from the 40-point 实际效果 sub-weights (illustrative)"
+  },
+  "base": {
+    "arm": "no_skill_naive_baseline",
+    "description": "strips XML tags to flat strings; no AST, no locators, placeholder 'N/A' definitions, no checks",
+    "metrics": {
+      "task_completion": 0.0,
+      "correctness": 0.055556,
+      "completeness": 0.0,
+      "verifiability": 0.5,
+      "structure_fidelity": 0.166667,
+      "structured_equations": 0,
+      "defined_variables": 0,
+      "verified_variables": 0,
+      "total_variables": 6,
+      "equations_with_executed_checks": 0,
+      "check_records": 0,
+      "wellformed_checks": 0,
+      "locator_coverage": 0.0,
+      "manual_reconstruction_actions": 10
+    },
+    "components": {
+      "structured_equations": 0.0,
+      "variable_definitions": 0.0,
+      "explanation_or_steps": 0.0,
+      "deterministic_checks": 0.0,
+      "attributed_sources": 0.0,
+      "honest_uncertainty": 0.0
+    },
+    "weighted_raw_of_40": 3.33334,
+    "score_0_100": 8.333,
+    "wall_ms": 0.0
+  },
+  "skill": {
+    "arm": "paper_equation_audit_skill",
+    "description": "deterministic pipeline (MathML/LaTeX/plain IR, attributed symbols, dimension/algebra checks, honest uncertainty)",
+    "metrics": {
+      "task_completion": 1.0,
+      "correctness": 1.0,
+      "completeness": 0.979167,
+      "verifiability": 0.9375,
+      "structure_fidelity": 1.0,
+      "structured_equations": 2,
+      "defined_variables": 5,
+      "verified_variables": 5,
+      "total_variables": 5,
+      "equations_with_executed_checks": 2,
+      "check_records": 8,
+      "wellformed_checks": 8,
+      "locator_coverage": 0.875,
+      "manual_reconstruction_actions": 0
+    },
+    "components": {
+      "structured_equations": 1.0,
+      "variable_definitions": 1.0,
+      "explanation_or_steps": 1.0,
+      "deterministic_checks": 1.0,
+      "attributed_sources": 0.875,
+      "honest_uncertainty": 1.0
+    },
+    "weighted_raw_of_40": 39.583335,
+    "score_0_100": 98.958,
+    "wall_ms": 71.181,
+    "pipeline_returncode": 0,
+    "result_status": "answered"
+  },
+  "delta": {
+    "score_0_100": 90.625,
+    "manual_reconstruction_actions_reduced": 10
+  },
+  "measured_from": {
+    "reference": "MathML formula nodes in the same input parsed by eqcore (ground truth structural counts)",
+    "base": "naive tag-strip output of the same input",
+    "skill": "eq_pipeline.py run on the same input (result.json)"
+  }
+}

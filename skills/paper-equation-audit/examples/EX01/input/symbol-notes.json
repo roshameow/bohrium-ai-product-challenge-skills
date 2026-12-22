@@ -1,0 +1,64 @@
+{
+  "symbols": [
+    {
+      "name": "E_k",
+      "definition": "kinetic energy",
+      "unit": "J",
+      "dimension": "M L^2 T^-2",
+      "basis": "original_definition",
+      "locator": {
+        "file": "task.md",
+        "line": 4,
+        "quote": "The kinetic energy E_k is the energy of motion in J."
+      }
+    },
+    {
+      "name": "m",
+      "definition": "mass",
+      "unit": "kg",
+      "dimension": "M",
+      "basis": "original_definition",
+      "locator": {
+        "file": "task.md",
+        "line": 5,
+        "quote": "m is the mass in kg"
+      }
+    },
+    {
+      "name": "v",
+      "definition": "speed",
+      "unit": "m/s",
+      "dimension": "L T^-1",
+      "basis": "original_definition",
+      "locator": {
+        "file": "task.md",
+        "line": 5,
+        "quote": "v is the speed in m/s"
+      }
+    },
+    {
+      "name": "a",
+      "definition": "dimensionless constant",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "basis": "original_definition",
+      "locator": {
+        "file": "task.md",
+        "line": 6,
+        "quote": "The symbols a and b are dimensionless constants."
+      }
+    },
+    {
+      "name": "b",
+      "definition": "dimensionless constant",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "basis": "original_definition",
+      "locator": {
+        "file": "task.md",
+        "line": 6,
+        "quote": "The symbols a and b are dimensionless constants."
+      }
+    }
+  ]
+}

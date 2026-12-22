@@ -1,0 +1,14 @@
+{
+  "case_id": "EX02-ILLUSTRATIVE-MISSING",
+  "title": "Illustrative synthetic snapshot with no formula representation and no recomputable raw data",
+  "formula_representation": null,
+  "recomputable_data": null,
+  "metrics": {
+    "accuracy": 0.72,
+    "macro_f1": 0.61
+  },
+  "conditions": [
+    "accuracy >= 0.70",
+    "macro_f1 >= 0.68"
+  ]
+}

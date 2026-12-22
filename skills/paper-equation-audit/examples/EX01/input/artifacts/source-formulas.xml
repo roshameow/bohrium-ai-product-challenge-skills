@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article xmlns="http://www.w3.org/1998/Math/MathML">
+  <p id="p-intro">Two illustrative formulas are supplied as publisher MathML nodes.</p>
+  <disp-formula id="eq-kinetic"><math>
+    <msub><mi>E</mi><mi>k</mi></msub><mo>=</mo>
+    <mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup>
+  </math></disp-formula>
+  <disp-formula id="eq-split"><math>
+    <mfrac><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mn>2</mn></mfrac><mo>=</mo>
+    <mfrac><mi>a</mi><mn>2</mn></mfrac><mo>+</mo><mfrac><mi>b</mi><mn>2</mn></mfrac>
+  </math></disp-formula>
+</article>

@@ -1,0 +1,1520 @@
+{
+  "schema": "paper-equation-audit-policy/v1",
+  "single_source_of_constants": true,
+  "skill_name": "paper-equation-audit",
+  "skill_version": "1.0.0",
+  "result_schema": "paper-equation-audit/result-v1",
+  "limits": {
+    "max_ast_nodes_per_equation": 2000,
+    "max_equations_per_case": 200,
+    "max_symbols_per_case": 500,
+    "max_derivation_steps": 100,
+    "max_findings": 200,
+    "max_uncertainty": 200,
+    "max_input_files_scanned": 200,
+    "max_input_file_bytes": 5000000,
+    "max_text_scan_chars": 400000
+  },
+  "tolerances": {
+    "numeric_abs_tol": 1e-09,
+    "numeric_rel_tol": 1e-07,
+    "algebraic_min_pass_ratio": 1.0,
+    "algebraic_min_defined_points": 2,
+    "numeric_substitution_rel_tol": 1e-06,
+    "explicit_metric_rel_tol": 1e-09,
+    "unit_rounding_decimals": 9
+  },
+  "sample_grid": {
+    "seed": 20261223,
+    "values": [
+      0.7,
+      1.3,
+      2.1,
+      3.4,
+      4.9,
+      6.2,
+      7.7,
+      9.1,
+      11.3
+    ],
+    "offset_step": 0.11
+  },
+  "precheck": {
+    "budget_ms": 1000,
+    "max_package_files": 50,
+    "max_package_bytes": 2000000,
+    "max_file_bytes": 500000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256"
+    ],
+    "forbidden_dirs": [
+      "__pycache__",
+      ".git",
+      ".venv",
+      "venv",
+      "node_modules"
+    ],
+    "banned_switch_words": [
+      "--strict",
+      "--fail-closed",
+      "fail_closed",
+      "fail-closed",
+      "sys.exit(1)",
+      "exit(1)",
+      "os._exit(1)",
+      "raise SystemExit(1)"
+    ]
+  },
+  "resource_guard": {
+    "example_multiplier": 3.0,
+    "min_measured_multiplier": 2.5,
+    "max_measured_multiplier": 4.5,
+    "budget_seconds": 60.0,
+    "budget_peak_mib": 512.0
+  },
+  "statuses": [
+    "answered",
+    "partial",
+    "insufficient_evidence",
+    "unable_to_judge"
+  ],
+  "verdicts": [
+    "pass",
+    "fail",
+    "skipped"
+  ],
+  "symbol_bases": [
+    "original_definition",
+    "context_inference",
+    "common_sense_supplement",
+    "unresolved"
+  ],
+  "severity": {
+    "high": 3,
+    "medium": 2,
+    "low": 1,
+    "info": 0
+  },
+  "dimensions": [
+    "M",
+    "L",
+    "T",
+    "I",
+    "K",
+    "N",
+    "J"
+  ],
+  "units": {
+    "1": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "rad": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "sr": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "deg": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.017453292519943295
+    },
+    "%": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.01
+    },
+    "ppm": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "m": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "km": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1000.0
+    },
+    "cm": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.01
+    },
+    "mm": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "um": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "µm": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "nm": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-09
+    },
+    "angstrom": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-10
+    },
+    "Å": {
+      "dim": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-10
+    },
+    "kg": {
+      "dim": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "g": {
+      "dim": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "mg": {
+      "dim": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "ug": {
+      "dim": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-09
+    },
+    "µg": {
+      "dim": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-09
+    },
+    "s": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "ms": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "us": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "µs": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "ns": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-09
+    },
+    "min": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 60.0
+    },
+    "h": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 3600.0
+    },
+    "d": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 86400.0
+    },
+    "yr": {
+      "dim": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 31557600.0
+    },
+    "A": {
+      "dim": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "mA": {
+      "dim": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "K": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "mol": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 1.0
+    },
+    "mmol": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 0.001
+    },
+    "umol": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "µmol": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "cd": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "scale": 1.0
+    },
+    "Hz": {
+      "dim": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "N": {
+      "dim": [
+        1,
+        1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "Pa": {
+      "dim": [
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "kPa": {
+      "dim": [
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1000.0
+    },
+    "MPa": {
+      "dim": [
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1000000.0
+    },
+    "bar": {
+      "dim": [
+        1,
+        -1,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 100000.0
+    },
+    "J": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "kJ": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1000.0
+    },
+    "cal": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 4.184
+    },
+    "kcal": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 4184.0
+    },
+    "eV": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.602176634e-19
+    },
+    "keV": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.602176634e-16
+    },
+    "MeV": {
+      "dim": [
+        1,
+        2,
+        -2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.602176634e-13
+    },
+    "W": {
+      "dim": [
+        1,
+        2,
+        -3,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "C": {
+      "dim": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "V": {
+      "dim": [
+        1,
+        2,
+        -3,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "F": {
+      "dim": [
+        -1,
+        -2,
+        4,
+        2,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "ohm": {
+      "dim": [
+        1,
+        2,
+        -3,
+        -2,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "Ω": {
+      "dim": [
+        1,
+        2,
+        -3,
+        -2,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "S": {
+      "dim": [
+        -1,
+        -2,
+        3,
+        2,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "Wb": {
+      "dim": [
+        1,
+        2,
+        -2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "T": {
+      "dim": [
+        1,
+        0,
+        -2,
+        -1,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "H": {
+      "dim": [
+        1,
+        2,
+        -2,
+        -2,
+        0,
+        0,
+        0
+      ],
+      "scale": 1.0
+    },
+    "L": {
+      "dim": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "mL": {
+      "dim": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "l": {
+      "dim": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 0.001
+    },
+    "ml": {
+      "dim": [
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scale": 1e-06
+    },
+    "M": {
+      "dim": [
+        0,
+        -3,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 1000.0
+    },
+    "mM": {
+      "dim": [
+        0,
+        -3,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 1.0
+    },
+    "uM": {
+      "dim": [
+        0,
+        -3,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 0.001
+    },
+    "µM": {
+      "dim": [
+        0,
+        -3,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "scale": 0.001
+    }
+  },
+  "affine_units": {
+    "degC": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": 273.15
+    },
+    "°C": {
+      "dim": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "offset": 273.15
+    }
+  },
+  "functions": {
+    "sin": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "cos": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "tan": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "arcsin": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "arccos": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "arctan": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "sinh": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "cosh": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "tanh": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "exp": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "log": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "ln": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "log10": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    },
+    "abs": {
+      "arg": "same_as_arg",
+      "result": "same_as_arg"
+    },
+    "sqrt": {
+      "arg": "any",
+      "result": "half_power"
+    },
+    "sign": {
+      "arg": "any",
+      "result": "dimensionless"
+    },
+    "max": {
+      "arg": "any",
+      "result": "same_as_args"
+    },
+    "min": {
+      "arg": "any",
+      "result": "same_as_args"
+    },
+    "erf": {
+      "arg": "dimensionless",
+      "result": "dimensionless"
+    }
+  },
+  "greek_latex": {
+    "α": "\\alpha",
+    "β": "\\beta",
+    "γ": "\\gamma",
+    "δ": "\\delta",
+    "ε": "\\epsilon",
+    "ζ": "\\zeta",
+    "η": "\\eta",
+    "θ": "\\theta",
+    "ι": "\\iota",
+    "κ": "\\kappa",
+    "λ": "\\lambda",
+    "μ": "\\mu",
+    "ν": "\\nu",
+    "ξ": "\\xi",
+    "π": "\\pi",
+    "ρ": "\\rho",
+    "σ": "\\sigma",
+    "τ": "\\tau",
+    "υ": "\\upsilon",
+    "φ": "\\phi",
+    "χ": "\\chi",
+    "ψ": "\\psi",
+    "ω": "\\omega",
+    "Γ": "\\Gamma",
+    "Δ": "\\Delta",
+    "Θ": "\\Theta",
+    "Λ": "\\Lambda",
+    "Ξ": "\\Xi",
+    "Π": "\\Pi",
+    "Σ": "\\Sigma",
+    "Φ": "\\Phi",
+    "Ψ": "\\Psi",
+    "Ω": "\\Omega"
+  },
+  "latex_commands": {
+    "\\times": "×",
+    "\\cdot": "·",
+    "\\div": "÷",
+    "\\pm": "±",
+    "\\mp": "∓",
+    "\\le": "≤",
+    "\\leq": "≤",
+    "\\ge": "≥",
+    "\\geq": "≥",
+    "\\neq": "≠",
+    "\\ne": "≠",
+    "\\approx": "≈",
+    "\\equiv": "≡",
+    "\\to": "→",
+    "\\rightarrow": "→",
+    "\\leftarrow": "←",
+    "\\Rightarrow": "⇒",
+    "\\partial": "∂",
+    "\\nabla": "∇",
+    "\\sum": "∑",
+    "\\prod": "∏",
+    "\\int": "∫",
+    "\\infty": "∞",
+    "\\propto": "∝",
+    "\\ldots": "…",
+    "\\cdots": "⋯",
+    "\\dots": "…",
+    "\\pmn": "±"
+  },
+  "constants": {
+    "π": 3.141592653589793,
+    "pi": 3.141592653589793,
+    "e": 2.718281828459045,
+    "c": 299792458.0,
+    "g": 9.80665,
+    "h": 6.62607015e-34,
+    "k_B": 1.380649e-23,
+    "N_A": 6.02214076e+23,
+    "R": 8.314462618,
+    "e_charge": 1.602176634e-19
+  },
+  "rules": {
+    "P01": {
+      "id": "P01",
+      "category": "parse",
+      "severity": "high",
+      "limit": "valid_latex_subset",
+      "description": "LaTeX/plain-text expression could not be fully parsed"
+    },
+    "P02": {
+      "id": "P02",
+      "category": "parse",
+      "severity": "high",
+      "limit": "balanced_delimiters",
+      "description": "Unbalanced bracket, brace or parenthesis"
+    },
+    "P03": {
+      "id": "P03",
+      "category": "parse",
+      "severity": "medium",
+      "limit": "known_latex_command",
+      "description": "Unknown LaTeX command was preserved as opaque node"
+    },
+    "P04": {
+      "id": "P04",
+      "category": "parse",
+      "severity": "medium",
+      "limit": "known_mathml_element",
+      "description": "Unknown MathML element was preserved as opaque node"
+    },
+    "P05": {
+      "id": "P05",
+      "category": "parse",
+      "severity": "medium",
+      "limit": "parenthesise_compound_denominators",
+      "description": "Plain-text division scope is ambiguous (a/bc)"
+    },
+    "P06": {
+      "id": "P06",
+      "category": "parse",
+      "severity": "low",
+      "limit": "brace_multi_char_scripts",
+      "description": "Multi-character script without braces is scope-ambiguous in plain text"
+    },
+    "P07": {
+      "id": "P07",
+      "category": "parse",
+      "severity": "low",
+      "limit": "single_letter_variable_or_declared_name",
+      "description": "Multi-character identifier may be a product of symbols or a declared name"
+    },
+    "P08": {
+      "id": "P08",
+      "category": "parse",
+      "severity": "low",
+      "limit": "non_empty_equation",
+      "description": "Empty or whitespace-only equation candidate"
+    },
+    "P09": {
+      "id": "P09",
+      "category": "parse",
+      "severity": "medium",
+      "limit": "max_equations_per_case",
+      "description": "Equation count exceeded declared limit; extra equations truncated and recorded"
+    },
+    "S01": {
+      "id": "S01",
+      "category": "structure",
+      "severity": "medium",
+      "limit": "roundtrip_structural_identity",
+      "description": "Canonical LaTeX re-parsed to a different structural form"
+    },
+    "S02": {
+      "id": "S02",
+      "category": "structure",
+      "severity": "medium",
+      "limit": "max_ast_nodes_per_equation",
+      "description": "AST node count exceeded declared limit"
+    },
+    "Y01": {
+      "id": "Y01",
+      "category": "symbol",
+      "severity": "medium",
+      "limit": "definition_present_in_material_or_explicit_unresolved",
+      "description": "Symbol has no traceable definition"
+    },
+    "Y02": {
+      "id": "Y02",
+      "category": "symbol",
+      "severity": "low",
+      "limit": "unit_present_or_explicit_unknown",
+      "description": "Symbol definition has no unit"
+    },
+    "Y03": {
+      "id": "Y03",
+      "category": "symbol",
+      "severity": "info",
+      "limit": "range_present_or_explicit_unknown",
+      "description": "Symbol definition has no value range"
+    },
+    "Y04": {
+      "id": "Y04",
+      "category": "symbol",
+      "severity": "medium",
+      "limit": "locator_required_for_original_definition",
+      "description": "original_definition claimed without a source locator"
+    },
+    "Y05": {
+      "id": "Y05",
+      "category": "symbol",
+      "severity": "medium",
+      "limit": "quote_must_appear_verbatim_in_source",
+      "description": "Declared locator quote was not found in the source file"
+    },
+    "Y06": {
+      "id": "Y06",
+      "category": "symbol",
+      "severity": "low",
+      "limit": "inference_rule_required_for_context_inference",
+      "description": "context_inference claimed without an inference rule"
+    },
+    "Y07": {
+      "id": "Y07",
+      "category": "symbol",
+      "severity": "low",
+      "limit": "note_required_for_common_sense_supplement",
+      "description": "common_sense_supplement is not labelled with a note"
+    },
+    "Y08": {
+      "id": "Y08",
+      "category": "symbol",
+      "severity": "high",
+      "limit": "unit_dimension_must_match_declared_dimension",
+      "description": "Declared unit and declared dimension disagree"
+    },
+    "D01": {
+      "id": "D01",
+      "category": "dimension",
+      "severity": "high",
+      "limit": "same_dimension_for_additive_operands",
+      "description": "Additive operands have different dimensions"
+    },
+    "D02": {
+      "id": "D02",
+      "category": "dimension",
+      "severity": "high",
+      "limit": "same_dimension_on_both_sides_of_equality",
+      "description": "Equality sides have different dimensions"
+    },
+    "D03": {
+      "id": "D03",
+      "category": "dimension",
+      "severity": "high",
+      "limit": "exponent_must_be_dimensionless",
+      "description": "Exponent is not dimensionless"
+    },
+    "D04": {
+      "id": "D04",
+      "category": "dimension",
+      "severity": "high",
+      "limit": "function_argument_must_be_dimensionless",
+      "description": "Transcendental function argument is not dimensionless"
+    },
+    "D05": {
+      "id": "D05",
+      "category": "dimension",
+      "severity": "info",
+      "limit": "known_dimension_for_every_symbol",
+      "description": "Dimension check skipped because a symbol dimension is unknown"
+    },
+    "D06": {
+      "id": "D06",
+      "category": "dimension",
+      "severity": "high",
+      "limit": "same_dimension_for_relational_operands",
+      "description": "Relational operands have different dimensions"
+    },
+    "A01": {
+      "id": "A01",
+      "category": "algebraic",
+      "severity": "high",
+      "limit": "numeric_rel_tol",
+      "description": "Two sides are not numerically equivalent on the deterministic sample grid"
+    },
+    "A02": {
+      "id": "A02",
+      "category": "algebraic",
+      "severity": "info",
+      "limit": "min_defined_sample_points",
+      "description": "Algebraic equivalence skipped: too few defined sample points"
+    },
+    "A03": {
+      "id": "A03",
+      "category": "algebraic",
+      "severity": "high",
+      "limit": "numeric_substitution_rel_tol",
+      "description": "Numeric substitution does not satisfy the equation"
+    },
+    "A04": {
+      "id": "A04",
+      "category": "algebraic",
+      "severity": "info",
+      "limit": "value_present_for_every_symbol",
+      "description": "Numeric substitution skipped because values are missing"
+    },
+    "A05": {
+      "id": "A05",
+      "category": "algebraic",
+      "severity": "medium",
+      "limit": "compatible_unit_dimension",
+      "description": "Unit conversion failed or units are incompatible"
+    },
+    "R01": {
+      "id": "R01",
+      "category": "derivation",
+      "severity": "medium",
+      "limit": "operation_and_basis_required",
+      "description": "Derivation step lacks an operation or attributed basis"
+    },
+    "R02": {
+      "id": "R02",
+      "category": "derivation",
+      "severity": "high",
+      "limit": "steps_must_be_numerically_equivalent",
+      "description": "Derivation step from/to expressions are not equivalent"
+    },
+    "R03": {
+      "id": "R03",
+      "category": "derivation",
+      "severity": "medium",
+      "limit": "quote_must_appear_verbatim_in_source",
+      "description": "Derivation step source quote was not found"
+    },
+    "R04": {
+      "id": "R04",
+      "category": "derivation",
+      "severity": "info",
+      "limit": "derivation_plan_optional",
+      "description": "No derivation plan was provided; only structural explanation is emitted"
+    },
+    "M01": {
+      "id": "M01",
+      "category": "explicit_metric",
+      "severity": "medium",
+      "limit": "declared_condition_must_hold",
+      "description": "An explicit metric condition from the material did not hold"
+    },
+    "M02": {
+      "id": "M02",
+      "category": "explicit_metric",
+      "severity": "low",
+      "limit": "numeric_metric_value",
+      "description": "Explicit metric condition is not numeric and was reported as unverifiable"
+    },
+    "H01": {
+      "id": "H01",
+      "category": "honesty",
+      "severity": "info",
+      "limit": "formula_representation_present",
+      "description": "No formula representation was present in the input"
+    },
+    "H02": {
+      "id": "H02",
+      "category": "honesty",
+      "severity": "info",
+      "limit": "recomputable_raw_data_present",
+      "description": "No recomputable raw data was present in the input"
+    },
+    "H03": {
+      "id": "H03",
+      "category": "honesty",
+      "severity": "medium",
+      "limit": "mappable_output_contract_field",
+      "description": "A required output_contract field could not be mapped; null + uncertainty recorded"
+    },
+    "H04": {
+      "id": "H04",
+      "category": "honesty",
+      "severity": "info",
+      "limit": "explicit_output_contract",
+      "description": "No output_contract was declared in case.json"
+    },
+    "H05": {
+      "id": "H05",
+      "category": "honesty",
+      "severity": "medium",
+      "limit": "readable_input_present",
+      "description": "Input could not be read or contains no usable material"
+    },
+    "H06": {
+      "id": "H06",
+      "category": "honesty",
+      "severity": "info",
+      "limit": "supported_text_format",
+      "description": "Unsupported binary/format input was inventoried but not parsed deterministically"
+    }
+  },
+  "rule_order": [
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "P07",
+    "P08",
+    "P09",
+    "S01",
+    "S02",
+    "Y01",
+    "Y02",
+    "Y03",
+    "Y04",
+    "Y05",
+    "Y06",
+    "Y07",
+    "Y08",
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "M01",
+    "M02",
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06"
+  ],
+  "contract_field_map": {
+    "case_id": "case_id",
+    "id": "case_id",
+    "input_id": "case_id",
+    "status": "status",
+    "status_reason": "status_reason",
+    "summary": "summary",
+    "result": "equations",
+    "results": "equations",
+    "answer": "equations",
+    "main_result": "equations",
+    "reading_result": "equations",
+    "parse_result": "equations",
+    "structure": "equations",
+    "equations": "equations",
+    "parsed_equations": "equations",
+    "variables": "variables",
+    "variable_table": "variables",
+    "symbols": "variables",
+    "symbol_table": "variables",
+    "explanations": "variables",
+    "derivation": "derivation",
+    "derivation_steps": "derivation",
+    "explanation": "derivation",
+    "steps": "derivation",
+    "derivations": "derivation",
+    "checks": "checks",
+    "verification": "checks",
+    "verification_results": "checks",
+    "checks_result": "checks",
+    "metrics": "checks.explicit_metrics",
+    "explicit_metrics": "checks.explicit_metrics",
+    "findings": "findings",
+    "uncertainty": "uncertainty",
+    "uncertainties": "uncertainty",
+    "sources": "sources",
+    "evidence": "sources",
+    "sources_and_evidence": "sources",
+    "change_records": "change_records",
+    "changes": "change_records",
+    "limitations": "limitations"
+  },
+  "ab_rubric": {
+    "label": "illustrative_scripted_ab_not_model_run",
+    "weights": {
+      "task_completion": 15,
+      "correctness": 15,
+      "completeness": 5,
+      "verifiability": 5
+    },
+    "weight_total": 40,
+    "base_arm_name": "no_skill_naive_baseline",
+    "skill_arm_name": "paper_equation_audit_skill"
+  },
+  "outputs": {
+    "result_json": "result.json",
+    "result_md": "result.md",
+    "work_files": [
+      "inventory.json",
+      "parse.json",
+      "variables.json",
+      "derivation.json",
+      "checks.json",
+      "readback.json"
+    ]
+  },
+  "derivation_bases": [
+    "original_text",
+    "verified_transform",
+    "assumption",
+    "unresolved"
+  ]
+}

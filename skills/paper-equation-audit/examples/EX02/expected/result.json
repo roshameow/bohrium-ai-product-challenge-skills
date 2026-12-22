@@ -1,0 +1,331 @@
+{
+  "schema": "paper-equation-audit/result-v1",
+  "skill": {
+    "name": "paper-equation-audit",
+    "version": "1.0.0",
+    "policy_digest": "b66fd44356e44152"
+  },
+  "case_id": "EX02-ILLUSTRATIVE-MISSING",
+  "status": "insufficient_evidence",
+  "status_reason": "the case explicitly declares that no formula representation is present; only explicit reported values/conditions could be checked",
+  "summary": {
+    "equations_parsed": 0,
+    "equations_by_format": {
+      "mathml": 0,
+      "latex": 0,
+      "plain": 0
+    },
+    "parse_failures": 0,
+    "symbols_total": 0,
+    "symbols_by_basis": {
+      "original_definition": 0,
+      "context_inference": 0,
+      "common_sense_supplement": 0,
+      "unresolved": 0
+    },
+    "unresolved_symbols": 0,
+    "dimension_checks": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 0
+    },
+    "algebraic_checks": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 0
+    },
+    "numeric_substitution_checks": {
+      "pass": 0,
+      "fail": 0,
+      "skipped": 0
+    },
+    "explicit_metric_checks": {
+      "pass": 4,
+      "fail": 2,
+      "skipped": 0
+    },
+    "derivation_steps": 0,
+    "derivation_status": "not_provided",
+    "findings_total": 6,
+    "uncertainty_total": 0,
+    "capabilities": {
+      "formula_representation": false,
+      "recomputable_data": false,
+      "mathml_formulas_found": 0,
+      "explicit_metrics_found": 6
+    },
+    "sources_total": 2,
+    "contract_fields_mapped": 0,
+    "contract_fields_total": 0
+  },
+  "contract": {
+    "case_id": "EX02-ILLUSTRATIVE-MISSING"
+  },
+  "contract_meta": {
+    "declared": false,
+    "fields": 0,
+    "mapped": 0,
+    "unmapped": []
+  },
+  "equations": [],
+  "variables": [],
+  "derivation": {
+    "status": "not_provided",
+    "reason": "no derivation plan was supplied; structural explanation is attributed but no derivation step is claimed",
+    "steps": [],
+    "equation_explanations": [],
+    "plan_origin": null
+  },
+  "checks": {
+    "structure": [],
+    "dimension": [],
+    "algebraic": [],
+    "numeric_substitution": [],
+    "explicit_metrics": [
+      {
+        "category": "explicit_metric",
+        "field": "metrics.accuracy",
+        "verdict": "pass",
+        "offending_value": 0.72,
+        "limit": "reported_value_not_recomputed",
+        "kind": "reported",
+        "value": 0.72,
+        "source": {
+          "file": "case.json",
+          "json_path": "metrics.accuracy"
+        },
+        "findings": [],
+        "note": "explicit reported value recorded; not recomputed and not treated as derived evidence"
+      },
+      {
+        "category": "explicit_metric",
+        "field": "metrics.macro_f1",
+        "verdict": "pass",
+        "offending_value": 0.61,
+        "limit": "reported_value_not_recomputed",
+        "kind": "reported",
+        "value": 0.61,
+        "source": {
+          "file": "case.json",
+          "json_path": "metrics.macro_f1"
+        },
+        "findings": [],
+        "note": "explicit reported value recorded; not recomputed and not treated as derived evidence"
+      },
+      {
+        "category": "explicit_metric",
+        "field": "conditions[0].accuracy",
+        "kind": "condition",
+        "op": ">=",
+        "target": 0.7,
+        "observed_value": 0.72,
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": ">=0.7",
+        "source": {
+          "file": "case.json",
+          "json_path": "conditions[0]"
+        },
+        "findings": []
+      },
+      {
+        "category": "explicit_metric",
+        "field": "conditions[1].macro_f1",
+        "kind": "condition",
+        "op": ">=",
+        "target": 0.68,
+        "observed_value": 0.61,
+        "verdict": "fail",
+        "offending_value": 0.61,
+        "limit": ">=0.68",
+        "source": {
+          "file": "case.json",
+          "json_path": "conditions[1]"
+        },
+        "findings": [
+          {
+            "rule_id": "M01",
+            "category": "explicit_metric",
+            "severity": "medium",
+            "field": "conditions[1].macro_f1",
+            "offending_value": 0.61,
+            "limit": ">=0.68",
+            "message": "explicit metric condition fails: observed 0.61 does not satisfy >=0.68"
+          }
+        ]
+      },
+      {
+        "category": "explicit_metric",
+        "field": "accuracy",
+        "kind": "condition",
+        "op": ">=",
+        "target": 0.7,
+        "observed_value": 0.72,
+        "verdict": "pass",
+        "offending_value": null,
+        "limit": ">=0.7",
+        "source": {
+          "file": "task.md",
+          "line": 9,
+          "quote": "Reported condition: accuracy >= 0.70 and macro_f1 >= 0.68."
+        },
+        "findings": []
+      },
+      {
+        "category": "explicit_metric",
+        "field": "macro_f1",
+        "kind": "condition",
+        "op": ">=",
+        "target": 0.68,
+        "observed_value": 0.61,
+        "verdict": "fail",
+        "offending_value": 0.61,
+        "limit": ">=0.68",
+        "source": {
+          "file": "task.md",
+          "line": 9,
+          "quote": "Reported condition: accuracy >= 0.70 and macro_f1 >= 0.68."
+        },
+        "findings": [
+          {
+            "rule_id": "M01",
+            "category": "explicit_metric",
+            "severity": "medium",
+            "field": "macro_f1",
+            "offending_value": 0.61,
+            "limit": ">=0.68",
+            "message": "explicit metric condition fails: observed 0.61 does not satisfy >=0.68"
+          }
+        ]
+      }
+    ]
+  },
+  "findings": [
+    {
+      "rule_id": "H01",
+      "category": "honesty",
+      "severity": "info",
+      "field": "capabilities.formula_representation",
+      "offending_value": false,
+      "limit": "formula_representation_present",
+      "message": "no formula representation (MathML/LaTeX/plain equation) was found in the input; the case explicitly declares that no formula representation is present"
+    },
+    {
+      "rule_id": "H02",
+      "category": "honesty",
+      "severity": "info",
+      "field": "capabilities.recomputable_data",
+      "offending_value": false,
+      "limit": "recomputable_raw_data_present",
+      "message": "no recomputable raw data or numeric substitution values were found in the input"
+    },
+    {
+      "rule_id": "R04",
+      "category": "derivation",
+      "severity": "info",
+      "field": "derivation.plan",
+      "offending_value": null,
+      "limit": "derivation_plan_optional",
+      "message": "no derivation plan was provided; structural explanation only"
+    },
+    {
+      "rule_id": "M01",
+      "category": "explicit_metric",
+      "severity": "medium",
+      "field": "conditions[1].macro_f1",
+      "offending_value": 0.61,
+      "limit": ">=0.68",
+      "message": "explicit metric condition fails: observed 0.61 does not satisfy >=0.68"
+    },
+    {
+      "rule_id": "M01",
+      "category": "explicit_metric",
+      "severity": "medium",
+      "field": "macro_f1",
+      "offending_value": 0.61,
+      "limit": ">=0.68",
+      "message": "explicit metric condition fails: observed 0.61 does not satisfy >=0.68"
+    },
+    {
+      "rule_id": "H04",
+      "category": "honesty",
+      "severity": "info",
+      "field": "contract",
+      "offending_value": null,
+      "limit": "explicit_output_contract",
+      "message": "no output_contract was declared in case.json"
+    }
+  ],
+  "uncertainty": [],
+  "sources": [
+    {
+      "source_id": "corpus:case.json",
+      "kind": "input_corpus_file",
+      "file": "case.json",
+      "chars": 347
+    },
+    {
+      "source_id": "corpus:task.md",
+      "kind": "input_corpus_file",
+      "file": "task.md",
+      "chars": 523
+    }
+  ],
+  "change_records": [
+    {
+      "step": "inventory",
+      "action": "scan_input",
+      "artifacts": [
+        "work/inventory.json"
+      ],
+      "note": "files=2 bytes=870"
+    },
+    {
+      "step": "parse",
+      "action": "extract_and_canonicalise_equations",
+      "artifacts": [
+        "work/parse.json"
+      ],
+      "note": "equations=0 mathml=0 parse_failures=0"
+    },
+    {
+      "step": "symbols",
+      "action": "attribute_symbol_definitions",
+      "artifacts": [
+        "work/variables.json"
+      ],
+      "note": "variables=0 unresolved=0"
+    },
+    {
+      "step": "explain",
+      "action": "validate_derivation_and_structure",
+      "artifacts": [
+        "work/derivation.json"
+      ],
+      "note": "derivation_status=not_provided steps=0"
+    },
+    {
+      "step": "check",
+      "action": "dimension_and_algebraic_checks",
+      "artifacts": [
+        "work/checks.json"
+      ],
+      "note": "dimension={'pass': 0, 'fail': 0, 'skipped': 0} algebraic={'pass': 0, 'fail': 0, 'skipped': 0}"
+    },
+    {
+      "step": "finalize",
+      "action": "assemble_result_and_contract",
+      "artifacts": [
+        "result.json",
+        "result.md"
+      ],
+      "note": "status=insufficient_evidence contract_mapped=0/0"
+    }
+  ],
+  "limitations": [
+    "Deterministic standard-library subset only: MathML subset (mrow/mi/mn/mo/mfrac/msup/msub/msubsup/msqrt/mroot/mfenced/mtable/mtext), LaTeX subset, and conservative plain-text lines.",
+    "PDF/image text extraction is performed by the Agent with the platform tools; extracted text must be placed under /app/work so the pipeline can search it (scripts never OCR).",
+    "Algebraic equivalence is checked numerically on a fixed sample grid; no symbolic CAS is bundled. Definitional/law equations are not forced to be identities.",
+    "Missing values, missing definitions and missing formulas are reported as null/skipped/uncertainty; they are never fabricated or zero-filled."
+  ]
+}

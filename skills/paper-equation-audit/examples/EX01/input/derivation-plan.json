@@ -1,0 +1,14 @@
+{
+  "steps": [
+    {
+      "step_id": "s1",
+      "equation_id": "eq-split",
+      "from": "(a+b)/2",
+      "to": "a/2 + b/2",
+      "operation": "distribute division over the sum",
+      "rule": "distributive property of division over addition",
+      "assumption": "a and b are finite",
+      "basis": "verified_transform"
+    }
+  ]
+}

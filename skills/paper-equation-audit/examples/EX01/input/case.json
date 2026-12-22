@@ -1,0 +1,30 @@
+{
+  "case_id": "EX01-ILLUSTRATIVE",
+  "title": "Illustrative synthetic case: kinetic energy and a fraction identity",
+  "output_contract": {
+    "status": {
+      "type": "string",
+      "required": true
+    },
+    "parsed_equations": {
+      "type": "array",
+      "required": true
+    },
+    "variable_table": {
+      "type": "array",
+      "required": true
+    },
+    "derivation": {
+      "type": "object",
+      "required": true
+    },
+    "verification": {
+      "type": "object",
+      "required": true
+    },
+    "uncertainty": {
+      "type": "array",
+      "required": true
+    }
+  }
+}
