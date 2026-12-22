@@ -75,7 +75,7 @@ def rows():
              for phrase in ("未实际运行过", "从未在平台", "不得声称", "不编造"))),
         ("D10", "task.md GitHub 5 分 row + 3-3 与既有约定的关系: GITHUB_URL.txt first line is the exact public directory",
          lambda r: read(r, "GITHUB_URL.txt").splitlines()[:1] == [
-             "https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"]),
+             "https://github.com/roshameow/bohr-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"]),
         ("D11", "task.md 3-3 文件类型: the package holds text files only",
          lambda r: not any_file(r, "*.png") and not any_file(r, "*.pdf") and not any_file(r, "*.ttf")),
         ("D12", "task.md 3-3 凭证: no account, password, token or API key anywhere in the package",
