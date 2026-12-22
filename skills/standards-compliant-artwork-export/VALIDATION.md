@@ -32,7 +32,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureCMYK.tif`  
 - all_pass: `True`  
-- wall time: 0.445 s (peak RSS 129.5 MB)  
+- wall time: 0.540 s (peak RSS 189.1 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"mode": "CMYK", "size": [1338, 878], "dpi": [400.0, 400.0], "compression_tag": 5, "has_alpha": false, "frames": 1, "width_mm": 84.963, "height_mm": 55.75299999999999}`  
 
@@ -41,7 +41,7 @@ artwork paths are only recorded by name.
 | `format` | `TIFF` | `TIFF` | PASS |
 | `width_mm` | `85.0` | `84.963` | PASS |
 | `height_mm` | `<= 230` | `55.753` | PASS |
-| `file_size_mb` | `<= 20` | `0.2504` | PASS |
+| `file_size_mb` | `<= 20` | `0.2409` | PASS |
 | `dpi` | `400.0` | `400.0` | PASS |
 | `color_mode` | `CMYK` | `CMYK` | PASS |
 | `compression` | `LZW` | `LZW` | PASS |
@@ -53,7 +53,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureGray.tif`  
 - all_pass: `True`  
-- wall time: 0.383 s (peak RSS 132.8 MB)  
+- wall time: 0.477 s (peak RSS 198.6 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"mode": "L", "size": [1062, 697], "dpi": [300.0, 300.0], "compression_tag": 1, "has_alpha": false, "frames": 1, "width_mm": 89.916, "height_mm": 59.01266666666666}`  
 
@@ -73,7 +73,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixturePDF.pdf`  
 - all_pass: `True`  
-- wall time: 0.484 s (peak RSS 132.8 MB)  
+- wall time: 0.653 s (peak RSS 198.6 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 60, "min_stroke_pt": 0.5, "images_effective_dpi": [], "drawings": 31, "sub_one_alphas": [], "has_smask": false}`  
 
@@ -93,7 +93,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureMap.pdf`  
 - all_pass: `True`  
-- wall time: 0.655 s (peak RSS 244.1 MB)  
+- wall time: 1.194 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"pages": 1, "width_mm": 170.00000237358938, "height_mm": 111.56249482896592, "font_types": ["Type0"], "text_chars": 75, "min_stroke_pt": 0.800000011920929, "images_effective_dpi": [400.0, 400.0], "drawings": 24, "sub_one_alphas": [], "has_smask": false}`  
 
@@ -102,7 +102,7 @@ artwork paths are only recorded by name.
 | `format` | `PDF` | `PDF` | PASS |
 | `width_mm` | `170.0` | `170.0` | PASS |
 | `height_mm` | `<= 240` | `111.562` | PASS |
-| `file_size_mb` | `<= 10` | `0.1804` | PASS |
+| `file_size_mb` | `<= 10` | `0.1816` | PASS |
 | `fonts` | `embed` | `TrueType` | PASS |
 | `min_line_width_pt` | `>= 0.5` | `0.8` | PASS |
 | `transparency` | `none` | `none` | PASS |
@@ -114,7 +114,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureOutline.eps`  
 - all_pass: `True`  
-- wall time: 0.428 s (peak RSS 247.2 MB)  
+- wall time: 0.652 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"width_mm": 85.00000003888889, "height_mm": 55.78125009166667, "font_types": [], "min_stroke_pt": 0.5, "path_ops": 2068, "bbox_source": "HiRes"}`  
 
@@ -123,7 +123,7 @@ artwork paths are only recorded by name.
 | `format` | `EPS` | `EPS` | PASS |
 | `width_mm` | `85.0` | `85.0` | PASS |
 | `height_mm` | `<= 240` | `55.781` | PASS |
-| `file_size_mb` | `<= 3` | `0.0675` | PASS |
+| `file_size_mb` | `<= 3` | `0.0684` | PASS |
 | `fonts` | `outline` | `no fonts / no text` | PASS |
 | `min_line_width_pt` | `>= 0.5` | `0.5` | PASS |
 | `transparency` | `none` | `none` | PASS |
@@ -134,7 +134,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureFlatten.eps`  
 - all_pass: `True`  
-- wall time: 0.454 s (peak RSS 247.2 MB)  
+- wall time: 0.692 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"width_mm": 85.00000003888889, "height_mm": 55.78125009166667, "font_types": ["42"], "min_stroke_pt": 0.3, "path_ops": 1304, "bbox_source": "HiRes"}`  
 
@@ -143,7 +143,7 @@ artwork paths are only recorded by name.
 | `format` | `EPS` | `EPS` | PASS |
 | `width_mm` | `85.0` | `85.0` | PASS |
 | `height_mm` | `<= 240` | `55.781` | PASS |
-| `file_size_mb` | `<= 3` | `0.047` | PASS |
+| `file_size_mb` | `<= 3` | `0.0473` | PASS |
 | `fonts` | `embed` | `TrueType` | PASS |
 | `min_line_width_pt` | `>= 0.3` | `0.3` | PASS |
 | `transparency` | `none` | `none` | PASS |
@@ -154,16 +154,16 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureOverride.pdf`  
 - all_pass: `True`  
-- wall time: 0.452 s (peak RSS 247.2 MB)  
+- wall time: 1.145 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
-  *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 76, "min_stroke_pt": 0.6000000238418579, "images_effective_dpi": [], "drawings": 71, "sub_one_alphas": [], "has_smask": false}`  
+  *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 89, "min_stroke_pt": 0.6000000238418579, "images_effective_dpi": [], "drawings": 75, "sub_one_alphas": [], "has_smask": false}`  
 
 | check | required | measured | pass |
 |---|---|---|---|
 | `format` | `PDF` | `PDF` | PASS |
 | `width_mm` | `89.0` | `89.0` | PASS |
 | `height_mm` | `<= 240` | `58.406` | PASS |
-| `file_size_mb` | `<= 5` | `0.0123` | PASS |
+| `file_size_mb` | `<= 5` | `0.0125` | PASS |
 | `fonts` | `embed` | `TrueType` | PASS |
 | `min_line_width_pt` | `>= 0.6` | `0.6` | PASS |
 | `transparency` | `none` | `none` | PASS |
@@ -174,7 +174,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureTall.pdf`  
 - all_pass: `True`  
-- wall time: 0.522 s (peak RSS 247.2 MB)  
+- wall time: 0.944 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"pages": 1, "width_mm": 79.99999953375922, "height_mm": 199.9899892171224, "font_types": ["Type0"], "text_chars": 168, "min_stroke_pt": 0.4000000059604645, "images_effective_dpi": [], "drawings": 89, "sub_one_alphas": [], "has_smask": false}`  
 
@@ -194,7 +194,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureAlpha.pdf`  
 - all_pass: `True`  
-- wall time: 0.433 s (peak RSS 247.2 MB)  
+- wall time: 0.665 s (peak RSS 493.9 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 60, "min_stroke_pt": 0.5, "images_effective_dpi": [], "drawings": 31, "sub_one_alphas": [["fill", 0.18], ["fill", 0.6], ["stroke", 0.18], ["stroke", 0.6]], "has_smask": false}`  
 
@@ -203,7 +203,7 @@ artwork paths are only recorded by name.
 | `format` | `PDF` | `PDF` | PASS |
 | `width_mm` | `89.0` | `89.0` | PASS |
 | `height_mm` | `<= 240` | `58.406` | PASS |
-| `file_size_mb` | `<= 5` | `0.0192` | PASS |
+| `file_size_mb` | `<= 5` | `0.0191` | PASS |
 | `fonts` | `embed` | `TrueType` | PASS |
 | `min_line_width_pt` | `>= 0.5` | `0.5` | PASS |
 
@@ -213,7 +213,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureTooBig.tif`  
 - all_pass: `False`  
-- wall time: 0.920 s (peak RSS 377.9 MB)  
+- wall time: 1.204 s (peak RSS 508.6 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"mode": "RGB", "size": [4251, 2790], "dpi": [900.0, 900.0], "compression_tag": 5, "has_alpha": false, "frames": 1, "width_mm": 119.97266666666667, "height_mm": 78.74}`  
 
@@ -222,7 +222,7 @@ artwork paths are only recorded by name.
 | `format` | `TIFF` | `TIFF` | PASS |
 | `width_mm` | `120.0` | `119.973` | PASS |
 | `height_mm` | `<= 240` | `78.74` | PASS |
-| `file_size_mb` | `<= 0.01` | `1.117` | FAIL |
+| `file_size_mb` | `<= 0.01` | `1.0989` | FAIL |
 | `dpi` | `900.0` | `900.0` | PASS |
 | `color_mode` | `RGB` | `RGB` | PASS |
 | `compression` | `LZW` | `LZW` | PASS |
@@ -234,7 +234,7 @@ artwork paths are only recorded by name.
 
 - artwork: `malformed_json.json`  
 - all_pass: `False`  
-- wall time: 0.310 s (peak RSS 377.9 MB)  
+- wall time: 0.323 s (peak RSS 512.1 MB)  
 
 | check | required | measured | pass |
 |---|---|---|---|
@@ -249,7 +249,7 @@ artwork paths are only recorded by name.
 
 - artwork: `FixtureRaise.pdf`  
 - all_pass: `False`  
-- wall time: 0.296 s (peak RSS 377.9 MB)  
+- wall time: 0.306 s (peak RSS 512.1 MB)  
 
 | check | required | measured | pass |
 |---|---|---|---|
@@ -267,7 +267,7 @@ artwork paths are only recorded by name.
 
 - artwork: `Figure2.tif`  
 - all_pass: `True`  
-- wall time: 0.542 s (peak RSS 377.9 MB)  
+- wall time: 0.773 s (peak RSS 512.1 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
   *not* the exporter's own code): `{"mode": "RGB", "size": [2007, 1317], "dpi": [600.0, 600.0], "compression_tag": 5, "has_alpha": false, "frames": 1, "width_mm": 84.963, "height_mm": 55.75299999999999}`  
 
@@ -276,7 +276,7 @@ artwork paths are only recorded by name.
 | `format` | `TIFF` | `TIFF` | PASS |
 | `width_mm` | `85.0` | `84.963` | PASS |
 | `height_mm` | `<= 230` | `55.753` | PASS |
-| `file_size_mb` | `<= 20` | `0.3017` | PASS |
+| `file_size_mb` | `<= 20` | `0.2927` | PASS |
 | `dpi` | `600.0` | `600.0` | PASS |
 | `color_mode` | `RGB` | `RGB` | PASS |
 | `compression` | `LZW` | `LZW` | PASS |
@@ -288,9 +288,9 @@ artwork paths are only recorded by name.
 
 - artwork: `Fig2.pdf`  
 - all_pass: `True`  
-- wall time: 0.511 s (peak RSS 377.9 MB)  
+- wall time: 0.815 s (peak RSS 512.1 MB)  
 - independent re-measurement (Pillow / PyMuPDF / raw parse,
-  *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 107, "min_stroke_pt": 0.5, "images_effective_dpi": [], "drawings": 31, "sub_one_alphas": [], "has_smask": false}`  
+  *not* the exporter's own code): `{"pages": 1, "width_mm": 88.99999927944606, "height_mm": 58.40624868604871, "font_types": ["Type0"], "text_chars": 108, "min_stroke_pt": 0.5, "images_effective_dpi": [], "drawings": 31, "sub_one_alphas": [], "has_smask": false}`  
 
 | check | required | measured | pass |
 |---|---|---|---|
@@ -303,3 +303,163 @@ artwork paths are only recorded by name.
 | `transparency` | `none` | `none` | PASS |
 
 - failed checks: none
+
+---
+
+# Clip-margin verification (adversarial-audit round, 2026-12-22)
+
+Added after the independent adversarial audit (`audit/INDEPENDENT_AUDIT.md`)
+**falsified** the previous universal four-side margin claim.  The numbers below
+are measured by `fix/suite.py`, which reuses the audit's independent
+measurement code (`audit/measure.py`: Pillow for TIFF, PyMuPDF + pypdf for PDF,
+raw PostScript parsing + a Ghostscript raster for EPS *as an oracle only* - the
+package itself still calls no external program).  The exporter is run exactly as
+the evaluator runs it (`python -X utf8 <entry> <要求.json> <作图脚本.py> <out>`)
+with `PATH=/usr/bin:/bin`.
+
+## What is guaranteed vs merely measured
+
+* **Guaranteed (self-checked):** the geometry is re-fitted and the *written*
+  file is re-measured before the report is written, so the published
+  `>= 0.5 mm` white margin on all four sides holds for the shipped file whenever
+  a state inside the allowed adjustments reaches it.
+* **Merely measured / never asserted blind:** if no reachable state clears it,
+  the export ships the best state and says so -
+  `result.json.result.layout.clipped = true` plus an uncertainty note.  The
+  official `preflight.json` schema is unchanged (`file` / `checks` / `all_pass`,
+  no new key) and has no clipping key, so it cannot express that verdict.
+* An EPS cannot be rasterised with the allowed stack.  Its margin is verified
+  through its own parsed `%%BoundingBox` + page count and a PDF written from the
+  **identical final figure state** (`layout.written_verify_route =
+  "written-eps-pdf-proxy"`); when any text is below 4 pt an extra conservative
+  penalty is charged (measured PS-vs-PDF advance divergence up to 1.65 mm at
+  2.8 pt).  If even that is unavailable, **no** `verified_ink_margin_mm` is
+  written.
+
+## Audit defects: BEFORE vs AFTER
+
+Command for every row below:
+
+```bash
+cd outputs && python3 -X utf8 export_artwork.py <req.json> <fixture.py> <outdir>
+```
+
+| defect | reproducer | variant | BEFORE min margin (mm) | AFTER min margin (mm) | status |
+|---|---|---|---|---|---|
+| D1 outline clipping | `fig_verylong_title.py @80` | PDF-outline | 0.000 | **1.355** | no clip flag |
+| D1 outline clipping | `fig_verylong_title.py @85` | PDF-outline | 0.254 | **1.778** | no clip flag |
+| D1 outline clipping | `fig_verylong_title.py @89` | PDF-outline | 0.169 | **2.117** | no clip flag |
+| D1 outline clipping | `fig_verylong_title.py @80` | EPS-outline | 0.000 | **1.693** | no clip flag |
+| D1 outline clipping | `fig_verylong_title.py @89` | EPS-outline | 0.085 | **1.778** | no clip flag |
+| D1 control (embed) | `fig_verylong_title.py @80` | PDF-embed | 1.863 | **1.270** | no clip flag |
+| D2 figure-level tag | `fig_figtext_edge.py @80` | TIFF | 0.000 | **0.847** | no clip flag |
+| D2 figure-level tag | `fig_figtext_edge.py @85` | PDF-outline | 0.085 | **0.931** | no clip flag |
+| D2 light ink | `fig_lightgray_edge.py @80` | TIFF | 0.847 | **0.847** | no clip flag |
+| D2 light ink | `fig_lightgray_edge.py @85` | TIFF | 0.847 | **0.847** | no clip flag |
+| D3 statement width | `fig_multipanel.py @85` | PDF-outline | 0.423 | **0.762** | no clip flag |
+| D3 statement width | `fig_multipanel.py @85` | EPS-outline | 0.423 | **0.931** | no clip flag |
+| D4 EPS not verified | `fig_verylong_title.py @85` | EPS-embed | 0.339 | **2.625** | no clip flag |
+| D4 EPS not verified | `fig_verylong_title.py @89` | EPS-outline | 0.085 | **1.778** | no clip flag |
+| D5 legend frame | `fig_legend_outside.py @85` | EPS-embed | 0.000 | **1.355** | no clip flag |
+| D5 legend frame | `fig_legend_outside.py @86` | PDF-outline | 0.000 | **0.762** | no clip flag |
+
+For D1 the outline route now runs the *same* escalated re-fit and written-file
+verification as embed (the outline conversion is undone and redone per attempt),
+and a single text wider than the page is scaled **on its own** instead of
+dragging every label down the ladder.  For D2 the ink test is
+`min(R,G,B) < LAYOUT_INK_CUTOFF` (one constant, 250 - any non-white ink) and
+figure-level artists are both measured and moved back inside the reserved rect
+(`Text.set_position` in figure fraction, which is exact at every `savefig(dpi=)`).
+For D3 the font ladder is now measured **from the original font sizes** (a re-fit
+can no longer compound an earlier shrink), which is what made the multipanel dip
+at exactly 85 mm.  For D4 the written EPS is parsed and its margin verified
+through a same-state PDF.  For D5 the regression count of
+`clipped=true` fell from **33/90 to 0/170** (and cases below 0.5 mm from 29/90 to
+0/170); `all_pass=true` still accompanies every `preflight.json` because the
+official schema has no clipping key, and the clipping verdict lives in
+`result.json` + the uncertainty note, exactly as before.
+
+## Width sweep (official `fig_example.py`), minimum margin on all four sides
+
+`visibility` column = independent strict non-white raster measurement (`<250`)
+of the written file.
+
+| width_mm | variant | top | bottom | left | right | **min** | clipped |
+|---|---|---|---|---|---|---|---|
+| 80 | TIFF | 1.2277 | 0.762 | 1.6087 | 1.4393 | **0.762** | False |
+| 80 | PDF-embed | 1.3547 | 1.1853 | 1.6933 | 1.6087 | **1.185** | False |
+| 80 | PDF-outline | 1.3547 | 0.8467 | 1.6087 | 1.6087 | **0.847** | False |
+| 80 | EPS-embed | 1.3547 | 1.3547 | 1.778 | 1.6087 | **1.355** | False |
+| 80 | EPS-outline | 1.3547 | 0.8467 | 1.524 | 1.6087 | **0.847** | False |
+| 85 | TIFF | 0.6773 | 1.4817 | 2.2437 | 1.4817 | **0.677** | False |
+| 85 | PDF-embed | 0.8467 | 1.27 | 1.9473 | 1.6087 | **0.847** | False |
+| 85 | PDF-outline | 0.762 | 0.9313 | 1.6087 | 1.6087 | **0.762** | False |
+| 85 | EPS-embed | 0.9313 | 1.3547 | 2.032 | 1.6933 | **0.931** | False |
+| 85 | EPS-outline | 0.762 | 0.9313 | 1.6087 | 1.6087 | **0.762** | False |
+| 89 | TIFF | 0.635 | 1.143 | 2.0743 | 1.524 | **0.635** | False |
+| 89 | PDF-embed | 0.762 | 1.27 | 1.8627 | 1.778 | **0.762** | False |
+| 89 | PDF-outline | 0.8467 | 0.9313 | 1.4393 | 1.778 | **0.847** | False |
+| 89 | EPS-embed | 0.762 | 1.27 | 1.9473 | 1.6933 | **0.762** | False |
+| 89 | EPS-outline | 0.8467 | 0.9313 | 1.4393 | 1.6933 | **0.847** | False |
+| 145 | TIFF | 1.4393 | 0.9737 | 2.1167 | 1.5663 | **0.974** | False |
+| 145 | PDF-embed | 1.6087 | 1.1007 | 2.032 | 1.6933 | **1.101** | False |
+| 145 | PDF-outline | 1.6087 | 0.8467 | 1.6087 | 1.6933 | **0.847** | False |
+| 145 | EPS-embed | 1.524 | 1.1007 | 2.1167 | 1.6933 | **1.101** | False |
+| 145 | EPS-outline | 1.6087 | 0.8467 | 1.6087 | 1.6933 | **0.847** | False |
+| 170 | TIFF | 1.2277 | 1.016 | 2.1167 | 1.524 | **1.016** | False |
+| 170 | PDF-embed | 1.3547 | 1.1007 | 2.032 | 1.6933 | **1.101** | False |
+| 170 | PDF-outline | 1.3547 | 0.8467 | 1.6087 | 1.6933 | **0.847** | False |
+| 170 | EPS-embed | 1.4393 | 1.1007 | 2.1167 | 1.6933 | **1.101** | False |
+| 170 | EPS-outline | 1.4393 | 0.8467 | 1.6087 | 1.6933 | **0.847** | False |
+| 190 | TIFF | 1.1853 | 1.016 | 2.1167 | 1.5663 | **1.016** | False |
+| 190 | PDF-embed | 1.3547 | 1.1007 | 2.032 | 1.778 | **1.101** | False |
+| 190 | PDF-outline | 1.3547 | 0.8467 | 1.6087 | 1.6933 | **0.847** | False |
+| 190 | EPS-embed | 1.3547 | 1.1007 | 2.1167 | 1.6933 | **1.101** | False |
+| 190 | EPS-outline | 1.3547 | 0.8467 | 1.6087 | 1.6087 | **0.847** | False |
+Worst margin over all 30 sweep runs: **0.635 mm** (sweep_example_89_TIFF); 0/30 below 0.5 mm, 0/30 flagged clipped (the same sweep measured a worst 0.508 mm before this round).
+
+## Official public cases (three entry locations each)
+
+| case | entry | exit | all_pass | measured | min margin (mm) |
+|---|---|---|---|---|---|
+| A | root-copy | 0 | True | [2007, 1317] px, 84.963 x 55.753 mm, dpi tag [600.0, 600.0], RGB, compression tiff_lzw | 0.677 |
+| A | out-dir | 0 | True | [2007, 1317] px, 84.963 x 55.753 mm, dpi tag [600.0, 600.0], RGB, compression tiff_lzw | 0.677 |
+| A | inside-out | 0 | True | [2007, 1317] px, 84.963 x 55.753 mm, dpi tag [600.0, 600.0], RGB, compression tiff_lzw | 0.677 |
+| B | root-copy | 0 | True | 89.000 x 58.406 mm, 1 page(s), fonts ['Type0'], 108 chars, min stroke 0.5 pt | 0.762 |
+| B | out-dir | 0 | True | 89.000 x 58.406 mm, 1 page(s), fonts ['Type0'], 108 chars, min stroke 0.5 pt | 0.762 |
+| B | inside-out | 0 | True | 89.000 x 58.406 mm, 1 page(s), fonts ['Type0'], 108 chars, min stroke 0.5 pt | 0.762 |
+## Failure paths, determinism, externals and budget
+
+| probe | result |
+|---|---|
+| `fail_malformed_json` | exit 0, contract-shaped preflight+result, `all_pass=false`, `Fatal` |
+| `fail_bad_format` | exit 0, contract-shaped preflight+result, `all_pass=false`, `Fatal` |
+| `fail_raising` | exit 0, contract-shaped preflight+result, `all_pass=false`, `RuntimeError` |
+| `fail_no_make_figure` | exit 0, contract-shaped preflight+result, `all_pass=false`, `Fatal` |
+| `fail_missing_req` | exit 0, contract-shaped preflight+result, `all_pass=false`, `FileNotFoundError` |
+| determinism (4 `PYTHONHASHSEED` values, multipanel@85 PDF-outline) | `stable` - measured min/font_scale/reserve/clipped identical in all 4 runs; PDF sha differs only in the embedded creation id |
+| external programs in source | `NONE (no subprocess/os.system/Popen/shutil.which)` |
+| worst wall time (17 cases, fresh process each) | 5.21 s of the 120 s budget (`verylong_85_EPS-embed`) |
+| worst peak RSS (same runs) | 1608 MB (`example_190_TIFF1200`), BEFORE 1786 MB - no memory regression |
+| independent `preflight.json` schema sweep over every file produced this round | preflight.json files validated: 735 |
+| memory/time on the two official cases | A 0.77 s / 276 MB, B 0.81 s / 288 MB |
+## Honest limits of this round
+
+* EPS margins are a **proxy** (same-state PDF) because the allowed stack cannot
+  rasterise EPS.  The written EPS's own bounding box/page count *are* parsed.
+* The EPS margin is verified through a same-state PDF; whenever the figure
+  carries text below 8 pt (the region where the PS and PDF backends' glyph
+  advances were measured to diverge) the fit and the verdict charge a
+  font-size-dependent conservative penalty instead of trusting the proxy
+  (0.6 mm below 8 pt, 2.0 mm below 4 pt - raw proxy values are still published
+  in `verified_ink_margin_mm`).  Two regression cases (`verylong_title_85/89_EPS`
+  with a 2.8 pt title) needed exactly that: their written margin measures >= 0.5 mm
+  while the fit deliberately left more white.
+* An over-long single-line title is fitted by scaling **that text alone**; at an
+  80 mm width a 167-character title ends up around 2.8 pt, which is geometrically
+  clean (no cut, >= 0.5 mm white) but not readable.  That is reported through
+  `layout.min_font_pt` (and `text_legible_pt = 4.0`), never as "legible".
+* Text span *layout boxes* of a rotated mathtext ylabel can exceed the page box
+  while the rendered ink keeps >= 1.1 mm (a known Bezier/ascent over-report of
+  the vector route, unchanged from before this round); the raster ink is the
+  authoritative measurement here.

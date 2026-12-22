@@ -72,10 +72,65 @@ The output directory receives:
    while that fits under `max_height_mm`, otherwise `height = max_height_mm`
    minus a 0.01 mm safety margin (so a rounded PDF/EPS page box cannot land
    above the cap).  Aspect ratio is preserved whenever the cap allows it.
-5. **Re-layout so nothing is clipped.** `tight_layout` is re-run, and if the
-   figure's tight bounding box still exceeds the canvas the fonts are scaled
-   down (12 steps to 0.5x) until it fits.  Only font size and padding change;
-   data, labels and legend content do not.
+5. **Re-layout with a *physical* margin; nothing may be clipped.**  The layout
+   rect is derived from the target physical size - `rect = (mx, my, 1-2mx,
+   1-2my)` with `mx = reserve_mm/(25.4*width_in)`, `my =
+   reserve_mm/(25.4*height_in)` - never from `tight_layout(pad=…)`, which is a
+   fraction of the *font size* and therefore shrinks with the fonts.  The
+   published rule (`LAYOUT_MARGIN_MM`, one constant in the script) is:
+
+   > every exported artwork keeps **>= 0.5 mm** of white on all four sides,
+   > measured on the written file, and no drawn ink touches the page edge.
+
+   That rule is *guaranteed and self-checked*: the geometry is re-fitted until
+   the written file clears it, and the written file is measured again after it
+   has been written.  What the exporter cannot promise for an unseen input is
+   that such a state exists at all: it never ships a file it believes is
+   clipped, but if the deepest fit still cannot reach the margin it ships the
+   best state it found and says so - `result.json.result.layout.clipped` becomes
+   `true` and an uncertainty note is written.  (`preflight.json` keeps the
+   official schema exactly and has no clipping key, so it cannot express this;
+   the verdict lives in `result.json` and in the note.)
+
+   "Fits" is decided from the **real rendered ink** of an Agg probe render (and,
+   for PDF/EPS, of a throw-away vector PDF re-measured with PyMuPDF) - *not* from
+   `Figure.get_tightbbox()`, which was measured to under-report a rotated
+   mathtext ylabel by ~13 pt and to ignore the font scale entirely.  Ink is
+   **any non-white pixel** (`min(R,G,B) < LAYOUT_INK_CUTOFF`, one published
+   constant, currently 250): a light-gray `0.72` annotation counts exactly like
+   dark text.  **Figure-level artists** (`fig.text`, `fig.suptitle`,
+   `Figure.legend`, `fig.add_artist`) are measured as well and are moved back
+   inside the reserved rect (`Text.set_position` in figure fraction, exact at
+   every render dpi); a *single* text that is wider than the whole page cannot
+   be moved into place, so that one artist is scaled down on its own
+   (`_shrink_oversized_texts`) while every other label keeps its size.  The font
+   scale walks a ladder (1.00 -> 0.25) measured **from the original font sizes**
+   (a re-fit never compounds an earlier shrink); if no scale fits, the reserve is
+   escalated (1.5x -> 4x) and the ladder retried, spending white space before
+   legibility.  The **written artwork is then re-measured on disk**: TIFF with
+   Pillow, PDF with PyMuPDF, EPS through its own parsed `%%BoundingBox` plus a
+   PDF written from the identical final figure state (EPS cannot be rasterised
+   with the allowed stack).  Because the PS and PDF backends' glyph advances
+   diverge as text shrinks, that EPS proxy carries a conservative,
+   font-size-dependent penalty (one probe pixel at >= 8 pt, 0.6 mm below 8 pt,
+   2.0 mm below 4 pt; measured <= 1 px at >= 8 pt, 0.42 mm at a 6.96 pt suptitle
+   over 67 glyphs, up to 1.65 mm at 2.8 pt) which the fit also charges, so no
+   margin is claimed that the written EPS may not have; the raw proxy margin is
+   published separately from `written_verify_penalty_mm`.  If it misses
+   `LAYOUT_MARGIN_MM +
+   LAYOUT_WRITTEN_SAFETY_MM` the fit is redone with a larger reserve and the file
+   rewritten (bounded, twice).  `fonts: "outline"` follows **exactly the same**
+   escalated re-fit and written-file verification as `fonts: "embed"`: the
+   outline conversion is undone and redone on every attempt, so an over-long
+   single line can no longer be clipped in outline mode while embed mode passes.
+   Only font size, position and the reserved margin change; data, labels and
+   legend content do not.  The result is recorded in
+   `result.json.result.layout` (`font_scale`, `min_font_pt`, `ink_cutoff`,
+   `layout_margin_mm`, `layout_accept_mm`, `layout_accept_used_mm`,
+   `layout_reserve_mm`, `figure_level_artists_moved`,
+   `oversized_texts_shrunk`, `measured_ink_margin_mm`,
+   `verified_ink_margin_mm`, `written_verify_route`, `written_verify_penalty_mm`,
+   `clipped`).
 6. **Allowed adjustments only** (never content):
    * every *stroked* line below `min_line_width_pt` is thickened to it - axes,
      spines, ticks, grid lines, error bars (line + cap + marker edges), bar

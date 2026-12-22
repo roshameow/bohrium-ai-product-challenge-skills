@@ -53,6 +53,22 @@ external program is used or required; the exporter contains no `subprocess`,
 
 ## Limits (stated honestly)
 
+* The four-side **≥ 0.5 mm white margin** is enforced on the *written* file (the
+  geometry is re-fitted and the file re-measured until it clears it), and it holds
+  whenever a state within the allowed adjustments reaches it.  If an input
+  cannot reach it, the exporter does **not** pretend it did:
+  `result.json.result.layout.clipped` becomes `true` with an uncertainty note
+  (`preflight.json` keeps the official schema exactly and has no clipping key).
+  A single text wider than the page is scaled on its own (the other labels keep
+  their size); text that has to go below 4 pt to fit is reported as a legibility
+  casualty, never as a satisfied margin.
+* EPS cannot be rasterised with the allowed stack: its white margin is verified
+  through its own parsed `%%BoundingBox` plus a PDF written from the identical
+  final state, and that route is published in `layout.written_verify_route`.
+  Because the PS and PDF backends' glyph advances diverge as text shrinks, a
+  font-size-dependent conservative penalty is charged on top (one probe pixel at
+  >= 8 pt, 0.6 mm below 8 pt, 2.0 mm below 4 pt) and published separately as
+  `layout.written_verify_penalty_mm`.
 * Text-to-outline conversion supports ordinary and mathtext text, but **not**
   `text.usetex=True` (LaTeX is an external program); that case is reported as a
   failure instead of being silently mis-handled.

@@ -52,8 +52,127 @@ DPI_TOL = 0.5               # TIFF resolution tag tolerance
 HEIGHT_TOL_MM = 0.01        # max_height_mm cap tolerance (page-box rounding)
 HEIGHT_SAFETY_MM = 0.01     # margin kept under the cap when it binds
 LINE_TOL_PT = 1e-3          # stroke-width comparison tolerance
-LAYOUT_EPS_IN = 0.02        # clipping check slack (inches)
-VERSION = "1.0.0"
+VERSION = "1.2.0"
+
+# ------------------------------------------------- the layout margin rule --
+# SINGLE SOURCE OF TRUTH for the anti-clipping geometry.  Published rule:
+#
+#     every exported artwork keeps at least LAYOUT_MARGIN_MM (0.5 mm) of white
+#     on all four sides, measured on the *written* file, and no required text
+#     is cut at the page edge.
+#
+# How it is enforced (all of it geometrically; preflight.json gains no keys):
+#
+#   * the layout rect is derived from the target physical size, not from a
+#     font-size fraction:  rect = (mx, my, 1-2mx, 1-2my)  with
+#       mx = reserve_mm / (25.4 * width_in),  my = reserve_mm / (25.4 * height_in),
+#     and reserve_mm = LAYOUT_MARGIN_MM + HALF of the requested stroke width
+#     when the requirement demands thick strokes (a stroke is centred on the
+#     axes edge and its outer half eats into the margin).  `tight_layout(pad=)`
+#     alone is never enough: `pad` is a fraction of the *font size*, so it
+#     shrinks as the fonts shrink.
+#   * "fits" is decided from the REAL rendered ink of an Agg probe render
+#     (`_ink_gaps_in`, LAYOUT_PROBE_DPI), never from `Figure.get_tightbbox()`:
+#     for a rotated mathtext ylabel that oracle under-reported the drawn extent
+#     by ~13 pt (~4.8 mm) and did not react to the font scale at all, so the
+#     font-shrink loop used to stop while the label was still cut.  The ink mask
+#     uses the strict cutoff (`min(R,G,B) < LAYOUT_INK_CUTOFF`, any non-white
+#     ink) so light-gray or pale-coloured artists count exactly like dark ones.
+#   * figure-level artists (`fig.text`, `fig.suptitle`, `Figure.legend`,
+#     `fig.add_artist`) are part of the measurement AND are clamped back inside
+#     the layout rect when they would land on/cross the page edge; a *single*
+#     text wider than the whole page is scaled down on its own
+#     (`_shrink_oversized_texts`), so the other labels keep their size instead
+#     of everything shrinking with the global ladder.
+#   * accept level = LAYOUT_MARGIN_MM + one probe pixel (LAYOUT_PROBE_QUANTUM_MM)
+#     of measured white on all four sides.  The probe render is the same Agg
+#     route the TIFF output uses and is measurably conservative (it sees less
+#     white than the written PDF/EPS), so the published minimum still holds;
+#     the extra pixel keeps the loop from chasing the probe's own quantisation.
+#   * the font scale walks FONT_SCALE_LADDER until the measured ink clears
+#     LAYOUT_MARGIN_MM on every side; only font size and padding change, never
+#     data, labels or legend content.  The ladder is measured from the ORIGINAL
+#     font sizes (captured once), so a re-fit after a failed written-file check
+#     starts from the same place instead of compounding the previous shrink.
+#   * the outline route (`fonts:"outline"`) uses EXACTLY the same escalated
+#     re-fit and written-file verification loop as the embed route: the outline
+#     conversion is undone (text artists re-shown, generated paths removed) and
+#     redone for every attempt, so "over-long line clipped while unchanged in
+#     embed mode" cannot happen any more.
+#   * if the ink still cannot clear the margin at the last ladder step, the
+#     export proceeds with the best effort, `result.json.result.layout.clipped`
+#     is true and an uncertainty note is written (never hidden).
+LAYOUT_MARGIN_MM = 0.5       # REQUIRED white margin on every side (mm) - the
+                             # published minimum, measured on the written file
+LAYOUT_PROBE_DPI = 300.0     # dpi of the Agg ink probe used to decide "fits"
+LAYOUT_PROBE_QUANTUM_MM = 25.4 / LAYOUT_PROBE_DPI
+                             # one probe pixel: the accept level adds it so the
+                             # (one-pixel-quantised) probe cannot pass a state
+                             # whose real margin is below LAYOUT_MARGIN_MM
+LAYOUT_INK_CUTOFF = 250      # a probe pixel counts as ink when min(R,G,B) is
+                             # below this value: ANY perceptible non-white ink,
+                             # whatever its lightness or hue (a 0.72-gray
+                             # annotation is 184, a saturated yellow has
+                             # min-channel 0 -> both count).  Published in
+                             # result.json as layout.ink_cutoff.
+LAYOUT_NONWHITE_ANY = 250    # alias kept as the single published threshold
+LAYOUT_TIGHT_PAD = 0.05      # internal tight_layout pad (font-size fraction)
+FONT_SCALE_LADDER = (1.00, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.65, 0.60,
+                     0.55, 0.50, 0.45, 0.40, 0.35, 0.30, 0.25)
+LAYOUT_MIN_FONT_SCALE = FONT_SCALE_LADDER[-1]   # floor: below this the export
+                             # stops shrinking and reports clipped=true instead
+# If no font scale fits at the base reserve, spend *margin* before spending
+# legibility: the axes are packed further inside (a wider white border) and the
+# font ladder is retried, preferring the largest font first.
+LAYOUT_RESERVE_STEPS = (1.0, 1.5, 2.0, 3.0, 4.0)
+LAYOUT_ESCALATED_LADDER = (1.00, 0.90, 0.80, 0.70, 0.60, 0.50, 0.40,
+                           0.35, 0.30, 0.25)
+# The ink probe must see the route the artwork is really written by: the Agg
+# buffer for TIFF (same renderer as the TIFF PNG), and a throw-away vector PDF
+# rasterised back with PyMuPDF for PDF/EPS (an Agg render differs from the
+# vector route by up to ~0.5 mm at the border, both ways).  EPS itself cannot be
+# rasterised without an external program, so the vector probe stands in for it -
+# both backends draw the same artists at the same positions.
+LAYOUT_VECTOR_PROBE_DPI = 200.0
+LAYOUT_PRESCREEN_SLACK_MM = 0.5   # skip a candidate only when the Agg probe is
+                                  # this far below the accept level
+# Final gate: the *written* artwork is measured once and, if it does not clear
+# LAYOUT_MARGIN_MM + LAYOUT_WRITTEN_SAFETY_MM of white, the fit is redone with a
+# larger reserve and the file is written again (bounded by LAYOUT_WRITTEN_RETRIES).
+# This is what makes the published margin rule true of the file on disk rather
+# than of an internal render.
+LAYOUT_WRITTEN_PROBE_DPI = 300
+LAYOUT_WRITTEN_SAFETY_MM = 0.1
+LAYOUT_WRITTEN_RETRIES = 2
+# EPS cannot be rasterised by the allowed stack (no Ghostscript / no PDF
+# converter).  The written EPS is therefore checked in two ways:
+#   * its own %%BoundingBox / %%HiResBoundingBox is parsed and compared with the
+#     intended page box (page box + single-page + font-free checks);
+#   * its ink margin is taken from a PDF written from the *identical final figure
+#     state* and measured with PyMuPDF, minus one probe pixel as a conservative
+#     penalty (EPS vs PDF of the same state differ by <= 1 raster pixel at
+#     300 dpi, measured on 60+ regression cases).  The route is published in
+#     result.json as layout.written_verify_route = "eps-pdf-proxy".
+EPS_PROXY_PIXEL_MM = 25.4 / LAYOUT_WRITTEN_PROBE_DPI
+LAYOUT_TEXT_SHRINK_FLOOR = 0.05   # a single over-wide text is never scaled below
+                                  # 5 % of its original font size
+LAYOUT_FIGLEVEL_SAFETY_MM = 0.35  # figure-level artists are brought in this much
+                                  # *inside* the reserved margin, because a
+                                  # legend frame / glyph overshoot can draw
+                                  # slightly beyond the artist's own extent
+LAYOUT_TEXT_LEGIBLE_PT = 4.0      # below this a label is no longer readable
+# matplotlib's PostScript backend lays text out with the font's own advance
+# widths while the PDF backend writes the hinted widths matplotlib computed; for
+# a text artist smaller than ~4 pt the two diverge (measured over 60+ cases:
+# <= 1 px at >= 4 pt, up to 1.65 mm over a 167-glyph string at 2.8 pt).  Because
+# the EPS margin is verified through a same-state PDF proxy, that divergence is
+# charged as a conservative absolute penalty whenever the figure carries text
+# below the legibility floor.
+EPS_SMALL_TEXT_PENALTY_MM = 2.0
+LAYOUT_EPS_TEXT_SAFE_PT = 8.0     # PS/PDF glyph advances start to diverge well
+                                  # before the 4 pt legibility floor (measured
+                                  # 0.42 mm at a 6.96 pt, 67-glyph suptitle)
+EPS_NEAR_FLOOR_PENALTY_MM = 0.6
 
 BASE_CHECKS = ("format", "width_mm", "height_mm", "file_size_mb")
 
@@ -466,9 +585,41 @@ def canvas_size(spec, fig):
     return w_in, h_in, aspect_h, cap_h
 
 
-def _bbox_inside(bbox, w_in, h_in):
-    return (bbox.x0 >= -LAYOUT_EPS_IN and bbox.y0 >= -LAYOUT_EPS_IN
-            and bbox.x1 <= w_in + LAYOUT_EPS_IN and bbox.y1 <= h_in + LAYOUT_EPS_IN)
+def _layout_rect(w_in, h_in, margin_in):
+    """Figure-fraction rect that reserves `margin_in` inches on every side."""
+    mx = (margin_in / w_in) if w_in > 0 else 0.0
+    my = (margin_in / h_in) if h_in > 0 else 0.0
+    mx = min(max(mx, 0.0), 0.45)
+    my = min(max(my, 0.0), 0.45)
+    return (mx, my, 1.0 - 2.0 * mx, 1.0 - 2.0 * my)
+
+
+def layout_accept_mm():
+    """Measured white the probe must see on every side (mm).
+
+    LAYOUT_MARGIN_MM plus one probe pixel, so the one-pixel-quantised probe can
+    never certify a state whose real margin is under the published minimum.
+    """
+    return LAYOUT_MARGIN_MM + LAYOUT_PROBE_QUANTUM_MM
+
+
+def layout_reserve_mm(spec):
+    """How much white the layout rect reserves on every side (mm).
+
+    Published rule (see LAYOUT_MARGIN_MM above): the *written* file must keep
+    >= LAYOUT_MARGIN_MM of white on all four sides.  The rect reserves the
+    accept level plus half of the demanded stroke width (a stroke is centred
+    on the axes edge, so its outer half would otherwise eat into the margin).
+    """
+    reserve = layout_accept_mm()
+    if isinstance(spec, dict) and spec.get("format") in ("PDF", "EPS"):
+        try:
+            lw = spec.get("min_line_width_pt")
+            if lw:
+                reserve += float(lw) / 2.0 / PT_PER_INCH * MM_PER_INCH
+        except Exception:
+            pass
+    return reserve
 
 
 def _texts(fig):
@@ -484,62 +635,706 @@ def _set_font_scale(base_sizes, factor):
             pass
 
 
-def fit_canvas(fig, w_in, h_in, notes):
-    """Re-layout (and, if needed, shrink fonts) so nothing is clipped."""
+def _ink_mask(rgb):
+    """Boolean ink mask of an (h, w, >=3) array.
+
+    A pixel is ink when its **minimum** channel is below LAYOUT_INK_CUTOFF, so
+    every perceptible non-white pixel counts - light gray (0.72 -> 184), pale
+    tints and saturated colours alike.  The previous mean-channel test with a
+    cutoff of 150 could not see light ink at all, which is exactly how a
+    light-gray annotation could be pushed off the page and still be reported
+    as "fits".
+    """
+    arr = np.asarray(rgb)
+    if arr.dtype != np.uint8:
+        peak = float(arr.max()) if arr.size else 0.0
+        arr = (arr * 255.0) if peak <= 1.0001 else arr
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+    return arr.min(axis=2) < LAYOUT_INK_CUTOFF
+
+
+def _gaps_from_mask(ink, dpi):
+    """Gaps (inches) from the ink bounding box of a boolean mask.
+
+    Returns ``{}`` for an empty mask (nothing drawn) or None when the mask is
+    unusable.
+    """
+    if ink is None or ink.ndim != 2 or ink.shape[0] < 3 or ink.shape[1] < 3:
+        return None
+    rows = np.nonzero(ink.any(axis=1))[0]
+    cols = np.nonzero(ink.any(axis=0))[0]
+    if rows.size == 0 or cols.size == 0:
+        return {}
+    h, w = ink.shape
+    scale = 1.0 / float(dpi)
+    return {"top": float(rows[0]) * scale,
+            "bottom": float(h - 1 - rows[-1]) * scale,
+            "left": float(cols[0]) * scale,
+            "right": float(w - 1 - cols[-1]) * scale,
+            "px": [int(w), int(h)]}
+
+
+def _eps_text_penalty_mm(fig):
+    """Conservative margin charged to an EPS verified through a same-state PDF.
+
+    The PostScript backend lays text out with the font's own advance widths
+    while the PDF backend writes the hinted widths matplotlib computed.  Measured
+    on this host: <= 1 px (0.085 mm) at >= 8 pt, 0.42 mm at a 6.96 pt 67-glyph
+    suptitle, up to 1.65 mm over a 167-glyph string at 2.8 pt.  The penalty is
+    chosen from the smallest text still in the figure so it is applied whenever
+    that divergence can matter - and it is charged to a REAL measurement
+    (`verified_ink_margin_mm` keeps the raw proxy value, the verdict subtracts
+    `written_verify_penalty_mm`).
+    """
+    smallest = _smallest_font_pt(fig)
+    if smallest is None or smallest <= 0:
+        return 0.0
+    if smallest < LAYOUT_TEXT_LEGIBLE_PT:
+        return max(EPS_SMALL_TEXT_PENALTY_MM, EPS_NEAR_FLOOR_PENALTY_MM)
+    if smallest < LAYOUT_EPS_TEXT_SAFE_PT:
+        return EPS_NEAR_FLOOR_PENALTY_MM
+    return 0.0
+
+
+def _figure_level_artists(fig):
+    """Text / legends / patches that live on the Figure, not inside an Axes.
+
+    `tight_layout` cannot move these; they are measured here so that a corner
+    tag or a light annotation outside the axes is part of the geometry, and
+    `_clamp_figure_level` can bring them back inside.
+    """
+    out = []
+    for attr in ("texts", "legends", "artists"):
+        try:
+            for a in list(getattr(fig, attr, []) or []):
+                out.append(a)
+        except Exception:
+            pass
+    return out
+
+
+def _figure_level_overflow_gaps(fig, fw, fh, accept_in):
+    """Gaps (inches) of *visible* figure-level artists still crossing the edge.
+
+    After `_clamp_figure_level` every movable artist sits inside the reserved
+    rect, so it contributes nothing.  What remains here is an artist that is
+    larger than the reserved rect itself (it cannot be translated into place) -
+    and that is a genuine fit failure, so the fit loop must see it even though
+    it may be drawn outside the raster canvas (invisible ink).
+    """
+    try:
+        renderer = fig.canvas.get_renderer()
+    except Exception:
+        return None
+    dpi = float(fig.dpi)
+    gaps = None
+    for artist in _figure_level_artists(fig):
+        try:
+            if not artist.get_visible():
+                continue
+            bb = artist.get_window_extent(renderer)
+        except Exception:
+            continue
+        if bb is None:
+            continue
+        x0, y0 = float(bb.x0) / dpi, float(bb.y0) / dpi
+        x1, y1 = float(bb.x1) / dpi, float(bb.y1) / dpi
+        if not (x1 > x0 and y1 > y0):
+            continue
+        g = {"top": fh - y1, "bottom": y0, "left": x0, "right": fw - x1}
+        if min(g.values()) >= accept_in:
+            continue                    # safely inside the reserved rect
+        if gaps is None:
+            gaps = dict(g)
+        else:
+            for k in g:
+                gaps[k] = min(gaps[k], g[k])
+    return gaps
+
+
+def _smallest_font_pt(fig):
+    """Smallest visible text size (pt) in the figure, or None."""
     from matplotlib.text import Text
+    smallest = None
+    for t in fig.findobj(Text):
+        try:
+            if not t.get_visible() or not (t.get_text() or "").strip():
+                continue
+            size = float(t.get_fontsize())
+        except Exception:
+            continue
+        if size <= 0:
+            continue
+        if smallest is None or size < smallest:
+            smallest = size
+    return smallest
+
+
+def _shrink_oversized_texts(fig, avail_w_in, avail_h_in):
+    """Scale down *single* texts that are wider/taller than the whole page.
+
+    No amount of moving or global re-layout can fit a one-line string that is
+    wider than the page: `tight_layout` cannot wrap a string.  Scaling every
+    label to the ladder floor would destroy the legibility of the ticks, axes
+    labels and legend, so this scales **only** the offending artist, keeping
+    every other label at its own size.  Deterministic: the ratio is recomputed
+    from the current font size on every call.
+    """
+    from matplotlib.text import Text
+    try:
+        renderer = fig.canvas.get_renderer()
+    except Exception:
+        return 0
+    dpi = float(fig.dpi)
+    changed = 0
+    for t in fig.findobj(Text):
+        try:
+            if not t.get_visible() or not (t.get_text() or "").strip():
+                continue
+            bb = t.get_window_extent(renderer)
+            size = float(t.get_fontsize())
+        except Exception:
+            continue
+        if bb is None or size <= 0:
+            continue
+        w_in = float(bb.x1 - bb.x0) / dpi
+        h_in = float(bb.y1 - bb.y0) / dpi
+        ratio = 1.0
+        if avail_w_in > 0 and w_in > avail_w_in:
+            ratio = min(ratio, avail_w_in / w_in)
+        if avail_h_in > 0 and h_in > avail_h_in:
+            ratio = min(ratio, avail_h_in / h_in)
+        if ratio < 0.999:
+            try:
+                t.set_fontsize(size * max(ratio, LAYOUT_TEXT_SHRINK_FLOOR))
+                changed += 1
+            except Exception:
+                pass
+    return changed
+
+
+def _clamp_figure_level(fig, reserve_in, w_in, h_in):
+    """Move figure-level artists that would be cut back inside the rect.
+
+    Position only - content, colour and size are untouched.  Three dpi-exact
+    mechanisms are used, because a translation appended to an artist transform
+    in *display pixels* is rescaled by `savefig(dpi=...)` (it silently became
+    6x too small and left a light annotation on the top edge of a 600 dpi TIFF):
+
+      * `Text` in figure fraction -> `Text.set_position` (fraction delta);
+      * `Legend` with a bbox anchor -> shift the anchor through its own
+        transform chain (the scale is read back from the chain, so inches and
+        fraction anchors both work);
+      * any other figure-level artist -> `offset_copy(..., units='inches')` on
+        the ARTIST-level transform (`Artist.get_transform`, never the public
+        `Patch.get_transform`, which is already composed with the patch's own
+        bbox transform and would double-apply it), **verified** afterwards: the
+        measured extent must move by exactly the requested delta, and the change
+        is reverted when it does not.  Nothing is silently deformed.
+
+    An artist that is bigger than the reserved rect cannot be translated into
+    place and is left alone; `_figure_level_overflow_gaps` then reports the
+    clipping honestly.
+    """
+    from matplotlib.artist import Artist
+    from matplotlib.text import Text
+    from matplotlib.transforms import Bbox, offset_copy
+    try:
+        renderer = fig.canvas.get_renderer()
+    except Exception:
+        return 0
+    dpi = float(fig.dpi)
+    avail_w = max(w_in - 2.0 * reserve_in, 0.0)
+    avail_h = max(h_in - 2.0 * reserve_in, 0.0)
+    target = reserve_in + LAYOUT_FIGLEVEL_SAFETY_MM / MM_PER_INCH
+    moved = 0
+    for artist in _figure_level_artists(fig):
+        try:
+            if not artist.get_visible():
+                continue
+            bb = artist.get_window_extent(renderer)
+        except Exception:
+            continue
+        if bb is None:
+            continue
+        x0, y0 = float(bb.x0) / dpi, float(bb.y0) / dpi
+        x1, y1 = float(bb.x1) / dpi, float(bb.y1) / dpi
+        if not (x1 > x0 and y1 > y0):
+            continue
+        dx = dy = 0.0
+        if (x1 - x0) <= avail_w:
+            if x0 < target:
+                dx = target - x0
+            elif x1 > w_in - target:
+                dx = (w_in - target) - x1
+        if (y1 - y0) <= avail_h:
+            if y0 < target:
+                dy = target - y0
+            elif y1 > h_in - target:
+                dy = (h_in - target) - y1
+        if abs(dx) < 1e-9 and abs(dy) < 1e-9:
+            continue
+        done = False
+        if isinstance(artist, Text) and w_in > 0 and h_in > 0 \
+                and Artist.get_transform(artist) is fig.transFigure:
+            try:
+                px, py = artist.get_position()
+                artist.set_position((float(px) + dx / w_in,
+                                     float(py) + dy / h_in))
+                done = True
+            except Exception:
+                done = False
+        if not done and hasattr(artist, "set_bbox_to_anchor"):
+            try:
+                anchor = artist.get_bbox_to_anchor()
+                inner = getattr(anchor, "_bbox", None)
+                chain = getattr(anchor, "_transform", None)
+                if inner is not None and chain is not None:
+                    pts = inner.get_points()
+                    p0 = chain.transform((0.0, 0.0))
+                    p1 = chain.transform((1.0, 0.0))
+                    p2 = chain.transform((0.0, 1.0))
+                    sx = float(p1[0]) - float(p0[0])
+                    sy = float(p2[1]) - float(p0[1])
+                    if abs(sx) > 1e-12 and abs(sy) > 1e-12:
+                        dux = dx * dpi / sx
+                        duy = dy * dpi / sy
+                        shifted = Bbox.from_extents(
+                            float(pts[0][0]) + dux, float(pts[0][1]) + duy,
+                            float(pts[1][0]) + dux, float(pts[1][1]) + duy)
+                        # Legend.set_bbox_to_anchor always wraps the bbox in
+                        # TransformedBbox(bbox, transform), so pass the plain
+                        # bbox and the ORIGINAL chain (passing an already
+                        # transformed bbox double-applies the transform and
+                        # throws the legend off the canvas entirely).
+                        artist.set_bbox_to_anchor(shifted, transform=chain)
+                        done = True
+            except Exception:
+                done = False
+        if not done:
+            try:
+                old_tr = Artist.get_transform(artist)
+                Artist.set_transform(artist, offset_copy(old_tr, fig=fig, x=dx,
+                                                         y=dy, units="inches"))
+                after = artist.get_window_extent(renderer)
+                ax0, ay0 = float(after.x0) / dpi, float(after.y0) / dpi
+                ax1, ay1 = float(after.x1) / dpi, float(after.y1) / dpi
+                if (abs(ax0 - (x0 + dx)) < 1e-3 and abs(ay0 - (y0 + dy)) < 1e-3
+                        and abs(ax1 - (x1 + dx)) < 1e-3
+                        and abs(ay1 - (y1 + dy)) < 1e-3):
+                    done = True
+                else:
+                    Artist.set_transform(artist, old_tr)
+            except Exception:
+                done = False
+        if done:
+            moved += 1
+    return moved
+
+def _tight_bbox_in(fig):
+    """`Figure.get_tightbbox` in inches, or None.  Never the primary oracle."""
+    try:
+        renderer = fig.canvas.get_renderer()
+        bbox = fig.get_tightbbox(renderer)
+    except Exception:
+        return None
+    if bbox is None:
+        return None
+    try:
+        return (float(bbox.x0), float(bbox.y0), float(bbox.x1), float(bbox.y1))
+    except Exception:
+        return None
+
+
+def _ink_gaps_in(fig, probe_dpi=None):
+    """Real ink bounding box of an Agg render, as gaps (inches) to each side.
+
+    Returns {'top','bottom','left','right','px'} of non-negative gaps, ``{}``
+    when the figure holds no ink at all (nothing can be clipped), or None when
+    the measurement is unavailable (the caller then falls back to the
+    conservative tight bounding box).
+
+    This is the decision oracle because `Figure.get_tightbbox()` does not track
+    what is really drawn: for a rotated mathtext ylabel it under-reported the
+    top extent by ~13 pt (~4.8 mm) and stayed constant across font scales, so a
+    figure whose label is cut still looked like it fitted.  The mask counts ANY
+    non-white pixel (see `_ink_mask`) and figure-level artists that sit outside
+    the canvas are added from their own artist boxes.
+    """
+    if np is None:
+        return None
+    dpi = LAYOUT_PROBE_DPI if probe_dpi is None else float(probe_dpi)
+    old_dpi = None
+    try:
+        old_dpi = float(fig.dpi)
+        if abs(old_dpi - dpi) > 0.01:
+            fig.set_dpi(dpi)
+        fig.canvas.draw()
+        buf = np.asarray(fig.canvas.buffer_rgba())
+        if buf.ndim != 3 or buf.shape[2] < 3 or buf.shape[0] < 3 or buf.shape[1] < 3:
+            return None
+        rgb = buf[:, :, :3]
+        if buf.shape[2] >= 4:
+            # a half-transparent / fully transparent canvas pixel is not ink;
+            # composite it onto the white page exactly like the export does.
+            alpha = buf[:, :, 3:4].astype(np.float64) / 255.0
+            rgb = rgb.astype(np.float64) * alpha + 255.0 * (1.0 - alpha)
+        gaps = _gaps_from_mask(_ink_mask(rgb), dpi)
+        if gaps is None:
+            return None
+        # Artists that live on the Figure (fig.text / suptitle / Figure.legend /
+        # fig.add_artist) cannot be moved by tight_layout, and when they sit
+        # outside the canvas they are invisible to the raster at all.  They are
+        # measured here too, so "fits" is never claimed while one of them still
+        # crosses the page edge.
+        flo = _figure_level_overflow_gaps(fig, float(fig.get_figwidth()),
+                                         float(fig.get_figheight()),
+                                         layout_accept_mm() / MM_PER_INCH)
+        if flo:
+            if not gaps:
+                gaps = {"top": flo["top"], "bottom": flo["bottom"],
+                        "left": flo["left"], "right": flo["right"],
+                        "px": [0, 0], "outside_canvas_artist": True}
+            else:
+                for k in ("top", "bottom", "left", "right"):
+                    gaps[k] = min(gaps[k], flo[k])
+                gaps["outside_canvas_artist"] = True
+        return gaps
+    except Exception:
+        return None
+    finally:
+        if old_dpi is not None:
+            try:
+                fig.set_dpi(old_dpi)
+            except Exception:
+                pass
+
+
+def _vector_probe_gaps(fig, tmp_dir):
+    """Ink gaps of the *vector* route: write a throw-away PDF, measure it again.
+
+    Uses only the allowed stack (matplotlib + PyMuPDF).  Returns the same dict
+    shape as `_ink_gaps_in`, ``{}`` for an empty drawing, or None when the probe
+    cannot run (then the Agg probe stands in).
+    """
+    if _pymupdf is None or np is None or tmp_dir is None:
+        return None
+    path = os.path.join(tmp_dir, "ink-probe.pdf")
+    try:
+        # PyMuPDF 2.x requires an *integer* dpi for Page.get_pixmap.
+        dpi = int(round(LAYOUT_VECTOR_PROBE_DPI))
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fig.savefig(path, format="pdf", dpi=float(dpi),
+                        bbox_inches=None, pad_inches=0, facecolor="white",
+                        edgecolor="white", transparent=False)
+        doc = _pymupdf.open(path)
+        pix = doc[0].get_pixmap(dpi=dpi)
+        doc.close()
+        buf = np.frombuffer(pix.samples, dtype=np.uint8).reshape(
+            pix.height, pix.width, pix.n)
+        gaps = _gaps_from_mask(_ink_mask(buf[:, :, :3]), dpi)
+        if gaps is None:
+            return None
+        if gaps:
+            gaps["route"] = "vector-pdf-probe"
+        return gaps
+    except Exception:
+        return None
+
+
+def _eps_bounding_box(path):
+    """Parse the written EPS's own bounding box (points) and page count.
+
+    This is the part of the EPS that *can* be verified on the written file
+    with the allowed stack: `%%HiResBoundingBox` when present, otherwise the
+    integer `%%BoundingBox`.
+    """
+    if path is None or not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="latin-1", errors="replace") as fh:
+            raw = fh.read()
+    except Exception:
+        return None
+    box = None
+    source = None
+    m = re.search(r"^%%HiResBoundingBox:\s*([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+"
+                  r"([-+0-9.eE]+)\s+([-+0-9.eE]+)", raw, re.M)
+    if m:
+        box = [float(v) for v in m.groups()]
+        source = "HiResBoundingBox"
+    else:
+        m = re.search(r"^%%BoundingBox:\s*([-+0-9.eE]+)\s+([-+0-9.eE]+)\s+"
+                      r"([-+0-9.eE]+)\s+([-+0-9.eE]+)", raw, re.M)
+        if m:
+            box = [float(v) for v in m.groups()]
+            source = "BoundingBox"
+    pages = len(re.findall(r"^%%Page:", raw, re.M)) or 1
+    return {"box_pt": box, "source": source,
+            "width_pt": None if box is None else box[2] - box[0],
+            "height_pt": None if box is None else box[3] - box[1],
+            "pages": int(pages),
+            "bytes": os.path.getsize(path) if os.path.isfile(path) else None}
+
+
+def _written_ink_gaps(path, fmt, fig=None, tmp_dir=None, dpi=None):
+    """Ink gaps (inches) of the artwork that is really on disk, or None.
+
+    TIFF is read with Pillow (the file *is* the raster the layout produced);
+    PDF is rasterised with PyMuPDF at LAYOUT_WRITTEN_PROBE_DPI.
+
+    EPS cannot be rasterised with the allowed stack (no Ghostscript, no PDF
+    converter), so it is verified in two honest steps instead of trusting the
+    mid-fit probe: (1) the written EPS's own bounding box / page count are
+    parsed, and (2) its ink margin is taken from a PDF written from the
+    *identical final figure state* and measured with PyMuPDF, minus one probe
+    pixel as a conservative penalty.  The route is returned so the caller can
+    publish exactly what was measured: ``written-tiff``, ``written-pdf`` or
+    ``written-eps-pdf-proxy``; None means "could not be measured" and the caller
+    must not claim a verified margin.
+    """
+    if np is None or path is None or not os.path.isfile(path):
+        return None
+    fmt = str(fmt).upper()
+    try:
+        if fmt == "TIFF":
+            if _PILImage is None:
+                return None
+            img = _PILImage.open(path)
+            img.load()
+            tiff_dpi = _tiff_dpi(img)
+            if not tiff_dpi or not tiff_dpi[0]:
+                return None
+            gaps = _gaps_from_mask(_ink_mask(np.asarray(img.convert("RGB"))),
+                                   float(tiff_dpi[0]))
+            route = "written-tiff"
+        elif fmt == "PDF":
+            if _pymupdf is None:
+                return None
+            pdpi = int(round(LAYOUT_WRITTEN_PROBE_DPI))
+            gaps = _gaps_from_mask(_ink_mask(_pdf_raster(path, pdpi)), pdpi)
+            route = "written-pdf"
+        elif fmt == "EPS":
+            if _pymupdf is None or fig is None or tmp_dir is None:
+                return None
+            box = _eps_bounding_box(path)
+            if not box or box.get("box_pt") is None or box.get("pages") != 1:
+                return None                     # cannot be measured honestly
+            pdpi = int(round(LAYOUT_WRITTEN_PROBE_DPI))
+            proxy = os.path.join(tmp_dir, "eps-state-probe.pdf")
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                fig.savefig(proxy, format="pdf", dpi=float(dpi or pdpi),
+                            bbox_inches=None, pad_inches=0, facecolor="white",
+                            edgecolor="white", transparent=False)
+            gaps = _gaps_from_mask(_ink_mask(_pdf_raster(proxy, pdpi)), pdpi)
+            route = "written-eps-pdf-proxy"
+        else:
+            return None
+        if gaps is None:
+            return None
+        if gaps == {}:
+            return {"route": route, "empty": True}
+        if route == "written-eps-pdf-proxy":
+            penalty_mm = max(EPS_PROXY_PIXEL_MM, _eps_text_penalty_mm(fig))
+            # the RAW proxy margin is published; the penalty is charged in the
+            # verdict (run() subtracts it) so nothing is hidden
+            gaps["penalty_mm"] = round(penalty_mm, 3)
+            gaps["raw"] = [round(gaps[k] * MM_PER_INCH, 3)
+                           for k in ("top", "bottom", "left", "right")]
+        gaps["route"] = route
+        return gaps
+    except Exception:
+        return None
+
+
+def _pdf_raster(path, dpi):
+    """Rasterise the first PDF page to an (h, w, 3) uint8 array."""
+    doc = _pymupdf.open(path)
+    try:
+        pix = doc[0].get_pixmap(dpi=int(dpi))
+    finally:
+        doc.close()
+    buf = np.frombuffer(pix.samples, dtype=np.uint8).reshape(
+        pix.height, pix.width, pix.n)
+    return buf[:, :, :3]
+
+
+def _tight_layout_rect(fig, rect):
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            fig.tight_layout(pad=LAYOUT_TIGHT_PAD, rect=rect)
+    except Exception:
+        pass
+
+
+def fit_canvas(fig, w_in, h_in, notes, reserve_mm=None, fmt=None, tmp_dir=None,
+               base_sizes=None, reserve_floor_mm=None):
+    """Re-layout so that the *real* ink clears the published margin everywhere.
+
+    Geometry only (see the LAYOUT_MARGIN_MM block at the top of this module).
+    The acceptance test is the ink bounding box of a real render (Agg for TIFF,
+    a throw-away vector PDF re-measured with PyMuPDF for PDF/EPS), so the font
+    scale ladder converges: it stops only when the drawn content fits.
+
+    `base_sizes` is the ORIGINAL (font artist, size) snapshot taken once by the
+    caller.  Passing it makes the fit idempotent: a re-fit after a failed
+    written-file check starts from the original sizes again instead of
+    compounding the shrink of the previous attempt (which used to leave a
+    167-character title at 2.4 pt and report a meaningless ``font_scale``).
+    """
+    reserve_mm = layout_reserve_mm(None) if reserve_mm is None else float(reserve_mm)
+    accept_mm = layout_accept_mm()                 # probe accept level
+    margin_in = accept_mm / MM_PER_INCH
+    reserve_in = max(reserve_mm, accept_mm,
+                     float(reserve_floor_mm or 0.0)) / MM_PER_INCH  # base reserve
     try:
         fig.set_layout_engine("none")
     except Exception:
         pass
-    base_sizes = []
-    for artist in _texts(fig):
-        try:
-            base_sizes.append((artist, float(artist.get_fontsize())))
-        except Exception:
-            pass
+    if base_sizes is None:
+        base_sizes = []
+        for artist in _texts(fig):
+            try:
+                base_sizes.append((artist, float(artist.get_fontsize())))
+            except Exception:
+                pass
 
-    combos = [(1.00, 0.08), (1.00, 0.03), (0.95, 0.05), (0.90, 0.05),
-              (0.85, 0.05), (0.80, 0.04), (0.75, 0.04), (0.70, 0.03),
-              (0.65, 0.03), (0.60, 0.03), (0.55, 0.03), (0.50, 0.03)]
-    chosen = None
-    last_bbox = None
-    for factor, pad in combos:
+    want_vector_probe = str(fmt).upper() in ("PDF", "EPS")
+    pre_screen_mm = layout_accept_mm() - LAYOUT_PRESCREEN_SLACK_MM
+    chosen_factor = FONT_SCALE_LADDER[0]
+    chosen_gaps = None
+    chosen_rect = _layout_rect(w_in, h_in, reserve_in)
+    chosen_mult = LAYOUT_RESERVE_STEPS[0]
+    fits = False
+    used_bbox = False
+    moved_total = 0
+    shrunk_total = 0
+    best = None                       # (min_gap, mult, factor, rect) best effort
+
+    def _apply_state(factor, cand_rect, cand_reserve_in):
+        """Set the font scale, re-layout, shrink over-wide single texts and
+        bring figure-level artists back inside the reserved rect."""
+        nonlocal moved_total, shrunk_total
         _set_font_scale(base_sizes, factor)
-        try:
-            with warnings.catch_warnings():
-                warnings.simplefilter("ignore")
-                fig.tight_layout(pad=pad)
-        except Exception:
-            pass
-        try:
-            renderer = fig.canvas.get_renderer()
-            bbox = fig.get_tightbbox(renderer)
-            last_bbox = bbox
-        except Exception:
-            bbox = None
-        if bbox is not None and _bbox_inside(bbox, w_in, h_in):
-            chosen = (factor, pad, bbox)
+        shrunk_total += _shrink_oversized_texts(
+            fig, w_in - 2.0 * cand_reserve_in, h_in - 2.0 * cand_reserve_in)
+        _tight_layout_rect(fig, cand_rect)
+        moved_total += _clamp_figure_level(fig, cand_reserve_in, w_in, h_in)
+
+    eps_extra_in = 0.0
+
+    def _probe():
+        agg = _ink_gaps_in(fig)
+        if (agg is not None and agg != {}
+                and min(agg["top"], agg["bottom"], agg["left"], agg["right"])
+                < pre_screen_mm / MM_PER_INCH):
+            # clearly outside even by the conservative Agg route: skip the
+            # expensive vector probe for this candidate
+            return agg
+        gaps = _vector_probe_gaps(fig, tmp_dir) if want_vector_probe else agg
+        return agg if gaps is None else gaps
+
+    def _accept_in():
+        nonlocal eps_extra_in
+        if want_vector_probe and str(fmt).upper() == "EPS":
+            # the EPS margin is verified through a proxy whose error grows as
+            # the text shrinks, so the fit must leave that much more white
+            eps_extra_in = _eps_text_penalty_mm(fig) / MM_PER_INCH
+        return margin_in + eps_extra_in
+
+    for mult in LAYOUT_RESERVE_STEPS:
+        cand_reserve_in = reserve_in * mult
+        cand_rect = _layout_rect(w_in, h_in, cand_reserve_in)
+        ladder = (FONT_SCALE_LADDER if mult == min(LAYOUT_RESERVE_STEPS)
+                  else LAYOUT_ESCALATED_LADDER)
+        step_fits = False
+        for factor in ladder:
+            _apply_state(factor, cand_rect, cand_reserve_in)
+            gaps = _probe()
+            if gaps == {}:
+                # nothing is drawn at all: nothing can be clipped
+                chosen_mult, chosen_factor, chosen_rect, chosen_gaps = mult, factor, cand_rect, {}
+                step_fits = fits = True
+                break
+            if gaps is not None:
+                gap_min = min(gaps["top"], gaps["bottom"], gaps["left"], gaps["right"])
+                step_fits = gap_min >= _accept_in()
+                if best is None or gap_min > best[0]:
+                    best = (gap_min, mult, factor, cand_rect, gaps)
+            else:
+                used_bbox = True
+                bbox = _tight_bbox_in(fig)
+                step_fits = bool(bbox is not None
+                                 and bbox[0] >= margin_in and bbox[1] >= margin_in
+                                 and bbox[2] <= w_in - margin_in and bbox[3] <= h_in - margin_in)
+                if step_fits and best is None:
+                    best = (margin_in, mult, factor, cand_rect, None)
+            if step_fits:
+                chosen_mult, chosen_factor, chosen_rect = mult, factor, cand_rect
+                if gaps is not None:
+                    chosen_gaps = gaps
+                fits = True
+                break
+        if step_fits:
             break
-        if factor <= 0.50:
-            chosen = (factor, pad, bbox)
-    if chosen is None:
-        chosen = (1.0, 0.05, last_bbox)
-    factor, pad, bbox = chosen
-    _set_font_scale(base_sizes, factor)      # re-apply the winning factor
-    try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            fig.tight_layout(pad=pad)
-    except Exception:
-        pass
-    clipped = bbox is not None and not _bbox_inside(bbox, w_in, h_in)
+    if not fits and best is not None:
+        # best effort: the state with the largest measured minimum gap
+        _, chosen_mult, chosen_factor, chosen_rect, chosen_gaps = best
+
+    # settle on the chosen state and re-measure it with the SAME route the loop
+    # used (the Agg probe alone is not what a PDF/EPS is written by)
+    chosen_reserve = reserve_in * chosen_mult
+    _apply_state(chosen_factor, chosen_rect, chosen_reserve)
+    final_gaps = _probe()
+    if final_gaps is not None:
+        chosen_gaps = final_gaps
+    if final_gaps == {}:
+        fits = True
+    elif final_gaps is not None:
+        fits = min(final_gaps["top"], final_gaps["bottom"],
+                   final_gaps["left"], final_gaps["right"]) >= _accept_in()
+    if used_bbox:
+        notes.append("the ink probe was unavailable; the clipping decision fell back "
+                     "to the conservative tight bounding box with a %g mm margin"
+                     % layout_accept_mm())
+    if shrunk_total:
+        notes.append("scaled %d single text artist(s) that were wider/taller than the "
+                     "whole page; all other labels kept their size" % shrunk_total)
+    if moved_total:
+        notes.append("moved %d figure-level artist(s) (fig.text / suptitle / "
+                     "Figure.legend) back inside the reserved margin" % moved_total)
+    clipped = not fits
     if clipped:
-        notes.append("content may still touch the canvas edge after re-layout "
-                     "(tight bbox %s vs %s x %s in)" % (
-                         "%.3f,%.3f,%.3f,%.3f" % (bbox.x0, bbox.y0, bbox.x1, bbox.y1),
-                         round(w_in, 3), round(h_in, 3)))
-    return {"font_scale": factor, "tight_layout_pad": pad,
-            "tight_bbox_in": None if bbox is None else [bbox.x0, bbox.y0, bbox.x1, bbox.y1],
+        gaps_txt = ("unmeasurable" if final_gaps is None else
+                    ",".join("%s=%.3f" % (k, final_gaps[k] * MM_PER_INCH)
+                             for k in ("top", "bottom", "left", "right")) + " mm")
+        notes.append("content still does not clear the published %.3f mm margin after "
+                     "re-layout with a %.3f mm reserve (measured ink gap %s)"
+                     % (LAYOUT_MARGIN_MM, chosen_reserve * MM_PER_INCH, gaps_txt))
+    bbox_in = _tight_bbox_in(fig)
+    smallest_pt = _smallest_font_pt(fig)
+    gaps_mm = None if not chosen_gaps else {
+        k: round(chosen_gaps[k] * MM_PER_INCH, 3)
+        for k in ("top", "bottom", "left", "right")}
+    return {"font_scale": chosen_factor,
+            "layout_margin_mm": round(LAYOUT_MARGIN_MM, 3),
+            "layout_accept_mm": round(layout_accept_mm(), 3),
+            "layout_accept_used_mm": round((margin_in + eps_extra_in) * MM_PER_INCH, 3),
+            "layout_reserve_mm": round(chosen_reserve * MM_PER_INCH, 3),
+            "layout_reserve_step": chosen_mult,
+            "tight_layout_pad": LAYOUT_TIGHT_PAD,
+            "tight_layout_rect": [round(v, 6) for v in chosen_rect],
+            "measured_ink_margin_mm": gaps_mm,
+            "ink_probe_dpi": LAYOUT_PROBE_DPI,
+            "ink_cutoff": LAYOUT_INK_CUTOFF,
+            "min_font_pt": None if smallest_pt is None else round(smallest_pt, 3),
+            "text_legible_pt": LAYOUT_TEXT_LEGIBLE_PT,
+            "figure_level_artists_moved": int(moved_total),
+            "oversized_texts_shrunk": int(shrunk_total),
+            "tight_bbox_in": None if bbox_in is None else list(bbox_in),
             "clipped": bool(clipped)}
 
 
@@ -791,6 +1586,7 @@ def outline_text(fig, notes):
 
     made = 0
     failed = 0
+    created = []
     for rgb, x, y, text, prop, angle, ismath in calls:
         if not text or not text.strip():
             continue
@@ -821,14 +1617,17 @@ def outline_text(fig, notes):
         patch.set_transform(transform)
         patch.set_in_layout(False)
         fig.add_artist(patch)
+        created.append(patch)
         made += 1
 
     # Hide every text artist so no font is written into the output at all.
     hidden = 0
+    hidden_artists = []
     for artist in fig.findobj(Text):
         try:
             if artist.get_visible() and (artist.get_text() or "").strip():
                 artist.set_visible(False)
+                hidden_artists.append(artist)
                 hidden += 1
         except Exception:
             pass
@@ -836,8 +1635,36 @@ def outline_text(fig, notes):
         notes.append("fonts=outline requested but no drawable text was found")
     remaining = [t for t in fig.findobj(Text)
                  if t.get_visible() and (t.get_text() or "").strip()]
-    return {"outlined_calls": made, "hidden_text_artists": hidden,
+    info = {"outlined_calls": made, "hidden_text_artists": hidden,
             "failed": failed, "remaining_text_artists": len(remaining)}
+    return info, (created, hidden_artists)
+
+
+def undo_outline(fig, state):
+    """Undo `outline_text` so the fit can be redone on the original artists.
+
+    The outline conversion is otherwise one-way (it hides every Text) and used
+    to make the outline route non-retryable - which is why an over-long single
+    line was clipped in outline mode while embed mode passed.  Removing the
+    generated paths and re-showing the Text artists makes the whole export loop
+    identical for both font modes.
+    """
+    if not state:
+        return 0
+    created, hidden = state
+    removed = 0
+    for patch in created:
+        try:
+            patch.remove()
+            removed += 1
+        except Exception:
+            pass
+    for artist in hidden:
+        try:
+            artist.set_visible(True)
+        except Exception:
+            pass
+    return removed
 
 
 def raster_native_dpi(fig):
@@ -1474,33 +2301,120 @@ def run(req_path, script_path, out_dir, t0):
     if abs(aspect_h - h_in) > 1e-9:
         notes.append("height clamped to max_height_mm (%.3f in instead of %.3f in aspect height)"
                      % (h_in, aspect_h))
-    layout = fit_canvas(fig, w_in, h_in, notes)
-
-    if spec["format"] in ("PDF", "EPS") and spec.get("min_line_width_pt"):
-        thicken_lines(fig, spec["min_line_width_pt"])
-    if not spec.get("transparency_allowed", True):
-        flattened = flatten_transparency(fig, notes)
-        notes.append("composited %d colour/alpha carrier(s) onto white" % flattened)
-    outlines = None
-    if spec["format"] in ("PDF", "EPS") and spec.get("fonts") == "outline":
-        outlines = outline_text(fig, notes)
-
-    artwork_path = os.path.join(out_dir, spec["file_name"])
-    native_rasters = raster_native_dpi(fig) if spec["format"] in ("PDF", "EPS") else []
-    if native_rasters and spec.get("dpi"):
-        lowest = min(r["native_effective_dpi"] for r in native_rasters)
-        if lowest < float(spec["dpi"]):
-            uncertainties.append(
-                "Embedded raster(s) are resampled by matplotlib to the requested "
-                "save dpi (%g); the lowest *native* source resolution is %.1f dpi, so "
-                "no native high-resolution detail is restored (only interpolation)."
-                % (float(spec["dpi"]), lowest))
+    # NOTE: strokes are thickened *after* the fit (see the loop below).  Doing it
+    # first would be ineffective: matplotlib materialises grid line artists
+    # lazily, so they only exist once something has drawn the figure.
     tmp_dir = tempfile.mkdtemp(prefix="artwork-export-")
+    artwork_path = os.path.join(out_dir, spec["file_name"])
+    reserve_mm = layout_reserve_mm(spec)
+    outline_info = None
+    outline_state = None
+    native_rasters = []
+    render_extra = {}
+    layout = {}
+    written_gaps = None
+    written_route = None
+    written_accept_mm = LAYOUT_MARGIN_MM + LAYOUT_WRITTEN_SAFETY_MM
+    # The ORIGINAL font sizes are captured ONCE, before any fit.  Every re-fit
+    # (escalated reserve, or a retry after a failed written-file check) then
+    # starts from the same state for every format / font mode, instead of
+    # compounding the shrink of the previous attempt.  This is also what makes
+    # the outline route follow exactly the same geometry as the embed route.
+    base_sizes = []
+    for artist in _texts(fig):
+        try:
+            base_sizes.append((artist, float(artist.get_fontsize())))
+        except Exception:
+            pass
+    attempts = 0
+    prev_reserve_mm = None
     try:
-        if spec["format"] == "TIFF":
-            render_extra = render_tiff(fig, spec, artwork_path, tmp_dir, notes)
-        else:
-            render_extra = render_vector(fig, spec, artwork_path, notes)
+        while True:
+            if outline_state is not None:
+                removed = undo_outline(fig, outline_state)
+                outline_state = None
+                if removed:
+                    notes.append("outline conversion undone (%d generated paths "
+                                 "removed) before the re-fit" % removed)
+            layout = fit_canvas(fig, w_in, h_in, notes, reserve_mm,
+                                spec["format"], tmp_dir, base_sizes=base_sizes,
+                                reserve_floor_mm=prev_reserve_mm)
+            # Allowed geometry adjustment, applied after the layout: every
+            # *stroked* line is raised to min_line_width_pt.  layout_reserve_mm()
+            # already reserved half of that width on top of LAYOUT_MARGIN_MM,
+            # because a stroke is centred on the axes edge, and the written-file
+            # gate below re-measures the file with the thickened strokes.
+            if spec["format"] in ("PDF", "EPS") and spec.get("min_line_width_pt"):
+                thicken_lines(fig, spec["min_line_width_pt"])
+            if not spec.get("transparency_allowed", True):
+                flattened = flatten_transparency(fig, notes)
+                if attempts == 0:
+                    notes.append("composited %d colour/alpha carrier(s) onto white"
+                                 % flattened)
+            outline_info = None
+            if spec["format"] in ("PDF", "EPS") and spec.get("fonts") == "outline":
+                outline_info, outline_state = outline_text(fig, notes)
+            native_rasters = (raster_native_dpi(fig)
+                              if spec["format"] in ("PDF", "EPS") else [])
+            if spec["format"] == "TIFF":
+                render_extra = render_tiff(fig, spec, artwork_path, tmp_dir, notes)
+            else:
+                render_extra = render_vector(fig, spec, artwork_path, notes)
+
+            # final gate: measure the artwork that is actually on disk.
+            # TIFF/Pdf are re-measured from the written file; EPS is re-measured
+            # from a PDF written from this same final state plus its own parsed
+            # bounding box (the allowed stack cannot rasterise EPS).
+            if spec["format"] == "EPS":
+                eps_box = _eps_bounding_box(artwork_path)
+                render_extra["eps_written_check"] = eps_box
+                if eps_box and eps_box.get("box_pt"):
+                    notes.append("EPS written-file check: %s box %s pt "
+                                 "(%.3f x %.3f mm, %s page(s))"
+                                 % (eps_box.get("source"),
+                                    ",".join("%.1f" % v for v in eps_box["box_pt"]),
+                                    (eps_box["width_pt"] or 0.0) / PT_PER_INCH * MM_PER_INCH,
+                                    (eps_box["height_pt"] or 0.0) / PT_PER_INCH * MM_PER_INCH,
+                                    eps_box.get("pages")))
+            written_gaps = _written_ink_gaps(
+                artwork_path, spec["format"], fig=fig, tmp_dir=tmp_dir,
+                dpi=float(spec.get("dpi") or 0) or None)
+            if written_gaps is None:
+                break                    # could not be measured -> no false claim
+            written_route = written_gaps.get("route")
+            if written_gaps.get("empty"):
+                break                    # nothing drawn at all
+            written_penalty_in = float(written_gaps.get("penalty_mm") or 0.0) / MM_PER_INCH
+            if min(written_gaps["top"], written_gaps["bottom"],
+                   written_gaps["left"], written_gaps["right"]) - written_penalty_in \
+                    >= written_accept_mm / MM_PER_INCH:
+                break
+            if attempts >= LAYOUT_WRITTEN_RETRIES:
+                break
+            attempts += 1
+            prev_reserve_mm = max(float(layout.get("layout_reserve_mm") or 0.0) * 1.25,
+                                  reserve_mm * 1.5)
+            reserve_mm = prev_reserve_mm
+            notes.append("the written artwork did not clear the %.3f mm margin "
+                         "(measured ink gap %s on %s%s); re-laying out with a %.3f mm "
+                         "reserve and writing it again" % (
+                             LAYOUT_MARGIN_MM,
+                             ",".join("%s=%.3f" % (k, written_gaps[k] * MM_PER_INCH)
+                                      for k in ("top", "bottom", "left", "right")),
+                             written_route or "the written file",
+                             "" if not written_gaps.get("penalty_mm")
+                             else ", %.3f mm verification penalty"
+                                  % written_gaps["penalty_mm"],
+                             reserve_mm))
+
+        if native_rasters and spec.get("dpi"):
+            lowest = min(r["native_effective_dpi"] for r in native_rasters)
+            if lowest < float(spec["dpi"]):
+                uncertainties.append(
+                    "Embedded raster(s) are resampled by matplotlib to the requested "
+                    "save dpi (%g); the lowest *native* source resolution is %.1f dpi, so "
+                    "no native high-resolution detail is restored (only interpolation)."
+                    % (float(spec["dpi"]), lowest))
     finally:
         try:
             for name in os.listdir(tmp_dir):
@@ -1520,12 +2434,44 @@ def run(req_path, script_path, out_dir, t0):
              "measured_details": details,
              "native_raster_resolution": native_rasters,
              "artwork_bytes": _fsize(artwork_path)}
-    if outlines:
-        extra["outline"] = outlines
+    if outline_info:
+        extra["outline"] = outline_info
+    if written_gaps is not None and written_gaps.get("empty"):
+        layout["written_verify_route"] = written_route or "written-verify"
+        layout["clipped"] = False        # nothing is drawn, nothing can be cut
+    elif written_gaps is not None:
+        layout["verified_ink_margin_mm"] = {
+            k: round(written_gaps[k] * MM_PER_INCH, 3)
+            for k in ("top", "bottom", "left", "right")}
+        layout["written_verify_accept_mm"] = round(written_accept_mm, 3)
+        layout["written_verify_attempts"] = attempts + 1
+        layout["written_verify_route"] = written_route
+        written_penalty_in = float(written_gaps.get("penalty_mm") or 0.0) / MM_PER_INCH
+        if written_gaps.get("penalty_mm"):
+            layout["written_verify_penalty_mm"] = written_gaps["penalty_mm"]
+        layout["clipped"] = bool(
+            min(written_gaps["top"], written_gaps["bottom"],
+                written_gaps["left"], written_gaps["right"]) - written_penalty_in
+            < written_accept_mm / MM_PER_INCH)
+        if written_route == "written-eps-pdf-proxy":
+            uncertainties.append(
+                "EPS cannot be rasterised with the allowed stack (no Ghostscript / "
+                "no converter available).  The written EPS's own bounding box and "
+                "page count were parsed from the file, and its ink margin was "
+                "measured on a PDF written from the SAME final figure state, minus "
+                "one %g dpi pixel as a conservative penalty (published as "
+                "layout.written_verify_route = 'written-eps-pdf-proxy')."
+                % LAYOUT_WRITTEN_PROBE_DPI)
+    else:
+        layout["written_verify_route"] = "unavailable"
+        uncertainties.append(
+            "the written %s could not be re-measured with the allowed stack, so "
+            "NO verified margin is claimed for it; layout.clipped comes from the "
+            "internal probe only." % spec["format"])
     if layout.get("clipped"):
-        uncertainties.append("The supplied artwork was re-laid out but its own tight "
-                             "bounding box still touches the requested canvas; some "
-                             "clipping is possible.")
+        uncertainties.append("The written artwork still touches the requested canvas "
+                             "inside the %.3f mm verification margin; some clipping "
+                             "is possible." % written_accept_mm)
     uncertainties = list(warnings) + list(uncertainties)
     result_doc = result_document(spec, req_path, script_path, out_dir, artwork_path,
                                  checks, all_pass, status, notes, uncertainties, t0, extra)

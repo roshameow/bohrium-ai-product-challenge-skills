@@ -25,14 +25,70 @@ page/frame.
 * Raster sizes: TIFF mm is derived from real pixels + the real resolution tag.
 * Vector sizes: PDF MediaBox / EPS bounding box in points → mm.
 
-## 3. Clipping
+## 3. Clipping and the white margin
 
-`tight_layout` is re-run after resizing and the figure's tight bounding box is
-compared with the canvas. If it does not fit, the fonts are scaled down in 12
-steps (1.00 → 0.50) and the layout is retried; the applied factor is recorded in
-`result.json.result.layout.font_scale`. If even 0.50× does not fit, the export
-continues and `result.layout.clipped` is `true` plus an uncertainty note —
-never silently.
+The layout rect is computed from the *target physical size* (`rect = (mx, my,
+1-2mx, 1-2my)`, `mx = reserve_mm/(25.4*width_in)`, `my =
+reserve_mm/(25.4*height_in)`) — never from `tight_layout(pad=…)`, which is a
+fraction of the font size.
+
+`reserve_mm` comes from one constant block in the script:
+
+* `LAYOUT_MARGIN_MM = 0.5` — the published minimum: the written file must keep
+  ≥ 0.5 mm of white on **all four sides**;
+* plus half of `min_line_width_pt` when the requirement demands thick strokes
+  (a stroke is centred on the axes edge, so its outer half would otherwise eat
+  into the margin).
+
+Ink is **any non-white pixel**: a probe pixel counts when `min(R,G,B) <
+LAYOUT_INK_CUTOFF` (250, one published constant, also written to
+`layout.ink_cutoff`).  The earlier mean-based cutoff of 150 could not see light
+ink, which is how a `0.72`-gray annotation could sit 4 mm above the page and
+still be reported as fitting.
+
+Fitting is decided by the **real ink**, never by `Figure.get_tightbbox()`
+(measured to under-report a rotated mathtext ylabel by ~13 pt and to be constant
+across font scales): an Agg probe render for TIFF, and a throw-away vector PDF
+re-measured with PyMuPDF for PDF/EPS.  The font scale walks
+`FONT_SCALE_LADDER` (1.00 → 0.25) **measured from the original font sizes**
+(captured once, so a re-fit never compounds an earlier shrink); if nothing fits,
+and the reserve is escalated (`LAYOUT_RESERVE_STEPS`, 1.0 → 4.0) and the ladder
+retried — margin is spent before legibility.  Three geometry steps run inside
+every candidate state:
+
+* a *single* text wider/taller than the whole page is scaled on its own
+  (`_shrink_oversized_texts`), so the ticks, axis labels and legend keep their
+  size instead of everything shrinking to the ladder floor;
+* figure-level artists (`fig.text`, `fig.suptitle`, `Figure.legend`,
+  `fig.add_artist`) are measured as part of the ink and moved back inside the
+  reserved rect (`_clamp_figure_level`, via `Text.set_position` in figure
+  fraction — a display-pixel translation is rescaled by `savefig(dpi=…)`);
+* an artist that cannot be moved into place (bigger than the reserved rect) is
+  reported as an overflow instead of being silently kept.
+
+The **written artwork is then measured on disk**:
+
+| format | written-file verification |
+|---|---|
+| TIFF | Pillow, at the file's own resolution tag |
+| PDF | PyMuPDF rasterisation at `LAYOUT_WRITTEN_PROBE_DPI` |
+| EPS | its own parsed `%%HiResBoundingBox` / `%%BoundingBox` + page count, plus the ink margin of a PDF written from the **identical final figure state** (the allowed stack cannot rasterise EPS); a conservative penalty is charged according to the smallest text still in the figure: one probe pixel at >= `LAYOUT_EPS_TEXT_SAFE_PT` (8 pt), `EPS_NEAR_FLOOR_PENALTY_MM` (0.6 mm) below 8 pt, and `EPS_SMALL_TEXT_PENALTY_MM` (2.0 mm) below `LAYOUT_TEXT_LEGIBLE_PT` (4 pt) - the PS and PDF backends' glyph advances diverge as the text shrinks (measured <= 1 px at >= 8 pt, 0.42 mm at a 6.96 pt 67-glyph suptitle, up to 1.65 mm at 2.8 pt). The raw proxy margin is published in `verified_ink_margin_mm` and the penalty separately as `written_verify_penalty_mm` |
+
+If the written file misses `LAYOUT_MARGIN_MM + LAYOUT_WRITTEN_SAFETY_MM`, the fit
+is redone with a larger reserve (floored at 1.25× the previous choice, so an
+attempt can never come out smaller) and the file rewritten
+(`LAYOUT_WRITTEN_RETRIES` = 2).  `fonts: "outline"` runs **exactly the same**
+loop: the outline conversion is undone and redone for every attempt.
+
+Recorded in `result.json.result.layout`: `font_scale`, `min_font_pt`,
+`ink_cutoff`, `layout_margin_mm`, `layout_accept_mm`, `layout_reserve_mm`,
+`layout_reserve_step`, `figure_level_artists_moved`, `oversized_texts_shrunk`,
+`measured_ink_margin_mm` (probe), `verified_ink_margin_mm` (written file),
+`written_verify_route`, `written_verify_penalty_mm` and `clipped`.  If even the
+deepest state cannot clear the margin, the export continues, `layout.clipped` is
+`true` and an uncertainty note is written — never silently.  `preflight.json`
+keeps the official schema exactly: it has no clipping/margin key and cannot
+express that verdict.
 
 ## 4. Allowed adjustments (nothing else is touched)
 
