@@ -198,8 +198,33 @@ def strip_xml_text(raw):
     return re.sub(r"[ \t]+", " ", txt)
 
 
+def _looks_like_xml(path, policy, max_chars=4000):
+    """Content test, not suffix test: the platform rejects `.xml` in a submission
+    package, so a MathML/JATS document may legitimately arrive as `.txt`."""
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as fh:
+            head = fh.read(max_chars).lstrip()
+    except OSError:
+        return False
+    return head.startswith(("<", "<?xml")) and any(
+        tag in head for tag in ("<math", "<m:", "<mfrac", "<mi", "<mrow", "<article", "<TEI", "<jats"))
+
+
+def is_xml_entry(entry):
+    """True when a corpus entry is XML by content (used by the text-candidate pass)."""
+    file = str(entry.get("file") or "").lower()
+    if file.endswith((".xml", ".mathml", ".mml")):
+        return True
+    head = str(entry.get("text") or "").lstrip()[:4000]
+    return head.startswith(("<", "<?xml")) and any(
+        tag in head for tag in ("<math", "<m:", "<mfrac", "<mi", "<mrow", "<article", "<TEI", "<jats"))
+
+
 def _find_xml_files(input_dir, inventory, policy):
-    xmls = [r for r in inventory.get("files", []) if r["suffix"] in (".xml", ".mathml", ".mml")]
+    root = Path(input_dir)
+    xmls = [r for r in inventory.get("files", [])
+            if r["suffix"] in (".xml", ".mathml", ".mml")
+            or (r["suffix"] in (".txt", ".md", ".json") and _looks_like_xml(root / r["path"], policy))]
     # priority: formula-specific files first, publisher-source last (enrichment only)
     def prio(rec):
         p = rec["path"].lower()
@@ -219,7 +244,7 @@ def _candidate_equations_from_text(corpus, policy):
     for entry in corpus:
         f = entry["file"]
         text = entry["text"]
-        if f.endswith(".xml"):
+        if is_xml_entry(entry):
             # strip formula markup; equations in prose attributes are rare
             plain_text = strip_xml_text(text)
             if "formula" in f.lower() or "publisher" in f.lower() or "source" in f.lower():
@@ -435,6 +460,32 @@ def _contains_numeric_data(obj, depth=0):
     return False
 
 
+def _first_equation_number(ast):
+    """First \\tag / MathML display-number node in the AST (order-preserving)."""
+    if not isinstance(ast, dict):
+        return None
+    if ast.get("type") == "tag":
+        return str(ast.get("value") or "") or None
+    for key in ("children", "rows", "num", "den", "base", "sup", "sub", "radicand", "index", "arg"):
+        v = ast.get(key)
+        if isinstance(v, list):
+            for item in v:
+                if isinstance(item, list):
+                    for sub in item:
+                        got = _first_equation_number(sub)
+                        if got:
+                            return got
+                else:
+                    got = _first_equation_number(item)
+                    if got:
+                        return got
+        elif isinstance(v, dict):
+            got = _first_equation_number(v)
+            if got:
+                return got
+    return None
+
+
 def build_parse_result(input_dir, work_dir, policy=None):
     if policy is None:
         policy = E.load_policy()
@@ -481,6 +532,7 @@ def build_parse_result(input_dir, work_dir, policy=None):
                 "annotation_latex": fobj.get("annotation_latex"),
                 "parse_flags": fobj.get("flags", []),
                 "display_label": fobj.get("label"),
+                "equation_number": fobj.get("equation_number"),
             })
             if "formula" in rec["path"].lower():
                 formula_file_used = True
@@ -611,6 +663,9 @@ def build_parse_result(input_dir, work_dir, policy=None):
             "symbols_used": [s["name"] for s in syms],
             "ast": ast,
         })
+        number = rec.get("equation_number") or _first_equation_number(ast)
+        if number:
+            out_records[-1]["equation_number"] = number
 
     # ---- capabilities / missing-branch detection -----------------------
     case = case_info.get("case") or {}

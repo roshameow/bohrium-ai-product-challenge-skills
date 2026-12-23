@@ -256,11 +256,15 @@ def _sources(pr, vr, dr, policy):
     for v in vr.get("variables", []):
         loc = v.get("locator")
         if isinstance(loc, dict) and loc.get("file"):
-            out.append({
+            entry = {
                 "source_id": "var:" + v["name"], "kind": "variable_definition",
                 "file": loc.get("file"), "line": loc.get("line"), "quote": loc.get("quote"),
                 "verified": loc.get("verified"),
-            })
+            }
+            for pos_key in ("page", "paragraph", "figure", "table"):
+                if loc.get(pos_key) is not None:
+                    entry[pos_key] = loc[pos_key]
+            out.append(entry)
     for s in (dr.get("derivation") or {}).get("steps", []):
         loc = s.get("source_locator")
         if isinstance(loc, dict) and loc.get("file"):
@@ -414,6 +418,7 @@ def cmd_finalize(args, policy):
             "steps": der.get("steps", []),
             "equation_explanations": dr.get("equation_explanations", []),
             "plan_origin": dr.get("plan_origin"),
+            **({"dependencies": der["dependencies"]} if der.get("dependencies") else {}),
         },
         "checks": {
             "structure": checks.get("structure", []),

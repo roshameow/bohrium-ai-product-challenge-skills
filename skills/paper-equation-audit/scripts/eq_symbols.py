@@ -82,6 +82,101 @@ def _build_text_index(corpus):
     return [(e["file"], e["text"]) for e in corpus]
 
 
+_PAGE_MARK_RE = re.compile(r"^\s*(?:-{2,}\s*)?(?:page|p\.)\s*(\d+)\s*(?:-{2,})?\s*$", re.I | re.M)
+_FIGURE_RE = re.compile(r"\b(?:Figure|Fig\.|图)\s*(\d+)", re.I)
+_TABLE_RE = re.compile(r"\b(?:Table|表)\s*(\d+)", re.I)
+
+
+def material_position(file_ref, quote, corpus, input_dir, work_dir, policy):
+    """Return locator fields the material explicitly supports.
+
+    Page/paragraph/figure/table are emitted only when the source text really
+    carries page markers or figure/table captions (e.g. platform-extracted PDF
+    text).  For a plain markdown case nothing is added: the line number is the
+    locator and no position is invented.
+    """
+    if not quote:
+        return {}
+    text, _matched = _read_file_text(file_ref, corpus, input_dir, work_dir, policy)
+    if text is None:
+        return {}
+    q = str(quote).strip()
+    pos = text.find(q)
+    if pos < 0:
+        toks = q.split()
+        if toks:
+            pos = text.find(toks[0])
+    if pos < 0:
+        return {}
+    before = text[:pos]
+    out = {}
+    markers = [int(m.group(1)) for m in _PAGE_MARK_RE.finditer(before)]
+    formfeeds = before.count("\f")
+    if markers:
+        out["page"] = markers[-1]
+    elif formfeeds:
+        out["page"] = formfeeds + 1
+    if "page" in out:
+        # paragraph index within the located page (blank-line separated blocks)
+        page_start = 0
+        for m in _PAGE_MARK_RE.finditer(before):
+            page_start = m.end()
+        if formfeeds and not markers:
+            page_start = before.rfind("\f") + 1
+        page_text = before[page_start:]
+        blocks = [b for b in re.split(r"\n\s*\n", page_text) if b.strip()]
+        out["paragraph"] = len(blocks) + 1
+    # figure/table only when the caption is the located block itself or the
+    # immediately preceding block: a stale caption is never attributed.
+    spans = []
+    start = 0
+    for m in re.finditer(r"\n\s*\n", text):
+        spans.append((start, m.start()))
+        start = m.end()
+    spans.append((start, len(text)))
+    cur = None
+    for i, (a, b) in enumerate(spans):
+        if a <= pos <= b:
+            cur = i
+            break
+
+    def _caption(block):
+        fm = _FIGURE_RE.search(block)
+        tm = _TABLE_RE.search(block)
+        return (int(fm.group(1)) if fm else None, int(tm.group(1)) if tm else None)
+
+    if cur is not None:
+        fig, tab = _caption(text[spans[cur][0]:spans[cur][1]])
+        if cur > 0:
+            pfig, ptab = _caption(text[spans[cur - 1][0]:spans[cur - 1][1]])
+            fig = fig if fig is not None else pfig
+            tab = tab if tab is not None else ptab
+        if fig is not None:
+            out["figure"] = fig
+        if tab is not None:
+            out["table"] = tab
+    return out
+
+
+def declared_position(loc):
+    """Pass through explicit position fields an Agent declared in a locator."""
+    out = {}
+    if not isinstance(loc, dict):
+        return out
+    for key in ("page", "paragraph", "figure", "table"):
+        v = loc.get(key)
+        if v is None:
+            continue
+        if key == "paragraph" and isinstance(v, str):
+            out[key] = v.strip() or None
+        else:
+            try:
+                out[key] = int(v)
+            except Exception:
+                out[key] = str(v)
+    return {k: v for k, v in out.items() if v is not None}
+
+
 def auto_extract(sym, text_index, policy):
     """Search material for a verbatim definition sentence for `sym`."""
     esc = re.escape(sym)
@@ -229,7 +324,7 @@ def resolve_variable(name, occurrences, explicit_entry, auto, corpus, input_dir,
         var["auto_extracted"] = True
         loc = {"file": auto.get("file"), "line": auto.get("line"), "quote": auto.get("quote")}
         verified, matched, note = verify_quote(loc.get("file"), loc.get("quote"), corpus, input_dir, work_dir, policy)
-        var["locator"] = {**loc, "verified": verified, "verify_note": note, "matched_file": matched}
+        var["locator"] = {**loc, **material_position(loc.get("file"), loc.get("quote"), corpus, input_dir, work_dir, policy), "verified": verified, "verify_note": note, "matched_file": matched}
         var["verified"] = bool(verified)
         unit, unit_kind = guess_unit_from_quote(auto.get("quote"), name, policy)
         if unit:
@@ -270,7 +365,7 @@ def resolve_variable(name, occurrences, explicit_entry, auto, corpus, input_dir,
                     limit="locator_required_for_original_definition"))
             else:
                 verified, matched, note = verify_quote(loc.get("file"), loc.get("quote"), corpus, input_dir, work_dir, policy)
-                var["locator"] = {**loc, "verified": verified, "verify_note": note, "matched_file": matched}
+                var["locator"] = {**loc, **declared_position(loc), **material_position(loc.get("file"), loc.get("quote"), corpus, input_dir, work_dir, policy), "verified": verified, "verify_note": note, "matched_file": matched}
                 if verified:
                     var["basis"] = "original_definition"
                     var["verified"] = True

@@ -3,7 +3,7 @@
   "skill": {
     "name": "paper-equation-audit",
     "version": "1.0.0",
-    "policy_digest": "b66fd44356e44152"
+    "policy_digest": "d8d9fd4ca965d69f"
   },
   "case_id": "EX01-ILLUSTRATIVE",
   "status": "answered",
@@ -66,7 +66,7 @@
         "source_id": "eq-kinetic",
         "origin_format": "mathml",
         "locator": {
-          "file": "artifacts/source-formulas.xml",
+          "file": "artifacts/source-formulas.txt",
           "source_id": "eq-kinetic",
           "xpath": "/math[1]/disp-formula[1]/math[1]",
           "line": 4,
@@ -172,7 +172,7 @@
         "source_id": "eq-split",
         "origin_format": "mathml",
         "locator": {
-          "file": "artifacts/source-formulas.xml",
+          "file": "artifacts/source-formulas.txt",
           "source_id": "eq-split",
           "xpath": "/math[1]/disp-formula[2]/math[1]",
           "line": 8,
@@ -571,18 +571,18 @@
             {
               "order": 1,
               "unit": "source_locator",
-              "text": "equation eq-001 from artifacts/source-formulas.xml source_id=eq-kinetic",
+              "text": "equation eq-001 from artifacts/source-formulas.txt source_id=eq-kinetic",
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-kinetic",
                   "xpath": "/math[1]/disp-formula[1]/math[1]",
                   "line": 4,
                   "quote": "<disp-formula id=\"eq-kinetic\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -594,14 +594,14 @@
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-kinetic",
                   "xpath": "/math[1]/disp-formula[1]/math[1]",
                   "line": 4,
                   "quote": "<disp-formula id=\"eq-kinetic\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -625,14 +625,14 @@
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-kinetic",
                   "xpath": "/math[1]/disp-formula[1]/math[1]",
                   "line": 4,
                   "quote": "<disp-formula id=\"eq-kinetic\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -641,14 +641,14 @@
           "attributed_basis": {
             "kind": "original_definition",
             "locator": {
-              "file": "artifacts/source-formulas.xml",
+              "file": "artifacts/source-formulas.txt",
               "source_id": "eq-kinetic",
               "xpath": "/math[1]/disp-formula[1]/math[1]",
               "line": 4,
               "quote": "<disp-formula id=\"eq-kinetic\">",
               "verified": true,
               "verify_note": "quote_found_verbatim",
-              "matched_file": "artifacts/source-formulas.xml"
+              "matched_file": "artifacts/source-formulas.txt"
             },
             "verified": true
           }
@@ -661,18 +661,18 @@
             {
               "order": 1,
               "unit": "source_locator",
-              "text": "equation eq-002 from artifacts/source-formulas.xml source_id=eq-split",
+              "text": "equation eq-002 from artifacts/source-formulas.txt source_id=eq-split",
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-split",
                   "xpath": "/math[1]/disp-formula[2]/math[1]",
                   "line": 8,
                   "quote": "<disp-formula id=\"eq-split\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -684,14 +684,14 @@
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-split",
                   "xpath": "/math[1]/disp-formula[2]/math[1]",
                   "line": 8,
                   "quote": "<disp-formula id=\"eq-split\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -715,14 +715,14 @@
               "basis": {
                 "kind": "original_definition",
                 "locator": {
-                  "file": "artifacts/source-formulas.xml",
+                  "file": "artifacts/source-formulas.txt",
                   "source_id": "eq-split",
                   "xpath": "/math[1]/disp-formula[2]/math[1]",
                   "line": 8,
                   "quote": "<disp-formula id=\"eq-split\">",
                   "verified": true,
                   "verify_note": "quote_found_verbatim",
-                  "matched_file": "artifacts/source-formulas.xml"
+                  "matched_file": "artifacts/source-formulas.txt"
                 },
                 "verified": true
               }
@@ -731,14 +731,14 @@
           "attributed_basis": {
             "kind": "original_definition",
             "locator": {
-              "file": "artifacts/source-formulas.xml",
+              "file": "artifacts/source-formulas.txt",
               "source_id": "eq-split",
               "xpath": "/math[1]/disp-formula[2]/math[1]",
               "line": 8,
               "quote": "<disp-formula id=\"eq-split\">",
               "verified": true,
               "verify_note": "quote_found_verbatim",
-              "matched_file": "artifacts/source-formulas.xml"
+              "matched_file": "artifacts/source-formulas.txt"
             },
             "verified": true
           }
@@ -920,7 +920,7 @@
       "source_id": "eq-kinetic",
       "origin_format": "mathml",
       "locator": {
-        "file": "artifacts/source-formulas.xml",
+        "file": "artifacts/source-formulas.txt",
         "source_id": "eq-kinetic",
         "xpath": "/math[1]/disp-formula[1]/math[1]",
         "line": 4,
@@ -1026,7 +1026,7 @@
       "source_id": "eq-split",
       "origin_format": "mathml",
       "locator": {
-        "file": "artifacts/source-formulas.xml",
+        "file": "artifacts/source-formulas.txt",
         "source_id": "eq-split",
         "xpath": "/math[1]/disp-formula[2]/math[1]",
         "line": 8,
@@ -1425,18 +1425,18 @@
           {
             "order": 1,
             "unit": "source_locator",
-            "text": "equation eq-001 from artifacts/source-formulas.xml source_id=eq-kinetic",
+            "text": "equation eq-001 from artifacts/source-formulas.txt source_id=eq-kinetic",
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-kinetic",
                 "xpath": "/math[1]/disp-formula[1]/math[1]",
                 "line": 4,
                 "quote": "<disp-formula id=\"eq-kinetic\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1448,14 +1448,14 @@
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-kinetic",
                 "xpath": "/math[1]/disp-formula[1]/math[1]",
                 "line": 4,
                 "quote": "<disp-formula id=\"eq-kinetic\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1479,14 +1479,14 @@
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-kinetic",
                 "xpath": "/math[1]/disp-formula[1]/math[1]",
                 "line": 4,
                 "quote": "<disp-formula id=\"eq-kinetic\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1495,14 +1495,14 @@
         "attributed_basis": {
           "kind": "original_definition",
           "locator": {
-            "file": "artifacts/source-formulas.xml",
+            "file": "artifacts/source-formulas.txt",
             "source_id": "eq-kinetic",
             "xpath": "/math[1]/disp-formula[1]/math[1]",
             "line": 4,
             "quote": "<disp-formula id=\"eq-kinetic\">",
             "verified": true,
             "verify_note": "quote_found_verbatim",
-            "matched_file": "artifacts/source-formulas.xml"
+            "matched_file": "artifacts/source-formulas.txt"
           },
           "verified": true
         }
@@ -1515,18 +1515,18 @@
           {
             "order": 1,
             "unit": "source_locator",
-            "text": "equation eq-002 from artifacts/source-formulas.xml source_id=eq-split",
+            "text": "equation eq-002 from artifacts/source-formulas.txt source_id=eq-split",
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-split",
                 "xpath": "/math[1]/disp-formula[2]/math[1]",
                 "line": 8,
                 "quote": "<disp-formula id=\"eq-split\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1538,14 +1538,14 @@
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-split",
                 "xpath": "/math[1]/disp-formula[2]/math[1]",
                 "line": 8,
                 "quote": "<disp-formula id=\"eq-split\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1569,14 +1569,14 @@
             "basis": {
               "kind": "original_definition",
               "locator": {
-                "file": "artifacts/source-formulas.xml",
+                "file": "artifacts/source-formulas.txt",
                 "source_id": "eq-split",
                 "xpath": "/math[1]/disp-formula[2]/math[1]",
                 "line": 8,
                 "quote": "<disp-formula id=\"eq-split\">",
                 "verified": true,
                 "verify_note": "quote_found_verbatim",
-                "matched_file": "artifacts/source-formulas.xml"
+                "matched_file": "artifacts/source-formulas.txt"
               },
               "verified": true
             }
@@ -1585,14 +1585,14 @@
         "attributed_basis": {
           "kind": "original_definition",
           "locator": {
-            "file": "artifacts/source-formulas.xml",
+            "file": "artifacts/source-formulas.txt",
             "source_id": "eq-split",
             "xpath": "/math[1]/disp-formula[2]/math[1]",
             "line": 8,
             "quote": "<disp-formula id=\"eq-split\">",
             "verified": true,
             "verify_note": "quote_found_verbatim",
-            "matched_file": "artifacts/source-formulas.xml"
+            "matched_file": "artifacts/source-formulas.txt"
           },
           "verified": true
         }
@@ -1846,7 +1846,7 @@
       "source_id": "eq-kinetic",
       "equation_id": "eq-001",
       "kind": "equation_mathml",
-      "file": "artifacts/source-formulas.xml",
+      "file": "artifacts/source-formulas.txt",
       "line": 4,
       "quote": "<disp-formula id=\"eq-kinetic\">",
       "xpath": "/math[1]/disp-formula[1]/math[1]"
@@ -1855,7 +1855,7 @@
       "source_id": "eq-split",
       "equation_id": "eq-002",
       "kind": "equation_mathml",
-      "file": "artifacts/source-formulas.xml",
+      "file": "artifacts/source-formulas.txt",
       "line": 8,
       "quote": "<disp-formula id=\"eq-split\">",
       "xpath": "/math[1]/disp-formula[2]/math[1]"
@@ -1901,15 +1901,15 @@
       "verified": true
     },
     {
-      "source_id": "corpus:artifacts/publisher-source.xml",
+      "source_id": "corpus:artifacts/publisher-source.txt",
       "kind": "input_corpus_file",
-      "file": "artifacts/publisher-source.xml",
+      "file": "artifacts/publisher-source.txt",
       "chars": 616
     },
     {
-      "source_id": "corpus:artifacts/source-formulas.xml",
+      "source_id": "corpus:artifacts/source-formulas.txt",
       "kind": "input_corpus_file",
-      "file": "artifacts/source-formulas.xml",
+      "file": "artifacts/source-formulas.txt",
       "chars": 616
     },
     {

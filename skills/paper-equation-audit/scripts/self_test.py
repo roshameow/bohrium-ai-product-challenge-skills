@@ -647,6 +647,73 @@ def group_pipeline(t, pol, tmp):
     t.ok(r_cwd.returncode == 0, "runs from different cwd (/)", "pipeline", r_cwd.stderr[:200])
 
 
+def group_content(t, pol, tmp):
+    """Declared content-completeness items: numbering, matrices, piecewise, positions, dependencies."""
+    # --- equation numbering (LaTeX \tag) ---
+    fl = []
+    ast = E.parse_latex(r"E = m c^2 \tag{4}", pol, fl)
+    tags = [n for n, _ in E.iter_nodes(ast) if n.get("type") == "tag"]
+    t.ok(len(tags) == 1 and tags[0].get("value") == "4", "latex tag kept as equation-number node", "content", tags)
+    can = E.to_latex(ast, pol)
+    t.ok(can == r"E = m {c}^{2} \tag{4}", "tag rendered back as \\tag", "content", can)
+    t.ok(not _has_rule(fl, "P03"), "tag is not an opaque command", "content", fl)
+    t.ok(E.structure_signature(ast) == E.structure_signature(E.parse_latex(can, pol)), "tag roundtrip", "content", can)
+    # --- equation numbering (MathML sibling mtext) ---
+    xml = ('<?xml version="1.0"?>\n<article xmlns="http://www.w3.org/1998/Math/MathML">\n'
+           '<disp-formula id="n1"><math><mi>x</mi><mo>=</mo><mn>1</mn></math><mtext>(7)</mtext></disp-formula>\n'
+           '</article>')
+    res = E.parse_mathml_text(xml, "artifacts/source-formulas.xml", pol)
+    t.ok(res["formulas"][0].get("equation_number") == "7", "mathml display number recorded", "content",
+         res["formulas"][0].get("equation_number"))
+    # --- matrix environment: one fence only, roundtrip ---
+    ast = E.parse_latex(r"\begin{pmatrix} a & b \\ c & d \end{pmatrix}", pol)
+    can = E.to_latex(ast, pol)
+    t.ok(can.count("\\left(") == 1 and "\\begin{matrix}" in can, "pmatrix not double-delimited", "content", can)
+    t.ok(E.structure_signature(ast) == E.structure_signature(E.parse_latex(can, pol)), "pmatrix roundtrip", "content", can)
+    # --- piecewise MathML: fence with empty close roundtrips ---
+    xml2 = ('<?xml version="1.0"?>\n<article xmlns="http://www.w3.org/1998/Math/MathML">\n<disp-formula id="pw"><math>'
+            '<mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfenced open="{" close=""><mtable>'
+            '<mtr><mtd><mi>x</mi></mtd><mtd><mtext>if </mtext><mi>x</mi><mo>&#x2265;</mo><mn>0</mn></mtd></mtr>'
+            '<mtr><mtd><mo>&#x2212;</mo><mi>x</mi></mtd><mtd><mtext>if </mtext><mi>x</mi><mo>&lt;</mo><mn>0</mn></mtd></mtr>'
+            '</mtable></mfenced></math></disp-formula>\n</article>')
+    ast2 = E.parse_mathml_text(xml2, "artifacts/source-formulas.xml", pol)["formulas"][0]["ast"]
+    can2 = E.to_latex(ast2, pol)
+    t.ok(E.structure_signature(ast2) == E.structure_signature(E.parse_latex(can2, pol)),
+         "piecewise fence roundtrip", "content", can2)
+    # --- page/paragraph locator only when the material carries markers ---
+    corpus = [{"file": "artifacts/paper-text.txt", "source": "input",
+               "text": "--- page 1 ---\nintro\n\n--- page 2 ---\nThe energy E is total in J.\n"}]
+    pos = SY.material_position("artifacts/paper-text.txt", "The energy E is total in J.", corpus, tmp, tmp, pol)
+    t.ok(pos.get("page") == 2 and pos.get("paragraph") == 1, "page/paragraph from explicit markers", "content", pos)
+    corpus2 = [{"file": "task.md", "source": "input", "text": "The energy E is total in J.\n"}]
+    t.ok(SY.material_position("task.md", "The energy E is total in J.", corpus2, tmp, tmp, pol) == {},
+         "no page invented for plain text", "content")
+    # --- cross-formula dependency is resolved or reported ---
+    inp = tmp / "dep_in"
+    inp.mkdir(parents=True, exist_ok=True)
+    (inp / "task.md").write_text("The energy E is total in J.\n", encoding="utf-8")
+    work = tmp / "dep_w"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "derivation-plan.json").write_text(json.dumps({"steps": [
+        {"step_id": "s1", "equation_id": "eq-001", "depends_on": ["eq-001"],
+         "operation": "use the stated relation", "basis": "original_text",
+         "source_locator": {"file": "task.md", "quote": "The energy E is total in J."}},
+        {"step_id": "s2", "depends_on": ["eq-999"], "operation": "compare",
+         "basis": "assumption", "assumption": "values are finite"}]}), encoding="utf-8")
+    pr = {"case_id": "DEP", "inventory": {}, "equations": [
+        {"equation_id": "eq-001", "source_id": "eq-1", "origin_format": "plain",
+         "locator": {"file": "task.md", "line": 1, "quote": "The energy E is total in J."},
+         "ast": E.parse_latex("E = E", pol)}]}
+    dr = EX.build_derivation(pr, inp, work, pol)
+    steps = {s["step_id"]: s for s in dr["derivation"]["steps"]}
+    t.ok(steps["s1"].get("depends_on_resolved") == ["eq-001"], "declared dependency resolves", "content",
+         steps["s1"].get("depends_on_resolved"))
+    t.ok(_has_rule(dr["findings"], "R05"), "unresolved dependency reported R05", "content",
+         [f.get("offending_value") for f in dr["findings"]])
+    t.ok(len(dr["derivation"].get("dependencies", [])) == 2, "dependency record emitted", "content",
+         dr["derivation"].get("dependencies"))
+
+
 def group_examples(t, pol, tmp):
     ex_root = ROOT / "examples"
     for name in ("EX01", "EX02"):
@@ -708,6 +775,7 @@ def main(argv=None):
         group_parse(t, pol, tmp)
         group_derivation(t, pol, tmp)
         group_pipeline(t, pol, tmp)
+        group_content(t, pol, tmp)
         group_examples(t, pol, tmp)
         group_ab(t, pol, tmp)
     except Exception as exc:

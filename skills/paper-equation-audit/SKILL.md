@@ -59,9 +59,15 @@ PDF/图片中的公式文本），要求**还原结构、解释变量、说明�
   `publisher-source.xml`）的真实内容，**只按实际文件判断**，不按标签猜内容。
 - 把 MathML 公式节点解析成 IR，保留 `source_id`、`xpath`、行号、逐字 quote；
   渲染 canonical LaTeX 并做往返结构校验。
+- 公式编号（MathML 显示编号 `(1)` / LaTeX `\tag{1}`）作为独立的 `equation_number` 保留，
+  canonical LaTeX 里回写成 `\tag{...}`，不丢也不并进正文。
+- 证据定位除 file/line/xpath/quote 外，在材料确实带页码/图表标注时补充
+  `page`/`paragraph`/`figure`/`table`；普通 markdown 不凭空生成页码。
 - 建立变量表：名称、定义、单位、量纲、取值范围、`basis`、locator（quote 逐字命中才认 `original_definition`）。
-- 校验 `derivation-plan.json` 的每一步（operation、basis、quote、from/to 数值等价）。
-- 做量纲/单位一致性、代数恒等式、显式指标条件与带单位的数值代入检查。
+- 校验 `derivation-plan.json` 的每一步（operation、basis、quote、from/to 数值等价），
+  并核对声明的跨公式依赖 `depends_on`（无法解析到已解析公式/步骤时记 `R05`）。
+- 做量纲/单位一致性、代数恒等式、显式指标条件与带单位的数值代入检查；
+  代入检查同时给出逐子表达式的 `intermediate` 数值轨迹与已声明的 `validity_range`。
 - 按 `case.json` 的 `output_contract` 组装 `result.json`（含 `case_id`），并写人类可读 `result.md`。
 - 明确区分 `answered / partial / insufficient_evidence / unable_to_judge`，缺失项保持 null 并写
   `uncertainty[]`。
@@ -186,7 +192,9 @@ python3 -X utf8 /skills/weekly-skill/scripts/eq_pipeline.py run \
   "contract": {"case_id": "...", "<原始 output_contract 字段>": "..."},
   "contract_meta": {"declared": true, "fields": 0, "mapped": 0, "unmapped": []},
   "equations": [{"equation_id": "eq-001", "source_id": "...", "origin_format": "mathml",
-                 "locator": {"file": "...", "line": 0, "xpath": "...", "quote": "..."},
+                 "equation_number": "1",
+                 "locator": {"file": "...", "line": 0, "xpath": "...", "quote": "...",
+                             "page": 2, "paragraph": 3, "figure": 2, "table": 1},
                  "canonical_latex": "...", "structure_digest": "...", "metrics": {},
                  "checks": {"roundtrip": {"verdict": "pass", "offending_value": null, "limit": "..."}},
                  "ast": {}}],
@@ -252,7 +260,7 @@ python3 -X utf8 /skills/weekly-skill/scripts/eq_pipeline.py run \
 
 ```bash
 python3 -X utf8 /skills/weekly-skill/scripts/precheck.py            # 快速公共预检（<1 s 预算）
-python3 -X utf8 /skills/weekly-skill/scripts/self_test.py           # 确定性自检（248 项）
+python3 -X utf8 /skills/weekly-skill/scripts/self_test.py           # 确定性自检（261 项）
 python3 -X utf8 /skills/weekly-skill/tests/case_shape_matrix.py     # 17 种输入形态
 python3 -X utf8 /skills/weekly-skill/scripts/resource_guard.py      # ~3× 示例资源守卫
 python3 -X utf8 /skills/weekly-skill/tests/validate_package.py      # 包卫生 + MANIFEST

@@ -54,6 +54,7 @@ were parsed, attributed and checked without unresolved items.
 | claimed transform not equivalent | step `fail` | `R02` |
 | claimed original_text quote not found | step `fail` | `R03` |
 | no derivation plan | `derivation.status=not_provided` + finding; structural explanation still emitted | `R04` |
+| declared dependency does not resolve | step keeps `depends_on`, `depends_on_resolved` only the resolved ones, finding for the rest | `R05` |
 | explicit metric condition fails | `fail` + finding | `M01` |
 | condition without numeric value | `skipped` + finding + uncertainty | `M02` |
 | no formula representation | finding + uncertainty (status per above) | `H01` |

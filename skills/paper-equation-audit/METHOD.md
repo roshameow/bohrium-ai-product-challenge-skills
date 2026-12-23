@@ -11,7 +11,11 @@ multi-line aligned tables are preserved rather than flattened.
 
 Source provenance: every formula records `source_id` (XML id or ancestor id), `xpath`, `line`,
 `quote` and, when present, the MathML `annotation` is kept for cross-checking only — the annotation
-is never treated as the answer.
+is never treated as the answer. Display numbers are kept separately: a MathML sibling
+`<mtext>(n)</mtext>` and a LaTeX `\tag{n}` become `equation_number` (the tag is an IR node rendered
+back as `\tag{n}`, not an opaque command). Locator position fields (`page`, `paragraph`, `figure`,
+`table`) are added only when the source text carries explicit page markers or captions (e.g.
+platform-extracted PDF text); plain markdown gets no invented page number.
 
 ## 2. Attributed symbol basis (no guessed definitions)
 
@@ -52,6 +56,10 @@ policy single source) with relative tolerance. Semantics are deliberately three-
 - `skipped`: with free symbols, a law/definitional equation such as `F = m a` is **not** called an
   identity failure; it carries a reason and waits for a derivation plan or substitutions.
 
+When a substitution evaluates, the check also records `intermediate` (deterministic post-order
+trace of every numerically evaluable subexpression: path, canonical LaTeX, value) and
+`validity_range` (the declared value ranges of the symbols used, when the variable table has them).
+
 Explicit reported metric values are recorded as reported (not recomputed); conditions are checked
 against a matching reported value when one exists, otherwise skipped with `M02` + uncertainty.
 Missing substitution values are `A04` skipped with `left/right = null` (never zero-filled); unit
@@ -67,6 +75,11 @@ conversions are dimension-checked (`A05`).
 | `original_text` | `source_locator` file+quote found verbatim | `R03` |
 | `assumption` | at least one of assumption/approximation/boundary_condition | `R01` |
 | missing/`unresolved` | inferred from available evidence; otherwise unresolved | `R01` |
+
+Cross-formula dependencies declared by a step (`depends_on` / `depends` / `references`) are resolved
+against the parsed equation ids, source ids and step ids. Resolved edges are recorded per step
+(`depends_on_resolved`) and in `derivation.dependencies`; an unresolved id is `R05`, not silently
+dropped.
 
 Structural explanations (equation → relation/expression → canonical form) are always produced and
 each unit carries the equation's verified original locator as its basis.

@@ -295,7 +295,40 @@ def _normalize_value(v, symbol_unit, policy):
     return None, None, "value_type_unsupported"
 
 
-def _check_one_substitution(sub_id, ast, values, symbol_units, policy):
+def _intermediate_values(roots, env, policy, limit=60):
+    """Deterministic post-order trace of every numerically evaluable subexpression.
+
+    This is the intermediate-value evidence of a substitution check: each entry
+    names the AST path, the canonical LaTeX and the evaluated value.
+    """
+    out = []
+
+    def walk(node, path):
+        if len(out) >= limit or not isinstance(node, dict):
+            return
+        for key in ("num", "den", "base", "sup", "sub", "radicand", "index", "arg"):
+            child = node.get(key)
+            if isinstance(child, dict):
+                walk(child, path + "." + key)
+        for i, ch in enumerate(node.get("children", []) or []):
+            walk(ch, path + ".children[%d]" % i)
+        for ri, row in enumerate(node.get("rows", []) or []):
+            for ci, ch in enumerate(row):
+                walk(ch, path + ".rows[%d][%d]" % (ri, ci))
+        if node.get("type") in ("number", "identifier", "fraction", "superscript", "subscript",
+                                "subsup", "sqrt", "fenced", "row"):
+            try:
+                val = E.evaluate_ast(node, env, policy)
+            except Exception:
+                return
+            out.append({"path": path, "latex": E.to_latex(node, policy), "value": val})
+
+    for label, root in roots:
+        walk(root, label)
+    return out
+
+
+def _check_one_substitution(sub_id, ast, values, symbol_units, policy, symbol_ranges=None):
     field = sub_id + ".numeric_substitution"
     tol = float(policy["tolerances"]["numeric_substitution_rel_tol"])
     out = {
@@ -372,6 +405,10 @@ def _check_one_substitution(sub_id, ast, values, symbol_units, policy):
         out["rhs_value"] = rv
         out["env_used"] = env
         out["value_notes"] = notes
+        out["intermediate"] = _intermediate_values([("lhs", lhs), ("rhs", rhs)], env, policy)
+        declared_ranges = {nm: (symbol_ranges or {}).get(nm) for nm in names if (symbol_ranges or {}).get(nm)}
+        if declared_ranges:
+            out["validity_range"] = declared_ranges
         err = _rel_err(lv, rv)
         out["rel_error"] = err
         if op in ("=", "\u2248", "\u2261"):
@@ -407,10 +444,10 @@ def _check_one_substitution(sub_id, ast, values, symbol_units, policy):
     return out
 
 
-def check_numeric_substitution(record, values, symbol_units, policy):
+def check_numeric_substitution(record, values, symbol_units, policy, symbol_ranges=None):
     results = []
     for sub_id, ast in _iter_equations(record):
-        results.append(_check_one_substitution(sub_id, ast, values, symbol_units, policy))
+        results.append(_check_one_substitution(sub_id, ast, values, symbol_units, policy, symbol_ranges))
     if not results:
         tol = float(policy["tolerances"]["numeric_substitution_rel_tol"])
         return [{
@@ -517,9 +554,12 @@ def build_algebra_result(parse_result, variables_result, work_dir, policy=None):
         policy = E.load_policy()
     variables = (variables_result or {}).get("variables", [])
     symbol_units = {}
+    symbol_ranges = {}
     for v in variables:
         if v.get("unit"):
             symbol_units[v.get("name")] = v.get("unit")
+        if v.get("value_range"):
+            symbol_ranges[v.get("name")] = v.get("value_range")
     values, sub_err = load_substitutions(work_dir)
     findings = []
     uncertainty = []
@@ -534,7 +574,7 @@ def build_algebra_result(parse_result, variables_result, work_dir, policy=None):
         algebraic_checks.extend(a_res)
         for c in a_res:
             findings.extend(c.get("findings", []))
-        n_res = check_numeric_substitution(rec, values, symbol_units, policy)
+        n_res = check_numeric_substitution(rec, values, symbol_units, policy, symbol_ranges)
         numeric_checks.extend(n_res)
         for c in n_res:
             findings.extend(c.get("findings", []))

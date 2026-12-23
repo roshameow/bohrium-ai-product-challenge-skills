@@ -8,7 +8,7 @@ under `/input`; nothing here pretends to be one of them.
 | Path | What it shows |
 |---|---|
 | `minimal-example.md` | one input, one invocation, one illustrative output with field-by-field explanation |
-| `EX01/input/` | synthetic MathML case: `artifacts/source-formulas.xml` (+ `publisher-source.xml` copy), `case.json` with `output_contract`, `task.md` with symbol sentences, sample Agent-authored `symbol-notes.json` and `derivation-plan.json` |
+| `EX01/input/` | synthetic MathML case: `artifacts/source-formulas.txt` (+ `publisher-source.txt` copy), `case.json` with `output_contract`, `task.md` with symbol sentences, sample Agent-authored `symbol-notes.json` and `derivation-plan.json` |
 | `EX01/expected/result.json` | **measured** output of `eq_pipeline.py run` on `EX01/input` (`status=answered`) |
 | `EX01/illustrative/ab.json` | **illustrative scripted** same-input A/B (naive baseline vs Skill pipeline), measured from both artifacts — not a model run, not an official score |
 | `EX02/input/` | synthetic **missing branch**: no formula representation, no recomputable data, only explicit metrics and conditions |

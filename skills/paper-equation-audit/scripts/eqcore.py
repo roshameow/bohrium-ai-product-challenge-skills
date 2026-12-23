@@ -120,6 +120,37 @@ def n_text(v):
     return N("text", value=str(v))
 
 
+def n_tag(v):
+    return N("tag", value=str(v).strip())
+
+
+def _tag_text(node):
+    """Recover the plain number text from a parsed \\tag argument."""
+    if not isinstance(node, dict):
+        return ""
+    t = node.get("type")
+    if t == "number":
+        return str(node.get("value", ""))
+    if t == "identifier":
+        return str(node.get("name", ""))
+    if t == "text":
+        return str(node.get("value", ""))
+    if t == "row":
+        return "".join(_tag_text(c) for c in node.get("children", []))
+    return ""
+
+
+def _is_equation_number(txt):
+    s = str(txt or "").strip()
+    if not s:
+        return False
+    return re.fullmatch(r"\(\s*\d+[a-zA-Z]?\s*\)", s) is not None
+
+
+def _normalize_number(txt):
+    return re.sub(r"[()\s]", "", str(txt or ""))
+
+
 def n_unknown(raw, reason="unknown"):
     return N("unknown", raw=str(raw), reason=reason)
 
@@ -322,9 +353,11 @@ def _sig(ast):
     if t == "identifier":
         return "id:" + str(ast.get("name", ""))
     if t == "operator":
-        return "op:" + str(ast.get("value", ""))
+        return "op:" + norm_operator(ast.get("value", ""))
     if t == "text":
         return "txt:" + str(ast.get("value", ""))
+    if t == "tag":
+        return "tag:" + str(ast.get("value", ""))
     if t == "fraction":
         return "frac(" + _sig(ast.get("num")) + "," + _sig(ast.get("den")) + ")"
     if t == "superscript":
@@ -395,6 +428,18 @@ def normalize_for_signature(ast):
             out["index"] = normalize_for_signature(ast.get("index"))
     elif t == "fenced":
         out["children"] = [normalize_for_signature(c) for c in ast.get("children", [])]
+        # an empty delimiter is rendered as '.' (\left. / \right.); normalise both
+        # spellings so parse(render(ast)) compares equal to the original structure
+        if str(out.get("open", "")) in ("", "None"):
+            out["open"] = "."
+        if str(out.get("close", "")) in ("", "None"):
+            out["close"] = "."
+        # MathML keeps plain delimiters as <mo> operators while the LaTeX parser
+        # builds a fenced node for them: compare both as the same explicit fence.
+        op, cl = str(out.get("open")), str(out.get("close"))
+        if op in ("(", "[", "{") and cl in (")", "]", "}"):
+            return {"type": "row", "children": [{"type": "operator", "value": op}]
+                    + out["children"] + [{"type": "operator", "value": cl}]}
     elif t == "table":
         out["rows"] = [[normalize_for_signature(c) for c in r] for r in ast.get("rows", [])]
     elif t == "function":
@@ -529,6 +574,8 @@ def _render(ast, greek):
     if t == "text":
         safe = str(ast.get("value", "")).replace("{", " ").replace("}", " ")
         return "\\text{" + safe + "}"
+    if t == "tag":
+        return "\\tag{" + str(ast.get("value", "")) + "}"
     if t == "fraction":
         return "\\frac{" + _render(ast.get("num"), greek) + "}{" + _render(ast.get("den"), greek) + "}"
     if t == "superscript":
@@ -697,7 +744,12 @@ def _mathml_to_ast(el, policy, flags):
     if ln == "mo":
         return attach(n_op((el.text or "").strip()))
     if ln == "mtext":
-        return attach(n_text((el.text or "").strip()))
+        txt = (el.text or "").strip()
+        if _is_equation_number(txt):
+            # a display-formula number such as (1) / (3a) is preserved as an
+            # attributed equation-number node, not flattened into plain text
+            return attach(n_tag(_normalize_number(txt)))
+        return attach(n_text(txt))
     if ln in ("mspace", "annotation", "annotation-xml", "mglyph", "none"):
         return None
     if ln == "semantics":
@@ -789,6 +841,26 @@ def _mathml_children_nodes(el, policy, flags):
         if (c.tail or "").strip():
             out.append(n_text(c.tail.strip()))
     return out
+
+
+def _display_number(el, parent_map):
+    """Equation number carried by a sibling <mtext>(n)</mtext> of the <math> node."""
+    par = parent_map.get(el)
+    if par is None:
+        return None
+    kids = _elem_children(par)
+    try:
+        idx = kids.index(el)
+    except ValueError:
+        return None
+    for sib in kids[idx + 1:]:
+        if localname(sib.tag) != "mtext":
+            continue
+        txt = (sib.text or "").strip()
+        if re.fullmatch(r"\(?\s*\d+[a-zA-Z]?\s*\)?", txt):
+            return _normalize_number(txt)
+        return None
+    return None
 
 
 def parse_mathml_text(raw, rel_file="inline.xml", policy=None):
@@ -888,6 +960,7 @@ def parse_mathml_text(raw, rel_file="inline.xml", policy=None):
             "annotation_latex": annotation_latex,
             "flags": flags,
             "label": anc_tag,
+            **(({"equation_number": _display_number(el, parent_map)}) if _display_number(el, parent_map) else {}),
         })
     return res
 
@@ -956,6 +1029,9 @@ def tokenize_latex(s, policy):
                 continue
             if name == "sqrt":
                 toks.append({"kind": "cmd", "value": "sqrt", "start": start, "end": i})
+                continue
+            if name in ("tag", "tag*"):
+                toks.append({"kind": "cmd", "value": name, "start": start, "end": i})
                 continue
             if name in ("left", "right"):
                 toks.append({"kind": name, "value": name, "start": start, "end": i})
@@ -1350,6 +1426,10 @@ class _LatexParser:
             a = self.parse_group_or_atom()
             b = self.parse_group_or_atom()
             return n_fraction(a, b)
+        if name in ("tag", "tag*"):
+            # equation number: kept as an attributed node, rendered back as \tag{...}
+            arg = self.parse_group_or_atom()
+            return n_tag(_tag_text(arg))
         if name == "sqrt":
             idx = None
             if self.peek() is not None and self.peek()["kind"] == "lbr":
@@ -1416,12 +1496,15 @@ class _LatexParser:
                     self.flag("P02", "latex.environment", endenv, "environment mismatch: begin %s end %s" % (env, endenv))
                 rows.append(cur)
                 break
-        node = n_table(rows, env=env)
         if env in ("pmatrix", "bmatrix", "matrix", "vmatrix"):
             op, cl = {"pmatrix": ("(", ")"), "bmatrix": ("[", "]"), "vmatrix": ("|", "|"), "matrix": ("", "")}[env]
+            # the environment delimiters ARE the fence: keep one representation
+            # so canonical LaTeX does not re-parse into a doubly fenced matrix
+            node = n_table(rows, env="matrix")
             if op or cl:
                 return n_fenced(op, cl, [node])
-        return node
+            return node
+        return n_table(rows, env=env)
 
 
 def parse_latex(text, policy=None, flags=None):
@@ -1942,6 +2025,8 @@ def _eval(ast, env, policy):
         return _eval(ast.get("base"), env, policy)
     if t == "text":
         raise ValueError("text_in_expression")
+    if t == "tag":
+        raise ValueError("tag_not_an_expression")
     if t == "unknown":
         raise ValueError("unknown_node")
     if t == "row":

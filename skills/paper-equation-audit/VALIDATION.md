@@ -16,9 +16,9 @@ not embed a package total that would become stale as soon as this file changes.
 | check | result |
 |---|---|
 | `scripts/precheck.py` | fast public pre-check with mirror-drift detection (budget 1000 ms); result in `evidence/precheck.json` |
-| `scripts/self_test.py` | **PASS** — 248/248 checks in 12 groups |
+| `scripts/self_test.py` | **PASS** — 261/261 checks in 13 groups |
 | `tests/case_shape_matrix.py` | **PASS** — 78/78 assertions across 18 input shapes |
-| `scripts/resource_guard.py` | **PASS** — equations x3.0, symbols x3.8; wall 0.003562 s (budget 60.0 s); peak 26.891 MiB (budget 512.0 MiB) |
+| `scripts/resource_guard.py` | **PASS** — equations x3.0, symbols x3.8; wall 0.010134 s (budget 60.0 s); peak 27.219 MiB (budget 512.0 MiB) |
 | `tests/validate_package.py` | package audit + MANIFEST freshness (result in `evidence/validate_package.json`) |
 | `tests/gap_matrix.py` | statement rows aligned (result in `evidence/gap_matrix.json` and `evidence/GAP_TABLE.md`) |
 | `scripts/result_check.py` | result re-read validation on the shipped example (see below) |
@@ -39,7 +39,7 @@ not embed a package total that would become stale as soon as this file changes.
 | dimension checks | {'pass': 2, 'fail': 0, 'skipped': 0} |
 | algebraic checks | {'pass': 1, 'fail': 0, 'skipped': 1} |
 | derivation | `steps_verified` with 1 step(s) |
-| first equation | `{E}_{k} = \frac{1}{2} m {v}^{2}` from `artifacts/source-formulas.xml:4` (source_id `eq-kinetic`) |
+| first equation | `{E}_{k} = \frac{1}{2} m {v}^{2}` from `artifacts/source-formulas.txt:4` (source_id `eq-kinetic`) |
 | E_k basis | `original_definition` verified=True unit=J (locator quote verified) |
 | contract | mapped 6/6 |
 

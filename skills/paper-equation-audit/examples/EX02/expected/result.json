@@ -3,7 +3,7 @@
   "skill": {
     "name": "paper-equation-audit",
     "version": "1.0.0",
-    "policy_digest": "b66fd44356e44152"
+    "policy_digest": "d8d9fd4ca965d69f"
   },
   "case_id": "EX02-ILLUSTRATIVE-MISSING",
   "status": "insufficient_evidence",

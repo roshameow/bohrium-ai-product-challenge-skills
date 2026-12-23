@@ -1399,6 +1399,13 @@
       "severity": "info",
       "limit": "supported_text_format",
       "description": "Unsupported binary/format input was inventoried but not parsed deterministically"
+    },
+    "R05": {
+      "id": "R05",
+      "category": "derivation",
+      "severity": "medium",
+      "limit": "dependency_must_resolve_to_a_parsed_equation_or_step",
+      "description": "Declared cross-formula dependency does not resolve to a parsed equation or derivation step"
     }
   },
   "rule_order": [
@@ -1436,6 +1443,7 @@
     "R02",
     "R03",
     "R04",
+    "R05",
     "M01",
     "M02",
     "H01",
@@ -1485,7 +1493,10 @@
     "sources_and_evidence": "sources",
     "change_records": "change_records",
     "changes": "change_records",
-    "limitations": "limitations"
+    "limitations": "limitations",
+    "run_status": "status",
+    "execution_status": "status",
+    "runtime_status": "status"
   },
   "ab_rubric": {
     "label": "illustrative_scripted_ab_not_model_run",

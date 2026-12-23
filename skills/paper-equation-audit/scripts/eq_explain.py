@@ -143,6 +143,15 @@ def build_derivation(parse_result, input_dir, work_dir, policy=None):
                                        "no derivation plan was provided; structural explanation only",
                                        limit="derivation_plan_optional"))
     else:
+        known_eq_ids = set()
+        for rec in parse_result.get("equations", []):
+            if rec.get("equation_id"):
+                known_eq_ids.add(str(rec["equation_id"]))
+            if rec.get("source_id"):
+                known_eq_ids.add(str(rec["source_id"]))
+        known_step_ids = set(str(s.get("step_id") or "s%03d" % (i + 1))
+                             for i, s in enumerate(steps) if isinstance(s, dict))
+        dependency_records = []
         max_steps = int(policy["limits"]["max_derivation_steps"])
         if len(steps) > max_steps:
             findings.append(E.make_finding(policy, "P09", "derivation.steps", len(steps),
@@ -278,6 +287,10 @@ def build_derivation(parse_result, input_dir, work_dir, policy=None):
                 expl_parts.append("approximation=" + str(approximation))
             if boundary:
                 expl_parts.append("boundary=" + str(boundary))
+            declared_deps = step.get("depends_on") or step.get("depends") or step.get("references")
+            if isinstance(declared_deps, str):
+                declared_deps = [declared_deps]
+            deps = [str(d) for d in declared_deps] if isinstance(declared_deps, list) else []
             steps_out.append({
                 "step_id": sid,
                 "equation_id": step.get("equation_id") or step.get("eq_id"),
@@ -297,6 +310,18 @@ def build_derivation(parse_result, input_dir, work_dir, policy=None):
                 "explanation": "; ".join(expl_parts) if expl_parts else "no operation description",
                 "findings": [],
             })
+            if deps:
+                resolved = [d for d in deps if d in known_eq_ids or d in known_step_ids]
+                unresolved = [d for d in deps if d not in resolved]
+                steps_out[-1]["depends_on"] = deps
+                steps_out[-1]["depends_on_resolved"] = resolved
+                if unresolved:
+                    findings.append(E.make_finding(
+                        policy, "R05", field + ".depends_on", unresolved,
+                        "declared cross-formula dependency does not resolve to a parsed equation or step",
+                        limit="dependency_must_resolve_to_a_parsed_equation_or_step"))
+                dependency_records.append({"step_id": sid, "depends_on": deps,
+                                           "resolved": resolved, "unresolved": unresolved})
     struct = structural_explanations(parse_result, corpus, input_dir, work_dir, policy)
     if steps is None:
         status = "not_provided"
@@ -317,15 +342,18 @@ def build_derivation(parse_result, input_dir, work_dir, policy=None):
         if key not in ded:
             ded[key] = f
     findings = list(ded.values())[: int(policy["limits"]["max_findings"])]
+    deriv_obj = {
+        "status": status,
+        "reason": reason,
+        "steps": steps_out,
+    }
+    if steps is not None and dependency_records:
+        deriv_obj["dependencies"] = dependency_records
     return {
         "schema": "paper-equation-audit/derivation-v1",
         "case_id": parse_result.get("case_id"),
         "plan_origin": origin,
-        "derivation": {
-            "status": status,
-            "reason": reason,
-            "steps": steps_out,
-        },
+        "derivation": deriv_obj,
         "equation_explanations": struct,
         "findings": findings,
         "uncertainty": uncertainty,

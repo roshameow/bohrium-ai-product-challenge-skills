@@ -23,7 +23,8 @@ them without duplicating values.
    so a `publisher-source.xml` copy does not double-count `source-formulas.xml` nodes.
    Locator: own `id` → nearest ancestor `id` → `<stem>-formula-NNN`; `xpath` from the element tree;
    `line` from the raw text position of the id/opening tag; `quote` is the verbatim opening tag /
-   id-bearing tag. `annotation` with a TeX encoding is captured for cross-check only.
+   id-bearing tag. `annotation` with a TeX encoding is captured for cross-check only. A sibling
+   `<mtext>(n)</mtext>` after `<math>` is recorded as `equation_number`.
 2. **LaTeX candidates**: `$...$`, `$$...$$`, `\(...\)`, `\[...\]`, and ```` ```latex ```` blocks
    from `.md/.txt/.tex/.rst` and string values inside JSON files (task / case text).
 3. **Plain-text candidates**: lines that look like equations (must contain `=` or a `\frac`-like
@@ -77,7 +78,8 @@ and paths; definitions come from explicit notes or deterministic pattern extract
   contradictions fail `A01`. Table rows merged per row.
 - **Numeric substitution**: `work/substitutions.json` values (optionally with units) are converted
   when dimensions match (`A05` otherwise). Missing values → `A04` skipped with null lhs/rhs.
-  Failures → `A03`. No zero-filling ever.
+  Failures → `A03`. No zero-filling ever. Evaluated checks also carry an `intermediate` trace of
+  subexpression values and, when the variable table declares ranges, `validity_range`.
 - **Explicit metrics**: reported numeric fields are recorded as reported (not recomputed); condition
   entries compare against a matching reported value (`M01` on fail); a condition without a matching
   value is skipped with `M02` + uncertainty.
@@ -85,7 +87,8 @@ and paths; definitions come from explicit notes or deterministic pattern extract
 ## 6. Derivation validation
 
 See `METHOD.md §5`. Steps are validated for operation presence (`R01`), quote verification (`R03`),
-numeric equivalence for `verified_transform` (`R02`), and labelled assumptions. `derivation.status`
+numeric equivalence for `verified_transform` (`R02`), labelled assumptions, and declared
+cross-formula dependencies (`depends_on`, unresolved → `R05`). `derivation.status`
 is `steps_verified`, `partial`, or `not_provided` (with `R04`). Structural explanations are always
 built and carry the equation's verified original locator.
 
