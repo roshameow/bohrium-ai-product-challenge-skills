@@ -157,7 +157,17 @@ Output files: `result.json`, `summary.md`, `graph.json`, `inventory.json`,
   `relation_unresolved_no_endpoint`.
 - `cited_other` ("et al.", "previously reported", ...) relations are kept but
   marked `indirect` / `direct_evidence: false`; they are not this paper's own
-  result.
+  result. Review/reported phrasing (`previous studies`, `has been reported`,
+  `meta-analysis`, `a survey`, ...) is in the same cue list.
+- Entity recognition also covers a `Researcher` for every in-text person citation
+  (`Wang et al.`, `Wang and Li`, `Wang (2020)`) and accepts a two-word proper name
+  in front of a generic head noun (`Alpha Model`, `Beta Task`, `Alpha Dataset`); a
+  bare generic head (`the model`) is still rejected. A person mention is an entity
+  only and never re-pairs relation endpoints.
+- When a sentence opens with an author-action subject (`we`, `in this study`,
+  `this work`, ...) and a relation cue has no subject before it but two grounded
+  entities after it, the first two are paired (`We evaluate X on Y`), unless they
+  are a bare list (`X and Y`) or an acronym definition.
 - Cross-paper same-name terms are NEVER auto-merged. Merge requires
   `decision: merge` + verified quotes on BOTH sides + compatible type +
   compatible conditions. Different conditions (temperature/pressure/
@@ -213,8 +223,8 @@ table mirrors it; `scripts/precheck.py` fails on any drift.
 | `resource_step_limit_s` | 10.0 |
 | `resource_rss_limit_mib` | 512.0 |
 | `example_paragraphs_baseline` | 12 |
-| `example_entities_baseline` | 11 |
-| `example_edges_baseline` | 6 |
+| `example_entities_baseline` | 13 |
+| `example_edges_baseline` | 7 |
 | `example_queries_baseline` | 5 |
 | `min_executed_queries` | 3 |
 | `entity_type_count` | 9 |

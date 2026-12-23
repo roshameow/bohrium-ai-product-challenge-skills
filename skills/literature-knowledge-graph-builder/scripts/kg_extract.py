@@ -896,6 +896,34 @@ def auto_extract(paragraphs, policy, decisions=None, abstentions=None):
                     {"label": expansion, "type": etype, "surface": expansion})
                 known_mentions.setdefault(source_id, []).append(
                     {"label": acronym, "type": etype, "surface": acronym})
+            # ---- in-text researcher mentions (declared Researcher entity type) ----
+            for spec in policy.get("researcher_patterns", []):
+                try:
+                    rx_person = re.compile(spec.get("regex") or "")
+                except re.error:
+                    continue
+                etype = spec.get("type", "Researcher")
+                for m in rx_person.finditer(sent):
+                    label = _clean_auto_label(m.group(0), policy, use_boundary=False)
+                    if not label or len(label) < 3 or not _surface(label, sent):
+                        continue
+                    quote = _auto_quote(sent, [label], max_quote)
+                    if _emit_entity({
+                        "origin": "auto",
+                        "label": label,
+                        "type": etype,
+                        "aliases": [],
+                        "source_id": source_id,
+                        "paragraph_id": paragraph_id,
+                        "quote": C.normalize_ws(quote),
+                        "evidence": None,
+                        "attribution": "author_claim",
+                        "conditions": conditions,
+                        "basis": spec.get("basis", "in_text_citation"),
+                        "attributes": {},
+                        "auto": True,
+                    }):
+                        pass  # entity only: a person mention must not re-pair existing relation endpoints
             # ---- noun-cue entities ----
             for etype, rx in cue_patterns:
                 for m in rx.finditer(sent):
@@ -912,7 +940,14 @@ def auto_extract(paragraphs, policy, decisions=None, abstentions=None):
                     if C.label_key(label) in generic_keys:
                         continue
                     if len(words_l) <= 2 and words_l[-1] in generic_keys:
-                        continue
+                        # a bare generic head noun ('the model') is not an object, but a
+                        # proper name in front of it ('Alpha Model') is: allow only when
+                        # the first token is a capitalised non-generic name.
+                        allow = policy.get("proper_name_head_allow") or {}
+                        first_ok = bool(allow.get("enabled")) and re.match(
+                            allow.get("first_token_regex", "^[A-Z]"), label.split()[0]) is not None
+                        if not first_ok or words_l[0] in generic_keys or words_l[0] in stop_words:
+                            continue
                     quote = _auto_quote(sent, [label], max_quote)
                     _emit_entity({
                         "origin": "auto",
@@ -1007,15 +1042,37 @@ def auto_extract(paragraphs, policy, decisions=None, abstentions=None):
                 before = [(pos, info) for pos, info in ent_list if pos < cidx]
                 after = [(pos, info) for pos, info in ent_list if pos > cidx]
                 if not before or not after:
-                    if abst_count[source_id] < max_abst:
-                        _new_abstention(
-                            abstentions, "%s cue '%s' in: %s" % (rtype, cue, sent[:120]),
-                            "relation_unresolved_no_endpoint", source_id=source_id, paragraph_id=paragraph_id,
-                            quote=sent, field="subject/object", offending_value=cue,
-                            limit="both a subject before the cue and an object after the cue must be grounded in the sentence",
-                            quote_verified=True, origin="auto")
-                        abst_count[source_id] += 1
-                    continue
+                    # "We evaluate X on Y": the author-action subject follows the cue.
+                    # Take the first two grounded entities only when the sentence opens
+                    # with an author-action subject and the two are not a bare list.
+                    recovered = None
+                    if not before and len(after) >= 2:
+                        low_head = sent_low[:40]
+                        if any(low_head.startswith(pref.casefold())
+                               for pref in policy.get("author_subject_prefixes", [])):
+                            for i in range(len(after) - 1):
+                                a_lab, b_lab = after[i][1]["label"], after[i + 1][1]["label"]
+                                between = sent_raw[after[i][0] + len(a_lab):after[i + 1][0]]
+                                if C.label_key(a_lab) == C.label_key(b_lab):
+                                    continue
+                                if frozenset((C.label_key(a_lab), C.label_key(b_lab))) in sentence_alias_pairs:
+                                    continue
+                                if re.fullmatch(r"\s*(?:,|;|and|or|as well as|&)\s*", between):
+                                    continue
+                                recovered = (after[i][1], after[i + 1][1])
+                                break
+                    if recovered is None:
+                        if abst_count[source_id] < max_abst:
+                            _new_abstention(
+                                abstentions, "%s cue '%s' in: %s" % (rtype, cue, sent[:120]),
+                                "relation_unresolved_no_endpoint", source_id=source_id, paragraph_id=paragraph_id,
+                                quote=sent, field="subject/object", offending_value=cue,
+                                limit="both a subject before the cue and an object after the cue must be grounded in the sentence",
+                                quote_verified=True, origin="auto")
+                            abst_count[source_id] += 1
+                        continue
+                    before = [(0, recovered[0])]
+                    after = [(1, recovered[1])]
                 subj = before[-1][1]
                 obj = after[0][1]
                 if C.label_key(subj["label"]) == C.label_key(obj["label"]):

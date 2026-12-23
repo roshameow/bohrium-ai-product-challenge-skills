@@ -1,0 +1,1985 @@
+{
+  "schema": "literature-knowledge-graph/queries-v1",
+  "case_id": "ILLUSTRATIVE-KG-EX01",
+  "query_count": 5,
+  "queries": [
+    {
+      "schema": "literature-knowledge-graph/query-v1",
+      "query_id": "Q-001",
+      "kind": "entity_lookup",
+      "question": "What does the graph know about entity 'Cobalt-Alumina Catalyst'?",
+      "parameters": {
+        "target": "Cobalt-Alumina Catalyst",
+        "source_id": null
+      },
+      "status": "answered",
+      "status_reason": "node and 6 incident edge(s) matched",
+      "result": {
+        "nodes": [
+          {
+            "node_id": "N-e3ccad2953",
+            "label": "Cobalt-Alumina Catalyst",
+            "type": "Material",
+            "aliases": [
+              "CAC"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "conditions": [
+              "at 250 °C"
+            ],
+            "degree": 2,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P1",
+                "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "acronym_definition_in_text"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ]
+          },
+          {
+            "node_id": "N-f55db31d84",
+            "label": "Cobalt-Alumina Catalyst",
+            "type": "Material",
+            "aliases": [
+              "CAC"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.b"
+            ],
+            "conditions": [
+              "at 300 °C"
+            ],
+            "degree": 4,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q1",
+                "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "acronym_definition_in_text"
+              },
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q3",
+                "quote": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC).",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "acronym_definition_in_text"
+              },
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q4",
+                "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "noun_cue"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ]
+          }
+        ],
+        "incident_edges": [
+          {
+            "edge_id": "E-04d3d450ed",
+            "type": "uses",
+            "subject": "N-e3ccad2953",
+            "object": "N-33fd76bfc9",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "Temperature-Programmed Reduction",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P5",
+            "conditions": [],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": null,
+            "unit": null,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P5",
+                "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "direct_cue:uses"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-08e2e630d4",
+            "type": "reports_metric",
+            "subject": "N-e3ccad2953",
+            "object": "N-b00fe12266",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "conversion",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "conditions": [
+              "at 250 °C"
+            ],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": "78.5",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P2",
+                "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-4b3c5cb4a0",
+            "type": "reports_metric",
+            "subject": "N-f55db31d84",
+            "object": "N-c124d54984",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "selectivity",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q4",
+            "conditions": [
+              "at 300 °C"
+            ],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": "82.4",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q4",
+                "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-713de1de90",
+            "type": "reports_metric",
+            "subject": "N-f55db31d84",
+            "object": "N-6f86d78354",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "conversion",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q2",
+            "conditions": [
+              "at 300 °C"
+            ],
+            "direct_evidence": false,
+            "attribution": "cited_other",
+            "evidence_strength": "indirect",
+            "value": "64.0",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q2",
+                "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "cited_other",
+                "evidence_strength": "indirect",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-71be94b4de",
+            "type": "evaluates_on",
+            "subject": "N-0ff2313084",
+            "object": "N-f55db31d84",
+            "subject_label": "Syngas Conversion Task",
+            "object_label": "Cobalt-Alumina Catalyst",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q3",
+            "conditions": [],
+            "direct_evidence": true,
+            "attribution": "author_claim",
+            "evidence_strength": "direct",
+            "value": null,
+            "unit": null,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q3",
+                "quote": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC).",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "author_claim",
+                "evidence_strength": "direct",
+                "basis": "direct_cue:evaluate"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-f7440598a3",
+            "type": "uses",
+            "subject": "N-0ff2313084",
+            "object": "N-f55db31d84",
+            "subject_label": "Syngas Conversion Task",
+            "object_label": "Cobalt-Alumina Catalyst",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q3",
+            "conditions": [],
+            "direct_evidence": true,
+            "attribution": "author_claim",
+            "evidence_strength": "direct",
+            "value": null,
+            "unit": null,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q3",
+                "quote": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC).",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "author_claim",
+                "evidence_strength": "direct",
+                "basis": "direct_cue:using"
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "evidence": [
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "acronym_definition_in_text"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q1",
+          "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "acronym_definition_in_text"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q3",
+          "quote": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC).",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "acronym_definition_in_text"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q4",
+          "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "noun_cue"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P5",
+          "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "direct_cue:uses"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q4",
+          "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q2",
+          "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "cited_other",
+          "evidence_strength": "indirect",
+          "basis": "metric_value_pattern"
+        }
+      ],
+      "undetermined": [],
+      "basis": "exact normalized label/alias/node_id lookup with verified quote evidence"
+    },
+    {
+      "schema": "literature-knowledge-graph/query-v1",
+      "query_id": "Q-002",
+      "kind": "relation_query",
+      "question": "Which 'reports_metric' relations are asserted, with conditions and evidence?",
+      "parameters": {
+        "relation_type": "reports_metric",
+        "subject": null,
+        "object": null,
+        "source_id": null
+      },
+      "status": "answered",
+      "status_reason": "4 edge(s) matched",
+      "result": {
+        "edges": [
+          {
+            "edge_id": "E-08e2e630d4",
+            "type": "reports_metric",
+            "subject": "N-e3ccad2953",
+            "object": "N-b00fe12266",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "conversion",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "conditions": [
+              "at 250 °C"
+            ],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": "78.5",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P2",
+                "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-5e07b87240",
+            "type": "reports_metric",
+            "subject": "N-946e03d811",
+            "object": "N-8fe64846bd",
+            "subject_label": "Iron-Based Catalyst",
+            "object_label": "selectivity",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P3",
+            "conditions": [
+              "at 220 °C"
+            ],
+            "direct_evidence": false,
+            "attribution": "cited_other",
+            "evidence_strength": "indirect",
+            "value": "61.2",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P3",
+                "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "cited_other",
+                "evidence_strength": "indirect",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-713de1de90",
+            "type": "reports_metric",
+            "subject": "N-f55db31d84",
+            "object": "N-6f86d78354",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "conversion",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q2",
+            "conditions": [
+              "at 300 °C"
+            ],
+            "direct_evidence": false,
+            "attribution": "cited_other",
+            "evidence_strength": "indirect",
+            "value": "64.0",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q2",
+                "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "cited_other",
+                "evidence_strength": "indirect",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-4b3c5cb4a0",
+            "type": "reports_metric",
+            "subject": "N-f55db31d84",
+            "object": "N-c124d54984",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "selectivity",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q4",
+            "conditions": [
+              "at 300 °C"
+            ],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": "82.4",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.b",
+                "paragraph_id": "Q4",
+                "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          }
+        ],
+        "count": 4,
+        "truncated": false
+      },
+      "evidence": [
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P3",
+          "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "cited_other",
+          "evidence_strength": "indirect",
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q2",
+          "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "cited_other",
+          "evidence_strength": "indirect",
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q4",
+          "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "metric_value_pattern"
+        }
+      ],
+      "undetermined": [],
+      "basis": "typed relation lookup; each edge carries its own verified quote and conditions"
+    },
+    {
+      "schema": "literature-knowledge-graph/query-v1",
+      "query_id": "Q-003",
+      "kind": "neighbourhood",
+      "question": "Which nodes and edges surround 'Cobalt-Alumina Catalyst'?",
+      "parameters": {
+        "target": "Cobalt-Alumina Catalyst",
+        "depth": 1,
+        "source_id": null
+      },
+      "status": "answered",
+      "status_reason": "1-hop sub-graph has 3 node(s) and 2 edge(s)",
+      "result": {
+        "center": "N-e3ccad2953",
+        "nodes": [
+          {
+            "node_id": "N-33fd76bfc9",
+            "label": "Temperature-Programmed Reduction",
+            "type": "Method",
+            "aliases": [
+              "TPR"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "conditions": [],
+            "degree": 1,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P5",
+                "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "acronym_definition_in_text"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ]
+          },
+          {
+            "node_id": "N-b00fe12266",
+            "label": "conversion",
+            "type": "Metric",
+            "aliases": [],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "conditions": [
+              "at 250 °C"
+            ],
+            "degree": 1,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P2",
+                "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "metric_value_pattern"
+              }
+            ],
+            "merge_basis": []
+          },
+          {
+            "node_id": "N-e3ccad2953",
+            "label": "Cobalt-Alumina Catalyst",
+            "type": "Material",
+            "aliases": [
+              "CAC"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "conditions": [
+              "at 250 °C"
+            ],
+            "degree": 2,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P1",
+                "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": null,
+                "basis": "acronym_definition_in_text"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "edge_id": "E-04d3d450ed",
+            "type": "uses",
+            "subject": "N-e3ccad2953",
+            "object": "N-33fd76bfc9",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "Temperature-Programmed Reduction",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P5",
+            "conditions": [],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": null,
+            "unit": null,
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P5",
+                "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "direct_cue:uses"
+              }
+            ]
+          },
+          {
+            "edge_id": "E-08e2e630d4",
+            "type": "reports_metric",
+            "subject": "N-e3ccad2953",
+            "object": "N-b00fe12266",
+            "subject_label": "Cobalt-Alumina Catalyst",
+            "object_label": "conversion",
+            "direction": "subject->object",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "conditions": [
+              "at 250 °C"
+            ],
+            "direct_evidence": true,
+            "attribution": "unknown",
+            "evidence_strength": "direct",
+            "value": "78.5",
+            "unit": "%",
+            "evidence": [
+              {
+                "source_id": "10.0000/illustrative.a",
+                "paragraph_id": "P2",
+                "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+                "quote_verified": true,
+                "locator_kind": "declared_paragraph_id_not_pdf_page",
+                "attribution": "unknown",
+                "evidence_strength": "direct",
+                "basis": "metric_value_pattern"
+              }
+            ]
+          }
+        ],
+        "truncated": false
+      },
+      "evidence": [
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P5",
+          "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "acronym_definition_in_text"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "metric_value_pattern"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": null,
+          "basis": "acronym_definition_in_text"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P5",
+          "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "direct_cue:uses"
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": "unknown",
+          "evidence_strength": "direct",
+          "basis": "metric_value_pattern"
+        }
+      ],
+      "undetermined": [],
+      "basis": "bounded BFS over asserted edges with per-item verified evidence"
+    },
+    {
+      "schema": "literature-knowledge-graph/query-v1",
+      "query_id": "Q-004",
+      "kind": "alignment_conflict",
+      "question": "Which same-name terms across papers are merge candidates, non-merges or conflicts?",
+      "parameters": {
+        "target": null
+      },
+      "status": "answered",
+      "status_reason": "7 alignment/conflict record(s) matched",
+      "result": {
+        "alignment_candidates": [
+          {
+            "alignment_id": "AL-a59cc117",
+            "term_a": "Temperature-Programmed Reduction",
+            "term_b": "Temperature-Programmed Reduction",
+            "type_a": "Method",
+            "type_b": "Method",
+            "source_a": "10.0000/illustrative.a",
+            "source_b": "10.0000/illustrative.b",
+            "node_a": "N-33fd76bfc9",
+            "node_b": "N-47678c8e7a",
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P5",
+              "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q6",
+              "quote": "The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "conditions_a": [],
+            "conditions_b": [],
+            "values_a": [],
+            "values_b": [],
+            "decision": "candidate_same_concept",
+            "reasons": [
+              "identical_normalized_label_in_two_sources; kept separate until an explicit two-sided merge basis exists"
+            ],
+            "basis": "deterministic_cross_paper_label_match",
+            "origin": "build"
+          }
+        ],
+        "non_merge_records": [
+          {
+            "merge_id": "NM-4241a9bb",
+            "scope": "cross_source",
+            "decision": "not_merged",
+            "term_a": "Cobalt-Alumina Catalyst",
+            "term_b": "Cobalt-Alumina Catalyst",
+            "source_a": "10.0000/illustrative.a",
+            "source_b": "10.0000/illustrative.b",
+            "node_a": "N-e3ccad2953",
+            "node_b": "N-f55db31d84",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 250 °C"
+            ],
+            "conditions_b": [
+              "at 300 °C"
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P1",
+              "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q1",
+              "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same label in two papers does not establish the same physical sample/model/dataset/condition"
+          },
+          {
+            "merge_id": "NM-b37fdee4",
+            "scope": "cross_source",
+            "decision": "not_merged",
+            "term_a": "conversion",
+            "term_b": "conversion",
+            "source_a": "10.0000/illustrative.b",
+            "source_b": "10.0000/illustrative.a",
+            "node_a": "N-6f86d78354",
+            "node_b": "N-b00fe12266",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 300 °C"
+            ],
+            "conditions_b": [
+              "at 250 °C"
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q2",
+              "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P2",
+              "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same label in two papers does not establish the same physical sample/model/dataset/condition"
+          },
+          {
+            "merge_id": "NM-732df09a",
+            "scope": "cross_source",
+            "decision": "not_merged",
+            "term_a": "selectivity",
+            "term_b": "selectivity",
+            "source_a": "10.0000/illustrative.a",
+            "source_b": "10.0000/illustrative.b",
+            "node_a": "N-8fe64846bd",
+            "node_b": "N-c124d54984",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 220 °C"
+            ],
+            "conditions_b": [
+              "at 300 °C"
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P3",
+              "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q4",
+              "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same label in two papers does not establish the same physical sample/model/dataset/condition"
+          }
+        ],
+        "conflict_records": [
+          {
+            "conflict_id": "CF-001",
+            "type": "same_label_different_context",
+            "term": "Cobalt-Alumina Catalyst",
+            "source_a": "10.0000/illustrative.a",
+            "source_b": "10.0000/illustrative.b",
+            "node_a": "N-e3ccad2953",
+            "node_b": "N-f55db31d84",
+            "decision": "not_merged",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 250 °C"
+            ],
+            "conditions_b": [
+              "at 300 °C"
+            ],
+            "values_a": [
+              {
+                "value": "78.5",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "values_b": [
+              {
+                "value": "82.4",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.b"
+              },
+              {
+                "value": "64.0",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.b"
+              }
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P1",
+              "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q1",
+              "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same normalized label with different conditions/samples/values or generic term"
+          },
+          {
+            "conflict_id": "CF-002",
+            "type": "same_label_different_context",
+            "term": "conversion",
+            "source_a": "10.0000/illustrative.b",
+            "source_b": "10.0000/illustrative.a",
+            "node_a": "N-6f86d78354",
+            "node_b": "N-b00fe12266",
+            "decision": "not_merged",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 300 °C"
+            ],
+            "conditions_b": [
+              "at 250 °C"
+            ],
+            "values_a": [
+              {
+                "value": "64.0",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.b"
+              }
+            ],
+            "values_b": [
+              {
+                "value": "78.5",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q2",
+              "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P2",
+              "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same normalized label with different conditions/samples/values or generic term"
+          },
+          {
+            "conflict_id": "CF-003",
+            "type": "same_label_different_context",
+            "term": "selectivity",
+            "source_a": "10.0000/illustrative.a",
+            "source_b": "10.0000/illustrative.b",
+            "node_a": "N-8fe64846bd",
+            "node_b": "N-c124d54984",
+            "decision": "not_merged",
+            "reasons": [
+              "different_conditions_or_samples",
+              "different_reported_values"
+            ],
+            "conditions_a": [
+              "at 220 °C"
+            ],
+            "conditions_b": [
+              "at 300 °C"
+            ],
+            "values_a": [
+              {
+                "value": "61.2",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "values_b": [
+              {
+                "value": "82.4",
+                "unit": "%",
+                "source_id": "10.0000/illustrative.b"
+              }
+            ],
+            "evidence_a": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P3",
+              "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "evidence_b": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q4",
+              "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+              "quote_verified": true,
+              "locator_kind": "declared_paragraph_id_not_pdf_page"
+            },
+            "basis": "same normalized label with different conditions/samples/values or generic term"
+          }
+        ],
+        "merge_records_matching": [
+          {
+            "merge_id": "MR-001",
+            "scope": "within_source",
+            "decision": "merged",
+            "node_id": "N-e3ccad2953",
+            "canonical_label": "Cobalt-Alumina Catalyst",
+            "merged_labels": [
+              {
+                "label": "CAC",
+                "source_id": "10.0000/illustrative.a"
+              },
+              {
+                "label": "Cobalt-Alumina Catalyst",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "evidence_ref": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P1",
+              "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa."
+            }
+          },
+          {
+            "merge_id": "MR-002",
+            "scope": "within_source",
+            "decision": "merged",
+            "node_id": "N-946e03d811",
+            "canonical_label": "Iron-Based Catalyst",
+            "merged_labels": [
+              {
+                "label": "IBC",
+                "source_id": "10.0000/illustrative.a"
+              },
+              {
+                "label": "Iron-Based Catalyst",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "evidence_ref": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P2",
+              "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity."
+            }
+          },
+          {
+            "merge_id": "MR-003",
+            "scope": "within_source",
+            "decision": "merged",
+            "node_id": "N-33fd76bfc9",
+            "canonical_label": "Temperature-Programmed Reduction",
+            "merged_labels": [
+              {
+                "label": "Temperature-Programmed Reduction",
+                "source_id": "10.0000/illustrative.a"
+              },
+              {
+                "label": "TPR",
+                "source_id": "10.0000/illustrative.a"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.a"
+            ],
+            "evidence_ref": {
+              "source_id": "10.0000/illustrative.a",
+              "paragraph_id": "P5",
+              "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method."
+            }
+          },
+          {
+            "merge_id": "MR-004",
+            "scope": "within_source",
+            "decision": "merged",
+            "node_id": "N-f55db31d84",
+            "canonical_label": "Cobalt-Alumina Catalyst",
+            "merged_labels": [
+              {
+                "label": "CAC",
+                "source_id": "10.0000/illustrative.b"
+              },
+              {
+                "label": "Cobalt-Alumina Catalyst",
+                "source_id": "10.0000/illustrative.b"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.b"
+            ],
+            "evidence_ref": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q1",
+              "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa."
+            }
+          },
+          {
+            "merge_id": "MR-005",
+            "scope": "within_source",
+            "decision": "merged",
+            "node_id": "N-0ff2313084",
+            "canonical_label": "Syngas Conversion Task",
+            "merged_labels": [
+              {
+                "label": "SCT",
+                "source_id": "10.0000/illustrative.b"
+              },
+              {
+                "label": "Syngas Conversion Task",
+                "source_id": "10.0000/illustrative.b"
+              }
+            ],
+            "merge_basis": [
+              "acronym_definition_in_text"
+            ],
+            "source_ids": [
+              "10.0000/illustrative.b"
+            ],
+            "evidence_ref": {
+              "source_id": "10.0000/illustrative.b",
+              "paragraph_id": "Q3",
+              "quote": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC)."
+            }
+          }
+        ],
+        "counts": {
+          "alignment_candidates": 1,
+          "non_merge_records": 3,
+          "conflict_records": 3
+        }
+      },
+      "evidence": [
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P5",
+          "quote": "The CAC uses the Temperature-Programmed Reduction (TPR) method.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q6",
+          "quote": "The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q1",
+          "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q2",
+          "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P3",
+          "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q4",
+          "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        }
+      ],
+      "undetermined": [],
+      "basis": "cross-paper records preserve the merge basis or the reason they must not be merged"
+    },
+    {
+      "schema": "literature-knowledge-graph/query-v1",
+      "query_id": "Q-005",
+      "kind": "undetermined",
+      "question": "Which relations cannot be determined from the material?",
+      "parameters": {
+        "target": null,
+        "source_id": null
+      },
+      "status": "answered",
+      "status_reason": "20 undetermined item(s) reported with reason and resolution hint",
+      "result": {
+        "abstentions": [
+          {
+            "abstention_id": "A-001",
+            "candidate": "uses cue 'used' in: In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "used",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P1",
+            "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-002",
+            "candidate": "Cobalt-Alumina Catalyst ~ CAC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P1",
+            "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-003",
+            "candidate": "CAC ~ conversion",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-004",
+            "candidate": "compares cue 'compared with' in: Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "compared with",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-005",
+            "candidate": "outperforms cue 'outperform' in: Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "outperform",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-006",
+            "candidate": "Iron-Based Catalyst ~ IBC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P2",
+            "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-007",
+            "candidate": "Iron-Based Catalyst ~ IBC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P3",
+            "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-008",
+            "candidate": "CAC ~ CAC is suitable for methane conversion",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P4",
+            "quote": "We conclude that the CAC is suitable for methane conversion.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-009",
+            "candidate": "The long-term stability was not reported.",
+            "reason": "not_reported_in_source",
+            "field": "reported_value",
+            "offending_value": "The long-term stability was not reported.",
+            "limit": "the material explicitly reports no value",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P4",
+            "quote": "The long-term stability was not reported.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-010",
+            "candidate": "uses cue 'based on' in: TPR is based on hydrogen consumption.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "based on",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P5",
+            "quote": "TPR is based on hydrogen consumption.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-011",
+            "candidate": "compares cue 'comparison' in: CAC and IBC appeared together in the screening list without a reported comparison.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "comparison",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P6",
+            "quote": "CAC and IBC appeared together in the screening list without a reported comparison.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-012",
+            "candidate": "CAC ~ IBC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.a",
+            "paragraph_id": "P6",
+            "quote": "CAC and IBC appeared together in the screening list without a reported comparison.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-013",
+            "candidate": "uses cue 'employ' in: This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "employ",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q1",
+            "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-014",
+            "candidate": "Cobalt-Alumina Catalyst ~ CAC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q1",
+            "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-015",
+            "candidate": "CAC sample ~ CAC",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q1",
+            "quote": "The CAC sample in this paper is a different batch.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-016",
+            "candidate": "contradicts cue 'contradict' in: The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "contradict",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q2",
+            "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-017",
+            "candidate": "CAC ~ conversion",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q2",
+            "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-018",
+            "candidate": "Cobalt-Alumina Catalyst ~ selectivity",
+            "reason": "cooccurrence_only_no_relation_cue",
+            "field": "relation",
+            "offending_value": "co-occurrence only",
+            "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q4",
+            "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-019",
+            "candidate": "uses cue 'used' in: The sample size n = 24 was used for the stability test.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "used",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q5",
+            "quote": "The sample size n = 24 was used for the stability test.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          },
+          {
+            "abstention_id": "A-020",
+            "candidate": "uses cue 'used' in: The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+            "reason": "relation_unresolved_no_endpoint",
+            "field": "subject/object",
+            "offending_value": "used",
+            "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+            "source_id": "10.0000/illustrative.b",
+            "paragraph_id": "Q6",
+            "quote": "The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+            "quote_verified": true,
+            "resolution_hint": "",
+            "origin": "auto"
+          }
+        ],
+        "count": 20,
+        "graph_abstention_total": 20
+      },
+      "evidence": [
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P3",
+          "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        },
+        {
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P4",
+          "quote": "We conclude that the CAC is suitable for methane conversion.",
+          "quote_verified": true,
+          "locator_kind": "declared_paragraph_id_not_pdf_page",
+          "attribution": null,
+          "evidence_strength": null,
+          "basis": null
+        }
+      ],
+      "undetermined": [
+        {
+          "abstention_id": "A-001",
+          "candidate": "uses cue 'used' in: In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "used",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-002",
+          "candidate": "Cobalt-Alumina Catalyst ~ CAC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P1",
+          "quote": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-003",
+          "candidate": "CAC ~ conversion",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "The CAC achieved a conversion of 78.5 % at 250 °C.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-004",
+          "candidate": "compares cue 'compared with' in: Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "compared with",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-005",
+          "candidate": "outperforms cue 'outperform' in: Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "outperform",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-006",
+          "candidate": "Iron-Based Catalyst ~ IBC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P2",
+          "quote": "Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-007",
+          "candidate": "Iron-Based Catalyst ~ IBC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P3",
+          "quote": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-008",
+          "candidate": "CAC ~ CAC is suitable for methane conversion",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P4",
+          "quote": "We conclude that the CAC is suitable for methane conversion.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-009",
+          "candidate": "The long-term stability was not reported.",
+          "reason": "not_reported_in_source",
+          "field": "reported_value",
+          "offending_value": "The long-term stability was not reported.",
+          "limit": "the material explicitly reports no value",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P4",
+          "quote": "The long-term stability was not reported.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-010",
+          "candidate": "uses cue 'based on' in: TPR is based on hydrogen consumption.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "based on",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P5",
+          "quote": "TPR is based on hydrogen consumption.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-011",
+          "candidate": "compares cue 'comparison' in: CAC and IBC appeared together in the screening list without a reported comparison.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "comparison",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P6",
+          "quote": "CAC and IBC appeared together in the screening list without a reported comparison.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-012",
+          "candidate": "CAC ~ IBC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.a",
+          "paragraph_id": "P6",
+          "quote": "CAC and IBC appeared together in the screening list without a reported comparison.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-013",
+          "candidate": "uses cue 'employ' in: This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "employ",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q1",
+          "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-014",
+          "candidate": "Cobalt-Alumina Catalyst ~ CAC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q1",
+          "quote": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-015",
+          "candidate": "CAC sample ~ CAC",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q1",
+          "quote": "The CAC sample in this paper is a different batch.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-016",
+          "candidate": "contradicts cue 'contradict' in: The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "contradict",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q2",
+          "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-017",
+          "candidate": "CAC ~ conversion",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q2",
+          "quote": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-018",
+          "candidate": "Cobalt-Alumina Catalyst ~ selectivity",
+          "reason": "cooccurrence_only_no_relation_cue",
+          "field": "relation",
+          "offending_value": "co-occurrence only",
+          "limit": "a relation needs an explicit textual relation cue; co-occurrence is not evidence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q4",
+          "quote": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-019",
+          "candidate": "uses cue 'used' in: The sample size n = 24 was used for the stability test.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "used",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q5",
+          "quote": "The sample size n = 24 was used for the stability test.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        },
+        {
+          "abstention_id": "A-020",
+          "candidate": "uses cue 'used' in: The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+          "reason": "relation_unresolved_no_endpoint",
+          "field": "subject/object",
+          "offending_value": "used",
+          "limit": "both a subject before the cue and an object after the cue must be grounded in the sentence",
+          "source_id": "10.0000/illustrative.b",
+          "paragraph_id": "Q6",
+          "quote": "The Temperature-Programmed Reduction method was used for a separate batch in this work.",
+          "quote_verified": true,
+          "resolution_hint": "",
+          "origin": "auto"
+        }
+      ],
+      "basis": "abstention records are an output with reasons, never a refusal"
+    }
+  ]
+}

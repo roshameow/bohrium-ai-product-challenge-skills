@@ -1,7 +1,7 @@
 # Literature Knowledge Graph — result summary
 
 - case_id: `ILLUSTRATIVE-KG-EX01`
-- status: **answered** — 11 node(s) and 6 edge(s) built from 12 paragraph(s) in 2 source(s); 5/5 queries answered; 18 abstention record(s) preserved
+- status: **answered** — 13 node(s) and 7 edge(s) built from 12 paragraph(s) in 2 source(s); 5/5 queries answered; 20 abstention record(s) preserved
 - skill: literature-knowledge-graph 1.0.0
 - schema: literature-knowledge-graph/graph-v1
 
@@ -11,19 +11,19 @@
 |-|-|
 | sources_read | 2 |
 | paragraphs_read | 12 |
-| entity_candidates | 14 |
-| nodes | 11 |
-| edges | 6 |
-| direct_edges | 4 |
+| entity_candidates | 16 |
+| nodes | 13 |
+| edges | 7 |
+| direct_edges | 5 |
 | cited_or_indirect_edges | 2 |
-| abstentions | 18 |
+| abstentions | 20 |
 | merge_records | 5 |
 | alignment_candidates | 1 |
 | non_merge_records | 3 |
 | conflict_records | 3 |
 | condition_split_records | 0 |
-| evidence_refs | 20 |
-| evidence_items_verified | 20 |
+| evidence_refs | 23 |
+| evidence_items_verified | 23 |
 
 ## Sources
 
@@ -34,8 +34,8 @@
 
 ## Nodes / edges by relation type
 
-- node types: Conclusion=1, Material=3, Method=2, Metric=4, Task=1
-- relation types: reports_metric=4, uses=2
+- node types: Conclusion=1, Material=4, Method=2, Metric=4, Researcher=1, Task=1
+- relation types: reports_metric=4, uses=2, evaluates_on=1
 
 ## Executed queries
 
@@ -62,7 +62,7 @@
 
 ## Undetermined items (abstentions with reasons)
 
-- by reason: cooccurrence_only_no_relation_cue=9, relation_unresolved_no_endpoint=8, not_reported_in_source=1
+- by reason: cooccurrence_only_no_relation_cue=10, relation_unresolved_no_endpoint=9, not_reported_in_source=1
   - A-001: relation_unresolved_no_endpoint — uses cue 'used' in: In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa.
   - A-002: cooccurrence_only_no_relation_cue — Cobalt-Alumina Catalyst ~ CAC
   - A-003: cooccurrence_only_no_relation_cue — CAC ~ conversion
@@ -75,8 +75,8 @@
 ## Evidence and boundaries
 
 - locator kind: organiser paragraph IDs from the supplied material (JATS <p id> or declared paragraph_id); NO PDF page numbers exist in this package
-- verified evidence items: 20 / 20
-- quote verification modes: {"auto_exact_sentence_substring": 20}
+- verified evidence items: 23 / 23
+- quote verification modes: {"auto_exact_sentence_substring": 23}
 
 ## Limitations
 

@@ -835,10 +835,17 @@ def discover_input(input_dir, policy, case_path=None, claims_path=None):
                 "source_id": file_sid, "doi": top_doi, "title": top_title, "file": rel,
                 "mapping_basis": sid_basis,
             }.items() if v is not None})
-    # XML materials
+    # XML materials. The platform rejects `.xml` as a Skill resource, so a JATS/XML
+    # document may also arrive as `.txt`; the content decides, not only the suffix.
+    xml_consumed = set()
     for p in files:
         rel = p.relative_to(inp).as_posix()
-        if p.suffix.lower() in (".xml", ".jats"):
+        looks_xml = False
+        if p.suffix.lower() == ".txt":
+            head = (texts.get(rel) or "").lstrip()[:400]
+            looks_xml = head.startswith(("<?xml", "<article", "<TEI", "<jats", "<root"))
+        if p.suffix.lower() in (".xml", ".jats") or looks_xml:
+            xml_consumed.add(rel)
             sub, meta = _parse_jats_xml(p, rel, manifest_sources, fallback_idx)
             if sub:
                 fallback_idx += 1
@@ -853,7 +860,7 @@ def discover_input(input_dir, policy, case_path=None, claims_path=None):
         name = Path(rel).name.casefold()
         if rel == case_rel or rel == inv["manifest_file"] or name in ("task.md", "readme.md"):
             continue
-        if Path(rel).suffix.lower() not in (".txt", ".md"):
+        if Path(rel).suffix.lower() not in (".txt", ".md") or rel in xml_consumed:
             continue
         if name.endswith("claims.json") or "claim" in name:
             continue

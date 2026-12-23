@@ -32,8 +32,8 @@
     "resource_step_limit_s": 10.0,
     "resource_rss_limit_mib": 512.0,
     "example_paragraphs_baseline": 12,
-    "example_entities_baseline": 11,
-    "example_edges_baseline": 6,
+    "example_entities_baseline": 13,
+    "example_edges_baseline": 7,
     "example_queries_baseline": 5,
     "example_notes": "measured from examples/example-case/EX01 (synthetic illustrative fixture)"
   },
@@ -86,7 +86,12 @@
         "tested with",
         "applied to",
         "trained on",
-        "benchmarked on"
+        "benchmarked on",
+        "evaluate",
+        "evaluates",
+        "evaluated",
+        "assessed on",
+        "assess"
       ]
     },
     "reports_metric": {
@@ -130,7 +135,11 @@
         "compares with",
         "versus",
         " vs ",
-        "vs."
+        "vs.",
+        "compare",
+        "compared",
+        "compares",
+        "comparison"
       ]
     },
     "outperforms": {
@@ -268,6 +277,19 @@
     "reviewed in",
     "according to",
     "cited by",
+    "previous studies",
+    "prior studies",
+    "earlier studies",
+    "other studies",
+    "has been reported",
+    "have been reported",
+    "it was reported",
+    "it has been shown",
+    "is well known",
+    "widely reported",
+    "a review",
+    "meta-analysis",
+    "a survey",
     "已有研究",
     "此前报道"
   ],
@@ -343,6 +365,37 @@
     "appendix",
     "data",
     "code"
+  ],
+  "researcher_patterns": [
+    {
+      "type": "Researcher",
+      "regex": "\\b[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?\\s+et\\s+al\\.?",
+      "basis": "in_text_citation"
+    },
+    {
+      "type": "Researcher",
+      "regex": "\\b[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?(?=\\s+and\\s+[A-Z][a-z]+)",
+      "basis": "in_text_citation"
+    },
+    {
+      "type": "Researcher",
+      "regex": "\\b[A-Z][a-z]+(?:[-'][A-Z][a-z]+)?(?=\\s*\\((?:19|20)\\d{2}\\))",
+      "basis": "in_text_citation"
+    }
+  ],
+  "proper_name_head_allow": {
+    "enabled": true,
+    "first_token_regex": "^[A-Z][A-Za-z0-9\\-]*$",
+    "note": "a two-word proper-name + generic head noun (e.g. 'Alpha Model', 'Beta Task') names a scientific object; a bare generic head ('the model') does not"
+  },
+  "author_subject_prefixes": [
+    "we ",
+    "in this study",
+    "in this work",
+    "this study",
+    "this work",
+    "our ",
+    "here we"
   ],
   "entity_cue_patterns": [
     {
@@ -665,8 +718,8 @@
       "examples/example-case/EX01/input/material.json",
       "examples/example-case/EX01/input/primary-material.json",
       "examples/example-case/EX01/input/secondary-material.json",
-      "examples/example-case/EX01/input/primary-publisher.xml",
-      "examples/example-case/EX01/input/secondary-publisher.xml",
+      "examples/example-case/EX01/input/primary-publisher.txt",
+      "examples/example-case/EX01/input/secondary-publisher.txt",
       "examples/example-case/EX01/input/task.md",
       "examples/example-case/EX01/expected/result.json",
       "examples/example-case/EX01/expected/summary.md",

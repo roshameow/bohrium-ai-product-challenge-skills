@@ -8,7 +8,7 @@ reproducible from the commands shown; no official score is claimed.
 
 | gate | command | result |
 |-|-|-|
-| package audit + MANIFEST | `python3 tests/validate_package.py --json` | **PASS** 48 files, largest 229734 B, MANIFEST 47 entries (exact total bytes in receipt `evidence/validate_package.json`) |
+| package audit + MANIFEST | `python3 tests/validate_package.py --json` | **PASS** 50 files, largest 234975 B, MANIFEST 49 entries (exact total bytes in receipt `evidence/validate_package.json`) |
 | fast install precheck (<1 s) | `python3 scripts/precheck.py --json` | **PASS** 22/22 checks, ~0.1 s (budget 1000 ms) |
 | deterministic self-test | `python3 scripts/self_test.py --json` | **PASS 108/108** (~0.2 s) |
 | scenario suite | `python3 tests/run_tests.py --json` | **PASS 30/30** (7 scenarios) |
