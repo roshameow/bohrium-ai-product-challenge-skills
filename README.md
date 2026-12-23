@@ -94,3 +94,5 @@ The same package format, one directory per work:
 | Figure text repair (bilingual) | [`challenge-f2630d48`](https://play.bohrium.com/challenge/challenge-f2630d48/guide) | [`skills/figure-text-repair-bilingual`](skills/figure-text-repair-bilingual) |
 | Relation arrow reflow guard | [`challenge-1233bebf`](https://play.bohrium.com/challenge/challenge-1233bebf/guide) | [`skills/relation-arrow-reflow-guard`](skills/relation-arrow-reflow-guard) |
 | Paper equation audit | [`challenge-7c37626c`](https://play.bohrium.com/challenge/challenge-7c37626c/guide) | [`skills/paper-equation-audit`](skills/paper-equation-audit) |
+| Literature knowledge graph builder | [`product-arena-10-760d1a0b`](https://play.bohrium.com/challenge/product-arena-10-760d1a0b/guide) | [`skills/literature-knowledge-graph-builder`](skills/literature-knowledge-graph-builder) |
+| Scientific PDF structure reader | [`product-arena-08-3027d350`](https://play.bohrium.com/challenge/product-arena-08-3027d350/guide) | [`skills/scientific-pdf-structure-reader`](skills/scientific-pdf-structure-reader) |
