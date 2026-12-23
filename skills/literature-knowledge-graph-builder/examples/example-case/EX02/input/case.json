@@ -1,0 +1,58 @@
+{
+  "case_id": "ILLUSTRATIVE-KG-EX02",
+  "task": "Incremental update: add one new synthetic paper to the existing graph.",
+  "output_contract": {
+    "required": [
+      "case_id",
+      "status",
+      "summary",
+      "nodes",
+      "edges",
+      "queries",
+      "evidence",
+      "uncertainty",
+      "abstentions",
+      "alignments",
+      "conflicts",
+      "change_records"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "nodes": {
+        "type": "array"
+      },
+      "edges": {
+        "type": "array"
+      },
+      "queries": {
+        "type": "array"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainty": {
+        "type": "array"
+      },
+      "abstentions": {
+        "type": "array"
+      },
+      "alignments": {
+        "type": "array"
+      },
+      "conflicts": {
+        "type": "array"
+      },
+      "change_records": {
+        "type": "array"
+      }
+    }
+  }
+}

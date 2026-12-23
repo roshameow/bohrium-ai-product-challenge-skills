@@ -1,0 +1,33 @@
+{
+  "source_id": "10.0000/illustrative.a",
+  "doi": "10.0000/illustrative.a",
+  "title": "ILLUSTRATIVE Paper A (synthetic test fixture, not a real publication)",
+  "license": "CC0-1.0-illustrative-synthetic",
+  "note": "synthetic test fixture; not a real publication",
+  "paragraphs": [
+    {
+      "paragraph_id": "P1",
+      "text": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa. The catalyst sample was prepared by impregnation."
+    },
+    {
+      "paragraph_id": "P2",
+      "text": "The CAC achieved a conversion of 78.5 % at 250 °C. Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity."
+    },
+    {
+      "paragraph_id": "P3",
+      "text": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C."
+    },
+    {
+      "paragraph_id": "P4",
+      "text": "We conclude that the CAC is suitable for methane conversion. The long-term stability was not reported."
+    },
+    {
+      "paragraph_id": "P5",
+      "text": "The CAC uses the Temperature-Programmed Reduction (TPR) method. TPR is based on hydrogen consumption."
+    },
+    {
+      "paragraph_id": "P6",
+      "text": "CAC and IBC appeared together in the screening list without a reported comparison."
+    }
+  ]
+}

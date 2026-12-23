@@ -1,0 +1,21 @@
+{
+  "source_id": "10.0000/illustrative.c",
+  "doi": "10.0000/illustrative.c",
+  "title": "ILLUSTRATIVE Paper C (synthetic incremental fixture, not a real publication)",
+  "license": "CC0-1.0-illustrative-synthetic",
+  "note": "synthetic test fixture; not a real publication",
+  "paragraphs": [
+    {
+      "paragraph_id": "R1",
+      "text": "In this work we used the Cobalt-Alumina Catalyst (CAC) at 275 °C and 1.5 MPa for methane conversion."
+    },
+    {
+      "paragraph_id": "R2",
+      "text": "The CAC achieved a selectivity of 88.0 % at 275 °C in this work."
+    },
+    {
+      "paragraph_id": "R3",
+      "text": "We conclude that the CAC is a candidate catalyst for methane conversion, while the stability was not measured."
+    }
+  ]
+}

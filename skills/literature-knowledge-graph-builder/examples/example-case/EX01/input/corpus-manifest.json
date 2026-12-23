@@ -1,0 +1,28 @@
+{
+  "corpus": "illustrative-synthetic-fixture",
+  "note": "synthetic test fixture; DOIs are placeholders (10.0000/...) used only for tests",
+  "sources": [
+    {
+      "source_id": "10.0000/illustrative.a",
+      "doi": "10.0000/illustrative.a",
+      "title": "ILLUSTRATIVE Paper A (synthetic test fixture, not a real publication)",
+      "authors": [
+        "Example Author A"
+      ],
+      "license": "CC0-1.0-illustrative-synthetic",
+      "file": "primary-material.json",
+      "sha256": "aaa0"
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "doi": "10.0000/illustrative.b",
+      "title": "ILLUSTRATIVE Paper B (synthetic test fixture, not a real publication)",
+      "authors": [
+        "Example Author B"
+      ],
+      "license": "CC0-1.0-illustrative-synthetic",
+      "file": "secondary-material.json",
+      "sha256": "bbb0"
+    }
+  ]
+}

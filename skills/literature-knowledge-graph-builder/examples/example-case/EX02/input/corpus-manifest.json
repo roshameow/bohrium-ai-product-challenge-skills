@@ -1,0 +1,17 @@
+{
+  "corpus": "illustrative-synthetic-fixture",
+  "note": "synthetic test fixture; DOIs are placeholders (10.0000/...) used only for tests",
+  "sources": [
+    {
+      "source_id": "10.0000/illustrative.c",
+      "doi": "10.0000/illustrative.c",
+      "title": "ILLUSTRATIVE Paper C (synthetic incremental fixture, not a real publication)",
+      "authors": [
+        "Example Author C"
+      ],
+      "license": "CC0-1.0-illustrative-synthetic",
+      "file": "primary-material.json",
+      "sha256": "ccc0"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "source_id": "10.0000/illustrative.b",
+  "doi": "10.0000/illustrative.b",
+  "title": "ILLUSTRATIVE Paper B (synthetic test fixture, not a real publication)",
+  "license": "CC0-1.0-illustrative-synthetic",
+  "note": "synthetic test fixture; not a real publication",
+  "paragraphs": [
+    {
+      "paragraph_id": "Q1",
+      "text": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa. The CAC sample in this paper is a different batch."
+    },
+    {
+      "paragraph_id": "Q2",
+      "text": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability."
+    },
+    {
+      "paragraph_id": "Q3",
+      "text": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC)."
+    },
+    {
+      "paragraph_id": "Q4",
+      "text": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C."
+    },
+    {
+      "paragraph_id": "Q5",
+      "text": "The sample size n = 24 was used for the stability test."
+    },
+    {
+      "paragraph_id": "Q6",
+      "text": "The Temperature-Programmed Reduction method was used for a separate batch in this work."
+    }
+  ]
+}

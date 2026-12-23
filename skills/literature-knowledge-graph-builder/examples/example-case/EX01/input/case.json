@@ -1,0 +1,58 @@
+{
+  "case_id": "ILLUSTRATIVE-KG-EX01",
+  "task": "Build an evidence-bound literature knowledge graph across the supplied synthetic papers.",
+  "output_contract": {
+    "required": [
+      "case_id",
+      "status",
+      "summary",
+      "nodes",
+      "edges",
+      "queries",
+      "evidence",
+      "uncertainty",
+      "abstentions",
+      "alignments",
+      "conflicts",
+      "change_records"
+    ],
+    "properties": {
+      "case_id": {
+        "type": "string"
+      },
+      "status": {
+        "type": "string"
+      },
+      "summary": {
+        "type": "string"
+      },
+      "nodes": {
+        "type": "array"
+      },
+      "edges": {
+        "type": "array"
+      },
+      "queries": {
+        "type": "array"
+      },
+      "evidence": {
+        "type": "object"
+      },
+      "uncertainty": {
+        "type": "array"
+      },
+      "abstentions": {
+        "type": "array"
+      },
+      "alignments": {
+        "type": "array"
+      },
+      "conflicts": {
+        "type": "array"
+      },
+      "change_records": {
+        "type": "array"
+      }
+    }
+  }
+}

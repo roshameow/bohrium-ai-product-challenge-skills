@@ -1,0 +1,79 @@
+{
+  "schema": "literature-knowledge-graph/ab-illustrative-v1",
+  "advisory": true,
+  "illustrative": true,
+  "label": "illustrative_scripted_ab_not_model_run",
+  "notice_zh": "示意对比：由确定性脚本从同一输入构造两臂并实测，不是任何大模型的真实运行，也不是官方分数。",
+  "disclaimer": "This is a deterministic scripted comparison on the same synthetic input, not a run of any language model and not an official score.",
+  "input_case_id": "ILLUSTRATIVE-KG-EX01",
+  "paragraphs": 12,
+  "sources": 2,
+  "weights": {
+    "evidence_binding": 0.25,
+    "alias_dedup": 0.2,
+    "relation_direction_conditions": 0.2,
+    "abstention_honesty": 0.15,
+    "query_answerability": 0.2
+  },
+  "arm_a": {
+    "name": "base_agent_style_naive_scripted_proxy",
+    "artifact_counts": {
+      "nodes": 12,
+      "edges": 42,
+      "queries": 1,
+      "abstentions": 0
+    },
+    "scores": {
+      "evidence_binding": 0.0,
+      "alias_dedup": 0.2,
+      "relation_direction_conditions": 0.0,
+      "abstention_honesty": 0.0,
+      "query_answerability": 0.0
+    },
+    "raw": {
+      "items": 54,
+      "bound_items": 0,
+      "duplicate_nodes": 0,
+      "improper_cross_merges": 4,
+      "edges": 42,
+      "valid_edges": 0,
+      "honest_records": 0,
+      "violations": 100,
+      "queries": 1,
+      "answerable_queries": 0
+    },
+    "total_out_of_100": 4.0
+  },
+  "arm_b": {
+    "name": "shipped_skill_pipeline",
+    "artifact_case_id": "ILLUSTRATIVE-KG-EX01",
+    "artifact_counts": {
+      "nodes": 11,
+      "edges": 6,
+      "queries": 5,
+      "abstentions": 18
+    },
+    "pipeline_status": "answered",
+    "scores": {
+      "evidence_binding": 1.0,
+      "alias_dedup": 1.0,
+      "relation_direction_conditions": 1.0,
+      "abstention_honesty": 1.0,
+      "query_answerability": 1.0
+    },
+    "raw": {
+      "items": 17,
+      "bound_items": 17,
+      "duplicate_nodes": 0,
+      "improper_cross_merges": 0,
+      "edges": 6,
+      "valid_edges": 6,
+      "honest_records": 30,
+      "violations": 0,
+      "queries": 5,
+      "answerable_queries": 5
+    },
+    "total_out_of_100": 100.0
+  },
+  "delta_total": 96.0
+}

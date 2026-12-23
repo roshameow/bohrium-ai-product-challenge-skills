@@ -1,0 +1,914 @@
+{
+  "skill_name": "literature-knowledge-graph",
+  "skill_version": "1.0.0",
+  "result_schema": "literature-knowledge-graph/result-v1",
+  "graph_schema": "literature-knowledge-graph/graph-v1",
+  "inventory_schema": "literature-knowledge-graph/inventory-v1",
+  "limits": {
+    "max_package_files": 50,
+    "max_package_bytes": 2000000,
+    "max_file_bytes": 500000,
+    "max_input_files": 200,
+    "max_paragraphs": 5000,
+    "max_claims": 5000,
+    "min_quote_chars": 4,
+    "max_quote_chars": 800,
+    "min_fragment_chars": 3,
+    "max_evidence_per_edge": 8,
+    "max_evidence_per_node": 8,
+    "max_abstentions_per_source": 40,
+    "max_cooccurrence_records_per_source": 10,
+    "max_queries": 12,
+    "min_queries_required": 3,
+    "max_results_per_query": 20,
+    "max_edges_per_query": 20,
+    "max_top_nodes": 3,
+    "max_sentence_chars": 600,
+    "max_alignment_records": 200,
+    "max_values_per_condition": 6,
+    "precheck_budget_ms": 1000,
+    "resource_scale": 3.0,
+    "resource_wall_limit_s": 60.0,
+    "resource_step_limit_s": 10.0,
+    "resource_rss_limit_mib": 512.0,
+    "example_paragraphs_baseline": 12,
+    "example_entities_baseline": 11,
+    "example_edges_baseline": 6,
+    "example_queries_baseline": 5,
+    "example_notes": "measured from examples/example-case/EX01 (synthetic illustrative fixture)"
+  },
+  "statuses": [
+    "answered",
+    "partial",
+    "insufficient_evidence",
+    "unable_to_judge"
+  ],
+  "entity_types": [
+    "Researcher",
+    "Material",
+    "Method",
+    "Task",
+    "Metric",
+    "Conclusion",
+    "Dataset",
+    "Condition",
+    "Entity"
+  ],
+  "relation_types": {
+    "uses": {
+      "label_zh": "使用",
+      "direct_required": true,
+      "cues": [
+        "using",
+        "used",
+        "uses",
+        "employ",
+        "employs",
+        "employed",
+        "adopt",
+        "adopts",
+        "adopted",
+        "based on",
+        "rely on",
+        "relies on",
+        "utilize",
+        "utilizes",
+        "utilized"
+      ]
+    },
+    "evaluates_on": {
+      "label_zh": "在…上评估",
+      "direct_required": true,
+      "cues": [
+        "evaluated on",
+        "evaluates on",
+        "tested on",
+        "tested with",
+        "applied to",
+        "trained on",
+        "benchmarked on"
+      ]
+    },
+    "reports_metric": {
+      "label_zh": "报告指标",
+      "direct_required": true,
+      "cues": [
+        "achieves",
+        "achieved",
+        "reaches",
+        "reached",
+        "reports",
+        "reported",
+        "obtains",
+        "obtained",
+        "yields",
+        "yielded",
+        "accuracy",
+        "precision",
+        "recall",
+        "f1",
+        "auc",
+        "rmse",
+        "mae",
+        "bleu",
+        "rouge",
+        "latency",
+        "throughput",
+        "yield",
+        "conversion",
+        "selectivity",
+        "sensitivity",
+        "specificity"
+      ]
+    },
+    "compares": {
+      "label_zh": "比较",
+      "direct_required": true,
+      "cues": [
+        "compared with",
+        "compared to",
+        "compares with",
+        "versus",
+        " vs ",
+        "vs."
+      ]
+    },
+    "outperforms": {
+      "label_zh": "优于",
+      "direct_required": true,
+      "cues": [
+        "outperform",
+        "outperforms",
+        "outperformed",
+        "better than",
+        "superior to",
+        "higher than",
+        "exceeds",
+        "exceeded",
+        "优于",
+        "高于",
+        "超过"
+      ]
+    },
+    "supports": {
+      "label_zh": "支持",
+      "direct_required": true,
+      "cues": [
+        "support",
+        "supports",
+        "supported",
+        "confirm",
+        "confirms",
+        "confirmed",
+        "consistent with",
+        "corroborate",
+        "corroborates",
+        "支持",
+        "证实"
+      ]
+    },
+    "contradicts": {
+      "label_zh": "矛盾",
+      "direct_required": true,
+      "cues": [
+        "contradict",
+        "contradicts",
+        "contradicted",
+        "inconsistent with",
+        "conflicts with",
+        "conflict with",
+        "contrary to",
+        "unlike",
+        "矛盾",
+        "不一致"
+      ]
+    },
+    "defines": {
+      "label_zh": "定义",
+      "direct_required": true,
+      "cues": [
+        "is defined as",
+        "refers to",
+        "stands for",
+        "denotes",
+        "is short for"
+      ]
+    },
+    "part_of": {
+      "label_zh": "属于",
+      "direct_required": true,
+      "cues": [
+        "part of",
+        "component of",
+        "belongs to",
+        "subset of",
+        "member of"
+      ]
+    }
+  },
+  "relation_synonyms": {
+    "use": "uses",
+    "used": "uses",
+    "使用": "uses",
+    "evaluate_on": "evaluates_on",
+    "reports": "reports_metric",
+    "report_metric": "reports_metric",
+    "report": "reports_metric",
+    "compare": "compares",
+    "comparison": "compares",
+    "比较": "compares",
+    "outperform": "outperforms",
+    "better_than": "outperforms",
+    "优于": "outperforms",
+    "support": "supports",
+    "支持": "supports",
+    "contradict": "contradicts",
+    "矛盾": "contradicts",
+    "define": "defines",
+    "定义": "defines",
+    "part-of": "part_of"
+  },
+  "attribution_values": [
+    "author_claim",
+    "cited_other",
+    "unknown"
+  ],
+  "evidence_strength_values": [
+    "direct",
+    "indirect",
+    "cooccurrence",
+    "missing"
+  ],
+  "alignment_decisions": [
+    "candidate_same_concept",
+    "candidate_merge",
+    "merge",
+    "not_merged",
+    "distinct_conflict"
+  ],
+  "merge_policies": {
+    "cross_paper_default": "candidate_only",
+    "cross_paper_merge_min_basis": "two_sided_verified_quote",
+    "never_merge_on_condition_diff": true,
+    "never_merge_on_type_mismatch": true,
+    "same_paper_auto_merge_basis": [
+      "normalization",
+      "acronym_definition_in_text",
+      "verified_alias_claim"
+    ]
+  },
+  "cited_other_cues": [
+    "et al",
+    "reported by",
+    "previously reported",
+    "prior work",
+    "earlier study",
+    "was reported",
+    "were reported",
+    "reviewed in",
+    "according to",
+    "cited by",
+    "已有研究",
+    "此前报道"
+  ],
+  "author_claim_cues": [
+    " we ",
+    "we ",
+    "our ",
+    "this study",
+    "this work",
+    "here we",
+    "in this paper",
+    "we report",
+    "we show",
+    "we find",
+    "结果显示",
+    "本研究发现"
+  ],
+  "condition_patterns": [
+    {
+      "name": "temperature",
+      "regex": "(?:at|of|under|held at|heated to|incubated at)\\s*-?[0-9]+(?:\\.[0-9]+)?\\s*(?:°C|℃|K)\\b",
+      "basis": "sentence_condition_phrase"
+    },
+    {
+      "name": "concentration",
+      "regex": "(?:at|of|with|in)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:M|mM|µM|uM|nM|mg/L|g/L|wt%|mol%|ppm)\\b",
+      "basis": "sentence_condition_phrase"
+    },
+    {
+      "name": "ph",
+      "regex": "\\bpH\\s*[0-9]+(?:\\.[0-9]+)?\\b",
+      "basis": "sentence_condition_phrase"
+    },
+    {
+      "name": "pressure",
+      "regex": "(?:at|under|of)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:atm|bar|MPa|kPa|Pa)\\b",
+      "basis": "sentence_condition_phrase"
+    },
+    {
+      "name": "sample_size",
+      "regex": "\\bn\\s*=\\s*[0-9]+\\b",
+      "basis": "sentence_condition_phrase"
+    },
+    {
+      "name": "time",
+      "regex": "(?:for|after|over|within)\\s*[0-9]+(?:\\.[0-9]+)?\\s*(?:s|min|h|hr|hours|days|weeks|ms)\\b",
+      "basis": "sentence_condition_phrase"
+    }
+  ],
+  "acronym_pattern": "([A-Z][A-Za-z0-9\\-]*(?:\\s+[A-Za-z0-9\\-]+){0,7})\\s*\\(([A-Z][A-Za-z0-9\\-]{1,10})\\)",
+  "acronym_stopwords": [
+    "we",
+    "this",
+    "the",
+    "a",
+    "an",
+    "in",
+    "of",
+    "and",
+    "or",
+    "for",
+    "with",
+    "from",
+    "figure",
+    "fig",
+    "table",
+    "eq",
+    "equation",
+    "section",
+    "ref",
+    "references",
+    "supplementary",
+    "appendix",
+    "data",
+    "code"
+  ],
+  "entity_cue_patterns": [
+    {
+      "type": "Method",
+      "regex": "\\b([A-Z][A-Za-z0-9\\-]*(?:\\s+[A-Za-z0-9\\-]+){0,4}\\s+(?:method|approach|model|framework|algorithm|pipeline|protocol|assay|technique|assay))\\b",
+      "basis": "noun_cue"
+    },
+    {
+      "type": "Dataset",
+      "regex": "\\b([A-Z][A-Za-z0-9\\-]*(?:\\s+[A-Za-z0-9\\-]+){0,4}\\s+(?:dataset|benchmark|corpus|database))\\b",
+      "basis": "noun_cue"
+    },
+    {
+      "type": "Material",
+      "regex": "\\b([A-Z][A-Za-z0-9\\-]*(?:\\s+[A-Za-z0-9\\-]+){0,4}\\s+(?:material|sample|catalyst|polymer|alloy|compound|substrate|electrode|membrane))\\b",
+      "basis": "noun_cue"
+    },
+    {
+      "type": "Task",
+      "regex": "\\b([A-Z][A-Za-z0-9\\-]*(?:\\s+[A-Za-z0-9\\-]+){0,4}\\s+(?:task|classification|detection|prediction|generation|segmentation|retrieval|summarization|translation))\\b",
+      "basis": "noun_cue"
+    }
+  ],
+  "metric_names": [
+    "accuracy",
+    "precision",
+    "recall",
+    "f1",
+    "f1-score",
+    "auc",
+    "roc-auc",
+    "rmse",
+    "mae",
+    "mse",
+    "bleu",
+    "rouge",
+    "latency",
+    "throughput",
+    "yield",
+    "conversion",
+    "selectivity",
+    "sensitivity",
+    "specificity",
+    "correlation",
+    "error rate",
+    "memory",
+    "runtime"
+  ],
+  "metric_value_pattern": "\\b([A-Za-z][A-Za-z0-9\\- ]{0,24}?)\\s*(?:of|=|:|was|is|reached|achieved|attains|reports?|obtained|yields?)?\\s*([0-9]+(?:\\.[0-9]+)?)\\s*(%|‰|mg/L|g/L|mol%|wt%|°C|℃|ms|s|min|h|MB|GB|fold|×|x)?",
+  "conclusion_cues": [
+    "we conclude",
+    "results show",
+    "results suggest",
+    "findings show",
+    "findings suggest",
+    "demonstrate that",
+    "demonstrates that",
+    "indicate that",
+    "indicates that",
+    "we find that",
+    "suggest that",
+    "suggests that",
+    "show that",
+    "shows that",
+    "结论",
+    "表明",
+    "说明"
+  ],
+  "cooccurrence_only_reason": "cooccurrence_only_no_relation_cue",
+  "not_reported_cues": [
+    "not reported",
+    "was not reported",
+    "were not reported",
+    "not measured",
+    "was not measured",
+    "were not measured",
+    "not available",
+    "unknown",
+    "not determined",
+    "未报告",
+    "未测量",
+    "未知"
+  ],
+  "contradiction_cues": [
+    "however",
+    "in contrast",
+    "on the contrary",
+    "whereas",
+    "while",
+    "contradict",
+    "inconsistent",
+    "conflict",
+    "unlike",
+    "相反",
+    "矛盾"
+  ],
+  "stop_label_words": [
+    "the",
+    "a",
+    "an",
+    "this",
+    "that",
+    "these",
+    "those",
+    "we",
+    "our",
+    "their",
+    "its",
+    "figure",
+    "fig",
+    "table",
+    "eq",
+    "equation",
+    "section",
+    "results",
+    "result",
+    "study",
+    "paper",
+    "data",
+    "method",
+    "methods",
+    "using",
+    "used",
+    "based",
+    "with",
+    "from",
+    "and",
+    "or"
+  ],
+  "generic_terms": [
+    "method",
+    "methods",
+    "model",
+    "models",
+    "approach",
+    "framework",
+    "algorithm",
+    "dataset",
+    "datasets",
+    "benchmark",
+    "corpus",
+    "material",
+    "materials",
+    "sample",
+    "samples",
+    "task",
+    "tasks",
+    "metric",
+    "metrics",
+    "baseline",
+    "baselines",
+    "accuracy",
+    "precision",
+    "recall",
+    "f1",
+    "auc",
+    "rmse",
+    "mae",
+    "methodology",
+    "experiment"
+  ],
+  "contract_field_map": {
+    "case_id": "case_id",
+    "status": "status",
+    "status_reason": "status_reason",
+    "summary": "summary",
+    "graph": "graph",
+    "nodes": "nodes",
+    "entities": "nodes",
+    "edges": "edges",
+    "relations": "edges",
+    "queries": "queries",
+    "evidence": "evidence",
+    "sources": "evidence.sources",
+    "uncertainty": "uncertainty",
+    "abstentions": "abstentions",
+    "alignments": "alignments",
+    "conflicts": "conflicts",
+    "change_records": "change_records",
+    "changes": "change_records",
+    "limitations": "limitations",
+    "decisions": "decisions",
+    "measured": "measured",
+    "artifacts": "artifacts",
+    "result": "summary",
+    "answer": "summary",
+    "text": "summary_markdown",
+    "markdown": "summary_markdown",
+    "reading_result": "summary",
+    "knowledge_structure": "graph"
+  },
+  "contract_keyword_fallbacks": [
+    [
+      "node",
+      "nodes"
+    ],
+    [
+      "entit",
+      "nodes"
+    ],
+    [
+      "edge",
+      "edges"
+    ],
+    [
+      "relation",
+      "edges"
+    ],
+    [
+      "quer",
+      "queries"
+    ],
+    [
+      "evid",
+      "evidence"
+    ],
+    [
+      "source",
+      "evidence.sources"
+    ],
+    [
+      "uncertain",
+      "uncertainty"
+    ],
+    [
+      "abstain",
+      "abstentions"
+    ],
+    [
+      "align",
+      "alignments"
+    ],
+    [
+      "merge",
+      "alignments"
+    ],
+    [
+      "conflict",
+      "conflicts"
+    ],
+    [
+      "change",
+      "change_records"
+    ],
+    [
+      "status",
+      "status"
+    ],
+    [
+      "graph",
+      "graph"
+    ],
+    [
+      "summary",
+      "summary"
+    ],
+    [
+      "answer",
+      "summary"
+    ],
+    [
+      "result",
+      "summary"
+    ],
+    [
+      "text",
+      "summary_markdown"
+    ]
+  ],
+  "ab_rubric": {
+    "weights": {
+      "evidence_binding": 0.25,
+      "alias_dedup": 0.2,
+      "relation_direction_conditions": 0.2,
+      "abstention_honesty": 0.15,
+      "query_answerability": 0.2
+    },
+    "label": "illustrative_scripted_ab_not_model_run",
+    "notice_zh": "示意对比：由确定性脚本从同一输入构造两臂并实测，不是任何大模型的真实运行，也不是官方分数。",
+    "arms": {
+      "base": "base_agent_style_naive_scripted_proxy",
+      "candidate": "shipped_skill_pipeline"
+    }
+  },
+  "precheck": {
+    "required_files": [
+      "SKILL.md",
+      "README.md",
+      "SUBMISSION.md",
+      "METHOD.md",
+      "OUTPUT_CONTRACT.md",
+      "VALIDATION.md",
+      "ALIGNMENT.md",
+      "GITHUB_URL.txt",
+      "MANIFEST.txt",
+      "resources/kg-policy.json",
+      "resources/protocol.md",
+      "resources/entity-relation-schema.md",
+      "resources/failure-policy.md",
+      "resources/query-templates.md",
+      "scripts/kgcore.py",
+      "scripts/kg_extract.py",
+      "scripts/kg_build.py",
+      "scripts/kg_query.py",
+      "scripts/kg_pipeline.py",
+      "scripts/result_check.py",
+      "scripts/precheck.py",
+      "scripts/self_test.py",
+      "scripts/resource_guard.py",
+      "scripts/ab_harness.py",
+      "tests/run_tests.py",
+      "tests/case_shape_matrix.py",
+      "tests/validate_package.py",
+      "tests/gap_matrix.py",
+      "tests/fixtures.py",
+      "examples/README.md",
+      "examples/minimal-example.md",
+      "examples/example-case/EX01/input/case.json",
+      "examples/example-case/EX01/input/corpus-manifest.json",
+      "examples/example-case/EX01/input/material.json",
+      "examples/example-case/EX01/input/primary-material.json",
+      "examples/example-case/EX01/input/secondary-material.json",
+      "examples/example-case/EX01/input/primary-publisher.xml",
+      "examples/example-case/EX01/input/secondary-publisher.xml",
+      "examples/example-case/EX01/input/task.md",
+      "examples/example-case/EX01/expected/result.json",
+      "examples/example-case/EX01/expected/summary.md",
+      "examples/example-case/EX02/input/case.json",
+      "examples/example-case/EX02/input/corpus-manifest.json",
+      "examples/example-case/EX02/input/primary-material.json",
+      "examples/example-case/EX02/input/task.md",
+      "examples/example-case/EX02/expected/result.json",
+      "examples/example-case/EX02/expected/summary.md",
+      "examples/illustrative/ab.json"
+    ]
+  },
+  "resource_guard": {
+    "scale": 3.0,
+    "synthetic_paragraphs_per_source": 4,
+    "synthetic_claims_per_source": 4,
+    "wall_limit_s": 60.0,
+    "step_limit_s": 10.0,
+    "rss_limit_mib": 512.0
+  },
+  "label_cleanup": {
+    "lead_phrases": [
+      "in this study, we used",
+      "in this study we used",
+      "in this work, we used",
+      "in this work we used",
+      "this work employed",
+      "this study used",
+      "this work used",
+      "we evaluate",
+      "we evaluated",
+      "we employ",
+      "we employed",
+      "we used",
+      "we use",
+      "compared with",
+      "compared to",
+      "previously reported that",
+      "previously reported",
+      "was reported to",
+      "were reported to",
+      "reported that",
+      "results show that",
+      "results suggest that",
+      "findings show that",
+      "findings suggest that",
+      "we conclude that",
+      "we find that",
+      "this paper reports that",
+      "demonstrate that",
+      "demonstrates that",
+      "show that",
+      "shows that",
+      "indicate that",
+      "indicates that",
+      "suggest that",
+      "suggests that",
+      "however,",
+      "furthermore,",
+      "moreover,"
+    ],
+    "lead_stopwords": [
+      "the",
+      "a",
+      "an",
+      "this",
+      "that",
+      "these",
+      "those",
+      "our",
+      "their",
+      "its",
+      "we",
+      "here",
+      "and",
+      "or",
+      "but"
+    ],
+    "boundary_cues": [
+      " uses ",
+      " used ",
+      " using ",
+      " use ",
+      " employs ",
+      " employed ",
+      " employ ",
+      " evaluate ",
+      " evaluates ",
+      " evaluated ",
+      " reported that ",
+      " compared with ",
+      " compared to ",
+      " achieved ",
+      " achieves ",
+      " reaches ",
+      " reached ",
+      " obtained ",
+      " obtains ",
+      " yields ",
+      " yielded ",
+      " is ",
+      " are ",
+      " was ",
+      " were ",
+      " has ",
+      " have ",
+      " that ",
+      " which ",
+      " where ",
+      " with ",
+      " for ",
+      " of ",
+      " to ",
+      " by ",
+      " on ",
+      " at ",
+      " from ",
+      " the "
+    ],
+    "min_label_chars": 3,
+    "max_label_chars": 80,
+    "max_label_words": 10,
+    "trailing_stopwords": [
+      "method",
+      "methods",
+      "approach",
+      "framework",
+      "algorithm",
+      "pipeline",
+      "protocol",
+      "assay",
+      "technique",
+      "model",
+      "models"
+    ]
+  },
+  "query_defaults": {
+    "kinds": [
+      "entity_lookup",
+      "relation_query",
+      "neighbourhood",
+      "alignment_conflict",
+      "undetermined"
+    ],
+    "min_executed_queries": 3,
+    "answer_statuses": [
+      "answered",
+      "partial",
+      "insufficient_evidence",
+      "unable_to_judge"
+    ],
+    "per_query_evidence_cap": 8
+  },
+  "result_required_fields": [
+    "case_id",
+    "status",
+    "status_reason",
+    "summary",
+    "summary_markdown",
+    "graph",
+    "nodes",
+    "edges",
+    "queries",
+    "evidence",
+    "uncertainty",
+    "abstentions",
+    "alignments",
+    "conflicts",
+    "change_records",
+    "limitations",
+    "decisions",
+    "measured",
+    "artifacts"
+  ],
+  "artifact_files": {
+    "output": [
+      "result.json",
+      "summary.md",
+      "graph.json",
+      "inventory.json",
+      "queries.json"
+    ],
+    "work": [
+      "inventory.json",
+      "extract-report.json",
+      "build-report.json",
+      "readback.json",
+      "auto-candidates.json",
+      "claims-template.json"
+    ]
+  },
+  "metric_value": {
+    "window_chars": 48,
+    "connectors": [
+      "of",
+      "=",
+      ":",
+      "was",
+      "is",
+      "reached",
+      "achieved",
+      "attains",
+      "reported",
+      "reports",
+      "obtained",
+      "yields",
+      "yielded",
+      "to"
+    ],
+    "units": [
+      "%",
+      "‰",
+      "mg/L",
+      "g/L",
+      "mol%",
+      "wt%",
+      "ms",
+      "s",
+      "min",
+      "h",
+      "MB",
+      "GB",
+      "fold",
+      "×",
+      "x"
+    ],
+    "condition_units": [
+      "°C",
+      "℃",
+      "K",
+      "MPa",
+      "kPa",
+      "Pa",
+      "atm",
+      "bar",
+      "M",
+      "mM",
+      "µM",
+      "uM",
+      "nM",
+      "mg/L",
+      "g/L"
+    ]
+  }
+}

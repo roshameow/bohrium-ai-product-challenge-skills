@@ -1,0 +1,65 @@
+{
+  "note": "paragraph index of the synthetic fixture papers",
+  "paragraphs": [
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P1",
+      "text": "In this study, we used the Cobalt-Alumina Catalyst (CAC) to convert syngas at 250 °C and 2 MPa. The catalyst sample was prepared by impregnation."
+    },
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P2",
+      "text": "The CAC achieved a conversion of 78.5 % at 250 °C. Compared with the Iron-Based Catalyst (IBC), the CAC outperformed IBC in selectivity."
+    },
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P3",
+      "text": "Wang et al. previously reported that the Iron-Based Catalyst (IBC) achieves a selectivity of 61.2 % at 220 °C."
+    },
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P4",
+      "text": "We conclude that the CAC is suitable for methane conversion. The long-term stability was not reported."
+    },
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P5",
+      "text": "The CAC uses the Temperature-Programmed Reduction (TPR) method. TPR is based on hydrogen consumption."
+    },
+    {
+      "source_id": "10.0000/illustrative.a",
+      "paragraph_id": "P6",
+      "text": "CAC and IBC appeared together in the screening list without a reported comparison."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q1",
+      "text": "This work employed the Cobalt-Alumina Catalyst (CAC) for methane conversion at 300 °C and 1 MPa. The CAC sample in this paper is a different batch."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q2",
+      "text": "The CAC achieved a conversion of 64.0 % at 300 °C, which contradicts the previously reported high-temperature stability."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q3",
+      "text": "We evaluate the Syngas Conversion Task (SCT) using the Cobalt-Alumina Catalyst (CAC)."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q4",
+      "text": "The Cobalt-Alumina Catalyst reached a selectivity of 82.4 % at 300 °C."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q5",
+      "text": "The sample size n = 24 was used for the stability test."
+    },
+    {
+      "source_id": "10.0000/illustrative.b",
+      "paragraph_id": "Q6",
+      "text": "The Temperature-Programmed Reduction method was used for a separate batch in this work."
+    }
+  ]
+}
