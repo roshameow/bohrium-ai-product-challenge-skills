@@ -1,0 +1,509 @@
+{
+  "schema_version": "scientific-pdf-reading-policy/v1",
+  "single_source_of_constants": true,
+  "skill_name": "scientific-pdf-reading-extractor",
+  "topic_id": "reading-01",
+  "statement_title_zh": "阅读01｜科研 PDF 文档解析",
+  "note_zh": "本文件是本包唯一的常量源：所有被执行的阈值、枚举、严重度矩阵、预算与权重都在这里。SKILL.md 的「公开常量总表」与 scripts/precheck.py 的镜像表必须与它逐项一致，漂移即故障。",
+  "runtime": {
+    "budget_max_model_requests_per_case": 64,
+    "budget_max_case_seconds": 900,
+    "budget_max_response_tokens": 16384,
+    "input_case": "/input/case.json",
+    "input_task": "/input/task.md",
+    "work_dir": "/app/work",
+    "output_dir": "/app/output",
+    "mounted_skill_dir": "/skills/weekly-skill",
+    "submission_entry": "/app/submission/SKILL.md",
+    "determinism_required": true
+  },
+  "package_limits": {
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256"
+    ],
+    "symlinks_allowed": false,
+    "binary_in_package_allowed": false
+  },
+  "resource_guard": {
+    "input_multiple": 3,
+    "max_total_seconds": 60,
+    "max_single_seconds": 10,
+    "max_child_rss_mib": 512
+  },
+  "limits": {
+    "max_pages": 400,
+    "max_glyphs_per_page": 60000,
+    "max_total_glyphs": 1200000,
+    "reading_order_max_region_depth": 6,
+    "gutter_min_width_frac": 0.025,
+    "gutter_max_coverage_frac": 0.12,
+    "gutter_search_margin_frac": 0.12,
+    "x_profile_step_pt": 1.0,
+    "hcut_min_gap_em": 0.85,
+    "line_y_tolerance_em": 0.5,
+    "space_gap_em": 0.22,
+    "cell_gap_em": 1.2,
+    "header_zone_frac": 0.085,
+    "footer_zone_frac": 0.085,
+    "margin_repeat_min_pages": 2,
+    "margin_repeat_min_frac": 0.5,
+    "para_merge_gap_em": 1.35,
+    "block_gap_em": 1.8,
+    "column_x_overlap_frac": 0.5,
+    "heading_size_ratio_min": 1.08,
+    "heading_max_chars": 160,
+    "title_zone_frac": 0.42,
+    "title_size_ratio_min": 1.15,
+    "caption_max_chars": 400,
+    "table_min_rows": 3,
+    "table_min_cols": 2,
+    "table_cell_alignment_min": 0.8,
+    "table_col_x_tolerance_em": 1.0,
+    "equation_number_max_chars": 12,
+    "script_size_ratio_max": 0.85,
+    "script_baseline_min_em": 0.05,
+    "script_baseline_max_em": 0.75,
+    "refs_entry_min_chars": 20,
+    "text_layer_page_ratio_min": 0.5,
+    "min_page_text_chars": 40,
+    "unmapped_glyph_ratio_max": 0.05,
+    "vector_region_min_area_frac": 0.02,
+    "figure_region_min_area_frac": 0.005,
+    "bbox_slack_pt": 2.0,
+    "reading_order_violation_max": 0,
+    "provenance_coverage_min": 1.0,
+    "bbox_in_bounds_min": 1.0,
+    "residual_margin_text_max": 0,
+    "normalization_record_coverage_min": 1.0,
+    "paragraph_min_chars": 2,
+    "max_title_candidates": 40,
+    "wide_table_min_cols": 5,
+    "tiny_font_ratio": 0.72,
+    "table_row_gap_max_em": 2.5,
+    "table_cell_max_chars": 60,
+    "table_cell_median_chars": 40
+  },
+  "output_contract": {
+    "status_values": [
+      "answered",
+      "partial",
+      "input_error"
+    ],
+    "verdict_values": [
+      "clean",
+      "review"
+    ],
+    "default_fields": [
+      {
+        "name": "extraction",
+        "type": "path",
+        "value": "extraction.json"
+      },
+      {
+        "name": "report",
+        "type": "path",
+        "value": "report.md"
+      }
+    ],
+    "required_meta": [
+      "case_id"
+    ],
+    "extra_top_level": [
+      "status",
+      "result",
+      "contract_conformance",
+      "summary",
+      "sections",
+      "figures",
+      "tables",
+      "equations",
+      "references",
+      "answers",
+      "abstentions",
+      "metrics",
+      "findings",
+      "uncertainties",
+      "notes"
+    ]
+  },
+  "status_values": [
+    "answered",
+    "partial",
+    "input_error"
+  ],
+  "verdict_values": [
+    "clean",
+    "review"
+  ],
+  "finding_types": [
+    "conflict",
+    "missing_element",
+    "unsupported_claim",
+    "inconsistency",
+    "advisory"
+  ],
+  "severity_levels": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "severity_matrix": {
+    "conflict": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "missing_element": {
+      "critical": "S1",
+      "standard": "S2"
+    },
+    "unsupported_claim": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "inconsistency": {
+      "critical": "S2",
+      "standard": "S3"
+    },
+    "advisory": {
+      "critical": "S4",
+      "standard": "S4"
+    }
+  },
+  "severity_weight": {
+    "S1": 8,
+    "S2": 4,
+    "S3": 2,
+    "S4": 1
+  },
+  "normalization_rules": [
+    {
+      "id": "N01",
+      "name": "dehyphenate_line_break",
+      "what_zh": "行尾连字符 + 下一行小写 → 去掉连字符并连接（软换行连字）"
+    },
+    {
+      "id": "N02",
+      "name": "keep_hyphen_compound",
+      "what_zh": "行尾连字符 + 下一行大写/数字 → 保留连字符（复合词），记录但不改字"
+    },
+    {
+      "id": "N03",
+      "name": "ligature_expand",
+      "what_zh": "连字 U+FB00–U+FB06（ﬁ ﬂ ﬀ ﬃ ﬄ ﬅ ﬆ）展开为对应 ASCII 字母"
+    },
+    {
+      "id": "N04",
+      "name": "soft_hyphen_drop",
+      "what_zh": "U+00AD 软连字符删除"
+    },
+    {
+      "id": "N05",
+      "name": "whitespace_collapse",
+      "what_zh": "字间连续空白折叠为单空格；行首行尾空白去掉"
+    },
+    {
+      "id": "N06",
+      "name": "margin_segment_removed",
+      "what_zh": "页眉/页脚/页码从正文流移除（仍以 headers/footers 保留原文与位置）"
+    },
+    {
+      "id": "N07",
+      "name": "paragraph_join_line",
+      "what_zh": "同一段落的折行合并为一段（记录参与合并的 line id）"
+    },
+    {
+      "id": "N08",
+      "name": "paragraph_join_page",
+      "what_zh": "跨页续接的段落在同段内合并（记录 page_from/page_to）"
+    },
+    {
+      "id": "N09",
+      "name": "script_markup",
+      "what_zh": "上/下标 run 用 ^{...} / _{...} 标出（原文逐字保留，仅加结构标记）"
+    },
+    {
+      "id": "N10",
+      "name": "rotation_normalized",
+      "what_zh": "/Rotate 非 0 的页面坐标归一到可视方向"
+    }
+  ],
+  "abstention_kinds": [
+    "no_pdf_found",
+    "no_case_input",
+    "pdf_unreadable",
+    "encrypted_unsupported",
+    "encrypted_empty_user_password",
+    "damaged_xref_recovered",
+    "scanned_page_no_text_layer",
+    "page_without_text",
+    "image_only_table",
+    "font_undecodable",
+    "unmapped_glyphs",
+    "title_not_detected",
+    "authors_uncertain",
+    "abstract_not_detected",
+    "references_section_not_found",
+    "table_structure_uncertain",
+    "equation_structure_partial",
+    "margin_strip_single_page",
+    "page_limit_reached",
+    "glyph_limit_reached",
+    "rotated_page_normalized",
+    "unsupported_stream_filter",
+    "answer_abstained",
+    "quote_not_found"
+  ],
+  "element_kinds": [
+    "title",
+    "authors",
+    "affiliation",
+    "abstract",
+    "keywords",
+    "heading",
+    "paragraph",
+    "caption_figure",
+    "caption_table",
+    "table",
+    "figure",
+    "equation",
+    "reference",
+    "footnote",
+    "header",
+    "footer",
+    "reference_entry"
+  ],
+  "figure_region_bases": [
+    "image_xobject",
+    "vector_path",
+    "none"
+  ],
+  "table_detection_methods": [
+    "x_alignment",
+    "none"
+  ],
+  "script_kinds": [
+    "sup",
+    "sub"
+  ],
+  "checks": [
+    {
+      "id": "C01",
+      "name": "case.json 可解析且含 case_id",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "case_id_required"
+    },
+    {
+      "id": "C02",
+      "name": "找到并读入输入 PDF（魔数 %PDF-）",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "pdf_required"
+    },
+    {
+      "id": "C03",
+      "name": "输入 PDF 的 sha256 / 字节数已记录",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "limit": "input_hash_required"
+    },
+    {
+      "id": "C04",
+      "name": "页数 ≥ 1 且页面尺寸已实测",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "pages_min=1"
+    },
+    {
+      "id": "C05",
+      "name": "文字层页占比达到阈值（否则记扫描件弃权）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "limit": "text_layer_page_ratio_min=0.5"
+    },
+    {
+      "id": "C06",
+      "name": "抽取到的字符数 > 0（每页文字不足即如实记 page_without_text）",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "characters_extracted_min=1"
+    },
+    {
+      "id": "C07",
+      "name": "阅读顺序无列内回跳（列内相邻单元 y 不倒回）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "reading_order_violation_max=0"
+    },
+    {
+      "id": "C08",
+      "name": "重复页眉/页脚/页码已从正文流移除",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "residual_margin_text_max=0"
+    },
+    {
+      "id": "C09",
+      "name": "每个输出单元都带页码 + bbox 溯源",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "provenance_coverage_min=1.0"
+    },
+    {
+      "id": "C10",
+      "name": "所有 bbox 落在页面可视范围内（含容差）",
+      "criticality": "standard",
+      "finding_type": "conflict",
+      "limit": "bbox_in_bounds_min=1.0"
+    },
+    {
+      "id": "C11",
+      "name": "每条去连字/连字展开/段落合并都有记录（normalizations）",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "limit": "normalization_record_coverage_min=1.0"
+    },
+    {
+      "id": "C12",
+      "name": "标题识别或明确弃权（绝不靠猜）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "limit": "title_or_abstention_required"
+    },
+    {
+      "id": "C13",
+      "name": "章节层级自洽（parent 存在、级别单调、无孤儿）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "section_tree_consistent"
+    },
+    {
+      "id": "C14",
+      "name": "每个图/表题注都归属到区域或标 unmatched",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "limit": "caption_match_required"
+    },
+    {
+      "id": "C15",
+      "name": "表格单元格列归属一致率达标",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "table_cell_alignment_min=0.8"
+    },
+    {
+      "id": "C16",
+      "name": "参考文献章节存在则条目 ≥ 1；不存在则记弃权",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "limit": "refs_entry_min=1"
+    },
+    {
+      "id": "C17",
+      "name": "公式上下标标记成对且不嵌套错乱",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "script_markup_balanced"
+    },
+    {
+      "id": "C18",
+      "name": "每条弃权都有 reason_zh 与 attributed basis",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "limit": "abstention_basis_required"
+    },
+    {
+      "id": "C19",
+      "name": "抽取/报告/结果三处的计数一致",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "counts_consistent"
+    },
+    {
+      "id": "C20",
+      "name": "output_contract 字段齐全且指向真实产物",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "limit": "coverage_min=1.0"
+    },
+    {
+      "id": "C21",
+      "name": "status 与实际证据一致（不把未验证写成已验证）",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "limit": "status_evidence_alignment=true"
+    },
+    {
+      "id": "C22",
+      "name": "答案引文是所引单元 text 的逐字子串",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "limit": "quote_verbatim_required"
+    },
+    {
+      "id": "C23",
+      "name": "未解出字形的比例 ≤ 阈值（超过即记 font_undecodable）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "limit": "unmapped_glyph_ratio_max=0.05"
+    },
+    {
+      "id": "C24",
+      "name": "同一输入重复运行逐字节一致（确定性）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "limit": "determinism_required=true"
+    }
+  ],
+  "ab_weights": {
+    "text_fidelity": 30,
+    "reading_order": 20,
+    "structure": 30,
+    "hygiene_provenance": 20
+  },
+  "ab_note_zh": "同输入、同一脚本化打分器的示意对照：arm A = 顺序拼接的内容流文本（无版面/结构处理），arm B = 本 Skill 完整流程。真值由合成 fixture 的规格书声明，不是平台官方对照，也不是官方分数。",
+  "capability_probes": [
+    {
+      "name": "python",
+      "kind": "runtime"
+    },
+    {
+      "name": "zlib",
+      "kind": "stdlib_module"
+    },
+    {
+      "name": "pdftotext",
+      "kind": "external_tool"
+    },
+    {
+      "name": "pdftoppm",
+      "kind": "external_tool"
+    },
+    {
+      "name": "pypdf",
+      "kind": "third_party_module"
+    },
+    {
+      "name": "pdfminer",
+      "kind": "third_party_module"
+    },
+    {
+      "name": "fitz",
+      "kind": "third_party_module"
+    },
+    {
+      "name": "pdfplumber",
+      "kind": "third_party_module"
+    },
+    {
+      "name": "tesseract",
+      "kind": "external_tool"
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scientific-pdf-reading-extraction/v1",
+  "title": "extraction.json produced by scripts/extract.py",
+  "type": "object",
+  "required": ["schema_version", "policy", "case", "status", "verdict", "documents", "metrics", "checks"],
+  "properties": {
+    "schema_version": {"const": "scientific-pdf-reading-extraction/v1"},
+    "generator": {"type": "string"},
+    "policy": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {"path": {"type": "string"}, "sha256": {"type": "string"},
+                     "schema_version": {"type": "string"}}
+    },
+    "case": {
+      "type": "object",
+      "required": ["case_id"],
+      "properties": {
+        "case_id": {"type": "string"},
+        "case_path": {"type": ["string", "null"]},
+        "task_path": {"type": ["string", "null"]},
+        "materials": {"type": "array", "items": {"type": "string"}},
+        "contract_fields": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "status": {"enum": ["answered", "partial", "input_error"]},
+    "verdict": {"enum": ["clean", "review"]},
+    "documents": {"type": "array", "items": {"$ref": "#/$defs/document"}},
+    "answers": {"type": "array", "items": {"$ref": "#/$defs/answer"}},
+    "abstentions": {"type": "array", "items": {"$ref": "#/$defs/abstention"}},
+    "metrics": {"type": "object"},
+    "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}},
+    "findings": {"type": "array"},
+    "uncertainties": {"type": "array"},
+    "normalizations": {"type": "array"},
+    "notes": {"type": "array", "items": {"type": "string"}},
+    "contract_conformance": {"type": "object"}
+  },
+  "$defs": {
+    "prov": {
+      "type": "object",
+      "required": ["page", "bbox", "seg_ids", "span"],
+      "properties": {
+        "page": {"type": "integer", "minimum": 1},
+        "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4,
+                 "description": "[x0, y0, x1, y1] in top-left page coordinates"},
+        "seg_ids": {"type": "array", "items": {"type": "string"}},
+        "span": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2,
+                 "description": "character span inside the page text"}
+      }
+    },
+    "unit": {
+      "type": "object",
+      "required": ["id", "kind", "text", "page_from", "page_to", "prov"],
+      "properties": {
+        "id": {"type": "string"},
+        "kind": {"enum": ["title", "authors", "affiliation", "abstract", "keywords", "heading",
+                          "paragraph", "caption_figure", "caption_table", "table", "figure",
+                          "equation", "reference_entry", "footnote", "header", "footer"]},
+        "text": {"type": "string"},
+        "page_from": {"type": "integer", "minimum": 1},
+        "page_to": {"type": "integer", "minimum": 1},
+        "prov": {"type": "array", "items": {"$ref": "#/$defs/prov"}},
+        "level": {"type": ["integer", "null"]},
+        "parent": {"type": ["string", "null"]},
+        "section_id": {"type": ["string", "null"]},
+        "normalizations": {"type": "array", "items": {"type": "string"}},
+        "flags": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "document": {
+      "type": "object",
+      "required": ["file", "pages", "status", "units", "abstentions"],
+      "properties": {
+        "doc_id": {"type": ["string", "null"]},
+        "file": {"type": "string"},
+        "bytes": {"type": "integer"},
+        "sha256": {"type": "string"},
+        "pdf_version": {"type": ["string", "null"]},
+        "encrypted": {"type": "boolean"},
+        "encryption_authenticated": {"type": "boolean"},
+        "pages": {"type": "integer", "minimum": 0},
+        "status": {"type": "string"},
+        "front_matter": {"type": "object"},
+        "sections": {"type": "array"},
+        "units": {"type": "array", "items": {"$ref": "#/$defs/unit"}},
+        "tables": {"type": "array"},
+        "figures": {"type": "array"},
+        "equations": {"type": "array"},
+        "references": {"type": "object"},
+        "headers": {"type": "array"},
+        "footers": {"type": "array"},
+        "normalizations": {"type": "array"},
+        "abstentions": {"type": "array", "items": {"$ref": "#/$defs/abstention"}},
+        "reading_order": {"type": "array"},
+        "page_index": {"type": "array"},
+        "text_layer": {"type": "object"},
+        "unmapped": {"type": "object"},
+        "metrics": {"type": "object"}
+      }
+    },
+    "abstention": {
+      "type": "object",
+      "required": ["kind", "reason_zh", "basis"],
+      "properties": {
+        "kind": {"type": "string"},
+        "reason_zh": {"type": "string"},
+        "basis": {
+          "type": "object",
+          "required": ["field", "limit"],
+          "properties": {"field": {"type": "string"},
+                         "offending_value": {},
+                         "limit": {}}
+        },
+        "page": {"type": ["integer", "null"]},
+        "prov": {"type": ["object", "null"]}
+      }
+    },
+    "answer": {
+      "type": "object",
+      "required": ["id", "question", "status"],
+      "properties": {
+        "id": {"type": "string"},
+        "question": {"type": "string"},
+        "status": {"enum": ["answered", "abstained"]},
+        "answer_text": {"type": ["string", "null"]},
+        "quote_verbatim": {"type": "boolean"},
+        "evidence": {"type": ["object", "null"]},
+        "derived": {"type": ["object", "null"]},
+        "reason_zh": {"type": ["string", "null"]},
+        "basis": {"type": "string"}
+      }
+    },
+    "check": {
+      "type": "object",
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "criticality": {"enum": ["critical", "standard"]},
+        "finding_type": {"type": "string"},
+        "status": {"enum": ["pass", "fail", "na"]},
+        "detail": {"type": "string"},
+        "basis": {"type": "object"}
+      }
+    }
+  }
+}

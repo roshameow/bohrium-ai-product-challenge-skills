@@ -1,0 +1,31 @@
+{
+  "doc_id": "EX01",
+  "options": {"compress": true},
+  "pages": [
+    {
+      "width": 612,
+      "height": 792,
+      "elements": [
+        {"kind": "text", "x": 306, "y": 40, "size": 8, "font": "body", "text": "Journal of Small Examples 1 (2026) 1-2", "align": "center"},
+        {"kind": "text", "x": 306, "y": 80, "size": 17, "font": "title", "text": "Reading Order of a Two-Column Page", "align": "center"},
+        {"kind": "text", "x": 306, "y": 104, "size": 10, "font": "body", "text": "A. Author and B. Author", "align": "center"},
+        {"kind": "text", "x": 306, "y": 118, "size": 9, "font": "body", "text": "Example Institute", "align": "center"},
+        {"kind": "text", "x": 56, "y": 150, "size": 11, "font": "bold", "text": "Abstract"},
+        {"kind": "paragraph", "x": 56, "y": 165, "width": 220, "size": 9, "leading": 11, "font": "body", "text": "A two-column page is read left column first, then right column, except where a full-width element interrupts the flow."},
+        {"kind": "text", "x": 56, "y": 210, "size": 11, "font": "bold", "text": "1. Left column"},
+        {"kind": "paragraph", "x": 56, "y": 225, "width": 220, "size": 9, "leading": 11, "font": "body", "text": "The left column starts the article and is read before the right column at the same vertical position.", "hyphenate": true},
+        {"kind": "paragraph", "x": 56, "y": 280, "width": 220, "size": 9, "leading": 11, "font": "body", "text": "A paragraph can continue on the next page, which the reader must join rather than duplicate."},
+        {"kind": "text", "x": 320, "y": 210, "size": 11, "font": "bold", "text": "2. Right column"},
+        {"kind": "paragraph", "x": 320, "y": 225, "width": 220, "size": 9, "leading": 11, "font": "body", "text": "The right column follows the left one. Interleaving the two columns would produce sentences that mix unrelated paragraphs."},
+        {"kind": "paragraph", "x": 320, "y": 280, "width": 220, "size": 9, "leading": 11, "font": "body", "text": "Tables and figures interrupt both columns and must be emitted as blocks in reading order."},
+        {"kind": "text", "x": 56, "y": 340, "size": 9, "font": "bold", "text": "Table 1: Two measured quantities."},
+        {"kind": "table", "x": 56, "y": 358, "col_x": [56, 170, 290], "size": 8, "leading": 12, "font": "body", "rows": [["Item", "Value", "Unit"], ["alpha", "1.5", "mm"], ["beta", "2.0", "mm"]]},
+        {"kind": "text", "x": 56, "y": 430, "size": 9, "font": "bold", "text": "Figure 1: A synthetic image region."},
+        {"kind": "image", "x": 56, "y": 445, "w": 160, "h": 90},
+        {"kind": "text", "x": 320, "y": 430, "size": 11, "font": "bold", "text": "References"},
+        {"kind": "paragraph", "x": 320, "y": 445, "width": 220, "size": 8, "leading": 10, "font": "body", "text": "[1] A. Author. Reading order. J. Small Examples 1 (2026) 1-2."},
+        {"kind": "text", "x": 306, "y": 760, "size": 8, "font": "body", "text": "1", "align": "center"}
+      ]
+    }
+  ]
+}

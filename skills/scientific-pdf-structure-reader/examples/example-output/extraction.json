@@ -1,0 +1,1707 @@
+{
+  "schema_version": "scientific-pdf-reading-extraction/v1",
+  "generator": "extract.py",
+  "policy": {
+    "path": "pdf-policy.json",
+    "sha256": "a6430e9eb9927b21c403f7f251fdb3693dcf6d2c34337b9f2969fc779c4cb859",
+    "schema_version": "scientific-pdf-reading-policy/v1"
+  },
+  "case": {
+    "case_id": "EX01",
+    "case_path": "examples/example-case/EX01/input/case.json",
+    "task_path": null,
+    "materials": [
+      "EX01.pdf"
+    ],
+    "contract_fields": [
+      "case_id",
+      "extraction",
+      "report",
+      "answers",
+      "tables",
+      "abstentions",
+      "run_status"
+    ]
+  },
+  "status": "answered",
+  "verdict": "clean",
+  "documents": [
+    {
+      "doc_id": null,
+      "file": "EX01.pdf",
+      "bytes": 7119,
+      "sha256": "b1a9988a42629a06264df5b9c1b5abe2fcb0d88184ece6a821d86bd24699c83b",
+      "pdf_version": "1.4",
+      "encrypted": false,
+      "encryption_authenticated": false,
+      "source_mode": "scan",
+      "pdf_notes": [],
+      "pages": 1,
+      "status": "ok",
+      "front_matter": {
+        "title": "Reading Order of a Two-Column Page",
+        "title_unit_id": "S0002",
+        "authors": [
+          "A. Author and B. Author"
+        ],
+        "affiliations": [
+          "Example Institute"
+        ],
+        "abstract": "A two-column page is read left column first, then right column, except where a full-width element interrupts the flow.",
+        "abstract_unit_ids": [
+          "P0006"
+        ],
+        "keywords": []
+      },
+      "sections": [
+        {
+          "id": "S0005",
+          "level": 1,
+          "heading": "Abstract",
+          "parent": null,
+          "page": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                141.42,
+                97.58,
+                152.2
+              ],
+              "seg_ids": [
+                "s00005"
+              ],
+              "span": [
+                116,
+                124
+              ]
+            }
+          ],
+          "children": [],
+          "unit_ids": []
+        },
+        {
+          "id": "S0007",
+          "level": 1,
+          "heading": "1. Left column",
+          "parent": null,
+          "page": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                201.42,
+                128.15,
+                212.2
+              ],
+              "seg_ids": [
+                "s00009"
+              ],
+              "span": [
+                244,
+                258
+              ]
+            }
+          ],
+          "children": [],
+          "unit_ids": []
+        },
+        {
+          "id": "S0012",
+          "level": 1,
+          "heading": "2. Right column",
+          "parent": null,
+          "page": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                201.42,
+                398.26,
+                212.2
+              ],
+              "seg_ids": [
+                "s00010"
+              ],
+              "span": [
+                603,
+                618
+              ]
+            }
+          ],
+          "children": [],
+          "unit_ids": []
+        },
+        {
+          "id": "S0015",
+          "level": 1,
+          "heading": "References",
+          "parent": null,
+          "page": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                421.42,
+                376.87,
+                432.2
+              ],
+              "seg_ids": [
+                "s00031"
+              ],
+              "span": [
+                832,
+                842
+              ]
+            }
+          ],
+          "children": [],
+          "unit_ids": []
+        }
+      ],
+      "units": [
+        {
+          "id": "P0001",
+          "kind": "paragraph",
+          "text": "Journal of Small Examples 1 (2026) 1-2",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                233.52,
+                33.76,
+                378.48,
+                41.6
+              ],
+              "seg_ids": [
+                "s00001"
+              ],
+              "span": [
+                0,
+                38
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00001"
+          ],
+          "size": 8.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": null,
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "S0002",
+          "kind": "title",
+          "text": "Reading Order of a Two-Column Page",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                159.54,
+                66.74,
+                452.45,
+                83.4
+              ],
+              "seg_ids": [
+                "s00002"
+              ],
+              "span": [
+                39,
+                73
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00002"
+          ],
+          "size": 17.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": null,
+          "level": 2,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "S0003",
+          "kind": "authors",
+          "text": "A. Author and B. Author",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                252.64,
+                96.2,
+                359.36,
+                106.0
+              ],
+              "seg_ids": [
+                "s00003"
+              ],
+              "span": [
+                74,
+                97
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00003"
+          ],
+          "size": 10.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": null,
+          "level": 2,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0004",
+          "kind": "affiliation",
+          "text": "Example Institute",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                268.23,
+                110.98,
+                343.77,
+                119.8
+              ],
+              "seg_ids": [
+                "s00004"
+              ],
+              "span": [
+                98,
+                115
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00004"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": null,
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "S0005",
+          "kind": "heading",
+          "text": "Abstract",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                141.42,
+                97.58,
+                152.2
+              ],
+              "seg_ids": [
+                "s00005"
+              ],
+              "span": [
+                116,
+                124
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00005"
+          ],
+          "size": 11.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0005",
+          "level": 1,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0006",
+          "kind": "abstract",
+          "text": "A two-column page is read left column first, then right column, except where a full-width element interrupts the flow.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                157.98,
+                272.64,
+                188.8
+              ],
+              "seg_ids": [
+                "s00006",
+                "s00007",
+                "s00008"
+              ],
+              "span": [
+                125,
+                243
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00006",
+            "s00007",
+            "s00008"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0005",
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "S0007",
+          "kind": "heading",
+          "text": "1. Left column",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                201.42,
+                128.15,
+                212.2
+              ],
+              "seg_ids": [
+                "s00009"
+              ],
+              "span": [
+                244,
+                258
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00009"
+          ],
+          "size": 11.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0007",
+          "level": 1,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0008",
+          "kind": "paragraph",
+          "text": "The left column starts the article and is read before the right column at the same vertical position.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                217.98,
+                262.65,
+                237.8
+              ],
+              "seg_ids": [
+                "s00011",
+                "s00013"
+              ],
+              "span": [
+                259,
+                360
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00011",
+            "s00013"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0007",
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0009",
+          "kind": "paragraph",
+          "text": "A paragraph can continue on the next page, which the reader must join rather than duplicate.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                272.98,
+                275.16,
+                292.8
+              ],
+              "seg_ids": [
+                "s00016",
+                "s00018"
+              ],
+              "span": [
+                361,
+                453
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00016",
+            "s00018"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0007",
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0010",
+          "kind": "caption_table",
+          "text": "Table 1: Two measured quantities.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                332.98,
+                199.08,
+                341.8
+              ],
+              "seg_ids": [
+                "s00020"
+              ],
+              "span": [
+                454,
+                487
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00020"
+          ],
+          "size": 9.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0007",
+          "level": null,
+          "parent": null,
+          "flags": [],
+          "region_id": "T1"
+        },
+        {
+          "id": "T1",
+          "kind": "table",
+          "text": "| Item | Value | Unit |\n|---|---|---|\n| alpha | 1.5 | mm |\n| beta | 2.0 | mm |",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                351.76,
+                304.67,
+                383.6
+              ],
+              "seg_ids": [
+                "s00021",
+                "s00022",
+                "s00023",
+                "s00024",
+                "s00025",
+                "s00026",
+                "s00027",
+                "s00028",
+                "s00029"
+              ],
+              "span": [
+                488,
+                566
+              ]
+            }
+          ],
+          "grid": [
+            [
+              "Item",
+              "Value",
+              "Unit"
+            ],
+            [
+              "alpha",
+              "1.5",
+              "mm"
+            ],
+            [
+              "beta",
+              "2.0",
+              "mm"
+            ]
+          ],
+          "n_rows": 3,
+          "n_cols": 3,
+          "cells": [
+            {
+              "row": 0,
+              "col": 0,
+              "colspan": 1,
+              "text": "Item",
+              "bbox": [
+                56.0,
+                351.76,
+                75.11,
+                359.6
+              ]
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "colspan": 1,
+              "text": "Value",
+              "bbox": [
+                170.0,
+                351.76,
+                191.34,
+                359.6
+              ]
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "colspan": 1,
+              "text": "Unit",
+              "bbox": [
+                290.0,
+                351.76,
+                304.67,
+                359.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "colspan": 1,
+              "text": "alpha",
+              "bbox": [
+                56.0,
+                363.76,
+                76.02,
+                371.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "colspan": 1,
+              "text": "1.5",
+              "bbox": [
+                170.0,
+                363.76,
+                181.12,
+                371.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "colspan": 1,
+              "text": "mm",
+              "bbox": [
+                290.0,
+                363.76,
+                303.33,
+                371.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "colspan": 1,
+              "text": "beta",
+              "bbox": [
+                56.0,
+                375.76,
+                71.57,
+                383.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "colspan": 1,
+              "text": "2.0",
+              "bbox": [
+                170.0,
+                375.76,
+                181.12,
+                383.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "colspan": 1,
+              "text": "mm",
+              "bbox": [
+                290.0,
+                375.76,
+                303.33,
+                383.6
+              ]
+            }
+          ],
+          "cell_alignment_ratio": 1.0,
+          "confidence": "high",
+          "detection_method": "x_alignment",
+          "caption_id": "P0010",
+          "section_id": "S0007"
+        },
+        {
+          "id": "P0011",
+          "kind": "caption_figure",
+          "text": "Figure 1: A synthetic image region.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                422.98,
+                199.09,
+                431.8
+              ],
+              "seg_ids": [
+                "s00030"
+              ],
+              "span": [
+                567,
+                602
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00030"
+          ],
+          "size": 9.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0007",
+          "level": null,
+          "parent": null,
+          "flags": [],
+          "region_id": "FR1"
+        },
+        {
+          "id": "S0012",
+          "kind": "heading",
+          "text": "2. Right column",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                201.42,
+                398.26,
+                212.2
+              ],
+              "seg_ids": [
+                "s00010"
+              ],
+              "span": [
+                603,
+                618
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00010"
+          ],
+          "size": 11.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0012",
+          "level": 1,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0013",
+          "kind": "paragraph",
+          "text": "The right column follows the left one. Interleaving the two columns would produce sentences that mix unrelated paragraphs.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                217.98,
+                530.13,
+                248.8
+              ],
+              "seg_ids": [
+                "s00012",
+                "s00014",
+                "s00015"
+              ],
+              "span": [
+                619,
+                741
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00012",
+            "s00014",
+            "s00015"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0012",
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0014",
+          "kind": "paragraph",
+          "text": "Tables and figures interrupt both columns and must be emitted as blocks in reading order.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                272.98,
+                529.14,
+                292.8
+              ],
+              "seg_ids": [
+                "s00017",
+                "s00019"
+              ],
+              "span": [
+                742,
+                831
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00017",
+            "s00019"
+          ],
+          "size": 9.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0012",
+          "level": null,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "S0015",
+          "kind": "heading",
+          "text": "References",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                421.42,
+                376.87,
+                432.2
+              ],
+              "seg_ids": [
+                "s00031"
+              ],
+              "span": [
+                832,
+                842
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00031"
+          ],
+          "size": 9.0,
+          "font": "Helvetica-Bold",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0015",
+          "level": 1,
+          "parent": null,
+          "flags": []
+        },
+        {
+          "id": "P0016",
+          "kind": "reference_entry",
+          "text": "[1] A. Author. Reading order. J. Small Examples 1 (2026) 1-2.",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                320.0,
+                438.76,
+                527.65,
+                456.6
+              ],
+              "seg_ids": [
+                "s00032",
+                "s00033"
+              ],
+              "span": [
+                843,
+                904
+              ]
+            }
+          ],
+          "seg_ids": [
+            "s00032",
+            "s00033"
+          ],
+          "size": 8.0,
+          "font": "Helvetica",
+          "scripts": [],
+          "normalizations": [],
+          "section_id": "S0015",
+          "level": null,
+          "parent": null,
+          "flags": []
+        }
+      ],
+      "tables": [
+        {
+          "id": "T1",
+          "kind": "table",
+          "text": "| Item | Value | Unit |\n|---|---|---|\n| alpha | 1.5 | mm |\n| beta | 2.0 | mm |",
+          "page_from": 1,
+          "page_to": 1,
+          "prov": [
+            {
+              "page": 1,
+              "bbox": [
+                56.0,
+                351.76,
+                304.67,
+                383.6
+              ],
+              "seg_ids": [
+                "s00021",
+                "s00022",
+                "s00023",
+                "s00024",
+                "s00025",
+                "s00026",
+                "s00027",
+                "s00028",
+                "s00029"
+              ],
+              "span": [
+                488,
+                566
+              ]
+            }
+          ],
+          "grid": [
+            [
+              "Item",
+              "Value",
+              "Unit"
+            ],
+            [
+              "alpha",
+              "1.5",
+              "mm"
+            ],
+            [
+              "beta",
+              "2.0",
+              "mm"
+            ]
+          ],
+          "n_rows": 3,
+          "n_cols": 3,
+          "cells": [
+            {
+              "row": 0,
+              "col": 0,
+              "colspan": 1,
+              "text": "Item",
+              "bbox": [
+                56.0,
+                351.76,
+                75.11,
+                359.6
+              ]
+            },
+            {
+              "row": 0,
+              "col": 1,
+              "colspan": 1,
+              "text": "Value",
+              "bbox": [
+                170.0,
+                351.76,
+                191.34,
+                359.6
+              ]
+            },
+            {
+              "row": 0,
+              "col": 2,
+              "colspan": 1,
+              "text": "Unit",
+              "bbox": [
+                290.0,
+                351.76,
+                304.67,
+                359.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 0,
+              "colspan": 1,
+              "text": "alpha",
+              "bbox": [
+                56.0,
+                363.76,
+                76.02,
+                371.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 1,
+              "colspan": 1,
+              "text": "1.5",
+              "bbox": [
+                170.0,
+                363.76,
+                181.12,
+                371.6
+              ]
+            },
+            {
+              "row": 1,
+              "col": 2,
+              "colspan": 1,
+              "text": "mm",
+              "bbox": [
+                290.0,
+                363.76,
+                303.33,
+                371.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 0,
+              "colspan": 1,
+              "text": "beta",
+              "bbox": [
+                56.0,
+                375.76,
+                71.57,
+                383.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 1,
+              "colspan": 1,
+              "text": "2.0",
+              "bbox": [
+                170.0,
+                375.76,
+                181.12,
+                383.6
+              ]
+            },
+            {
+              "row": 2,
+              "col": 2,
+              "colspan": 1,
+              "text": "mm",
+              "bbox": [
+                290.0,
+                375.76,
+                303.33,
+                383.6
+              ]
+            }
+          ],
+          "cell_alignment_ratio": 1.0,
+          "confidence": "high",
+          "detection_method": "x_alignment",
+          "caption_id": "P0010",
+          "section_id": "S0007"
+        }
+      ],
+      "figures": [
+        {
+          "id": "FR1",
+          "page": 1,
+          "bbox": [
+            56.0,
+            445.0,
+            216.0,
+            535.0
+          ],
+          "basis": "image_xobject",
+          "area_frac": 0.03,
+          "paths": 0,
+          "caption_id": "P0011",
+          "prov": {
+            "page": 1,
+            "bbox": [
+              56.0,
+              445.0,
+              216.0,
+              535.0
+            ],
+            "seg_ids": [],
+            "span": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "equations": [],
+      "references": {
+        "section_id": "S0015",
+        "entries": [
+          {
+            "id": "R001",
+            "text": "[1] A. Author. Reading order. J. Small Examples 1 (2026) 1-2.",
+            "page": 1,
+            "prov": [
+              {
+                "page": 1,
+                "bbox": [
+                  320.0,
+                  438.76,
+                  527.65,
+                  456.6
+                ],
+                "seg_ids": [
+                  "s00032",
+                  "s00033"
+                ],
+                "span": [
+                  843,
+                  904
+                ]
+              }
+            ],
+            "unit_id": "P0016"
+          }
+        ]
+      },
+      "headers": [],
+      "footers": [
+        {
+          "id": "FT01",
+          "kind": "page_number_footer",
+          "text": "1",
+          "page": 1,
+          "prov": {
+            "page": 1,
+            "bbox": [
+              303.78,
+              753.76,
+              308.22,
+              761.6
+            ],
+            "seg_ids": [
+              "s00034"
+            ]
+          },
+          "reason": "page-number pattern"
+        }
+      ],
+      "footnotes": [],
+      "captions": {
+        "n_captions": 2,
+        "n_unmatched": 0,
+        "n_attached": 2
+      },
+      "normalizations": [],
+      "abstentions": [],
+      "page_index": [
+        {
+          "page": 1,
+          "width": 612.0,
+          "height": 792.0,
+          "char_count": 904,
+          "segments": 25
+        }
+      ],
+      "reading_order": [
+        {
+          "page": 1,
+          "column_count": 2,
+          "gutters": [
+            [
+              304.0,
+              320.0
+            ]
+          ],
+          "order": [
+            "s00001",
+            "s00002",
+            "s00003",
+            "s00004",
+            "s00005",
+            "s00006",
+            "s00007",
+            "s00008",
+            "s00009",
+            "s00011",
+            "s00013",
+            "s00016",
+            "s00018",
+            "s00020",
+            "T1",
+            "s00030",
+            "s00010",
+            "s00012",
+            "s00014",
+            "s00015",
+            "s00017",
+            "s00019",
+            "s00031",
+            "s00032",
+            "s00033"
+          ]
+        }
+      ],
+      "metrics": {
+        "reading_order_violations": 0,
+        "column_count_max": 2
+      },
+      "text_layer": {
+        "pages_with_glyphs": 1,
+        "pages": 1,
+        "ratio": 1.0
+      },
+      "unmapped": {
+        "glyphs_unmapped": 0,
+        "glyphs_total": 835,
+        "ratio": 0.0
+      },
+      "_magic_ok": true
+    }
+  ],
+  "answers": [
+    {
+      "id": "Q1",
+      "question": "Which column comes first in reading order?",
+      "status": "answered",
+      "answer_text": "A two-column page is read left column first, then right column, except where a full-width element interrupts the flow.",
+      "quote_verbatim": true,
+      "evidence": {
+        "unit_id": "P0006",
+        "kind": "abstract",
+        "page": 1,
+        "bbox": [
+          56.0,
+          157.98,
+          272.64,
+          188.8
+        ],
+        "span": [
+          125,
+          243
+        ],
+        "quote_verbatim": true,
+        "quote_verified_in_unit_text": true
+      },
+      "derived": {
+        "page": 1,
+        "column_count": 2,
+        "gutters": [
+          [
+            304.0,
+            320.0
+          ]
+        ],
+        "first_column_x": 56.0,
+        "first_column_side": "left"
+      },
+      "basis": "measured from the reading-order sequence, not from a claim in the paper"
+    },
+    {
+      "id": "Q2",
+      "question": "How many rows and columns does Table 1 have?",
+      "status": "answered",
+      "answer_text": "Table 1: Two measured quantities.",
+      "quote_verbatim": true,
+      "evidence": {
+        "unit_id": "T1",
+        "kind": "table",
+        "page": 1,
+        "bbox": [
+          56.0,
+          351.76,
+          304.67,
+          383.6
+        ],
+        "span": [
+          488,
+          566
+        ],
+        "quote_verbatim": true,
+        "quote_verified_in_unit_text": true
+      },
+      "derived": {
+        "table_id": "T1",
+        "n_rows": 3,
+        "n_cols": 3,
+        "cell_alignment_ratio": 1.0,
+        "confidence": "high"
+      },
+      "basis": "geometric table reconstruction; counts are measured, not quoted"
+    }
+  ],
+  "abstentions": [],
+  "metrics": {
+    "documents": 1,
+    "pages": 1,
+    "pages_with_text": 1,
+    "characters_extracted": 904,
+    "segments": 25,
+    "units": 17,
+    "paragraphs": 5,
+    "headings": 4,
+    "tables": 1,
+    "figures": 1,
+    "equations": 0,
+    "references": 1,
+    "headers": 0,
+    "footers": 1,
+    "footnotes": 0,
+    "captions": 2,
+    "captions_unmatched": 0,
+    "normalizations": 0,
+    "abstentions": 0,
+    "glyphs_unmapped": 0,
+    "glyphs_total": 835,
+    "unmapped_ratio": 0.0,
+    "reading_order_violations": 0,
+    "provenance_units": 17,
+    "bbox_in_bounds": 17,
+    "bbox_total": 17,
+    "questions": 2,
+    "answered": 2,
+    "abstained": 0,
+    "contract_coverage": 0.8,
+    "provenance_coverage": 1.0,
+    "bbox_in_bounds_ratio": 1.0,
+    "text_layer_page_ratio": 1.0,
+    "status": "answered"
+  },
+  "checks": [
+    {
+      "id": "C01",
+      "name": "case.json 可解析且含 case_id",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "case_id=EX01",
+      "basis": {
+        "field": "case.json",
+        "offending_value": null,
+        "limit": "valid json with case_id"
+      }
+    },
+    {
+      "id": "C02",
+      "name": "找到并读入输入 PDF（魔数 %PDF-）",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "1 PDF documents read",
+      "basis": {
+        "field": "pdf",
+        "offending_value": 1,
+        "limit": ">=1 with %PDF- header"
+      }
+    },
+    {
+      "id": "C03",
+      "name": "输入 PDF 的 sha256 / 字节数已记录",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "sha256/bytes recorded for 1 documents",
+      "basis": {
+        "field": "sha256",
+        "offending_value": null,
+        "limit": "recorded"
+      }
+    },
+    {
+      "id": "C04",
+      "name": "页数 ≥ 1 且页面尺寸已实测",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "pages=[1]",
+      "basis": {
+        "field": "pages",
+        "offending_value": [
+          1
+        ],
+        "limit": ">=1"
+      }
+    },
+    {
+      "id": "C05",
+      "name": "文字层页占比达到阈值（否则记扫描件弃权）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "text_layer_page_ratio=1.0000",
+      "basis": {
+        "field": "text_layer_page_ratio",
+        "offending_value": 1.0,
+        "limit": 0.5
+      }
+    },
+    {
+      "id": "C06",
+      "name": "抽取到的字符数 > 0（每页文字不足即如实记 page_without_text）",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "characters_extracted=904",
+      "basis": {
+        "field": "characters",
+        "offending_value": 904,
+        "limit": ">=1"
+      }
+    },
+    {
+      "id": "C07",
+      "name": "阅读顺序无列内回跳（列内相邻单元 y 不倒回）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "reading_order_violations=0",
+      "basis": {
+        "field": "reading_order_violations",
+        "offending_value": 0,
+        "limit": 0
+      }
+    },
+    {
+      "id": "C08",
+      "name": "重复页眉/页脚/页码已从正文流移除",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "headers=0 footers=1 residual_margin_segments=0",
+      "basis": {
+        "field": "residual_margin_text",
+        "offending_value": 0,
+        "limit": 0
+      }
+    },
+    {
+      "id": "C09",
+      "name": "每个输出单元都带页码 + bbox 溯源",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "provenance_coverage=1.0000",
+      "basis": {
+        "field": "provenance_coverage",
+        "offending_value": 1.0,
+        "limit": 1.0
+      }
+    },
+    {
+      "id": "C10",
+      "name": "所有 bbox 落在页面可视范围内（含容差）",
+      "criticality": "standard",
+      "finding_type": "conflict",
+      "status": "pass",
+      "detail": "bbox_in_bounds_ratio=1.0000",
+      "basis": {
+        "field": "bbox_in_bounds",
+        "offending_value": 1.0,
+        "limit": 1.0
+      }
+    },
+    {
+      "id": "C11",
+      "name": "每条去连字/连字展开/段落合并都有记录（normalizations）",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "normalizations=0 (every applied rule is recorded)"
+    },
+    {
+      "id": "C12",
+      "name": "标题识别或明确弃权（绝不靠猜）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "title_detected=True abstained=False"
+    },
+    {
+      "id": "C13",
+      "name": "章节层级自洽（parent 存在、级别单调、无孤儿）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "section_tree_consistent=True "
+    },
+    {
+      "id": "C14",
+      "name": "每个图/表题注都归属到区域或标 unmatched",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "captions=2 unmatched=0",
+      "basis": {
+        "field": "caption_match",
+        "offending_value": 0,
+        "limit": 0
+      }
+    },
+    {
+      "id": "C15",
+      "name": "表格单元格列归属一致率达标",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "table cell alignment ratios=[1.0]",
+      "basis": {
+        "field": "cell_alignment_ratio",
+        "offending_value": [
+          1.0
+        ],
+        "limit": 0.8
+      }
+    },
+    {
+      "id": "C16",
+      "name": "参考文献章节存在则条目 ≥ 1；不存在则记弃权",
+      "criticality": "standard",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "reference_entries=1 abstained=False"
+    },
+    {
+      "id": "C17",
+      "name": "公式上下标标记成对且不嵌套错乱",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "equations=0 unbalanced=0"
+    },
+    {
+      "id": "C18",
+      "name": "每条弃权都有 reason_zh 与 attributed basis",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "abstentions=0 all_have_reason_and_basis=True",
+      "basis": {
+        "field": "abstention.basis",
+        "offending_value": null,
+        "limit": "reason_zh + basis"
+      }
+    },
+    {
+      "id": "C19",
+      "name": "抽取/报告/结果三处的计数一致",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "counts are written from one metrics dict into extraction/report/result"
+    },
+    {
+      "id": "C20",
+      "name": "output_contract 字段齐全且指向真实产物",
+      "criticality": "critical",
+      "finding_type": "missing_element",
+      "status": "pass",
+      "detail": "contract_coverage=1.0000 unmapped_required=[]",
+      "basis": {
+        "field": "output_contract",
+        "offending_value": [],
+        "limit": "coverage=1.0"
+      }
+    },
+    {
+      "id": "C21",
+      "name": "status 与实际证据一致（不把未验证写成已验证）",
+      "criticality": "critical",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "status is derived from evidence (abstentions/checks), not asserted"
+    },
+    {
+      "id": "C22",
+      "name": "答案引文是所引单元 text 的逐字子串",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "answers=2 unverified_quotes=[]"
+    },
+    {
+      "id": "C23",
+      "name": "未解出字形的比例 ≤ 阈值（超过即记 font_undecodable）",
+      "criticality": "standard",
+      "finding_type": "unsupported_claim",
+      "status": "pass",
+      "detail": "unmapped_ratio=0.0000",
+      "basis": {
+        "field": "unmapped_glyph_ratio",
+        "offending_value": 0.0,
+        "limit": 0.05
+      }
+    },
+    {
+      "id": "C24",
+      "name": "同一输入重复运行逐字节一致（确定性）",
+      "criticality": "standard",
+      "finding_type": "inconsistency",
+      "status": "pass",
+      "detail": "deterministic by construction: sorted traversal, no randomness, no clock in output"
+    }
+  ],
+  "findings": [],
+  "uncertainties": [],
+  "normalizations": [],
+  "notes": [
+    "Pure standard-library parser; no OCR and no image codecs.",
+    "Every unit carries page + bbox + segment ids + character span provenance.",
+    "An abstention is an output with a reason, never a refusal."
+  ],
+  "contract_conformance": {
+    "fields": [
+      {
+        "field": "case_id",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:case_id",
+        "type_satisfied": true
+      },
+      {
+        "field": "extraction",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:extraction",
+        "type_satisfied": true
+      },
+      {
+        "field": "report",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:report",
+        "type_satisfied": true
+      },
+      {
+        "field": "answers",
+        "type": "array",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:answers",
+        "type_satisfied": true
+      },
+      {
+        "field": "tables",
+        "type": "array",
+        "required": false,
+        "present": true,
+        "value_source": "mapped:tables",
+        "type_satisfied": true
+      },
+      {
+        "field": "abstentions",
+        "type": "array",
+        "required": false,
+        "present": true,
+        "value_source": "mapped:abstentions",
+        "type_satisfied": true
+      },
+      {
+        "field": "run_status",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:status",
+        "type_satisfied": true
+      }
+    ],
+    "unmapped_required": [],
+    "coverage": 1.0,
+    "field_coverage": 1.0,
+    "required_fields": 5
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "case_id": "EX01",
+  "extraction": "extraction.json",
+  "report": "report.md",
+  "answers": [
+    {
+      "id": "Q1",
+      "question": "Which column comes first in reading order?",
+      "status": "answered",
+      "answer_text": "A two-column page is read left column first, then right column, except where a full-width element interrupts the flow.",
+      "quote_verbatim": true,
+      "evidence": {
+        "unit_id": "P0006",
+        "kind": "abstract",
+        "page": 1,
+        "bbox": [
+          56.0,
+          157.98,
+          272.64,
+          188.8
+        ],
+        "span": [
+          125,
+          243
+        ],
+        "quote_verbatim": true,
+        "quote_verified_in_unit_text": true
+      },
+      "derived": {
+        "page": 1,
+        "column_count": 2,
+        "gutters": [
+          [
+            304.0,
+            320.0
+          ]
+        ],
+        "first_column_x": 56.0,
+        "first_column_side": "left"
+      },
+      "basis": "measured from the reading-order sequence, not from a claim in the paper"
+    },
+    {
+      "id": "Q2",
+      "question": "How many rows and columns does Table 1 have?",
+      "status": "answered",
+      "answer_text": "Table 1: Two measured quantities.",
+      "quote_verbatim": true,
+      "evidence": {
+        "unit_id": "T1",
+        "kind": "table",
+        "page": 1,
+        "bbox": [
+          56.0,
+          351.76,
+          304.67,
+          383.6
+        ],
+        "span": [
+          488,
+          566
+        ],
+        "quote_verbatim": true,
+        "quote_verified_in_unit_text": true
+      },
+      "derived": {
+        "table_id": "T1",
+        "n_rows": 3,
+        "n_cols": 3,
+        "cell_alignment_ratio": 1.0,
+        "confidence": "high"
+      },
+      "basis": "geometric table reconstruction; counts are measured, not quoted"
+    }
+  ],
+  "tables": [
+    {
+      "id": "T1",
+      "kind": "table",
+      "text": "| Item | Value | Unit |\n|---|---|---|\n| alpha | 1.5 | mm |\n| beta | 2.0 | mm |",
+      "page_from": 1,
+      "page_to": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            56.0,
+            351.76,
+            304.67,
+            383.6
+          ],
+          "seg_ids": [
+            "s00021",
+            "s00022",
+            "s00023",
+            "s00024",
+            "s00025",
+            "s00026",
+            "s00027",
+            "s00028",
+            "s00029"
+          ],
+          "span": [
+            488,
+            566
+          ]
+        }
+      ],
+      "grid": [
+        [
+          "Item",
+          "Value",
+          "Unit"
+        ],
+        [
+          "alpha",
+          "1.5",
+          "mm"
+        ],
+        [
+          "beta",
+          "2.0",
+          "mm"
+        ]
+      ],
+      "n_rows": 3,
+      "n_cols": 3,
+      "cells": [
+        {
+          "row": 0,
+          "col": 0,
+          "colspan": 1,
+          "text": "Item",
+          "bbox": [
+            56.0,
+            351.76,
+            75.11,
+            359.6
+          ]
+        },
+        {
+          "row": 0,
+          "col": 1,
+          "colspan": 1,
+          "text": "Value",
+          "bbox": [
+            170.0,
+            351.76,
+            191.34,
+            359.6
+          ]
+        },
+        {
+          "row": 0,
+          "col": 2,
+          "colspan": 1,
+          "text": "Unit",
+          "bbox": [
+            290.0,
+            351.76,
+            304.67,
+            359.6
+          ]
+        },
+        {
+          "row": 1,
+          "col": 0,
+          "colspan": 1,
+          "text": "alpha",
+          "bbox": [
+            56.0,
+            363.76,
+            76.02,
+            371.6
+          ]
+        },
+        {
+          "row": 1,
+          "col": 1,
+          "colspan": 1,
+          "text": "1.5",
+          "bbox": [
+            170.0,
+            363.76,
+            181.12,
+            371.6
+          ]
+        },
+        {
+          "row": 1,
+          "col": 2,
+          "colspan": 1,
+          "text": "mm",
+          "bbox": [
+            290.0,
+            363.76,
+            303.33,
+            371.6
+          ]
+        },
+        {
+          "row": 2,
+          "col": 0,
+          "colspan": 1,
+          "text": "beta",
+          "bbox": [
+            56.0,
+            375.76,
+            71.57,
+            383.6
+          ]
+        },
+        {
+          "row": 2,
+          "col": 1,
+          "colspan": 1,
+          "text": "2.0",
+          "bbox": [
+            170.0,
+            375.76,
+            181.12,
+            383.6
+          ]
+        },
+        {
+          "row": 2,
+          "col": 2,
+          "colspan": 1,
+          "text": "mm",
+          "bbox": [
+            290.0,
+            375.76,
+            303.33,
+            383.6
+          ]
+        }
+      ],
+      "cell_alignment_ratio": 1.0,
+      "confidence": "high",
+      "detection_method": "x_alignment",
+      "caption_id": "P0010",
+      "section_id": "S0007"
+    }
+  ],
+  "abstentions": [],
+  "run_status": "answered",
+  "status": "answered",
+  "result": {
+    "documents": 1,
+    "pages": 1,
+    "units": 17,
+    "tables": 1,
+    "figures": 1,
+    "equations": 0,
+    "reference_entries": 1,
+    "answers": 2,
+    "abstentions": 0,
+    "extraction": "extraction.json",
+    "report": "report.md"
+  },
+  "summary": {
+    "status": "answered",
+    "verdict": "clean",
+    "documents": 1,
+    "pages": 1,
+    "characters_extracted": 904
+  },
+  "sections": [
+    {
+      "id": "S0005",
+      "level": 1,
+      "heading": "Abstract",
+      "parent": null,
+      "page": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            56.0,
+            141.42,
+            97.58,
+            152.2
+          ],
+          "seg_ids": [
+            "s00005"
+          ],
+          "span": [
+            116,
+            124
+          ]
+        }
+      ],
+      "children": [],
+      "unit_ids": []
+    },
+    {
+      "id": "S0007",
+      "level": 1,
+      "heading": "1. Left column",
+      "parent": null,
+      "page": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            56.0,
+            201.42,
+            128.15,
+            212.2
+          ],
+          "seg_ids": [
+            "s00009"
+          ],
+          "span": [
+            244,
+            258
+          ]
+        }
+      ],
+      "children": [],
+      "unit_ids": []
+    },
+    {
+      "id": "S0012",
+      "level": 1,
+      "heading": "2. Right column",
+      "parent": null,
+      "page": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            320.0,
+            201.42,
+            398.26,
+            212.2
+          ],
+          "seg_ids": [
+            "s00010"
+          ],
+          "span": [
+            603,
+            618
+          ]
+        }
+      ],
+      "children": [],
+      "unit_ids": []
+    },
+    {
+      "id": "S0015",
+      "level": 1,
+      "heading": "References",
+      "parent": null,
+      "page": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            320.0,
+            421.42,
+            376.87,
+            432.2
+          ],
+          "seg_ids": [
+            "s00031"
+          ],
+          "span": [
+            832,
+            842
+          ]
+        }
+      ],
+      "children": [],
+      "unit_ids": []
+    }
+  ],
+  "figures": [
+    {
+      "id": "FR1",
+      "page": 1,
+      "bbox": [
+        56.0,
+        445.0,
+        216.0,
+        535.0
+      ],
+      "basis": "image_xobject",
+      "area_frac": 0.03,
+      "paths": 0,
+      "caption_id": "P0011",
+      "prov": {
+        "page": 1,
+        "bbox": [
+          56.0,
+          445.0,
+          216.0,
+          535.0
+        ],
+        "seg_ids": [],
+        "span": [
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "equations": [],
+  "references": [
+    {
+      "id": "R001",
+      "text": "[1] A. Author. Reading order. J. Small Examples 1 (2026) 1-2.",
+      "page": 1,
+      "prov": [
+        {
+          "page": 1,
+          "bbox": [
+            320.0,
+            438.76,
+            527.65,
+            456.6
+          ],
+          "seg_ids": [
+            "s00032",
+            "s00033"
+          ],
+          "span": [
+            843,
+            904
+          ]
+        }
+      ],
+      "unit_id": "P0016"
+    }
+  ],
+  "metrics": {
+    "documents": 1,
+    "pages": 1,
+    "pages_with_text": 1,
+    "characters_extracted": 904,
+    "segments": 25,
+    "units": 17,
+    "paragraphs": 5,
+    "headings": 4,
+    "tables": 1,
+    "figures": 1,
+    "equations": 0,
+    "references": 1,
+    "headers": 0,
+    "footers": 1,
+    "footnotes": 0,
+    "captions": 2,
+    "captions_unmatched": 0,
+    "normalizations": 0,
+    "abstentions": 0,
+    "glyphs_unmapped": 0,
+    "glyphs_total": 835,
+    "unmapped_ratio": 0.0,
+    "reading_order_violations": 0,
+    "provenance_units": 17,
+    "bbox_in_bounds": 17,
+    "bbox_total": 17,
+    "questions": 2,
+    "answered": 2,
+    "abstained": 0,
+    "contract_coverage": 0.8,
+    "provenance_coverage": 1.0,
+    "bbox_in_bounds_ratio": 1.0,
+    "text_layer_page_ratio": 1.0,
+    "status": "partial"
+  },
+  "findings": [],
+  "uncertainties": [],
+  "notes": [
+    "Pure standard-library parser; no OCR and no image codecs.",
+    "Every unit carries page + bbox + segment ids + character span provenance.",
+    "An abstention is an output with a reason, never a refusal."
+  ],
+  "contract_conformance": {
+    "fields": [
+      {
+        "field": "case_id",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:case_id",
+        "type_satisfied": true
+      },
+      {
+        "field": "extraction",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:extraction",
+        "type_satisfied": true
+      },
+      {
+        "field": "report",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:report",
+        "type_satisfied": true
+      },
+      {
+        "field": "answers",
+        "type": "array",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:answers",
+        "type_satisfied": true
+      },
+      {
+        "field": "tables",
+        "type": "array",
+        "required": false,
+        "present": true,
+        "value_source": "mapped:tables",
+        "type_satisfied": true
+      },
+      {
+        "field": "abstentions",
+        "type": "array",
+        "required": false,
+        "present": true,
+        "value_source": "mapped:abstentions",
+        "type_satisfied": true
+      },
+      {
+        "field": "run_status",
+        "type": "string",
+        "required": true,
+        "present": true,
+        "value_source": "mapped:status",
+        "type_satisfied": true
+      }
+    ],
+    "unmapped_required": [],
+    "coverage": 1.0,
+    "field_coverage": 1.0,
+    "required_fields": 5
+  }
+}

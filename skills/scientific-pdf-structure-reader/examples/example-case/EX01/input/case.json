@@ -1,0 +1,22 @@
+{
+  "case_id": "EX01",
+  "task": "Parse the example paper and answer the two questions with evidence.",
+  "materials": [{"path": "EX01.pdf", "type": "application/pdf"}],
+  "questions": [
+    "Which column comes first in reading order?",
+    "How many rows and columns does Table 1 have?"
+  ],
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "case_id": {"type": "string"},
+      "extraction": {"type": "string"},
+      "report": {"type": "string"},
+      "answers": {"type": "array"},
+      "tables": {"type": "array"},
+      "abstentions": {"type": "array"},
+      "run_status": {"type": "string"}
+    },
+    "required": ["case_id", "extraction", "report", "answers", "run_status"]
+  }
+}
