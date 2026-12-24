@@ -96,3 +96,4 @@ The same package format, one directory per work:
 | Paper equation audit | [`challenge-7c37626c`](https://play.bohrium.com/challenge/challenge-7c37626c/guide) | [`skills/paper-equation-audit`](skills/paper-equation-audit) |
 | Literature knowledge graph builder | [`product-arena-10-760d1a0b`](https://play.bohrium.com/challenge/product-arena-10-760d1a0b/guide) | [`skills/literature-knowledge-graph-builder`](skills/literature-knowledge-graph-builder) |
 | Scientific PDF structure reader | [`product-arena-08-3027d350`](https://play.bohrium.com/challenge/product-arena-08-3027d350/guide) | [`skills/scientific-pdf-structure-reader`](skills/scientific-pdf-structure-reader) |
+| LaTeX authoring compiler | [`product-arena-07-865de7e4`](https://play.bohrium.com/challenge/product-arena-07-865de7e4/guide) | [`skills/latex-authoring-compiler`](skills/latex-authoring-compiler) |
