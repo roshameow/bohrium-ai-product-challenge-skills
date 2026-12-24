@@ -984,7 +984,7 @@
         "label": "fig:pipeline",
         "has_label": true,
         "graphics": [
-          "figures/pipeline.eps"
+          "figures/pipeline.svg"
         ],
         "resizebox": false,
         "tabular": false,

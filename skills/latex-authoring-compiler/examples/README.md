@@ -4,7 +4,7 @@ Everything under `examples/` is **synthetic and illustrative** and **not officia
 
 | path | what it is |
 |-|-|
-| `example-case/EX01/input/` | synthetic valid manuscript + matching `material.json`, `references.bib`, `figures/pipeline.eps` (text EPS), `case.json` (8-field synthetic `output_contract`), `task.md` |
+| `example-case/EX01/input/` | synthetic valid manuscript + matching `material.json`, `references.bib`, `figures/pipeline.svg` (text EPS), `case.json` (8-field synthetic `output_contract`), `task.md` |
 | `example-case/EX01/expected/` | illustrative capture of a real pipeline run: `result.json`, `summary.md`, `manuscript.tex` (copied from `output/manuscript/manuscript.tex`) |
 | `example-case/EX02/input/` | synthetic defective manuscript: unclosed itemize, unbalanced `$`, skipped section level, duplicate label, undefined ref/cite, missing bib fields, missing float caption/label/graphic, TODO placeholder, unsupported number |
 | `example-case/EX02/expected/` | illustrative capture for EX02: `status=insufficient_evidence` with critical abstentions and review findings |
