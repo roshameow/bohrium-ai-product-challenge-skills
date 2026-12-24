@@ -8,13 +8,16 @@ deliverable. They are not organizer cases and a passing matrix is not a
 benchmark score.
 
 Executed by `tests/case_shape_matrix.py` (also invoked from `tests/run_tests.py`).
-Machine-readable results: `tests/matrix-results.json`.
+Machine-readable results: `tests/matrix-results.json`. On every shape the matrix
+also asserts that eligibility criteria are versioned before screening and that
+every screening decision, stage decision and criterion cell carries an attributed
+`basis = {field, offending_value, limit}`.
 
 Reproduce:
 
 ```bash
 python3 tests/case_shape_matrix.py -v          # 28 shapes
-python3 tests/run_tests.py                     # 34 unit/e2e tests + matrix
+python3 tests/run_tests.py                     # 39 unit/e2e tests + matrix
 ```
 
 | # | shape | exercises | expected behaviour |

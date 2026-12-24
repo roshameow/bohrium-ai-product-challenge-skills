@@ -43,7 +43,15 @@ so a later failure cannot erase an honest earlier artifact. To recover:
    --result /app/output/result.json` — recompute invariants and locators
    (advisory; add `--strict` if you want a non-zero exit on any finding).
 4. If a decision was wrong, adjudicate in `screening_workbook.json` and re-run
-   `finalize --screening ...`; do not hand-edit generated JSON.
+   `finalize --screening ...`; do not hand-edit generated JSON. For dual
+   screening fill `reviewer_a_decision` and `reviewer_b_decision`; disagreement
+   is output as `pending` with a `divergence` marker rather than silently
+   resolved.
+5. Run `python3 -X utf8 scripts/precheck.py` (fast public package pre-check),
+   `scripts/self_test.py` (deterministic checks), `scripts/resource_guard.py`
+   (3× example) and `scripts/ab_harness.py` (illustrative scripted A/B). These
+   utilities are advisory and exit 0; thresholds and limits come from
+   `references/policy.json`.
 
 ## Deliberate refusals
 

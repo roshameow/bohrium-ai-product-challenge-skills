@@ -30,12 +30,14 @@ and the limit is disclosed as a structured notice (`refusals` with
   year/language/design limits; comparator kept as a separate optional filter.
 - **Criteria:** declared criteria compiled into executable checks with the
   operationalisation recorded verbatim; otherwise PICO-derived defaults;
-  mechanical gates (publication type, full-text availability) explicitly labelled.
-  Criteria are fixed before screening; an authored change is an audited
-  adjudication, not a silent relaxation.
+  mechanical gates (publication type, full-text availability) explicitly
+  labelled. Criteria are fixed and versioned (`criteria-v1-<digest>`) before
+  screening; an authored change is an audited adjudication, not a silent
+  relaxation. Dual-review disagreement is marked and output as `pending`.
 - **Screening:** every supplied record (including duplicates, malformed entries
   and non-research items) gets a row with per-criterion cells, the first failing
-  gate as a code **and** all other failing gates, plus a JSON-Pointer or
+  gate as a code **and** all other failing gates, an attributed
+  `basis = {field, offending_value, limit}`, plus a JSON-Pointer or
   file+line+literal-excerpt locator. Title-only records are `pending`, never
   excluded; "no abstract" never becomes "off topic".
 - **PRISMA:** reconciled counts with per-stage code breakdowns; two invariants
@@ -43,18 +45,20 @@ and the limit is disclosed as a structured notice (`refusals` with
 - **Extraction:** design, sample size, follow-up, effect measures, key results,
   limitations, COI, funding, setting — each `reported` with provenance or
   `not_reported` with a note; absent values stay absent.
-- **Quality/risk of bias:** design-aware domain tables; unreported = `unclear`,
-  never `low`; rating maps to a bounded synthesis weight and a stated constraint
-  on the conclusion.
+- **Quality/risk of bias:** design-aware domain tables published with their
+  cues, rating rules and weights in the single constant source
+  `references/policy.json`; unreported = `unclear`, never `low`; every domain
+  and overall rating carries its basis and maps to a bounded synthesis weight.
 - **Synthesis:** verb-level direction tally, `direction_agreement`, qualitative
   heterogeneity, explicit "meta-analysis not performed" reason, `CONFLICT-*`
-  matrices, gap claims grounded in the extraction table (absence of *reporting*),
-  a finite-corpus boundary claim, and evidence locators on every empirical claim.
+  matrices, gap claims grounded in the extraction table with record locators
+  (absence of *reporting*, not absence of effect), a finite-corpus boundary
+  claim, and attributed bases on every claim.
 - **Adaptive contract:** flat/dict/list/JSON-schema/array-schema/prose-rubric
   contracts, nested containers, enums, `additionalProperties:false`, dotted
   required paths, exact `case_id`; unmappable required fields are left null and
   listed in the audit (`_unmapped_required`, `_audit_advisories`) rather than
-  being fabricated, while the rest of the result is still delivered.
+  fabricated, while the rest of the result is still delivered.
 - **Honest failure:** missing/invalid `case.json`, unreadable or scanned material,
   empty search, no included studies, abstract-only corpora, contradictory
   criteria, conflicting evidence — each has a defined response
@@ -66,33 +70,45 @@ contract, plus `prisma_flow.json`, `screening_log.json`, `evidence_matrix.json`,
 `extraction_table.json`, `quality_appraisal.json`, `synthesis.json`,
 `protocol.json`, `contract_mapping.json`, `prisma_flow.md`, `review.md`.
 
-Usage is three commands (`inspect` → `prepare` → `finalize`, then `validate`), and
-`finalize` alone is a complete run. Human adjudication is optional and audited.
+Usage is `inspect` → `prepare` → `finalize` → `validate` (and `finalize` alone is
+a complete run), all invoked with `python3 -X utf8` from any cwd. Human/dual
+adjudication is optional and audited.
+
+Verification utilities shipped in `scripts/`: `precheck.py` (fast public
+pre-check < 1 s), `self_test.py` (deterministic self-test),
+`resource_guard.py` (~3× shipped example), `ab_harness.py` (illustrative
+same-input scripted A/B), plus `tests/` (unit/e2e + 28-shape matrix + package
+validator).
 
 ## 好效果 (evidence, without invented scores)
 
 This package does **not** claim organizer-case scores, rankings or a measured
 gain over the base Agent — the platform runs that comparison. What is verifiable
-locally is recorded in `VALIDATION.md` and reproduced by the included commands:
+locally is reproduced by the included commands:
 
-- 34 unit/end-to-end tests and a **28-shape synthetic matrix**, all passing;
-- every emitted claim and extraction cell has a locator that `validate`
-  re-resolves against the real case/material files; 0 unresolved locators on all
-  fixtures;
-- PRISMA arithmetic reconciles on every shape, including duplicates, pending
-  records, missing full text and abstract-only corpora;
-- byte-identical `result.json` across repeated runs (determinism), 500 records in
-  0.77 s at 28 MB peak RSS;
-- explicit, machine-readable boundary notices for the cases where a baseline
-  agent tends to fabricate: no records, no included studies, missing full text,
-  unmappable required contract fields, and single-study evidence — each one
-  delivered with a full artifact set plus the stated limit;
-- a verified gate-status matrix (`tests/status_matrix.py`, 16 synthetic shapes)
-  showing the delivered status and the science payload of every shape, so the
-  boundary policy is auditable rather than asserted.
+- 39 unit/end-to-end tests and a **28-shape synthetic matrix**, all passing;
+- deterministic self-test **34/34** checks in 6 groups;
+- fast public pre-check and package validation clean, with MANIFEST digests
+  verified against shipped bytes;
+- 3× resource guard: 30-record scaled example runs with linear inclusion counts
+  and PRISMA reconciliation inside the published budgets;
+- every emitted decision/cell/claim carries `basis = {field, offending_value,
+  limit}`; every reported extraction cell and claim evidence locator is
+  re-resolved by `validate` (0 unresolved on the example);
+- byte-identical `result.json` across repeated runs (determinism);
+- explicit, machine-readable boundary notices for empty corpus, no included
+  studies, missing full text, unmappable required fields, undated/title-only
+  records and single-study evidence — each delivered with the full artifact set
+  and the stated limit;
+- **illustrative same-input scripted A/B** (`examples/illustrative-ab.json`,
+  labelled `illustrative_scripted_ab_not_model_run`, not a model run, not an
+  official score): on the 8-item checklist the naive single-pass baseline arm
+  measures 1/8 (12.5) and the Skill arm 8/8 (100.0), delta 87.5. The official
+  base-vs-Skill comparison is generated by the platform, not claimed here.
 
 The design difference against a one-shot "search and summarise" baseline is
 structural, not rhetorical: the baseline can produce prose but cannot answer
 "why was record 7 excluded, and where is that written?"; this Skill answers it
-with a code, a criterion id, and a literal excerpt from the supplied file, and
-declines the claims the corpus cannot carry while still delivering the review.
+with a code, a criterion id, an attributed basis and a literal excerpt from the
+supplied file, and declines the claims the corpus cannot carry while still
+delivering the review.

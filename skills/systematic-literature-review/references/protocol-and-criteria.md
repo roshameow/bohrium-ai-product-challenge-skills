@@ -29,7 +29,11 @@ fields, date/language/design limits, execution date and `executed_against`
 Criteria are compiled **before** any record is screened and are stored in
 `criteria.json`. Each criterion has: `criterion_id`, `kind`
 (`requirement`/`exclusion`), `label`, `check`, `params`, `decisive`,
-`unknown_action`, `stage`, `source`, `operationalisation`.
+`unknown_action`, `stage`, `source`, `operationalisation`. The compiled object
+is versioned before screening as `criteria-v1-<digest>` in
+`protocol.eligibility.criteria_version` and `run_manifest.criteria_version`.
+Every criterion cell and every final decision carries
+`basis = {field, offending_value, limit}`.
 
 ### Declared criteria mode
 
@@ -83,3 +87,12 @@ Exclusion codes: `off_topic`, `wrong_population`, `wrong_outcome`,
 `full_text_not_available`, `declared_exclusion`, `duplicate`.
 
 "Insufficient information" is never an exclusion code; it becomes `pending`.
+
+## Dual review
+
+`screening_workbook.json` supports one reviewer or two:
+`reviewer_a_decision` / `reviewer_b_decision`. Agreement is applied and logged.
+A disagreement is output as `pending` with a `divergence` marker and listed in
+`run_manifest.dual_review` and `uncertainty.limitations` (never resolved
+silently); filling `reviewer_decision` records the adjudicator's decision and
+the prior divergence.

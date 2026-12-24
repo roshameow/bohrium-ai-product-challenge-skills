@@ -1,0 +1,302 @@
+{
+  "schema": "slr-policy-v1",
+  "single_source_of_constants": true,
+  "note": "Single constant source for every enforced threshold, quality rubric item and packaging limit in this Skill. Engine, tests, precheck and resource guard read these values; docs quote them.",
+  "engine": {
+    "min_topic_blocks": 0,
+    "allow_abstract_only": false,
+    "require_full_text": true,
+    "min_included_for_synthesis": 1,
+    "exclude_publication_types": [
+      "editorial",
+      "erratum",
+      "retraction",
+      "expression_of_concern",
+      "news",
+      "paratext"
+    ],
+    "max_sentences_per_field": 3,
+    "excerpt_chars": 240,
+    "min_records_for_direction_claim": 2,
+    "direction_claim_agreement": 0.6,
+    "max_gap_claims": 6,
+    "weight_high_risk": 0.5,
+    "quality": {
+      "design_family": {
+        "randomized_controlled_trial": "experimental",
+        "clinical_trial": "experimental",
+        "cohort": "observational",
+        "case_control": "observational",
+        "cross_sectional": "observational",
+        "case_report": "observational",
+        "benchmark": "modeling",
+        "modeling": "modeling",
+        "dataset": "modeling",
+        "systematic_review": "review",
+        "qualitative": "other",
+        "protocol": "other",
+        "other": "other",
+        "unknown": "other"
+      },
+      "domains": {
+        "experimental": [
+          {
+            "domain": "randomisation",
+            "low_cues": [
+              "randomi[sz]ed|random allocation|randomly assigned|随机"
+            ],
+            "high_cues": [
+              "non-?randomi[sz]ed|quasi-?experimental|convenience sample"
+            ]
+          },
+          {
+            "domain": "allocation_concealment",
+            "low_cues": [
+              "allocation conceal|sealed envelope|central randomi|web-based randomi"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "blinding",
+            "low_cues": [
+              "double[- ]blind|single[- ]blind|blinded|masked|盲法"
+            ],
+            "high_cues": [
+              "open[- ]label|unblinded"
+            ]
+          },
+          {
+            "domain": "attrition",
+            "low_cues": [
+              "lost to follow[- ]?up|attrition|withdr[ae]w|dropout|drop-out|missing data|complete case"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "selective_reporting",
+            "low_cues": [
+              "pre-?regist|registered protocol|trial registr|clinicaltrials\\.gov|prospectively registered"
+            ],
+            "high_cues": []
+          }
+        ],
+        "observational": [
+          {
+            "domain": "confounding",
+            "low_cues": [
+              "adjust|confounder|covariate|propensity|multivariable|multivariate|stratified|matched"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "selection",
+            "low_cues": [
+              "consecutive|population-based|registry|sampling frame|random sample|nationwide"
+            ],
+            "high_cues": [
+              "convenience sample|volunteer|self-selected"
+            ]
+          },
+          {
+            "domain": "measurement",
+            "low_cues": [
+              "validated|blinded assessment|standardi[sz]ed|calibrat|inter-?rater|reliability"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "missing_data",
+            "low_cues": [
+              "multiple imputation|imput|inverse probability|missing data"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "selective_reporting",
+            "low_cues": [
+              "pre-?regist|registered protocol|prospectively registered"
+            ],
+            "high_cues": []
+          }
+        ],
+        "modeling": [
+          {
+            "domain": "data_provenance",
+            "low_cues": [
+              "publicly available|data availability|repository|zenodo|dryad|figshare|github|dataset"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "baseline_adequacy",
+            "low_cues": [
+              "baseline|state[- ]of[- ]the[- ]art|ablation|control experiment|compared (?:with|to) existing"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "evaluation_leakage",
+            "low_cues": [
+              "held-out|train[/-]test split|cross-?validation|independent test set|leakage"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "reproducibility",
+            "low_cues": [
+              "code available|source code|reproduc|supplementary|hyperparameter|random seed"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "uncertainty_reporting",
+            "low_cues": [
+              "confidence interval|uncertainty|error bar|standard deviation|bootstrapp"
+            ],
+            "high_cues": []
+          }
+        ],
+        "review": [
+          {
+            "domain": "search_comprehensiveness",
+            "low_cues": [
+              "systematic search|multiple databases|search strategy|prisma|inclusion criteria"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "risk_of_bias_assessment",
+            "low_cues": [
+              "risk of bias|quality assessment|grade|newcastle|cochrane|amstar"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "synthesis_method",
+            "low_cues": [
+              "meta-analys|narrative synthesis|heterogeneity|i2|random-effects|fixed-effects"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "publication_bias",
+            "low_cues": [
+              "publication bias|funnel plot|egger|grey literature|unpublished"
+            ],
+            "high_cues": []
+          }
+        ],
+        "other": [
+          {
+            "domain": "reporting_completeness",
+            "low_cues": [
+              "methods|results|conclusion"
+            ],
+            "high_cues": []
+          },
+          {
+            "domain": "reproducibility",
+            "low_cues": [
+              "code available|data availability|supplementary|protocol"
+            ],
+            "high_cues": []
+          }
+        ]
+      },
+      "overall_rules": {
+        "high": "any domain high",
+        "unclear": "unclear_count >= max(1, domain_count - 1)",
+        "some_concerns": "at least one domain unclear",
+        "low": "otherwise"
+      },
+      "weights": {
+        "low": 1.0,
+        "some_concerns": 0.8,
+        "unclear": 0.6,
+        "high": 0.4
+      },
+      "unclear_not_low": true
+    }
+  },
+  "package": {
+    "max_files": 50,
+    "max_total_bytes": 2000000,
+    "max_file_bytes": 500000,
+    "forbidden_suffixes": [
+      ".jsonl",
+      ".ndjson",
+      ".sha256",
+      ".xml"
+    ],
+    "github_url": "https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/systematic-literature-review",
+    "expected_skill_name": "systematic-literature-review",
+    "required_files": [
+      "SKILL.md",
+      "README.md",
+      "METHOD.md",
+      "OUTPUT_CONTRACT.md",
+      "SUBMISSION.md",
+      "VALIDATION.md",
+      "GITHUB_URL.txt",
+      "MANIFEST.txt",
+      "scripts/slr.py",
+      "scripts/slr_core.py",
+      "scripts/precheck.py",
+      "scripts/self_test.py",
+      "scripts/resource_guard.py",
+      "scripts/ab_harness.py",
+      "references/policy.json",
+      "references/protocol-and-criteria.md",
+      "references/quality-appraisal.md",
+      "references/failure-policy.md",
+      "references/case-shape-matrix.md",
+      "examples/minimal-example.md",
+      "examples/illustrative-ab.json",
+      "examples/synthetic-review/case.json",
+      "tests/run_tests.py",
+      "tests/case_shape_matrix.py",
+      "tests/_fixtures.py",
+      "tests/validate_package.py"
+    ],
+    "skill_sections": [
+      "When to use",
+      "Runtime and entry points",
+      "What the engine derives",
+      "Output contract adaptation",
+      "Artifacts",
+      "Failure handling",
+      "Limits"
+    ],
+    "secret_patterns": [
+      "(?i)(api[_-]?key|secret|token|password)\\s*[:=]\\s*['\\\"][^'\\\"]{8,}",
+      "\\bsk-[A-Za-z0-9]{16,}",
+      "\\bcpk_[A-Za-z0-9_\\-]{16,}",
+      "(?<!\\d)1[3-9]\\d{9}(?!\\d)",
+      "/Users/[A-Za-z0-9_.-]+/"
+    ]
+  },
+  "precheck": {
+    "budget_ms": 1000
+  },
+  "resource_guard": {
+    "example_multiplier": 3.0,
+    "min_measured_multiplier": 1.5,
+    "max_measured_multiplier": 8.0,
+    "budget_seconds": 20.0,
+    "budget_peak_mib": 200.0
+  },
+  "ab": {
+    "label": "illustrative_scripted_ab_not_model_run",
+    "not_official_score": true,
+    "rubric_items": [
+      "question_decomposition_and_executable_search",
+      "predeclared_decision_criteria",
+      "record_level_screening_with_reason_and_locator",
+      "reconciling_prisma_counts",
+      "evidence_matrix_with_provenance",
+      "quality_appraisal_with_domain_basis",
+      "evidence_linked_synthesis_conflicts_gaps_uncertainty",
+      "deterministic_reproducible_run"
+    ]
+  }
+}

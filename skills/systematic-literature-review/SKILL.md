@@ -35,18 +35,29 @@ reproducible, not consensus.
   standard library only, no network.
 - Result: `/app/output/result.json` with **all** original `output_contract`
   fields and the exact `case_id`.
+- One constant source: `/skills/weekly-skill/references/policy.json` holds every
+  enforced threshold, quality rubric domain/cue/weight, packaging limit and
+  guard budget. Engine, tests, pre-check, resource guard and A/B harness read it;
+  documentation quotes it rather than keeping a second copy.
+- Verification utilities (all advisory, exit 0, never edit `/app/output`):
+  `scripts/precheck.py` (public package pre-check, < 1 s),
+  `scripts/self_test.py` (deterministic self-test),
+  `scripts/resource_guard.py` (~3× scaled example),
+  `scripts/ab_harness.py` (illustrative scripted same-input A/B).
+  Run every command with `python3 -X utf8` and `PYTHONDONTWRITEBYTECODE=1` so
+  no cache files are created inside the Skill directory.
 
-Quick start (a complete run is three commands):
+Quick start (a complete run is three commands; absolute paths work from any cwd):
 
 ```bash
 mkdir -p /app/work /app/output
-python3 /skills/weekly-skill/scripts/slr.py inspect \
+python3 -X utf8 /skills/weekly-skill/scripts/slr.py inspect \
   --input /input --out /app/work/case_inspection.json
-python3 /skills/weekly-skill/scripts/slr.py prepare \
+python3 -X utf8 /skills/weekly-skill/scripts/slr.py prepare \
   --input /input --out-dir /app/work/review --run-at <YYYY-MM-DD>
-python3 /skills/weekly-skill/scripts/slr.py finalize \
+python3 -X utf8 /skills/weekly-skill/scripts/slr.py finalize \
   --input /input --out-dir /app/output --run-at <YYYY-MM-DD>
-python3 /skills/weekly-skill/scripts/slr.py validate \
+python3 -X utf8 /skills/weekly-skill/scripts/slr.py validate \
   --input /input --result /app/output/result.json
 ```
 
@@ -55,6 +66,15 @@ contract, so a single `finalize` call is a valid complete run. `prepare` exists
 so a reviewer can inspect the protocol/criteria and adjudicate before the final
 pass. Write `result.json` early: `finalize` writes it before any optional extra
 work, so an interrupted run still leaves an honest artifact.
+
+Self-check from the package root (advisory):
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/precheck.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/self_test.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/resource_guard.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/ab_harness.py --out examples/illustrative-ab.json
+```
 
 ## What the engine derives (and from what)
 
@@ -94,9 +114,15 @@ one full text**. If no record has a full text at all, the engine records the
 deviation "abstract-only corpus", screens/extracts at abstract level and says so
 in `protocol.deviations` and `uncertainty.limitations`.
 
-Criteria are versioned inside the run manifest; screening never silently
-relaxes them, and an authored override is stored as an adjudication with
-reviewer, previous decision and reason (`run_manifest.overrides_applied`).
+Criteria are versioned before screening: `protocol.eligibility.criteria_version`
+and `run_manifest.criteria_version` record `criteria-v1-<digest>` over the exact
+compiled criteria object. Screening never silently relaxes them; an authored
+override is stored as an adjudication with reviewer, previous decision and
+reason (`run_manifest.overrides_applied`). Every decision and every criterion
+cell carries an attributed `basis` object
+`{"field": ..., "offending_value": ..., "limit": ...}` naming the judged
+dimension, the value actually observed (or the missing state) and the threshold
+or allowed set applied.
 
 ### 4. Screening, record by record
 
@@ -106,6 +132,8 @@ in `screening_log.json` and one row in the evidence matrix. Each row carries:
 - `title_abstract` and (when reached) `full_text` decisions;
 - the criterion that decided it, its cells for every criterion, and the
   **first failing gate** as `exclusion_code` (plus all other failing gates);
+- an attributed `basis` on the final decision and on each criterion cell
+  (`field`, `offending_value`, `limit`);
 - an evidence locator: a JSON Pointer into `case.json`, or `{path, line,
   excerpt}` into a material file. Excerpts are literal substrings.
 
@@ -144,12 +172,15 @@ counts, per field, exactly which records do not report it.
 ### 7. Quality / risk of bias
 
 A documented, design-aware domain set (`experimental`, `observational`,
-`modeling`, `review`, `other`); see `references/quality-appraisal.md`. Each domain
-is `low` (a feature that lowers risk is reported), `high` (a feature that raises
-risk is stated), or `unclear` (not reported — never silently "low"). Overall:
-`high` if any domain is high; `unclear` if nearly all are unclear; else
-`some_concerns`/`low`. The overall rating maps to a synthesis weight and to an
-explicit statement of how it constrains the conclusion.
+`modeling`, `review`, `other`) published with its cues, rating rules and
+weights in `references/policy.json` (and described in
+`references/quality-appraisal.md`). Each domain is `low` (a feature that lowers
+risk is reported), `high` (a feature that raises risk is stated), or `unclear`
+(not reported — never silently "low"), and carries its own attributed `basis`.
+Overall: `high` if any domain is high; `unclear` if nearly all are unclear;
+else `some_concerns`/`low`; the appraisal carries an overall `basis`. The
+overall rating maps to a synthesis weight and to an explicit statement of how
+it constrains the conclusion.
 
 ### 8. Synthesis, conflicts, gaps
 
@@ -161,11 +192,14 @@ qualitative heterogeneity record. Meta-analysis is explicitly **not performed**
 when effect measures are not commensurable, with the reason recorded.
 
 A direction claim is emitted only when ≥2 records are classifiable and agreement
-≥ 0.6; otherwise a bounded "split or sparse" claim is emitted. Opposite
-directions produce a `CONFLICT-*` entry listing both sides. Gap claims are
-grounded in the extraction table ("0 of N records report follow-up"), so they
-state absence of *reporting*, not absence of effect. A boundary claim states the
-finite-corpus scope.
+≥ 0.6; otherwise a bounded "split or sparse" claim is emitted. Each claim
+records its attributed `basis` (observed tally/agreement vs the threshold in
+`policy.json`) and resolvable evidence locators. Opposite directions produce a
+`CONFLICT-*` entry listing both sides. Gap claims are grounded in the extraction
+table ("0 of N records report follow-up") with record locators identifying the
+records whose cells are `not_reported` (absence has no positive excerpt), so
+they state absence of *reporting*, not absence of effect. A boundary claim
+states the finite-corpus scope.
 
 ### 9. Bounded proposals
 
@@ -241,16 +275,22 @@ rest of the result is still a complete, usable deliverable.
 ## Adjudicating before the final pass (optional)
 
 `prepare` writes `screening_workbook.json` with one row per record, a
-pre-filled suggestion and its evidence. Fill `reviewer_decision`,
-`reviewer_reason`, `reviewer` to adjudicate, then:
+pre-filled suggestion, its evidence and `suggested_basis`. Fill
+`reviewer_decision`, `reviewer_reason`, `reviewer` to adjudicate, then:
 
 ```bash
-python3 /skills/weekly-skill/scripts/slr.py finalize --input /input \
+python3 -X utf8 /skills/weekly-skill/scripts/slr.py finalize --input /input \
   --out-dir /app/output --screening /app/work/review/screening_workbook.json
 ```
 
-Overrides are recorded with the previous decision, so the audit shows both the
-rule and the human judgment. Do not edit generated artifacts by hand.
+Dual screening is supported by filling `reviewer_a`, `reviewer_a_decision`,
+`reviewer_b`, `reviewer_b_decision`. Agreement is applied and logged; a
+disagreement is output as `pending` with a `divergence` record and listed in
+`run_manifest.dual_review` and `uncertainty.limitations` (never a silent
+choice), unless an adjudicator fills `reviewer_decision`/`reviewer` as well.
+Overrides are recorded with the previous decision and attributed basis, so the
+audit shows both the rule and the human judgment. Do not edit generated
+artifacts by hand.
 
 ## Failure handling
 
@@ -262,6 +302,10 @@ traceback; unreadable or missing material → reported per record, in
 honest zero-count PRISMA, not a failed run; contradictory eligibility text → the
 conflict is recorded as a deviation, not silently resolved. `validate` is
 advisory (exit 0, problems listed); add `--strict` to make it a CI gate.
+`precheck.py`, `self_test.py`, `resource_guard.py`, `ab_harness.py` and package
+`validate_package.py` report findings as JSON; the runtime utilities always
+exit 0, and no corpus limitation or unmappable field suppresses the delivered
+review.
 
 ## Limits
 
@@ -276,6 +320,9 @@ advisory (exit 0, problems listed); add `--strict` to make it a CI gate.
 ## Minimal example
 
 `examples/minimal-example.md` contains a synthetic case, the exact commands and
-an excerpt of the marked-as-example output. `examples/synthetic-review/` is the
-executable version used by the test-suite. Both are explicitly synthetic and are
-not organizer cases or benchmark results.
+an excerpt explicitly marked as illustrative output. `examples/synthetic-review/`
+is the executable version used by the test-suite. `examples/illustrative-ab.json`
+is the measured output of the scripted same-input A/B (`scripts/ab_harness.py`),
+labelled illustrative — it is not a model run and not an official score. Both
+examples are explicitly synthetic and are not organizer cases or benchmark
+results.

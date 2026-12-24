@@ -6,11 +6,18 @@ contract, with every screening, extraction and quality judgment traceable to
 text in that corpus.
 
 - Entry point: `scripts/slr.py` (`inspect` / `prepare` / `finalize` / `validate`
-  / `render`).
+  / `render`). Run it with `python3 -X utf8` and absolute paths; it works from
+  any cwd.
 - Contract shape: `SKILL.md`, `OUTPUT_CONTRACT.md`.
 - Method and rationale: `METHOD.md`, `references/`.
+- Single constant source: `references/policy.json` (every enforced threshold,
+  quality rubric item/weight, packaging limit and guard budget).
 - Executable synthetic example: `examples/synthetic-review/`.
-- Tests: `tests/run_tests.py` (34 unit/e2e tests + 28-shape matrix).
+- Tests: `tests/run_tests.py` (39 unit/e2e tests + 28-shape matrix).
+- Verification utilities: `scripts/precheck.py` (fast public pre-check < 1 s),
+  `scripts/self_test.py` (deterministic self-test), `scripts/resource_guard.py`
+  (~3× example), `scripts/ab_harness.py` (illustrative scripted A/B; output is
+  `examples/illustrative-ab.json`, explicitly not a model run or official score).
 
 ## Requirements
 
@@ -25,8 +32,13 @@ text in that corpus.
 SKILL.md                     frontmatter + workflow + contract behaviour
 scripts/slr.py               engine and CLI
 scripts/slr_core.py          case/contract/material/evidence utilities
+scripts/precheck.py          fast public pre-check (advisory exit 0)
+scripts/self_test.py         deterministic self-test (advisory exit 0)
+scripts/resource_guard.py    3x example runtime/RSS guard (advisory exit 0)
+scripts/ab_harness.py        illustrative scripted same-input A/B
+references/policy.json       ONE constant source for thresholds/rubric/limits
 references/                  protocol, quality scale, contract adaptation, failures
-examples/                    synthetic case + minimal call example
+examples/                    synthetic case + minimal call example + illustrative A/B
 tests/                       unit + end-to-end + 28-shape matrix + package checks
 ```
 
@@ -34,10 +46,10 @@ tests/                       unit + end-to-end + 28-shape matrix + package check
 
 ```bash
 mkdir -p /app/work /app/output
-python3 /skills/weekly-skill/scripts/slr.py inspect --input /input --out /app/work/case_inspection.json
-python3 /skills/weekly-skill/scripts/slr.py prepare --input /input --out-dir /app/work/review --run-at "$(date +%F)"
-python3 /skills/weekly-skill/scripts/slr.py finalize --input /input --out-dir /app/output --run-at "$(date +%F)"
-python3 /skills/weekly-skill/scripts/slr.py validate --input /input --result /app/output/result.json
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 /skills/weekly-skill/scripts/slr.py inspect --input /input --out /app/work/case_inspection.json
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 /skills/weekly-skill/scripts/slr.py prepare --input /input --out-dir /app/work/review --run-at "$(date +%F)"
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 /skills/weekly-skill/scripts/slr.py finalize --input /input --out-dir /app/output --run-at "$(date +%F)"
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 /skills/weekly-skill/scripts/slr.py validate --input /input --result /app/output/result.json
 # validate is advisory (exit 0, findings listed); add --strict for a CI gate
 ```
 
@@ -47,13 +59,19 @@ python3 /skills/weekly-skill/scripts/slr.py validate --input /input --result /ap
 
 ```bash
 cd /skills/weekly-skill
-python3 tests/run_tests.py            # unit + e2e + matrix
-python3 tests/case_shape_matrix.py -v # 28 shapes only
-python3 tests/validate_package.py .   # packaging/frontmatter/secret checks
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/precheck.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/self_test.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/resource_guard.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/ab_harness.py --out examples/illustrative-ab.json
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/run_tests.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/case_shape_matrix.py -v
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/validate_package.py .
 ```
 
 ## Reusable resources
 
+- `references/policy.json` — single constant source (engine thresholds, quality
+  rubric domains/cues/weights, packaging limits, guard budgets, A/B checklist).
 - `references/protocol-and-criteria.md` — PICO → search string → criteria rules.
 - `references/quality-appraisal.md` — design-aware domain tables and ratings.
 - `references/contract-adaptation.md` (see `OUTPUT_CONTRACT.md`) — mapping.

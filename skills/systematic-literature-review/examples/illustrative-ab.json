@@ -1,0 +1,195 @@
+{
+  "label": "illustrative_scripted_ab_not_model_run",
+  "illustrative": true,
+  "not_a_model_run": true,
+  "not_official_score": true,
+  "warning": "Scripted same-input A/B on the shipped synthetic example. It is not an organizer case, not a model run and not an official rubric score. The platform generates the official base-vs-Skill comparison.",
+  "input": {
+    "path": "examples/synthetic-review",
+    "case_id": "synthetic-slr-001",
+    "records": 10
+  },
+  "rubric": {
+    "items": [
+      "question_decomposition_and_executable_search",
+      "predeclared_decision_criteria",
+      "record_level_screening_with_reason_and_locator",
+      "reconciling_prisma_counts",
+      "evidence_matrix_with_provenance",
+      "quality_appraisal_with_domain_basis",
+      "evidence_linked_synthesis_conflicts_gaps_uncertainty",
+      "deterministic_reproducible_run"
+    ],
+    "scoring": "equal weight, illustrative checklist only"
+  },
+  "baseline": {
+    "arm": "naive_single_pass_no_skill_scripted",
+    "score_0_100": 12.5,
+    "passed": 1,
+    "of": 8,
+    "items": [
+      {
+        "item": "question_decomposition_and_executable_search",
+        "passed": false
+      },
+      {
+        "item": "predeclared_decision_criteria",
+        "passed": false
+      },
+      {
+        "item": "record_level_screening_with_reason_and_locator",
+        "passed": false
+      },
+      {
+        "item": "reconciling_prisma_counts",
+        "passed": false
+      },
+      {
+        "item": "evidence_matrix_with_provenance",
+        "passed": false
+      },
+      {
+        "item": "quality_appraisal_with_domain_basis",
+        "passed": false
+      },
+      {
+        "item": "evidence_linked_synthesis_conflicts_gaps_uncertainty",
+        "passed": false
+      },
+      {
+        "item": "deterministic_reproducible_run",
+        "passed": true
+      }
+    ],
+    "artifacts_written": 1,
+    "output_excerpt": {
+      "case_id": "synthetic-slr-001",
+      "summary": "A quick single-pass look found 9 record(s) mentioning the question terms; see the titles below.",
+      "records_seen": 10,
+      "selected_records": [
+        {
+          "id": "S01",
+          "title": "Intermittent fasting improves glycaemic control in adults with type 2 diabetes: a randomised controlled trial"
+        },
+        {
+          "id": "S02",
+          "title": "Intermittent fasting and HbA1c in type 2 diabetes: a 24-week randomised trial"
+        },
+        {
+          "id": "S03",
+          "title": "No significant effect of intermittent fasting on glycaemic control in type 2 diabetes: a randomised controlled trial"
+        },
+        {
+          "id": "S04",
+          "title": "Intermittent fasting for weight loss in adults without diabetes"
+        },
+        {
+          "id": "S05",
+          "title": "Editorial: the promise of intermittent fasting"
+        },
+        {
+          "id": "S07",
+          "title": "Intermittent fasting improves glycaemic control in adults with type 2 diabetes: a randomised controlled trial"
+        },
+        {
+          "id": "S08",
+          "title": "Intermittent fasting and glycaemic control: a systematic review and meta-analysis"
+        },
+        {
+          "id": "S09",
+          "title": "Intermittent fasting in type 2 diabetes: a 12-month observational cohort"
+        },
+        {
+          "id": "S10",
+          "title": "Intermittent fasting and glycaemic variability in type 2 diabetes: a randomised crossover trial"
+        }
+      ]
+    },
+    "time_seconds": null,
+    "time_note": "baseline is a tiny in-process script; its time is not comparable"
+  },
+  "skill": {
+    "arm": "systematic-literature-review_skill",
+    "score_0_100": 100.0,
+    "passed": 8,
+    "of": 8,
+    "items": [
+      {
+        "item": "question_decomposition_and_executable_search",
+        "passed": true
+      },
+      {
+        "item": "predeclared_decision_criteria",
+        "passed": true
+      },
+      {
+        "item": "record_level_screening_with_reason_and_locator",
+        "passed": true
+      },
+      {
+        "item": "reconciling_prisma_counts",
+        "passed": true
+      },
+      {
+        "item": "evidence_matrix_with_provenance",
+        "passed": true
+      },
+      {
+        "item": "quality_appraisal_with_domain_basis",
+        "passed": true
+      },
+      {
+        "item": "evidence_linked_synthesis_conflicts_gaps_uncertainty",
+        "passed": true
+      },
+      {
+        "item": "deterministic_reproducible_run",
+        "passed": true
+      }
+    ],
+    "artifacts_written": 12,
+    "artifacts": [
+      "contract_mapping.json",
+      "evidence_matrix.json",
+      "extraction_table.json",
+      "prisma_flow.json",
+      "prisma_flow.md",
+      "protocol.json",
+      "quality_appraisal.json",
+      "result.json",
+      "review.md",
+      "screening_log.json",
+      "substantive_result.json",
+      "synthesis.json"
+    ],
+    "output_contract_fields": [
+      "case_id",
+      "conflicts",
+      "extraction_table",
+      "prisma",
+      "quality_appraisal",
+      "refusals",
+      "research_gaps",
+      "review_question",
+      "screening_records",
+      "search_protocol",
+      "status",
+      "synthesis",
+      "uncertainty"
+    ],
+    "validation_problems": 0,
+    "deterministic": true,
+    "time_seconds": 0.0446
+  },
+  "delta": {
+    "score_0_100": 87.5,
+    "additional_items_passed": 7
+  },
+  "manual_rework_proxy": {
+    "baseline_failed_checklist_items": 7,
+    "skill_failed_checklist_items": 0,
+    "note": "proxy = failed checklist items; not measured human hours"
+  },
+  "time_note": "The Skill arm does structured work (screening, extraction, appraisal, synthesis) and is not claimed to be faster on a 10-record example; the measured efficiency claim is the removal of manual reconstruction checks.",
+  "generated_by": "scripts/ab_harness.py"
+}

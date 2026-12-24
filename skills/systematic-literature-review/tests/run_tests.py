@@ -335,6 +335,90 @@ class EndToEndTests(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+class BasisAndVersionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = tempfile.mkdtemp(prefix="slr-basis-")
+        cls.payload = slr.run_pipeline(EXAMPLE, cls.out, run_at="2026-01-01")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.out, ignore_errors=True)
+
+    def _basis_ok(self, value):
+        return isinstance(value, dict) and all(
+            key in value for key in ("field", "offending_value", "limit"))
+
+    def test_policy_single_source(self):
+        path = os.path.join(SKILL, "references", "policy.json")
+        source = json.load(open(path, encoding="utf-8"))
+        self.assertTrue(source.get("single_source_of_constants"))
+        self.assertEqual(slr.DEFAULT_POLICY, source["engine"])
+        self.assertEqual(sorted(slr.QUALITY_DOMAINS),
+                         sorted(source["engine"]["quality"]["domains"]))
+
+    def test_every_decision_has_attributed_basis(self):
+        substantive = self.payload["substantive"]
+        for rid, entry in substantive["screening_log"]["records"].items():
+            self.assertTrue(self._basis_ok(entry.get("basis")), rid)
+            for stage in ("title_abstract", "full_text"):
+                node = entry.get(stage)
+                if isinstance(node, dict):
+                    self.assertTrue(self._basis_ok(node.get("basis")), (rid, stage))
+                    for cell in node.get("cells") or []:
+                        self.assertTrue(self._basis_ok(cell.get("basis")),
+                                        (rid, stage, cell.get("criterion_id")))
+        for rid, appraisal in substantive["quality"].items():
+            self.assertTrue(self._basis_ok(appraisal.get("basis")), rid)
+            for domain in appraisal["domains"]:
+                self.assertTrue(self._basis_ok(domain.get("basis")), (rid, domain["domain"]))
+        for claim in substantive["claims"]:
+            self.assertTrue(self._basis_ok(claim.get("basis")), claim["claim_id"])
+
+    def test_criteria_version_recorded(self):
+        eligibility = self.payload["substantive"]["protocol"]["eligibility"]
+        self.assertTrue(eligibility["criteria_version"].startswith("criteria-v1-"))
+        self.assertEqual(eligibility["criteria_version"],
+                         self.payload["substantive"]["run_manifest"]["criteria_version"])
+
+    def test_gap_claim_evidence_resolves(self):
+        case = fx.load(EXAMPLE, "case.json")
+        gaps = [c for c in self.payload["substantive"]["claims"] if c["type"] == "gap"]
+        self.assertTrue(gaps)
+        for claim in gaps:
+            self.assertTrue(claim["evidence"])
+            for evidence in claim["evidence"]:
+                ok, detail = core.resolve_evidence(EXAMPLE, case, evidence)
+                self.assertTrue(ok, detail)
+
+    def test_dual_review_disagreement_becomes_pending(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = [fx.record(1), fx.record(2)]
+            case = fx.base_case(records)
+            fx.write_case(tmp, case, fx.materials_for(records))
+            payload = slr.run_pipeline(
+                tmp, os.path.join(tmp, "out"), run_at="2026-01-01",
+                screening_overrides=[{
+                    "record_id": "R001",
+                    "reviewer_a": "rev-a", "reviewer_a_decision": "include",
+                    "reviewer_b": "rev-b", "reviewer_b_decision": "exclude",
+                    "evidence": [],
+                }])
+            log = payload["substantive"]["screening_log"]
+            row = log["records"]["R001"]
+            self.assertEqual(row["final_decision"], "pending")
+            self.assertFalse(row["divergence"]["agrees"])
+            self.assertTrue(payload["substantive"]["run_manifest"]
+                            ["dual_review"][0]["unresolved"])
+            self.assertTrue(any("R001" in item for item in
+                                payload["substantive"]["uncertainty"]["limitations"]))
+            problems, _ = slr.validate_run(tmp, os.path.join(tmp, "out", "result.json"))
+            self.assertEqual(problems, [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
 class ResourceGuardTests(unittest.TestCase):
     def test_large_corpus_time_and_memory(self):
         tmp = tempfile.mkdtemp()

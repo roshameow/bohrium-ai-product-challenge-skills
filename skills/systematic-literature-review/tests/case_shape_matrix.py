@@ -583,6 +583,21 @@ def check_shape(spec):
         problems, _detail = slr.validate_run(tmp, os.path.join(out, "result.json"))
         if len(problems) > expectations.get("problems", 0):
             failures.append("validation problems: %s" % problems[:3])
+        if not substantive["protocol"]["eligibility"].get("criteria_version"):
+            failures.append("criteria_version missing from protocol")
+        for rid, entry in substantive["screening_log"]["records"].items():
+            basis = entry.get("basis")
+            if not isinstance(basis, dict) or not all(
+                    key in basis for key in ("field", "offending_value", "limit")):
+                failures.append("%s missing attributed basis" % rid)
+            for stage in ("title_abstract", "full_text"):
+                node = entry.get(stage)
+                if isinstance(node, dict):
+                    if not isinstance(node.get("basis"), dict):
+                        failures.append("%s.%s missing stage basis" % (rid, stage))
+                    for cell in node.get("cells") or []:
+                        if not isinstance(cell.get("basis"), dict):
+                            failures.append("%s.%s cell missing basis" % (rid, stage))
         return {"case_id": spec["case_id"], "description": spec["description"],
                 "ok": not failures, "failures": failures}
     except Exception as exc:  # noqa: BLE001 - the matrix must survive any shape

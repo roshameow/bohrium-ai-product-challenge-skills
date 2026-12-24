@@ -81,6 +81,18 @@ nearest honest member (`complete→ok`, `partial→incomplete`); if nothing fits
 `_enum_violations` records it and the mapped value is emitted anyway — the audit
 shows what happened instead of the run being withheld.
 
+## Decision basis and version fields
+
+The screening rows in contract output (and `screening_log.json`) carry:
+`basis = {"field": ..., "offending_value": ..., "limit": ...}` on each final
+decision and each criterion cell; `criteria_version` is recorded in
+`protocol.eligibility` and `run_manifest`. Quality domains/overall and synthesis
+claims carry their own attributed `basis`. `search_protocol` includes the
+executable query, database list, execution date, limits and concept blocks.
+`uncertainty` includes `unresolved_records`, `not_reported_fields`,
+`heterogeneity` and `limitations`; `refusals` lists boundary notices with
+`blocks_delivery: false` and their basis.
+
 ## Audit trail
 
 `contract_mapping.json` contains: `_contract_pointer`, `_contract_form`,

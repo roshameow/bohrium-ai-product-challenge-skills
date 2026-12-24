@@ -1,112 +1,135 @@
 # Validation record
 
-Scope: this file records what was actually executed for this package. It does
-not report organizer-case scores, model benchmarks or hidden results — those are
-produced by the platform.
+Scope: this file records what was actually executed for this candidate package.
+It does not report organizer-case scores, model benchmarks or hidden results —
+those are produced by the platform. All measurements are reproducible with the
+commands below; receipts are in the worker `../evidence/` directory.
 
-## 0. Boundary-policy variant (pruned gates, 2026-12-14)
+## Environment
 
-This build keeps the engine, retrieval, screening, appraisal and synthesis of the
-previous build byte-for-byte and changes only *when* the run reports itself as
-degraded. A corpus limit (empty corpus, all records excluded, sub-threshold
-included evidence, unparsable `case.json`, unreadable material, unmappable
-contract field, unsatisfiable enum) is now disclosed through `refusals`
-(`blocks_delivery: false`), `status.reasons`, `protocol.deviations` and
-`uncertainty.limitations` while the review is still delivered; `status.state`
-stays `complete`. `partial` is reserved for "no deliverable could be written".
-`validate` is advisory by default (exit 0, findings listed); `--strict` restores
-a non-zero exit.
+macOS (arm64), CPython 3.12, offline, standard library only, no network/model
+calls. Smoke runs were executed with `python3 -X utf8` and
+`PYTHONDONTWRITEBYTECODE=1` from a different working directory (temporary
+directory) to confirm cwd independence.
 
-Evidence: the shipped synthetic example is byte-identical across the two builds
-(all 12 artifacts, including `result.json`), and a 16-shape gate matrix
-(`tests/status_matrix.py`, run against both builds) shows 10/16 status changes
-with 16/16 identical science payloads. See
-`../evidence/status-matrix-diff.md`.
+## Single constant source and decision basis
 
-Environment: macOS (arm64), CPython 3.12, offline, standard library only.
-Commands are run from the package root.
+`references/policy.json` is the one constant source: engine thresholds
+(`engine`), quality rubric domains/cues/overall rules/weights (`engine.quality`),
+packaging limits, pre-check budget, resource-guard multiplier/budgets and the
+illustrative A/B checklist. `scripts/slr.py` loads `DEFAULT_POLICY`,
+`QUALITY_DOMAINS`, `DESIGN_FAMILY` and `QUALITY_WEIGHTS` from this file; the
+pre-check, self-test, resource guard, package validator and A/B harness read the
+same file. Every screening decision, criterion cell, quality domain/overall
+rating and synthesis claim carries
+`basis = {"field": ..., "offending_value": ..., "limit": ...}`. Criteria are
+versioned before screening as `criteria-v1-<digest>` in
+`protocol.eligibility.criteria_version` and `run_manifest.criteria_version`.
 
-## 1. Unit + end-to-end + matrix
+## 1. Shipped tests
 
 ```bash
-python3 tests/run_tests.py
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/run_tests.py
 ```
 
-Result: `Ran 34 tests ... OK`, `28/28 case shapes passed`, `RESULT: PASS`.
-
-Covers: contract discovery/forms/coercion/enums/strict additionalProperties,
-screening negation guards and abbreviation matching, pending semantics, evidence
+Result: `Ran 39 tests ... OK`, `28/28 case shapes passed`, `RESULT: PASS`.
+Covers contract forms/coercion/enums/strict `additionalProperties`, screening
+negation guards and abbreviation matching, pending semantics, evidence
 resolution (JSON Pointer, material line, PDF text layer, missing material),
-extraction regexes and `not_reported` discipline, direction labels, quality
-ratings (`unclear` never `low`), PRISMA reconciliation, duplicate handling,
-language handling, claim-locator resolution, artifact completeness, byte-identical
-determinism, authored-override audit, CLI `prepare/finalize/validate`, and a
-300-record resource guard (< 20 s, < 200 MB RSS).
+extraction `not_reported` discipline, direction labels, quality ratings
+(`unclear` never `low`) with domain basis, PRISMA reconciliation, duplicates,
+language handling, claim evidence resolution, artifact completeness,
+byte-identical determinism, authored-override audit, dual-review disagreement →
+pending + `divergence`, CLI calls from another cwd, the criteria version and
+basis invariants across all 28 matrix shapes, and a 300-record guard in the
+suite. Machine-readable matrix output: `tests/matrix-results.json`.
 
-## 2. Synthetic case-shape matrix
-
-```bash
-python3 tests/case_shape_matrix.py -v
-```
-
-Result: `28/28 case shapes passed`. Machine-readable run:
-`tests/matrix-results.json`. Shapes and expectations are documented in
-`references/case-shape-matrix.md` (contract forms, CJK, PDF, JSONL/CSV, missing
-case file, malformed JSON, empty corpus, duplicates, conflict, unmappable
-required field, 120 records, binary material, single record). The four shapes
-that previously expected `partial` (`empty-corpus`, `malformed-case-json`,
-`unmappable-required`, `missing-case-json`) now expect the delivered result plus
-its boundary notice; every count, inclusion decision and validation check in
-those shapes is unchanged.
-
-## 3. End-to-end run on the synthetic example
+## 2. Deterministic self-test
 
 ```bash
-python3 scripts/slr.py finalize --input examples/synthetic-review --out-dir /tmp/out --run-at 2026-01-01
-python3 scripts/slr.py validate --input examples/synthetic-review --result /tmp/out/result.json
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/self_test.py
 ```
 
-Observed (example corpus, 10 synthetic records):
+Result: `status: PASS`, 34/34 checks in 6 groups (`policy`, `example`,
+`determinism`, `abstention`, `dual_review`, `cli`). It never edits the package,
+never writes cache files and always exits 0 (advisory).
 
-```
-identified 10 = duplicates 1 + screened 9
-screened 9   = excluded_title_abstract 3 + full_text_assessed 6
-assessed 6   = full_text_not_retrieved 1 + excluded_full_text 0 + included 5 + pending 0
-status: complete; 0 validation problems (advisory exit 0, --strict exit 0);
-contract fields exactly as declared
-```
-
-## 4. Scale / resource guard
-
-Fresh process, 500 synthetic records with inline full text:
-
-```
-records=500 included=500 status=complete seconds=0.79 peak_rss_mb=34.9
-```
-
-Well inside the stated guard (< 20 s, < 200 MB). The in-suite guard uses 300
-records and asserts the same limits.
-
-## 5. Determinism
-
-Two independent `finalize` runs with the same inputs and `--run-at` produced
-byte-identical `result.json` (asserted in `EndToEndTests.test_deterministic`).
-
-## 6. Packaging
+## 3. Fast public pre-check (< 1 s)
 
 ```bash
-python3 tests/validate_package.py .
-python3 <workspace>/scripts/boer_preflight.py .   # author-side precheck simulation
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/precheck.py
 ```
 
-Checks: ≤ 50 UTF-8 text files, ≤ 500 KB per file, ≤ 2 MB total, no `.jsonl`/
-`.ndjson`/`.sha256`, no symlinks, valid YAML frontmatter, required sections,
-GitHub URL first line, no non-stdlib imports, no credentials/phone numbers/author
-paths. Preflight receipt: `../DRY_RUN.md` and `../evidence/`.
+Checks package file count/bytes/forbidden suffixes, UTF-8 text, symlinks,
+secret patterns, required files, `SKILL.md` frontmatter/sections,
+`GITHUB_URL.txt` first line, policy/engine agreement, in-memory smoke and
+`MANIFEST.txt` freshness. Measured elapsed time is recorded in
+`../evidence/precheck.json` (budget from `policy.json`: 1000 ms). Advisory exit
+0; a clean package reports `status: PASS`.
+
+## 4. Resource guard (~3× shipped example)
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/resource_guard.py
+```
+
+Builds a deterministic 3× (30-record) copy of the shipped 10-record synthetic
+example in a temp directory and runs both baseline and scaled arms in separate
+Python processes. Measured numbers are recorded in
+`../evidence/resource_guard.json`; the guard checks record multiplier 3.0,
+linear included count (5 → 15), PRISMA reconciliation, `complete` status, wall
+time and peak RSS budgets from `policy.json`, and the measured wall ratio band.
+Advisory exit 0; a PASS run reports `status: PASS`.
+
+## 5. Documented invocations from another cwd
+
+`../tests/check_documented_commands.py` runs every documented invocation with
+`python3 -X utf8` from a temporary working directory (inspect/prepare/finalize/
+validate on the example, pre-check, self-test, resource guard, A/B harness,
+test suite, matrix and package validator) and confirms no `__pycache__`/`.pyc`
+appears inside the package. Receipt: `../evidence/documented_commands.json`.
+
+## 6. Same-input illustrative A/B
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/ab_harness.py \
+  --out examples/illustrative-ab.json
+```
+
+Both arms read the same `examples/synthetic-review/case.json` and materials.
+Baseline = deterministic single-pass keyword summary lacking the structured
+review workflow; Skill = the shipped engine. On the 8-item illustrative checklist
+shown in the JSON: baseline 1/8 (12.5) and Skill 8/8 (100.0), delta 87.5.
+**This is explicitly labelled `illustrative_scripted_ab_not_model_run`, is not
+a model run and is not an official score.** The official base-vs-Skill
+comparison on the three fixed cases is generated by the platform. The measured
+file `examples/illustrative-ab.json` is shipped as a labelled example.
+
+## 7. Gap table
+
+`../evidence/gap_matrix.py` measures the candidate against every statement row
+(35 rows: §2 scoring dimensions, §3 deliverables/output requirements,
+submission notes, Harbor contract) from real artefacts and shipped commands.
+See `../evidence/GAP_TABLE.md` and `../evidence/gap_matrix.json` for the current
+counts and per-row evidence. Partial rows are honest limits (offline database
+hits, real-model A/B, scanned-PDF OCR/API timeouts, publication pending).
+
+## 8. Packaging and preflight
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/validate_package.py .
+python3 <workspace>/scripts/boer_preflight.py outputs
+```
+
+`MANIFEST.txt` is regenerated after all package edits; `precheck.py` verifies
+its digests against the shipped bytes. Receipts:
+`../evidence/preflight.txt`, `../evidence/precheck.json`,
+`../evidence/validate_package.txt`.
 
 ## What is deliberately not claimed
 
 - No organizer-case result, score or ranking.
-- No comparison against the base Agent: the platform runs that comparison.
-- No claim of global literature recall, meta-analytic pooling or human consensus.
-- The synthetic fixtures are mechanics tests, not literature.
+- No official base-Agent comparison: the platform runs that comparison.
+- No global literature recall, meta-analytic pooling, human consensus or OCR of
+  scanned PDFs.
+- The synthetic fixtures are mechanics examples, not real literature.

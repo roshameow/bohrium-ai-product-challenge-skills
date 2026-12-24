@@ -1,7 +1,9 @@
-# Minimal example (synthetic)
+# Minimal example (synthetic, illustrative)
 
-Everything here is **synthetic** and marked as such. It is not an organizer case
-and the output is an illustrative excerpt, not a benchmark result.
+Everything here is **synthetic** and marked as such. It is not an organizer case,
+not a formal test case, and the output excerpt is **illustrative only** — it is
+not an official answer and not a benchmark result. The numbers below come from
+running the shipped engine on `examples/synthetic-review/`.
 
 ## Input
 
@@ -50,17 +52,23 @@ diabetes), 1 record without a supplied full text, and 5 eligible studies.
 
 ## Call
 
+Run from the package root (or replace `scripts/slr.py` with the absolute
+`/skills/weekly-skill/scripts/slr.py`); every command works from any cwd with
+`python3 -X utf8` and `PYTHONDONTWRITEBYTECODE=1`:
+
 ```bash
-python3 scripts/slr.py inspect  --input examples/synthetic-review
-python3 scripts/slr.py prepare  --input examples/synthetic-review --out-dir work/review --run-at 2026-01-01
-python3 scripts/slr.py finalize --input examples/synthetic-review --out-dir work/out   --run-at 2026-01-01
-python3 scripts/slr.py validate --input examples/synthetic-review --result work/out/result.json
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py inspect  --input examples/synthetic-review
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py prepare  --input examples/synthetic-review --out-dir work/review --run-at 2026-01-01
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py finalize --input examples/synthetic-review --out-dir work/out   --run-at 2026-01-01
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py validate --input examples/synthetic-review --result work/out/result.json
 ```
 
-## Illustrative output (excerpt, example only)
+## Illustrative output (excerpt, example only — not an official answer)
 
 ```json
 {
+  "_illustrative": true,
+  "_note": "Excerpt of the shipped synthetic example output; not an organizer case, not an official answer.",
   "case_id": "synthetic-slr-001",
   "status": "complete",
   "review_question": "Does intermittent fasting improve glycaemic control in adults with type 2 diabetes?",
@@ -73,7 +81,11 @@ python3 scripts/slr.py validate --input examples/synthetic-review --result work/
   "screening_records": {
     "records": {
       "R005": {"final_decision": "exclude", "exclusion_code": "declared_exclusion",
-               "final_reason": "Publication type ... 'editorial' is excluded"},
+               "final_reason": "Publication type ... 'editorial' is excluded",
+               "basis": {"field": "publication_type",
+                         "offending_value": "editorial",
+                         "limit": ["editorial", "erratum", "retraction",
+                                   "expression_of_concern", "news", "paratext"]}},
       "R006": {"final_decision": "exclude", "exclusion_code": "wrong_language"},
       "R007": {"final_decision": "exclude", "exclusion_code": "duplicate"},
       "R010": {"final_decision": "exclude", "exclusion_code": "full_text_not_available"}
@@ -96,4 +108,7 @@ python3 scripts/slr.py validate --input examples/synthetic-review --result work/
 
 The full run also writes `prisma_flow.json`, `screening_log.json`,
 `evidence_matrix.json`, `extraction_table.json`, `quality_appraisal.json`,
-`protocol.json`, `contract_mapping.json` and a markdown `review.md`.
+`protocol.json`, `contract_mapping.json` and a markdown `review.md`. The skeleton
+is also stored as `examples/synthetic-corpus.json`; `examples/illustrative-ab.json`
+is the separately labelled illustrative scripted A/B (not a model run, not an
+official score). All example files are synthetic.

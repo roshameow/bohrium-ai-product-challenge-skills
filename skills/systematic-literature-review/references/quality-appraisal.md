@@ -1,8 +1,13 @@
 # Quality / risk-of-bias appraisal
 
 The scale is a design-aware domain checklist, not a numeric score out of ten.
+Every domain item, cue, overall rule and synthesis weight is published in the
+single constant source `references/policy.json` under `engine.quality`; this
+document describes the same rules and the engine loads them from that file.
 Each domain is judged from text that exists in the supplied record; a domain
-that the record does not report is `unclear`, **never** `low`.
+that the record does not report is `unclear`, **never** `low`. Every domain
+judgement and every overall rating carries an attributed
+`basis = {field, offending_value, limit}`.
 
 ## Domain sets
 

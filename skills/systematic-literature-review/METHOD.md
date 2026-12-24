@@ -33,10 +33,17 @@ between. `finalize` alone is a complete, valid run.
 ## Determinism
 
 The engine is a pure function of: the input directory contents, the declared
-policy (defaults in `slr.DEFAULT_POLICY`), the `--run-at` date, and any authored
-workbook overrides. It reads files, never the network or the clock (except the
-date it records), and it never writes into the input tree. Two runs with the
-same inputs and `--run-at` produce byte-identical `result.json`.
+policy (defaults loaded from the single constant source
+`references/policy.json` into `slr.DEFAULT_POLICY`), the `--run-at` date, and
+any authored workbook overrides. It reads files, never the network or the clock
+(except the date it records), and it never writes into the input tree. Two runs
+with the same inputs and `--run-at` produce byte-identical `result.json`.
+
+Criteria are versioned before screening (`criteria-v1-<digest>`), and every
+screening decision, criterion cell, quality domain/overall rating and synthesis
+claim carries an attributed `basis = {field, offending_value, limit}`. A dual
+screening disagreement is output as `pending` with a `divergence` marker and is
+never silently resolved.
 
 ## Why rule-based screening is honest here
 

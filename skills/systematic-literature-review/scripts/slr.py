@@ -38,24 +38,19 @@ import slr_core as core
 
 VERSION = "1.0.0"
 
-DEFAULT_POLICY = {
-    # screening
-    "min_topic_blocks": 0,          # 0 -> derive: min(2, number of blocks)
-    "allow_abstract_only": False,   # abstract-only records still need full text
-    "require_full_text": True,      # mechanical full-text availability gate
-    "min_included_for_synthesis": 1,
-    "exclude_publication_types": ["editorial", "erratum", "retraction",
-                                  "expression_of_concern", "news", "paratext"],
-    # extraction
-    "max_sentences_per_field": 3,
-    "excerpt_chars": 240,
-    # synthesis
-    "min_records_for_direction_claim": 2,
-    "direction_claim_agreement": 0.6,
-    "max_gap_claims": 6,
-    # quality
-    "weight_high_risk": 0.5,
-}
+_SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+POLICY_PATH = os.path.join(_SKILL_ROOT, "references", "policy.json")
+
+
+def _load_policy_source():
+    """Load the ONE constant source for thresholds, rubric items and limits."""
+    with open(POLICY_PATH, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+POLICY_SOURCE = _load_policy_source()
+DEFAULT_POLICY = dict(POLICY_SOURCE.get("engine") or {})
+QUALITY_POLICY = (DEFAULT_POLICY.get("quality") or {})
 
 STATUS_ALIASES = {
     "complete": {"complete", "completed", "success", "succeeded", "ok", "done",
@@ -618,10 +613,15 @@ def compile_criteria(case, blocks, scope, policy):
             criteria.append(outcome)
     criteria.extend(_scope_criteria(scope))
     criteria.extend(_mechanical_criteria(policy))
+    digest = core.sha256_bytes(json.dumps(criteria, sort_keys=True,
+                                         ensure_ascii=False).encode("utf-8"))[:12]
     meta = {"mode": "declared" if declared else "derived",
             "declared_count": len(declared),
             "defaults_added": [c["criterion_id"] for c in criteria
-                               if c["source"].startswith(("mechanical", "derived"))]}
+                               if c["source"].startswith(("mechanical", "derived"))],
+            "criteria_version": "criteria-v1-" + digest,
+            "criteria_digest": digest,
+            "versioned_before_screening": True}
     return criteria, meta
 
 
@@ -728,8 +728,11 @@ def evaluate_criterion(criterion, record, text):
                                  ", ".join(sorted(hits)) or "none", threshold))
             cell["evidence"] = _evidence_for(record) or []
             cell["hits"] = hits
+        cell["observed"] = {"matched_blocks": sorted(hits),
+                            "matched_count": len(hits)}
     elif check == "terms":
         hits = match_terms(text, params.get("terms", []))
+        cell["observed"] = list(hits)
         if len(hits) >= params.get("threshold", 1):
             cell["value"] = "match"
             cell["reason"] = "matched %s" % ", ".join(hits[:5])
@@ -743,6 +746,7 @@ def evaluate_criterion(criterion, record, text):
             cell["evidence"] = _evidence_for(record)
     elif check == "design":
         detected = record.get("design_detected") or core.detect_design(text)
+        cell["observed"] = detected
         allowed = set()
         for token in params.get("designs", []):
             allowed.update(_design_tokens(token))
@@ -764,6 +768,7 @@ def evaluate_criterion(criterion, record, text):
                 or _evidence_for(record)
     elif check == "date":
         year = record.get("year")
+        cell["observed"] = year if isinstance(year, int) else "missing"
         lo = params.get("year_min")
         hi = params.get("year_max")
         if not isinstance(year, int):
@@ -780,6 +785,7 @@ def evaluate_criterion(criterion, record, text):
     elif check == "language":
         langs = [l.lower() for l in params.get("languages", [])]
         detected = (record.get("language") or "").lower() or record.get("language_detected")
+        cell["observed"] = detected or "missing"
         aliases = {"english": "en", "chinese": "zh", "中文": "zh", "英文": "en"}
         langs = [aliases.get(l, l) for l in langs]
         if not detected or detected == "unknown":
@@ -795,6 +801,7 @@ def evaluate_criterion(criterion, record, text):
             cell["evidence"] = _evidence_for(record, "title_metadata")
     elif check == "publication_type":
         pub_type = (record.get("pub_type") or "").lower()
+        cell["observed"] = pub_type or "missing"
         if not pub_type:
             cell["value"] = "unknown"
             cell["needed"] = "declared publication type"
@@ -808,6 +815,8 @@ def evaluate_criterion(criterion, record, text):
             cell["evidence"] = _evidence_for(record, "title_metadata")
     elif check == "full_text":
         level = record.get("material_level")
+        cell["observed"] = (level if level in ("full_text", "structured")
+                            else (record.get("material_error") or "no readable full text"))
         if level in ("full_text", "structured") or record.get("full_text"):
             cell["value"] = "match"
             cell["reason"] = "full text supplied (%s)" % (record.get("material_path") or "inline full_text")
@@ -818,6 +827,7 @@ def evaluate_criterion(criterion, record, text):
             cell["evidence"] = _evidence_for(record)
     elif check == "declared_prose":
         hits = match_terms(text, params.get("terms", []))
+        cell["observed"] = list(hits)
         if len(hits) >= params.get("threshold", 1):
             cell["value"] = "match"
             cell["reason"] = "declared-criterion terms present: %s" % ", ".join(hits[:5])
@@ -832,7 +842,46 @@ def evaluate_criterion(criterion, record, text):
     else:
         cell["value"] = "unknown"
         cell["needed"] = "unsupported check type %r" % check
+        cell["observed"] = "unsupported check"
+    cell["basis"] = _cell_basis(criterion, cell)
+    cell.pop("observed", None)
     return cell
+
+
+def _cell_basis(criterion, cell):
+    """Attributed basis {field, offending value, limit} for one criterion cell."""
+    check = criterion.get("check")
+    params = criterion.get("params") or {}
+    observed = cell.get("observed")
+    field = {
+        "topic_blocks": "title_abstract.concept_blocks",
+        "terms": "title_abstract.outcome_terms",
+        "design": "design",
+        "date": "publication_year",
+        "language": "language",
+        "publication_type": "publication_type",
+        "full_text": "full_text",
+        "declared_prose": "declared_criterion:" + str(criterion.get("criterion_id")),
+    }.get(check, str(check))
+    if check == "topic_blocks":
+        limit = params.get("threshold")
+    elif check == "terms":
+        limit = params.get("threshold", 1)
+    elif check == "design":
+        limit = list(params.get("designs") or [])
+    elif check == "date":
+        limit = "%s..%s" % (params.get("year_min"), params.get("year_max"))
+    elif check == "language":
+        limit = list(params.get("languages") or [])
+    elif check == "publication_type":
+        limit = list(params.get("types") or [])
+    elif check == "full_text":
+        limit = "readable full text required in the supplied corpus"
+    elif check == "declared_prose":
+        limit = ">=%s lexical term match" % params.get("threshold", 1)
+    else:
+        limit = None
+    return {"field": field, "offending_value": observed, "limit": limit}
 
 
 def _fulltext_head(record):
@@ -878,7 +927,8 @@ def derive_decision(record, criteria, stage):
             if value == "mismatch":
                 failed.append({"criterion_id": criterion["criterion_id"],
                                "code": _requirement_code(criterion),
-                               "reason": cell["reason"]})
+                               "reason": cell["reason"],
+                               "basis": cell.get("basis")})
                 if exclusion is None:
                     exclusion = (criterion, cell, _requirement_code(criterion))
             if value == "unknown" and criterion.get("unknown_action") == "pending" and not pending:
@@ -887,7 +937,8 @@ def derive_decision(record, criteria, stage):
             if value == "match":
                 failed.append({"criterion_id": criterion["criterion_id"],
                                "code": "declared_exclusion",
-                               "reason": cell["reason"]})
+                               "reason": cell["reason"],
+                               "basis": cell.get("basis")})
                 if exclusion is None:
                     exclusion = (criterion, cell, "declared_exclusion")
             if value == "unknown" and criterion.get("unknown_action") == "pending" and not pending:
@@ -897,6 +948,7 @@ def derive_decision(record, criteria, stage):
         decision = {"decision": "exclude", "exclusion_code": code,
                     "reason": "%s: %s" % (criterion["label"], cell["reason"]),
                     "criterion_id": criterion["criterion_id"],
+                    "basis": cell.get("basis"),
                     "failed_gates": failed,
                     "evidence": cell.get("evidence", []),
                     "cells": cells}
@@ -906,13 +958,20 @@ def derive_decision(record, criteria, stage):
                     "reason": "unresolved gate %s: %s" % (criterion["label"], cell["reason"]),
                     "criterion_id": criterion["criterion_id"],
                     "needed": cell.get("needed"),
+                    "basis": cell.get("basis"),
                     "failed_gates": failed,
                     "evidence": cell.get("evidence", []),
                     "cells": cells}
     else:
+        decisive = [cell for criterion, cell in zip(ordered, cells)
+                    if criterion.get("decisive")]
         decision = {"decision": "include", "exclusion_code": None,
                     "reason": "all decisive criteria passed",
                     "criterion_id": None,
+                    "basis": {"field": "decisive_criteria",
+                              "offending_value": "0 decisive mismatches/pending",
+                              "limit": "all decisive criteria pass"},
+                    "decisive_bases": [cell.get("basis") for cell in decisive],
                     "failed_gates": [],
                     "evidence": [e for cell in cells for e in cell.get("evidence", [])][:4],
                     "cells": cells}
@@ -1127,67 +1186,14 @@ def extract_record(record, blocks, policy):
 # ---------------------------------------------------------------------------
 
 QUALITY_DOMAINS = {
-    "experimental": [
-        ("randomisation", [r"randomi[sz]ed|random allocation|randomly assigned|随机"],
-         [r"non-?randomi[sz]ed|quasi-?experimental|convenience sample"]),
-        ("allocation_concealment", [r"allocation conceal|sealed envelope|central randomi|web-based randomi"], []),
-        ("blinding", [r"double[- ]blind|single[- ]blind|blinded|masked|盲法"], [r"open[- ]label|unblinded"]),
-        ("attrition", [r"lost to follow[- ]?up|attrition|withdr[ae]w|dropout|drop-out|missing data|complete case"],
-         []),
-        ("selective_reporting", [r"pre-?regist|registered protocol|trial registr|clinicaltrials\.gov|prospectively registered"], []),
-    ],
-    "observational": [
-        ("confounding", [r"adjust|confounder|covariate|propensity|multivariable|multivariate|stratified|matched"],
-         []),
-        ("selection", [r"consecutive|population-based|registry|sampling frame|random sample|nationwide"],
-         [r"convenience sample|volunteer|self-selected"]),
-        ("measurement", [r"validated|blinded assessment|standardi[sz]ed|calibrat|inter-?rater|reliability"],
-         []),
-        ("missing_data", [r"multiple imputation|imput|inverse probability|missing data"], []),
-        ("selective_reporting", [r"pre-?regist|registered protocol|prospectively registered"], []),
-    ],
-    "modeling": [
-        ("data_provenance", [r"publicly available|data availability|repository|zenodo|dryad|figshare|github|dataset"],
-         []),
-        ("baseline_adequacy", [r"baseline|state[- ]of[- ]the[- ]art|ablation|control experiment|compared (?:with|to) existing"],
-         []),
-        ("evaluation_leakage", [r"held-out|train[/-]test split|cross-?validation|independent test set|leakage"],
-         []),
-        ("reproducibility", [r"code available|source code|reproduc|supplementary|hyperparameter|random seed"], []),
-        ("uncertainty_reporting", [r"confidence interval|uncertainty|error bar|standard deviation|bootstrapp"],
-         []),
-    ],
-    "review": [
-        ("search_comprehensiveness", [r"systematic search|multiple databases|search strategy|prisma|inclusion criteria"],
-         []),
-        ("risk_of_bias_assessment", [r"risk of bias|quality assessment|grade|newcastle|cochrane|amstar"],
-         []),
-        ("synthesis_method", [r"meta-analys|narrative synthesis|heterogeneity|i2|random-effects|fixed-effects"],
-         []),
-        ("publication_bias", [r"publication bias|funnel plot|egger|grey literature|unpublished"], []),
-    ],
-    "other": [
-        ("reporting_completeness", [r"methods|results|conclusion"], []),
-        ("reproducibility", [r"code available|data availability|supplementary|protocol"], []),
-    ],
+    family: [(item["domain"], list(item.get("low_cues") or []),
+              list(item.get("high_cues") or []))
+             for item in items]
+    for family, items in (QUALITY_POLICY.get("domains") or {}).items()
 }
 
-DESIGN_FAMILY = {
-    "randomized_controlled_trial": "experimental",
-    "clinical_trial": "experimental",
-    "cohort": "observational",
-    "case_control": "observational",
-    "cross_sectional": "observational",
-    "case_report": "observational",
-    "benchmark": "modeling",
-    "modeling": "modeling",
-    "dataset": "modeling",
-    "systematic_review": "review",
-    "qualitative": "other",
-    "protocol": "other",
-    "other": "other",
-    "unknown": "other",
-}
+DESIGN_FAMILY = dict(QUALITY_POLICY.get("design_family") or {})
+QUALITY_WEIGHTS = dict(QUALITY_POLICY.get("weights") or {})
 
 
 def appraise_record(record, fields, blocks):
@@ -1204,16 +1210,24 @@ def appraise_record(record, fields, blocks):
             judgement = "high"
             note = "the supplied text states a feature that raises risk"
             evidence = _fulltext_evidence(record, negative) or _evidence_for(record)
+            offending = negative[0][:160]
         elif positive:
             judgement = "low"
             note = "the supplied text reports a feature that lowers risk"
             evidence = _fulltext_evidence(record, positive) or _evidence_for(record)
+            offending = positive[0][:160]
         else:
             judgement = "unclear"
             note = "domain not reported in the supplied text; unclear, not low risk"
             evidence = []
+            offending = "domain not reported"
         domains.append({"domain": name, "judgement": judgement, "note": note,
-                        "evidence": evidence})
+                        "evidence": evidence,
+                        "basis": {"field": "quality_domain:" + name,
+                                  "offending_value": offending,
+                                  "limit": ("high if a risk-raising cue is stated; "
+                                            "low if a risk-lowering cue is reported; "
+                                            "unclear otherwise (never low)")}})
     high = sum(1 for d in domains if d["judgement"] == "high")
     unclear = sum(1 for d in domains if d["judgement"] == "unclear")
     low = sum(1 for d in domains if d["judgement"] == "low")
@@ -1225,10 +1239,17 @@ def appraise_record(record, fields, blocks):
         overall = "some_concerns"
     else:
         overall = "low"
-    weight = {"low": 1.0, "some_concerns": 0.8, "unclear": 0.6, "high": 0.4}[overall]
+    weight = QUALITY_WEIGHTS[overall]
     return {"family": family, "domains": domains, "summary": {"low": low,
             "some_concerns": 0, "unclear": unclear, "high": high},
             "overall": overall,
+            "basis": {"field": "quality_overall",
+                      "offending_value": {"high": high, "unclear": unclear,
+                                          "low": low,
+                                          "domains": len(domains)},
+                      "limit": ("high if any high; unclear if unclear >= "
+                                "max(1, domains-1); some_concerns if any unclear; "
+                                "else low")},
             "influence_on_conclusions": (
                 "included in direction synthesis with weight %.1f; an overall "
                 "high risk rating cannot support a causal claim" % weight),
@@ -1274,6 +1295,7 @@ def assign_group(record, fields, blocks):
 def synthesise(records, extractions, appraisals, blocks, policy, scope,
                identified_total=None):
     included_ids = [r["record_id"] for r in records]
+    by_id = {r["record_id"]: r for r in records}
     groups = {}
     for record in records:
         extraction = extractions[record["record_id"]]
@@ -1335,6 +1357,11 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                 "negative_records": [m["record_id"] for m in negative],
                 "null_records": [m["record_id"] for m in nulls],
                 "unresolved": True,
+                "basis": {"field": "direction_tally",
+                          "offending_value": {"increase": len(positive),
+                                              "decrease": len(negative),
+                                              "no_significant_difference": len(nulls)},
+                          "limit": "opposite verb directions in the same outcome group"},
                 "evidence": [e for m in (positive + negative) for e in m["evidence"]][:6],
             })
         if len(classified) >= policy["min_records_for_direction_claim"] \
@@ -1354,6 +1381,12 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                                  if nulls else "")),
                 "support": [m["record_id"] for m in classified if m["direction"] == direction_name],
                 "confidence": "moderate" if agreement >= 0.75 and len(classified) >= 3 else "low",
+                "basis": {"field": "direction_agreement",
+                          "offending_value": {"classified_records": len(classified),
+                                              "agreement": agreement,
+                                              "tally": tally},
+                          "limit": {"min_classified": policy["min_records_for_direction_claim"],
+                                    "min_agreement": policy["direction_claim_agreement"]}},
                 "evidence": [e for m in classified if m["direction"] == direction_name
                              for e in m["evidence"]][:8],
             })
@@ -1367,6 +1400,12 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                               % (group, len(classified), agreement)),
                 "support": [m["record_id"] for m in classified],
                 "confidence": "low",
+                "basis": {"field": "direction_agreement",
+                          "offending_value": {"classified_records": len(classified),
+                                              "agreement": agreement,
+                                              "tally": tally},
+                          "limit": {"min_classified": policy["min_records_for_direction_claim"],
+                                    "min_agreement": policy["direction_claim_agreement"]}},
                 "evidence": [e for m in classified for e in m["evidence"]][:8],
             })
 
@@ -1387,6 +1426,11 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
         missing = [rid for rid, extraction in extractions.items()
                    if extraction.get(field, {}).get("status") == "not_reported"]
         if missing and len(missing) == len(extractions) and extractions:
+            gap_evidence = []
+            for rid in sorted(missing)[:8]:
+                record = by_id.get(rid)
+                if record is not None:
+                    gap_evidence.extend(_evidence_for(record)[:1])
             claims.append({
                 "claim_id": "CLAIM-GAP-%d" % (len(claims) + 1),
                 "type": "gap",
@@ -1396,7 +1440,14 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                                  "no included record", "no record"), implication),
                 "support": sorted(missing),
                 "confidence": "moderate",
-                "evidence": [],
+                "basis": {"field": "extraction." + field,
+                          "offending_value": "0 of %d included records report a value"
+                                             % len(extractions),
+                          "limit": "gap asserted only when every included record is not_reported"},
+                "evidence": gap_evidence[:8],
+                "evidence_note": ("locators identify the records whose extraction "
+                                  "cells are not_reported; absence of a reported "
+                                  "field has no positive excerpt locator"),
             })
     single_design = sorted({str((e.get("design") or {}).get("value")) for e in extractions.values()})
     claims.append({
@@ -1410,6 +1461,10 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                          ", ".join(single_design))),
         "support": included_ids,
         "confidence": "high",
+        "basis": {"field": "corpus_scope",
+                  "offending_value": {"included": len(records),
+                                      "identified": identified_total or len(records)},
+                  "limit": "finite supplied corpus only; no global recall claimed"},
         "evidence": [],
     })
     return {"groups": groups, "claims": claims, "conflicts": conflicts,
@@ -1440,6 +1495,9 @@ def assess_status(counts, included, policy, run_issues):
     if counts["identified"] == 0:
         notices.append({"code": "NO_RECORDS", "scope": "corpus",
                         "blocks_delivery": False,
+                        "basis": {"field": "identified_records",
+                                  "offending_value": counts["identified"],
+                                  "limit": ">= 1"},
                         "effect": "empty-corpus review: protocol, search string and a zero-count PRISMA are delivered; no study-level synthesis",
                         "reason": "the case supplies no bibliographic records or documents"})
         reasons.append("no records were supplied; the review reports an empty corpus "
@@ -1447,6 +1505,9 @@ def assess_status(counts, included, policy, run_issues):
     if counts["identified"] > 0 and included == 0:
         notices.append({"code": "NO_INCLUDED_STUDIES", "scope": "screening",
                         "blocks_delivery": False,
+                        "basis": {"field": "included_records",
+                                  "offending_value": included,
+                                  "limit": ">= 1"},
                         "effect": "all-excluded review: every record keeps its exclusion code and reason; synthesis is bounded to the exclusion pattern",
                         "reason": "every supplied record was excluded or left pending by the declared criteria"})
         reasons.append("no study survived eligibility screening; the review reports the "
@@ -1454,6 +1515,9 @@ def assess_status(counts, included, policy, run_issues):
     elif 0 < included < policy["min_included_for_synthesis"]:
         notices.append({"code": "INSUFFICIENT_EVIDENCE_FOR_SYNTHESIS",
                         "scope": "synthesis", "blocks_delivery": False,
+                        "basis": {"field": "included_records",
+                                  "offending_value": included,
+                                  "limit": policy["min_included_for_synthesis"]},
                         "effect": "single-study wording: claims are bounded to the included records and no pooled direction is asserted",
                         "reason": "%d included record(s), below the declared minimum of %d"
                                   % (included, policy["min_included_for_synthesis"])})
@@ -1525,6 +1589,9 @@ def build_protocol(case, question, question_pointer, blocks, scope, criteria,
         "concept_blocks": blocks,
         "eligibility": {
             "criteria": criteria,
+            "criteria_version": criteria_meta.get("criteria_version"),
+            "criteria_digest": criteria_meta.get("criteria_digest"),
+            "versioned_before_screening": True,
             "operationalisation": criteria_meta,
             "stage_order": ["identification", "deduplication", "title_abstract",
                             "full_text", "extraction", "quality", "synthesis"],
@@ -1565,6 +1632,7 @@ def _evidence_matrix(records, screening_log, extractions, appraisals):
                 "full_text": log["full_text"]["decision"] if log.get("full_text") else None,
                 "reason": log["final_reason"],
                 "exclusion_code": log.get("exclusion_code"),
+                "basis": log.get("basis"),
             },
             "comparison_fields": {
                 name: {"value": cell.get("value"), "status": cell.get("status")}
@@ -1984,6 +2052,7 @@ def _screening_rows(substantive):
             "decision": log["final_decision"],
             "exclusion_code": log.get("exclusion_code"),
             "reason": log["final_reason"],
+            "basis": log.get("basis"),
             "stage": "duplicate" if log.get("exclusion_code") == "duplicate"
                      else ("full_text" if log.get("full_text") else "title_abstract"),
             "reviewer": log.get("reviewer"),
@@ -2241,20 +2310,30 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
     deviations.extend(run_issues)
 
     kept, duplicates = deduplicate(records)
-    screening_log = {"records": {}, "duplicates": duplicates}
+    screening_log = {"records": {}, "duplicates": duplicates,
+                     "criteria_version": criteria_meta.get("criteria_version"),
+                     "basis_legend": {"field": "the declared dimension judged",
+                                      "offending_value": "the observed value or missing state",
+                                      "limit": "the threshold, allowed set or rule applied"},
+                     "dual_review": []}
     for record in records:
         if any(d["record_id"] == record["record_id"] for d in duplicates):
+            dup = next(d for d in duplicates
+                       if d["record_id"] == record["record_id"])
+            dup_basis = {"field": "identifier",
+                         "offending_value": dup.get("reason"),
+                         "limit": "unique normalized DOI or normalized title+year"}
             scree = {
                 "record_id": record["record_id"],
                 "title_abstract": {"decision": "exclude", "exclusion_code": "duplicate",
-                                   "reason": "duplicate of %s" % next(
-                                       d["duplicate_of"] for d in duplicates
-                                       if d["record_id"] == record["record_id"]),
+                                   "reason": "duplicate of %s" % dup["duplicate_of"],
+                                   "basis": dup_basis,
                                    "evidence": _evidence_for(record, "title_metadata")},
                 "full_text": None,
                 "final_decision": "exclude",
                 "final_reason": "duplicate removed before screening",
                 "exclusion_code": "duplicate",
+                "basis": dup_basis,
                 "reviewer": "slr-engine rule: deduplicate",
                 "evidence": _evidence_for(record, "title_metadata"),
             }
@@ -2267,12 +2346,14 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
                                "exclusion_code": ta["exclusion_code"],
                                "reason": ta["reason"],
                                "criterion_id": ta.get("criterion_id"),
+                               "basis": ta.get("basis"),
                                "cells": _compact_cells(ta["cells"]),
                                "evidence": ta.get("evidence", [])},
             "full_text": None,
             "final_decision": ta["decision"],
             "final_reason": ta["reason"],
             "exclusion_code": ta["exclusion_code"],
+            "basis": ta.get("basis"),
             "reviewer": "slr-engine rule-based screen",
             "evidence": ta.get("evidence", []),
         }
@@ -2282,35 +2363,108 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
                                   "exclusion_code": ft["exclusion_code"],
                                   "reason": ft["reason"],
                                   "criterion_id": ft.get("criterion_id"),
+                                  "basis": ft.get("basis"),
                                   "cells": _compact_cells(ft["cells"]),
                                   "evidence": ft.get("evidence", [])}
             scree["final_decision"] = ft["decision"]
             scree["final_reason"] = ft["reason"]
             scree["exclusion_code"] = ft["exclusion_code"]
+            scree["basis"] = ft.get("basis")
             scree["evidence"] = ft.get("evidence", []) or scree["evidence"]
         screening_log["records"][record["record_id"]] = scree
 
-    # authored overrides are adjudications, not silent relabelling
+    # authored overrides and dual-review adjudications are audited changes
     overrides_applied = []
+    dual_review = []
+    _VALID_DECISIONS = ("include", "exclude", "pending")
+
+    def _apply_override(rid, decision, reason, reviewer, evidence, code,
+                        basis_field, previous, extra=None):
+        log = screening_log["records"][rid]
+        if decision == "exclude":
+            code = code or log.get("exclusion_code") \
+                or (log.get("title_abstract") or {}).get("exclusion_code") \
+                or "declared_exclusion"
+        else:
+            code = None
+        log["reviewer"] = reviewer
+        log["final_decision"] = decision
+        log["exclusion_code"] = code
+        log["final_reason"] = reason
+        log["evidence"] = evidence or log.get("evidence", [])
+        log["basis"] = {"field": basis_field, "offending_value": previous,
+                        "limit": "decision: %s" % reason[:160]}
+        record_row = {"record_id": rid, "from": previous, "to": decision,
+                      "reason": reason, "reviewer": reviewer}
+        if extra:
+            record_row.update(extra)
+        overrides_applied.append(record_row)
+
     if screening_overrides:
         for entry in screening_overrides:
             rid = entry.get("record_id")
             if rid not in screening_log["records"]:
                 continue
-            decision = entry.get("decision")
-            if decision not in ("include", "exclude", "pending"):
-                continue
             log = screening_log["records"][rid]
             previous = log["final_decision"]
-            log["reviewer"] = entry.get("reviewer") or "authored override"
-            log["final_decision"] = decision
-            log["exclusion_code"] = entry.get("exclusion_code")
-            log["final_reason"] = entry.get("reason") or "authored adjudication"
-            log["evidence"] = entry.get("evidence") or log.get("evidence", [])
-            overrides_applied.append({"record_id": rid, "from": previous,
-                                      "to": decision,
-                                      "reason": log["final_reason"],
-                                      "reviewer": log["reviewer"]})
+            a = entry.get("reviewer_a_decision")
+            b = entry.get("reviewer_b_decision")
+            adj = entry.get("reviewer_decision")
+            if (a or b) and a in _VALID_DECISIONS and b in _VALID_DECISIONS:
+                row = {"record_id": rid,
+                       "reviewer_a": entry.get("reviewer_a") or "reviewer-a",
+                       "decision_a": a,
+                       "reviewer_b": entry.get("reviewer_b") or "reviewer-b",
+                       "decision_b": b,
+                       "agrees": a == b,
+                       "evidence": entry.get("evidence") or log.get("evidence", [])}
+                if adj in _VALID_DECISIONS:
+                    row["adjudicated"] = True
+                    row["adjudicator_decision"] = adj
+                    row["adjudicator"] = entry.get("reviewer") or "adjudicator"
+                    dual_review.append(row)
+                    _apply_override(
+                        rid, adj,
+                        entry.get("reason") or "adjudicator decision after dual review",
+                        row["adjudicator"], entry.get("evidence"),
+                        entry.get("exclusion_code") if adj == "exclude" else None,
+                        "authored_adjudication", previous,
+                        {"dual_review": row})
+                elif a == b:
+                    row["adjudicated"] = False
+                    dual_review.append(row)
+                    _apply_override(
+                        rid, a,
+                        "dual review agreement: %s=%s" % (row["reviewer_a"], a),
+                        "%s + %s" % (row["reviewer_a"], row["reviewer_b"]),
+                        entry.get("evidence"),
+                        entry.get("exclusion_code") if a == "exclude" else log.get("exclusion_code") if a == log["final_decision"] else None,
+                        "dual_review_agreement", previous,
+                        {"dual_review": row})
+                else:
+                    row["adjudicated"] = False
+                    row["unresolved"] = True
+                    dual_review.append(row)
+                    _apply_override(
+                        rid, "pending",
+                        "dual-review disagreement: A=%s, B=%s; human adjudication required"
+                        % (a, b),
+                        "unadjudicated dual review", entry.get("evidence"), None,
+                        "dual_review_agreement", previous,
+                        {"dual_review": row})
+                    log["divergence"] = row
+                continue
+            decision = entry.get("decision")
+            if decision not in _VALID_DECISIONS:
+                continue
+            _apply_override(
+                rid, decision,
+                entry.get("reason") or "authored adjudication",
+                entry.get("reviewer") or "authored override",
+                entry.get("evidence"),
+                entry.get("exclusion_code") if decision == "exclude" else None,
+                "authored_adjudication", previous)
+    screening_log["dual_review"] = dual_review
 
     dup_ids = {d["record_id"] for d in duplicates}
     included = [r for r in records
@@ -2387,6 +2541,15 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
     substantive["run_manifest"]["case_id_pointer"] = case_id_pointer
     substantive["run_manifest"]["material_links"] = link_info
     substantive["run_manifest"]["overrides_applied"] = overrides_applied
+    substantive["run_manifest"]["criteria_version"] = criteria_meta.get("criteria_version")
+    substantive["run_manifest"]["criteria_digest"] = criteria_meta.get("criteria_digest")
+    substantive["run_manifest"]["dual_review"] = dual_review
+    unresolved_dual = [r["record_id"] for r in dual_review
+                       if r.get("unresolved")]
+    if unresolved_dual:
+        substantive["uncertainty"]["limitations"].append(
+            "dual-review disagreements left pending for human adjudication: %s"
+            % ", ".join(sorted(unresolved_dual)))
     substantive["run_manifest"]["records_discovered"] = provenance
 
     result, contract_mapping = build_result(substantive, contract, contract_ptr)
@@ -2417,6 +2580,8 @@ def _compact_cells(cells):
                 "reason": cell["reason"]}
         if cell.get("hits"):
             item["hits"] = cell["hits"]
+        if cell.get("basis"):
+            item["basis"] = cell["basis"]
         out.append(item)
     return out
 
@@ -2571,11 +2736,18 @@ def validate_run(input_dir, result_path):
         if not prisma["reconciles"]:
             problems.append("PRISMA counts do not reconcile: %s" % prisma)
         log = substantive["screening_log"]["records"]
+        if not (substantive.get("protocol") or {}).get("eligibility", {}) \
+                .get("criteria_version"):
+            problems.append("protocol has no versioned eligibility criteria")
         for rid, entry in log.items():
             if entry["final_decision"] not in ("include", "exclude", "pending"):
                 problems.append("%s has an undeclared decision" % rid)
             if not entry.get("final_reason"):
                 problems.append("%s has no reason" % rid)
+            basis = entry.get("basis")
+            if not isinstance(basis, dict) or not all(
+                    key in basis for key in ("field", "offending_value", "limit")):
+                problems.append("%s decision has no attributed basis" % rid)
             if entry["final_decision"] == "exclude" and not entry.get("exclusion_code"):
                 problems.append("%s excluded without a code" % rid)
         for row in substantive["evidence_matrix"]:
@@ -2722,6 +2894,11 @@ def _screening_row(record, criteria):
             "suggested_reason": ta["reason"],
             "suggested_code": ta["exclusion_code"],
             "evidence": ta.get("evidence", []),
+            "suggested_basis": ta.get("basis"),
+            "reviewer_a": "",
+            "reviewer_a_decision": "",
+            "reviewer_b": "",
+            "reviewer_b_decision": "",
             "reviewer_decision": "",
             "reviewer_reason": "",
             "reviewer": ""}
@@ -2740,17 +2917,30 @@ def cmd_finalize(args):
         rows = data.get("rows", data if isinstance(data, list) else [])
         screening_overrides = []
         for row in rows:
-            if not isinstance(row, dict) or not row.get("reviewer_decision"):
+            if not isinstance(row, dict):
                 continue
-            screening_overrides.append({
+            has_dual = bool(row.get("reviewer_a_decision") or
+                            row.get("reviewer_b_decision"))
+            if not row.get("reviewer_decision") and not has_dual:
+                continue
+            entry = {
                 "record_id": row.get("record_id"),
-                "decision": row["reviewer_decision"],
                 "reason": row.get("reviewer_reason") or "authored adjudication",
-                "exclusion_code": row.get("suggested_code")
-                if row["reviewer_decision"] == "exclude" else None,
                 "evidence": row.get("evidence") or [],
                 "reviewer": row.get("reviewer") or "authored override",
-            })
+                "reviewer_a": row.get("reviewer_a") or "",
+                "reviewer_a_decision": row.get("reviewer_a_decision") or "",
+                "reviewer_b": row.get("reviewer_b") or "",
+                "reviewer_b_decision": row.get("reviewer_b_decision") or "",
+            }
+            if row.get("reviewer_decision"):
+                entry["reviewer_decision"] = row["reviewer_decision"]
+                entry["decision"] = row["reviewer_decision"]
+                entry["exclusion_code"] = (row.get("reviewer_exclusion_code") or
+                                           row.get("suggested_code")
+                                           if row["reviewer_decision"] == "exclude"
+                                           else None)
+            screening_overrides.append(entry)
     if args.extraction:
         with open(args.extraction, "r", encoding="utf-8") as handle:
             data = json.load(handle)
