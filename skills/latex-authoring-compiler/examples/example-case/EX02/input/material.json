@@ -1,0 +1,17 @@
+{
+  "title": "Sample Preparation Report",
+  "sections": [
+    {
+      "heading": "Introduction",
+      "paragraphs": [
+        "The sample was prepared at 25 C and measured three times."
+      ]
+    },
+    {
+      "heading": "Methods",
+      "paragraphs": [
+        "We used a deterministic checker to validate labels and citations."
+      ]
+    }
+  ]
+}

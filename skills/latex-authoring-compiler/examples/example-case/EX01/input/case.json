@@ -1,0 +1,16 @@
+{
+  "case_id": "EX01",
+  "task": "Revise the supplied LaTeX manuscript so that every numeric claim and paragraph stays traceable to material.json, structural checks pass, and compilation honesty is preserved.",
+  "required_fields": ["title", "author", "abstract", "keywords"],
+  "required_sections": ["Introduction", "Methods", "Results", "Conclusion"],
+  "output_contract": {
+    "case_id": "original case identifier",
+    "manuscript": "editable .tex manuscript path",
+    "provenance": "unit to source locator bindings",
+    "compile": "measured compile status and reproducibility record",
+    "changes": "change records",
+    "uncertainties": "explicit uncertainties",
+    "status": "honest status",
+    "reviewer_notes": "free-form reviewer notes"
+  }
+}

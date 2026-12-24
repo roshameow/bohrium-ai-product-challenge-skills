@@ -1,0 +1,36 @@
+{
+  "title": "Traceable LaTeX Revision for Reproducible Manuscripts",
+  "authors": ["A. Researcher", "B. Coauthor"],
+  "abstract": "We present a deterministic LaTeX revision workflow that keeps every numeric claim traceable to supplied source material and reports compilation limits honestly.",
+  "keywords": ["LaTeX", "reproducible build", "provenance"],
+  "sections": [
+    {
+      "heading": "Introduction",
+      "paragraphs": [
+        "LaTeX manuscripts often accumulate undefined references and untraceable numbers during revision.",
+        "Our workflow checks labels, citations, floats and section hierarchy before claiming a result."
+      ]
+    },
+    {
+      "heading": "Methods",
+      "paragraphs": [
+        "The pipeline inventories the supplied material and binds manuscript units to source locators with verbatim quotes.",
+        "We measured a runtime of 0.92 seconds on the synthetic example with 42 tracked units.",
+        "The measured runtime and unit count are recorded for traceability."
+      ]
+    },
+    {
+      "heading": "Results",
+      "paragraphs": [
+        "All structural checks pass on the synthetic manuscript and 92 percent of units are bound to a source quote.",
+        "The compile report records toolchain_unavailable instead of claiming a PDF when no TeX engine exists."
+      ]
+    },
+    {
+      "heading": "Conclusion",
+      "paragraphs": [
+        "Deterministic structural verification plus honest compilation reporting makes LaTeX revisions reproducible."
+      ]
+    }
+  ]
+}

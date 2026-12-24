@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{graphicx}
+\title{Defective Draft for Review}
+\author{Test Author}
+\begin{document}
+\maketitle
+\section{Introduction}
+\label{sec:intro}
+The sample was prepared at 25 C and measured three times.
+An unsupported value 77.7 appears in this draft~\ref{sec:missing}.
+\begin{itemize}
+\item First item
+\section{Methods}
+\label{sec:methods}
+We used a deterministic checker to validate labels and citations~\cite{li2023}.
+Another claim cites a missing key~\cite{ghost2020}.
+\label{eq:dup}
+\begin{equation}
+a = b + c
+\label{eq:dup}
+\end{equation}
+We see TODO here and an unmatched math delimiter $x + 1.
+\subsubsection{Deep subsection}
+This heading skips a level.
+\begin{figure}[htbp]
+\centering
+\includegraphics{figures/missing.png}
+\end{figure}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lc}
+A & 1 \\
+\end{tabular}
+\end{table}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

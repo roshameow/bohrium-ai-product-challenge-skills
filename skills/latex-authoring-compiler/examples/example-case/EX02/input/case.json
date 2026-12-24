@@ -1,0 +1,16 @@
+{
+  "case_id": "EX02",
+  "task": "Repair the defective LaTeX draft: resolve references and citations, fix floats and section hierarchy, and keep all values traceable to material.json.",
+  "required_fields": ["title", "author", "abstract"],
+  "required_sections": ["Introduction", "Methods", "Conclusion"],
+  "output_contract": {
+    "case_id": "original case identifier",
+    "manuscript": "editable .tex manuscript path",
+    "provenance": "unit to source locator bindings",
+    "compile": "measured compile status and reproducibility record",
+    "changes": "change records",
+    "uncertainties": "explicit uncertainties",
+    "status": "honest status",
+    "reviewer_notes": "free-form reviewer notes"
+  }
+}

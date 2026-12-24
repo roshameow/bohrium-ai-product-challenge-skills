@@ -1,0 +1,2017 @@
+{
+  "case_id": "EX02",
+  "pipeline_version": "latex-authoring-compiler/1.0.0",
+  "status": "insufficient_evidence",
+  "status_reason": "2 critical abstention(s): missing_required_field:abstract, missing_required_section:Conclusion",
+  "summary": "insufficient_evidence | checks 5/16 pass | provenance 6/6 (1.00) | compile=toolchain_unavailable | changes=2 | abstentions=5",
+  "summary_markdown": "# LaTeX authoring result - EX02\n\n- **status**: `insufficient_evidence`\n- **status_reason**: 2 critical abstention(s): missing_required_field:abstract, missing_required_section:Conclusion\n- **manuscript**: `manuscript/manuscript.tex` (2 .tex file(s), documentclass `article`)\n- **compile**: `toolchain_unavailable` (engine: none; verified_by: static_structural_only; claims_compiled_pdf: False)\n- **provenance**: 6/6 units bound (coverage 1.0000); 0 explicit markers, 0 verified claims, 0 rejected claims, 3 unsupported numbers\n- **changes recorded**: 2\n- **abstentions**: 5 (2 critical); **uncertainties**: 17\n\n## Structural checks\n\n| check | name | status | major+ issues | observed |\n|-|-|-|-|-|\n| C01 | manuscript_present | pass | 0 | tex_files=1, main_file=manuscript.tex |\n| C02 | document_structure | pass | 0 | documentclass=article, begin_document=True, end_document=True |\n| C03 | environment_balance | review | 1 | issues=1 |\n| C04 | brace_and_math_balance | review | 1 | issues=1 |\n| C05 | section_hierarchy | review | 2 | sections=3, issues=1, family=article, top_level=1 |\n| C06 | front_matter_required | review | 1 | title=True, author=True, abstract=False, keywords=False |\n| C07 | labels_unique | review | 1 | labels=4, duplicates=['eq:dup'] |\n| C08 | refs_resolved | review | 1 | refs=1, unresolved=['sec:missing'] |\n| C09 | citations_resolved | review | 1 | citations=2, bib_keys=1, unresolved=['ghost2020'] |\n| C10 | bibliography_valid | review | 1 | bib_entries=1, duplicates=0, missing_files=[], uncited_entries=0 |\n| C11 | floats_valid | review | 5 | floats=2, figures=1, tables=1, missing_graphics=1 |\n| C12 | includes_resolved | pass | 0 | includes=0, tex_files=1, missing=0 |\n| C13 | template_compliance | pass | 0 | template_class=None, documentclass=article, template_files=[] |\n| C14 | placeholders_scan | review | 0 | placeholders=1 |\n| P01 | provenance_coverage | review | 1 | units_total=6, units_bound=6, coverage=1.0, material_bound_units=4 |\n| K01 | compile_honesty | pass | 0 | status=toolchain_unavailable, available=False, engine=None, compiled=False |\n\n## Suggested fixes (advisory, not applied silently)\n\n- `manuscript.tex:10` undefined_ref -> use \\ref{sec:intro}\n- `manuscript.tex:16` undefined_citation -> add a .bib entry with key 'ghost2020' or correct the key\n- `manuscript.tex:25` float_missing_label -> add \\label{fig:<slug>} inside the figure\n- `manuscript.tex:25` float_missing_caption -> add \\caption{...} inside the figure\n- `manuscript.tex:29` float_missing_label -> add \\label{tab:<slug>} inside the table\n- `manuscript.tex:29` float_missing_caption -> add \\caption{...} inside the table\n- `manuscript.tex:1` missing_required_section -> add a section matching 'Conclusion' or revise the task constraints\n- `manuscript.tex:23` section_hierarchy -> insert the missing intermediate level or promote this heading\n- `manuscript.tex:1` section_hierarchy -> fix the section hierarchy\n\n## Abstentions (explicit, exit 0)\n\n- [major] unsupported_number (provenance.numbers=77.7; limit number present in declared source material)\n- [major] unsupported_number (provenance.numbers=1; limit number present in declared source material)\n- [major] unsupported_number (provenance.numbers=1; limit number present in declared source material)\n- [critical] missing_required_field:abstract (frontmatter.abstract=None; limit present)\n- [critical] missing_required_section:Conclusion (sections.required=Conclusion; limit present)\n\n## Artifacts\n\n- `changes.json` (996 bytes, sha256 3b3ed26a53d3...)\n- `compile-report.json` (1528 bytes, sha256 11b6d3e2b5ba...)\n- `manuscript/` (2 file(s))\n- `provenance.json` (8189 bytes, sha256 011d057a88bf...)\n- `result.json`\n- `structural-report.json` (21782 bytes, sha256 e5fcb5f00947...)\n- `summary.md`\n\n_All numbers above are measured from the written artefacts; no timestamps or model scores are recorded._\n",
+  "manuscript": {
+    "path": "manuscript/manuscript.tex",
+    "root": "manuscript",
+    "files": [
+      "manuscript.tex",
+      "references.bib"
+    ],
+    "editable": true,
+    "documentclass": {
+      "name": "article",
+      "options": [],
+      "file": "manuscript.tex",
+      "line": 1
+    },
+    "packages": [
+      "graphicx"
+    ],
+    "title": "Defective Draft for Review",
+    "author": "Test Author",
+    "abstract_present": false,
+    "keywords_present": false,
+    "sections": [
+      {
+        "title": "Introduction",
+        "command": "section",
+        "level": 1,
+        "file": "manuscript.tex",
+        "line": 7
+      },
+      {
+        "title": "Methods",
+        "command": "section",
+        "level": 1,
+        "file": "manuscript.tex",
+        "line": 13
+      },
+      {
+        "title": "Deep subsection",
+        "command": "subsubsection",
+        "level": 3,
+        "file": "manuscript.tex",
+        "line": 23
+      }
+    ],
+    "counts": {
+      "tex_files": 1,
+      "sections": 3,
+      "labels": 4,
+      "refs": 1,
+      "citations": 2,
+      "bib_entries": 1,
+      "floats": 2,
+      "figures": 1,
+      "tables": 1,
+      "includes": 0,
+      "units": 6,
+      "environment_issues": 1,
+      "brace_issues": 1,
+      "placeholders": 1,
+      "required_fields": 3,
+      "required_sections": 3,
+      "missing_required_fields": 1,
+      "missing_required_sections": 1
+    }
+  },
+  "change_records": [
+    {
+      "change_id": "CH001",
+      "kind": "copied",
+      "target": "manuscript.tex",
+      "source": "manuscript.tex",
+      "line_output": null,
+      "line_source": null,
+      "summary": "copied from input/manuscript.tex (924 bytes)",
+      "basis": {
+        "field": "change.origin",
+        "offending_value": "manuscript.tex",
+        "limit": "copy preserves input source"
+      }
+    },
+    {
+      "change_id": "CH002",
+      "kind": "copied",
+      "target": "references.bib",
+      "source": "references.bib",
+      "line_output": null,
+      "line_source": null,
+      "summary": "copied from input/references.bib (89 bytes)",
+      "basis": {
+        "field": "change.origin",
+        "offending_value": "references.bib",
+        "limit": "copy preserves input source"
+      }
+    }
+  ],
+  "provenance": {
+    "units_total": 6,
+    "units_bound": 6,
+    "coverage": 1.0,
+    "material_bound_units": 4,
+    "material_coverage": 0.6667,
+    "effective_coverage": 0.6667,
+    "explicit_marker_bound": 0,
+    "claim_bound": 0,
+    "verified_claims": 0,
+    "rejected_claims": 0,
+    "source_count": 3,
+    "source_units_total": 28,
+    "unsupported_numbers": [
+      {
+        "unit_id": "U002",
+        "unit_locator": "manuscript.tex#L8-L12",
+        "number": "77.7",
+        "field": "provenance.numbers",
+        "offending_value": "77.7",
+        "limit": "number present in declared source material",
+        "basis": {
+          "field": "provenance.numbers",
+          "offending_value": "77.7",
+          "limit": "number present in declared source material"
+        }
+      },
+      {
+        "unit_id": "U004",
+        "unit_locator": "manuscript.tex#L14-L22",
+        "number": "1",
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material",
+        "basis": {
+          "field": "provenance.numbers",
+          "offending_value": "1",
+          "limit": "number present in declared source material"
+        }
+      },
+      {
+        "unit_id": "U006",
+        "unit_locator": "manuscript.tex#L24-L36",
+        "number": "1",
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material",
+        "basis": {
+          "field": "provenance.numbers",
+          "offending_value": "1",
+          "limit": "number present in declared source material"
+        }
+      }
+    ],
+    "rejected_claims_detail": [],
+    "units": [
+      {
+        "unit_id": "U001",
+        "kind": "heading",
+        "section": "Introduction",
+        "locator": "manuscript.tex#L7-L7",
+        "bindings": [
+          {
+            "source_id": "material.json",
+            "locator": "material.json#/sections/0/heading",
+            "quote": "Introduction",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          },
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L7-L7",
+            "quote": "Introduction",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [],
+        "numbers_unverified": []
+      },
+      {
+        "unit_id": "U002",
+        "kind": "paragraph",
+        "section": "Introduction",
+        "locator": "manuscript.tex#L8-L12",
+        "bindings": [
+          {
+            "source_id": "material.json",
+            "locator": "material.json#/sections/0/paragraphs/0",
+            "quote": "The sample was prepared at 25 C and measured three times.",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          },
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L8-L10",
+            "quote": "The sample was prepared at 25 C and measured three times. An unsupported value 77.7 appears in this draft",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [
+          "25"
+        ],
+        "numbers_unverified": [
+          "77.7"
+        ]
+      },
+      {
+        "unit_id": "U003",
+        "kind": "heading",
+        "section": "Methods",
+        "locator": "manuscript.tex#L13-L13",
+        "bindings": [
+          {
+            "source_id": "material.json",
+            "locator": "material.json#/sections/1/heading",
+            "quote": "Methods",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          },
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L13-L13",
+            "quote": "Methods",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [],
+        "numbers_unverified": []
+      },
+      {
+        "unit_id": "U004",
+        "kind": "equation",
+        "section": "Methods",
+        "locator": "manuscript.tex#L14-L22",
+        "bindings": [
+          {
+            "source_id": "material.json",
+            "locator": "material.json#/sections/1/paragraphs/0",
+            "quote": "We used a deterministic checker to validate labels and citations",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          },
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L14-L16",
+            "quote": "We used a deterministic checker to validate labels and citations",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          },
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L21-L22",
+            "quote": "We see TODO here and an unmatched math delimiter $x + 1.",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [],
+        "numbers_unverified": [
+          "1"
+        ]
+      },
+      {
+        "unit_id": "U005",
+        "kind": "heading",
+        "section": "Deep subsection",
+        "locator": "manuscript.tex#L23-L23",
+        "bindings": [
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L23-L24",
+            "quote": "Deep subsection",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [],
+        "numbers_unverified": []
+      },
+      {
+        "unit_id": "U006",
+        "kind": "float",
+        "section": "Deep subsection",
+        "locator": "manuscript.tex#L24-L36",
+        "bindings": [
+          {
+            "source_id": "manuscript.tex",
+            "locator": "manuscript.tex#L23-L24",
+            "quote": "This heading skips a level.",
+            "quote_verified": true,
+            "match_kind": "auto_verbatim_span"
+          }
+        ],
+        "numbers_verified": [],
+        "numbers_unverified": [
+          "1"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "source_id": "manuscript.tex",
+        "path": "manuscript.tex",
+        "kind": "tex",
+        "units": 21
+      },
+      {
+        "source_id": "material.json",
+        "path": "material.json",
+        "kind": "material",
+        "units": 5
+      },
+      {
+        "source_id": "references.bib",
+        "path": "references.bib",
+        "kind": "bib",
+        "units": 2
+      }
+    ]
+  },
+  "evidence": {
+    "sources": [
+      {
+        "source_id": "manuscript.tex",
+        "path": "manuscript.tex",
+        "kind": "tex",
+        "units": 21
+      },
+      {
+        "source_id": "material.json",
+        "path": "material.json",
+        "kind": "material",
+        "units": 5
+      },
+      {
+        "source_id": "references.bib",
+        "path": "references.bib",
+        "kind": "bib",
+        "units": 2
+      }
+    ],
+    "bindings_total": 11,
+    "source_units_total": 28,
+    "locator_kinds": [
+      "json_pointer",
+      "line_range",
+      "bib_field"
+    ]
+  },
+  "structural": {
+    "checks": [
+      {
+        "check_id": "C01",
+        "name": "manuscript_present",
+        "requirement": "an editable .tex manuscript is present (copied or assembled) and readable",
+        "severity": "critical",
+        "status": "pass",
+        "observed": {
+          "tex_files": 1,
+          "main_file": "manuscript.tex"
+        },
+        "expected": "at least one readable .tex manuscript",
+        "limit": "tex_files >= 1",
+        "basis": {
+          "field": "manuscript.tex_files",
+          "offending_value": 1,
+          "limit": 1
+        },
+        "issues": []
+      },
+      {
+        "check_id": "C02",
+        "name": "document_structure",
+        "requirement": "documentclass and balanced document environment are present",
+        "severity": "major",
+        "status": "pass",
+        "observed": {
+          "documentclass": "article",
+          "begin_document": true,
+          "end_document": true
+        },
+        "expected": "documentclass and balanced document environment present",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "documentclass",
+          "offending_value": {
+            "documentclass": "article",
+            "begin_document": true,
+            "end_document": true
+          },
+          "limit": "issues == 0"
+        },
+        "issues": []
+      },
+      {
+        "check_id": "C03",
+        "name": "environment_balance",
+        "requirement": "every \\begin{env} has a matching \\end{env} in the same file",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "issues": 1
+        },
+        "expected": "every \\begin has matching \\end",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "environments",
+          "offending_value": {
+            "issues": 1
+          },
+          "limit": "issues == 0"
+        },
+        "issues": [
+          {
+            "message": "environment issue: unclosed_env (itemize)",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 11
+              }
+            ],
+            "basis": {
+              "field": "environments",
+              "offending_value": "itemize",
+              "limit": "balanced"
+            }
+          }
+        ]
+      },
+      {
+        "check_id": "C04",
+        "name": "brace_and_math_balance",
+        "requirement": "braces, $...$ pairs and \\(...\\) pairs are balanced",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "issues": 1
+        },
+        "expected": "braces and math delimiters balanced",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "balance",
+          "offending_value": {
+            "issues": 1
+          },
+          "limit": "issues == 0"
+        },
+        "issues": [
+          {
+            "message": "balance issue: unbalanced_dollar",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 22
+              }
+            ],
+            "basis": {
+              "field": "balance",
+              "offending_value": "unbalanced_dollar",
+              "limit": "balanced"
+            }
+          }
+        ]
+      },
+      {
+        "check_id": "C05",
+        "name": "section_hierarchy",
+        "requirement": "section levels never skip a level and chapter is not used in article-family classes",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "sections": 3,
+          "issues": 1,
+          "family": "article",
+          "top_level": 1
+        },
+        "expected": "no skipped section levels",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "sections.required",
+          "offending_value": [
+            "Conclusion"
+          ],
+          "limit": 0
+        },
+        "issues": [
+          {
+            "message": "section level jumps from 1 to 3 at 'Deep subsection'",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 23
+              }
+            ],
+            "basis": {
+              "field": "section.level",
+              "offending_value": 3,
+              "limit": 2
+            },
+            "suggestion": "insert the missing intermediate level or promote this heading"
+          },
+          {
+            "message": "required section 'Conclusion' is missing",
+            "severity": "critical",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 1
+              }
+            ],
+            "basis": {
+              "field": "sections.required",
+              "offending_value": "Conclusion",
+              "limit": "present"
+            }
+          }
+        ]
+      },
+      {
+        "check_id": "C06",
+        "name": "front_matter_required",
+        "requirement": "required front-matter fields (title, author, hinted abstract/keywords, template fields) are present",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "title": true,
+          "author": true,
+          "abstract": false,
+          "keywords": false
+        },
+        "expected": "required fields present: title,author,abstract",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "frontmatter",
+          "offending_value": {
+            "title": true,
+            "author": true,
+            "abstract": false,
+            "keywords": false
+          },
+          "limit": "issues == 0"
+        },
+        "issues": [
+          {
+            "message": "required front-matter field 'abstract' is missing (case.json.required_fields)",
+            "severity": "critical",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 1
+              }
+            ],
+            "basis": {
+              "field": "frontmatter.abstract",
+              "offending_value": null,
+              "limit": "present"
+            },
+            "suggestion": "add \\abstract{...} before \\begin{document}"
+          }
+        ]
+      },
+      {
+        "check_id": "C07",
+        "name": "labels_unique",
+        "requirement": "every \\label name is defined at most once",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "labels": 4,
+          "duplicates": [
+            "eq:dup"
+          ]
+        },
+        "expected": "every label name unique",
+        "limit": "duplicates == 0",
+        "basis": {
+          "field": "labels.duplicate",
+          "offending_value": {
+            "labels": 4,
+            "duplicates": [
+              "eq:dup"
+            ]
+          },
+          "limit": "duplicates == 0"
+        },
+        "issues": [
+          {
+            "message": "duplicate label 'eq:dup' (2 definitions)",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 17
+              },
+              {
+                "file": "manuscript.tex",
+                "line": 20
+              }
+            ],
+            "basis": {
+              "field": "labels.unique",
+              "offending_value": "eq:dup",
+              "limit": "unique"
+            },
+            "suggestion": "rename one label and update refs"
+          }
+        ]
+      },
+      {
+        "check_id": "C08",
+        "name": "refs_resolved",
+        "requirement": "every \\ref-family target resolves to a declared \\label",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "refs": 1,
+          "unresolved": [
+            "sec:missing"
+          ]
+        },
+        "expected": "every ref target resolves",
+        "limit": "unresolved == 0",
+        "basis": {
+          "field": "refs.unresolved",
+          "offending_value": {
+            "refs": 1,
+            "unresolved": [
+              "sec:missing"
+            ]
+          },
+          "limit": "unresolved == 0"
+        },
+        "issues": [
+          {
+            "message": "reference \\ref{sec:missing} is undefined",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 10
+              }
+            ],
+            "basis": {
+              "field": "refs.target",
+              "offending_value": "sec:missing",
+              "limit": "declared label"
+            },
+            "suggestion": "closest declared labels: sec:intro, sec:methods"
+          }
+        ]
+      },
+      {
+        "check_id": "C09",
+        "name": "citations_resolved",
+        "requirement": "every citation key resolves to a .bib entry or \\bibitem",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "citations": 2,
+          "bib_keys": 1,
+          "unresolved": [
+            "ghost2020"
+          ]
+        },
+        "expected": "every citation key resolves",
+        "limit": "unresolved == 0",
+        "basis": {
+          "field": "citations.unresolved",
+          "offending_value": {
+            "citations": 2,
+            "bib_keys": 1,
+            "unresolved": [
+              "ghost2020"
+            ]
+          },
+          "limit": "unresolved == 0"
+        },
+        "issues": [
+          {
+            "message": "citation key 'ghost2020' is not in any .bib or \\bibitem",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 16
+              }
+            ],
+            "basis": {
+              "field": "citations.key",
+              "offending_value": "ghost2020",
+              "limit": "declared bib key"
+            },
+            "suggestion": "add a matching .bib entry or fix the key"
+          }
+        ]
+      },
+      {
+        "check_id": "C10",
+        "name": "bibliography_valid",
+        "requirement": "referenced .bib files exist, keys are unique, required entry fields are present, uncited entries reported",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "bib_entries": 1,
+          "duplicates": 0,
+          "missing_files": [],
+          "uncited_entries": 0,
+          "uncited_keys": []
+        },
+        "expected": "referenced bib files exist, unique keys, required fields present",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "bibliography.issues",
+          "offending_value": {
+            "bib_entries": 1,
+            "duplicates": 0,
+            "missing_files": [],
+            "uncited_entries": 0,
+            "uncited_keys": []
+          },
+          "limit": "issues == 0"
+        },
+        "issues": [
+          {
+            "message": "bib entry 'li2023' (article) missing fields: year,journal",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "references.bib",
+                "line": 1
+              }
+            ],
+            "basis": {
+              "field": "bibliography.fields",
+              "offending_value": [
+                "year",
+                "journal"
+              ],
+              "limit": "required for article"
+            },
+            "suggestion": "complete the entry fields"
+          }
+        ]
+      },
+      {
+        "check_id": "C11",
+        "name": "floats_valid",
+        "requirement": "figure/table floats have captions and labels, valid placement specifiers, and referenced graphics exist",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "floats": 2,
+          "figures": 1,
+          "tables": 1,
+          "missing_graphics": 1
+        },
+        "expected": "floats have captions, labels, valid placement and existing graphics",
+        "limit": "major issues == 0",
+        "basis": {
+          "field": "float.issues",
+          "offending_value": {
+            "floats": 2,
+            "figures": 1,
+            "tables": 1,
+            "missing_graphics": 1
+          },
+          "limit": "major issues == 0"
+        },
+        "issues": [
+          {
+            "message": "figure without caption at line 25",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 25
+              }
+            ],
+            "basis": {
+              "field": "float.caption",
+              "offending_value": "figure",
+              "limit": "caption present"
+            },
+            "suggestion": "add \\caption{...}"
+          },
+          {
+            "message": "figure without \\label at line 25",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 25
+              }
+            ],
+            "basis": {
+              "field": "float.label",
+              "offending_value": "figure",
+              "limit": "label present"
+            },
+            "suggestion": "add \\label{fig:25}"
+          },
+          {
+            "message": "table without caption at line 29",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 29
+              }
+            ],
+            "basis": {
+              "field": "float.caption",
+              "offending_value": "table",
+              "limit": "caption present"
+            },
+            "suggestion": "add \\caption{...}"
+          },
+          {
+            "message": "table without \\label at line 29",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 29
+              }
+            ],
+            "basis": {
+              "field": "float.label",
+              "offending_value": "table",
+              "limit": "label present"
+            },
+            "suggestion": "add \\label{tab:29}"
+          },
+          {
+            "message": "graphics file 'figures/missing.png' not found for include at manuscript.tex:25",
+            "severity": "major",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 25
+              }
+            ],
+            "basis": {
+              "field": "float.graphic",
+              "offending_value": "figures/missing.png",
+              "limit": "existing file"
+            },
+            "suggestion": "place the graphic under the manuscript tree or fix the path"
+          }
+        ]
+      },
+      {
+        "check_id": "C12",
+        "name": "includes_resolved",
+        "requirement": "every \\input/\\include/\\subfile target exists and has no include cycle",
+        "severity": "major",
+        "status": "pass",
+        "observed": {
+          "includes": 0,
+          "tex_files": 1,
+          "missing": 0
+        },
+        "expected": "every include resolves without cycles",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "includes.issues",
+          "offending_value": {
+            "includes": 0,
+            "tex_files": 1,
+            "missing": 0
+          },
+          "limit": "issues == 0"
+        },
+        "issues": []
+      },
+      {
+        "check_id": "C13",
+        "name": "template_compliance",
+        "requirement": "documentclass matches the supplied template class and required template files/fields are present",
+        "severity": "major",
+        "status": "pass",
+        "observed": {
+          "template_class": null,
+          "documentclass": "article",
+          "template_files": []
+        },
+        "expected": "documentclass matches supplied template class",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "template.class",
+          "offending_value": {
+            "template_class": null,
+            "documentclass": "article",
+            "template_files": []
+          },
+          "limit": "issues == 0"
+        },
+        "issues": []
+      },
+      {
+        "check_id": "C14",
+        "name": "placeholders_scan",
+        "requirement": "no TODO/FIXME/XXX or empty \\cite{}/\\ref{} placeholders remain",
+        "severity": "minor",
+        "status": "review",
+        "observed": {
+          "placeholders": 1
+        },
+        "expected": "no TODO/FIXME/empty cite/ref placeholders",
+        "limit": "issues == 0",
+        "basis": {
+          "field": "placeholders",
+          "offending_value": {
+            "placeholders": 1
+          },
+          "limit": "issues == 0"
+        },
+        "issues": [
+          {
+            "message": "placeholder 'TODO' remains",
+            "severity": "minor",
+            "locations": [
+              {
+                "file": "manuscript.tex",
+                "line": 22
+              }
+            ],
+            "basis": {
+              "field": "placeholders",
+              "offending_value": "TODO",
+              "limit": "none"
+            }
+          }
+        ]
+      },
+      {
+        "check_id": "P01",
+        "name": "provenance_coverage",
+        "requirement": "manuscript text units map to verified source locators/quotes; unsupported numbers are abstained",
+        "severity": "major",
+        "status": "review",
+        "observed": {
+          "units_total": 6,
+          "units_bound": 6,
+          "coverage": 1.0,
+          "material_bound_units": 4,
+          "material_coverage": 0.6667,
+          "effective_coverage": 0.6667,
+          "explicit_marker_bound": 0,
+          "claim_bound": 0,
+          "source_units": 28,
+          "source_files": 3,
+          "unsupported_numbers": 3,
+          "claims_verified": 0,
+          "claims_rejected": 0
+        },
+        "expected": "units bound with verified source quote and locator; numbers grounded",
+        "limit": "coverage >= 0.60 and 0 unsupported numbers/rejected claims",
+        "basis": {
+          "field": "provenance.coverage",
+          "offending_value": 0.6667,
+          "limit": 0.6
+        },
+        "issues": [
+          {
+            "message": "3 numeric token(s) are not grounded in source material",
+            "severity": "major",
+            "locations": [],
+            "basis": {
+              "field": "provenance.numbers",
+              "offending_value": [
+                "77.7",
+                "1",
+                "1"
+              ],
+              "limit": "present in declared source material"
+            },
+            "suggestion": "verify numbers against the material or drop them"
+          }
+        ]
+      },
+      {
+        "check_id": "K01",
+        "name": "compile_honesty",
+        "requirement": "compile status is measured from a real toolchain run or explicitly reported as toolchain_unavailable/not_attempted",
+        "severity": "major",
+        "status": "pass",
+        "observed": {
+          "status": "toolchain_unavailable",
+          "available": false,
+          "engine": null,
+          "compiled": false,
+          "claims_compiled_pdf": false,
+          "verified_by": "static_structural_only"
+        },
+        "expected": "measured compile status (compiled / compile_failed / toolchain_unavailable / not_attempted) with no fabricated PDF claim",
+        "limit": "compiled iff engine returncode==0 and PDF magic ok",
+        "basis": {
+          "field": "compile.status",
+          "offending_value": "toolchain_unavailable",
+          "limit": "compiled or toolchain_unavailable"
+        },
+        "issues": []
+      }
+    ],
+    "check_catalog": [
+      {
+        "check_id": "C01",
+        "name": "manuscript_present",
+        "requirement": "an editable .tex manuscript is present (copied or assembled) and readable"
+      },
+      {
+        "check_id": "C02",
+        "name": "document_structure",
+        "requirement": "documentclass and balanced document environment are present"
+      },
+      {
+        "check_id": "C03",
+        "name": "environment_balance",
+        "requirement": "every \\begin{env} has a matching \\end{env} in the same file"
+      },
+      {
+        "check_id": "C04",
+        "name": "brace_and_math_balance",
+        "requirement": "braces, $...$ pairs and \\(...\\) pairs are balanced"
+      },
+      {
+        "check_id": "C05",
+        "name": "section_hierarchy",
+        "requirement": "section levels never skip a level and chapter is not used in article-family classes"
+      },
+      {
+        "check_id": "C06",
+        "name": "front_matter_required",
+        "requirement": "required front-matter fields (title, author, hinted abstract/keywords, template fields) are present"
+      },
+      {
+        "check_id": "C07",
+        "name": "labels_unique",
+        "requirement": "every \\label name is defined at most once"
+      },
+      {
+        "check_id": "C08",
+        "name": "refs_resolved",
+        "requirement": "every \\ref-family target resolves to a declared \\label"
+      },
+      {
+        "check_id": "C09",
+        "name": "citations_resolved",
+        "requirement": "every citation key resolves to a .bib entry or \\bibitem"
+      },
+      {
+        "check_id": "C10",
+        "name": "bibliography_valid",
+        "requirement": "referenced .bib files exist, keys are unique, required entry fields are present, uncited entries reported"
+      },
+      {
+        "check_id": "C11",
+        "name": "floats_valid",
+        "requirement": "figure/table floats have captions and labels, valid placement specifiers, and referenced graphics exist"
+      },
+      {
+        "check_id": "C12",
+        "name": "includes_resolved",
+        "requirement": "every \\input/\\include/\\subfile target exists and has no include cycle"
+      },
+      {
+        "check_id": "C13",
+        "name": "template_compliance",
+        "requirement": "documentclass matches the supplied template class and required template files/fields are present"
+      },
+      {
+        "check_id": "C14",
+        "name": "placeholders_scan",
+        "requirement": "no TODO/FIXME/XXX or empty \\cite{}/\\ref{} placeholders remain"
+      },
+      {
+        "check_id": "P01",
+        "name": "provenance_coverage",
+        "requirement": "manuscript text units map to verified source locators/quotes; unsupported numbers are abstained"
+      },
+      {
+        "check_id": "K01",
+        "name": "compile_honesty",
+        "requirement": "compile status is measured from a real toolchain run or explicitly reported as toolchain_unavailable/not_attempted"
+      }
+    ],
+    "suggested_fixes": [
+      {
+        "finding": "undefined_ref",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 10
+        },
+        "target": "sec:missing",
+        "fix": "use \\ref{sec:intro}",
+        "basis": {
+          "field": "refs.target",
+          "offending_value": "sec:missing",
+          "limit": "declared label"
+        }
+      },
+      {
+        "finding": "undefined_citation",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 16
+        },
+        "key": "ghost2020",
+        "fix": "add a .bib entry with key 'ghost2020' or correct the key",
+        "basis": {
+          "field": "citations.key",
+          "offending_value": "ghost2020",
+          "limit": "declared bib key"
+        }
+      },
+      {
+        "finding": "float_missing_label",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 25
+        },
+        "fix": "add \\label{fig:<slug>} inside the figure",
+        "basis": {
+          "field": "float.label",
+          "offending_value": "figure",
+          "limit": "label present"
+        }
+      },
+      {
+        "finding": "float_missing_caption",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 25
+        },
+        "fix": "add \\caption{...} inside the figure",
+        "basis": {
+          "field": "float.caption",
+          "offending_value": "figure",
+          "limit": "caption present"
+        }
+      },
+      {
+        "finding": "float_missing_label",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 29
+        },
+        "fix": "add \\label{tab:<slug>} inside the table",
+        "basis": {
+          "field": "float.label",
+          "offending_value": "table",
+          "limit": "label present"
+        }
+      },
+      {
+        "finding": "float_missing_caption",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 29
+        },
+        "fix": "add \\caption{...} inside the table",
+        "basis": {
+          "field": "float.caption",
+          "offending_value": "table",
+          "limit": "caption present"
+        }
+      },
+      {
+        "finding": "missing_required_section",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 1
+        },
+        "fix": "add a section matching 'Conclusion' or revise the task constraints",
+        "basis": {
+          "field": "sections.required",
+          "offending_value": "Conclusion",
+          "limit": "present"
+        }
+      },
+      {
+        "finding": "section_hierarchy",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 23
+        },
+        "fix": "insert the missing intermediate level or promote this heading",
+        "basis": {
+          "field": "section.level",
+          "offending_value": 3,
+          "limit": 2
+        }
+      },
+      {
+        "finding": "section_hierarchy",
+        "location": {
+          "file": "manuscript.tex",
+          "line": 1
+        },
+        "fix": "fix the section hierarchy",
+        "basis": {
+          "field": "sections.required",
+          "offending_value": "Conclusion",
+          "limit": "present"
+        }
+      }
+    ],
+    "citations": [
+      {
+        "key": "li2023",
+        "command": "cite",
+        "file": "manuscript.tex",
+        "line": 15
+      },
+      {
+        "key": "ghost2020",
+        "command": "cite",
+        "file": "manuscript.tex",
+        "line": 16
+      }
+    ],
+    "refs": [
+      {
+        "target": "sec:missing",
+        "command": "ref",
+        "file": "manuscript.tex",
+        "line": 10
+      }
+    ],
+    "labels": [
+      {
+        "name": "sec:intro",
+        "file": "manuscript.tex",
+        "line": 8
+      },
+      {
+        "name": "sec:methods",
+        "file": "manuscript.tex",
+        "line": 14
+      },
+      {
+        "name": "eq:dup",
+        "file": "manuscript.tex",
+        "line": 17
+      },
+      {
+        "name": "eq:dup",
+        "file": "manuscript.tex",
+        "line": 20
+      }
+    ],
+    "bibliography": {
+      "entries": 1,
+      "duplicates": [],
+      "referenced_files": [
+        "references"
+      ],
+      "missing_files": [],
+      "uncited_keys": [],
+      "keys": [
+        "li2023"
+      ]
+    },
+    "floats": [
+      {
+        "environment": "figure",
+        "kind": "figure",
+        "placement": "htbp",
+        "has_caption": false,
+        "caption": "",
+        "label": "",
+        "has_label": false,
+        "graphics": [
+          "figures/missing.png"
+        ],
+        "resizebox": false,
+        "tabular": false,
+        "file": "manuscript.tex",
+        "line": 25
+      },
+      {
+        "environment": "table",
+        "kind": "table",
+        "placement": "htbp",
+        "has_caption": false,
+        "caption": "",
+        "label": "",
+        "has_label": false,
+        "graphics": [],
+        "resizebox": false,
+        "tabular": true,
+        "file": "manuscript.tex",
+        "line": 29
+      }
+    ],
+    "includes": [],
+    "missing_graphics": [
+      {
+        "path": "figures/missing.png",
+        "file": "manuscript.tex",
+        "line": 25
+      }
+    ],
+    "environment_issues": [
+      {
+        "kind": "unclosed_env",
+        "env": "itemize",
+        "file": "manuscript.tex",
+        "line": 11,
+        "closed_by": "document",
+        "check": "C03"
+      }
+    ],
+    "brace_issues": [
+      {
+        "kind": "unbalanced_dollar",
+        "file": "manuscript.tex",
+        "line": 22,
+        "count": 1,
+        "check": "C04"
+      }
+    ],
+    "placeholders": [
+      {
+        "match": "TODO",
+        "pattern": "\\bTODO\\b",
+        "file": "manuscript.tex",
+        "line": 22
+      }
+    ],
+    "template": {
+      "class": null,
+      "files": []
+    },
+    "hints": {
+      "required_fields": [
+        "title",
+        "author",
+        "abstract"
+      ],
+      "required_sections": [
+        "Introduction",
+        "Methods",
+        "Conclusion"
+      ],
+      "required_field_sources": {
+        "title": "case.json.required_fields",
+        "author": "case.json.required_fields",
+        "abstract": "case.json.required_fields"
+      },
+      "required_section_sources": {
+        "Introduction": "case.json.required_sections",
+        "Methods": "case.json.required_sections",
+        "Conclusion": "case.json.required_sections",
+        "introduction": "task_hint_clause",
+        "methods": "task_hint_clause",
+        "conclusion": "task_hint_clause"
+      },
+      "template_class": null,
+      "task_trigger_found": true
+    }
+  },
+  "compile": {
+    "status": "toolchain_unavailable",
+    "available": false,
+    "engine": null,
+    "engine_version": null,
+    "toolchain": {
+      "searched": [
+        "pdflatex",
+        "xelatex",
+        "lualatex",
+        "latexmk",
+        "tectonic"
+      ],
+      "found": {},
+      "bibliography_tools": {
+        "bibtex": null,
+        "biber": null
+      },
+      "available": false
+    },
+    "attempted": false,
+    "compiled": false,
+    "claims_compiled_pdf": false,
+    "verified_by": "static_structural_only",
+    "pdf": null,
+    "passes": [],
+    "bibliography_tool_run": null,
+    "errors": [],
+    "error_classes": {},
+    "primary_error": null,
+    "warnings": {
+      "undefined_references": [],
+      "undefined_citations": [],
+      "missing_packages": [],
+      "missing_fonts": [],
+      "other": [],
+      "count": 0
+    },
+    "packages_from_log": [],
+    "documentclass_from_log": null,
+    "log_excerpt": "",
+    "stdout_excerpt": "",
+    "stderr_excerpt": "",
+    "reproducibility": {},
+    "decisions": [
+      {
+        "code": "TOOLCHAIN_UNAVAILABLE",
+        "field": "compile.toolchain",
+        "offending_value": [
+          "pdflatex",
+          "xelatex",
+          "lualatex",
+          "latexmk",
+          "tectonic"
+        ],
+        "limit": "any engine in pdflatex,xelatex,lualatex,latexmk,tectonic on PATH",
+        "detail": "toolchain discovery found no TeX engine; static structural verification only",
+        "severity": "minor"
+      }
+    ],
+    "note": "No TeX engine found on PATH (pdflatex, xelatex, lualatex, latexmk, tectonic). Structural/static checks only; no PDF was produced or claimed."
+  },
+  "reproducibility": {
+    "toolchain": {
+      "searched": [
+        "pdflatex",
+        "xelatex",
+        "lualatex",
+        "latexmk",
+        "tectonic"
+      ],
+      "found": {},
+      "bibliography_tools": {
+        "bibtex": null,
+        "biber": null
+      },
+      "available": false
+    },
+    "engine": null,
+    "engine_version": null,
+    "command": null,
+    "passes": null,
+    "documentclass": "article",
+    "packages": [
+      "graphicx"
+    ],
+    "verified_by": "static_structural_only",
+    "note": "No TeX engine found on PATH (pdflatex, xelatex, lualatex, latexmk, tectonic). Structural/static checks only; no PDF was produced or claimed."
+  },
+  "uncertainties": [
+    {
+      "id": "UQ001",
+      "kind": "unsupported_number",
+      "field": "provenance.numbers",
+      "reason": "number not found in declared source material: 77.7",
+      "location": "manuscript.tex#L8-L12",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "77.7",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "id": "UQ002",
+      "kind": "unsupported_number",
+      "field": "provenance.numbers",
+      "reason": "number not found in declared source material: 1",
+      "location": "manuscript.tex#L14-L22",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "id": "UQ003",
+      "kind": "unsupported_number",
+      "field": "provenance.numbers",
+      "reason": "number not found in declared source material: 1",
+      "location": "manuscript.tex#L24-L36",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "id": "UQ004",
+      "kind": "structural_review",
+      "check_id": "C03",
+      "field": "environments",
+      "reason": "environment issue: unclosed_env (itemize)",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 11
+      },
+      "basis": {
+        "field": "environments",
+        "offending_value": "itemize",
+        "limit": "balanced"
+      }
+    },
+    {
+      "id": "UQ005",
+      "kind": "structural_review",
+      "check_id": "C04",
+      "field": "balance",
+      "reason": "balance issue: unbalanced_dollar",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 22
+      },
+      "basis": {
+        "field": "balance",
+        "offending_value": "unbalanced_dollar",
+        "limit": "balanced"
+      }
+    },
+    {
+      "id": "UQ006",
+      "kind": "structural_review",
+      "check_id": "C05",
+      "field": "section.level",
+      "reason": "section level jumps from 1 to 3 at 'Deep subsection'",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 23
+      },
+      "basis": {
+        "field": "section.level",
+        "offending_value": 3,
+        "limit": 2
+      }
+    },
+    {
+      "id": "UQ007",
+      "kind": "structural_review",
+      "check_id": "C05",
+      "field": "sections.required",
+      "reason": "required section 'Conclusion' is missing",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 1
+      },
+      "basis": {
+        "field": "sections.required",
+        "offending_value": "Conclusion",
+        "limit": "present"
+      }
+    },
+    {
+      "id": "UQ008",
+      "kind": "structural_review",
+      "check_id": "C06",
+      "field": "frontmatter.abstract",
+      "reason": "required front-matter field 'abstract' is missing (case.json.required_fields)",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 1
+      },
+      "basis": {
+        "field": "frontmatter.abstract",
+        "offending_value": null,
+        "limit": "present"
+      }
+    },
+    {
+      "id": "UQ009",
+      "kind": "structural_review",
+      "check_id": "C07",
+      "field": "labels.unique",
+      "reason": "duplicate label 'eq:dup' (2 definitions)",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 17
+      },
+      "basis": {
+        "field": "labels.unique",
+        "offending_value": "eq:dup",
+        "limit": "unique"
+      }
+    },
+    {
+      "id": "UQ010",
+      "kind": "structural_review",
+      "check_id": "C08",
+      "field": "refs.target",
+      "reason": "reference \\ref{sec:missing} is undefined",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 10
+      },
+      "basis": {
+        "field": "refs.target",
+        "offending_value": "sec:missing",
+        "limit": "declared label"
+      }
+    },
+    {
+      "id": "UQ011",
+      "kind": "structural_review",
+      "check_id": "C09",
+      "field": "citations.key",
+      "reason": "citation key 'ghost2020' is not in any .bib or \\bibitem",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 16
+      },
+      "basis": {
+        "field": "citations.key",
+        "offending_value": "ghost2020",
+        "limit": "declared bib key"
+      }
+    },
+    {
+      "id": "UQ012",
+      "kind": "structural_review",
+      "check_id": "C10",
+      "field": "bibliography.fields",
+      "reason": "bib entry 'li2023' (article) missing fields: year,journal",
+      "location": {
+        "file": "references.bib",
+        "line": 1
+      },
+      "basis": {
+        "field": "bibliography.fields",
+        "offending_value": [
+          "year",
+          "journal"
+        ],
+        "limit": "required for article"
+      }
+    },
+    {
+      "id": "UQ013",
+      "kind": "structural_review",
+      "check_id": "C11",
+      "field": "float.caption",
+      "reason": "figure without caption at line 25",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 25
+      },
+      "basis": {
+        "field": "float.caption",
+        "offending_value": "figure",
+        "limit": "caption present"
+      }
+    },
+    {
+      "id": "UQ014",
+      "kind": "structural_review",
+      "check_id": "C11",
+      "field": "float.label",
+      "reason": "figure without \\label at line 25",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 25
+      },
+      "basis": {
+        "field": "float.label",
+        "offending_value": "figure",
+        "limit": "label present"
+      }
+    },
+    {
+      "id": "UQ015",
+      "kind": "structural_review",
+      "check_id": "C11",
+      "field": "float.caption",
+      "reason": "table without caption at line 29",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 29
+      },
+      "basis": {
+        "field": "float.caption",
+        "offending_value": "table",
+        "limit": "caption present"
+      }
+    },
+    {
+      "id": "UQ016",
+      "kind": "structural_review",
+      "check_id": "C11",
+      "field": "float.label",
+      "reason": "table without \\label at line 29",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 29
+      },
+      "basis": {
+        "field": "float.label",
+        "offending_value": "table",
+        "limit": "label present"
+      }
+    },
+    {
+      "id": "UQ017",
+      "kind": "structural_review",
+      "check_id": "C11",
+      "field": "float.graphic",
+      "reason": "graphics file 'figures/missing.png' not found for include at manuscript.tex:25",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 25
+      },
+      "basis": {
+        "field": "float.graphic",
+        "offending_value": "figures/missing.png",
+        "limit": "existing file"
+      }
+    }
+  ],
+  "abstentions": [
+    {
+      "candidate": "number:77.7@U002",
+      "reason": "unsupported_number",
+      "field": "provenance.numbers",
+      "offending_value": "77.7",
+      "limit": "number present in declared source material",
+      "severity": "major",
+      "locator": {
+        "unit_id": "U002",
+        "unit_locator": "manuscript.tex#L8-L12"
+      },
+      "resolution_hint": "confirm the number against the material or add the source locator",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "77.7",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "candidate": "number:1@U004",
+      "reason": "unsupported_number",
+      "field": "provenance.numbers",
+      "offending_value": "1",
+      "limit": "number present in declared source material",
+      "severity": "major",
+      "locator": {
+        "unit_id": "U004",
+        "unit_locator": "manuscript.tex#L14-L22"
+      },
+      "resolution_hint": "confirm the number against the material or add the source locator",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "candidate": "number:1@U006",
+      "reason": "unsupported_number",
+      "field": "provenance.numbers",
+      "offending_value": "1",
+      "limit": "number present in declared source material",
+      "severity": "major",
+      "locator": {
+        "unit_id": "U006",
+        "unit_locator": "manuscript.tex#L24-L36"
+      },
+      "resolution_hint": "confirm the number against the material or add the source locator",
+      "basis": {
+        "field": "provenance.numbers",
+        "offending_value": "1",
+        "limit": "number present in declared source material"
+      }
+    },
+    {
+      "abstention_id": "A001",
+      "candidate": "abstract",
+      "reason": "missing_required_field:abstract",
+      "field": "frontmatter.abstract",
+      "offending_value": null,
+      "limit": "present",
+      "severity": "critical",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 1
+      },
+      "resolution_hint": "provide the declared abstract field",
+      "basis": {
+        "field": "frontmatter.abstract",
+        "offending_value": null,
+        "limit": "present"
+      }
+    },
+    {
+      "abstention_id": "A002",
+      "candidate": "section:Conclusion",
+      "reason": "missing_required_section:Conclusion",
+      "field": "sections.required",
+      "offending_value": "Conclusion",
+      "limit": "present",
+      "severity": "critical",
+      "location": {
+        "file": "manuscript.tex",
+        "line": 1
+      },
+      "resolution_hint": "add the required section 'Conclusion' or document why it does not apply",
+      "basis": {
+        "field": "sections.required",
+        "offending_value": "Conclusion",
+        "limit": "present"
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "code": "MANUSCRIPT_COPIED",
+      "field": "manuscript.action",
+      "offending_value": "copied_from_input",
+      "limit": "input .tex copied verbatim",
+      "detail": "copied 2 text source files into output/manuscript",
+      "severity": "info"
+    },
+    {
+      "code": "TOOLCHAIN_UNAVAILABLE",
+      "field": "compile.toolchain",
+      "offending_value": [
+        "pdflatex",
+        "xelatex",
+        "lualatex",
+        "latexmk",
+        "tectonic"
+      ],
+      "limit": "any engine in pdflatex,xelatex,lualatex,latexmk,tectonic on PATH",
+      "detail": "toolchain discovery found no TeX engine; static structural verification only",
+      "severity": "minor"
+    },
+    {
+      "code": "STATUS_ASSIGNED",
+      "field": "status",
+      "offending_value": {
+        "major_findings": 15,
+        "critical_abstentions": 2,
+        "compile_status": "toolchain_unavailable"
+      },
+      "limit": "status ladder: unable_to_judge > insufficient_evidence > needs_review > verified_compiled/static",
+      "detail": "status=insufficient_evidence: 2 critical abstention(s): missing_required_field:abstract, missing_required_section:Conclusion",
+      "severity": "info"
+    },
+    {
+      "code": "CONTRACT_FIELD_MAPPED",
+      "field": "output_contract.changes",
+      "offending_value": "changes",
+      "limit": "change_records",
+      "detail": "declared output_contract field filled from change_records (contract_field_map)",
+      "severity": "info"
+    },
+    {
+      "code": "CONTRACT_FIELD_UNMAPPED",
+      "field": "output_contract.reviewer_notes",
+      "offending_value": "reviewer_notes",
+      "limit": "a native field or contract_field_map entry",
+      "detail": "declared field present with summary pointer; inspect artifacts for full detail",
+      "severity": "minor"
+    }
+  ],
+  "limitations": [
+    "Deterministic standard-library LaTeX analysis: parses structure, labels, refs, citations, bibliography, floats, includes and math/environment balance; it is not a full TeX macro expander.",
+    "When no TeX engine is on PATH the manuscript is verified statically only; no PDF is produced or claimed (compile.verified_by=static_structural_only).",
+    "Source locators are the organiser-provided JSON pointers, file line ranges or .bib fields; no PDF page numbers exist in this package.",
+    "Automatic provenance binds verbatim spans >= min_provenance_match_chars; paraphrased text and math-only blocks may remain unmapped abstentions until a verified claim or @source marker is supplied.",
+    "Official fixed cases, whiteboards and official scores are supplied by the evaluation platform and are not fabricated here.",
+    "The bundled A/B is an illustrative deterministic script comparison on synthetic inputs, not a model run and not an official score.",
+    "TeX toolchain unavailable in this runtime: pdflatex,xelatex,lualatex,latexmk,tectonic searched."
+  ],
+  "contract_fields_declared": [
+    "case_id",
+    "manuscript",
+    "provenance",
+    "compile",
+    "changes",
+    "uncertainties",
+    "status",
+    "reviewer_notes"
+  ],
+  "contract_fields_filled": [
+    "case_id",
+    "manuscript",
+    "provenance",
+    "compile",
+    "changes",
+    "uncertainties",
+    "status",
+    "reviewer_notes"
+  ],
+  "measured": {
+    "checks": 16,
+    "checks_pass": 5,
+    "checks_review": 11,
+    "checks_abstain": 0,
+    "issues": 16,
+    "major_findings": 15,
+    "critical_findings": 2,
+    "abstentions": 5,
+    "critical_abstentions": 2,
+    "decisions": 5,
+    "uncertainties": 17,
+    "change_records": 2,
+    "units_total": 6,
+    "units_bound": 6,
+    "coverage": 1.0,
+    "sections": 3,
+    "labels": 4,
+    "refs": 1,
+    "citations": 2,
+    "bib_entries": 1,
+    "floats": 2,
+    "manuscript_files": 2,
+    "compile_errors": 0,
+    "compile_passes": 0,
+    "compiled_pdf_bytes": 0,
+    "contract_fields_declared": 8,
+    "contract_fields_filled": 8
+  },
+  "artifacts": {
+    "changes.json": {
+      "bytes": 996,
+      "sha256": "3b3ed26a53d3246101b97c17eb27cb62da16530f695bbb98f49f6e905a12bc97",
+      "role": "manuscript change records against input sources"
+    },
+    "compile-report.json": {
+      "bytes": 1528,
+      "sha256": "11b6d3e2b5ba50bb6a819803e6dae6e4b3855ea8ed792bb91268f35fa20624a3",
+      "role": "toolchain discovery, compile attempts, log parsing, error classification"
+    },
+    "provenance.json": {
+      "bytes": 8189,
+      "sha256": "011d057a88bfe281f0a33fdfe030c2546ac7bf5cc8a4cfe55d2153141f573ccf",
+      "role": "unit-to-source locator bindings, unsupported numbers, change records"
+    },
+    "structural-report.json": {
+      "bytes": 21782,
+      "sha256": "e5fcb5f00947c0d876dab889d0eb459514c96a7d08287b5b9e845e0587638701",
+      "role": "per-check structural findings with locations and bases"
+    },
+    "summary.md": {
+      "bytes": 3873,
+      "sha256": "f986ba5d1b6874b18e4d97d2cfff32b1d3d3442921ff08ff8344cd23b11c743a",
+      "role": "human-readable summary"
+    },
+    "manuscript/": {
+      "role": "editable LaTeX source tree (main .tex, included .tex, .bib, template files)",
+      "files": [
+        {
+          "path": "manuscript.tex",
+          "bytes": 924,
+          "sha256": "22b38dcc194b934bb8a02c221951aa5b2b2febc87e3ce2d1433774f6d69d4b9e"
+        },
+        {
+          "path": "references.bib",
+          "bytes": 89,
+          "sha256": "71844dd7508da2591257597a733eb84c270986d8a8ff9e1159f2bfa8f545aeba"
+        }
+      ]
+    },
+    "result.json": {
+      "role": "structured result with all output_contract fields and case_id",
+      "self": true
+    }
+  },
+  "changes": [
+    {
+      "change_id": "CH001",
+      "kind": "copied",
+      "target": "manuscript.tex",
+      "source": "manuscript.tex",
+      "line_output": null,
+      "line_source": null,
+      "summary": "copied from input/manuscript.tex (924 bytes)",
+      "basis": {
+        "field": "change.origin",
+        "offending_value": "manuscript.tex",
+        "limit": "copy preserves input source"
+      }
+    },
+    {
+      "change_id": "CH002",
+      "kind": "copied",
+      "target": "references.bib",
+      "source": "references.bib",
+      "line_output": null,
+      "line_source": null,
+      "summary": "copied from input/references.bib (89 bytes)",
+      "basis": {
+        "field": "change.origin",
+        "offending_value": "references.bib",
+        "limit": "copy preserves input source"
+      }
+    }
+  ],
+  "reviewer_notes": {
+    "available": true,
+    "summary": "insufficient_evidence | checks 5/16 pass | provenance 6/6 (1.00) | compile=toolchain_unavailable | changes=2 | abstentions=5",
+    "note": "no dedicated pipeline field matched this declared output_contract name; see summary and artifacts",
+    "manuscript": "manuscript/manuscript.tex",
+    "status": "insufficient_evidence"
+  },
+  "readback": {
+    "verdict": "pass",
+    "failed": []
+  }
+}

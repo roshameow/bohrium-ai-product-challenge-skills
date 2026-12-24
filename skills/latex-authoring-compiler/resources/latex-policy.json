@@ -1,0 +1,609 @@
+{
+  "skill_name": "latex-authoring-compiler",
+  "version": "1.0.0",
+  "statuses": [
+    "verified_compiled",
+    "verified_static",
+    "needs_review",
+    "insufficient_evidence",
+    "unable_to_judge"
+  ],
+  "compile_statuses": [
+    "compiled",
+    "compile_failed",
+    "toolchain_unavailable",
+    "not_attempted"
+  ],
+  "check_statuses": [
+    "pass",
+    "review",
+    "abstain"
+  ],
+  "severities": [
+    "critical",
+    "major",
+    "minor",
+    "info"
+  ],
+  "limits": {
+    "max_files": 50,
+    "max_file_bytes": 500000,
+    "max_total_bytes": 2000000,
+    "max_input_files": 200,
+    "max_input_bytes": 8000000,
+    "max_tex_files": 40,
+    "max_source_chars": 1500000,
+    "max_sections": 300,
+    "max_labels": 2000,
+    "max_refs": 5000,
+    "max_citations": 3000,
+    "max_bib_entries": 2000,
+    "max_floats": 500,
+    "max_units": 2000,
+    "max_evidence_per_unit": 8,
+    "min_quote_chars": 4,
+    "max_quote_chars": 600,
+    "min_provenance_match_chars": 12,
+    "min_provenance_match_chars_cjk": 8,
+    "max_claims": 5000,
+    "max_change_records": 500,
+    "min_provenance_coverage": 0.6,
+    "max_compile_passes": 3,
+    "compile_timeout_s": 60,
+    "compile_total_budget_s": 150,
+    "max_log_bytes": 1000000,
+    "max_stdout_chars": 20000,
+    "version_probe_timeout_s": 5,
+    "max_suggested_fixes": 100,
+    "max_findings_per_check": 50,
+    "precheck_budget_ms": 1000,
+    "resource_scale": 3.0,
+    "resource_wall_limit_s": 60.0,
+    "resource_rss_limit_mib": 512.0,
+    "example_units_baseline": 9
+  },
+  "documentclass_families": {
+    "article": "article",
+    "revtex4-2": "article",
+    "revtex4-1": "article",
+    "elsarticle": "article",
+    "IEEEtran": "article",
+    "acmart": "article",
+    "amsart": "article",
+    "llncs": "article",
+    "scrartcl": "article",
+    "ctexart": "article",
+    "beamer": "article",
+    "report": "report",
+    "scrreprt": "report",
+    "ctexrep": "report",
+    "book": "report",
+    "scrbook": "report",
+    "ctexbook": "report"
+  },
+  "section_commands": {
+    "part": -1,
+    "chapter": 0,
+    "section": 1,
+    "subsection": 2,
+    "subsubsection": 3,
+    "paragraph": 4,
+    "subparagraph": 5
+  },
+  "engine_preference": [
+    "pdflatex",
+    "xelatex",
+    "lualatex",
+    "latexmk",
+    "tectonic"
+  ],
+  "engine_by_package_hint": {
+    "fontspec": "xelatex",
+    "xeCJK": "xelatex",
+    "ctex": "xelatex",
+    "polyglossia": "xelatex",
+    "luatexja": "lualatex"
+  },
+  "bibliography_tools": [
+    "bibtex",
+    "biber"
+  ],
+  "cjk_regex": "[\\u3400-\\u9fff]",
+  "required_frontmatter_default": [
+    "title",
+    "author"
+  ],
+  "required_frontmatter_when_hinted": {
+    "abstract": [
+      "摘要",
+      "abstract"
+    ],
+    "keywords": [
+      "关键词",
+      "keywords"
+    ]
+  },
+  "task_hint_triggers": [
+    "必须包含",
+    "须包含",
+    "至少包含",
+    "必须包括",
+    "required section",
+    "must include",
+    "must contain",
+    "must have"
+  ],
+  "section_hint_terms": {
+    "introduction": [
+      "引言",
+      "绪论",
+      "introduction"
+    ],
+    "methods": [
+      "方法",
+      "methods",
+      "methodology"
+    ],
+    "results": [
+      "结果",
+      "results"
+    ],
+    "discussion": [
+      "讨论",
+      "discussion"
+    ],
+    "conclusion": [
+      "结论",
+      "conclusion"
+    ]
+  },
+  "citation_commands": [
+    "cite",
+    "citep",
+    "citet",
+    "citealp",
+    "citealt",
+    "citeauthor",
+    "citeyear",
+    "citeyearpar",
+    "parencite",
+    "textcite",
+    "autocite",
+    "footcite",
+    "fullcite",
+    "smartcite",
+    "nocite"
+  ],
+  "ref_commands": [
+    "ref",
+    "eqref",
+    "autoref",
+    "pageref",
+    "nameref",
+    "cref",
+    "Cref",
+    "vref",
+    "Vref"
+  ],
+  "float_environments": {
+    "figure": "figure",
+    "figure*": "figure",
+    "table": "table",
+    "table*": "table"
+  },
+  "float_required_caption": true,
+  "float_required_label": true,
+  "float_valid_placements": "htbp!H",
+  "math_environments": [
+    "equation",
+    "equation*",
+    "align",
+    "align*",
+    "alignat",
+    "alignat*",
+    "gather",
+    "gather*",
+    "multline",
+    "multline*",
+    "eqnarray",
+    "eqnarray*",
+    "displaymath",
+    "math",
+    "flalign",
+    "flalign*"
+  ],
+  "bib_required_fields": {
+    "article": [
+      "author",
+      "title",
+      "year",
+      "journal"
+    ],
+    "inproceedings": [
+      "author",
+      "title",
+      "year",
+      "booktitle"
+    ],
+    "book": [
+      "author",
+      "title",
+      "year",
+      "publisher"
+    ],
+    "misc": [
+      "title"
+    ],
+    "default": [
+      "title",
+      "year"
+    ]
+  },
+  "placeholder_patterns": [
+    "\\bTODO\\b",
+    "\\bFIXME\\b",
+    "\\bXXX\\b",
+    "\\?\\?\\?",
+    "\\\\todo\\s*\\{",
+    "\\\\cite\\s*\\{\\s*\\}",
+    "\\\\ref\\s*\\{\\s*\\}"
+  ],
+  "check_catalog": [
+    {
+      "check_id": "C01",
+      "name": "manuscript_present",
+      "requirement": "an editable .tex manuscript is present (copied or assembled) and readable",
+      "severity": "critical"
+    },
+    {
+      "check_id": "C02",
+      "name": "document_structure",
+      "requirement": "documentclass and balanced document environment are present",
+      "severity": "major"
+    },
+    {
+      "check_id": "C03",
+      "name": "environment_balance",
+      "requirement": "every \\begin{env} has a matching \\end{env} in the same file",
+      "severity": "major"
+    },
+    {
+      "check_id": "C04",
+      "name": "brace_and_math_balance",
+      "requirement": "braces, $...$ pairs and \\(...\\) pairs are balanced",
+      "severity": "major"
+    },
+    {
+      "check_id": "C05",
+      "name": "section_hierarchy",
+      "requirement": "section levels never skip a level and chapter is not used in article-family classes",
+      "severity": "major"
+    },
+    {
+      "check_id": "C06",
+      "name": "front_matter_required",
+      "requirement": "required front-matter fields (title, author, hinted abstract/keywords, template fields) are present",
+      "severity": "major"
+    },
+    {
+      "check_id": "C07",
+      "name": "labels_unique",
+      "requirement": "every \\label name is defined at most once",
+      "severity": "major"
+    },
+    {
+      "check_id": "C08",
+      "name": "refs_resolved",
+      "requirement": "every \\ref-family target resolves to a declared \\label",
+      "severity": "major"
+    },
+    {
+      "check_id": "C09",
+      "name": "citations_resolved",
+      "requirement": "every citation key resolves to a .bib entry or \\bibitem",
+      "severity": "major"
+    },
+    {
+      "check_id": "C10",
+      "name": "bibliography_valid",
+      "requirement": "referenced .bib files exist, keys are unique, required entry fields are present, uncited entries reported",
+      "severity": "major"
+    },
+    {
+      "check_id": "C11",
+      "name": "floats_valid",
+      "requirement": "figure/table floats have captions and labels, valid placement specifiers, and referenced graphics exist",
+      "severity": "major"
+    },
+    {
+      "check_id": "C12",
+      "name": "includes_resolved",
+      "requirement": "every \\input/\\include/\\subfile target exists and has no include cycle",
+      "severity": "major"
+    },
+    {
+      "check_id": "C13",
+      "name": "template_compliance",
+      "requirement": "documentclass matches the supplied template class and required template files/fields are present",
+      "severity": "major"
+    },
+    {
+      "check_id": "C14",
+      "name": "placeholders_scan",
+      "requirement": "no TODO/FIXME/XXX or empty \\cite{}/\\ref{} placeholders remain",
+      "severity": "minor"
+    },
+    {
+      "check_id": "P01",
+      "name": "provenance_coverage",
+      "requirement": "manuscript text units map to verified source locators/quotes; unsupported numbers are abstained",
+      "severity": "major"
+    },
+    {
+      "check_id": "K01",
+      "name": "compile_honesty",
+      "requirement": "compile status is measured from a real toolchain run or explicitly reported as toolchain_unavailable/not_attempted",
+      "severity": "major"
+    }
+  ],
+  "contract_field_map": {
+    "case_id": "case_id",
+    "status": "status",
+    "summary": "summary",
+    "report": "summary",
+    "manuscript": "manuscript.path",
+    "manuscript_path": "manuscript.path",
+    "tex": "manuscript.path",
+    "source": "manuscript.path",
+    "artifacts": "artifacts",
+    "files": "artifacts",
+    "changes": "change_records",
+    "change_records": "change_records",
+    "diff": "change_records",
+    "provenance": "provenance",
+    "evidence": "evidence",
+    "sources": "evidence.sources",
+    "citations": "structural.citations",
+    "references": "structural.bibliography",
+    "checks": "structural.checks",
+    "structural": "structural",
+    "compile": "compile",
+    "compilation": "compile",
+    "reproducibility": "reproducibility",
+    "uncertainties": "uncertainties",
+    "uncertainty": "uncertainties",
+    "abstentions": "abstentions",
+    "limitations": "limitations",
+    "decisions": "decisions",
+    "measured": "measured"
+  },
+  "contract_keyword_fallbacks": [
+    [
+      "status",
+      "status"
+    ],
+    [
+      "summary",
+      "summary"
+    ],
+    [
+      "report",
+      "summary"
+    ],
+    [
+      "manuscript",
+      "manuscript.path"
+    ],
+    [
+      "article",
+      "manuscript.path"
+    ],
+    [
+      "draft",
+      "manuscript.path"
+    ],
+    [
+      "tex",
+      "manuscript.path"
+    ],
+    [
+      "source",
+      "manuscript.path"
+    ],
+    [
+      "provenance",
+      "provenance"
+    ],
+    [
+      "evidence",
+      "evidence"
+    ],
+    [
+      "citation",
+      "structural.citations"
+    ],
+    [
+      "reference",
+      "structural.bibliography"
+    ],
+    [
+      "biblio",
+      "structural.bibliography"
+    ],
+    [
+      "change",
+      "change_records"
+    ],
+    [
+      "diff",
+      "change_records"
+    ],
+    [
+      "compile",
+      "compile"
+    ],
+    [
+      "build",
+      "compile"
+    ],
+    [
+      "reproduc",
+      "reproducibility"
+    ],
+    [
+      "uncertain",
+      "uncertainties"
+    ],
+    [
+      "abstain",
+      "abstentions"
+    ],
+    [
+      "limit",
+      "limitations"
+    ],
+    [
+      "artifact",
+      "artifacts"
+    ],
+    [
+      "file",
+      "artifacts"
+    ],
+    [
+      "check",
+      "structural.checks"
+    ]
+  ],
+  "result_required_fields": [
+    "case_id",
+    "status",
+    "status_reason",
+    "summary",
+    "summary_markdown",
+    "manuscript",
+    "provenance",
+    "structural",
+    "compile",
+    "reproducibility",
+    "change_records",
+    "uncertainties",
+    "abstentions",
+    "decisions",
+    "limitations",
+    "measured",
+    "artifacts"
+  ],
+  "artifact_roles": {
+    "result.json": "structured result with all output_contract fields and case_id",
+    "summary.md": "human-readable summary",
+    "structural-report.json": "per-check structural findings with locations and bases",
+    "provenance.json": "unit-to-source locator bindings, unsupported numbers, change records",
+    "compile-report.json": "toolchain discovery, compile attempts, log parsing, error classification",
+    "changes.json": "manuscript change records against input sources",
+    "manuscript/": "editable LaTeX source tree (main .tex, included .tex, .bib, template files)"
+  },
+  "portfolio_limits": {
+    "max_package_files": 50,
+    "max_package_bytes": 2000000,
+    "max_package_file_bytes": 500000
+  },
+  "precheck_required_files": [
+    "SKILL.md",
+    "README.md",
+    "SUBMISSION.md",
+    "METHOD.md",
+    "VALIDATION.md",
+    "GITHUB_URL.txt",
+    "resources/latex-policy.json",
+    "resources/protocol.md",
+    "resources/structural-checks.md",
+    "resources/failure-policy.md",
+    "scripts/texcore.py",
+    "scripts/tex_analyze.py",
+    "scripts/tex_provenance.py",
+    "scripts/tex_build.py",
+    "scripts/tex_compile.py",
+    "scripts/latex_pipeline.py",
+    "scripts/result_check.py",
+    "scripts/precheck.py",
+    "scripts/self_test.py",
+    "scripts/resource_guard.py",
+    "scripts/ab_harness.py",
+    "scripts/validate_package.py",
+    "tests/fixtures.py",
+    "tests/run_tests.py",
+    "tests/case_shape_matrix.py",
+    "tests/gap_matrix.py",
+    "examples/README.md",
+    "examples/minimal-example.md",
+    "examples/illustrative/ab.json",
+    "examples/example-case/EX01/input/case.json",
+    "examples/example-case/EX01/input/task.md",
+    "examples/example-case/EX01/input/manuscript.tex",
+    "examples/example-case/EX01/input/references.bib",
+    "examples/example-case/EX01/input/material.json",
+    "examples/example-case/EX01/expected/result.json",
+    "examples/example-case/EX01/expected/summary.md",
+    "examples/example-case/EX01/expected/manuscript.tex",
+    "examples/example-case/EX02/input/case.json",
+    "examples/example-case/EX02/input/task.md",
+    "examples/example-case/EX02/input/manuscript.tex",
+    "examples/example-case/EX02/input/references.bib",
+    "examples/example-case/EX02/input/material.json",
+    "examples/example-case/EX02/expected/result.json",
+    "examples/example-case/EX02/expected/summary.md",
+    "examples/example-case/EX02/expected/manuscript.tex"
+  ],
+  "ab_rubric": {
+    "provenance_coverage": 0.2,
+    "structural_check_coverage": 0.15,
+    "defect_detection_recall": 0.2,
+    "evidence_attribution": 0.15,
+    "compile_honesty": 0.15,
+    "deliverable_completeness": 0.1,
+    "change_records": 0.05
+  },
+  "compile_error_rules": [
+    [
+      "permission_denied",
+      "Permission denied|permission denied"
+    ],
+    [
+      "missing_package",
+      "File `[^']+\\.sty' not found|File `[^']+\\.sty' not found|LaTeX Error: File `[^']+\\.sty' not found"
+    ],
+    [
+      "missing_class",
+      "File `[^']+\\.cls' not found|LaTeX Error: File `[^']+\\.cls' not found"
+    ],
+    [
+      "missing_font",
+      "Font .* not loadable|font .* not found|Cannot find font"
+    ],
+    [
+      "undefined_control_sequence",
+      "Undefined control sequence"
+    ],
+    [
+      "math_error",
+      "Missing \\$ inserted|Double subscript|Double superscript|Misplaced alignment tab|Extra alignment tab"
+    ],
+    [
+      "runaway_argument",
+      "Runaway argument"
+    ],
+    [
+      "missing_file",
+      "File `[^']+' not found|No file .* exists"
+    ],
+    [
+      "citation_undefined",
+      "Citation `[^']+' .*undefined"
+    ],
+    [
+      "reference_undefined",
+      "Reference `[^']+' .*undefined"
+    ]
+  ]
+}

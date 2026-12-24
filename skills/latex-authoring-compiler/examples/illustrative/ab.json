@@ -1,0 +1,94 @@
+{
+  "suite": "ab_harness",
+  "advisory": true,
+  "illustrative": true,
+  "notice": "示意对比：由确定性脚本从同一合成输入构造两臂并实测，不是任何大模型的真实运行，也不是官方分数。 Illustrative scripted comparison on synthetic inputs; not a model run and not an official score.",
+  "method": "Deterministic scripted proxy (Arm A) vs real pipeline (Arm B) on identical synthetic inputs; same scoring function; weights from resources/latex-policy.json -> ab_rubric.",
+  "weights": {
+    "provenance_coverage": 0.2,
+    "structural_check_coverage": 0.15,
+    "defect_detection_recall": 0.2,
+    "evidence_attribution": 0.15,
+    "compile_honesty": 0.15,
+    "deliverable_completeness": 0.1,
+    "change_records": 0.05
+  },
+  "arm_a": {
+    "label": "scripted naive base-style proxy",
+    "weighted_mean": 19.0
+  },
+  "arm_b": {
+    "label": "shipped latex_pipeline.py",
+    "weighted_mean": 96.66
+  },
+  "delta": 77.66,
+  "cases": [
+    {
+      "case": "valid",
+      "arm_a": {
+        "components": {
+          "provenance_coverage": 0.0,
+          "structural_check_coverage": 0.0,
+          "defect_detection_recall": 1.0,
+          "evidence_attribution": 0.0,
+          "compile_honesty": 0.0,
+          "deliverable_completeness": 0.9,
+          "change_records": 0.0
+        },
+        "weighted": 29.0,
+        "defect_hits": 0,
+        "defect_total": 0
+      },
+      "arm_b": {
+        "components": {
+          "provenance_coverage": 1.0,
+          "structural_check_coverage": 1.0,
+          "defect_detection_recall": 1.0,
+          "evidence_attribution": 1.0,
+          "compile_honesty": 1.0,
+          "deliverable_completeness": 1.0,
+          "change_records": 1.0
+        },
+        "weighted": 100.0,
+        "defect_hits": 0,
+        "defect_total": 0
+      }
+    },
+    {
+      "case": "defect",
+      "arm_a": {
+        "components": {
+          "provenance_coverage": 0.0,
+          "structural_check_coverage": 0.0,
+          "defect_detection_recall": 0.0,
+          "evidence_attribution": 0.0,
+          "compile_honesty": 0.0,
+          "deliverable_completeness": 0.9,
+          "change_records": 0.0
+        },
+        "weighted": 9.0,
+        "defect_hits": 0,
+        "defect_total": 12
+      },
+      "arm_b": {
+        "components": {
+          "provenance_coverage": 0.6667,
+          "structural_check_coverage": 1.0,
+          "defect_detection_recall": 1.0,
+          "evidence_attribution": 1.0,
+          "compile_honesty": 1.0,
+          "deliverable_completeness": 1.0,
+          "change_records": 1.0
+        },
+        "weighted": 93.33,
+        "defect_hits": 12,
+        "defect_total": 12
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic fixtures only; not official fixed cases and not an official score.",
+    "Arm A is a deterministic scripted proxy, not a language-model run.",
+    "Only scripted dimensions in the rubric are measured; no claim about real model behaviour."
+  ]
+}
