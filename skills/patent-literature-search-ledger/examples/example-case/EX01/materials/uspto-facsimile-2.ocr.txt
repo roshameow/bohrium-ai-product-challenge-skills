@@ -1,0 +1,11 @@
+=== page 1 ===
+[SYNTHETIC FIXTURE OCR TEXT — author-authored, not an official USPTO document]
+United States Patent Application Publication
+US 2022/0123456 A1
+Example Energy Co.
+SYNTHETIC COATED CATHODE ACTIVE MATERIAL AND METHOD
+
+=== page 2 ===
+What is Claimed Is:
+1. A cathode active material comprising a coating layer of thickness 5-50 nm.
+2. The material of claim 1, wherein the coating contains aluminium and fluorine.

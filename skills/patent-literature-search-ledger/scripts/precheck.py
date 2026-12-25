@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fast install self-check (< 1 s). Run this first so a convention mismatch is
+"""Fast install self-check (< 2 s). Run this first so a convention mismatch is
 caught before the case loop.
 
   python3 /skills/weekly-skill/scripts/precheck.py
@@ -33,12 +33,15 @@ EXAMPLE_CASE = "examples/example-case/EX01/input.json"
 # Published in resources/search-protocol.md §6 and SKILL.md §7.  A shipped
 # script must read every policy key by name; these values are compared here.
 PUBLISHED_THRESHOLDS = {
-    "precheck_time_budget_ms": 1000,
+    "precheck_time_budget_ms": 2000,
     "min_query_synonyms": 1,
     "max_keywords_per_concept": 8,
     "citation_depth_default": 1,
     "bounded_raw_snippet_max_chars": 400,
     "claim_snippet_max_chars": 300,
+    "max_claims_per_document": 60,
+    "max_text_numbers_per_material": 200,
+    "max_text_papers_per_material": 80,
     "required_facet_coverage_min": 1.0,
     "staleness_warn_days": 90,
     "resource_guard_input_multiple": 3,
@@ -138,7 +141,8 @@ def main(argv=None) -> int:
     with tempfile.TemporaryDirectory() as td:
         probe = pathlib.Path(td)
         ledger_proc = run([sys.executable, str(root / "scripts" / "patent_ledger.py"),
-                           "--case", str(root / EXAMPLE_CASE), "--out", str(probe / "ledger.json")])
+                           "--case", str(root / EXAMPLE_CASE), "--out", str(probe / "ledger.json"),
+                           "--result", str(probe / "result.json")])
         check("ledger probe exit 0", ledger_proc.returncode == 0, ledger_proc.stderr.strip()[-200:])
         check("ledger probe wrote a ledger", (probe / "ledger.json").is_file())
         summary = {}
@@ -149,10 +153,30 @@ def main(argv=None) -> int:
                 problems.append(f"ledger probe not JSON: {exc}")
         check("ledger schema", summary.get("schema") == LEDGER_SCHEMA, str(summary.get("schema")))
         check("ledger has records", (summary.get("summary", {}).get("records") or 0) > 0)
-        result_proc = run([sys.executable, str(root / "scripts" / "patent_ledger.py"),
-                           "--case", str(root / EXAMPLE_CASE), "--out", str(probe / "l2.json"),
-                           "--result", str(probe / "result.json")])
-        check("result adapter exit 0", result_proc.returncode == 0)
+        claims = summary.get("claim_version_ledger") or []
+        check("ledger extracts source-located claim versions",
+              bool(claims) and all(str(row.get("source_locator") or "").strip() for row in claims),
+              str(len(claims)))
+        ocr_rows = summary.get("ocr_boundary_ledger") or []
+        check("ledger retains OCR / merged-OCR boundaries",
+              bool(ocr_rows) and any(row.get("merged_ocr_boundary") is True
+                                     and row.get("boundary_retained") is True for row in ocr_rows)
+              and all(row.get("boundary_retained") is True for row in ocr_rows), str(len(ocr_rows)))
+        check("ledger answers the five questions",
+              len(summary.get("five_questions") or []) == 5
+              and all(str(q.get("answer") or "").strip() for q in summary.get("five_questions") or []))
+        check("result adapter exit 0", (probe / "result.json").is_file())
+        probe_result = {}
+        if (probe / "result.json").is_file():
+            try:
+                probe_result = json.loads((probe / "result.json").read_text(encoding="utf-8"))
+            except Exception as exc:
+                problems.append(f"result probe not JSON: {exc}")
+        probe_body = probe_result.get("result", {}) if isinstance(probe_result, dict) else {}
+        check("result carries claim versions / OCR boundaries / five questions",
+              bool(probe_body.get("claim_versions")) and bool(probe_body.get("ocr_boundaries"))
+              and len(probe_body.get("five_questions") or []) == 5
+              and isinstance(probe_body.get("corpus"), dict))
 
         # 5. read-back round trip: the skill arm is clean, the naive arm is flagged
         counter = run([sys.executable, str(root / "scripts" / "result_check.py"),

@@ -22,12 +22,16 @@
 | `materials/queries.json` | 号码查询与主题查询记录，含主题词表、IPC/CPC、申请人与引证种子 |
 | `materials/topic-brief.md` | 本文件：研究问题、检索范围、授权约束 |
 
-**运行时另提供**（本合成案例不在包内附带二进制）：
+**图像传真的合成 OCR 文本替身**（真实评测中为 3 份 USPTO 图像传真 PDF + 1 份 WO 合并 OCR 文档；
+本示例不带二进制，用同名 `.ocr.txt` 文本替身演示同一解析口径）：
 
-- 3 份 USPTO 图像传真（PDF，无文本层）→ 必须用宿主 OCR 工具按页抽取，并记录
-  `extraction_quality=ocr`；不得凭文件名补造权利要求或著录项。
-- 1 份合并 OCR 的 WO 文档 → 抽取时若发生页边界合并，必须**保留合并边界标记**，
-  不得静默修补成连续文本。
+- `materials/uspto-facsimile-1.ocr.txt`（US 11,456,789 B2，授权文本，含 `What Is Claimed Is:`）
+- `materials/uspto-facsimile-2.ocr.txt`（US 2022/0123456 A1，公开文本，含 `What Is Claimed Is:`）
+- `materials/uspto-facsimile-3.ocr.txt`（US 16/987,654，传真仅扉页，无权利要求块）
+- `materials/WO-merged-ocr.txt`（WO 2022/123456 A1，**合并 OCR**：页边界合并，保留合并边界标记）
+
+抽取时必须记录 `extraction_quality=ocr`、页码边界与**合并 OCR 边界**（`boundary_retained=true`），
+不得静默修补成连续文本，也不得凭文件名补造权利要求或著录项。
 
 ## 检索范围
 

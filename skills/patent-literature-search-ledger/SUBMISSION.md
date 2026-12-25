@@ -36,7 +36,16 @@
    `role` ∈ core_direct/core_partial/supporting_method/background_context/unclear，
    `rank_key = [decision, role, 有无同族, 输入序]` 稳定可复现；每条结论带证据强度、
    不确定性与人工复核建议。
-7. **交付**：`result.json` 保留案例原始 `output_contract` 全部字段与 `case_id`；未知字段写显式缺口。
+7. **文本/OCR 抽取（v1.1 新增）**：`text_extract.py` 从 OCR 文本与材料文本中抓出号码、
+   带行范围定位（`file#Lstart-Lend`）的**权利要求版本**（`source_version` 区分 grant/publication/wo_ocr）、
+   DOI 技术文献行，并把页标记与**合并 OCR 边界**原样保留（`merged_ocr_boundary=true`、
+   `boundary_retained=true`，不静默重排）；抽到的号码按指纹/申请号并入已有记录，未匹配者单列
+   `pending` 候选。固定语料口径（6 条专利记录、3 份 USPTO 传真、对比文献、号码/主题查询、
+   带来源定位的权利要求版本、官方状态未知、observed-only 同族、WO 合并 OCR 边界）逐项落进
+   `result.corpus` 与 SKILL.md 的语料清单表。
+8. **五问必答**：`result.five_questions` 逐条回答“保护什么 / 同族关系 / 是否有效 / 同主题还有谁 /
+   是否有权访问与展示”，每条带 `basis_locators` 与不确定性；材料未给的事实写缺口，不补造。
+9. **交付**：`result.json` 保留案例原始 `output_contract` 全部字段与 `case_id`；未知字段写显式缺口。
 
 输入：`/input/case.json` + `task.md` + 案例材料（含 PDF 图像传真，按页 OCR 并保留合并边界）。
 输出：`/app/output/result.json` + 可回查台账。全部脚本纯标准库、退出码恒 0、

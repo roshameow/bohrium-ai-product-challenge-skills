@@ -14,6 +14,10 @@
 | `EX01/materials/comparison-papers.json` | 3 条合成技术文献（题录 + DOI） |
 | `EX01/materials/queries.json` | 号码查询 + 主题查询 + 来源分级声明 |
 | `EX01/materials/topic-brief.md` | 研究问题、检索范围、授权约束、图像传真说明 |
+| `EX01/materials/uspto-facsimile-1.ocr.txt` | 合成 USPTO 授权传真 OCR 文本（2 页，含 `What Is Claimed Is:` 权利要求块） |
+| `EX01/materials/uspto-facsimile-2.ocr.txt` | 合成 USPTO 公开传真 OCR 文本（2 页，含权利要求块） |
+| `EX01/materials/uspto-facsimile-3.ocr.txt` | 合成 USPTO 传真 OCR 文本（仅扉页，无权利要求块） |
+| `EX01/materials/WO-merged-ocr.txt` | 合成 WO 合并 OCR 文本（`merged_ocr_boundary`，保留合并边界） |
 | `EX01/expected/ledger.json` | **golden 台账**：脚本在该示例上的逐字节可复现输出 |
 | `EX01/illustrative/result-skill.json` | Skill 臂示意输出（明示为示例） |
 | `EX01/illustrative/result-baseline.json` | naive 对照臂示意输出（明示为示例） |

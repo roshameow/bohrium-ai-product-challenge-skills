@@ -54,12 +54,57 @@ this Skill never invents benchmark scores.
 
 ```bash
 mkdir -p /app/work /app/output
+# after host OCR writes page-marked text for each PDF facsimile into /app/work/ocr/<stem>.txt
 python3 /skills/weekly-skill/scripts/patent_ledger.py \
-  --case /input/case.json --out /app/work/ledger.json --markdown /app/work/ledger.md \
+  --case /input/case.json --ocr-dir /app/work/ocr \
+  --out /app/work/ledger.json --markdown /app/work/ledger.md \
   --result /app/output/result.json
 ```
 
 A failed or unreadable source makes the run `partial`, never silently complete.
+
+## The fixed corpus you will actually see (scope checklist)
+
+The platform runs three fixed cases. The supplied corpus is **finite**, not the web, and typically
+contains:
+
+| Supplied item | What to do with it | Where it lands in `result.json` |
+|---|---|---|
+| a finite **6-patent record corpus** | normalise every publication / application / grant / priority number; keep the raw string; do not drop malformed rows | `result.identifiers`, `result.candidates`, `result.families` |
+| **3 original USPTO facsimiles** (PDF image facsimiles, no text layer) | OCR **by page** with the host tool; save each page-marked text under `/app/work/ocr/<stem>.txt`; record `extraction_quality=ocr` and the page markers | `result.ocr_boundaries`, `evidence.materials` |
+| **actual scientific comparison papers** (non-patent literature) | read the real title/venue/year/DOI lines; technical-literature queries use different field logic from patents | `result.candidates` (record_type=technical), `result.queries` |
+| **distinct number queries and topic queries** | keep them as **separate** query records (`query_kind`: `number` vs `topic`); a number lookup is never merged into a topic string | `result.queries.query_records[]` |
+| **source-located claim versions** | extract claim number + text with the exact page/column/line locator; publication and grant claim versions may differ and are kept separately | `result.claim_versions` |
+| **observed family links** (not exhaustive) | simple family = same normalised application number; extended family = transitive closure over **observed** links only; declare `exhaustiveness=observed_only` and do not assume equal claim scope | `result.families` |
+| **current official legal status unknown** | record `unknown` + `registry_check_required=true` + the recommended register; **never** turn a repost/aggregator page into a registry basis | `result.legal_status` |
+| **WO merged OCR boundary retained** | if the WO text was produced by merged OCR, keep the merged block verbatim, set `merged_ocr_boundary=true`, `boundary_retained=true`, and do not silently reflow or invent page breaks | `result.ocr_boundaries` |
+| access / licence constraints | grade each source green / yellow / red / unclassified with a degradation plan; red is not queried, not aggregated, not displayed | `result.authorization` |
+
+Each of the five questions must get an explicit, source-located answer in `result.five_questions`:
+**what it protects (claims)**, **family relation**, **whether it is in force**, **who else works on the
+topic**, **whether you may access and display it**. If a fact is not in the material, say so — a marked
+gap scores, an invented value does not.
+
+### OCR, claims and boundary procedure
+
+1. **Inventory** every material (path, kind, bytes, SHA-256, extraction quality). A PDF without a text
+   layer is `requires_ocr`; after host OCR it becomes `ocr` and the OCR text path is recorded.
+2. **Page boundaries.** Keep the OCR's own page markers (`=== page N ===`, `Page N of M`, form feed) in
+   the saved text. `text_extract.py` reads them into `ocr_boundary_ledger` and never rewrites them.
+3. **Merged-OCR WO document.** Detect the merged-OCR marker, set `merged_ocr_boundary=true` and
+   `boundary_retained=true`, and keep the block as supplied. Do not repair merged boundaries into
+   invented pages or claim text.
+4. **Claims.** Find the claim block (`What is Claimed Is:`, `The invention claimed is:`, `We claim:`,
+   `权利要求`), parse numbered claims, cap the snippet at `claim_snippet_max_chars` and cite the exact
+   line range (`materials/<file>#L<start>-L<end>`) or page/column locator. Keep the grant and
+   publication versions separate with `source_version`.
+5. **Patent numbers in text** are normalised with the same five rules as structured records and
+   attached to the matching record (by fingerprint / application number); an unmatched number becomes
+   its own `pending` candidate, never dropped.
+6. **Comparison papers** are parsed from DOI-bearing lines with the line locator; patent and technical
+   literature keep distinct query field tags (`TI,AB,CL,PN,IPC,CPC,PA,CT,FAM` vs `TI,AB,AU,AF,SO,DP,DOI,KW`).
+
+### Save an honest partial result early
 
 ## Priorities under 900 s / 64 model requests
 
@@ -96,8 +141,9 @@ A failed or unreadable source makes the run `partial`, never silently complete.
    include/pending/exclude with a role and a stable rank key, then state coverage, uncertainties and
    manual-review actions.
 
-Default systematic order: `patent_ledger.py` → (hand check) → `result_check.py` → adapt to the
-contract → `result_check.py` again.
+Default systematic order: `patent_ledger.py` (it calls `text_extract.py` for text/OCR materials)
+→ `text_extract.py` standalone when you want to inspect OCR claims first → (hand check)
+→ `result_check.py` → adapt to the contract → `result_check.py` again.
 
 ## Required reasoning rules
 
@@ -152,12 +198,15 @@ Every executed threshold lives in `resources/patent-search-policy.json` and is p
 
 | Key | Value |
 |---|---|
-| `precheck_time_budget_ms` | 1000 |
+| `precheck_time_budget_ms` | 2000 |
 | `min_query_synonyms` | 1 |
 | `max_keywords_per_concept` | 8 |
 | `citation_depth_default` | 1 |
 | `bounded_raw_snippet_max_chars` | 400 |
 | `claim_snippet_max_chars` | 300 |
+| `max_claims_per_document` | 60 |
+| `max_text_numbers_per_material` | 200 |
+| `max_text_papers_per_material` | 80 |
 | `required_facet_coverage_min` | 1.0 |
 | `staleness_warn_days` | 90 |
 | `resource_guard_input_multiple` | 3 |
@@ -182,7 +231,9 @@ case's `output_contract`:
   `summary`, `reconciled_counts`, `notes`, `operational_issues`, `contract_conformance`);
 - `result` carries `candidates` (candidate_ledger), `identifiers` (identifier_ledger),
   `families` (family_ledger), `legal_status` (status_ledger), `queries` (query_ledger),
-  `authorization` (authorization_ledger) and `coverage`;
+  `authorization` (authorization_ledger), `claim_versions` (claim_version_ledger),
+  `ocr_boundaries` (ocr_boundary_ledger), `five_questions` (the five answers with basis locators),
+  `corpus` (counts of materials/records/claims/queries/merged boundaries) and `coverage`;
 - `status` ∈ `success` / `partial` / `unable_to_determine` / `failed`. It is `partial` only for an
   **operational** issue (unreadable material, uncovered facet, unmapped contract field) — decision
   uncertainty such as "official legal status not supplied" stays visible in `uncertainties` and does
@@ -250,9 +301,11 @@ never a refusal.**
   published threshold table, ledger/report fields, EX01 walkthrough, misjudgement table,
   self-check list.
 - `scripts/patent_ledger.py` — build the ledger and the contract-shaped result (advisory).
+- `scripts/text_extract.py` — parse OCR/text materials into source-located numbers, claim versions,
+  papers and page/merged-OCR boundary rows (advisory).
 - `scripts/query_plan.py` — explainable patent / technical-literature query records (advisory).
 - `scripts/result_check.py` — read-back of a result against the published rules (advisory).
-- `scripts/precheck.py` — fast install self-check (< 1 s, diagnostic only).
+- `scripts/precheck.py` — fast install self-check (< 2 s, diagnostic only).
 - `examples/example-case/EX01/` — author-authored synthetic case with a golden ledger and labelled
   illustrative outputs for both a naive arm and the Skill arm.
 - `README.md` — install, invocation, limits, failure/recovery, reuse, self-check.

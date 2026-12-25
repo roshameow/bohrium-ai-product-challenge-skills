@@ -133,7 +133,8 @@ def check_result(result, ledger, case, policy):
         "family_simple_extended_unstated",
         "candidates_missing_section", "candidate_without_evidence", "candidate_decision_invalid",
         "queries_missing_section", "query_executed_falsely", "query_without_field_tags",
-        "authorization_missing_section", "source_without_grade")}
+        "authorization_missing_section", "source_without_grade",
+        "claim_versions_missing_locator", "ocr_boundary_missing", "five_questions_missing")}
     findings = []
 
     def fire(name, detail):
@@ -320,6 +321,60 @@ def check_result(result, ledger, case, policy):
         if not grade or (grades and grade not in grades):
             fire("source_without_grade", f"{row.get('source_name') or '(unnamed)'}: grade {grade!r}")
 
+    # ---- claim versions / OCR boundaries / five questions (ledger-aware, advisory)
+    def first_list(root, key):
+        if not isinstance(root, dict):
+            return None
+        for path, node in iter_nodes(root, ""):
+            if isinstance(node, dict) and isinstance(node.get(key), list):
+                return node[key]
+        return None
+
+    result_body = result.get("result") if isinstance(result, dict) and isinstance(result.get("result"), dict) else None
+    if result_body is not None and "claim_versions" in result_body:
+        claim_rows = result_body.get("claim_versions") or []
+    else:
+        claim_source = ledger if isinstance(ledger, dict) else result
+        claim_rows = first_list(claim_source, "claim_version_ledger") or first_list(claim_source, "claim_versions")
+    for row in claim_rows or []:
+        if not isinstance(row, dict):
+            continue
+        if not (row.get("source_locator") or row.get("locator")):
+            fire("claim_versions_missing_locator",
+                 f"{row.get('claim_id') or row.get('record_id')}: claim version without source_locator")
+
+    ocr_source = ledger if isinstance(ledger, dict) else result
+    if result_body is not None:
+        ocr_rows = result_body.get("ocr_boundaries") or []
+    else:
+        ocr_rows = first_list(ocr_source, "ocr_boundary_ledger") or first_list(ocr_source, "ocr_boundaries")
+    materials = (ledger or {}).get("materials") if isinstance(ledger, dict) else None
+    if isinstance(materials, list):
+        ocr_materials = [m for m in materials if isinstance(m, dict) and (
+            m.get("kind") == "pdf_facsimile" or m.get("extraction_quality") == "ocr")]
+        if ocr_materials:
+            retained = [row for row in (ocr_rows or [])
+                        if isinstance(row, dict) and row.get("boundary_retained") is True]
+            if len(retained) < len(ocr_materials) and len(ocr_rows or []) < len(ocr_materials):
+                fire("ocr_boundary_missing",
+                     f"{len(ocr_materials)} OCR/PDF material(s) but {len(ocr_rows or [])} OCR boundary row(s)")
+        for row in ocr_rows or []:
+            if isinstance(row, dict) and row.get("merged_ocr_boundary") is True \
+                    and row.get("boundary_retained") is not True:
+                fire("ocr_boundary_missing",
+                     f"{row.get('path')}: merged OCR boundary not retained")
+
+    if result_body is not None:
+        questions = result_body.get("five_questions")
+    else:
+        questions = first_list(ocr_source, "five_questions")
+    if isinstance(ledger, dict) and ledger.get("records"):
+        answered = [q for q in (questions or [])
+                    if isinstance(q, dict) and str(q.get("answer") or "").strip()]
+        if len(answered) < 5:
+            fire("five_questions_missing",
+                 f"only {len(answered)}/5 of the five questions have an answer")
+
     # ---- published scoring shape (rule-compliance, not an official score)
     subs = policy.get("thresholds", {}).get("effectiveness_subweights",
                                             {"task_completion": 15, "correctness": 15,
@@ -343,7 +398,10 @@ def check_result(result, ledger, case, policy):
     provenance_rows = max(1, len(candidate_rows) + len(family_rows) + len(status_rows))
     verifiability_defects = (counts["candidate_without_evidence"] + counts["family_without_member_rule"]
                              + counts["family_without_exhaustiveness"]
-                             + counts["status_without_query_date"])
+                             + counts["status_without_query_date"]
+                             + counts["claim_versions_missing_locator"]
+                             + counts["ocr_boundary_missing"]
+                             + counts["five_questions_missing"])
     verifiability = subs["verifiability"] * clamp(1 - verifiability_defects / provenance_rows)
     total = round(task_completion + correctness + completeness + verifiability, 2)
 

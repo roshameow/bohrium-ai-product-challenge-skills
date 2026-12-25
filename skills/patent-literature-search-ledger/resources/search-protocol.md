@@ -127,12 +127,15 @@
 
 | 键 | 值 | 含义 |
 |---|---|---|
-| `precheck_time_budget_ms` | 1000 | 安装自检时间预算（毫秒） |
+| `precheck_time_budget_ms` | 2000 | 安装自检时间预算（毫秒） |
 | `min_query_synonyms` | 1 | 每个概念的**最少**同义词数（低于此只提示补同义词） |
 | `max_keywords_per_concept` | 8 | 每个概念的**最多**关键词数（超出截断并提示） |
 | `citation_depth_default` | 1 | 未给深度时引证扩展默认深度 |
 | `bounded_raw_snippet_max_chars` | 400 | 原始片段允许保留的最大字符数 |
 | `claim_snippet_max_chars` | 300 | claims 片段最大字符数 |
+| `max_claims_per_document` | 60 | 单个文本/OCR 文档最多抽取的权利要求条数 |
+| `max_text_numbers_per_material` | 200 | 单个文本材料最多登记的号码数 |
+| `max_text_papers_per_material` | 80 | 单个文本材料最多登记的技术文献数 |
 | `required_facet_coverage_min` | 1.0 | 必覆盖 facet 的最小覆盖比例 |
 | `staleness_warn_days` | 90 | 查询日期滞后告警阈值（天） |
 | `resource_guard_input_multiple` | 3 | 资源守卫输入倍数 |
@@ -160,6 +163,37 @@
 | `design` | 4–9 |
 | `unknown` | 1–20 |
 
+## 6b. 文本 / OCR 材料抽取（固定语料口径）
+
+固定案例的语料是有限集合：6 条专利记录、3 份 USPTO 图像传真（PDF 无文本层）、实际科学对比文献、
+号码查询与主题查询、带来源定位的权利要求版本；当前官方法律状态未知；observed links 不是完整同族；
+WO 合并 OCR 的页边界必须保留。抽取口径：
+
+| 材料 | 处理 | 输出 |
+|---|---|---|
+| 结构化记录（JSON/YAML） | 按字段读取；保持原值 | `identifier_ledger`、`family_ledger`、`status_ledger` |
+| PDF 图像传真（无文本层） | 用宿主 OCR **按页**抽取，保存带页标记的文本；`extraction_quality=ocr` | `ocr_boundary_ledger`（`page_markers`、`boundary_retained=true`） |
+| 合并 OCR 的 WO 文本 | 保留合并块原文；`merged_ocr_boundary=true`、`boundary_retained=true`；不静默重排 | `ocr_boundary_ledger`（`source_kind=merged_ocr_text`） |
+| 文本中的号码 | 同样应用 §3 的 5 条规则；按指纹/申请号并入已有记录，否则单列 `pending` | `identifier_ledger`、候选 |
+| 权利要求块（`What is Claimed Is:` / `We claim:` / `权利要求`） | 逐条解析编号 + 文本，带行范围定位 `file#Lstart-Lend`，公开版/授权版分开标 `source_version` | `claim_version_ledger` |
+| DOI 行（技术文献） | 题录 + 行定位；与专利检索字段逻辑分开 | 候选（`record_type=technical`） |
+| 号码查询 vs 主题查询 | 分别记录 `query_kind=number|topic`；未执行 `executed=false` | `query_ledger.query_records` |
+
+抽取到的证据都带 `source_locator`；任何缺失字段只写缺口，不补造内容。`text_extract.py` 可在命令行
+单独运行查看 OCR 抽取结果（`python3 text_extract.py --case /input/case.json --out /app/work/text-extract.json`）。
+
+### 五个必答问题（five_questions）
+
+每个案例都必须逐条回答并给出依据定位（缺失则如实写缺口）：
+
+| id | key | 问题 | 依据 |
+|---|---|---|---|
+| Q1 | `what_it_protects` | 这件专利保护什么 | 带来源定位的 claims（`claim_version_ledger`） |
+| Q2 | `family_relation` | 它与同族成员什么关系 | 简单族/扩展族口径与 `observed_only` |
+| Q3 | `in_force` | 现在是否有效 | 状态行 + 来源 + 查询日期；未知时给推荐登记系统 |
+| Q4 | `who_else` | 同主题还有谁在做 | 技术文献、申请人、分类号、引证 |
+| Q5 | `authorization` | 是否有权访问与展示 | 分级与降级方案 |
+
 ## 7. 台账与报告字段
 
 `ledger.json`（schema `patent-literature-ledger/v1`）节：
@@ -173,6 +207,10 @@
 | `authorization_ledger` | `source_name`、`grade`、`allowed`、`forbidden`、`degradation` |
 | `query_ledger` | `summary` + `query_records`（`query_id`、`literature_type`、`field_tags`、`syntax`、`syntax_status`、`executed`、`results_pointer`） |
 | `candidate_ledger` | `candidate_id`、`decision`、`role`、`cluster`、`rank_key`、`evidence_locators`、`confidence`、`uncertainty` |
+| `claim_version_ledger` | `claim_id`、`record_id`、`source_version`（grant/publication/wo_ocr/supplied）、`claim_no`、`claim_snippet`、`source_locator`、`line_start`/`line_end`/`page` |
+| `ocr_boundary_ledger` | `path`、`source_kind`、`page_count_detected`、`page_markers`、`merged_ocr_boundary`、`boundary_retained`、`boundary_note` |
+| `five_questions` | Q1–Q5，每条 `key`、`answer`、`basis_locators`、`uncertainty` |
+| `corpus` | 材料/抽取质量/记录/权利要求版本/号码与主题查询/合并 OCR 边界计数 |
 | `coverage` | `facets[]`（facet/present）、`ratio`、`ok` |
 | `risk` | `evidence_strength`、`uncertainties[]`、`manual_review[]`、`boundary` |
 

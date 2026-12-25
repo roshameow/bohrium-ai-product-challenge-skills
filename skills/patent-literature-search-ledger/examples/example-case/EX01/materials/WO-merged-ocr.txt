@@ -1,0 +1,10 @@
+[SYNTHETIC FIXTURE OCR TEXT — author-authored, not an official WIPO document]
+[OCR NOTE: merged OCR — page boundary merged; boundary retained]
+WO 2022/123456 A1
+PCT/US2021/012345
+Example Energy Co.
+SYNTHETIC COATED CATHODE ACTIVE MATERIAL AND METHOD
+
+What is Claimed Is:
+1. A method of coating a cathode active material, comprising exposing the material to an aluminium precursor and a fluorine precursor.
+2. The method of claim 1, wherein the coating thickness is 5-50 nm.

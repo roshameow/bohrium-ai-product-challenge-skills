@@ -1,7 +1,7 @@
 {
   "schema": "patent-literature-ledger/v1",
   "policy_schema": "patent-literature-search-policy/v1",
-  "policy_version": "1.0.0",
+  "policy_version": "1.1.0",
   "case_id": "EX01",
   "query_date": "2026-12-19",
   "scope_note": "只在所给材料与有授权来源内工作；不联网、不绕过付费墙、不补造文献或状态",
@@ -39,12 +39,60 @@
     {
       "path": "materials/topic-brief.md",
       "kind": "text",
-      "bytes": 2839,
-      "sha256": "e3816a31f4c12fd0e05957a3d7ad73ca4a3e4fdf636d0af74b0960fd740cc990",
+      "bytes": 3284,
+      "sha256": "240f5a360da9fb8712123bde237eb6ac68eeb025d07036f3fa5fddcd479b6147",
       "extraction_quality": "text",
       "notes": [],
-      "chars": 1421,
-      "lines": 55
+      "chars": 1772,
+      "lines": 59
+    },
+    {
+      "path": "materials/uspto-facsimile-1.ocr.txt",
+      "kind": "text",
+      "bytes": 546,
+      "sha256": "31def27afea050a9063c73784efa5c851647b9f835853eea71435acac4615f44",
+      "extraction_quality": "ocr",
+      "notes": [
+        "OCR/text layer supplied by host tool; extraction_quality=ocr"
+      ],
+      "chars": 544,
+      "lines": 12
+    },
+    {
+      "path": "materials/uspto-facsimile-2.ocr.txt",
+      "kind": "text",
+      "bytes": 426,
+      "sha256": "9c233b81e19ba2c431c3d7ddfbe63a0ef594d2abaecd043d7a3da1b95ebc1661",
+      "extraction_quality": "ocr",
+      "notes": [
+        "OCR/text layer supplied by host tool; extraction_quality=ocr"
+      ],
+      "chars": 424,
+      "lines": 12
+    },
+    {
+      "path": "materials/uspto-facsimile-3.ocr.txt",
+      "kind": "text",
+      "bytes": 288,
+      "sha256": "06b00d29d05eb2ab5f7d78e94c666e9e811c85d36fa7d4fea2a95e832522508d",
+      "extraction_quality": "ocr",
+      "notes": [
+        "OCR/text layer supplied by host tool; extraction_quality=ocr"
+      ],
+      "chars": 286,
+      "lines": 8
+    },
+    {
+      "path": "materials/WO-merged-ocr.txt",
+      "kind": "text",
+      "bytes": 478,
+      "sha256": "61f6924390a976077d02d18593765cda29fa44d7a5229bec9ea96410c859ee44",
+      "extraction_quality": "ocr",
+      "notes": [
+        "OCR/text layer supplied by host tool; extraction_quality=ocr"
+      ],
+      "chars": 474,
+      "lines": 11
     }
   ],
   "records": [
@@ -108,7 +156,11 @@
           "claim_no": 1,
           "claim_snippet": "A cathode active material comprising a coating layer of thickness 5-50 nm.",
           "snippet_chars": 74,
+          "source_version": "publication",
           "source_locator": "US 2022/0123456 A1 claims p. 12, claim 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         },
         {
@@ -117,8 +169,38 @@
           "claim_no": 2,
           "claim_snippet": "The material of claim 1, wherein the coating contains aluminium and fluorine.",
           "snippet_chars": 77,
+          "source_version": "publication",
           "source_locator": "US 2022/0123456 A1 claims p. 12, claim 2",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+        },
+        {
+          "record_locator": "materials/uspto-facsimile-2.ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 1,
+          "claim_snippet": "A cathode active material comprising a coating layer of thickness 5-50 nm.",
+          "snippet_chars": 74,
+          "source_version": "publication",
+          "source_locator": "materials/uspto-facsimile-2.ocr.txt#L10-L10",
+          "line_start": 10,
+          "line_end": 10,
+          "page": 2,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+        },
+        {
+          "record_locator": "materials/uspto-facsimile-2.ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 2,
+          "claim_snippet": "The material of claim 1, wherein the coating contains aluminium and fluorine.",
+          "snippet_chars": 77,
+          "source_version": "publication",
+          "source_locator": "materials/uspto-facsimile-2.ocr.txt#L11-L11",
+          "line_start": 11,
+          "line_end": 11,
+          "page": 2,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
         }
       ],
       "status_field": "legal_status",
@@ -130,6 +212,32 @@
           "query_date": "2019-05-01",
           "locator": "materials/patent-records.json#patents[0].legal_status",
           "raw_note": ""
+        }
+      ],
+      "text_sources": [
+        {
+          "locator": "materials/topic-brief.md#L29",
+          "raw": "US 2022/0123456 A1",
+          "page": null,
+          "source_path": "materials/topic-brief.md"
+        },
+        {
+          "locator": "materials/topic-brief.md#L30",
+          "raw": "US 16/987,654",
+          "page": null,
+          "source_path": "materials/topic-brief.md"
+        },
+        {
+          "locator": "materials/uspto-facsimile-2.ocr.txt#L4",
+          "raw": "US 2022/0123456 A1",
+          "page": 1,
+          "source_path": "materials/uspto-facsimile-2.ocr.txt"
+        },
+        {
+          "locator": "materials/uspto-facsimile-3.ocr.txt#L4",
+          "raw": "US 16/987,654",
+          "page": 1,
+          "source_path": "materials/uspto-facsimile-3.ocr.txt"
         }
       ]
     },
@@ -193,7 +301,11 @@
           "claim_no": 1,
           "claim_snippet": "A cathode active material comprising a lithium-containing coating of 8-30 nm obtained by atomic layer deposition.",
           "snippet_chars": 113,
+          "source_version": "grant",
           "source_locator": "US 11,456,789 B2 claims p. 15, claim 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         },
         {
@@ -202,8 +314,38 @@
           "claim_no": 5,
           "claim_snippet": "A battery cell comprising the material of claim 1 and a sulfide solid electrolyte.",
           "snippet_chars": 82,
+          "source_version": "grant",
           "source_locator": "US 11,456,789 B2 claims p. 16, claim 5",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+        },
+        {
+          "record_locator": "materials/uspto-facsimile-1.ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 1,
+          "claim_snippet": "A cathode active material comprising a coating layer of thickness 5 to 50 nm on a high-nickel layered oxide particle, wherein the coating layer contains aluminium and fluorine.",
+          "snippet_chars": 176,
+          "source_version": "grant",
+          "source_locator": "materials/uspto-facsimile-1.ocr.txt#L10-L10",
+          "line_start": 10,
+          "line_end": 10,
+          "page": 2,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+        },
+        {
+          "record_locator": "materials/uspto-facsimile-1.ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 2,
+          "claim_snippet": "The cathode active material of claim 1, wherein the coating layer is deposited by atomic layer deposition.",
+          "snippet_chars": 106,
+          "source_version": "grant",
+          "source_locator": "materials/uspto-facsimile-1.ocr.txt#L11-L11",
+          "line_start": 11,
+          "line_end": 11,
+          "page": 2,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
         }
       ],
       "status_field": "legal_status",
@@ -215,6 +357,20 @@
           "query_date": "2026-11-30",
           "locator": "materials/patent-records.json#patents[1].legal_status",
           "raw_note": ""
+        }
+      ],
+      "text_sources": [
+        {
+          "locator": "materials/topic-brief.md#L28",
+          "raw": "US 11,456,789 B2",
+          "page": null,
+          "source_path": "materials/topic-brief.md"
+        },
+        {
+          "locator": "materials/uspto-facsimile-1.ocr.txt#L4",
+          "raw": "US 11,456,789 B2",
+          "page": 1,
+          "source_path": "materials/uspto-facsimile-1.ocr.txt"
         }
       ]
     },
@@ -284,12 +440,24 @@
           "claim_no": 1,
           "claim_snippet": "Kathodenaktivmaterial mit einer Beschichtung von 5-50 nm.",
           "snippet_chars": 57,
+          "source_version": "publication",
           "source_locator": "EP 4 123 456 A1 claims p. 7, claim 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         }
       ],
       "status_field": null,
-      "status_entries": []
+      "status_entries": [],
+      "text_sources": [
+        {
+          "locator": "materials/topic-brief.md#L38",
+          "raw": "EP 4 123 456 A1",
+          "page": null,
+          "source_path": "materials/topic-brief.md"
+        }
+      ]
     },
     {
       "record_id": "P04",
@@ -342,12 +510,62 @@
           "claim_no": 1,
           "claim_snippet": "A coated cathode active material wherein the coating is deposited by ALD.",
           "snippet_chars": 73,
+          "source_version": "publication",
           "source_locator": "WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+        },
+        {
+          "record_locator": "materials/WO-merged-ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 1,
+          "claim_snippet": "A method of coating a cathode active material, comprising exposing the material to an aluminium precursor and a fluorine precursor.",
+          "snippet_chars": 131,
+          "source_version": "wo_ocr",
+          "source_locator": "materials/WO-merged-ocr.txt#L9-L9",
+          "line_start": 9,
+          "line_end": 9,
+          "page": null,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+        },
+        {
+          "record_locator": "materials/WO-merged-ocr.txt",
+          "field": "ocr_text_claims",
+          "claim_no": 2,
+          "claim_snippet": "The method of claim 1, wherein the coating thickness is 5-50 nm.",
+          "snippet_chars": 64,
+          "source_version": "wo_ocr",
+          "source_locator": "materials/WO-merged-ocr.txt#L10-L10",
+          "line_start": 10,
+          "line_end": 10,
+          "page": null,
+          "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
         }
       ],
       "status_field": null,
-      "status_entries": []
+      "status_entries": [],
+      "text_sources": [
+        {
+          "locator": "materials/topic-brief.md#L31",
+          "raw": "WO 2022/123456 A1",
+          "page": null,
+          "source_path": "materials/topic-brief.md"
+        },
+        {
+          "locator": "materials/WO-merged-ocr.txt#L3",
+          "raw": "WO 2022/123456 A1",
+          "page": null,
+          "source_path": "materials/WO-merged-ocr.txt"
+        },
+        {
+          "locator": "materials/WO-merged-ocr.txt#L4",
+          "raw": "US2021/012345",
+          "page": null,
+          "source_path": "materials/WO-merged-ocr.txt"
+        }
+      ]
     },
     {
       "record_id": "P05",
@@ -394,7 +612,11 @@
           "claim_no": 1,
           "claim_snippet": "一种正极活性材料，包括厚度为 5-50 nm 的包覆层。",
           "snippet_chars": 28,
+          "source_version": "publication",
           "source_locator": "CN112345678A 权利要求书 第 3 页 权利要求 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         }
       ],
@@ -455,7 +677,11 @@
           "claim_no": 1,
           "claim_snippet": "被覆層の厚さが 5〜50 nm である正極活物質。",
           "snippet_chars": 25,
+          "source_version": "publication",
           "source_locator": "JP 2023-123456 A 明細書 第 8 頁 請求項 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         }
       ],
@@ -505,7 +731,11 @@
           "claim_no": 1,
           "claim_snippet": "Synthetic claim kept exactly as supplied while the office prefix is unverified.",
           "snippet_chars": 79,
+          "source_version": "publication",
           "source_locator": "XX 2024/0001234 A1 claims p. 2, claim 1",
+          "line_start": null,
+          "line_end": null,
+          "page": null,
           "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
         }
       ],
@@ -911,10 +1141,16 @@
         "claim_scope_notes": [
           "P01: claim 1 仅对应来源 US 2022/0123456 A1 claims p. 12, claim 1",
           "P01: claim 2 仅对应来源 US 2022/0123456 A1 claims p. 12, claim 2",
+          "P01: claim 1 仅对应来源 materials/uspto-facsimile-2.ocr.txt#L10-L10",
+          "P01: claim 2 仅对应来源 materials/uspto-facsimile-2.ocr.txt#L11-L11",
           "P02: claim 1 仅对应来源 US 11,456,789 B2 claims p. 15, claim 1",
           "P02: claim 5 仅对应来源 US 11,456,789 B2 claims p. 16, claim 5",
+          "P02: claim 1 仅对应来源 materials/uspto-facsimile-1.ocr.txt#L10-L10",
+          "P02: claim 2 仅对应来源 materials/uspto-facsimile-1.ocr.txt#L11-L11",
           "P03: claim 1 仅对应来源 EP 4 123 456 A1 claims p. 7, claim 1",
-          "P04: claim 1 仅对应来源 WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)"
+          "P04: claim 1 仅对应来源 WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)",
+          "P04: claim 1 仅对应来源 materials/WO-merged-ocr.txt#L9-L9",
+          "P04: claim 2 仅对应来源 materials/WO-merged-ocr.txt#L10-L10"
         ],
         "exhaustiveness": "observed_only",
         "exhaustiveness_note": "只在所给材料的 observed links 与同一规范化申请号上归并；不声称完整同族，不声称各成员权利范围相同"
@@ -1255,6 +1491,74 @@
       ],
       "forbidden": [],
       "degradation": "无需降级；标注来源与抽取质量"
+    },
+    {
+      "source_name": "local material: materials/uspto-facsimile-1.ocr.txt",
+      "source_locator": "materials/uspto-facsimile-1.ocr.txt",
+      "declared_grade": "local_file",
+      "grade": "green",
+      "zh": "案例自带材料：可直接在授权范围内使用",
+      "allowed": [
+        "metadata",
+        "abstract",
+        "claims",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [],
+      "degradation": "无需降级；标注来源与抽取质量"
+    },
+    {
+      "source_name": "local material: materials/uspto-facsimile-2.ocr.txt",
+      "source_locator": "materials/uspto-facsimile-2.ocr.txt",
+      "declared_grade": "local_file",
+      "grade": "green",
+      "zh": "案例自带材料：可直接在授权范围内使用",
+      "allowed": [
+        "metadata",
+        "abstract",
+        "claims",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [],
+      "degradation": "无需降级；标注来源与抽取质量"
+    },
+    {
+      "source_name": "local material: materials/uspto-facsimile-3.ocr.txt",
+      "source_locator": "materials/uspto-facsimile-3.ocr.txt",
+      "declared_grade": "local_file",
+      "grade": "green",
+      "zh": "案例自带材料：可直接在授权范围内使用",
+      "allowed": [
+        "metadata",
+        "abstract",
+        "claims",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [],
+      "degradation": "无需降级；标注来源与抽取质量"
+    },
+    {
+      "source_name": "local material: materials/WO-merged-ocr.txt",
+      "source_locator": "materials/WO-merged-ocr.txt",
+      "declared_grade": "local_file",
+      "grade": "green",
+      "zh": "案例自带材料：可直接在授权范围内使用",
+      "allowed": [
+        "metadata",
+        "abstract",
+        "claims",
+        "classification",
+        "family_links",
+        "citations"
+      ],
+      "forbidden": [],
+      "degradation": "无需降级；标注来源与抽取质量"
     }
   ],
   "query_ledger": {
@@ -1267,10 +1571,13 @@
       "assignees": 2,
       "classification_codes": 2,
       "citation_seeds": 1,
-      "records": 10,
+      "records": 12,
+      "number_queries": 3,
+      "topic_queries": 9,
       "executed_records": 0,
       "field_logic_distinction": "专利文献靠分类号（IPC/CPC）+ 权利要求/摘要字段 + 同族去重与 kind code 口径；技术文献靠题录/摘要字段 + DOI 归一 + 期刊版本口径。二者不得用同一检索式照搬。",
       "warnings": [
+        "source full-text paywalled commercial database: red grade — not queried, not aggregated, not displayed",
         "citation seed US 11,456,789 B2: declared depth 1, direction forward; count them only from supplied links"
       ],
       "notes": [
@@ -1280,6 +1587,7 @@
     "query_records": [
       {
         "query_id": "PQ-01",
+        "query_kind": "topic",
         "literature_type": "patent",
         "source": "EPO Register",
         "source_grade": "green",
@@ -1334,7 +1642,7 @@
             "depth": 1
           }
         ],
-        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(EP 4 123 456 A1 OR US 11,456,789 B2 OR US 2022/0123456 A1)",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
@@ -1345,6 +1653,7 @@
       },
       {
         "query_id": "TL-02",
+        "query_kind": "topic",
         "literature_type": "technical",
         "source": "EPO Register",
         "source_grade": "green",
@@ -1392,9 +1701,10 @@
       },
       {
         "query_id": "PQ-03",
+        "query_kind": "topic",
         "literature_type": "patent",
-        "source": "full-text paywalled commercial database",
-        "source_grade": "red",
+        "source": "national patent register (paid tier, metadata only)",
+        "source_grade": "yellow",
         "field_tags": [
           "TI",
           "AB",
@@ -1446,7 +1756,7 @@
             "depth": 1
           }
         ],
-        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(EP 4 123 456 A1 OR US 11,456,789 B2 OR US 2022/0123456 A1)",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
@@ -1457,9 +1767,10 @@
       },
       {
         "query_id": "TL-04",
+        "query_kind": "topic",
         "literature_type": "technical",
-        "source": "full-text paywalled commercial database",
-        "source_grade": "red",
+        "source": "national patent register (paid tier, metadata only)",
+        "source_grade": "yellow",
         "field_tags": [
           "TI",
           "AB",
@@ -1504,9 +1815,10 @@
       },
       {
         "query_id": "PQ-05",
+        "query_kind": "topic",
         "literature_type": "patent",
-        "source": "national patent register (paid tier, metadata only)",
-        "source_grade": "yellow",
+        "source": "supplied comparison papers",
+        "source_grade": "green",
         "field_tags": [
           "TI",
           "AB",
@@ -1558,7 +1870,7 @@
             "depth": 1
           }
         ],
-        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(EP 4 123 456 A1 OR US 11,456,789 B2 OR US 2022/0123456 A1)",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
@@ -1569,9 +1881,10 @@
       },
       {
         "query_id": "TL-06",
+        "query_kind": "topic",
         "literature_type": "technical",
-        "source": "national patent register (paid tier, metadata only)",
-        "source_grade": "yellow",
+        "source": "supplied comparison papers",
+        "source_grade": "green",
         "field_tags": [
           "TI",
           "AB",
@@ -1616,8 +1929,9 @@
       },
       {
         "query_id": "PQ-07",
+        "query_kind": "topic",
         "literature_type": "patent",
-        "source": "supplied comparison papers",
+        "source": "supplied patent record corpus",
         "source_grade": "green",
         "field_tags": [
           "TI",
@@ -1670,7 +1984,7 @@
             "depth": 1
           }
         ],
-        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(EP 4 123 456 A1 OR US 11,456,789 B2 OR US 2022/0123456 A1)",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
@@ -1681,8 +1995,9 @@
       },
       {
         "query_id": "TL-08",
+        "query_kind": "topic",
         "literature_type": "technical",
-        "source": "supplied comparison papers",
+        "source": "supplied patent record corpus",
         "source_grade": "green",
         "field_tags": [
           "TI",
@@ -1727,20 +2042,15 @@
         ]
       },
       {
-        "query_id": "PQ-09",
+        "query_id": "TQ1",
+        "query_kind": "topic",
         "literature_type": "patent",
         "source": "supplied patent record corpus",
         "source_grade": "green",
         "field_tags": [
           "TI",
           "AB",
-          "CL",
-          "PN",
-          "IPC",
-          "CPC",
-          "PA",
-          "CT",
-          "FAM"
+          "CL"
         ],
         "declared_field_tags": [
           "公开号 PN",
@@ -1762,15 +2072,8 @@
           "K01",
           "K02"
         ],
-        "ipc": [
-          "C23C16/455",
-          "H01M4/62"
-        ],
-        "cpc": [
-          "C01G53/00",
-          "C23C16/455",
-          "H01M4/62"
-        ],
+        "ipc": [],
+        "cpc": [],
         "assignees": [
           "Example Energy Co.",
           "Sample Battery Corp."
@@ -1782,61 +2085,137 @@
             "depth": 1
           }
         ],
-        "syntax": "TI,AB=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TI,AB=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND (IPC=C23C16/455 OR IPC=H01M4/62 OR CPC=C01G53/00 OR CPC=C23C16/455 OR CPC=H01M4/62) AND PA=(\"Example Energy Co.\" OR \"Sample Battery Corp.\") AND PN=(456 OR 789 B2 OR EP 4 123 456 A1 OR US 11 OR US 2022/0123456 A1)",
+        "syntax": "TITLE_ABS=(?)",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
-        "expected_units": "patent documents",
+        "expected_units": "supplied query record (not executed here)",
         "notes": [
-          "未执行时 executed=false；不得把该记录当成检索结果。"
+          "保留材料声明的查询记录；本次未执行，executed=false。"
         ]
       },
       {
-        "query_id": "TL-10",
-        "literature_type": "technical",
+        "query_id": "NQ1",
+        "query_kind": "number",
+        "literature_type": "patent",
         "source": "supplied patent record corpus",
         "source_grade": "green",
         "field_tags": [
-          "TI",
-          "AB",
-          "AU",
-          "AF",
-          "SO",
-          "DP",
-          "DOI",
-          "KW"
+          "PN"
         ],
         "declared_field_tags": [
+          "公开号 PN",
+          "申请号 AN",
+          "授权号 GN",
+          "优先权号 PR",
           "标题 TI",
           "摘要 AB",
-          "作者 AU",
-          "作者单位 AF",
-          "期刊/会议 SO",
-          "年份 DP",
-          "DOI",
-          "关键词 KW",
-          "资助 FT",
-          "参考文献 RF"
+          "权利要求 CL",
+          "说明书全文 SPEC",
+          "IPC",
+          "CPC",
+          "申请人/专利权人 PA",
+          "发明人 IN",
+          "引证 CT",
+          "同族 FAM"
         ],
-        "concepts": [
-          "K01",
-          "K02"
-        ],
+        "concepts": [],
         "ipc": [],
         "cpc": [],
-        "assignees": [
-          "Example Energy Co.",
-          "Sample Battery Corp."
-        ],
+        "assignees": [],
         "citation_seeds": [],
-        "syntax": "TITLE_ABS=(coated cathode active material OR cathode coating OR coated NCM OR 包覆型正极活性材料 OR 正极包覆层) AND TITLE_ABS=(atomic layer deposition coating OR ALD coating OR 原子层沉积包覆) AND AU/AF=(Example Energy Co. OR Sample Battery Corp.)",
+        "syntax": "PN=\"US 11,456,789 B2\"",
         "syntax_status": "declared",
         "executed": false,
         "results_pointer": null,
-        "expected_units": "journal/conference records",
+        "expected_units": "supplied query record (not executed here)",
         "notes": [
-          "技术文献无分类号口径；不得套用专利检索式。"
-        ]
+          "保留材料声明的查询记录；本次未执行，executed=false。"
+        ],
+        "target": "US 11,456,789 B2",
+        "purpose": "locate the grant from the number supplied in the case task"
+      },
+      {
+        "query_id": "NQ2",
+        "query_kind": "number",
+        "literature_type": "patent",
+        "source": "supplied patent record corpus",
+        "source_grade": "green",
+        "field_tags": [
+          "PN"
+        ],
+        "declared_field_tags": [
+          "公开号 PN",
+          "申请号 AN",
+          "授权号 GN",
+          "优先权号 PR",
+          "标题 TI",
+          "摘要 AB",
+          "权利要求 CL",
+          "说明书全文 SPEC",
+          "IPC",
+          "CPC",
+          "申请人/专利权人 PA",
+          "发明人 IN",
+          "引证 CT",
+          "同族 FAM"
+        ],
+        "concepts": [],
+        "ipc": [],
+        "cpc": [],
+        "assignees": [],
+        "citation_seeds": [],
+        "syntax": "PN=\"US 2022/0123456 A1\"",
+        "syntax_status": "declared",
+        "executed": false,
+        "results_pointer": null,
+        "expected_units": "supplied query record (not executed here)",
+        "notes": [
+          "保留材料声明的查询记录；本次未执行，executed=false。"
+        ],
+        "target": "US 2022/0123456 A1",
+        "purpose": "locate the publication of the same application"
+      },
+      {
+        "query_id": "NQ3",
+        "query_kind": "number",
+        "literature_type": "patent",
+        "source": "supplied patent record corpus",
+        "source_grade": "green",
+        "field_tags": [
+          "PN"
+        ],
+        "declared_field_tags": [
+          "公开号 PN",
+          "申请号 AN",
+          "授权号 GN",
+          "优先权号 PR",
+          "标题 TI",
+          "摘要 AB",
+          "权利要求 CL",
+          "说明书全文 SPEC",
+          "IPC",
+          "CPC",
+          "申请人/专利权人 PA",
+          "发明人 IN",
+          "引证 CT",
+          "同族 FAM"
+        ],
+        "concepts": [],
+        "ipc": [],
+        "cpc": [],
+        "assignees": [],
+        "citation_seeds": [],
+        "syntax": "PN=\"EP 4 123 456 A1\"",
+        "syntax_status": "declared",
+        "executed": false,
+        "results_pointer": null,
+        "expected_units": "supplied query record (not executed here)",
+        "notes": [
+          "保留材料声明的查询记录；本次未执行，executed=false。"
+        ],
+        "target": "EP 4 123 456 A1",
+        "purpose": "locate the European member of the observed family"
       }
     ]
   },
@@ -2042,6 +2421,399 @@
       ]
     }
   ],
+  "claim_version_ledger": [
+    {
+      "claim_id": "CL001",
+      "record_id": "P01",
+      "source_path": "materials/patent-records.json#patents[0]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "A cathode active material comprising a coating layer of thickness 5-50 nm.",
+      "snippet_chars": 74,
+      "source_locator": "US 2022/0123456 A1 claims p. 12, claim 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL002",
+      "record_id": "P01",
+      "source_path": "materials/patent-records.json#patents[0]",
+      "source_version": "publication",
+      "claim_no": 2,
+      "claim_snippet": "The material of claim 1, wherein the coating contains aluminium and fluorine.",
+      "snippet_chars": 77,
+      "source_locator": "US 2022/0123456 A1 claims p. 12, claim 2",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL003",
+      "record_id": "P01",
+      "source_path": "materials/patent-records.json#patents[0]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "A cathode active material comprising a coating layer of thickness 5-50 nm.",
+      "snippet_chars": 74,
+      "source_locator": "materials/uspto-facsimile-2.ocr.txt#L10-L10",
+      "line_start": 10,
+      "line_end": 10,
+      "page": 2,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL004",
+      "record_id": "P01",
+      "source_path": "materials/patent-records.json#patents[0]",
+      "source_version": "publication",
+      "claim_no": 2,
+      "claim_snippet": "The material of claim 1, wherein the coating contains aluminium and fluorine.",
+      "snippet_chars": 77,
+      "source_locator": "materials/uspto-facsimile-2.ocr.txt#L11-L11",
+      "line_start": 11,
+      "line_end": 11,
+      "page": 2,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL005",
+      "record_id": "P02",
+      "source_path": "materials/patent-records.json#patents[1]",
+      "source_version": "grant",
+      "claim_no": 1,
+      "claim_snippet": "A cathode active material comprising a lithium-containing coating of 8-30 nm obtained by atomic layer deposition.",
+      "snippet_chars": 113,
+      "source_locator": "US 11,456,789 B2 claims p. 15, claim 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL006",
+      "record_id": "P02",
+      "source_path": "materials/patent-records.json#patents[1]",
+      "source_version": "grant",
+      "claim_no": 5,
+      "claim_snippet": "A battery cell comprising the material of claim 1 and a sulfide solid electrolyte.",
+      "snippet_chars": 82,
+      "source_locator": "US 11,456,789 B2 claims p. 16, claim 5",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL007",
+      "record_id": "P02",
+      "source_path": "materials/patent-records.json#patents[1]",
+      "source_version": "grant",
+      "claim_no": 1,
+      "claim_snippet": "A cathode active material comprising a coating layer of thickness 5 to 50 nm on a high-nickel layered oxide particle, wherein the coating layer contains aluminium and fluorine.",
+      "snippet_chars": 176,
+      "source_locator": "materials/uspto-facsimile-1.ocr.txt#L10-L10",
+      "line_start": 10,
+      "line_end": 10,
+      "page": 2,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL008",
+      "record_id": "P02",
+      "source_path": "materials/patent-records.json#patents[1]",
+      "source_version": "grant",
+      "claim_no": 2,
+      "claim_snippet": "The cathode active material of claim 1, wherein the coating layer is deposited by atomic layer deposition.",
+      "snippet_chars": 106,
+      "source_locator": "materials/uspto-facsimile-1.ocr.txt#L11-L11",
+      "line_start": 11,
+      "line_end": 11,
+      "page": 2,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL009",
+      "record_id": "P03",
+      "source_path": "materials/patent-records.json#patents[2]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "Kathodenaktivmaterial mit einer Beschichtung von 5-50 nm.",
+      "snippet_chars": 57,
+      "source_locator": "EP 4 123 456 A1 claims p. 7, claim 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL010",
+      "record_id": "P04",
+      "source_path": "materials/patent-records.json#patents[3]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "A coated cathode active material wherein the coating is deposited by ALD.",
+      "snippet_chars": 73,
+      "source_locator": "WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL011",
+      "record_id": "P04",
+      "source_path": "materials/patent-records.json#patents[3]",
+      "source_version": "wo_ocr",
+      "claim_no": 1,
+      "claim_snippet": "A method of coating a cathode active material, comprising exposing the material to an aluminium precursor and a fluorine precursor.",
+      "snippet_chars": 131,
+      "source_locator": "materials/WO-merged-ocr.txt#L9-L9",
+      "line_start": 9,
+      "line_end": 9,
+      "page": null,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL012",
+      "record_id": "P04",
+      "source_path": "materials/patent-records.json#patents[3]",
+      "source_version": "wo_ocr",
+      "claim_no": 2,
+      "claim_snippet": "The method of claim 1, wherein the coating thickness is 5-50 nm.",
+      "snippet_chars": 64,
+      "source_locator": "materials/WO-merged-ocr.txt#L10-L10",
+      "line_start": 10,
+      "line_end": 10,
+      "page": null,
+      "note": "claim text is an OCR/text slice at the cited line range; publication and grant versions may differ"
+    },
+    {
+      "claim_id": "CL013",
+      "record_id": "P05",
+      "source_path": "materials/patent-records.json#patents[4]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "一种正极活性材料，包括厚度为 5-50 nm 的包覆层。",
+      "snippet_chars": 28,
+      "source_locator": "CN112345678A 权利要求书 第 3 页 权利要求 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL014",
+      "record_id": "P06",
+      "source_path": "materials/patent-records.json#patents[5]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "被覆層の厚さが 5〜50 nm である正極活物質。",
+      "snippet_chars": 25,
+      "source_locator": "JP 2023-123456 A 明細書 第 8 頁 請求項 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    },
+    {
+      "claim_id": "CL015",
+      "record_id": "P07",
+      "source_path": "materials/patent-records.json#patents[6]",
+      "source_version": "publication",
+      "claim_no": 1,
+      "claim_snippet": "Synthetic claim kept exactly as supplied while the office prefix is unverified.",
+      "snippet_chars": 79,
+      "source_locator": "XX 2024/0001234 A1 claims p. 2, claim 1",
+      "line_start": null,
+      "line_end": null,
+      "page": null,
+      "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"
+    }
+  ],
+  "ocr_boundary_ledger": [
+    {
+      "path": "materials/uspto-facsimile-1.ocr.txt",
+      "source_kind": "ocr_text",
+      "extraction_quality": "ocr",
+      "ocr_text_path": "materials/uspto-facsimile-1.ocr.txt",
+      "page_count_detected": 2,
+      "page_markers": [
+        1,
+        2
+      ],
+      "merged_ocr_boundary": false,
+      "merged_ocr_marker": null,
+      "boundary_retained": true,
+      "boundary_note": "page boundary markers are preserved verbatim; no silent repair"
+    },
+    {
+      "path": "materials/uspto-facsimile-2.ocr.txt",
+      "source_kind": "ocr_text",
+      "extraction_quality": "ocr",
+      "ocr_text_path": "materials/uspto-facsimile-2.ocr.txt",
+      "page_count_detected": 2,
+      "page_markers": [
+        1,
+        2
+      ],
+      "merged_ocr_boundary": false,
+      "merged_ocr_marker": null,
+      "boundary_retained": true,
+      "boundary_note": "page boundary markers are preserved verbatim; no silent repair"
+    },
+    {
+      "path": "materials/uspto-facsimile-3.ocr.txt",
+      "source_kind": "ocr_text",
+      "extraction_quality": "ocr",
+      "ocr_text_path": "materials/uspto-facsimile-3.ocr.txt",
+      "page_count_detected": 1,
+      "page_markers": [
+        1
+      ],
+      "merged_ocr_boundary": false,
+      "merged_ocr_marker": null,
+      "boundary_retained": true,
+      "boundary_note": "page boundary markers are preserved verbatim; no silent repair"
+    },
+    {
+      "path": "materials/WO-merged-ocr.txt",
+      "source_kind": "merged_ocr_text",
+      "extraction_quality": "ocr",
+      "ocr_text_path": "materials/WO-merged-ocr.txt",
+      "page_count_detected": 0,
+      "page_markers": [],
+      "merged_ocr_boundary": true,
+      "merged_ocr_marker": "merged OCR",
+      "boundary_retained": true,
+      "boundary_note": "merged OCR boundary retained verbatim: the supplied text is kept as one block and no page or column boundary is invented or silently reflowed"
+    }
+  ],
+  "five_questions": [
+    {
+      "question_id": "Q1",
+      "key": "what_it_protects",
+      "question_zh": "这件专利保护什么（权利要求以来源定位为准）",
+      "answer": "15 source-located claim version(s) across 7 record(s); versions: grant, publication, wo_ocr",
+      "basis_locators": [
+        "CN112345678A 权利要求书 第 3 页 权利要求 1",
+        "EP 4 123 456 A1 claims p. 7, claim 1",
+        "JP 2023-123456 A 明細書 第 8 頁 請求項 1",
+        "US 11,456,789 B2 claims p. 15, claim 1",
+        "US 11,456,789 B2 claims p. 16, claim 5",
+        "US 2022/0123456 A1 claims p. 12, claim 1",
+        "US 2022/0123456 A1 claims p. 12, claim 2",
+        "WO 2022/123456 A1 claims p. 21, claim 1 (merged OCR)",
+        "XX 2024/0001234 A1 claims p. 2, claim 1",
+        "materials/WO-merged-ocr.txt#L10-L10",
+        "materials/WO-merged-ocr.txt#L9-L9",
+        "materials/uspto-facsimile-1.ocr.txt#L10-L10",
+        "materials/uspto-facsimile-1.ocr.txt#L11-L11",
+        "materials/uspto-facsimile-2.ocr.txt#L10-L10",
+        "materials/uspto-facsimile-2.ocr.txt#L11-L11"
+      ],
+      "uncertainty": "publication and grant claim versions may differ; each claim is cited to its own source_locator"
+    },
+    {
+      "question_id": "Q2",
+      "key": "family_relation",
+      "question_zh": "它与同族其他成员什么关系（简单族/扩展族口径）",
+      "answer": "6 simple family(ies), 4 extended family(ies) from observed links only",
+      "basis_locators": [
+        "family_ledger.member_rule"
+      ],
+      "uncertainty": "exhaustiveness=observed_only; observed links are not exhaustive and equal claim scope is not assumed"
+    },
+    {
+      "question_id": "Q3",
+      "key": "in_force",
+      "question_zh": "现在是否有效（状态 + 生效日 + 来源 + 查询日期）",
+      "answer": "status values recorded: expired, granted, pending, unknown",
+      "basis_locators": [
+        "materials/patent-records.json#patents[0].legal_status",
+        "materials/patent-records.json#patents[1].legal_status",
+        "materials/patent-records.json#patents[2]",
+        "materials/patent-records.json#patents[3]",
+        "materials/patent-records.json#patents[4].legal_status",
+        "materials/patent-records.json#patents[5].legal_status",
+        "materials/patent-records.json#patents[6]"
+      ],
+      "recommended_registers": [
+        "CNIPA patent search and service platform",
+        "EPO Register (European Patent Register)",
+        "J-PlatPat",
+        "USPTO Patent Center / Patent Public Search",
+        "WIPO PATENTSCOPE + national-phase entry record",
+        "对应国家/地区专利局官方登记系统"
+      ],
+      "uncertainty": "official status must be checked at the registry; repost/aggregator pages are never a registry basis"
+    },
+    {
+      "question_id": "Q4",
+      "key": "who_else",
+      "question_zh": "同一技术主题还有谁在做（分类号/申请人/引证）",
+      "answer": "3 technical record(s); assignees: Example Energy Co., Sample Battery Corp.; classifications: C01G53/00, C23C16/455, H01M4/62",
+      "basis_locators": [
+        "materials/comparison-papers.json#papers[0]",
+        "materials/comparison-papers.json#papers[1]",
+        "materials/comparison-papers.json#papers[2]"
+      ],
+      "uncertainty": "bounded to the supplied finite corpus; this is not a global landscape"
+    },
+    {
+      "question_id": "Q5",
+      "key": "authorization",
+      "question_zh": "是否有权访问与展示（授权分级与降级）",
+      "answer": "authorization grades: green=11, red=1, yellow=1",
+      "basis_locators": [
+        "materials/queries.json#sources[0]",
+        "materials/queries.json#sources[1]",
+        "materials/queries.json#sources[2]",
+        "materials/queries.json#sources[3]",
+        "materials/queries.json#sources[4]",
+        "materials/patent-records.json",
+        "materials/comparison-papers.json",
+        "materials/queries.json",
+        "materials/topic-brief.md",
+        "materials/uspto-facsimile-1.ocr.txt",
+        "materials/uspto-facsimile-2.ocr.txt",
+        "materials/uspto-facsimile-3.ocr.txt",
+        "materials/WO-merged-ocr.txt"
+      ],
+      "uncertainty": "red/unclassified sources are not queried, aggregated or displayed; a licensed-account human performs the work"
+    }
+  ],
+  "corpus": {
+    "material_count": 8,
+    "materials_by_kind": {
+      "structured": 3,
+      "text": 5
+    },
+    "materials_by_extraction_quality": {
+      "ocr": 4,
+      "structured": 3,
+      "text": 1
+    },
+    "pdf_facsimiles": 0,
+    "ocr_materials": 4,
+    "patent_records": 7,
+    "technical_records": 3,
+    "claim_versions": 15,
+    "claim_version_kinds": [
+      "grant",
+      "publication",
+      "wo_ocr"
+    ],
+    "numbers_found_in_text": 10,
+    "ocr_boundaries": 4,
+    "merged_ocr_boundaries": 1,
+    "query_records": 12,
+    "number_queries": 3,
+    "topic_queries": 9,
+    "facet_coverage_ratio": 1.0
+  },
   "coverage": {
     "facets": [
       {
@@ -2096,8 +2868,10 @@
       "TL-06: 检索式记录为未执行（不得当作检索结果）",
       "PQ-07: 检索式记录为未执行（不得当作检索结果）",
       "TL-08: 检索式记录为未执行（不得当作检索结果）",
-      "PQ-09: 检索式记录为未执行（不得当作检索结果）",
-      "TL-10: 检索式记录为未执行（不得当作检索结果）"
+      "TQ1: 检索式记录为未执行（不得当作检索结果）",
+      "NQ1: 检索式记录为未执行（不得当作检索结果）",
+      "NQ2: 检索式记录为未执行（不得当作检索结果）",
+      "NQ3: 检索式记录为未执行（不得当作检索结果）"
     ],
     "manual_review": [
       {
@@ -2142,13 +2916,26 @@
     "unassigned_families": 0,
     "status_rows": 7,
     "status_unknown": 3,
-    "query_records": 10,
-    "authorization_rows": 9,
+    "query_records": 12,
+    "number_queries": 3,
+    "topic_queries": 9,
+    "authorization_rows": 13,
     "candidates": 10,
     "candidates_include": 7,
     "candidates_pending": 3,
     "candidates_exclude": 0,
     "reconciled": true,
+    "claim_versions": 15,
+    "claim_versions_with_locator": 15,
+    "claim_version_kinds": [
+      "grant",
+      "publication",
+      "wo_ocr"
+    ],
+    "text_materials": 5,
+    "text_numbers_found": 10,
+    "ocr_boundaries": 4,
+    "merged_ocr_boundaries": 1,
     "coverage_ratio": 1.0,
     "coverage_ok": true
   },

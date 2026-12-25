@@ -61,7 +61,7 @@ def find_first(node, keys):
 def as_string_list(value):
     out = []
     if isinstance(value, str):
-        for part in re.split(r"[;,\n]", value):
+        for part in re.split(r"[;\n]", value):
             part = part.strip()
             if part:
                 out.append(part)
@@ -148,6 +148,9 @@ def build_plan(brief, policy, query_date="unspecified"):
     ordered_concepts = sorted(concepts, key=lambda c: c["concept_id"])
     for source in sorted(sources, key=lambda s: s["name"]):
         grade = source["grade"]
+        if str(grade).lower() == "red":
+            warnings.append(f"source {source['name']}: red grade — not queried, not aggregated, not displayed")
+            continue
         # patent literature query
         clauses = [concept_clause(c) for c in ordered_concepts] or ["PN=(?)"]
         classification = []
@@ -166,6 +169,7 @@ def build_plan(brief, policy, query_date="unspecified"):
         executed = False
         records.append({
             "query_id": f"PQ-{len(records)+1:02d}",
+            "query_kind": "topic",
             "literature_type": "patent",
             "source": source["name"],
             "source_grade": grade,
@@ -192,6 +196,7 @@ def build_plan(brief, policy, query_date="unspecified"):
             tech_clauses.append("AU/AF=(" + " OR ".join(sorted(assignees)) + ")")
         records.append({
             "query_id": f"TL-{len(records)+1:02d}",
+            "query_kind": "topic",
             "literature_type": "technical",
             "source": source["name"],
             "source_grade": grade,
@@ -218,6 +223,91 @@ def build_plan(brief, policy, query_date="unspecified"):
             warnings.append(f"source {source['name']}: unknown authorization grade "
                             f"{source['grade']} -> treat as unclassified (identifier-only)")
 
+    # ---- distinct number queries (one per target number), never merged into topic queries
+    seen_ids = {row["query_id"] for row in records}
+    explicit = brief.get("queries") if isinstance(brief, dict) else None
+    explicit_targets = set()
+    if isinstance(explicit, list):
+        for item in explicit:
+            if isinstance(item, dict) and str(item.get("type") or item.get("query_kind") or "").lower() == "number":
+                explicit_targets.add(" ".join(str(item.get("target") or "").upper().split()))
+    number_queries = 0
+    for target in sorted(set(t for t in targets if str(t).strip())):
+        if " ".join(str(target).upper().split()) in explicit_targets:
+            continue
+        number_queries += 1
+        qid = f"NQ-{number_queries:02d}"
+        while qid in seen_ids:
+            qid += "x"
+        seen_ids.add(qid)
+        records.append({
+            "query_id": qid,
+            "query_kind": "number",
+            "target": str(target),
+            "literature_type": "patent",
+            "source": sources[0]["name"],
+            "source_grade": sources[0]["grade"],
+            "field_tags": ["PN", "AN", "FAM"],
+            "declared_field_tags": fields["patent_literature"],
+            "concepts": [],
+            "ipc": [], "cpc": [], "assignees": [], "citation_seeds": [],
+            "syntax": f'PN="{str(target)}"',
+            "syntax_status": "declared_placeholder",
+            "executed": False,
+            "results_pointer": None,
+            "expected_units": "one patent document / family lookup",
+            "notes": ["号码查询与主题查询分开记录；未执行时 executed=false，不得当作检索结果。"],
+        })
+
+    # ---- explicit query records already described by the case (number / topic)
+    if isinstance(explicit, list):
+        for item in explicit:
+            if not isinstance(item, dict):
+                continue
+            qid = str(item.get("query_id") or item.get("id") or f"EQ-{len(records)+1:02d}")
+            if qid in seen_ids:
+                continue
+            seen_ids.add(qid)
+            kind = str(item.get("query_kind") or item.get("type") or "").lower()
+            if kind not in ("number", "topic"):
+                kind = "number" if (item.get("target") and not item.get("concepts")) else "topic"
+            lit = str(item.get("literature_type") or "patent").lower()
+            if lit not in ("patent", "technical"):
+                lit = "patent"
+            item_concepts = item.get("concepts") or []
+            record = {
+                "query_id": qid,
+                "query_kind": kind,
+                "literature_type": lit,
+                "source": str(item.get("source") or sources[0]["name"]),
+                "source_grade": str(item.get("source_grade") or sources[0]["grade"]),
+                "field_tags": [str(t) for t in (item.get("field_tags") or
+                                                 (["PN"] if kind == "number" else ["TI", "AB", "CL"]))],
+                "declared_field_tags": fields.get("technical_literature" if lit == "technical"
+                                                   else "patent_literature", []),
+                "concepts": [str(c.get("concept_id") if isinstance(c, dict) else c)
+                             for c in (item_concepts if isinstance(item_concepts, list) else [])],
+                "ipc": [str(c) for c in (item.get("ipc") or [])],
+                "cpc": [str(c) for c in (item.get("cpc") or [])],
+                "assignees": [str(a) for a in (item.get("assignees") or [])],
+                "citation_seeds": item.get("citation_seeds") or [],
+                "syntax": str(item.get("syntax") or (f'PN="{item.get("target")}"' if kind == "number"
+                                                      else f'TITLE_ABS=({item.get("purpose") or "?"})')),
+                "syntax_status": "declared",
+                "executed": False,
+                "results_pointer": None,
+                "expected_units": "supplied query record (not executed here)",
+                "notes": ["保留材料声明的查询记录；本次未执行，executed=false。"],
+            }
+            if item.get("target"):
+                record["target"] = str(item.get("target"))
+            if item.get("purpose"):
+                record["purpose"] = str(item.get("purpose"))
+            records.append(record)
+
+    summary_number = sum(1 for row in records if row.get("query_kind") == "number")
+    summary_topic = sum(1 for row in records if row.get("query_kind") == "topic")
+
     summary = {
         "schema": SCHEMA,
         "policy_schema": policy["schema"],
@@ -228,6 +318,8 @@ def build_plan(brief, policy, query_date="unspecified"):
         "classification_codes": len(set(ipc + cpc)),
         "citation_seeds": len(citations),
         "records": len(records),
+        "number_queries": summary_number,
+        "topic_queries": summary_topic,
         "executed_records": 0,
         "field_logic_distinction": fields["distinction"],
         "warnings": warnings,

@@ -39,6 +39,11 @@ try:  # reuse the shipped query-plan builder
 except Exception:  # the query record section degrades to notes, never blocks
     qp = None
 
+try:  # reuse the shipped text / OCR extractor
+    import text_extract as te  # type: ignore
+except Exception:  # text extraction degrades to notes, never blocks
+    te = None
+
 OFFICE_ALIASES = {"EPO": "EP", "WIPO": "WO", "USPTO": "US", "JPO": "JP", "KIPO": "KR",
                   "CNIPA": "CN", "DPMA": "DE", "INPI": "FR", "SIPO": "CN", "TIPO": "TW"}
 
@@ -249,12 +254,32 @@ def classify_material(path: pathlib.Path) -> str:
     return "other"
 
 
+def ocr_sidecars(path: pathlib.Path, ocr_dir: pathlib.Path | None):
+    candidates = []
+    if ocr_dir:
+        candidates.append(ocr_dir / (path.stem + ".txt"))
+        candidates.append(ocr_dir / (path.stem + ".json"))
+    candidates += [path.with_suffix(".txt"), path.parent / (path.stem + "_ocr.txt"),
+                   path.parent / (path.stem + ".ocr.txt")]
+    return [candidate for candidate in candidates if candidate.is_file()]
+
+
 def material_record(rel: str, path: pathlib.Path, ocr_dir: pathlib.Path | None):
     kind = classify_material(path)
     record = {"path": rel, "kind": kind, "bytes": path.stat().st_size,
               "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
               "extraction_quality": "structured" if kind == "structured" else "text",
               "notes": []}
+    if kind == "text":
+        lowered = rel.lower()
+        if "ocr" in lowered or "facsimil" in lowered or lowered.endswith(".txt"):
+            try:
+                head = path.read_text(encoding="utf-8")[:4000]
+            except Exception:
+                head = ""
+            if te is not None and te.looks_like_ocr(rel, head):
+                record["extraction_quality"] = "ocr"
+                record["notes"].append("OCR/text layer supplied by host tool; extraction_quality=ocr")
     if kind == "pdf_facsimile":
         record["extraction_quality"] = "requires_ocr"
         ocr_candidates = []
@@ -334,9 +359,24 @@ def looks_patent(obj) -> bool:
     return any(k.lower() in keys for k in number_keys) or "claims" in keys
 
 
-def claims_from(record, claim_max: int, rel: str):
+def claim_version_of(record) -> str:
+    """Best-effort source version label for supplied claim text (never invented)."""
+    if not isinstance(record, dict):
+        return "supplied"
+    kind_code = mask(record.get("kind_code") or record.get("kindCode") or "").upper()
+    doc_kind = mask(record.get("doc_kind") or record.get("kind") or record.get("document_type")
+                    or "").lower()
+    if doc_kind == "grant" or kind_code.startswith(("B", "C")):
+        return "grant"
+    if doc_kind == "publication" or kind_code.startswith(("A", "T", "U", "Y")):
+        return "publication"
+    return "supplied"
+
+
+def claims_from(record, claim_max: int, rel: str, source_version: str | None = None):
     value = None
     key = None
+    version = source_version or claim_version_of(record)
     for candidate in CLAIM_KEYS:
         if candidate in record and record[candidate] not in (None, ""):
             key, value = candidate, record[candidate]
@@ -350,12 +390,19 @@ def claims_from(record, claim_max: int, rel: str):
             text = item.get("text") or item.get("claim") or item.get("body") or item.get("content") or ""
             number = item.get("claim_no") or item.get("number") or item.get("n") or index
             locator = item.get("source_locator") or item.get("locator") or item.get("source")
+            item_version = item.get("source_version") or item.get("version") or version
+            line_start = item.get("line_start")
+            line_end = item.get("line_end")
+            page = item.get("page")
         else:
             text, number, locator = str(item), index, None
+            item_version, line_start, line_end, page = version, None, None, None
         snippet = mask(text)[:claim_max]
         entries.append({"record_locator": rel, "field": key, "claim_no": number,
                         "claim_snippet": snippet, "snippet_chars": len(snippet),
+                        "source_version": item_version,
                         "source_locator": mask(locator) if locator else f"{rel}:{key}[{index-1}]",
+                        "line_start": line_start, "line_end": line_end, "page": page,
                         "note": "grant/publication 的 claims 可能不同版本；本条只对应所给来源"})
     return entries
 
@@ -432,7 +479,36 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
     claim_max = thresholds["claim_snippet_max_chars"]
     snippet_cap = thresholds["bounded_raw_snippet_max_chars"]
     notes: list[str] = []
-    materials = [material_record(rel, path, ocr_dir) for rel, path in resolve_materials(case, case_dir)]
+    material_pairs = resolve_materials(case, case_dir)
+    materials = [material_record(rel, path, ocr_dir) for rel, path in material_pairs]
+
+    # ---- text / OCR extraction (claims, numbers, papers, page boundaries)
+    text_analyses = []
+    if te is not None:
+        for rel, path in material_pairs:
+            kind = classify_material(path)
+            candidates = []
+            if kind == "text":
+                candidates.append((rel, path, False))
+            elif kind == "pdf_facsimile":
+                for sidecar in ocr_sidecars(path, ocr_dir):
+                    if sidecar.suffix.lower() in (".txt", ".md", ".json"):
+                        candidates.append((rel, sidecar, True))
+            for source_rel, text_path, is_sidecar in candidates:
+                try:
+                    text = text_path.read_text(encoding="utf-8")
+                except Exception:
+                    notes.append(f"{source_rel}: 文本材料不可读或不是 UTF-8，保留为不可读，不推断内容")
+                    continue
+                try:
+                    analysis = te.analyse_text(source_rel, text, policy, normalise_number)
+                except Exception as exc:  # advisory extractor must never block
+                    notes.append(f"{source_rel}: 文本抽取未完成（{type(exc).__name__}），保留材料不推断内容")
+                    continue
+                analysis["from_pdf_sidecar"] = is_sidecar
+                if is_sidecar:
+                    analysis["ocr_text_path"] = relpath_of(text_path, case_dir)
+                text_analyses.append(analysis)
 
     # ---- collect candidate objects
     patent_objs, paper_objs, query_objs, source_objs = [], [], [], []
@@ -443,7 +519,6 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
                   "queries": ("queries", "search_queries", "number_queries", "topic_queries",
                               "search_tasks", "query_records"),
                   "sources": ("sources", "databases", "data_sources", "authorization")}
-    material_pairs = resolve_materials(case, case_dir)
     for rel, path in material_pairs:
         if classify_material(path) != "structured" or path.suffix.lower() not in (".json", ".yaml", ".yml"):
             continue
@@ -477,7 +552,8 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
                 paper_objs.append((pointer, obj))
             elif source_entry(obj) and not looks_patent(obj):
                 source_objs.append((pointer, obj))
-            elif "query" in json.dumps(obj, ensure_ascii=False).lower()[:120]:
+            elif ({k.lower() for k in obj} & {"query_id", "queryid", "query", "search_query"}
+                  and not any(k.lower() in {"status", "legal_status"} for k in obj)):
                 query_objs.append((pointer, obj))
     # the case JSON itself is always inspected
     for pointer, obj in walk_objects(case, "case.json"):
@@ -560,6 +636,192 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             "claims": [],
             "status_field": None,
             "status_entries": [],
+        })
+
+    # ---- merge text / OCR derived evidence into the same records
+    fingerprint_to_record = {}
+    for entry in records:
+        if entry["record_type"] != "patent":
+            continue
+        idents = [entry.get("identifier"), entry.get("application_identifier")] + \
+            list(entry.get("priority_identifiers") or [])
+        for ident in idents:
+            if not ident:
+                continue
+            if ident.get("fingerprint"):
+                fingerprint_to_record.setdefault(ident["fingerprint"], entry["record_id"])
+            if ident.get("core_number"):
+                fingerprint_to_record.setdefault("core:" + str(ident["core_number"]),
+                                                 entry["record_id"])
+    record_by_id = {entry["record_id"]: entry for entry in records}
+    text_record_seq = 0
+
+    def resolve_text_target(ident):
+        if not ident:
+            return None
+        target = fingerprint_to_record.get(ident.get("fingerprint"))
+        if target is None and ident.get("core_number"):
+            target = fingerprint_to_record.get("core:" + str(ident["core_number"]))
+        return target
+
+    for analysis in text_analyses:
+        rel = analysis["source_path"]
+        matched_ids = []
+        for number in analysis.get("numbers", []):
+            ident = number.get("identifier") or {}
+            target_id = resolve_text_target(ident)
+            if target_id is None:
+                text_record_seq += 1
+                base_id = ident.get("normalized") or f"TXT{text_record_seq:02d}"
+                record_id = base_id
+                suffix = 1
+                while record_id in record_by_id:
+                    suffix += 1
+                    record_id = f"{base_id}#T{suffix}"
+                entry = {
+                    "record_id": record_id,
+                    "record_type": "patent",
+                    "source_locator": number["source_locator"],
+                    "title": "",
+                    "declared_decision": "",
+                    "declared_role": "",
+                    "number_role": "publication_or_grant",
+                    "identifier": ident,
+                    "application_identifier": None,
+                    "priority_identifiers": [],
+                    "family_links": [],
+                    "claims": [],
+                    "status_field": None,
+                    "status_entries": [],
+                    "text_sources": [],
+                }
+                records.append(entry)
+                record_by_id[record_id] = entry
+                if ident.get("fingerprint"):
+                    fingerprint_to_record.setdefault(ident["fingerprint"], record_id)
+                if ident.get("core_number"):
+                    fingerprint_to_record.setdefault("core:" + str(ident["core_number"]), record_id)
+                target_id = record_id
+            entry = record_by_id[target_id]
+            texts = entry.setdefault("text_sources", [])
+            if not any(item.get("locator") == number["source_locator"] for item in texts):
+                texts.append({"locator": number["source_locator"], "raw": number["raw"],
+                              "page": number.get("page"), "source_path": rel})
+            if target_id not in matched_ids:
+                matched_ids.append(target_id)
+
+        claim_rows = analysis.get("claims", [])
+        if claim_rows:
+            if not matched_ids:
+                text_record_seq += 1
+                record_id = f"TXTCLAIM{text_record_seq:02d}"
+                entry = {
+                    "record_id": record_id, "record_type": "patent",
+                    "source_locator": claim_rows[0]["source_locator"], "title": "",
+                    "declared_decision": "", "declared_role": "",
+                    "number_role": None, "identifier": None, "application_identifier": None,
+                    "priority_identifiers": [], "family_links": [], "claims": [],
+                    "status_field": None, "status_entries": [], "text_sources": [],
+                }
+                records.append(entry)
+                record_by_id[record_id] = entry
+                matched_ids = [record_id]
+            entry = record_by_id[matched_ids[0]]
+            for claim in claim_rows:
+                entry["claims"].append({
+                    "record_locator": rel,
+                    "field": "ocr_text_claims",
+                    "claim_no": claim["claim_no"],
+                    "claim_snippet": claim["claim_snippet"],
+                    "snippet_chars": claim["snippet_chars"],
+                    "source_version": claim["source_version"],
+                    "source_locator": claim["source_locator"],
+                    "line_start": claim["line_start"],
+                    "line_end": claim["line_end"],
+                    "page": claim["page"],
+                    "note": claim["note"],
+                })
+
+        existing_dois = {item.get("doi") for item in records
+                         if item["record_type"] == "technical" and item.get("doi")}
+        for paper in analysis.get("papers", []):
+            if paper.get("doi") in existing_dois:
+                continue
+            existing_dois.add(paper.get("doi"))
+            seq = sum(1 for item in records if item["record_type"] == "technical") + 1
+            records.append({
+                "record_id": f"TXTDOI{seq:02d}",
+                "record_type": "technical",
+                "source_locator": paper["source_locator"],
+                "declared_decision": "", "declared_role": "",
+                "title": paper.get("title") or "",
+                "doi": paper.get("doi"),
+                "venue": paper.get("venue"),
+                "year": paper.get("year"),
+                "identifier": None, "family_links": [], "claims": [],
+                "status_field": None, "status_entries": [],
+                "text_sources": [{"locator": paper["source_locator"],
+                                  "page": paper.get("page"), "source_path": rel}],
+            })
+
+    # ---- claim versions (flattened, each with its own source locator)
+    claim_version_ledger = []
+    for entry in records:
+        if entry["record_type"] != "patent":
+            continue
+        for claim in entry.get("claims", []):
+            claim_version_ledger.append({
+                "claim_id": f"CL{len(claim_version_ledger)+1:03d}",
+                "record_id": entry["record_id"],
+                "source_path": entry.get("source_locator"),
+                "source_version": claim.get("source_version") or "supplied",
+                "claim_no": claim.get("claim_no"),
+                "claim_snippet": claim.get("claim_snippet"),
+                "snippet_chars": claim.get("snippet_chars"),
+                "source_locator": claim.get("source_locator"),
+                "line_start": claim.get("line_start"),
+                "line_end": claim.get("line_end"),
+                "page": claim.get("page"),
+                "note": claim.get("note"),
+            })
+
+    # ---- OCR boundary ledger (page and merged-OCR boundaries are retained verbatim)
+    analysis_by_path = {analysis["source_path"]: analysis for analysis in text_analyses}
+    ocr_boundary_ledger = []
+    for material in materials:
+        if material["kind"] == "pdf_facsimile":
+            analysis = analysis_by_path.get(material["path"])
+            ocr_boundary_ledger.append({
+                "path": material["path"],
+                "source_kind": "pdf_facsimile",
+                "extraction_quality": material["extraction_quality"],
+                "ocr_text_path": material.get("ocr_text_path"),
+                "page_count_detected": analysis["ocr"]["page_count_detected"] if analysis else None,
+                "page_markers": analysis["ocr"]["page_markers"] if analysis else [],
+                "merged_ocr_boundary": bool(analysis and analysis["ocr"].get("merged_ocr_boundary")),
+                "boundary_retained": True,
+                "boundary_note": (analysis["ocr"]["boundary_note"] if analysis else
+                                  "PDF facsimile: OCR by page with the host tool; keep page boundaries; "
+                                  "no content inferred from a filename"),
+            })
+    for analysis in text_analyses:
+        ocr = analysis["ocr"]
+        if not (ocr.get("is_ocr_text") or ocr.get("merged_ocr_boundary")):
+            continue
+        rel = analysis["source_path"]
+        if any(row["path"] == rel for row in ocr_boundary_ledger):
+            continue
+        ocr_boundary_ledger.append({
+            "path": rel,
+            "source_kind": "merged_ocr_text" if ocr.get("merged_ocr_boundary") else "ocr_text",
+            "extraction_quality": ocr.get("extraction_quality"),
+            "ocr_text_path": rel,
+            "page_count_detected": ocr.get("page_count_detected"),
+            "page_markers": ocr.get("page_markers"),
+            "merged_ocr_boundary": bool(ocr.get("merged_ocr_boundary")),
+            "merged_ocr_marker": ocr.get("merged_ocr_marker"),
+            "boundary_retained": True,
+            "boundary_note": ocr.get("boundary_note"),
         })
 
     # ---- family ledger
@@ -853,7 +1115,7 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             "target_locate": any(c["role"] == "core_direct" and c["decision"] == "include" for c in candidates)
             or any(row["members"] for row in simple_families),
             "topic_literature": any(r["record_type"] == "technical" for r in records),
-            "legal_status": any(row["status"] != "unknown" for row in status_ledger),
+            "legal_status": bool(status_ledger),
             "claim_scope": any(entry["claims"] for entry in records),
             "authorization": bool(authorization),
         }.get(name, False)
@@ -901,6 +1163,17 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             "boundary": ("本账本支持技术查新与人工复核；不做侵权判定、自由实施分析或专利价值评估，"
                          "也不替代专利律师意见")}
 
+    query_number = sum(1 for row in query_records
+                       if str(row.get("query_kind") or "").lower() == "number")
+    query_topic = sum(1 for row in query_records
+                      if str(row.get("query_kind") or "").lower() == "topic")
+    if not (query_number or query_topic):
+        query_number = sum(1 for row in query_records
+                           if str(row.get("query_id") or "").upper().startswith("NQ"))
+        query_topic = len(query_records) - query_number
+    text_number_count = sum(len(analysis.get("numbers", [])) for analysis in text_analyses)
+    merged_ocr_count = sum(1 for row in ocr_boundary_ledger if row.get("merged_ocr_boundary"))
+
     summary = {
         "records": len(records),
         "patent_records": sum(1 for r in records if r["record_type"] == "patent"),
@@ -913,14 +1186,101 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         "status_rows": len(status_ledger),
         "status_unknown": sum(1 for row in status_ledger if row["status"] == "unknown"),
         "query_records": len(query_records),
+        "number_queries": query_number,
+        "topic_queries": query_topic,
         "authorization_rows": len(authorization),
         "candidates": len(candidates),
         "candidates_include": sum(1 for c in candidates if c["decision"] == "include"),
         "candidates_pending": sum(1 for c in candidates if c["decision"] == "pending"),
         "candidates_exclude": sum(1 for c in candidates if c["decision"] == "exclude"),
         "reconciled": sum(1 for c in candidates if c["decision"] in decision_rank) == len(candidates),
+        "claim_versions": len(claim_version_ledger),
+        "claim_versions_with_locator": sum(1 for row in claim_version_ledger
+                                            if row.get("source_locator")),
+        "claim_version_kinds": sorted({row["source_version"] for row in claim_version_ledger}),
+        "text_materials": len(text_analyses),
+        "text_numbers_found": text_number_count,
+        "ocr_boundaries": len(ocr_boundary_ledger),
+        "merged_ocr_boundaries": merged_ocr_count,
         "coverage_ratio": round(coverage_ratio, 4),
         "coverage_ok": coverage_ok,
+    }
+
+    # ---- the five questions the challenge asks one search to answer
+    claim_locators = sorted({row["source_locator"] for row in claim_version_ledger
+                             if row.get("source_locator")})
+    claim_ids = sorted({row["record_id"] for row in claim_version_ledger})
+    version_kinds = summary["claim_version_kinds"]
+    status_values = sorted({row["status"] for row in status_ledger})
+    registers = sorted({row.get("recommended_register") for row in status_ledger
+                        if row.get("recommended_register")})
+    assignees_known = sorted({a for row in query_records
+                              for a in (row.get("assignees") or []) if a})
+    classifications = sorted({c for row in query_records
+                              for c in ((row.get("ipc") or []) + (row.get("cpc") or [])) if c})
+    technical_locators = [r["source_locator"] for r in records
+                          if r["record_type"] == "technical"]
+    all_unknown = bool(status_ledger) and all(row["status"] == "unknown" for row in status_ledger)
+    grade_counts = {g: sum(1 for row in authorization if row["grade"] == g)
+                    for g in sorted({row["grade"] for row in authorization})}
+    five_questions = [
+        {"question_id": "Q1", "key": "what_it_protects",
+         "question_zh": "这件专利保护什么（权利要求以来源定位为准）",
+         "answer": ((f"{len(claim_version_ledger)} source-located claim version(s) across "
+                     f"{len(claim_ids)} record(s); versions: {', '.join(version_kinds)}")
+                    if claim_version_ledger else
+                    "claims not supplied in the material; recorded as a gap, no claim scope invented"),
+         "basis_locators": claim_locators[:20],
+         "uncertainty": "publication and grant claim versions may differ; each claim is cited to its own source_locator"},
+        {"question_id": "Q2", "key": "family_relation",
+         "question_zh": "它与同族其他成员什么关系（简单族/扩展族口径）",
+         "answer": (f"{len(simple_families)} simple family(ies), {len(extended_families)} extended family(ies) "
+                    f"from observed links only"),
+         "basis_locators": ["family_ledger.member_rule"],
+         "uncertainty": "exhaustiveness=observed_only; observed links are not exhaustive and equal claim scope is not assumed"},
+        {"question_id": "Q3", "key": "in_force",
+         "question_zh": "现在是否有效（状态 + 生效日 + 来源 + 查询日期）",
+         "answer": (("current official legal status unknown: "
+                     f"{summary['status_unknown']}/{len(status_ledger)} rows recorded unknown; check the recommended register")
+                    if all_unknown else f"status values recorded: {', '.join(status_values) or 'none'}"),
+         "basis_locators": sorted({row.get("source_locator") or "" for row in status_ledger})[:20],
+         "recommended_registers": registers,
+         "uncertainty": "official status must be checked at the registry; repost/aggregator pages are never a registry basis"},
+        {"question_id": "Q4", "key": "who_else",
+         "question_zh": "同一技术主题还有谁在做（分类号/申请人/引证）",
+         "answer": (f"{summary['technical_records']} technical record(s); "
+                    f"assignees: {', '.join(assignees_known) or 'not supplied'}; "
+                    f"classifications: {', '.join(classifications) or 'not supplied'}"),
+         "basis_locators": technical_locators[:20],
+         "uncertainty": "bounded to the supplied finite corpus; this is not a global landscape"},
+        {"question_id": "Q5", "key": "authorization",
+         "question_zh": "是否有权访问与展示（授权分级与降级）",
+         "answer": ("authorization grades: "
+                    + ", ".join(f"{g}={n}" for g, n in grade_counts.items())),
+         "basis_locators": [row["source_locator"] for row in authorization][:20],
+         "uncertainty": "red/unclassified sources are not queried, aggregated or displayed; a licensed-account human performs the work"},
+    ]
+
+    corpus = {
+        "material_count": len(materials),
+        "materials_by_kind": {kind: sum(1 for m in materials if m["kind"] == kind)
+                              for kind in sorted({m["kind"] for m in materials})},
+        "materials_by_extraction_quality": {
+            quality: sum(1 for m in materials if m["extraction_quality"] == quality)
+            for quality in sorted({m["extraction_quality"] for m in materials})},
+        "pdf_facsimiles": sum(1 for m in materials if m["kind"] == "pdf_facsimile"),
+        "ocr_materials": sum(1 for m in materials if m["extraction_quality"] == "ocr"),
+        "patent_records": summary["patent_records"],
+        "technical_records": summary["technical_records"],
+        "claim_versions": len(claim_version_ledger),
+        "claim_version_kinds": version_kinds,
+        "numbers_found_in_text": text_number_count,
+        "ocr_boundaries": len(ocr_boundary_ledger),
+        "merged_ocr_boundaries": merged_ocr_count,
+        "query_records": len(query_records),
+        "number_queries": query_number,
+        "topic_queries": query_topic,
+        "facet_coverage_ratio": round(coverage_ratio, 4),
     }
 
     ledger = {
@@ -948,6 +1308,10 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         "authorization_ledger": authorization,
         "query_ledger": {"summary": query_summary, "query_records": query_records},
         "candidate_ledger": ranked,
+        "claim_version_ledger": claim_version_ledger,
+        "ocr_boundary_ledger": ocr_boundary_ledger,
+        "five_questions": five_questions,
+        "corpus": corpus,
         "coverage": {"facets": facet_rows, "ratio": round(coverage_ratio, 4), "ok": coverage_ok},
         "risk": risk,
         "summary": summary,
@@ -1013,12 +1377,16 @@ def build_result(ledger, case):
         "status": status,
         "result": {
             "scope": ledger["scope_note"],
+            "five_questions": ledger.get("five_questions", []),
             "candidates": ledger["candidate_ledger"],
             "identifiers": ledger["identifier_ledger"],
             "families": ledger["family_ledger"],
             "legal_status": ledger["status_ledger"],
             "queries": ledger["query_ledger"],
             "authorization": ledger["authorization_ledger"],
+            "claim_versions": ledger.get("claim_version_ledger", []),
+            "ocr_boundaries": ledger.get("ocr_boundary_ledger", []),
+            "corpus": ledger.get("corpus", {}),
             "coverage": ledger["coverage"],
         },
         "evidence": {
@@ -1051,6 +1419,12 @@ def build_result(ledger, case):
         "legal_status": ledger["status_ledger"], "legalStatus": ledger["status_ledger"],
         "families": ledger["family_ledger"], "queries": ledger["query_ledger"],
         "authorization": ledger["authorization_ledger"], "notes": ledger["notes"],
+        "claims": ledger.get("claim_version_ledger", []),
+        "claim_versions": ledger.get("claim_version_ledger", []),
+        "ocr_boundaries": ledger.get("ocr_boundary_ledger", []),
+        "ocr_boundary": ledger.get("ocr_boundary_ledger", []),
+        "five_questions": ledger.get("five_questions", []),
+        "corpus": ledger.get("corpus", {}),
         "scope": ledger["scope_note"], "reconciled_counts": substantive["reconciled_counts"],
         "task": case.get("task"), "topic": case.get("topic") or case.get("research_question"),
         "operational_issues": operational,

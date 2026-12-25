@@ -9,7 +9,7 @@
 
 > 边界：不写专利申请文件、不做侵权判定或 FTO 结论、不做专利价值评估，不替代专利律师或法律意见。
 
-## 1. 安装与自检（先跑这个，< 1 秒）
+## 1. 安装与自检（先跑这个，< 2 秒）
 
 把本目录整体放到宿主期望的位置（评测环境为 `/skills/weekly-skill`），然后：
 
@@ -20,7 +20,7 @@ python3 /skills/weekly-skill/scripts/precheck.py
 预期输出形如：
 
 ```text
-PASS  (312.0 ms / 1000 ms budget, 55/55 checks)
+PASS  (< 2000 ms budget, 67/67 checks)
   ok   SKILL.md frontmatter
   ok   present: patent-search-policy.json
   ...
@@ -33,16 +33,17 @@ PASS  (312.0 ms / 1000 ms budget, 55/55 checks)
 
 | 路径 | 作用 | 版本/来源 |
 |---|---|---|
-| `SKILL.md` | 入口：用途与条件、运行契约、六步流程、公开阈值表、输出契约、失败处理、自查 | 本作品 v1.0.0 |
-| `resources/patent-search-policy.json` | **唯一常量源**：office/kind code/号码规则/同族规则/状态与来源分级/授权分级/决策与角色/必覆盖 facet/检索字段逻辑/阈值/规则 R01–R10 | 本作品 v1.0.0，schema `patent-literature-search-policy/v1` |
-| `resources/search-protocol.md` | 判定协议：规则、licence 矩阵、检索式逻辑、**公开阈值表 §6**、台账/报告字段、EX01 走查、常见误判、自查清单 | 本作品 v1.0.0 |
-| `scripts/patent_ledger.py` | 建账本 + 产出契约形态 result.json（建议层，退出码恒 0） | 本作品 v1.0.0，Python 3 标准库 |
-| `scripts/query_plan.py` | 生成可解释的专利/**技术文献**检索式记录（建议层，退出码恒 0） | 本作品 v1.0.0，Python 3 标准库 |
-| `scripts/result_check.py` | 结果回读（建议层，退出码恒 0；`verdict` 只有 `clean`/`review`） | 本作品 v1.0.0，Python 3 标准库 |
-| `scripts/precheck.py` | 安装自检 < 1 s（缺文件/阈值不一致/探针回归时给出诊断） | 本作品 v1.0.0，Python 3 标准库 |
+| `SKILL.md` | 入口：用途与条件、运行契约、六步流程、公开阈值表、输出契约、失败处理、自查 | 本作品 v1.1.0 |
+| `resources/patent-search-policy.json` | **唯一常量源**：office/kind code/号码规则/同族规则/状态与来源分级/授权分级/决策与角色/必覆盖 facet/检索字段逻辑/阈值/规则 R01–R10 | 本作品 v1.1.0，schema `patent-literature-search-policy/v1` |
+| `resources/search-protocol.md` | 判定协议：规则、licence 矩阵、检索式逻辑、**公开阈值表 §6**、台账/报告字段、EX01 走查、常见误判、自查清单 | 本作品 v1.1.0 |
+| `scripts/patent_ledger.py` | 建账本 + 产出契约形态 result.json（建议层，退出码恒 0） | 本作品 v1.1.0，Python 3 标准库 |
+| `scripts/text_extract.py` | 文本/OCR 抽取：号码、带行定位的权利要求版本、DOI 技术文献、页/合并 OCR 边界（建议层，退出码恒 0） | 本作品 v1.1.0，Python 3 标准库 |
+| `scripts/query_plan.py` | 生成可解释的专利/**技术文献**检索式记录（建议层，退出码恒 0） | 本作品 v1.1.0，Python 3 标准库 |
+| `scripts/result_check.py` | 结果回读（建议层，退出码恒 0；`verdict` 只有 `clean`/`review`） | 本作品 v1.1.0，Python 3 标准库 |
+| `scripts/precheck.py` | 安装自检 < 2 s（缺文件/阈值不一致/探针回归时给出诊断） | 本作品 v1.1.0，Python 3 标准库 |
 | `examples/example-case/EX01/` | 作者自编合成案例：材料 + golden 台账 + 两臂 illustrative **示意输出**（每份输出文件都带 `illustrative_notice` 并标明为示例） | 作者自编，2026-12-19 |
-| `SUBMISSION.md` | 本题要求的提交说明（好任务 / 好作品 / 好效果） | 本作品 v1.0.0 |
-| `VALIDATION.md` | 实际跑过的检查与结果（命令、数值、未验证项） | 本作品 v1.0.0 |
+| `SUBMISSION.md` | 本题要求的提交说明（好任务 / 好作品 / 好效果） | 本作品 v1.1.0 |
+| `VALIDATION.md` | 实际跑过的检查与结果（命令、数值、未验证项） | 本作品 v1.1.0 |
 | `GITHUB_URL.txt` | 公开作品链接（首行链接；第二行为本次提交目录内的相对文件路径） | 由发布流程写入 |
 | `MANIFEST.txt` | 每个文件的 SHA-256 与字节数 | 由 `tests/regen_manifest.py` 重生成 |
 
@@ -72,13 +73,20 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 
 - 图像传真（PDF 无文本层）：用宿主 OCR 工具按页抽取，输出 `stem.txt`（或 `--ocr-dir <dir>`），
   并把抽取质量记为 `ocr`；合并 OCR 的文档保留页边界标记，不静默修补。
+- 文本 / OCR 材料会自动进入 `text_extract.py` 的抽取：抓出号码、`What is Claimed Is:` 等权利要求块
+  （带 `file#Lstart-Lend` 行范围定位）、DOI 文献行、页标记与合并 OCR 标记；也可单独跑：
+  `python3 /skills/weekly-skill/scripts/text_extract.py --case /input/case.json --out /app/work/text-extract.json`。
 - `--out-dir` 可以一次写 `ledger.json`；`--result` 单独产出契约形态结果。
 - `query_plan.py` 需要 JSON 主题简报（`concepts`/`assignees`/`citation_seeds`/`sources`）；
   非 JSON 简报会退化为“无法结构化解析”的 notes，不报错。
 
 ## 4. 脚本输出怎么读
 
-`ledger.json`：`identifier_ledger` 每条号码一个条目（`format=canonical|suspect|unparsable` 与 `issues`）；
+`ledger.json`：`claim_version_ledger` 每条权利要求一个条目（`source_version` = grant/publication/wo_ocr/supplied，
+`source_locator`、`line_start`/`line_end`/`page`）；`ocr_boundary_ledger` 每份 OCR/传真材料一条
+（`page_markers`、`merged_ocr_boundary`、`boundary_retained`、`boundary_note`）；`five_questions` 给出题面
+五问的答案与依据定位；`corpus` 汇总材料/记录/权利要求版本/号码与主题查询/合并 OCR 边界计数。
+`identifier_ledger` 每条号码一个条目（`format=canonical|suspect|unparsable` 与 `issues`）；
 `family_ledger` 先给 `member_rule`（simple/extended/exhaustiveness/note），再给 `simple_families` 与
 `extended_families`；`status_ledger` 每条带 `source_class`、`registry_basis`、
 `registry_check_required`、`query_date`、`evidence_strength`；`authorization_ledger` 给分级与降级；
@@ -107,6 +115,10 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 - 不联网、不做全球查全、不声称最新覆盖；`exhaustiveness` 一律 `observed_only`。
 - 材料 schema 可能变化：抽取器先找命名容器（`patents`/`records`/`papers`/`queries`/`sources`），
   再按对象形状分类；**匹配不上的一律写进 `notes`，绝不静默丢弃**。
+- 文本/OCR 抽取是启发式：权利要求块以公开起始标记（`What is Claimed Is:` / `We claim:` / `权利要求`）
+  定位，逐条上限 `max_claims_per_document`、号码上限 `max_text_numbers_per_material`、文献上限
+  `max_text_papers_per_material`（均在 `patent-search-policy.json` 与协议 §6 公开）；OCR 文本按原样保留
+  页边界与合并边界，不做静默重排。
 - 官方承认法律状态存在滞后；本 Skill 只记录来源与查询日期并给出核对动作，不替官方下结论。
 - 不接受把“检索记录”当“检索结果”交付：未执行的检索式一律 `executed=false`。
 

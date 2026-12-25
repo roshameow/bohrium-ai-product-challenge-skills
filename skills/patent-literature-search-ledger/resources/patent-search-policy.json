@@ -1,6 +1,6 @@
 {
   "schema": "patent-literature-search-policy/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "note_zh": "本文件是 patent-literature-search-ledger Skill 的唯一常量源。所有阈值、状态、分级与规则都在此定义，并由 resources/search-protocol.md 与 SKILL.md 逐值公开；交付脚本只按名从此文件读取，不内嵌隐藏阈值。",
   "offices": {
     "US": {
@@ -556,12 +556,15 @@
     "DEFAULT": "对应国家/地区专利局官方登记系统"
   },
   "thresholds": {
-    "precheck_time_budget_ms": 1000,
+    "precheck_time_budget_ms": 2000,
     "min_query_synonyms": 1,
     "max_keywords_per_concept": 8,
     "citation_depth_default": 1,
     "bounded_raw_snippet_max_chars": 400,
     "claim_snippet_max_chars": 300,
+    "max_claims_per_document": 60,
+    "max_text_numbers_per_material": 200,
+    "max_text_papers_per_material": 80,
     "required_facet_coverage_min": 1.0,
     "staleness_warn_days": 90,
     "resource_guard_input_multiple": 3,

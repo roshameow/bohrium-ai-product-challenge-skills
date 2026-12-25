@@ -5,28 +5,29 @@
 案例成绩或官方分数。
 
 复跑环境：macOS，Python 3.12，纯标准库，无网络依赖。命令均在
-`work/bohr-product-2026-12/challenge-ad3e9357/` 下执行，包目录为 `outputs/`。
+`work/bohr-product-2026-12/challenge-ad3e9357-attempt2/` 下执行，包目录为 `outputs/`。
 
-## 1. 安装自检（< 1 s，包内）
+## 1. 安装自检（< 2 s，包内）
 
 ```text
 $ python3 outputs/scripts/precheck.py
-PASS  (326.1 ms / 1000 ms budget, 60/60 checks)
+PASS  (754.1 ms / 2000 ms budget, 67/67 checks)
 ```
 
-60 项：frontmatter、资源/脚本/必需文档齐备、`patent-search-policy.json` 的 schema、
-**20 个公开阈值逐值与 policy 一致**、状态数 8 / 分级数 4 / 链接类型 6 / 必覆盖 facet 5、
+67 项：frontmatter、资源/脚本/必需文档齐备、`patent-search-policy.json` 的 schema、
+**23 个公开阈值逐值与 policy 一致**、状态数 8 / 分级数 4 / 链接类型 6 / 必覆盖 facet 5、
+文本/OCR 抽取（带行定位的 claim 版本、页/合并 OCR 边界保留、五问必答、result 携带新字段）、
 shipped 示例 EX01 的台账探针与契约形态结果、回读往返（**Skill 臂应为 `clean`**；naive 臂必须报出
 `status_without_query_date`、`status_repost_as_registry`、`queries_missing_section`、
 `family_without_member_rule`、`authorization_missing_section`）、`query_plan` 的
 **专利/技术文献二分**与 `executed=false`、空稿/垃圾稿/JSON 稿探针（**都退出码 0，证明不拒答**）、
-以及交付脚本中**不存在拒答开关**。预算 `precheck_time_budget_ms = 1000`，实测 0.33 s（多次复跑 0.33–0.38 s）。
+以及交付脚本中**不存在拒答开关**。预算 `precheck_time_budget_ms = 2000`，实测 0.65–0.94 s（多次复跑）。
 
 ## 2. 包自检（包内）
 
 ```text
 $ python3 tests/selftest.py
-51/51 checks passed
+64/64 checks passed
 ```
 
 覆盖：包卫生（≤50 文件、≤2 MB、单文件 ≤500 KB、无符号链接、无 `__pycache__`、
@@ -36,27 +37,30 @@ SKILL.md frontmatter、必需文档、`SUBMISSION.md` 三节、SKILL.md/README �
 两臂行为（Skill 臂 `clean` 且在 0–40 内；naive 臂 `review` 且必须报出 5 类缺陷、分数低于 Skill 臂）、
 `query_plan` 的二分与 `executed=false`、空稿/垃圾稿/JSON 稿不拒答、
 **交付脚本无拒答开关**、以及台账在 `PYTHONHASHSEED` 0/7/424242 三档下逐字节一致。
+新增覆盖：从 OCR/文本材料抽出的 claim 版本带行范围定位（`#L`）、grant/publication/wo_ocr 版本分开、
+合并 OCR 边界被检出且 `boundary_retained=true`、页标记存在、五问逐条作答带依据定位、
+`corpus` 计数一致；另有 stripped-result 探针证明缺失 claim 定位 / OCR 边界 / 五问会被回读标出。
 
 ## 3. 规则一致性（包内 ⇄ 公开文本 ⇄ 行为）
 
 ```text
 $ python3 tests/equivalence_policy.py
-PASS  (20 thresholds compared, seeds ['0', '7', '424242'])
+PASS  (23 thresholds compared, seeds ['0', '7', '424242'])
 ```
 
-- `patent-search-policy.json` 的 20 个阈值与 `resources/search-protocol.md` §6 公开阈值表、
+- `patent-search-policy.json` 的 23 个阈值与 `resources/search-protocol.md` §6 公开阈值表、
   `SKILL.md` 的公开常量表逐值相等；8 个法律状态、4 个授权分级、6 个同族链接类型在协议中逐条可查。
 - 每个阈值键都被至少一个交付脚本**按名读取**（不存在绕过策略文件的隐藏常量）；
   源码中不出现 `== 1000`、`>= 512`、`== 0.4` 一类阈值字面量比较。
 - 确定性：`PYTHONHASHSEED` 0/7/424242 三档下，台账、检索式记录与回读报告逐字节一致。
 
-## 4. 交付要求对齐（40 行声明量测）
+## 4. 交付要求对齐（44 行声明量测）
 
 ```text
 $ python3 tests/gap_probe.py --package <base> --out evidence/gap-base.json
-gap-probe federated-evidence-ledger: 8/40 rows closed, missing=[32 行]
+gap-probe federated-evidence-ledger: 8/44 rows closed
 $ python3 tests/gap_probe.py --package outputs --attempt-root . --out evidence/gap-candidate.json
-gap-probe outputs: 40/40 rows closed, missing=[]
+gap-probe outputs: 44/44 rows closed, missing=[]
 ```
 
 逐行表见 `evidence/GAP_TABLE.md`。量测只读包内文件与计数（不运行隐藏案例）：base 臂是工作区已发布的
@@ -95,14 +99,13 @@ $ python3 tests/ab_harness.py
 
 ```text
 $ python3 tests/resource_guard.py
-PASS  input x3.02 (33216 chars, 18 records)
-  total 0.08s, max single 0.03s, peak child RSS 21.4 MiB
+PASS  input x3.02 (34269 chars, 30 records)
+  total 0.22s, max single 0.09s, peak child RSS 20.6 MiB
 ```
 
-（多次复跑区间：总 0.081–0.085 s、单次 0.034–0.037 s、峰值稳定 21.4 MiB；当次值以
-`evidence/resource-guard.json` 为准。）
+（当次值以 `evidence/resource-guard.json` 为准：总 0.222 s、单次最大 0.085 s、峰值 20.6 MiB（复跑区间 0.22–0.23 s / 20.6–21.1 MiB）。）
 
-输入为约示例 **3.02 倍**的合成案例（EX09，作者自编：重复示例材料 × 3 并把专利记录按倍数扩到 18 条）。
+输入为约示例 **3.02 倍**的合成案例（EX09，作者自编：重复示例材料 × 3，扩到 30 条台账记录）。
 上限：总 60 s、单次 10 s、子进程峰值 RSS 512 MiB（均取自公开阈值表）。明细见
 `evidence/resource-guard.json`。
 
@@ -110,14 +113,14 @@ PASS  input x3.02 (33216 chars, 18 records)
 
 ```text
 $ python3 tests/package_audit.py
-{"files": 21, "bytes": "<当次值，约 336 KB>", "manifest_entries": 20, "pass": true, "problems": []}
+{"files": 26, "bytes": "<当前值，约 453 KB>", "manifest_entries": 25, "pass": true, "problems": []}
 
 $ python3 <工作区>/scripts/boer_preflight.py outputs   # 工作区预检脚本，不在提交包内
-outputs: files=21 bytes=<当次值> sha256=<当次值>
+outputs: files=26 bytes=<当前值，约 453 KB>
   PASS precheck simulation
 
 $ python3 tests/regen_manifest.py --check
-PASS MANIFEST.txt verified (20 entries)
+PASS MANIFEST.txt verified (25 entries)
 ```
 
 `MANIFEST.txt` 覆盖包内除自身以外的全部文件；`__pycache__` 不落包（脚本以
@@ -134,22 +137,12 @@ $ python3 tests/run_suite.py
 `evidence/suite-*.stdout.txt`。`MANIFEST.txt` 的重新生成是**对包的最后一次写入**，
 其后只读校验。
 
-## 9. 真实轨迹与 dry-run
+## 9. 轨迹 / dry-run 的边界
 
-```text
-$ python3 <工作区>/scripts/pi_session_to_playground_trace.py <worker session> trace/trace.jsonl
-$ playground trace validate --trace trace/trace.jsonl
-{"format": "jsonl", "jsonl_events": ..., "usable_events": ..., "valid": true}
-
-$ playground submit --challenge-id challenge-ad3e9357 --outputs outputs --trace trace/trace.jsonl \
-    --model deepseek-v4.1-flash --harness pi --bundle-out playground-arm.zip --dry-run
-{"status": "dry_run", "artifacts": 21}   # exit 0
-```
-
-回执：`evidence/trace-validate.json`、`evidence/dry-run-receipt.json`、`evidence/dry-run.stdout.txt`
-（原始 stdout，含 bundle SHA-256）。bundle 的整包哈希随 `run_id`/`created_at` 变化，
-**稳定判据是包内 `outputs/**` 的逐文件哈希**：由 `tests/bundle_artifact_check.py` 与
-`MANIFEST.txt` 的 20 条逐条比对（`MANIFEST.txt` 自身不自列）。**未做正式提交**，未创建 attempt ID。
+本版本（v1.1.0，attempt2 候选包）是在上一版已提交并出分后构建的**候选改进包**；本轮**未**调用
+`playground submit`（既不正式提交也不 dry-run），因此不附新轨迹或 dry-run 回执。上一版（v1.0.0）
+的 dry-run 曾 exit 0、21 artifacts、`trace validate valid=true`；本轮改动只涉及包内脚本/资源/文档与示例，
+平台评测时的真实原生轨迹、模型与运行时由平台记录。本包不声称任何 benchmark 分数。
 
 ## 10. 已知未验证 / 限制
 
@@ -160,6 +153,6 @@ $ playground submit --challenge-id challenge-ad3e9357 --outputs outputs --trace 
 | 对照臂是否双盲 | **不是**：由作者按题面失败模式构造，属模型内对照 |
 | 号码位数边界的完备性 | **保守 sanity 边界**：`format=suspect` 只表示“值得向专利局登记系统确认”，不是穷尽格式表 |
 | 材料 schema 变化的解析覆盖 | 未做系统评测；命名容器优先 + 形状分类，未匹配项写 `notes`，须人工阅读 |
-| 真实 PDF / 合并 OCR 的抽取质量 | **未做**（示例不含二进制）；协议只规定按页抽取并保留合并边界 |
+| 真实 PDF / 合并 OCR 的抽取质量 | **未做**（示例不含二进制，用合成 `.ocr.txt` 替身）；协议与 `text_extract.py` 规定按页抽取并保留合并边界 |
 | GitHub 匿名可访问性 | **未验证**：本 worker 未发布；由主 Pi 发布后匿名回读 |
 | Harbor 容器内 `/app/work`、`/skills/weekly-skill` 的实际行为 | 未在 Harbor 内运行；记录结构与公开契约一致，但不声称已被采集 |

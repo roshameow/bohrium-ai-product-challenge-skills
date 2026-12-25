@@ -1,0 +1,11 @@
+=== page 1 ===
+[SYNTHETIC FIXTURE OCR TEXT — author-authored, not an official USPTO document]
+United States Patent
+US 11,456,789 B2
+Example Energy Co.
+COATED CATHODE ACTIVE MATERIAL WITH REDUCED INTERFACIAL RESISTANCE
+
+=== page 2 ===
+What is Claimed Is:
+1. A cathode active material comprising a coating layer of thickness 5 to 50 nm on a high-nickel layered oxide particle, wherein the coating layer contains aluminium and fluorine.
+2. The cathode active material of claim 1, wherein the coating layer is deposited by atomic layer deposition.
