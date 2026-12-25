@@ -14,6 +14,7 @@ No organizer case, hidden data or benchmark score is used or claimed.
 
 from __future__ import annotations
 
+import copy
 import json
 import os
 import resource
@@ -419,6 +420,311 @@ class BasisAndVersionTests(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class MaterialLinkTests(unittest.TestCase):
+    def test_title_content_linking_without_declared_file(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = []
+            for i in (1, 2, 3):
+                rec = fx.record(i)
+                rec.pop("file", None)
+                records.append(rec)
+            files = {}
+            for i, rec in enumerate(records, 1):
+                files["sources/unrelated-%d.md" % i] = (
+                    "# Paper %d\n\n%s\n" % (i, fx.material_text(rec)))
+            fx.write_case(tmp, fx.base_case(records), files)
+            payload = slr.run_pipeline(tmp, os.path.join(tmp, "out"), run_at="2026-01-01")
+            substantive = payload["substantive"]
+            self.assertEqual(substantive["prisma"]["identified"], 3)
+            self.assertEqual(substantive["prisma"]["included"], 3)
+            rules = [l["rule"] for l in substantive["run_manifest"]["material_links"]["links"]]
+            self.assertEqual(len(rules), 3)
+            self.assertTrue(all(("contained in material" in r or "material name" in r
+                                 or "positional" in r) for r in rules), rules)
+            self.assertEqual(substantive["run_manifest"]["material_links"]["unlinked"], [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_numeric_filename_linking_with_one_duplicate(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = []
+            for i in range(1, 11):
+                rec = fx.record(1)
+                rec["id"] = "S%02d" % i
+                rec["doi"] = "10.1000/link.%02d" % i
+                rec["title"] = "Alpha study number %d" % i
+                rec["abstract"] = ("We studied 100 adults with type 2 diabetes "
+                                   "receiving intermittent fasting; HbA1c decreased "
+                                   "significantly (p = 0.01). Limitations: small sample.")
+                rec.pop("file", None)
+                records.append(rec)
+            records[9]["doi"] = records[0]["doi"]  # one duplicate row
+            files = {}
+            for i in range(1, 10):
+                files["sources/paper-%d.md" % i] = (
+                    "# Source %d\n\nWe studied 100 adults with type 2 diabetes "
+                    "receiving intermittent fasting; HbA1c decreased significantly "
+                    "(p = 0.01). Limitations: small sample.\n" % i)
+            fx.write_case(tmp, fx.base_case(records), files)
+            payload = slr.run_pipeline(tmp, os.path.join(tmp, "out"), run_at="2026-01-01")
+            substantive = payload["substantive"]
+            self.assertEqual(substantive["prisma"]["identified"], 10)
+            self.assertEqual(substantive["prisma"]["duplicates_removed"], 1)
+            self.assertEqual(substantive["prisma"]["included"], 9)
+            links = substantive["run_manifest"]["material_links"]["links"]
+            self.assertEqual(len(links), 9)
+            self.assertTrue(all("material name" in l["rule"] or "positional" in l["rule"]
+                                for l in links), links)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_two_word_block_salient_token_variant(self):
+        self.assertIn("cohort", slr.block_variants(["cohort adults"]))
+
+
+class SearchProtocolTests(unittest.TestCase):
+    def test_abbreviation_and_intent_in_query(self):
+        blocks = slr.derive_blocks(
+            "Does intermittent fasting improve glycaemic control (HbA1c)?",
+            {"population": "adults with type 2 diabetes",
+             "intervention": "intermittent fasting",
+             "outcome": "glycaemic control (HbA1c)"})
+        protocol = slr.build_protocol(
+            {}, "q", "/research_question", blocks, {}, [], {},
+            [], {"record_arrays": []}, "2026-01-01", [])
+        query = protocol["search"]["query_string"]
+        self.assertIn("HbA1c", query)
+        self.assertIn("TITLE-ABS-KEY", query)
+        self.assertTrue(all(block.get("intent") for block in protocol["concept_blocks"]))
+        self.assertEqual(protocol["search"]["fields"], ["title", "abstract", "keywords"])
+        self.assertTrue(protocol["search"]["execution_date"])
+        self.assertIn("search_blocks", protocol["search"])
+
+
+class ConflictMatrixAndProposalTests(unittest.TestCase):
+    def test_conflict_matrix_has_both_directions(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = [fx.record(1, direction="decrease"),
+                       fx.record(2, direction="increase"),
+                       fx.record(3, direction="null")]
+            fx.write_case(tmp, fx.base_case(records), fx.materials_for(records))
+            payload = slr.run_pipeline(tmp, os.path.join(tmp, "out"), run_at="2026-01-01")
+            substantive = payload["substantive"]
+            self.assertTrue(substantive["conflicts"])
+            matrix = substantive["conflict_matrix"]
+            self.assertTrue(matrix)
+            directions = {m["direction"] for m in matrix[0]["records"]}
+            self.assertIn("decrease", directions)
+            self.assertIn("increase", directions)
+            self.assertTrue(matrix[0]["conflict_detected"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_proposal_constraints_and_case_constraints(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = [fx.record(1), fx.record(2)]
+            case = fx.base_case(records)
+            case["constraints"] = ["proposal must stay inside the supplied corpus",
+                                   "no budget above 100k USD"]
+            fx.write_case(tmp, case, fx.materials_for(records))
+            payload = slr.run_pipeline(tmp, os.path.join(tmp, "out"), run_at="2026-01-01")
+            proposal = payload["substantive"]["proposal"]
+            self.assertIn("proposal must stay inside the supplied corpus",
+                          proposal["case_constraints"])
+            self.assertTrue(proposal["bounded_proposals"])
+            for item in proposal["bounded_proposals"]:
+                self.assertEqual(item["status"], "not_tested")
+                self.assertTrue(item["constraints"])
+                self.assertIn("no budget above 100k USD", item["constraints"])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fallback_proposal_exists_without_gaps_or_conflicts(self):
+        proposal = slr._bounded_proposal({"claims": [], "conflicts": [], "groups": {}},
+                                         {"included": 0}, {"state": "complete"},
+                                         case={}, question="Does X affect Y?")
+        self.assertEqual(len(proposal["bounded_proposals"]), 1)
+        self.assertTrue(proposal["bounded_proposals"][0]["constraints"])
+
+
+class AnalysisOverlayTests(unittest.TestCase):
+    def _case(self, tmp, extra_contract=None):
+        records = [fx.record(1), fx.record(2, direction="null")]
+        case = copy.deepcopy(fx.base_case(records))
+        if extra_contract:
+            case["output_contract"]["fields"].update(extra_contract)
+        fx.write_case(tmp, case, fx.materials_for(records))
+        return case
+
+    def test_overlay_validates_merges_and_audits(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            case = self._case(tmp)
+            quote = case["records"][0]["abstract"][:80]
+            analysis = {
+                "summary": "Bounded analyst answer grounded in the included records.",
+                "claims": [{
+                    "type": "finding", "statement": "Analyst finding.",
+                    "support": [case["records"][0]["id"]],
+                    "evidence": [{"pointer": "/records/0/abstract", "excerpt": quote}],
+                    "confidence": "moderate"}],
+                "proposals": [{
+                    "statement": "Run a comparable prospective study.",
+                    "grounded_in": [case["records"][0]["id"]],
+                    "constraints": ["use the same outcome definition"],
+                    "evidence": [{"pointer": "/records/0/abstract", "excerpt": quote}]}],
+                "adjudications": [{
+                    "record_id": "R002", "decision": "exclude",
+                    "reason": "analyst audit of the abstract",
+                    "evidence": [{"pointer": "/records/1/abstract",
+                                  "excerpt": case["records"][1]["abstract"][:40]}]}],
+                "extraction_additions": {"R001": {"custom_metric": {
+                    "value": "reported in abstract",
+                    "evidence": [{"pointer": "/records/0/abstract", "excerpt": quote}]}}},
+                "case_requirements": [{"requirement": "state a bounded proposal",
+                                       "addressed": "overlay proposal with constraint",
+                                       "evidence": []}],
+                "extra_sections": [{"heading": "Scope note", "body": "Only supplied records."}],
+            }
+            out = os.path.join(tmp, "out")
+            payload = slr.run_pipeline(tmp, out, run_at="2026-01-01", analysis=analysis)
+            substantive = payload["substantive"]
+            audit = substantive["analysis_audit"]
+            self.assertEqual(audit["rejected"], [])
+            self.assertEqual(audit["accepted"]["claims"], 1)
+            self.assertEqual(audit["accepted"]["proposals"], 1)
+            self.assertEqual(audit["accepted"]["adjudications"], 1)
+            self.assertEqual(audit["accepted"]["extraction_additions"], 1)
+            self.assertTrue(any(c.get("source", "").startswith("analyst")
+                                for c in substantive["claims"]))
+            self.assertIn("use the same outcome definition",
+                          [c for p in substantive["proposal"]["bounded_proposals"]
+                           for c in p["constraints"]])
+            log = substantive["screening_log"]["records"]
+            self.assertEqual(log["R002"]["final_decision"], "exclude")
+            self.assertTrue(substantive["run_manifest"]["overrides_applied"])
+            self.assertIn("custom_metric", substantive["extraction"]["R001"])
+            self.assertTrue(os.path.isfile(os.path.join(out, "change_log.json")))
+            self.assertTrue(os.path.isfile(os.path.join(out, "analysis_audit.json")))
+            self.assertIn("Bounded analyst answer",
+                          substantive.get("analyst_summary") or "")
+            review = open(os.path.join(out, "review.md"), encoding="utf-8").read()
+            self.assertIn("Scope note", review)
+            self.assertIn("Case requirements compliance", review)
+            problems, _ = slr.validate_run(tmp, os.path.join(out, "result.json"))
+            self.assertEqual(problems, [])
+            # deterministic with the same overlay
+            out2 = os.path.join(tmp, "out2")
+            slr.run_pipeline(tmp, out2, run_at="2026-01-01", analysis=analysis)
+            self.assertEqual(
+                open(os.path.join(out, "result.json"), encoding="utf-8").read(),
+                open(os.path.join(out2, "result.json"), encoding="utf-8").read())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_overlay_rejects_bad_evidence_and_unknown_record(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            self._case(tmp)
+            analysis = {
+                "claims": [
+                    {"type": "finding", "statement": "Bad quote claim.",
+                     "evidence": [{"pointer": "/records/0/abstract",
+                                   "excerpt": "this text is not in the abstract"}]},
+                    {"type": "finding", "statement": "Unknown record claim.",
+                     "support": ["R999"],
+                     "evidence": [{"pointer": "/records/0/abstract",
+                                   "excerpt": "adults"}]},
+                ],
+                "adjudications": [{"record_id": "R999", "decision": "exclude",
+                                   "reason": "x",
+                                   "evidence": [{"pointer": "/records/0/abstract",
+                                                 "excerpt": "adults"}]}],
+                "proposals": [{"statement": "Proposal without constraints."}],
+            }
+            out = os.path.join(tmp, "out")
+            payload = slr.run_pipeline(tmp, out, run_at="2026-01-01", analysis=analysis)
+            audit = payload["substantive"]["analysis_audit"]
+            self.assertEqual(audit["accepted"]["claims"], 0)
+            self.assertEqual(len([r for r in audit["rejected"]
+                                  if r["kind"] == "claim"]), 2)
+            self.assertEqual(len([r for r in audit["rejected"]
+                                  if r["kind"] == "adjudication"]), 1)
+            # proposal accepted with a noted bounded default
+            self.assertEqual(audit["accepted"]["proposals"], 1)
+            self.assertTrue(audit["notes"])
+            self.assertTrue(all(p["constraints"] for p in
+                                payload["substantive"]["proposal"]["bounded_proposals"]))
+            problems, _ = slr.validate_run(tmp, os.path.join(out, "result.json"))
+            self.assertEqual(problems, [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_extra_fields_fill_unmapped_or_allowed_only(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            records = [fx.record(1)]
+            case = copy.deepcopy(fx.base_case(records))
+            case["output_contract"]["fields"]["custom_note"] = "string"
+            case["output_contract"]["required"].append("custom_note")
+            fx.write_case(tmp, case, fx.materials_for(records))
+            analysis = {"extra_fields": {"custom_note": "case-specific grounded note",
+                                          "undeclared_extra": "should be dropped"}}
+            out = os.path.join(tmp, "out")
+            payload = slr.run_pipeline(tmp, out, run_at="2026-01-01", analysis=analysis)
+            result = payload["result"]
+            self.assertEqual(result.get("custom_note"),
+                             "case-specific grounded note")
+            self.assertNotIn("undeclared_extra", result)
+            audit = payload["substantive"]["analysis_audit"]
+            self.assertTrue(any(r.get("field") == "undeclared_extra"
+                                for r in audit["rejected"]))
+            problems, _ = slr.validate_run(tmp, os.path.join(out, "result.json"))
+            self.assertEqual(problems, [])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class ContractAliasTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = tempfile.mkdtemp(prefix="slr-alias-")
+        cls.payload = slr.run_pipeline(EXAMPLE, cls.out, run_at="2026-01-01")
+        cls.sub = cls.payload["substantive"]
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.out, ignore_errors=True)
+
+    def test_alias_mapping(self):
+        for field, declared in (("search_query", "string"),
+                                ("inclusion_criteria", "array"),
+                                ("conflict_matrix", "array"),
+                                ("constraints", "array"),
+                                ("case_requirements", "array"),
+                                ("change_log", "object")):
+            value, note = slr.map_field(field, self.sub, declared)
+            self.assertIsNotNone(value, (field, note))
+            if declared == "array":
+                self.assertIsInstance(value, list, field)
+            if field == "search_query":
+                self.assertIn("TITLE-ABS-KEY", value)
+        constraints, _ = slr.map_field("constraints", self.sub, "array")
+        self.assertTrue(all(isinstance(c, str) for c in constraints))
+
+    def test_evaluate_result_checklist_clean(self):
+        sys.path.insert(0, SCRIPTS)
+        import evaluate_result
+        report = evaluate_result.evaluate(self.out, EXAMPLE)
+        self.assertEqual(report["failed_checks"], [], report["checks"])
+        self.assertEqual(report["passed"], report["total"])
+        self.assertGreaterEqual(report["total"], 17)
+
+
 class ResourceGuardTests(unittest.TestCase):
     def test_large_corpus_time_and_memory(self):
         tmp = tempfile.mkdtemp()
@@ -463,6 +769,24 @@ class CliTests(unittest.TestCase):
             validated = run(["validate", "--input", EXAMPLE,
                              "--result", os.path.join(out, "result.json")])
             self.assertEqual(validated.returncode, 0, validated.stdout)
+            # locate an exact quote from a supplied material file
+            quote = "HbA1c decreased significantly in the intermittent fasting group"
+            located = run(["locate", "--input", EXAMPLE, "--find", quote])
+            self.assertEqual(located.returncode, 0, located.stderr)
+            matches = json.loads(located.stdout)["matches"]
+            self.assertTrue(any(m.get("path") and m.get("line") for m in matches))
+            self.assertTrue(any(m.get("pointer") for m in matches))
+            # check-analysis accepts a valid overlay
+            analysis_path = os.path.join(tmp, "analysis.json")
+            with open(analysis_path, "w", encoding="utf-8") as handle:
+                json.dump({"claims": [{
+                    "type": "finding", "statement": "quote linked",
+                    "evidence": [{"pointer": "/records/0/abstract",
+                                  "excerpt": "We randomised 120 adults"}]}]}, handle)
+            checked = run(["check-analysis", "--input", EXAMPLE,
+                           "--analysis", analysis_path])
+            self.assertEqual(checked.returncode, 0, checked.stderr)
+            self.assertTrue(json.loads(checked.stdout)["ok"])
         finally:
             shutil.rmtree(tmp)
 

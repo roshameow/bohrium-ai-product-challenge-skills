@@ -133,3 +133,74 @@ reconciling PRISMA, extraction/appraisal for whatever was included, and a review
 whose claims are bounded to that evidence. The limit is recorded in `refusals`
 (`blocks_delivery: false`), `status.reasons`, `protocol.deviations` and
 `uncertainty.limitations`. A pending record is a screening result, not a failure.
+
+
+## Material linking without declared paths
+
+When a record does not declare a file, the linker only makes unambiguous
+matches and records the rule in `run_manifest.material_links`: DOI in the
+document text → normalized record title inside the document text → record-id or
+numeric token in the file name → one-to-one positional order for the remaining
+unmatched records when the counts are equal. Ambiguous or unmatched records are
+listed as unlinked rather than guessed (a duplicate row with no file is removed
+by deduplication before the full-text gate, so 10 records / 9 unique source files
+works). `inspect` previews the links and warns about unlinked records.
+
+## Search intent, query terms and controlled vocabulary
+
+Each concept block carries an `intent` sentence and a `query_terms` list separate
+from its screening `terms`. Query terms add parenthesised abbreviations
+(`glycaemic control (HbA1c)` → `HbA1c`) and `or`-separated alternatives, so the
+executable query is broader than the literal block without silently changing the
+screening semantics. The protocol also records the field set, declared
+controlled vocabulary (or an explicit "none declared"), execution/search date
+and per-block `query_fragment` in `protocol.search.search_blocks`.
+
+## Conflict evidence matrix
+
+For every outcome group `synthesis.conflict_matrix` lists each included record's
+reported verb direction, design, quality rating, weight, key result and one
+evidence locator. `conflict_detected` is true when both `increase` and `decrease`
+occur in the same outcome group. The matrix is stored in `synthesis.json` and
+projected into the contract when a `conflict_matrix`/`direction_matrix` field is
+declared.
+
+## Bounded proposals and constraints
+
+`proposal` is always populated: proposals derived from extraction gaps and
+recorded conflicts, or a bounded fallback when neither exists. Each proposal has
+`status: "not_tested"`, `grounded_in` records and explicit `constraints`.
+Case-declared constraints (`constraints`, `boundary_conditions`,
+`proposal_constraints`, `limitations`, ... anywhere outside the contract/records)
+are gathered into `proposal.case_constraints` and repeated on every proposal.
+The contract mapping for `constraints` returns the flattened constraint list for
+an array schema, or a `{proposal_constraints, case_constraints,
+uncertainty_limitations}` object otherwise.
+
+## Evidence-grounded analyst overlay
+
+`finalize --analysis <json>` (see `templates/analysis-overlay.json`) lets the
+loaded model contribute summary prose, additional claims, proposals,
+adjudications, extraction additions, task-requirement compliance, extra report
+sections and contract-allowed extra fields. Every evidence locator is re-resolved
+against the actual input; every record reference must be a real record id or raw
+id. Accepted entries are tagged as analyst-sourced; rejected entries are recorded
+in `analysis_audit.json` with the reason and never enter `result.json`. An
+adjudication also requires a reason and a resolving locator and is recorded in
+`run_manifest.overrides_applied` and `change_log.json`. `check-analysis`
+performs the same validation before the final pass and `locate` converts an exact
+quote into a valid locator. `change_log.json` records the criteria version,
+applied overrides, dual review and overlay audit; `review.md` is rendered with
+search strategy, criteria, every screening row, per-study extraction/quality with
+locators, synthesis, conflict matrix, proposals/constraints, uncertainty, case
+requirements and the change log.
+
+## Mechanical completeness checklist
+
+`scripts/evaluate_result.py --result <dir> [--input <case-dir>] [--compare <dir>]`
+applies 17 structural/evidence checks to any delivered output directory (contract
+keys, PRISMA reconciliation, screening coverage/reasons/codes/basis/locators,
+criteria version, executable search, claim evidence/basis, uncertainty, bounded
+proposals with constraints, conflict matrix, review sections, change log, and
+locator re-resolution against the input). It is a reproducible completeness
+checklist, not an official rubric score or a model comparison.

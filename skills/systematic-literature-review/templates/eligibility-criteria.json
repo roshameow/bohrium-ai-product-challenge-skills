@@ -1,0 +1,34 @@
+{
+  "_template": "eligibility-criteria.json — reusable, versioned eligibility criteria template. Compile BEFORE screening; record every later change as an audited adjudication.",
+  "criteria_version": "criteria-v1-<digest of the compiled criteria>",
+  "versioned_before_screening": true,
+  "mode": "declared | derived",
+  "precedence_order": ["publication_type", "date", "language", "design", "topic_blocks", "terms", "declared_prose", "full_text"],
+  "conflict_policy": "a decisive requirement mismatch excludes; a decisive unknown defers to pending; exclusion criteria require affirmative matching text; record contradictory criteria as a deviation instead of resolving silently",
+  "criteria": [
+    {
+      "criterion_id": "C1",
+      "kind": "requirement",
+      "label": "<human-readable rule>",
+      "check": "topic_blocks | terms | date | language | design | full_text | publication_type | declared_prose",
+      "params": {},
+      "decisive": true,
+      "unknown_action": "pending | pass | exclude",
+      "stage": "title_abstract | full_text",
+      "source": "case:<json pointer> | derived from the research question | mechanical gate",
+      "operationalisation": "<exact sentence saying how the prose rule became a machine check>"
+    },
+    {
+      "criterion_id": "M2",
+      "kind": "exclusion",
+      "label": "Publication type is not a research output (editorial/erratum/retraction/news)",
+      "check": "publication_type",
+      "params": {"types": ["editorial", "erratum", "retraction", "expression_of_concern", "news", "paratext"]},
+      "decisive": true,
+      "unknown_action": "pass",
+      "stage": "title_abstract",
+      "source": "mechanical gate",
+      "operationalisation": "declared publication-type field only; missing type is never an exclusion"
+    }
+  ]
+}

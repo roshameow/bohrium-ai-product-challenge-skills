@@ -237,6 +237,89 @@ def run_checks():
         c.ok(proc2.returncode == 0, "CLI validate advisory exit 0", "cli")
         c.ok(json.loads(proc2.stdout).get("problems") == [],
              "CLI validate reports no problems", "cli")
+
+        # 7. analyst overlay validation + merge
+        overlay_dir = _write_case(os.path.join(tmp, "overlay"), _minimal_case([
+            _record(1, "Outcome Y improved significantly (p = 0.01)."),
+            _record(2, "Outcome Y did not significantly change (p = 0.40)."),
+        ]))
+        overlay_out = os.path.join(tmp, "overlay-out")
+        analysis = {
+            "summary": "Bounded self-test analyst summary.",
+            "claims": [{"type": "finding", "statement": "Analyst finding.",
+                        "support": ["T01"],
+                        "evidence": [{"pointer": "/records/0/abstract",
+                                      "excerpt": "We studied 100 adults receiving"}]}],
+            "proposals": [{"statement": "Proposed bounded study.",
+                           "grounded_in": ["T01"],
+                           "constraints": ["no budget claim"],
+                           "evidence": [{"pointer": "/records/0/abstract",
+                                         "excerpt": "Outcome Y improved significantly"}]}],
+            "case_requirements": [{"requirement": "bounded proposal",
+                                   "addressed": "present with constraints",
+                                   "evidence": []}],
+            "extra_sections": [{"heading": "Extra note", "body": "scope note"}],
+        }
+        overlay_payload = slr.run_pipeline(overlay_dir, overlay_out, run_at=RUN_AT,
+                                           analysis=analysis)
+        overlay_sub = overlay_payload["substantive"]
+        audit = overlay_sub["analysis_audit"]
+        c.ok(overlay_payload["result"].get("case_id") == "SELFTEST-CASE",
+             "overlay run preserves case_id", "overlay")
+        c.ok(audit["accepted"]["claims"] == 1 and audit["accepted"]["proposals"] == 1,
+             "overlay accepted count recorded", "overlay")
+        c.ok(audit["rejected"] == [],
+             "overlay valid entries produce no rejections", "overlay")
+        c.ok(any(c.get("source", "").startswith("analyst")
+                 for c in overlay_sub["claims"]),
+             "analyst claim is tagged and merged", "overlay")
+        c.ok(all(p.get("constraints") and p.get("status") == "not_tested"
+                 for p in overlay_sub["proposal"]["bounded_proposals"]),
+             "proposals carry constraints and not_tested status", "overlay")
+        c.ok(os.path.isfile(os.path.join(overlay_out, "analysis_audit.json")) and
+             os.path.isfile(os.path.join(overlay_out, "change_log.json")),
+             "analysis audit and change log artifacts written", "overlay")
+        overlay_problems, _ = slr.validate_run(
+            overlay_dir, os.path.join(overlay_out, "result.json"))
+        c.ok(overlay_problems == [], "overlay run validates cleanly", "overlay")
+        bad_payload = slr.run_pipeline(
+            overlay_dir, os.path.join(tmp, "bad-overlay-out"), run_at=RUN_AT,
+            analysis={"claims": [{"type": "finding", "statement": "Unresolvable.",
+                                  "evidence": [{"pointer": "/records/0/abstract",
+                                                "excerpt": "not present anywhere"}]}]})
+        bad_audit = bad_payload["substantive"]["analysis_audit"]
+        c.ok(bad_audit["accepted"]["claims"] == 0 and bad_audit["rejected"],
+             "overlay claim with unresolvable evidence is rejected", "overlay")
+
+        # 8. material linking by content / filename number without declared paths
+        link_dir = os.path.join(tmp, "link")
+        link_records = []
+        for i in (1, 2, 3):
+            rec = _record(i, "Outcome Y improved significantly (p = 0.01).")
+            rec.pop("file", None)
+            link_records.append(rec)
+        _write_case(link_dir, _minimal_case(link_records))
+        os.makedirs(os.path.join(link_dir, "sources"), exist_ok=True)
+        for i, rec in enumerate(link_records, 1):
+            with open(os.path.join(link_dir, "sources", "unrelated-%d.md" % i),
+                      "w", encoding="utf-8") as handle:
+                handle.write("# %s\n\n%s\n" % (rec["title"], rec["abstract"]))
+        link_payload = slr.run_pipeline(link_dir, os.path.join(tmp, "link-out"),
+                                        run_at=RUN_AT)
+        link_sub = link_payload["substantive"]
+        c.ok(link_sub["prisma"]["included"] == 3,
+             "records link to unnamed material files by title content", "overlay")
+        c.ok(len(link_sub["run_manifest"]["material_links"]["links"]) == 3,
+             "material link rules recorded", "overlay")
+
+        # 9. mechanical completeness checklist
+        sys.path.insert(0, HERE)
+        import evaluate_result
+        report = evaluate_result.evaluate(overlay_out, overlay_dir)
+        c.ok(report["failed_checks"] == [] and report["passed"] == report["total"],
+             "evaluate_result checklist clean on overlay run", "overlay")
+        c.ok(report["total"] >= 17,
+             "evaluate_result reports the documented checklist size", "overlay")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

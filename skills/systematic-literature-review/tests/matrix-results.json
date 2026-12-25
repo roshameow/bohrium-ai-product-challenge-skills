@@ -1,8 +1,8 @@
 {
   "engine_version": "1.0.0",
   "synthetic": true,
-  "total": 28,
-  "passed": 28,
+  "total": 30,
+  "passed": 30,
   "results": [
     {
       "case_id": "flat-contract-tiny",
@@ -169,6 +169,18 @@
     {
       "case_id": "single-record",
       "description": "one included record yields bounded, single-study wording",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "content-linked-materials",
+      "description": "10 records / 9 unnamed source files link by filename number",
+      "ok": true,
+      "failures": []
+    },
+    {
+      "case_id": "analysis-overlay",
+      "description": "validated analyst overlay fills a custom required field and adjudicates",
       "ok": true,
       "failures": []
     }

@@ -1,0 +1,41 @@
+{
+  "_template": "search-protocol.json — reusable prospective search protocol template. Replace placeholders with values from the supplied case; do not invent databases or hit counts.",
+  "protocol_version": "1.0.0",
+  "review_question": "<exact research question>",
+  "pico": {
+    "population": ["<population / object terms>"],
+    "intervention": ["<intervention / exposure terms>"],
+    "comparator": ["<optional comparator terms>"],
+    "outcome": ["<outcome terms>"]
+  },
+  "concept_blocks": [
+    {
+      "block_id": "P1",
+      "role": "population",
+      "label": "<label>",
+      "terms": ["<screening term>"],
+      "query_terms": ["<executable query term>"],
+      "intent": "restrict the search to the declared population or object",
+      "source": "case:/population"
+    }
+  ],
+  "search": {
+    "databases_requested": ["<declared databases>"],
+    "database_source": "declared | record provenance fields | none supplied",
+    "executed_against": "supplied corpus snapshot (offline runtime, no live database access)",
+    "execution_date": "<YYYY-MM-DD>",
+    "fields": ["title", "abstract", "keywords"],
+    "records_returned": 0,
+    "query_string": "TITLE-ABS-KEY((\"<population term>\") AND (\"<intervention term>\") AND (\"<outcome term>\"))",
+    "boolean_string": "(\"<population term>\") AND (\"<intervention term>\") AND (\"<outcome term>\")",
+    "optional_comparator_filter": "(\"<comparator term>\")",
+    "controlled_vocabulary": ["none declared in the supplied case; free-text terms are used"],
+    "limits": {
+      "year_min": null,
+      "year_max": null,
+      "languages": ["english"],
+      "designs": null
+    },
+    "note": "The query is executable in the named databases. In an offline run it is evaluated against the supplied corpus only; counts are corpus counts, not database hit counts."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "_template": "quality-appraisal.json — design-aware risk-of-bias appraisal template. Unreported = unclear, NEVER low. Every rating carries its basis.",
+  "record_id": "R001",
+  "family": "experimental | observational | modeling | review | other",
+  "overall": "low | some_concerns | unclear | high",
+  "weight": 1.0,
+  "overall_rules": {
+    "high": "any domain is high",
+    "unclear": "nearly all domains are unreported",
+    "some_concerns": "at least one domain is unclear",
+    "low": "otherwise"
+  },
+  "weights": {"low": 1.0, "some_concerns": 0.8, "unclear": 0.6, "high": 0.4},
+  "peak_risk_weight": 0.5,
+  "domains": [
+    {
+      "domain": "randomisation",
+      "judgement": "low | high | unclear",
+      "note": "the supplied text reports a feature that lowers risk | ... | domain not reported in the supplied text; unclear, not low risk",
+      "evidence": [{"path": "materials/src-01.md", "line": 3, "excerpt": "literal substring"}],
+      "basis": {"field": "quality_domain:randomisation", "offending_value": "<observed sentence>", "limit": "high if a risk-raising cue is stated; low if a risk-lowering cue is reported; unclear otherwise (never low)"}
+    }
+  ],
+  "basis": {"field": "quality_overall", "offending_value": "<worst domain / unclear count>", "limit": "overall rating rule from policy.json"},
+  "influence_on_conclusions": "<one sentence stating how this rating constrains the synthesis>"
+}

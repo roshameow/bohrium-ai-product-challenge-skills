@@ -33,14 +33,20 @@ sys.dont_write_bytecode = True
 root, input_dir, out_dir, run_at = sys.argv[1:5]
 sys.path.insert(0, os.path.join(root, "scripts"))
 import slr
-t0 = time.perf_counter()
-payload = slr.run_pipeline(input_dir, out_dir, run_at=run_at)
-wall = time.perf_counter() - t0
+times = []
+payload = None
+for _ in range(3):
+    t0 = time.perf_counter()
+    payload = slr.run_pipeline(input_dir, out_dir, run_at=run_at)
+    times.append(time.perf_counter() - t0)
+times.sort()
+wall = times[len(times) // 2]
 rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
 peak = rss / (1024.0 * 1024.0) if sys.platform == "darwin" else rss / 1024.0
 s = payload["substantive"]
 print(json.dumps({
     "seconds": round(wall, 6),
+    "seconds_runs": [round(t, 6) for t in times],
     "peak_mib": round(peak, 3),
     "records": s["prisma"]["identified"],
     "included": s["prisma"]["included"],

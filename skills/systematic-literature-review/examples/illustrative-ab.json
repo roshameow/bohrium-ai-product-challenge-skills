@@ -147,8 +147,9 @@
         "passed": true
       }
     ],
-    "artifacts_written": 12,
+    "artifacts_written": 13,
     "artifacts": [
+      "change_log.json",
       "contract_mapping.json",
       "evidence_matrix.json",
       "extraction_table.json",
@@ -179,7 +180,7 @@
     ],
     "validation_problems": 0,
     "deterministic": true,
-    "time_seconds": 0.0446
+    "time_seconds": 0.0379
   },
   "delta": {
     "score_0_100": 87.5,

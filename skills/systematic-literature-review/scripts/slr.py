@@ -182,6 +182,13 @@ def block_variants(terms):
         if len(content) == 1:
             if content[0].lower() not in {v.lower() for v in variants}:
                 variants.append(content[0])
+        elif len(content) == 2:
+            generic = {"adults", "patients", "people", "participants", "children",
+                       "women", "men", "elderly", "students", "humans"}
+            for token in content:
+                if len(token) >= 5 and token not in generic and \
+                        token not in {v.lower() for v in variants}:
+                    variants.append(token)
         for a, b in zip(tokens, tokens[1:]):
             if a in core.STOPWORDS or b in core.STOPWORDS:
                 continue
@@ -346,15 +353,16 @@ def derive_blocks(question, case):
                         if term.lower() not in {x.lower() for x in block["terms"]}:
                             block["terms"].append(term)
                     block["source"] += " +case:" + str(extra_ptr)
-        return blocks
+        return enrich_blocks(blocks)
 
     terms_declared, terms_ptr = _find_value(
         case, ["search_terms", "keywords", "concepts", "controlled_vocabulary",
                "mesh_terms", "synonyms", "query_terms"])
     declared = _as_terms(terms_declared)
     if declared:
-        return [{"block_id": "K1", "role": "concept", "label": declared[0],
-                 "terms": declared, "source": "case:" + str(terms_ptr)}]
+        return enrich_blocks([{"block_id": "K1", "role": "concept",
+                               "label": declared[0], "terms": declared,
+                               "source": "case:" + str(terms_ptr)}])
 
     phrase = question or ""
     if not phrase:
@@ -380,6 +388,45 @@ def derive_blocks(question, case):
         blocks.append({"block_id": "Q%d" % (i + 1), "role": "concept",
                        "label": chunk, "terms": [chunk],
                        "source": "question segmentation"})
+    return enrich_blocks(blocks)
+
+
+_BLOCK_INTENT = {
+    "population": "restrict the search to the declared population or object",
+    "intervention": "require the intervention or exposure concept",
+    "comparator": ("optional comparator filter (kept out of the required AND chain "
+                   "because comparators are often unreported in titles/abstracts)"),
+    "outcome": "require the declared outcome concept",
+    "concept": "concept block derived from declared terms / question segmentation",
+}
+
+
+def _query_terms_for_block(block):
+    """Broader OR terms for the executable query; screening terms stay unchanged."""
+    terms = []
+    for term in block.get("terms") or []:
+        candidates = [term]
+        match = re.search(r"\(([^()]{2,})\)", term)
+        if match:
+            candidates.append(core.normalize_ws(match.group(1)))
+            base = core.normalize_ws(term[:match.start()])
+            if len(base) >= 3:
+                candidates.append(base)
+        if re.search(r"\bor\b|/|;", term):
+            parts = re.split(r"\s+or\s+|\s*/\s*|\s*;\s*", term)
+            candidates.extend(p.strip() for p in parts if len(p.strip()) >= 3)
+        for candidate in candidates:
+            if candidate and candidate.lower() not in {t.lower() for t in terms}:
+                terms.append(candidate)
+    return terms[:8] or list(block.get("terms") or [])
+
+
+def enrich_blocks(blocks):
+    """Add a human-readable intent and executable query terms to every block."""
+    for block in blocks:
+        block["intent"] = _BLOCK_INTENT.get(block.get("role"),
+                                          _BLOCK_INTENT["concept"])
+        block["query_terms"] = _query_terms_for_block(block)
     return blocks
 
 
@@ -1320,6 +1367,7 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
     claims = []
     conflicts = []
     heterogeneity = []
+    conflict_matrix = []
     for group, members in sorted(groups.items()):
         classified = [m for m in members if m["direction"] not in ("not_classified",)]
         tally = {}
@@ -1343,6 +1391,25 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                                      "pooling would require re-analysis of raw data"),
         }
         heterogeneity.append(group_heterogeneity)
+        conflict_matrix.append({
+            "outcome_group": group,
+            "direction_tally": tally,
+            "direction_agreement": agreement,
+            "conflict_detected": bool(
+                {m["direction"] for m in classified} - {"not_classified"}
+                >= {"increase", "decrease"}),
+            "records": [
+                {"record_id": m["record_id"], "direction": m["direction"],
+                 "design": m["design"], "quality": m["quality"],
+                 "weight": m["weight"],
+                 "key_result": (m.get("key_result") or [None])[0],
+                 "evidence": (m.get("evidence") or [])[:1]}
+                for m in members
+            ],
+            "note": ("cell = reported verb direction of the outcome sentence; "
+                     "increase vs decrease in the same outcome group is a conflict; "
+                     "no pooled effect is computed"),
+        })
 
         positive = [m for m in classified if m["direction"] == "increase"]
         negative = [m for m in classified if m["direction"] == "decrease"]
@@ -1468,7 +1535,7 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
         "evidence": [],
     })
     return {"groups": groups, "claims": claims, "conflicts": conflicts,
-            "heterogeneity": heterogeneity}
+            "heterogeneity": heterogeneity, "conflict_matrix": conflict_matrix}
 
 
 # ---------------------------------------------------------------------------
@@ -1538,12 +1605,14 @@ def build_protocol(case, question, question_pointer, blocks, scope, criteria,
     search_blocks = []
     for block in blocks:
         variants = []
-        for term in block["terms"]:
+        for term in (block.get("query_terms") or block["terms"]):
             if term.lower() not in {v.lower() for v in variants}:
                 variants.append(term)
         phrase = " OR ".join('"%s"' % v if " " in v else v for v in variants)
         search_blocks.append({"block_id": block["block_id"], "role": block["role"],
+                              "intent": block.get("intent"),
                               "terms": variants,
+                              "screening_terms": list(block["terms"]),
                               "query_fragment": "(%s)" % phrase})
     required_fragments = [b["query_fragment"] for b in search_blocks
                           if b["role"] != "comparator"]
@@ -1561,14 +1630,29 @@ def build_protocol(case, question, question_pointer, blocks, scope, criteria,
                 seen.append(name)
         databases = seen
         db_source = "record provenance fields" if seen else "none supplied"
+    controlled = _find_value(
+        case, ["controlled_vocabulary", "mesh_terms", "mesh", "thesaurus_terms"])
+    controlled_terms = _as_terms(controlled[0]) if controlled else []
     snapshot = {"databases_requested": databases,
                 "database_source": db_source,
                 "executed_against": "supplied corpus snapshot (offline runtime, no live database access)",
                 "execution_date": run_at,
+                "search_date": run_at,
+                "fields": ["title", "abstract", "keywords"],
                 "records_returned": len(records),
                 "query_string": query_string,
                 "boolean_string": boolean,
+                "search_blocks": search_blocks,
                 "optional_comparator_filter": " AND ".join(optional_fragments) or None,
+                "controlled_vocabulary": controlled_terms or
+                    ["none declared in the supplied case; free-text terms are used"],
+                "synonyms_and_abbreviations": {
+                    b["block_id"]: [t for t in (b.get("query_terms") or b["terms"])
+                                    if t not in b["terms"]]
+                    for b in blocks
+                    if [t for t in (b.get("query_terms") or b["terms"])
+                        if t not in b["terms"]]
+                },
                 "query_note": ("population/intervention/outcome are combined with AND; "
                                "a comparator filter is listed separately because "
                                "comparators are frequently absent from titles/abstracts"),
@@ -1672,6 +1756,7 @@ def build_substantive(case, input_dir, question, question_pointer, blocks, scope
         "quality": appraisals,
         "synthesis": synthesis,
         "conflicts": synthesis["conflicts"],
+        "conflict_matrix": synthesis.get("conflict_matrix", []),
         "research_gaps": [c for c in synthesis["claims"] if c["type"] == "gap"],
         "claims": synthesis["claims"],
         "uncertainty": {
@@ -1684,7 +1769,8 @@ def build_substantive(case, input_dir, question, question_pointer, blocks, scope
                 "no meta-analysis: effect measures were not commensurable across records",
             ] + list(deviations or []),
         },
-        "proposal": _bounded_proposal(synthesis, counts, status),
+        "proposal": _bounded_proposal(synthesis, counts, status, case=case,
+                                      question=question),
         "status": status,
         "refusals": refusals,
         "run_manifest": {
@@ -1704,10 +1790,61 @@ def build_substantive(case, input_dir, question, question_pointer, blocks, scope
     return report
 
 
-def _bounded_proposal(synthesis, counts, status):
-    """Derive a bounded, explicitly untested proposal from extraction gaps."""
+_CONSTRAINT_KEYS = {"constraints", "boundaryconditions", "proposalconstraints",
+                    "decisionconstraints", "scenarioconstraints", "taskconstraints",
+                    "restrictions", "limitations", "mustaddress", "scenario",
+                    "constraintscenario", "proposalrequirements"}
+
+
+def _declared_constraints(case):
+    """Collect explicit constraint text declared anywhere in the case (depth <= 3)."""
+    out = []
+
+    def add(value):
+        if isinstance(value, str):
+            text = core.normalize_ws(value)
+            if text and text not in out:
+                out.append(text)
+        elif isinstance(value, list):
+            for item in value:
+                add(item)
+        elif isinstance(value, dict):
+            for item in value.values():
+                add(item)
+
+    type_words = {"array", "string", "object", "number", "integer", "boolean",
+                  "list", "dict", "text"}
+
+    def walk(node, depth):
+        if depth > 3:
+            return
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if core.norm_key(key) in core._CONTRACT_NAMES or \
+                        core.norm_key(key) in ("records", "papers", "studies", "corpus"):
+                    continue
+                if core.norm_key(key) in _CONSTRAINT_KEYS:
+                    if isinstance(value, str) and value.strip().lower() in type_words:
+                        continue
+                    add(value)
+                elif isinstance(value, (dict, list)):
+                    walk(value, depth + 1)
+        elif isinstance(node, list):
+            for value in node[:20]:
+                if isinstance(value, (dict, list)):
+                    walk(value, depth + 1)
+
+    walk(case, 0)
+    return out[:12]
+
+
+def _bounded_proposal(synthesis, counts, status, case=None, question=""):
+    """Derive bounded, explicitly untested proposals and state their constraints."""
     gaps = [c for c in synthesis["claims"] if c["type"] == "gap"]
     conflicts = synthesis.get("conflicts") or []
+    case_constraints = _declared_constraints(case) if case else []
+    generic = ["not evaluated in this run",
+               "no effect size, feasibility or resource estimate is claimed"]
     proposals = []
     for gap in gaps[:6]:
         proposals.append({
@@ -1717,10 +1854,8 @@ def _bounded_proposal(synthesis, counts, status):
             "rationale": "grounded in the extraction table, not in a hypothesis",
             "grounded_in": gap.get("support", []),
             "status": "not_tested",
-            "constraints": [
-                "not evaluated in this run",
-                "no effect size, feasibility or resource estimate is claimed",
-            ],
+            "constraints": generic + case_constraints,
+            "evidence": gap.get("evidence", [])[:2],
         })
     for conflict in conflicts[:4]:
         proposals.append({
@@ -1732,16 +1867,48 @@ def _bounded_proposal(synthesis, counts, status):
             "grounded_in": conflict.get("positive_records", [])
             + conflict.get("negative_records", []),
             "status": "not_tested",
-            "constraints": ["not evaluated in this run",
-                            "no claim that the conflict is resolvable"],
+            "constraints": generic + ["no claim that the conflict is resolvable"]
+            + case_constraints,
+            "evidence": conflict.get("evidence", [])[:2],
         })
+    if not proposals:
+        included_ids = []
+        for group in synthesis.get("groups", {}).values():
+            included_ids.extend(m["record_id"] for m in group)
+        if counts["included"] == 0:
+            fallback = ("No included record remains to ground a design proposal; a "
+                        "prospective study should first supply or identify records "
+                        "that satisfy the declared eligibility criteria before any "
+                        "comparative claim is planned")
+            rationale = "no included evidence was available after screening"
+        else:
+            fallback = ("A prospective study addressing the review question%s should use "
+                        "a design and outcome metric that are comparable across the %d "
+                        "included record(s)"
+                        % (": " + _clip(question, 140) if question else "",
+                           counts["included"]))
+            rationale = ("derived from the bounded synthesis (no declared reporting gap "
+                         "or directional conflict was detected in the supplied corpus)")
+        proposals.append({
+            "proposal_id": "PROP-1",
+            "statement": fallback,
+            "rationale": rationale,
+            "grounded_in": sorted(set(included_ids)),
+            "status": "not_tested",
+            "constraints": generic + ["the proposal is a bounded suggestion, not a finding"]
+            + case_constraints,
+            "evidence": [],
+        })
+    not_claimed = ["global completeness", "novelty of any proposal",
+                   "completed experiments or measured feasibility"]
+    if case_constraints:
+        not_claimed.append("compliance with constraints not restated here")
     return {
         "basis": "included evidence (%d records) and its extraction gaps" % counts["included"],
         "bounded_proposals": proposals,
-        "not_claimed": [
-            "global completeness", "novelty of any proposal",
-            "completed experiments or measured feasibility",
-        ],
+        "case_constraints": case_constraints,
+        "constraints": case_constraints + generic,
+        "not_claimed": not_claimed,
         "run_status": status["state"],
         "note": ("These are bounded, evidence-grounded proposals. They are not "
                  "results of experiments and were not evaluated."),
@@ -1772,6 +1939,19 @@ _FIELD_SYNONYMS = [
     (("caseid",), ("case_id",)),
     (("status", "state", "runstatus", "resultstatus", "outcomestatus", "reviewstatus"),
      ("status",)),
+    (("criteria", "inclusioncriteria", "exclusioncriteria", "eligibilitycriteria",
+      "screeningcriteria", "inclusionexclusioncriteria", "eligibilityrules"),
+     ("_criteria",)),
+    (("searchquery", "searchstring", "query", "booleanquery", "executablequery",
+      "searchterms", "querytext"), ("_search",)),
+    (("conflictmatrix", "directionmatrix", "evidenceconflictmatrix"),
+     ("conflict_matrix",)),
+    (("caserequirements", "requirementschecklist", "compliancechecklist",
+      "taskrequirements", "requirementchecklist", "requirements"),
+     ("_requirements",)),
+    (("changelog", "changes", "modificationlog", "modificationrecord",
+      "changehistory", "revisionlog", "audittrail", "changelogrecord"),
+     ("change_log",)),
     (("summary", "summarytext", "answer", "mainresult", "result", "conclusion",
       "conclusions", "overall", "abstract", "executivesummary", "reviewsummary"),
      ("_summary",)),
@@ -1790,8 +1970,8 @@ _FIELD_SYNONYMS = [
     (("proposal", "proposals", "recommendation", "recommendations",
       "nextsteps", "futurework", "suggestedstudies", "studydesign",
       "boundedproposal", "impliedstudy", "proposedstudy"), ("proposal",)),
-    (("constraint", "constraints", "boundaryconditions", "scopeconstraints"),
-     ("uncertainty",)),
+    (("constraint", "constraints", "boundaryconditions", "scopeconstraints",
+      "proposalconstraints", "limitationsandconstraints"), ("_constraints",)),
     (("evidence", "evidencematrix", "evidence_table", "evidencetable", "sources",
       "sourcelist", "references", "bibliography", "records"), ("_evidence",)),
     (("extraction", "extractiontable", "extractionresults", "extracteddata",
@@ -1870,6 +2050,39 @@ def _map_field_raw(field, substantive, declared):
             return substantive["status"]["state"], "status state string"
         if target == ("_summary",):
             return _summary_text(substantive), "synthesised bounded summary"
+        if target == ("_criteria",):
+            return _coerce(substantive["protocol"]["eligibility"]["criteria"],
+                           declared), "versioned eligibility criteria"
+        if target == ("_search",):
+            dtype = declared.lower() if isinstance(declared, str) else \
+                str(declared.get("type", "")).lower() if isinstance(declared, dict) else ""
+            if dtype in ("string", "str", "text"):
+                return substantive["protocol"]["search"].get("query_string"), \
+                    "executable query string"
+            return _coerce(substantive["protocol"]["search"], declared), \
+                "search protocol, query, databases and limits"
+        if target == ("_constraints",):
+            proposal = substantive.get("proposal") or {}
+            uncertainties = substantive.get("uncertainty") or {}
+            limits_list = list(proposal.get("constraints") or []) + \
+                list(uncertainties.get("limitations") or [])
+            deduped = []
+            for item in limits_list:
+                if item not in deduped:
+                    deduped.append(item)
+            dtype = declared.lower() if isinstance(declared, str) else \
+                str(declared.get("type", "")).lower() if isinstance(declared, dict) else ""
+            if dtype in ("array", "list"):
+                return deduped, "proposal and uncertainty constraints"
+            return {"proposal_constraints": proposal.get("constraints") or [],
+                    "case_constraints": proposal.get("case_constraints") or [],
+                    "uncertainty_limitations": uncertainties.get("limitations") or []}, \
+                "proposal, case and uncertainty constraints"
+        if target == ("_requirements",):
+            entries = substantive.get("case_requirements") or []
+            if not entries:
+                entries = _derived_requirements(substantive)
+            return _coerce(entries, declared), "case requirement compliance checklist"
         if target == ("_review",):
             return _review_sections(substantive), "markdown review built from claims"
         if target == ("_screening",):
@@ -1892,6 +2105,11 @@ def _map_field_raw(field, substantive, declared):
         value = substantive.get(target[0])
         if value is None:
             return None, "unmapped: no substantive field for %r" % field
+        if target[0] == "uncertainty":
+            dtype = declared.lower() if isinstance(declared, str) else \
+                str(declared.get("type", "")).lower() if isinstance(declared, dict) else ""
+            if dtype in ("array", "list"):
+                return value.get("limitations") or [], "uncertainty limitations"
         return _coerce(value, declared), "mapped to %s" % target[0]
     if key in substantive:
         return _coerce(substantive[key], declared), "exact substantive key"
@@ -1974,13 +2192,44 @@ def _coerce(value, declared):
     return value
 
 
+def _derived_requirements(substantive):
+    """A generic compliance checklist used only when a contract asks for one."""
+    counts = substantive["prisma"]
+    protocol = substantive.get("protocol") or {}
+    criteria_version = (protocol.get("eligibility") or {}).get("criteria_version")
+    return [
+        {"requirement": "answer the declared review question using the supplied corpus",
+         "addressed": ("bounded synthesis with claims, conflicts, gaps and a finite-corpus "
+                       "boundary statement"),
+         "evidence": []},
+        {"requirement": "screen every supplied record with a reason and locator",
+         "addressed": "every record has a decision, exclusion code, attributed basis and "
+                      "resolvable locator (see screening_log.json)",
+         "evidence": []},
+        {"requirement": "record a versioned protocol and eligibility criteria before screening",
+         "addressed": "criteria_version=%s" % criteria_version, "evidence": []},
+        {"requirement": "state conflicts, gaps, uncertainty and evidence boundaries",
+         "addressed": "conflicts=%d, gaps=%d, refusals=%d"
+                      % (len(substantive.get("conflicts") or []),
+                         len(substantive.get("research_gaps") or []),
+                         len(substantive.get("refusals") or [])), "evidence": []},
+        {"requirement": "map the result to every declared output_contract field",
+         "addressed": "contract_mapping.json records the mapping and any audit advisories",
+         "evidence": []},
+    ]
+
+
 def _summary_text(substantive):
     counts = substantive["prisma"]
     claims = substantive.get("claims") or []
     refusals = substantive.get("refusals") or []
-    parts = ["Identified %d records, included %d, excluded %d, pending %d."
-             % (counts["identified"], counts["included"],
-                counts["excluded_total"], counts["pending"])]
+    parts = []
+    analyst_summary = core.normalize_ws(substantive.get("analyst_summary") or "")
+    if analyst_summary:
+        parts.append(analyst_summary)
+    parts.append("Identified %d records, included %d, excluded %d, pending %d."
+                 % (counts["identified"], counts["included"],
+                    counts["excluded_total"], counts["pending"]))
     direction_claims = [c for c in claims if c["type"] == "direction"]
     if direction_claims:
         parts.append(direction_claims[0]["statement"])
@@ -1996,42 +2245,330 @@ def _summary_text(substantive):
     return " ".join(parts)
 
 
+def _md_cell(value, limit=160):
+    text = core.normalize_ws(value if isinstance(value, str) else
+                             json.dumps(value, ensure_ascii=False))
+    text = text.replace("|", "\\|")
+    if limit and len(text) > limit:
+        text = text[: max(0, limit - 1)] + "…"
+    return text or "-"
+
+
+def _ev_short(evidence, limit=100):
+    if not isinstance(evidence, dict):
+        return "-"
+    if evidence.get("pointer"):
+        where = "case.json#" + str(evidence["pointer"])
+    elif evidence.get("path"):
+        line = evidence.get("line")
+        where = "%s%s" % (evidence["path"], ":%s" % line if line else "")
+    else:
+        where = "?"
+    excerpt = core.normalize_ws(evidence.get("excerpt") or "")
+    if excerpt:
+        if len(excerpt) > limit:
+            excerpt = excerpt[: max(0, limit - 1)] + "…"
+        return '%s ("%s")' % (where, excerpt)
+    return where
+
+
+def _value_text(cell_value, limit=120):
+    if isinstance(cell_value, list):
+        text = "; ".join(str(v) for v in cell_value)
+    elif isinstance(cell_value, dict):
+        text = json.dumps(cell_value, ensure_ascii=False)
+    else:
+        text = str(cell_value)
+    text = core.normalize_ws(text)
+    if limit and len(text) > limit:
+        return text[: max(0, limit - 1)] + "…"
+    return text
+
+
 def _review_sections(substantive):
+    counts = substantive["prisma"]
+    protocol = substantive.get("protocol") or {}
+    search = protocol.get("search") or {}
+    eligibility = protocol.get("eligibility") or {}
+    log_records = (substantive.get("screening_log") or {}).get("records") or {}
     lines = ["# Systematic review", "",
              "**Question.** %s" % substantive["review_question"], "",
              "**Corpus.** %s" % substantive["corpus_scope"]["statement"], "",
-             "## Screening", ""]
-    counts = substantive["prisma"]
-    lines.append("- identified: %d; duplicates removed: %d; screened: %d"
-                 % (counts["identified"], counts["duplicates_removed"], counts["screened"]))
-    lines.append("- excluded at title/abstract: %d; full texts assessed: %d"
-                 % (counts["excluded_title_abstract"], counts["full_text_assessed"]))
-    lines.append("- full text unavailable: %d; excluded at full text: %d; included: %d"
-                 % (counts["full_text_not_retrieved"], counts["excluded_full_text"],
-                    counts["included"]))
-    lines += ["", "## PRISMA flow", "", "```"]
+             "**Status.** %s (engine %s, run date %s)." % (
+                 substantive["status"]["state"],
+                 substantive.get("run_manifest", {}).get("engine_version", ""),
+                 substantive.get("protocol", {}).get("run_at", "")), ""]
+
+    answer = substantive.get("analyst_summary") or _summary_text(substantive)
+    lines += ["## Answer (bounded to the supplied corpus)", "", answer, ""]
+
+    # --- search strategy -------------------------------------------------
+    lines += ["## Search strategy", "",
+              "- **Executable query:** `%s`" % (search.get("query_string") or "(none)"),
+              "- **Boolean string:** `%s`" % (search.get("boolean_string") or "(none)"),
+              "- **Optional comparator filter:** `%s`" % (
+                  search.get("optional_comparator_filter") or "(none)"),
+              "- **Databases:** %s (%s)" % (
+                  ", ".join(search.get("databases_requested") or []) or "none supplied",
+                  search.get("database_source") or "none"),
+              "- **Execution date:** %s" % (search.get("execution_date") or "unspecified"),
+              "- **Fields:** %s" % ", ".join(search.get("fields") or []),
+              "- **Limits:** year %s–%s; language %s; designs %s" % (
+                  (search.get("limits") or {}).get("year_min"),
+                  (search.get("limits") or {}).get("year_max"),
+                  ", ".join((search.get("limits") or {}).get("languages") or []) or "any",
+                  ", ".join((search.get("limits") or {}).get("designs") or []) or "any"),
+              "- **Controlled vocabulary:** %s" % "; ".join(
+                  search.get("controlled_vocabulary") or ["none declared"]),
+              "- **Executed against:** %s" % search.get("executed_against"), ""]
+    if protocol.get("concept_blocks"):
+        lines += ["| block | role | intent | query terms | screening terms | source |",
+                  "|---|---|---|---|---|---|"]
+        for block in protocol["concept_blocks"]:
+            lines.append("| %s | %s | %s | %s | %s | %s |" % (
+                _md_cell(block.get("block_id"), 12),
+                _md_cell(block.get("role"), 20),
+                _md_cell(block.get("intent"), 80),
+                _md_cell("; ".join(block.get("query_terms") or block.get("terms") or []), 120),
+                _md_cell("; ".join(block.get("terms") or []), 100),
+                _md_cell(block.get("source"), 60)))
+        lines.append("")
+
+    # --- eligibility criteria --------------------------------------------
+    criteria = eligibility.get("criteria") or []
+    lines += ["## Eligibility criteria (versioned before screening)", "",
+              "**Criteria version:** `%s` — compiled before any record was screened; "
+              "a later change is an audited adjudication." % eligibility.get("criteria_version"),
+              ""]
+    if criteria:
+        lines += ["| id | kind | decisive | stage | rule | operationalisation | source |",
+                  "|---|---|---|---|---|---|---|"]
+        for criterion in criteria:
+            lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
+                _md_cell(criterion.get("criterion_id"), 10),
+                _md_cell(criterion.get("kind"), 16),
+                "yes" if criterion.get("decisive") else "no",
+                _md_cell(criterion.get("stage"), 20),
+                _md_cell(criterion.get("label"), 110),
+                _md_cell(criterion.get("operationalisation"), 90),
+                _md_cell(criterion.get("source"), 50)))
+        lines.append("")
+
+    # --- screening --------------------------------------------------------
+    lines += ["## Screening (every supplied record, with reason and locator)", "",
+              "- identified: %d; duplicates removed: %d; screened: %d"
+              % (counts["identified"], counts["duplicates_removed"], counts["screened"]),
+              "- excluded at title/abstract: %d; full texts assessed: %d"
+              % (counts["excluded_title_abstract"], counts["full_text_assessed"]),
+              "- full text unavailable: %d; excluded at full text: %d; included: %d; pending: %d"
+              % (counts["full_text_not_retrieved"], counts["excluded_full_text"],
+                 counts["included"], counts["pending"]), ""]
+    lines += ["| record | year | decision | code | reason | first locator |",
+              "|---|---|---|---|---|---|"]
+    for row in substantive.get("evidence_matrix", []):
+        rid = row["record_id"]
+        log = log_records.get(rid) or {}
+        first = (log.get("evidence") or [{}])[0]
+        lines.append("| %s | %s | %s | %s | %s | %s |" % (
+            _md_cell(rid, 10), _md_cell(row.get("year"), 6),
+            _md_cell(log.get("final_decision"), 12),
+            _md_cell(log.get("exclusion_code") or "-", 24),
+            _md_cell(log.get("final_reason"), 140),
+            _md_cell(_ev_short(first, 90), 160)))
+    lines += ["", "### PRISMA flow", "", "```"]
     lines += [line for line in _prisma_diagram(substantive).splitlines()
-              if line and not line.startswith("#")]
-    lines += ["```"]
-    lines += ["", "## Findings", ""]
+              if line and not line.startswith("#") and line.strip() != "```"]
+    lines += ["```", ""]
+
+    # --- extraction + quality ---------------------------------------------
+    extractions = substantive.get("extraction") or {}
+    appraisals = substantive.get("quality") or {}
+    if extractions:
+        lines += ["## Included studies: extraction table with provenance", ""]
+        field_order = ["design", "sample_size", "follow_up", "effect_measures",
+                       "key_result", "limitations", "setting", "funding",
+                       "conflicts_of_interest"]
+        for rid in sorted(extractions):
+            row = next((r for r in substantive.get("evidence_matrix", [])
+                        if r["record_id"] == rid), {})
+            title = row.get("title") or "(untitled)"
+            lines.append("### %s — %s (%s)" % (rid, title, row.get("year") or "n.d."))
+            meta = []
+            if row.get("material_path"):
+                meta.append("full text: `%s`" % row["material_path"])
+            if row.get("doi"):
+                meta.append("DOI: %s" % row["doi"])
+            if row.get("database"):
+                meta.append("database: %s" % row["database"])
+            if meta:
+                lines += ["", " · ".join(meta)]
+            lines.append("")
+            extraction = extractions[rid]
+            for field in field_order + [f for f in extraction if f not in field_order]:
+                cell = extraction.get(field)
+                if not isinstance(cell, dict):
+                    continue
+                ev = (cell.get("evidence") or [{}])[0]
+                locator = _ev_short(ev, 90) if cell.get("evidence") else "-"
+                if cell.get("status") == "reported":
+                    lines.append("- **%s:** %s — %s" % (
+                        field, _value_text(cell.get("value"), 180), locator))
+                else:
+                    lines.append("- **%s:** `%s`%s" % (
+                        field, cell.get("status") or "unknown",
+                        (" — " + cell["note"]) if cell.get("note") else ""))
+            appraisal = appraisals.get(rid)
+            if appraisal:
+                lines.append("- **quality (overall):** `%s` (weight %s)%s" % (
+                    appraisal.get("overall"), appraisal.get("weight"),
+                    (" — " + appraisal["influence_on_conclusions"])
+                    if appraisal.get("influence_on_conclusions") else ""))
+                for domain in appraisal.get("domains") or []:
+                    ev = (domain.get("evidence") or [{}])[0]
+                    lines.append("  - %s: `%s`%s" % (
+                        domain.get("domain"), domain.get("judgement"),
+                        (" — " + _ev_short(ev, 80)) if domain.get("evidence") else
+                        " — not reported (unclear, not low)"))
+            lines.append("")
+
+    # --- synthesis --------------------------------------------------------
+    lines += ["## Synthesis", ""]
     for claim in substantive.get("claims", []):
-        lines.append("- **%s** (%s): %s" % (claim["claim_id"], claim["type"], claim["statement"]))
+        support = ", ".join(claim.get("support") or []) or "-"
+        lines.append("- **%s** (%s; support: %s): %s" % (
+            claim["claim_id"], claim["type"], support, claim["statement"]))
+        for evidence in (claim.get("evidence") or [])[:4]:
+            lines.append("  - evidence: %s" % _ev_short(evidence, 110))
+        if claim.get("evidence_note"):
+            lines.append("  - note: %s" % claim["evidence_note"])
+    if not substantive.get("claims"):
+        lines += ["- no synthesis claim could be derived from the included evidence."]
+    lines.append("")
+
+    matrix = substantive.get("conflict_matrix") or []
+    if matrix:
+        lines += ["### Conflict evidence matrix", "",
+                  "| outcome group | record | direction | design | quality | evidence |",
+                  "|---|---|---|---|---|---|"]
+        for group in matrix:
+            for member in group.get("records") or []:
+                ev = (member.get("evidence") or [{}])[0]
+                lines.append("| %s | %s | %s | %s | %s | %s |" % (
+                    _md_cell(group.get("outcome_group"), 60),
+                    _md_cell(member.get("record_id"), 8),
+                    _md_cell(member.get("direction"), 24),
+                    _md_cell(member.get("design"), 24),
+                    _md_cell(member.get("quality"), 16),
+                    _md_cell(_ev_short(ev, 80), 140)))
+        lines += ["", "No pooled effect is computed; the matrix lists each included "
+                  "record's reported verb direction so disagreements are visible.", ""]
+
     if substantive.get("conflicts"):
-        lines += ["", "## Conflicts", ""]
+        lines += ["### Conflicts", ""]
         for conflict in substantive["conflicts"]:
-            lines.append("- %s" % conflict["description"])
-    lines += ["", "## Gaps and boundaries", ""]
-    for gap in substantive.get("research_gaps", []):
-        lines.append("- %s" % gap["statement"])
-    lines += ["", "## Uncertainty", ""]
-    for limitation in substantive["uncertainty"]["limitations"]:
+            lines.append("- **%s** — %s" % (
+                conflict.get("conflict_id") or "CONFLICT",
+                conflict.get("description") or conflict.get("statement") or ""))
+            for evidence in (conflict.get("evidence") or [])[:4]:
+                lines.append("  - evidence: %s" % _ev_short(evidence, 110))
+        lines.append("")
+
+    lines += ["### Research gaps", ""]
+    if substantive.get("research_gaps"):
+        for gap in substantive["research_gaps"]:
+            lines.append("- %s" % gap["statement"])
+    else:
+        lines.append("- no extraction-level reporting gap was detected in the included records.")
+    lines.append("")
+
+    heterogeneity = (substantive.get("uncertainty") or {}).get("heterogeneity") or []
+    if heterogeneity:
+        lines += ["### Heterogeneity", ""]
+        for item in heterogeneity:
+            lines.append("- %s: tally %s, agreement %s, designs %s; meta-analysis %s (%s)"
+                         % (item.get("outcome_group"),
+                            json.dumps(item.get("direction_tally"), ensure_ascii=False),
+                            item.get("direction_agreement"),
+                            ", ".join(str(d) for d in (item.get("designs") or [])),
+                            item.get("meta_analysis"),
+                            item.get("meta_analysis_reason")))
+        lines.append("")
+
+    # --- bounded proposals ------------------------------------------------
+    proposal = substantive.get("proposal") or {}
+    lines += ["## Bounded proposals and constraints", ""]
+    proposals = proposal.get("bounded_proposals") or []
+    if proposals:
+        for item in proposals:
+            lines.append("- **%s** (%s): %s" % (
+                item.get("proposal_id"), item.get("status"), item.get("statement")))
+            if item.get("rationale"):
+                lines.append("  - rationale: %s" % item["rationale"])
+            if item.get("grounded_in"):
+                lines.append("  - grounded in: %s" % ", ".join(item["grounded_in"]))
+            for constraint in item.get("constraints") or []:
+                lines.append("  - constraint: %s" % constraint)
+    else:
+        lines.append("- no bounded proposal was derived.")
+    if proposal.get("case_constraints"):
+        lines += ["", "**Case-declared constraints:** " + "; ".join(proposal["case_constraints"])]
+    if proposal.get("not_claimed"):
+        lines += ["", "**Not claimed:** " + "; ".join(proposal["not_claimed"])]
+    lines += ["", "_%s_" % (proposal.get("note") or
+                            "Proposals are bounded suggestions, not experimental results."), ""]
+
+    # --- uncertainty / boundaries ----------------------------------------
+    uncertainty = substantive.get("uncertainty") or {}
+    lines += ["## Uncertainty", ""]
+    for limitation in uncertainty.get("limitations") or []:
         lines.append("- %s" % limitation)
+    if uncertainty.get("unresolved_records"):
+        lines.append("- unresolved/pending records: %s"
+                     % uncertainty["unresolved_records"])
+    not_reported = uncertainty.get("not_reported_fields") or {}
+    for field, info in sorted(not_reported.items()):
+        lines.append("- not reported: %s in %d/%d included records (%s)"
+                     % (field, info.get("count", 0), info.get("of", 0),
+                        ", ".join(info.get("not_reported_in") or [])))
+    lines.append("")
+
+    if substantive.get("case_requirements"):
+        lines += ["## Case requirements compliance", "",
+                  "| requirement | how it is addressed | evidence |", "|---|---|---|"]
+        for item in substantive["case_requirements"]:
+            ev = "; ".join(_ev_short(e, 70) for e in item.get("evidence") or []) or "-"
+            lines.append("| %s | %s | %s |" % (
+                _md_cell(item.get("requirement"), 140),
+                _md_cell(item.get("addressed") or "-", 160),
+                _md_cell(ev, 150)))
+        lines.append("")
+
+    for section in substantive.get("analyst_sections") or []:
+        lines += ["## %s" % section.get("heading", "Analyst note"), "",
+                  section.get("body", ""), ""]
+
     if substantive.get("refusals"):
-        lines += ["", "## Evidence boundaries", "",
-                  "Recorded scope limits; the review above is delivered in full within them.", ""]
+        lines += ["## Evidence boundaries (delivered, not a failed run)", ""]
         for refusal in substantive["refusals"]:
-            lines.append("- `%s` (%s): %s" % (refusal["code"], refusal.get("scope"),
-                                              refusal["reason"]))
+            lines.append("- `%s` (%s): %s — effect: %s" % (
+                refusal["code"], refusal.get("scope"),
+                refusal["reason"], refusal.get("effect")))
+        lines.append("")
+
+    change_log = substantive.get("change_log") or {}
+    analysis_info = (change_log.get("analysis_audit") or {}).get("accepted") or {}
+    lines += ["## Change log", "",
+              "- engine version: %s; run date: %s; criteria version: `%s`"
+              % (change_log.get("engine_version", ""), change_log.get("run_at", ""),
+                 change_log.get("criteria_version", "")),
+              "- audited screening overrides: %d; dual-review records: %d"
+              % (len(change_log.get("screening_overrides_applied") or []),
+                 len(change_log.get("dual_review") or [])),
+              "- analyst overlay accepted: %s" % (
+                  json.dumps(analysis_info, ensure_ascii=False)
+                  if analysis_info else "none supplied"),
+              "- full record: `change_log.json`; machine-readable audit: "
+              "`analysis_audit.json` when an overlay was supplied.", ""]
     return "\n".join(lines)
 
 
@@ -2063,6 +2600,7 @@ def _screening_rows(substantive):
 
 def _synthesis_section(substantive):
     return {"claims": substantive["claims"], "conflicts": substantive["conflicts"],
+            "conflict_matrix": substantive.get("conflict_matrix", []),
             "heterogeneity": substantive["synthesis"]["heterogeneity"],
             "groups": {k: [m["record_id"] for m in v]
                        for k, v in substantive["synthesis"]["groups"].items()}}
@@ -2199,44 +2737,96 @@ def build_result(substantive, contract, contract_ptr):
 # Pipeline
 # ---------------------------------------------------------------------------
 
+def _material_keys(input_dir, rel):
+    """Return content/basename keys used to link a record to a material file."""
+    path = os.path.join(input_dir, rel)
+    text, _level, _error = core.extract_material_text(path, rel)
+    base = core.norm_title(os.path.splitext(os.path.basename(rel))[0])
+    return {"rel": rel, "base": base, "content": core.norm_title(text or "")}
+
+
 def link_materials(records, input_dir, materials):
     """Attach material files to records that did not declare one.
 
     Only unambiguous links are made and every link records its rule:
-    identical stem/id, then one-to-one order when the counts match, then a
-    unique title-token match in the document's first 400 characters.
+    identical stem/id, DOI in the document, record title inside the document
+    (first 8000 normalized characters), matching record-id/number token in the
+    file name, then one-to-one order when the remaining counts match. Ambiguous
+    candidates are left unlinked instead of guessed.
     """
-    linked = []
     unresolved = [r for r in records if not r.get("material_path")]
     used = {r["material_path"] for r in records if r.get("material_path")}
     candidates = [m for m in materials if m not in used]
+    links = []
+    unlinked = []
     if not unresolved or not candidates:
-        return {"links": [], "unlinked": [r["record_id"] for r in unresolved]}
-    if len(unresolved) == len(candidates):
-        for record, rel in zip(unresolved, candidates):
-            _attach(record, input_dir, rel)
-            linked.append({"record_id": record["record_id"], "path": rel,
-                           "rule": "one-to-one positional link (counts matched)"})
-        return {"links": linked, "unlinked": []}
-    for record in unresolved:
-        stem = core.norm_key(record.get("id") or "")
-        norm_title = core.norm_title(record.get("title"))
-        match = None
-        for rel in candidates:
-            base = core.norm_title(os.path.splitext(os.path.basename(rel))[0])
-            if stem and stem in core.norm_key(base):
-                match = rel
-                break
-            if norm_title and norm_title[:40] and norm_title[:40] in base:
-                match = rel
-                break
-        if match:
-            _attach(record, input_dir, match)
-            candidates.remove(match)
-            linked.append({"record_id": record["record_id"], "path": match,
-                           "rule": "identifier/title contained in material name"})
-    return {"links": linked,
-            "unlinked": [r["record_id"] for r in records if not r.get("material_path")]}
+        return {"links": links,
+                "unlinked": [r["record_id"] for r in unresolved],
+                "rules": ["declared material path", "identifier/title content match",
+                          "record-id token in file name",
+                          "one-to-one positional link when counts matched"]}
+    keys = {rel: _material_keys(input_dir, rel) for rel in candidates}
+    remaining = list(unresolved)
+
+    def _assign(record, rel, rule):
+        _attach(record, input_dir, rel)
+        links.append({"record_id": record["record_id"], "path": rel,
+                      "rule": rule})
+        remaining.remove(record)
+
+    def _try(match_fn, rule):
+        for record in list(remaining):
+            hits = [rel for rel in candidates
+                    if rel in keys and match_fn(record, keys[rel])]
+            if len(hits) == 1:
+                candidates.remove(hits[0])
+                _assign(record, hits[0], rule)
+
+    # 1) DOI appears verbatim in the material text
+    def _doi_match(record, key):
+        doi = core.norm_key(record.get("doi") or "")
+        return len(doi) >= 6 and doi in core.norm_key(key["content"])
+
+    _try(_doi_match, "DOI contained in material text")
+
+    # 2) the normalized record title appears inside the material text
+    def _title_content_match(record, key):
+        title = core.norm_title(record.get("title"))
+        return len(title) >= 12 and (title[:120] in key["content"]
+                                     or (len(title) > 120 and title in key["content"]))
+
+    _try(_title_content_match, "record title contained in material text")
+
+    # 3) the record id (or its numeric token) appears in the file name
+    def _id_tokens(text):
+        norm = core.norm_key(text)
+        nums = re.findall(r"(\d+)", str(text or ""))
+        return norm, [str(int(n)) for n in nums if n]
+
+    def _id_filename_match(record, key):
+        rid_norm, rid_nums = _id_tokens(record.get("id") or record.get("record_id") or "")
+        base_norm, base_nums = _id_tokens(key["base"])
+        if rid_norm and len(rid_norm) >= 2 and rid_norm in base_norm:
+            return True
+        if rid_nums and base_nums and sorted(set(rid_nums)) == sorted(set(base_nums)):
+            return True
+        title_norm = core.norm_title(record.get("title"))
+        return bool(title_norm and len(title_norm) >= 12 and title_norm[:40] in key["base"])
+
+    _try(_id_filename_match, "identifier/title contained in material name")
+
+    # 4) one-to-one positional link only for the unmatched remainder
+    if remaining and len(remaining) == len(candidates):
+        for record, rel in zip(list(remaining), list(candidates)):
+            candidates.remove(rel)
+            _assign(record, rel, "one-to-one positional link (counts matched)")
+
+    unlinked = [r["record_id"] for r in remaining]
+    return {"links": links, "unlinked": unlinked,
+            "rules": ["declared material path", "DOI in material text",
+                      "record title in material text",
+                      "record-id token in material name",
+                      "one-to-one positional link when counts matched"]}
 
 
 def _attach(record, input_dir, rel):
@@ -2254,8 +2844,343 @@ def _attach(record, input_dir, rel):
         record["design_detected"] = core.detect_design(record["text"])
 
 
+def _record_id_lookup(records):
+    lookup = {}
+    for record in records:
+        rid = record["record_id"]
+        lookup[core.norm_key(rid)] = rid
+        if record.get("id"):
+            lookup[core.norm_key(record["id"])] = rid
+        if record.get("doi"):
+            lookup.setdefault(core.norm_key(record["doi"]), rid)
+    return lookup
+
+
+def _normalize_support(values, lookup):
+    ids, unknown = [], []
+    if isinstance(values, str):
+        values = [values]
+    for value in values or []:
+        if not isinstance(value, (str, int)):
+            unknown.append(str(value))
+            continue
+        key = core.norm_key(value)
+        if key in lookup:
+            rid = lookup[key]
+            if rid not in ids:
+                ids.append(rid)
+        else:
+            unknown.append(str(value))
+    return ids, unknown
+
+
+def _validated_locators(input_dir, case, evidence):
+    """Return (clean_evidence, problems). Every locator must resolve locally."""
+    if isinstance(evidence, dict):
+        evidence = [evidence]
+    clean, problems = [], []
+    if not isinstance(evidence, list):
+        return [], ["evidence is not a list or object"]
+    for item in evidence:
+        if not isinstance(item, dict):
+            problems.append("evidence entry is not an object")
+            continue
+        ok, detail = core.resolve_evidence(input_dir, case, item)
+        if ok:
+            clean.append(item)
+        else:
+            problems.append(detail)
+    return clean, problems
+
+
+def audit_analysis(input_dir, case, records, analysis, policy=None):
+    """Validate an analyst overlay against the supplied text.
+
+    Nothing an analyst writes is trusted blindly: every claim/proposal locator
+    must resolve to case.json or a material file, every record reference must be
+    a real supplied record, and every adjudication must cite an exact locator.
+    Accepted entries are merged by the pipeline; rejected entries are reported
+    in ``analysis_audit`` and never silently enter the result.
+    """
+    limits = (policy or DEFAULT_POLICY).get("analysis") or {}
+    max_claims = int(limits.get("max_claims", 40))
+    max_proposals = int(limits.get("max_proposals", 12))
+    max_extra = int(limits.get("max_extra_fields", 20))
+    out = {"summary": None, "claims": [], "conflicts": [], "proposals": [],
+           "screening_overrides": [], "extraction_overrides": {},
+           "extra_fields": {}, "extra_sections": [], "case_requirements": [],
+           "audit": {"accepted": {}, "rejected": [], "notes": []}}
+    if not isinstance(analysis, dict):
+        out["audit"]["notes"].append("analysis overlay is not a JSON object; ignored")
+        return out
+    lookup = _record_id_lookup(records)
+    valid_ids = {r["record_id"] for r in records}
+    rejected = out["audit"]["rejected"]
+
+    summary = analysis.get("summary")
+    if isinstance(summary, str) and core.normalize_ws(summary):
+        out["summary"] = core.normalize_ws(summary)
+
+    for index, raw in enumerate(analysis.get("claims") or []):
+        if len(out["claims"]) + len(out["conflicts"]) >= max_claims:
+            rejected.append({"kind": "claim", "index": index,
+                             "reason": "max_claims limit reached"})
+            continue
+        if not isinstance(raw, dict):
+            rejected.append({"kind": "claim", "index": index,
+                             "reason": "claim is not an object"})
+            continue
+        statement = core.normalize_ws(raw.get("statement") or raw.get("text") or "")
+        if not statement:
+            rejected.append({"kind": "claim", "index": index,
+                             "reason": "claim has no statement"})
+            continue
+        evidence, problems = _validated_locators(
+            input_dir, case, raw.get("evidence") or raw.get("locators") or [])
+        if problems or not evidence:
+            rejected.append({"kind": "claim", "index": index,
+                             "statement": statement[:120],
+                             "reason": "evidence does not resolve: %s"
+                                       % (problems or ["no evidence locator supplied"])})
+            continue
+        support, unknown = _normalize_support(raw.get("support"), lookup)
+        if unknown:
+            rejected.append({"kind": "claim", "index": index,
+                             "statement": statement[:120],
+                             "reason": "unknown record reference(s): %s"
+                                       % ", ".join(unknown[:5])})
+            continue
+        ctype = str(raw.get("type") or "finding").lower()
+        if ctype not in ("finding", "direction", "gap", "boundary", "conflict",
+                         "limitation"):
+            ctype = "finding"
+        if ctype == "conflict":
+            conflict = {
+                "conflict_id": "A-CONFLICT-%d" % (len(out["conflicts"]) + 1),
+                "outcome_group": raw.get("outcome_group") or "analyst-reported conflict",
+                "description": statement,
+                "support": support,
+                "positive_records": [rid for rid in support
+                                     if rid in (raw.get("positive_records") or [])] or support,
+                "negative_records": [rid for rid in support
+                                     if rid in (raw.get("negative_records") or [])] or support,
+                "null_records": [],
+                "unresolved": True,
+                "source": "analyst overlay (validated against supplied text)",
+                "basis": {"field": "analyst_reported_conflict",
+                          "offending_value": "evidence resolves in supplied text",
+                          "limit": "opposing evidence must be quoted from the corpus"},
+                "evidence": evidence[:6],
+            }
+            out["conflicts"].append(conflict)
+            continue
+        claim = {
+            "claim_id": raw.get("claim_id") or "A-CLAIM-%d" % (len(out["claims"]) + 1),
+            "type": ctype,
+            "outcome_group": raw.get("outcome_group") or "analyst synthesis",
+            "statement": statement,
+            "support": support,
+            "confidence": raw.get("confidence") or "moderate",
+            "source": "analyst overlay (validated against supplied text)",
+            "basis": {"field": "analyst_claim",
+                      "offending_value": "evidence resolves in supplied text",
+                      "limit": "every analyst claim must cite resolvable local locators"},
+            "evidence": evidence[:8],
+        }
+        if ctype == "gap":
+            claim["evidence_note"] = ("analyst gap claim: locators identify the supplied "
+                                      "records/records' text supporting absence of reporting")
+        out["claims"].append(claim)
+
+    for index, raw in enumerate(analysis.get("proposals") or []):
+        if len(out["proposals"]) >= max_proposals:
+            rejected.append({"kind": "proposal", "index": index,
+                             "reason": "max_proposals limit reached"})
+            continue
+        if isinstance(raw, str):
+            raw = {"statement": raw}
+        if not isinstance(raw, dict):
+            rejected.append({"kind": "proposal", "index": index,
+                             "reason": "proposal is not an object or string"})
+            continue
+        statement = core.normalize_ws(raw.get("statement") or raw.get("proposal") or "")
+        if not statement:
+            rejected.append({"kind": "proposal", "index": index,
+                             "reason": "proposal has no statement"})
+            continue
+        evidence_raw = raw.get("evidence") or raw.get("locators") or []
+        if evidence_raw:
+            evidence, problems = _validated_locators(input_dir, case, evidence_raw)
+            if problems:
+                rejected.append({"kind": "proposal", "index": index,
+                                 "statement": statement[:120],
+                                 "reason": "evidence does not resolve: %s" % problems})
+                continue
+        else:
+            evidence = []
+        support, unknown = _normalize_support(
+            raw.get("grounded_in") or raw.get("support"), lookup)
+        if unknown:
+            rejected.append({"kind": "proposal", "index": index,
+                             "statement": statement[:120],
+                             "reason": "unknown record reference(s): %s"
+                                       % ", ".join(unknown[:5])})
+            continue
+        constraints = [core.normalize_ws(c) for c in (raw.get("constraints") or [])
+                       if core.normalize_ws(c)]
+        if isinstance(raw.get("constraints"), str):
+            constraints = [core.normalize_ws(raw["constraints"])]
+        if not constraints:
+            constraints = ["bounded by the supplied corpus; not evaluated in this run"]
+            out["audit"]["notes"].append(
+                "proposal %d had no explicit constraints; a bounded default was added"
+                % index)
+        out["proposals"].append({
+            "proposal_id": raw.get("proposal_id") or "A-PROP-%d" % (len(out["proposals"]) + 1),
+            "statement": statement,
+            "rationale": core.normalize_ws(raw.get("rationale") or
+                                           "analyst proposal grounded in the supplied evidence"),
+            "grounded_in": support,
+            "status": "not_tested",
+            "constraints": constraints,
+            "not_claimed": raw.get("not_claimed") or
+                ["not evaluated in this run", "no feasibility or effect-size estimate claimed"],
+            "evidence": evidence[:4],
+            "source": "analyst overlay",
+        })
+
+    for index, raw in enumerate(analysis.get("adjudications") or
+                                analysis.get("screening_adjudications") or []):
+        if not isinstance(raw, dict):
+            rejected.append({"kind": "adjudication", "index": index,
+                             "reason": "adjudication is not an object"})
+            continue
+        ref = raw.get("record_id") or raw.get("id")
+        rid = lookup.get(core.norm_key(ref)) if ref else None
+        decision = raw.get("decision")
+        reason = core.normalize_ws(raw.get("reason") or "")
+        if not rid:
+            rejected.append({"kind": "adjudication", "index": index,
+                             "reason": "unknown record reference: %r" % ref})
+            continue
+        if decision not in ("include", "exclude", "pending"):
+            rejected.append({"kind": "adjudication", "record_id": rid,
+                             "reason": "decision must be include/exclude/pending"})
+            continue
+        if not reason:
+            rejected.append({"kind": "adjudication", "record_id": rid,
+                             "reason": "adjudication requires a reason"})
+            continue
+        evidence, problems = _validated_locators(
+            input_dir, case, raw.get("evidence") or [])
+        if problems or not evidence:
+            rejected.append({"kind": "adjudication", "record_id": rid,
+                             "reason": "adjudication requires resolving evidence: %s"
+                                       % (problems or ["none supplied"])})
+            continue
+        out["screening_overrides"].append({
+            "record_id": rid,
+            "decision": decision,
+            "reason": reason,
+            "reviewer": raw.get("reviewer") or "analyst adjudication",
+            "evidence": evidence,
+            "exclusion_code": raw.get("exclusion_code"),
+        })
+
+    additions = analysis.get("extraction_additions") or {}
+    if isinstance(additions, dict):
+        for ref, fields in additions.items():
+            rid = lookup.get(core.norm_key(ref))
+            if not rid:
+                rejected.append({"kind": "extraction_addition", "record_id": str(ref),
+                                 "reason": "unknown record reference"})
+                continue
+            if not isinstance(fields, dict):
+                rejected.append({"kind": "extraction_addition", "record_id": rid,
+                                 "reason": "fields must be an object"})
+                continue
+            for field, cell in fields.items():
+                if not isinstance(cell, dict) or "value" not in cell:
+                    rejected.append({"kind": "extraction_addition", "record_id": rid,
+                                     "field": str(field),
+                                     "reason": "cell must be {value, evidence:[...]}"})
+                    continue
+                if cell.get("value") in (None, "", [], {}):
+                    rejected.append({"kind": "extraction_addition", "record_id": rid,
+                                     "field": str(field),
+                                     "reason": "cell has no value"})
+                    continue
+                evidence, problems = _validated_locators(
+                    input_dir, case, cell.get("evidence") or [])
+                if problems or not evidence:
+                    rejected.append({"kind": "extraction_addition", "record_id": rid,
+                                     "field": str(field),
+                                     "reason": "evidence does not resolve: %s"
+                                               % (problems or ["none supplied"])})
+                    continue
+                out["extraction_overrides"].setdefault(rid, {})[field] = {
+                    "value": cell["value"],
+                    "status": cell.get("status") or "reported",
+                    "note": cell.get("note") or "analyst addition with validated locator",
+                    "evidence": evidence,
+                    "source": "analyst overlay",
+                }
+
+    extra_fields = analysis.get("extra_fields") or {}
+    if isinstance(extra_fields, dict):
+        for key, value in list(extra_fields.items())[:max_extra]:
+            try:
+                json.dumps(value, ensure_ascii=False)
+            except (TypeError, ValueError):
+                rejected.append({"kind": "extra_field", "field": str(key),
+                                 "reason": "value is not JSON-serialisable"})
+                continue
+            out["extra_fields"][str(key)] = value
+
+    for section in analysis.get("extra_sections") or []:
+        if isinstance(section, str) and core.normalize_ws(section):
+            out["extra_sections"].append({"heading": "Analyst note",
+                                          "body": core.normalize_ws(section)})
+        elif isinstance(section, dict) and core.normalize_ws(section.get("body") or ""):
+            out["extra_sections"].append({
+                "heading": core.normalize_ws(section.get("heading") or "Analyst note"),
+                "body": core.normalize_ws(section.get("body") or ""),
+            })
+
+    for entry in analysis.get("case_requirements") or []:
+        if isinstance(entry, str) and core.normalize_ws(entry):
+            out["case_requirements"].append({"requirement": core.normalize_ws(entry),
+                                             "addressed": "", "evidence": []})
+        elif isinstance(entry, dict):
+            req = core.normalize_ws(entry.get("requirement") or entry.get("item") or "")
+            if not req:
+                continue
+            evidence, problems = _validated_locators(
+                input_dir, case, entry.get("evidence") or [])
+            out["case_requirements"].append({
+                "requirement": req,
+                "addressed": core.normalize_ws(entry.get("addressed") or
+                                               entry.get("how") or ""),
+                "evidence": evidence,
+                "unresolved_evidence": problems,
+            })
+
+    out["audit"]["accepted"] = {
+        "claims": len(out["claims"]),
+        "conflicts": len(out["conflicts"]),
+        "proposals": len(out["proposals"]),
+        "adjudications": len(out["screening_overrides"]),
+        "extraction_additions": sum(len(v) for v in out["extraction_overrides"].values()),
+        "extra_fields": len(out["extra_fields"]),
+        "extra_sections": len(out["extra_sections"]),
+        "case_requirements": len(out["case_requirements"]),
+        "summary": bool(out["summary"]),
+    }
+    return out
+
+
 def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrides=None,
-                 extraction_overrides=None):
+                 extraction_overrides=None, analysis=None):
     policy = dict(DEFAULT_POLICY, **(policy or {}))
     case, case_meta = core.load_case(input_dir)
     run_at = run_at or _dt.date.today().isoformat()
@@ -2284,6 +3209,17 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
     link_info = link_materials(records, input_dir, materials)
     for i, record in enumerate(records):
         record["record_id"] = "R%03d" % (i + 1)
+    analysis_result = None
+    if analysis is not None:
+        analysis_result = audit_analysis(input_dir, case, records, analysis, policy)
+        if analysis_result["screening_overrides"]:
+            screening_overrides = list(screening_overrides or []) + \
+                analysis_result["screening_overrides"]
+        if analysis_result["extraction_overrides"]:
+            merged = dict(extraction_overrides or {})
+            for rid, fields in analysis_result["extraction_overrides"].items():
+                merged.setdefault(rid, {}).update(fields)
+            extraction_overrides = merged
     full_text_records = [r for r in records
                          if r.get("material_level") in ("full_text", "structured")
                          or r.get("full_text")]
@@ -2472,6 +3408,16 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
     excluded = [r for r in records
                 if screening_log["records"][r["record_id"]]["final_decision"] == "exclude"
                 and r["record_id"] not in dup_ids]
+    if analysis_result and analysis_result["extraction_overrides"]:
+        included_ids_now = {r["record_id"] for r in included}
+        for rid in list(analysis_result["extraction_overrides"]):
+            if rid not in included_ids_now:
+                analysis_result["audit"]["rejected"].append(
+                    {"kind": "extraction_addition", "record_id": rid,
+                     "reason": "record is not included after screening; addition not applied"})
+                analysis_result["extraction_overrides"].pop(rid)
+                if extraction_overrides and rid in extraction_overrides:
+                    extraction_overrides.pop(rid, None)
     pending = [r for r in records
                if screening_log["records"][r["record_id"]]["final_decision"] == "pending"]
     excluded_ta = [r for r in excluded
@@ -2532,6 +3478,11 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
 
     synthesis = synthesise(included, extractions, appraisals, blocks, policy, scope,
                            identified_total=len(records))
+    if analysis_result:
+        if analysis_result["claims"]:
+            synthesis["claims"].extend(analysis_result["claims"])
+        if analysis_result["conflicts"]:
+            synthesis["conflicts"].extend(analysis_result["conflicts"])
     status, refusals = assess_status(counts, len(included), policy, run_issues)
     substantive = build_substantive(
         case, input_dir, question, question_pointer, blocks, scope, criteria,
@@ -2551,8 +3502,74 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
             "dual-review disagreements left pending for human adjudication: %s"
             % ", ".join(sorted(unresolved_dual)))
     substantive["run_manifest"]["records_discovered"] = provenance
+    substantive["run_manifest"]["analysis_supplied"] = analysis_result is not None
+
+    analysis_audit = None
+    if analysis_result:
+        analysis_audit = analysis_result["audit"]
+        substantive["analyst_summary"] = analysis_result["summary"]
+        substantive["analyst_sections"] = analysis_result["extra_sections"]
+        substantive["case_requirements"] = analysis_result["case_requirements"]
+        substantive["analysis_audit"] = analysis_audit
+        if analysis_result["proposals"]:
+            proposal = substantive["proposal"]
+            proposal["bounded_proposals"].extend(analysis_result["proposals"])
+            constraints = list(proposal.get("constraints") or [])
+            for item in analysis_result["proposals"]:
+                for constraint in item.get("constraints", []):
+                    if constraint not in constraints:
+                        constraints.append(constraint)
+            proposal["constraints"] = constraints
+        if analysis_audit["rejected"]:
+            substantive["uncertainty"]["limitations"].append(
+                "analyst overlay: %d entr%s rejected by local-evidence validation "
+                "(see analysis_audit.json)"
+                % (len(analysis_audit["rejected"]),
+                   "y was" if len(analysis_audit["rejected"]) == 1 else "ies were"))
+
+    change_log = {
+        "engine_version": VERSION,
+        "run_at": run_at,
+        "criteria_version": criteria_meta.get("criteria_version"),
+        "criteria_digest": criteria_meta.get("criteria_digest"),
+        "policy_source": "references/policy.json",
+        "screening_overrides_applied": overrides_applied,
+        "dual_review": dual_review,
+        "analysis_audit": analysis_audit,
+        "proposal_count": len(substantive["proposal"]["bounded_proposals"]),
+        "notes": [
+            "engine output is a pure function of the input files, run date and policy",
+            "analyst overlay entries are accepted only after local evidence validation",
+            "rejected overlay entries never enter result.json",
+        ],
+    }
+    substantive["change_log"] = change_log
 
     result, contract_mapping = build_result(substantive, contract, contract_ptr)
+    if analysis_result and analysis_result["extra_fields"]:
+        declared = set(core.contract_fields(contract) or {})
+        strict = isinstance(contract, dict) and contract.get("additionalProperties") is False
+        applied = []
+        for key, value in analysis_result["extra_fields"].items():
+            if strict and key not in declared and key != "case_id":
+                analysis_audit["rejected"].append(
+                    {"kind": "extra_field", "field": key,
+                     "reason": "contract sets additionalProperties=false"})
+                continue
+            if key in result and result[key] not in (None, "", [], {}):
+                analysis_audit["rejected"].append(
+                    {"kind": "extra_field", "field": key,
+                     "reason": "field already mapped from the engine result"})
+                continue
+            result[key] = value
+            applied.append(key)
+            unmapped = contract_mapping.get("_unmapped_required") or []
+            if "/" + key in unmapped:
+                unmapped.remove("/" + key)
+            advisory = contract_mapping.get("_audit_advisories") or []
+            advisory.append("field %r filled from validated analyst overlay" % key)
+        if applied:
+            contract_mapping["_extra_fields"] = sorted(applied)
 
     os.makedirs(out_dir, exist_ok=True)
     write_json(os.path.join(out_dir, "result.json"), result)
@@ -2565,9 +3582,13 @@ def run_pipeline(input_dir, out_dir, policy=None, run_at=None, screening_overrid
     write_json(os.path.join(out_dir, "extraction_table.json"), extractions)
     write_json(os.path.join(out_dir, "synthesis.json"),
                {"claims": substantive["claims"], "conflicts": substantive["conflicts"],
+                "conflict_matrix": substantive.get("conflict_matrix", []),
                 "heterogeneity": substantive["synthesis"]["heterogeneity"]})
     write_json(os.path.join(out_dir, "contract_mapping.json"), contract_mapping)
     write_json(os.path.join(out_dir, "protocol.json"), substantive["protocol"])
+    write_json(os.path.join(out_dir, "change_log.json"), change_log)
+    if analysis_audit is not None:
+        write_json(os.path.join(out_dir, "analysis_audit.json"), analysis_audit)
     write_text(os.path.join(out_dir, "review.md"), _review_sections(substantive))
     return {"result": result, "substantive": substantive,
             "contract_mapping": contract_mapping}
@@ -2765,6 +3786,23 @@ def validate_run(input_dir, result_path):
             if claim["type"] in ("direction", "gap") and not claim.get("support") \
                     and not claim.get("evidence"):
                 problems.append("claim %s has neither support nor evidence" % claim["claim_id"])
+        for conflict in substantive.get("conflicts") or []:
+            for ev in conflict.get("evidence", []):
+                ok, detail = core.resolve_evidence(input_dir, case, ev)
+                if not ok:
+                    problems.append("conflict %s evidence does not resolve: %s"
+                                    % (conflict.get("conflict_id"), detail))
+        for item in (substantive.get("proposal") or {}).get("bounded_proposals") or []:
+            for ev in item.get("evidence", []):
+                ok, detail = core.resolve_evidence(input_dir, case, ev)
+                if not ok:
+                    problems.append("proposal %s evidence does not resolve: %s"
+                                    % (item.get("proposal_id"), detail))
+        for item in substantive.get("case_requirements") or []:
+            for ev in item.get("evidence", []):
+                ok, detail = core.resolve_evidence(input_dir, case, ev)
+                if not ok:
+                    problems.append("case requirement evidence does not resolve: %s" % detail)
         for rid, extraction in substantive["extraction"].items():
             for field, cell in extraction.items():
                 if cell.get("status") == "reported" and cell.get("value") not in (None, [], ""):
@@ -2792,11 +3830,73 @@ def validate_run(input_dir, result_path):
 # Scaffolds + CLI
 # ---------------------------------------------------------------------------
 
+def _task_md_info(input_dir):
+    path = os.path.join(input_dir, "task.md")
+    if not os.path.isfile(path):
+        return {"present": False, "path": path, "chars": 0, "excerpt": "",
+                "requirement_hints": []}
+    text, _enc, readable = core.read_text_lenient(path)
+    text = text or ""
+    hints = []
+    for line in text.splitlines():
+        stripped = core.normalize_ws(line)
+        if not stripped:
+            continue
+        if re.search(r"(must|required|require|deliver|output|proposal|constraint|"
+                     r"evidence|locator|cite|必须|要求|交付|输出|约束|证据|定位)",
+                     stripped, re.I):
+            if len(stripped) >= 12 and stripped not in hints:
+                hints.append(stripped[:240])
+        if len(hints) >= 12:
+            break
+    return {"present": True, "path": path, "chars": len(text),
+            "excerpt": core.normalize_ws(text)[:600],
+            "requirement_hints": hints}
+
+
 def cmd_inspect(args):
     case, meta = core.load_case(args.input)
-    records, provenance = core.discover_records(case, args.input)
+    materials = []
+    for name in core._material_names(case):
+        rel = core._resolve_material(args.input, name)
+        if rel and rel not in materials:
+            materials.append(rel)
+    if not materials:
+        for root, _dirs, names in os.walk(args.input):
+            for name in sorted(names):
+                if name in ("case.json", "task.md"):
+                    continue
+                rel = os.path.relpath(os.path.join(root, name), args.input)
+                if os.path.isfile(os.path.join(args.input, rel)):
+                    materials.append(rel)
+        materials.sort()
+    records, provenance = core.discover_records(case, args.input, materials)
+    for i, record in enumerate(records):
+        record["record_id"] = "R%03d" % (i + 1)
+    link_info = link_materials(records, args.input, materials)
+    for i, record in enumerate(records):
+        record["record_id"] = "R%03d" % (i + 1)
     contract, ptr = core.find_contract(case)
     question, qptr = case_question(case)
+    out_of = link_info.get("unlinked") or []
+    warnings = []
+    if meta.get("error"):
+        warnings.append("case.json: %s" % meta["error"])
+    if not question:
+        warnings.append("no research question found in case.json; inspect task.md")
+    if not records:
+        warnings.append("no records discovered; the engine will emit a zero-count review")
+    if not contract:
+        warnings.append("no output_contract found; the default result shape will be used")
+    if out_of:
+        warnings.append("records without a linked material file: %s"
+                        % ", ".join(out_of[:12]))
+    if records and not any(r.get("material_level") in ("full_text", "structured")
+                           or r.get("full_text") for r in records):
+        warnings.append("no readable full text found; the run will be abstract-level")
+    task_info = _task_md_info(args.input)
+    if task_info["present"] and not records:
+        warnings.append("task.md is present but records were not found in case.json")
     report = {
         "case_file": os.path.join(args.input, "case.json"),
         "case_error": meta.get("error"),
@@ -2810,15 +3910,70 @@ def cmd_inspect(args):
         "contract_required": core.contract_required(contract),
         "records_found": len(records),
         "record_arrays": provenance.get("record_arrays"),
+        "record_ids": [r["record_id"] for r in records][:200],
         "records_with_full_text": sum(1 for r in records if r.get("material_level") in ("full_text", "structured") or r.get("full_text")),
         "records_with_abstract": sum(1 for r in records if r.get("abstract")),
-        "records_missing_material": [r["record_id"] for r in records if not r.get("material_path")][:10],
+        "records_missing_material": [r["record_id"] for r in records if not r.get("material_path")][:20],
+        "material_files": materials,
+        "material_links_preview": link_info.get("links", [])[:40],
+        "material_links_unlinked": link_info.get("unlinked", [])[:40],
+        "task_md": task_info,
+        "warnings": warnings,
+        "next_steps": [
+            "read task.md and case.json; note any requirement not covered by the engine",
+            "run: slr.py prepare --input /input --out-dir /app/work/review",
+            "fill /app/work/analysis.json for evidence-grounded analyst synthesis/proposals/"
+            "adjudications, and check it with slr.py check-analysis",
+            "run: slr.py finalize --input /input --out-dir /app/output --analysis /app/work/analysis.json",
+            "run: slr.py validate --input /input --result /app/output/result.json",
+        ],
         "input_files": core.inventory_input(args.input),
     }
     if args.out:
         write_json(args.out, report)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
+
+
+def _analysis_template():
+    return {
+        "_instructions": ("Optional analyst overlay. Every evidence entry must be a "
+                          "locator ({path, line, excerpt} for a material file or "
+                          "{pointer, excerpt} into case.json) whose excerpt is a literal "
+                          "substring of the supplied text; use `slr.py locate --find "
+                          "\"...\"` to build one. Claims/proposals/adjudications whose "
+                          "evidence does not resolve are rejected and listed in "
+                          "analysis_audit.json. Copy the example objects into the arrays "
+                          "only when you have real evidence."),
+        "summary": "",
+        "claims": [],
+        "proposals": [],
+        "adjudications": [],
+        "extraction_additions": {},
+        "extra_fields": {},
+        "extra_sections": [],
+        "case_requirements": [],
+        "_examples": {
+            "claim": {"type": "finding", "statement": "...",
+                      "support": ["R001"],
+                      "evidence": [{"path": "materials/src-01.md", "line": 5,
+                                    "excerpt": "exact sentence copied from the file"}],
+                      "confidence": "moderate"},
+            "proposal": {"statement": "...", "grounded_in": ["R001"],
+                         "constraints": ["explicit constraint 1", "not evaluated in this run"],
+                         "evidence": [{"path": "materials/src-01.md", "line": 5,
+                                       "excerpt": "exact sentence"}]},
+            "adjudication": {"record_id": "R001", "decision": "include",
+                             "reason": "...", "reviewer": "analyst",
+                             "evidence": [{"path": "materials/src-01.md", "line": 5,
+                                           "excerpt": "exact sentence"}]},
+            "extraction_addition": {
+                "R001": {"custom_field": {"value": "...",
+                                          "evidence": [{"path": "materials/src-01.md",
+                                                        "line": 5,
+                                                        "excerpt": "exact sentence"}]}}},
+        },
+    }
 
 
 def cmd_prepare(args):
@@ -2871,6 +4026,7 @@ def cmd_prepare(args):
                                  "finding, not a gap to fill by guessing. Edit a "
                                  "cell only when you can point at the text."),
                 "rows": extraction_rows})
+    write_json(os.path.join(args.out_dir, "analysis_template.json"), _analysis_template())
     print(json.dumps({"protocol": protocol["search"],
                       "criteria": [c["criterion_id"] for c in criteria],
                       "records": len(records),
@@ -2909,6 +4065,19 @@ def cmd_finalize(args):
     if args.policy:
         with open(args.policy, "r", encoding="utf-8") as handle:
             policy = dict(DEFAULT_POLICY, **json.load(handle))
+    analysis = None
+    if getattr(args, "analysis", None):
+        try:
+            with open(args.analysis, "r", encoding="utf-8") as handle:
+                analysis = json.load(handle)
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"warning": "analysis overlay unreadable: %s" % exc},
+                             ensure_ascii=False), file=sys.stderr)
+            analysis = {}
+        if not isinstance(analysis, dict):
+            print(json.dumps({"warning": "analysis overlay is not an object; ignored"},
+                             ensure_ascii=False), file=sys.stderr)
+            analysis = {}
     screening_overrides = None
     extraction_overrides = None
     if args.screening:
@@ -2953,7 +4122,8 @@ def cmd_finalize(args):
     payload = run_pipeline(args.input, args.out_dir, policy=policy,
                            run_at=args.run_at,
                            screening_overrides=screening_overrides,
-                           extraction_overrides=extraction_overrides)
+                           extraction_overrides=extraction_overrides,
+                           analysis=analysis)
     summary = {
         "status": payload["result"].get("status"),
         "prisma": payload["substantive"]["prisma"],
@@ -2961,6 +4131,8 @@ def cmd_finalize(args):
         "contract": payload["contract_mapping"].get("_contract_form"),
         "fields": payload["contract_mapping"].get("_contract_fields"),
         "unmapped": payload["contract_mapping"].get("_unmapped_required"),
+        "analysis_audit": (payload["substantive"].get("analysis_audit") or {}).get("accepted"),
+        "analysis_rejected": len((payload["substantive"].get("analysis_audit") or {}).get("rejected") or []),
         "out": args.out_dir,
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
@@ -2982,6 +4154,97 @@ def cmd_validate(args):
     print(json.dumps(report, ensure_ascii=False, indent=2))
     if problems and getattr(args, "strict", False):
         return 1
+    return 0
+
+
+def cmd_locate(args):
+    """Find an exact quote in the supplied input and print valid evidence locators."""
+    quote = core.normalize_ws(args.find or args.quote or "")
+    results = []
+    if quote:
+        case, _meta = core.load_case(args.input)
+        stack = [("", case)]
+        while stack and len(results) < (args.limit or 20):
+            pointer, node = stack.pop()
+            if isinstance(node, dict):
+                for key in reversed(list(node.keys())):
+                    stack.append((pointer + "/" + str(key).replace("~", "~0").replace("/", "~1"),
+                                  node[key]))
+            elif isinstance(node, list):
+                for index in range(len(node) - 1, -1, -1):
+                    stack.append((pointer + "/" + str(index), node[index]))
+            elif isinstance(node, str) and quote in core.normalize_ws(node):
+                results.append({"pointer": pointer, "excerpt": quote,
+                                "level": "case"})
+        for root, _dirs, names in os.walk(args.input):
+            for name in sorted(names):
+                if name in ("case.json", "task.md"):
+                    continue
+                rel = os.path.relpath(os.path.join(root, name), args.input)
+                text, level, _error = core.extract_material_text(
+                    os.path.join(args.input, rel), rel)
+                if not text:
+                    continue
+                haystack = core.normalize_ws(text)
+                position = haystack.find(quote)
+                if position < 0:
+                    continue
+                lines = text.splitlines()
+                consumed = 0
+                line_no = 1
+                for index, raw_line in enumerate(lines, 1):
+                    length = len(core.normalize_ws(raw_line)) + 1
+                    if consumed + length > position:
+                        line_no = index
+                        break
+                    consumed += length
+                results.append({"path": rel, "line": line_no, "excerpt": quote,
+                                "level": level})
+                if len(results) >= (args.limit or 20):
+                    break
+            if len(results) >= (args.limit or 20):
+                break
+    out = {"quote": quote, "matches": results,
+           "note": ("copy one match into an evidence list; the excerpt must remain "
+                    "a literal substring of the supplied text")}
+    if args.out:
+        write_json(args.out, out)
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_check_analysis(args):
+    case, _meta = core.load_case(args.input)
+    records, _provenance = core.discover_records(case, args.input)
+    for i, record in enumerate(records):
+        record["record_id"] = "R%03d" % (i + 1)
+    try:
+        with open(args.analysis, "r", encoding="utf-8") as handle:
+            analysis = json.load(handle)
+    except (OSError, ValueError) as exc:
+        payload = {"ok": False, "error": "analysis unreadable: %s" % exc}
+        if args.out:
+            write_json(args.out, payload)
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+    result = audit_analysis(args.input, case, records, analysis, DEFAULT_POLICY)
+    payload = {"ok": not result["audit"]["rejected"],
+               "accepted": result["audit"]["accepted"],
+               "rejected": result["audit"]["rejected"],
+               "notes": result["audit"]["notes"],
+               "record_ids": [r["record_id"] for r in records],
+               "record_aliases": {r.get("id"): r["record_id"] for r in records
+                                  if r.get("id")},
+               "summary_present": bool(result["summary"]),
+               "proposals": [p["statement"] for p in result["proposals"]],
+               "claims": [c["statement"] for c in result["claims"]],
+               "adjudications": [{"record_id": x["record_id"], "decision": x["decision"]}
+                                 for x in result["screening_overrides"]],
+               "extraction_additions": {rid: sorted(fields)
+                                        for rid, fields in result["extraction_overrides"].items()}}
+    if args.out:
+        write_json(args.out, payload)
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -3019,6 +4282,8 @@ def build_parser():
     finalize.add_argument("--policy")
     finalize.add_argument("--screening")
     finalize.add_argument("--extraction")
+    finalize.add_argument("--analysis",
+                          help="validated analyst overlay JSON (claims, proposals, adjudications)")
     finalize.add_argument("--run-at")
     finalize.set_defaults(func=cmd_finalize)
 
@@ -3029,6 +4294,20 @@ def build_parser():
     validate.add_argument("--strict", action="store_true",
                           help="exit 1 when the audit finds a problem (default: advisory)")
     validate.set_defaults(func=cmd_validate)
+
+    locate = sub.add_parser("locate", help="find an exact quote and print evidence locators")
+    locate.add_argument("--input", default="/input")
+    locate.add_argument("--find", "--quote", dest="find", required=True)
+    locate.add_argument("--limit", type=int, default=20)
+    locate.add_argument("--out")
+    locate.set_defaults(func=cmd_locate)
+
+    check_analysis = sub.add_parser(
+        "check-analysis", help="validate an analyst overlay before finalize")
+    check_analysis.add_argument("--input", default="/input")
+    check_analysis.add_argument("--analysis", required=True)
+    check_analysis.add_argument("--out")
+    check_analysis.set_defaults(func=cmd_check_analysis)
 
     render = sub.add_parser("render", help="render review.md from result.json")
     render.add_argument("--result", default="/app/output/result.json")

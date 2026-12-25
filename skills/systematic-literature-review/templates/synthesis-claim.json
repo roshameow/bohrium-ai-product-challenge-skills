@@ -1,0 +1,71 @@
+{
+  "_template": "synthesis-claim.json — claim, conflict, gap, boundary, conflict matrix and bounded proposal templates. Every claim must resolve to supplied text.",
+  "claims": [
+    {
+      "claim_id": "CLAIM-1",
+      "type": "direction | bounded | finding | gap | boundary | limitation",
+      "outcome_group": "<outcome group>",
+      "statement": "<bounded statement with counts, no pooled effect>",
+      "support": ["R001", "R002"],
+      "confidence": "moderate | low | high",
+      "basis": {"field": "direction_agreement", "offending_value": {"classified_records": 2, "agreement": 1.0}, "limit": {"min_classified": 2, "min_agreement": 0.6}},
+      "evidence": [{"path": "materials/src-01.md", "line": 5, "excerpt": "literal substring supporting the claim"}]
+    }
+  ],
+  "conflict_matrix": [
+    {
+      "outcome_group": "<outcome group>",
+      "direction_tally": {"increase": 1, "decrease": 1},
+      "direction_agreement": 0.5,
+      "conflict_detected": true,
+      "records": [
+        {"record_id": "R001", "direction": "increase", "design": "cohort", "quality": "some_concerns", "weight": 0.8, "key_result": "<sentence>", "evidence": [{"path": "materials/src-01.md", "line": 5, "excerpt": "literal substring"}]}
+      ],
+      "note": "cell = reported verb direction of the outcome sentence; increase vs decrease in the same outcome group is a conflict; no pooled effect is computed"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "CONFLICT-1",
+      "outcome_group": "<outcome group>",
+      "description": "1 record(s) report an increase and 1 report a decrease for <outcome group>",
+      "positive_records": ["R001"],
+      "negative_records": ["R002"],
+      "null_records": [],
+      "unresolved": true,
+      "basis": {"field": "direction_tally", "offending_value": {"increase": 1, "decrease": 1}, "limit": "opposite verb directions in the same outcome group"},
+      "evidence": [{"path": "materials/src-02.md", "line": 5, "excerpt": "literal substring"}]
+    }
+  ],
+  "research_gaps": [
+    {
+      "claim_id": "CLAIM-GAP-1",
+      "type": "gap",
+      "statement": "Across all N included records, no record reports a study setting; transferability is undetermined.",
+      "support": ["R001"],
+      "evidence_note": "absence of reporting has no positive excerpt; locators identify the records whose extraction cells are not_reported"
+    }
+  ],
+  "proposal": {
+    "basis": "included evidence (N records) and its extraction gaps",
+    "bounded_proposals": [
+      {
+        "proposal_id": "PROP-1",
+        "statement": "<what a prospective study should do, stated as a suggestion>",
+        "rationale": "<why, grounded in the extraction table or a recorded conflict>",
+        "grounded_in": ["R001"],
+        "status": "not_tested",
+        "constraints": ["<explicit case constraint>", "not evaluated in this run", "no effect size, feasibility or resource estimate is claimed"]
+      }
+    ],
+    "constraints": ["<explicit case constraint>", "not evaluated in this run"],
+    "not_claimed": ["global completeness", "novelty of any proposal", "completed experiments or measured feasibility"]
+  },
+  "uncertainty": {
+    "unresolved_records": 0,
+    "conflicts": ["CONFLICT-1"],
+    "bias": "quality appraisal is design-aware and report-based, not a numeric score",
+    "research_gaps": ["CLAIM-GAP-1"],
+    "limitations": ["offline runtime: no live database search, no full-text retrieval beyond the supplied corpus", "screening is rule-based and reproducible, not human consensus"]
+  }
+}

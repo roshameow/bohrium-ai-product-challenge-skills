@@ -1,0 +1,32 @@
+{
+  "_template": "evidence-row.json — evidence matrix row: source identity, screening reason, comparable extraction fields and provenance locators.",
+  "record_id": "R001",
+  "title": "<title>",
+  "authors": "<authors>",
+  "year": 2024,
+  "venue": "<venue>",
+  "doi": "<doi or null>",
+  "source_pointer": "/records/0",
+  "material_path": "materials/src-01.md",
+  "database": "<database>",
+  "screening": {
+    "title_abstract": "include",
+    "full_text": "include",
+    "reason": "all decisive criteria passed",
+    "exclusion_code": null,
+    "basis": {"field": "decisive_criteria", "offending_value": "0 decisive mismatches/pending", "limit": "all decisive criteria pass"}
+  },
+  "comparison_fields": {
+    "design": {"value": "randomized_controlled_trial", "status": "reported"},
+    "sample_size": {"value": 120, "status": "reported"},
+    "follow_up": {"value": {"value": 12, "unit": "week"}, "status": "reported"},
+    "effect_measures": {"value": [{"raw": "p = 0.01"}], "status": "reported"},
+    "key_result": {"value": ["<key result sentence>"], "status": "reported"},
+    "limitations": {"value": ["<limitation sentence>"], "status": "reported"},
+    "setting": {"value": null, "status": "not_reported"},
+    "funding": {"value": "<funding statement>", "status": "reported"},
+    "conflicts_of_interest": {"value": "<COI statement>", "status": "reported"}
+  },
+  "quality": "low | some_concerns | unclear | high",
+  "provenance": [{"path": "materials/src-01.md", "line": 3, "excerpt": "literal substring"}]
+}
