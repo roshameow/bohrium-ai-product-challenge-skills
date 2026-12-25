@@ -1,34 +1,54 @@
 ---
 name: latex-authoring-compiler
-description: Author, revise, and verify LaTeX manuscripts deterministically with source provenance and honest compilation. Use when a task supplies research material and/or a .tex manuscript and asks for an editable manuscript or section edits, label/ref/citation/bibliography resolution, float/table/figure checks, section hierarchy and template compliance, modification records, source-quote provenance, or compilation error diagnosis and reproducible build notes. Detects whether a TeX toolchain exists; when it does not, performs structural/static verification and explicitly reports toolchain_unavailable instead of claiming a PDF. Missing required elements produce attributed abstentions (exit 0). Works offline with Python 3 standard library only; includes the Bohrium "LaTeX 写作与编译 / Writing 13" fixed cases.
+description: Author, revise, complete, and verify LaTeX manuscripts deterministically with source provenance, safe auto-repair, and honest compilation. Use when a task supplies research material (JSON, markdown, text or PDF) and/or a .tex manuscript plus task.md/case.json and asks for an editable manuscript or section edits, required sections/fields, equations, tables, floats, labels/refs/citations/bibliography resolution, template-class migration, modification records, source-quote provenance, or compilation error diagnosis and reproducible build notes. A deterministic repair pass closes unclosed environments, switches to the supplied template class, resolves uniquely-matchable refs/citation keys, and fills missing required front matter/sections from the supplied material with @source markers; explicit task requirements (equation, table, figure, citation, bibliography, bilingual, required file) are evaluated as a checklist. Detects whether a TeX toolchain exists; when it does not, performs structural/static verification and explicitly reports toolchain_unavailable instead of claiming a PDF. Missing elements become attributed abstentions (exit 0). Works offline with Python 3 standard library only; includes synthetic illustrative examples.
 ---
 
 # LaTeX Authoring & Compilation (`latex-authoring-compiler`)
 
 Deterministic, standard-library-only Skill for LaTeX manuscript work:
-edit/assemble editable `.tex` source with per-unit provenance, run structural
-checks (labels/refs/citations/bibliography/floats/sections/templates),
-record changes, and compile honestly when a TeX engine exists. No network, no
-model calls inside the scripts, no prepared answers: every number in a report
-is measured from a written artefact, and every decision carries
-`{field, offending_value, limit}`.
+**assemble or copy → apply safe deterministic repairs → check structure → evaluate
+explicit task requirements → bind provenance → compile honestly → read back**.
+The deliverable is always an editable `.tex` source tree plus a structured
+`result.json`; scripts never call a model and never contain prepared answers:
+every number in a report is measured from a written artefact, and every
+decision carries `{field, offending_value, limit}`.
+
+Three capabilities beyond plain checking:
+- **safe auto-repair/complete** (`records` in `result.json.repairs`): unclosed
+  environments, missing `\end{document}`, supplied-template class switch,
+  casefold/unique-close `\ref` and `\cite` key fixes, inferred section labels,
+  and missing required title/author/abstract/keywords/sections filled **only**
+  from supplied material with verified `% @source` markers;
+- **task-requirement checklist** (`result.json.task_requirements`, check C15):
+  explicit requirements in `task.md`/`case.json` (equation, table, figure,
+  citations, bibliography, bilingual text, required field/section/file) are
+  listed with met/unmet status, evidence and remediation, and unmet items become
+  `suggested_fixes` + `needs_review`;
+- **table & math structure checks**: tabular column-count vs cells, fixed-width
+  sum against the text-width guard, `\resizebox` scaling flag, numbered-equation
+  labels (`C04`/`C11`).
 
 ## 0. Quick start (3 commands)
 
 ```bash
-# 1) inventory -> build/preserve editable manuscript -> structural checks ->
+# 1) inventory (+PDF text extraction) -> build/preserve editable manuscript ->
+#    SAFE AUTO-REPAIR -> structural checks -> task-requirement checklist ->
 #    provenance -> honest compile -> write all outputs (always exits 0)
 python3 /skills/weekly-skill/scripts/latex_pipeline.py \
   --input /input --work /app/work --output /app/output --json
 
-# 2) inspect the measured summary and suggested fixes (not applied silently)
+# 2) inspect the measured summary, requirement checklist, repairs and fixes
 cat /app/output/summary.md
-python3 -c "import json;d=json.load(open('/app/output/structural-report.json'));print(json.dumps(d['suggested_fixes'],indent=2))"
+python3 -c "import json;d=json.load(open('/app/output/result.json'));print(json.dumps([r for r in d['task_requirements'] if r['status']!='met'],indent=2));print(json.dumps(d['structural']['suggested_fixes'],indent=2))"
 
 # 3) read the written artefacts back against the published rules (advisory, exit 0)
 python3 /skills/weekly-skill/scripts/result_check.py \
   --input /input --work /app/work --output /app/output --json
 ```
+
+`--no-repair` disables the deterministic repair pass (default is ON). The
+pipeline never overwrites an existing `/app/output/manuscript/*.tex` from a
+previous run (use `--refresh-manuscript` to reset from `/input`).
 
 Optional Agent workflow after the first run:
 
@@ -70,8 +90,9 @@ reports `unable_to_judge` honestly instead of inventing content.
 | `/input/task.md` | optional task constraints (trigger clauses parsed for required fields/sections) |
 | `/input/*.tex`, `*.bib`, `*.cls`, `*.sty`, `*.bst` | manuscript, bibliography and template text files (read only) |
 | `/input/material.json`, `*.md`, `*.txt`, other `*.json` | source material for provenance locators/quotes |
+| `/input/*.pdf` | read as source material when a text layer is extractable (`pdftotext` if present, else pure-Python reader; locators are line ranges of the extracted text with `=== page N ===` markers); otherwise kept as a graphic with an honest warning |
 | `/input/*.{png,jpg,jpeg,pdf,eps,svg}` | graphics resolved by floats for static analysis/compilation (not copied into text tree) |
-| `/app/work/` | `inventory.json`, `manuscript-build.json`, `claims-used.json`, `readback.json`, `compile/` scratch |
+| `/app/work/` | `inventory.json` (incl. `pdf_extractions`), `manuscript-build.json`, `claims-used.json`, `readback.json`, `compile/` scratch |
 | `/app/output/` | `result.json`, `summary.md`, `structural-report.json`, `provenance.json`, `compile-report.json`, `changes.json`, `manuscript/` editable source tree |
 | `/skills/weekly-skill/` | this Skill installed by the evaluator |
 
@@ -81,20 +102,30 @@ symlinks, no `.jsonl/.ndjson/.sha256/.xml`. Python 3.8+ standard library only
 
 ## 3. Required workflow (follow in order)
 
-1. **Run the pipeline first.** `latex_pipeline.py` inventories `/input`, copies
-   input `.tex` text files into `/app/output/manuscript/` (preserving relative
-   paths) or assembles `main.tex` from material with `% @source` markers, then
-   runs all 16 checks and writes every output file.
+1. **Run the pipeline first.** `latex_pipeline.py` inventories `/input` (PDF
+   text extraction included), copies input `.tex` text files into
+   `/app/output/manuscript/` (or assembles `main.tex` from material with
+   `% @source` markers), applies the **safe deterministic repair pass**, then
+   runs all 17 checks, the task-requirement checklist, provenance and compile.
+   Repairs are recorded in `result.json.repairs.records` and in
+   `change_records`; nothing uncertain is edited.
 2. **Read the measured result.** Open `/app/output/summary.md` and
-   `result.json`: `status`, `status_reason`, `measured`, `structural.checks`.
-   `suggested_fixes[]` lists concrete next edits with file:line (for example an
-   undefined `\ref{sec:missing}` with closest declared labels, a missing float
-   caption/label, or a skipped section level).
-3. **Edit the editable manuscript, not `/input`.** Fix defects in
-   `/app/output/manuscript/`. Re-run the pipeline; the existing output
-   manuscript is preserved and `change_records` records the line-level diff
-   against the input copy. Use `--refresh-manuscript` only when a clean reset is
-   intended.
+   `result.json`: `status`, `status_reason`, `task_requirements` (met/unmet),
+   `repairs`, `structural.checks`, `suggested_fixes`. The summary ends with
+   **"Remaining work to complete (unmet requirements)"** whenever an explicit
+   task requirement is still unmet.
+3. **Complete the deliverable in `/app/output/manuscript/` (never `/input`).**
+   This is the part the Agent does that no script can: using ONLY the supplied
+   material (quotes/locators in `provenance.json` or `% @source` markers), write
+   the missing scientific content — missing required sections/abstract text,
+   the requested equation (`equation`/`align` with `\label` and `\ref`), the
+   requested table (`table` float + `tabular` + `\caption` + `\label`, no
+   `\resizebox` scaling), `\cite{<bib-key>}` at the claims that the cited work
+   supports (keys must exist in the `.bib`), or a bilingual abstract. Never
+   invent numbers or references; every new paragraph gets
+   `% @source <locator> :: <verbatim quote>` or a claim entry. Re-run the
+   pipeline: the existing output manuscript is preserved and the change diff is
+   recorded. Use `--refresh-manuscript` only for a clean reset from `/input`.
 4. **Bind tricky units with claims or markers.** For paraphrased/new text,
    either add `% @source <locator> :: <verbatim quote>` before the unit or write
    `/app/work/latex-claims.json` (or pass `--claims`) with `unit_id`, `locator`
@@ -110,17 +141,18 @@ symlinks, no `.jsonl/.ndjson/.sha256/.xml`. Python 3.8+ standard library only
    and reproducibility. If no engine exists it reports
    `toolchain_unavailable` / `verified_by: static_structural_only` and claims no
    PDF. Do not write "compiled" when `compile.claims_compiled_pdf` is false.
-7. **Read back.** Run `result_check.py`; inspect `verdict` and `failed`. A
-   `review` verdict is a hint to fix the artefact, not a refusal. Answer from
-   `result.json` fields and point to the written files.
+7. **Finish the loop.** Iterate steps 3–6 until: every `task_requirements` entry
+   is `met`, `structural.suggested_fixes` has no unmet/major item left, and
+   `result_check.py` `verdict` is `pass` (inspect any `failed`). A `review`
+   verdict or `needs_review` status is a to-do list, not a refusal.
 
 ## 4. Output contract (`/app/output`)
 
 | file | content |
 |-|-|
-| `result.json` | `case_id`, `status` (one of 5 declared values), `status_reason`, `summary`, `summary_markdown`, `manuscript`, `provenance`, `evidence`, `structural`, `compile`, `reproducibility`, `change_records`, `uncertainties`, `abstentions`, `decisions`, `limitations`, `measured`, `artifacts`, `contract_fields_declared/filled`, and every field declared by `output_contract` |
+| `result.json` | `case_id`, `status` (one of 5 declared values), `status_reason`, `summary`, `summary_markdown`, `manuscript`, `provenance`, `evidence` (incl. `pdf_extractions`), `structural` (checks, `tables`, `math`, `suggested_fixes`), `task_requirements`, `repairs`, `compile`, `reproducibility`, `change_records`, `uncertainties`, `abstentions`, `decisions`, `limitations`, `measured`, `artifacts`, `contract_fields_declared/filled`, and every field declared by `output_contract` |
 | `summary.md` | human-readable measured summary (status, compile, provenance, check table, suggested fixes, abstentions, artifacts) |
-| `structural-report.json` | all checks C01–C14, P01, K01 with issues/locations/bases |
+| `structural-report.json` | all checks C01–C15, P01, K01 with issues/locations/bases, `tables`, `math` |
 | `provenance.json` | source units, unit bindings with verified quotes, markers, claims, unsupported numbers, change records |
 | `compile-report.json` | toolchain discovery, engine/version, passes, errors with primary/cascade + class, warnings, log/package extract, PDF magic/sha, reproducibility |
 | `changes.json` | build action, source map, change records (copied/assembled/added/removed/modified) |
@@ -128,10 +160,16 @@ symlinks, no `.jsonl/.ndjson/.sha256/.xml`. Python 3.8+ standard library only
 
 `result.json` keys: `manuscript.path`, `manuscript.files`, `documentclass`,
 `sections[]`; `provenance.units_total/units_bound/coverage/material_coverage/
-units[]/unsupported_numbers[]`; `structural.checks[]`; `compile.status`;
-`uncertainties[]`; `abstentions[]`; `decisions[]`; `measured` counts that equal
-the real arrays; `artifacts` with bytes/sha256 of every written file (except
-`result.json` itself, marked `self: true`). Declared `output_contract` fields
+units[]/unsupported_numbers[]`; `structural.checks[]`, `structural.tables[]`,
+`structural.math`; `task_requirements[]`
+(`requirement_id, kind, requirement, source_locator, source_quote, status
+(met|unmet|not_applicable|unverifiable), evidence, enforced_by, severity,
+remediation`); `repairs` (`enabled, applied, rules, records[], skipped[]`);
+`compile.status`; `uncertainties[]`; `abstentions[]`; `decisions[]`; `measured`
+counts that equal the real arrays (incl. `requirements`,
+`requirements_met/unmet`, `repairs`, `tables`, `math_environments`);
+`artifacts` with bytes/sha256 of every written file (except `result.json`
+itself, marked `self: true`). Declared `output_contract` fields
 are mapped through `resources/latex-policy.json -> contract_field_map` with
 keyword fallbacks; an unmatched field is still present with a summary pointer
 and a `CONTRACT_FIELD_UNMAPPED` decision (never dropped).
@@ -154,6 +192,12 @@ and a `CONTRACT_FIELD_UNMAPPED` decision (never dropped).
 - Missing required elements are exported as abstentions (critical -> status
   `insufficient_evidence`), never as a refusal path or non-zero exit.
 - No fail-closed flags; the entry points always exit 0.
+- Deterministic repairs are minimal and recorded: every edit is a
+  `change_records` entry (`kind: repaired`) with rule, target and line, and the
+  line-level diff against `/input` is also recorded. Uncertain defects (missing
+  required content not present in material, ambiguous ref/cite matches, brace
+  errors, duplicate labels, wrong numbers) are never auto-edited — they stay in
+  `suggested_fixes` / `task_requirements` / abstentions for the Agent.
 - No timestamps or durations in persisted results; same input + same toolchain
   state yields byte-identical `result.json`.
 
@@ -200,11 +244,16 @@ This table mirrors it; `scripts/precheck.py` reports drift.
 | `resource_wall_limit_s` | 60.0 |
 | `resource_rss_limit_mib` | 512.0 |
 | `example_units_baseline` | 9 |
+| `max_table_width_pt` | 469.0 |
+| `max_requirements` | 50 |
+| `max_pdf_pages` | 200 |
+| `min_pdf_text_chars` | 200 |
+| `max_float_items` | 500 |
 | `status_count` | 5 |
 | `compile_status_count` | 4 |
 | `check_status_count` | 3 |
 | `severity_count` | 4 |
-| `check_count` | 16 |
+| `check_count` | 17 |
 | `section_level_count` | 7 |
 | `citation_command_count` | 15 |
 | `ref_command_count` | 9 |
@@ -220,6 +269,11 @@ This table mirrors it; `scripts/precheck.py` reports drift.
 | required field/section missing | critical abstention (`missing_required_field:*` / `missing_required_section:*`), status `insufficient_evidence` |
 | missing package / class / font / permission | compile errors classified (`missing_package`, `missing_class`, `missing_font`, `permission_denied`), first error primary, later errors cascade |
 | no TeX engine | `compile.status=toolchain_unavailable`, `verified_by=static_structural_only`, no PDF claim |
+| PDF without a text layer / unmapped fonts / extraction below `min_pdf_text_chars` | kept as graphic with a warning in `evidence.pdf_extractions`; never guessed or OCR-faked |
+| safe repair not determinable (ambiguous ref/cite, missing content absent from material) | left untouched; reported in `repairs.skipped` / `suggested_fixes` / `abstentions` |
+| explicit task requirement unmet (equation/table/figure/citation/bibliography/bilingual/field/section/file) | C15 `review` + major issue + remediation; status `needs_review` (or higher-priority abstention status) |
+| tabular row wider than the column spec / fixed widths above guard / `\resizebox` table | C11 major (row too wide, width overflow) or minor (`\resizebox` scaling) with line location |
+| math environment with several labels or `\label` inside starred math | C04 minor issue with location and suggestion |
 | compile failure | `compile.status=compile_failed`, `primary_error` with file:line/class, status `needs_review` |
 | invalid marker/claim | rejected with `marker_rejected:*` / `claim_rejected:*` abstention + decision |
 | unsupported number | `unsupported_number` abstention + uncertainty; P01 review |
@@ -248,6 +302,12 @@ Checklist for the Agent after a case run:
       are resolved or reported as abstentions.
 - [ ] `change_records` explain copied/assembled/edited files.
 - [ ] `abstentions[]` and `uncertainties[]` explain missing/conflicting items.
+- [ ] every explicit `task_requirements` entry is `met`; unmet entries were
+      completed from the supplied material (or honestly report why not).
+- [ ] `repairs.records` were reviewed; nothing surprising was auto-edited (use
+      `--no-repair` + manual edits if a repair is wrong).
+- [ ] every table row matches its column spec, fixed widths fit the guard, and
+      no table is scaled with `\resizebox`.
 - [ ] `result_check.py` `verdict` is `pass` (or inspect every entry in `failed`).
 
 ## 9. Limitations (honest scope)
@@ -263,8 +323,23 @@ Checklist for the Agent after a case run:
 - Automatic provenance requires verbatim spans >= `min_provenance_match_chars`
   (CJK: `min_provenance_match_chars_cjk`); paraphrases/math-only blocks remain
   unmapped abstentions until a verified claim or `@source` marker is supplied.
-- Table layout/width overflow is not rendered/measured; only float caption/
-  label/placement/graphic existence and column structure are checked.
+- Tables are checked structurally, not rendered: tabular column count vs cells
+  per row, numeric width sum vs `max_table_width_pt` (symbolic widths such as
+  `\linewidth` are not summed), and `\resizebox` wrapping. Actual visual
+  overflow/clipping is not measured.
+- Math structure checks cover math-environment balancing, numbered equations
+  with at most one label, and starred environments without `\label`; symbol
+  semantics, superscript correctness, units and theorem environments are not
+  judged automatically.
+- PDF material extraction has no OCR: a scanned PDF or a font without a usable
+  encoding yields no text and stays a graphic with a warning; PDF locators are
+  line ranges in the extracted text (with `=== page N ===` markers), not
+  original page coordinates. Tables/equations inside a PDF are plain text
+  lines, not reconstructed structures.
+- Deterministic repairs are intentionally conservative and only cover the rules
+  listed in section 11; completeness of scientific prose, argument quality and
+  sub-editing remain the Agent's job (guided by `task_requirements` and
+  `suggested_fixes`).
 - Official fixed cases, whiteboards, model A/B runs and official scores are
   provided by the platform and are not fabricated here.
 - The bundled A/B (`scripts/ab_harness.py`, `examples/illustrative/ab.json`) is
@@ -279,12 +354,14 @@ Checklist for the Agent after a case run:
 |-|-|
 | `resources/latex-policy.json` | single constant source: limits, statuses, check catalog, section/engine mappings, error rules, contract map, A/B rubric |
 | `resources/protocol.md` | step-by-step method (inventory -> build -> analyze -> provenance -> compile -> read-back) |
-| `resources/structural-checks.md` | C01–C14, P01, K01 definitions, status semantics, finding shapes |
+| `resources/structural-checks.md` | C01–C15, P01, K01 definitions, repair rules, status semantics, finding shapes |
 | `resources/failure-policy.md` | status ladder, failure table, abstention policy, compile-error classes |
 | `scripts/texcore.py` | policy loader, attributed decision/basis, comment/mask helpers, brace/command parsing, BibTeX parser, input discovery, case hints |
-| `scripts/tex_analyze.py` | LaTeX structural analyzer and 14 C-checks |
+| `scripts/tex_analyze.py` | LaTeX structural analyzer, 14 C-checks, table structure parser (`structural.tables`) and math structure parser (`structural.math`) |
 | `scripts/tex_provenance.py` | source units (JSON pointers/line ranges/bib fields), verbatim auto-binding, explicit markers, claims ledger, number grounding, change diff, P01 |
-| `scripts/tex_build.py` | copy input `.tex` tree or assemble from material with `@source` markers; template class handling |
+| `scripts/tex_build.py` | copy input `.tex` tree or assemble from material (JSON/markdown/text/PDF-extracted) with `@source` markers; template class handling; copies supplied `.bib` and adds `\\bibliography`/`\\nocite{*}` when there is no in-text cite yet |
+| `scripts/tex_complete.py` | safe deterministic repair pass (environments, template class, label/citation inference, fill required front matter/sections from material) + `task_requirements` checklist and C15 |
+| `scripts/tex_pdf.py` | PDF text extraction for source material (`pdftotext` when present, else pure-Python text-layer reader; no OCR, honest warnings) |
 | `scripts/tex_compile.py` | toolchain discovery/version probe, engine choice, bounded multi-pass compile, log parsing/error classes, primary/cascade, PDF magic check, K01 |
 | `scripts/latex_pipeline.py` | one-command entry point writing all outputs and `result.json` |
 | `scripts/result_check.py` | advisory read-back (schema, bases, measured counts, hashes, quote re-verification, compile honesty) |
@@ -307,7 +384,19 @@ Checklist for the Agent after a case run:
    package/class/font, undefined control sequence, math errors, runaway
    arguments and permission issues; the first error is primary and later errors
    are marked cascade so repair starts at the root cause.
-4. **Deterministic structural catalogue with attributed bases**: labels/refs/
+4. **Deterministic completion + requirement checklist**: a safe repair pass
+   (recorded, idempotent) closes environments, adopts the supplied template
+   class, infers uniquely-matchable labels and citation keys, and fills missing
+   required front matter/sections from the supplied material with verified
+   `@source` markers; explicit task requirements become a met/unmet checklist
+   (C15) driving the Agent's remaining edits instead of vague advice.
+5. **Table and math structure diagnostics**: tabular cell count vs column spec,
+   fixed-width overflow against the text-width guard, `\resizebox` scaling, and
+   numbered-equation label hygiene — deterministic findings with file:line.
+6. **PDF source material**: a supplied paper PDF is read as material (text
+   layer, `pdftotext` or pure-Python), so provenance and assembly work without
+   an external parser; no text layer is reported honestly, never guessed.
+7. **Deterministic structural catalogue with attributed bases**: labels/refs/
    citations/bibliography/floats/includes/hierarchy/template checks plus
    suggested fixes with file:line; every check/decision/abstention carries
    `{field, offending_value, limit}` and is re-verified by read-back.

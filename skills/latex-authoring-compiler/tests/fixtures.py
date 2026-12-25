@@ -292,3 +292,62 @@ exit 0
         p.write_text(body, encoding="utf-8")
         os.chmod(p, 0o755)
     return bindir
+
+def write_minimal_pdf(path, sentences):
+    """Write a tiny deterministic one-page PDF with a real text layer."""
+    content = ["BT /F1 12 Tf 72 720 Td"]
+    first = True
+    for sent in sentences:
+        esc = str(sent).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        if first:
+            content.append("(%s) Tj" % esc)
+            first = False
+        else:
+            content.append("0 -16 Td (%s) Tj" % esc)
+    content.append("ET")
+    stream = "\n".join(content).encode("latin-1")
+    objs = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for i, body in enumerate(objs, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+    xref_pos = len(out)
+    out += b"xref\n0 %d\n" % (len(objs) + 1)
+    out += b"0000000000 65535 f \n"
+    for off in offsets:
+        out += b"%010d 00000 n \n" % off
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref_pos)
+    p = pathlib.Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(bytes(out))
+    return p
+
+
+def write_pdf_case(root):
+    """Input whose only material is a supplied PDF paper (no .tex manuscript)."""
+    root = pathlib.Path(root)
+    _json(root / "case.json", {
+        "case_id": "T-PDF",
+        "task": "Write a LaTeX manuscript from the supplied paper PDF.",
+        "output_contract": DEFAULT_CONTRACT,
+    })
+    _write(root / "task.md", "# Task\n\nWrite a LaTeX manuscript from the supplied paper PDF.\n")
+    write_minimal_pdf(root / "paper.pdf", [
+        "Abstract",
+        "We report a measured score of 42.7 on 512 synthetic papers.",
+        "1 Introduction",
+        "Scientific summarisation requires long context models and evaluation on 512 papers.",
+        "2 Methods",
+        "We train a 12-layer transformer with 8 heads and a window of 64 tokens.",
+        "3 Results",
+        "Sparse attention reaches 43.1 on the same benchmark of 512 papers.",
+        "4 Conclusion",
+        "Sparse attention is efficient on long synthetic inputs.",
+    ])
+    return root

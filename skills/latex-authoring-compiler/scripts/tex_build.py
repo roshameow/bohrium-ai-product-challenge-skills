@@ -86,24 +86,84 @@ def _locate_in_materials(discover, text, fallback=""):
                     return "%s#%s" % (rel, ptr)
         else:
             lines = body.splitlines()
+            # paragraph blocks separated by blank lines (matches _paragraph_units locators)
+            i = 0
+            while i < len(lines):
+                if not lines[i].strip():
+                    i += 1
+                    continue
+                j = i
+                while j < len(lines) and lines[j].strip():
+                    j += 1
+                block_norm = C.norm_ws("\n".join(lines[i:j]))
+                if block_norm and (block_norm == target
+                                   or (len(target) >= 8 and target in block_norm)
+                                   or (len(block_norm) >= 8 and block_norm in target)):
+                    return "%s#L%d-L%d" % (rel, i + 1, j)
+                i = j
             for i, line in enumerate(lines, start=1):
                 if C.norm_ws(line) == target or (len(target) >= 8 and target in C.norm_ws(line)):
-                    # locate paragraph block boundaries
-                    start = i
-                    end = i
-                    if len(target) > len(C.norm_ws(line)):
-                        acc = ""
-                        j = i
-                        while j <= len(lines):
-                            acc = C.norm_ws(acc + " " + lines[j - 1])
-                            if target in acc:
-                                end = j
-                                break
-                            if not lines[j - 1].strip():
-                                break
-                            j += 1
-                    return "%s#L%d-L%d" % (rel, start, end)
+                    return "%s#L%d-L%d" % (rel, i, i)
     return fallback
+
+
+_PLAIN_HEADINGS = {
+    "abstract", "摘要", "introduction", "引言", "绪论", "background", "背景",
+    "methods", "method", "methodology", "方法", "materials and methods",
+    "results", "result", "结果", "discussion", "讨论", "conclusion", "conclusions",
+    "结论", "related work", "limitations", "future work", "references", "参考文献",
+    "acknowledgements", "acknowledgments", "致谢", "appendix", "附录",
+    "experimental setup", "experiments", "评估", "evaluation",
+}
+
+
+def _plain_heading_key(line):
+    s = line.strip()
+    if not s or len(s) > 90:
+        return None
+    if s.endswith(".") and len(s) > 2:
+        return None
+    cand = re.sub(r"^(?:\d+(?:\.\d+)*\.?|[IVXivx]+\.)\s+", "", s).strip()
+    cand = cand.strip("*#:").strip()
+    key = re.sub(r"\s+", " ", cand.casefold())
+    if key in _PLAIN_HEADINGS:
+        return key
+    return None
+
+
+def _plain_text_material(text, rel):
+    """Heuristically split a plain-text/PDF-extracted paper into sections."""
+    lines = (text or "").splitlines()
+    marks = []
+    for idx, line in enumerate(lines):
+        key = _plain_heading_key(line)
+        if key:
+            marks.append((idx, key))
+    if len(marks) < 2:
+        return [], "", None
+    abstract = ""
+    abstract_loc = None
+    sections = []
+    for mi, (idx, key) in enumerate(marks):
+        end = marks[mi + 1][0] if mi + 1 < len(marks) else len(lines)
+        body_lines = [ln.strip() for ln in lines[idx + 1:end] if ln.strip()]
+        if key in ("references", "参考文献", "acknowledgements", "acknowledgments",
+                   "致谢", "appendix", "附录"):
+            continue
+        paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", "\n".join(body_lines))
+                 if p.strip()]
+        if not paras and body_lines:
+            paras = [re.sub(r"\s+", " ", " ".join(body_lines)).strip()]
+        if not paras:
+            continue
+        heading = re.sub(r"^(?:\d+(?:\.\d+)*\.?|[IVXivx]+\.)\s+", "", lines[idx].strip()).strip(" *#:")
+        if key in ("abstract", "摘要") and not abstract:
+            abstract = " ".join(paras)
+            abstract_loc = "%s#L%d-L%d" % (rel, idx + 1, end)
+            continue
+        sections.append({"heading": heading or key.title(), "paragraphs": paras,
+                         "locator_base": "%s#L%d-L%d" % (rel, idx + 1, end)})
+    return sections, abstract, abstract_loc
 
 
 def _template_class_from_discover(discover):
@@ -272,19 +332,20 @@ def _extract_material_structure(discover, policy):
             result["source_used"].append(rel)
 
     if not result["sections"]:
-        # fall back to markdown/text materials: headings -> sections
+        # fall back to markdown/text/PDF-extracted materials: `#` headings
         for rec in discover.get("files") or []:
-            if rec.get("kind") != "material" or not rec["rel"].lower().endswith((".md", ".txt")):
+            if rec.get("kind") != "material" or rec.get("rel", "").lower().endswith(".json"):
                 continue
             text = rec.get("text") or ""
             lines = text.splitlines()
             cur = None
             buf = []
             start = 1
-            sec_idx = 0
+            found_heading = False
             for i, line in enumerate(lines, start=1):
                 m = re.match(r"^\s{0,3}(#{1,3})\s+(.*\S)\s*$", line)
                 if m:
+                    found_heading = True
                     if buf and cur is not None:
                         paras = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(buf)) if p.strip()]
                         if paras:
@@ -294,7 +355,6 @@ def _extract_material_structure(discover, policy):
                     cur = m.group(2).strip()
                     buf = []
                     start = i
-                    sec_idx += 1
                     continue
                 if line.strip():
                     if cur is None:
@@ -303,12 +363,40 @@ def _extract_material_structure(discover, policy):
                     buf.append(line)
                 else:
                     buf.append("")
-            if buf and cur is not None:
+            if buf and cur is not None and found_heading:
                 paras = [p.strip() for p in re.split(r"\n\s*\n", "\n".join(buf)) if p.strip()]
                 if paras:
                     result["sections"].append({"heading": cur, "paragraphs": paras,
                                                "locator_base": "%s#L%d-L%d" % (rec["rel"], start, len(lines))})
+            if not found_heading:
+                secs, abstract, _aloc = _plain_text_material(text, rec["rel"])
+                if secs:
+                    result["sections"] = secs
+                    if abstract and not result["abstract"]:
+                        result["abstract"] = abstract
+                    result["source_used"].append(rec["rel"])
+                    break
+                # single-block fallback: keep prior behaviour (one Source Material section)
+                paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+                if paras:
+                    result["sections"] = [{"heading": "Source Material", "paragraphs": paras,
+                                           "locator_base": "%s#L1-L%d" % (rec["rel"], len(lines))}]
+                    result["source_used"].append(rec["rel"])
+                    break
             if result["sections"]:
+                result["source_used"].append(rec["rel"])
+                break
+    if not result["sections"]:
+        # plain-text / PDF-extracted paper: numbered or named headings
+        for rec in discover.get("files") or []:
+            if rec.get("kind") != "material" or rec.get("rel", "").lower().endswith(".json"):
+                continue
+            text = rec.get("text") or ""
+            secs, abstract, _aloc = _plain_text_material(text, rec["rel"])
+            if secs:
+                result["sections"] = secs
+                if abstract and not result["abstract"]:
+                    result["abstract"] = abstract
                 result["source_used"].append(rec["rel"])
                 break
     if not result["sections"]:
@@ -499,7 +587,8 @@ def build_manuscript(discover, input_root, manuscript_root, work_dir, policy, re
     lines = []
     lines.append("% Generated by latex_pipeline.py (editable source; provenance markers below).")
     lines.append("\\documentclass{%s}" % cls_name)
-    lines.append("\\usepackage[utf8]{inputenc}")
+    if not cjk:
+        lines.append("\\usepackage[utf8]{inputenc}")
     lines.append("\\usepackage{amsmath,amssymb}")
     if cjk and cls_name == "article" and not tmpl:
         lines.append("\\usepackage{ctex}")
@@ -507,6 +596,12 @@ def build_manuscript(discover, input_root, manuscript_root, work_dir, policy, re
             "CJK_PACKAGE_ADDED", "manifest.packages", "ctex", "CJK content detected in default article",
             "added \\usepackage{ctex} for CJK content; compile with xelatex if available", "info"))
     lines.append("\\usepackage{graphicx}")
+    if material["keywords"]:
+        lines.append("\\providecommand{\\keywords}[1]{\\par\\noindent\\textbf{Keywords:} #1\\par}")
+        decisions.append(C.decision(
+            "KEYWORDS_COMMAND_DEFINED", "manifest.packages", "\\keywords",
+            "a class-independent definition so the keywords line compiles in any class",
+            "defined \\keywords via \\providecommand before its use", "info"))
     if material["title"]:
         lines.append("\\title{%s}" % _latex_escape(material["title"]))
     else:
@@ -543,6 +638,7 @@ def build_manuscript(discover, input_root, manuscript_root, work_dir, policy, re
                 "limit": "material source locator", "source_locator": locator, "quote": q,
             })
 
+    bib_stems = []
     if material["references"]:
         bib_text = _bib_from_references(material["references"])
         if bib_text:
@@ -553,9 +649,44 @@ def build_manuscript(discover, input_root, manuscript_root, work_dir, policy, re
                 "basis_field": "change.origin", "offending_value": "references.bib",
                 "limit": "entries traceable to material references",
             })
-            lines.append("")
-            lines.append("\\bibliographystyle{plain}")
-            lines.append("\\bibliography{references}")
+            bib_stems.append("references")
+    elif discover.get("bib_files"):
+        # no references in structured material: copy the supplied .bib files so
+        # the assembled manuscript can actually cite/resolve the bibliography
+        for rec in discover.get("files") or []:
+            if rec.get("kind") != "bib":
+                continue
+            rel = rec["rel"]
+            dest = manuscript_root / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(rec.get("text") or "", encoding="utf-8")
+            source_map[rel] = rel
+            created.append({
+                "kind": "copied", "target": rel, "source": rel,
+                "summary": "copied supplied .bib into the editable manuscript tree",
+                "basis_field": "change.origin", "offending_value": rel,
+                "limit": "supplied bibliography preserved",
+            })
+            stem = rel[:-4] if rel.lower().endswith(".bib") else rel
+            if stem not in bib_stems:
+                bib_stems.append(stem)
+        decisions.append(C.decision(
+            "INPUT_BIB_COPIED", "manuscript.bibliography", bib_stems,
+            "supplied .bib files are copied and referenced by the assembled manuscript",
+            "added \\bibliography{%s} for %d supplied .bib file(s)" % (",".join(bib_stems), len(bib_stems)),
+            "info"))
+    if bib_stems:
+        has_cite = any("\\cite" in ln for ln in lines)
+        lines.append("")
+        lines.append("\\bibliographystyle{plain}")
+        lines.append("\\bibliography{%s}" % ",".join(bib_stems))
+        if not has_cite:
+            lines.append("\\nocite{*}")
+            decisions.append(C.decision(
+                "NOCITE_ALL_ADDED", "manuscript.citations", "*",
+                "an assembled manuscript has no in-text \\cite yet; \\nocite{*} lists the supplied references without attributing claims",
+                "added \\nocite{*} so the supplied bibliography renders; add \\cite at claim level when citing",
+                "info"))
     lines.append("")
     lines.append("\\end{document}")
     text = "\n".join(lines) + "\n"

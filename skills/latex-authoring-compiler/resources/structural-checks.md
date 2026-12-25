@@ -1,8 +1,8 @@
 # Structural checks (deterministic, advisory)
 
 All checks are defined in `resources/latex-policy.json -> check_catalog` and
-implemented in `scripts/tex_analyze.py` (C01–C14), `scripts/tex_provenance.py`
-(P01) and `scripts/tex_compile.py` (K01). Each check record has:
+implemented in `scripts/tex_analyze.py` (C01–C14), `scripts/tex_complete.py`
+(C15), `scripts/tex_provenance.py` (P01) and `scripts/tex_compile.py` (K01). Each check record has:
 
 ```json
 {"check_id": "C08", "name": "refs_resolved", "status": "pass|review|abstain",
@@ -29,12 +29,27 @@ the exit code (always 0) and they do not stop the pipeline.
 | C08 | `refs_resolved` | every `\ref`/`\eqref`/`\autoref`/`\cref` target has a declared label | `reference ... is undefined` + closest-label suggestion |
 | C09 | `citations_resolved` | every `\cite`-family key has a `.bib` entry or `\bibitem` | `citation key ... is not in any .bib` + closest-key suggestion |
 | C10 | `bibliography_valid` | referenced `.bib` files exist, keys unique, required fields per entry type present; uncited entries reported | missing bib file, duplicate key, missing fields, uncited keys |
-| C11 | `floats_valid` | figure/table floats have captions and labels, valid placement specifiers, and existing graphics | missing caption/label, invalid placement, unreferenced label (info), missing graphic |
+| C11 | `floats_valid` | figure/table floats have captions and labels, valid placement specifiers and existing graphics; tabular rows match the declared column count, fixed `p{}/m{}/b{}` widths fit the text-width guard, and tables are not scaled with `\resizebox` | missing caption/label, invalid placement, unreferenced label (info), missing graphic, `row_too_wide` (major), `row_too_narrow` (minor), `table_width_overflow` (major), `resizebox_scaling` (minor) |
 | C12 | `includes_resolved` | every `\input`/`\include`/`\subfile` target exists without cycles | missing include, include cycle |
 | C13 | `template_compliance` | documentclass matches supplied template `.cls` (`\ProvidesClass`) | class mismatch; template files recorded |
 | C14 | `placeholders_scan` | no TODO/FIXME/XXX or empty `\cite{}`/`\ref{}` placeholders | placeholder match (minor) |
+| C15 | `task_requirements` | explicit task requirements (equation, table, figure, citation, bibliography, bilingual text, required field/section/file) are met by the written manuscript | `task requirement not met (<kind>)` (major) with remediation; requirements already enforced by C05/C06/C08/C09/C13 are listed with `enforced_by` and not double-counted |
 | P01 | `provenance_coverage` | manuscript units map to verified source locators/quotes; numbers grounded; claims verified | unmapped unit, unsupported number, rejected claim, coverage below `min_provenance_coverage` |
 | K01 | `compile_honesty` | compile status is measured from a real toolchain run or explicitly reported as `toolchain_unavailable`/`not_attempted`; no PDF claim without magic verification | compile_failed (major), inconsistent PDF claim (critical) |
+
+## Deterministic repair pass
+
+Before analysis, `scripts/tex_complete.py` may apply safe repairs (recorded as
+`change_records` with `kind: "repaired"` and summarised in
+`result.json.repairs`): close unclosed environments at the next structural
+boundary/EOF, append a missing `\end{document}`, switch `\documentclass` to a
+supplied `.cls` `\ProvidesClass`, fix casefold-identical `\ref` targets, insert
+`\label{...}` on the unique section matching a missing `\ref{sec:...}`, define
+`\keywords` with `\providecommand` when it is used without a definition, fix a
+`\cite` key to a unique close `.bib` key (ratio >= 0.85), and fill missing
+required title/author/abstract/keywords/sections from supplied material with
+`% @source` markers. Ambiguous or content-absent defects are never auto-edited;
+they remain in `suggested_fixes`, `task_requirements` and abstentions.
 
 ## Check status semantics
 

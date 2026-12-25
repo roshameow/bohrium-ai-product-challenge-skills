@@ -50,6 +50,14 @@ only when `compiled=true`, `claims_compiled_pdf=true` and the file starts with
 | permission denied | classified `permission_denied` | error class |
 | compile timeout / total budget | timed_out=true, final status compile_failed, no PDF claim | `COMPILE_FAILED` decision |
 | invalid/corrupt output from engine | PDF magic check fails -> compiled=false | K01 consistency |
+| PDF input has no text layer / unmapped glyphs / too little text | kept as graphic; warning recorded; never guessed | `evidence.pdf_extractions` entry with `ok=false`, warning |
+| safe repair ambiguous or not present in material | left untouched | `repairs.skipped`, `suggested_fixes`, abstentions |
+| deterministic repair applied | recorded change; line diff also recorded | `change_records` (`kind: repaired`) + `repairs.records` |
+| `\keywords` used without a definition | `\providecommand{\keywords}` inserted before `\begin{document}` (no-op if already defined) | rule `define_keywords_command` |
+| explicit task requirement unmet | C15 review issue (major) + remediation; status needs_review | `C15` + `task_requirements[]` (`status: unmet`) |
+| tabular row wider than column spec / fixed widths over guard | C11 major finding with line | basis `table.row_too_wide` / `table.table_width_overflow` |
+| table wrapped in `\resizebox` | C11 minor finding | basis `table.resizebox_scaling` |
+| numbered math environment multiple labels / `\label` in starred math | C04 minor finding | basis `math.labels` / `math.label` |
 
 ## Abstention records
 

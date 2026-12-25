@@ -23,6 +23,22 @@ Requirements are extracted conservatively:
   clauses naming Introduction/Methods/Results/Discussion/Conclusion.
 - template class: explicit hint or a supplied `.cls`'s `\ProvidesClass`.
 
+## 1b. PDF source material
+
+If `/input` contains `.pdf` files, `tex_pdf.extract_text()` tries `pdftotext`
+(poppler, `-layout -enc UTF-8`) when it is on PATH, else a small pure-Python
+reader (indirect objects, FlateDecode content streams, `Tj`/`TJ` strings,
+`Td/TD/T*/ET` newlines). A PDF whose extracted text is at least
+`min_pdf_text_chars` and has an unmapped-glyph ratio <= 0.15 is classified as
+`material`; the extracted text carries `=== page N ===` markers and provenance
+locators are line ranges of that text. Otherwise the PDF stays a `graphic`
+with an honest warning in `inventory.pdf_extractions` (no OCR is attempted).
+Plain-text/PDF material with numbered or named headings ("Abstract",
+"1 Introduction", "2 Methods", "3 Results", "4 Conclusion", "References", and
+Chinese equivalents) is split into sections; the "Abstract" block becomes the
+material abstract. Extraction method, pages, chars and unmapped ratio are
+recorded in `result.json.evidence.pdf_extractions`.
+
 ## 2. Build or preserve the editable manuscript
 
 `tex_build.build_manuscript()`:
@@ -40,6 +56,43 @@ Requirements are extracted conservatively:
   as `DEFAULT_DOCUMENTCLASS_USED`. CJK content in the default article adds
   `\usepackage{ctex}` and records `CJK_PACKAGE_ADDED`.
 - `--refresh-manuscript` clears the output tree and rebuilds from `/input`.
+
+## 2c. Deterministic repair and completion (`tex_complete.py`)
+
+Before analysis, `repair_manuscript()` applies only safe, mechanically
+determinable repairs to the output tree (default ON; `--no-repair` disables;
+idempotent) and records each as a `change_record` (`kind: repaired`) plus
+`result.json.repairs`:
+
+| rule | condition | edit |
+|-|-|-|
+| `close_unclosed_envs` | `\begin{env}` open when a section/bibliography/`\end{document}` boundary (or EOF) is reached | insert `\end{env}` lines (LIFO) at that boundary |
+| `append_end_document` | `\begin{document}` without `\end{document}` | append `\end{document}` at EOF |
+| `switch_documentclass` | a supplied `.cls` `\ProvidesClass` differs from `\documentclass` | switch class, keep options |
+| `define_keywords_command` | `\keywords{...}` is used but no `\providecommand`/`\newcommand`/`\def` (or template) defines it | insert a `\providecommand{\keywords}` definition before `\begin{document}` (no-op if a class/package already defines it) |
+| `fix_ref_case` | `\ref` target casefold-identical to exactly one declared label | rewrite the target |
+| `infer_section_label` | `\ref{sec:slug}` and exactly one unlabeled section whose title matches the slug | insert `\label{sec:slug}` after the heading |
+| `fix_citation_key` | `\cite` key within ratio >= 0.85 of exactly one `.bib` key | rewrite the key |
+| `fill_title/author/abstract/keywords_from_material` | required field missing and supplied material has it | insert it with a verified `% @source` marker |
+| `fill_required_section_from_material` | required section missing and a matching material section exists | insert `\section{...}` + paragraphs with `% @source` markers at canonical position |
+
+Anything ambiguous or absent from the material is never edited; it stays in
+`repairs.skipped`, `suggested_fixes`, `task_requirements` and abstentions.
+
+## 2d. Task requirement checklist (`tex_complete.evaluate_requirements`)
+
+Sentences in `task.md` and `case.json` task strings are matched for requirement
+cues (must/include/contain/provide/add/write/ensure/... and Chinese cues) plus
+artifact terms (equation/formula, table/tabular, figure, citation, bibliography,
+bilingual), field declarations (abstract/keywords), canonical section names and
+`\ref`/`\cite` resolver clauses. Declared `required_fields`,
+`required_sections` and `required_files` are included too. Each entry in
+`result.json.task_requirements` has `requirement_id, kind, requirement,
+source_locator, source_quote, status (met|unmet|not_applicable|unverifiable),
+evidence, enforced_by, severity, remediation`. Entries already enforced by
+C05/C06/C08/C09/C13 are marked with `enforced_by` and not double-counted; the
+rest are enforced by check C15: unmet items become major C15 issues, suggested
+fixes, and `needs_review`.
 
 ## 3. Structural analysis
 
@@ -59,7 +112,14 @@ verbatim bodies, and extracts:
 - placeholders (TODO/FIXME/XXX/empty cite/ref), include records, per-file
   environment stacks, brace and math delimiter balance.
 
-Then it evaluates the 16 checks defined in `resources/structural-checks.md`.
+It also parses tabular blocks (declared column count from the column spec,
+cells per row including `\multicolumn` spans, numeric `p{}/m{}/b{}` width sum
+against `max_table_width_pt`, `\resizebox` wrapping, enclosing table float) into
+`structural.tables`, and math environments (numbered/starred, labels, inline and
+display counts) into `structural.math`.
+
+Then it evaluates the 17 checks defined in `resources/structural-checks.md`
+(C01–C15, P01, K01).
 Findings are advisory: `suggested_fixes[]` proposes concrete repairs with
 file:line and basis, but no automatic edit is made to the manuscript.
 
@@ -131,16 +191,17 @@ written arrays, not hard-coded. `artifacts` records bytes/sha256 for every
 output file (except `result.json` itself, marked `self: true`).
 
 Status ladder: `unable_to_judge` -> `insufficient_evidence` (critical
-abstentions) -> `needs_review` (major findings or compile_failed) ->
-`verified_compiled` (compiled) -> `verified_static` (all checks pass,
-toolchain_unavailable/not_attempted). Missing elements are exported as
+abstentions) -> `needs_review` (major findings, including unmet C15 task
+requirements, or compile_failed) -> `verified_compiled` (compiled) ->
+`verified_static` (all checks pass, toolchain_unavailable/not_attempted). Missing elements are exported as
 abstentions; the entry point always exits 0.
 
 `result_check.py` re-verifies: required fields, status/case_id, attributed
-bases on decisions/checks/abstentions, well-formed change records, measured ==
-real arrays, artifact bytes/sha256, manuscript existence, provenance quotes
-re-checked against freshly parsed input, compile honesty rules, structural
-report mirror, contract fields and check-catalog presence. It returns a
+bases on decisions/checks/abstentions, well-formed change records, well-formed
+`task_requirements` and `repairs` records, measured == real arrays (including
+requirements/repairs), artifact bytes/sha256, manuscript existence, provenance
+quotes re-checked against freshly parsed input, compile honesty rules,
+structural report mirror, contract fields and check-catalog presence. It returns a
 `verdict` (`pass`/`review`) and `failed[]`, always exit 0.
 
 ## 7. The analyzer is not a full TeX macro expander

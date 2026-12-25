@@ -97,8 +97,8 @@ def main(argv=None):
         expect("S1 valid: pipeline exit 0", rc == 0, err[-200:])
         expect("S1 valid: json payload ok", payload.get("ok") is True, payload)
         expect("S1 valid: status verified_static", r.get("status") == "verified_static", r.get("status"))
-        expect("S1 valid: all checks pass", r.get("measured", {}).get("checks") == 16
-               and r.get("measured", {}).get("checks_pass") == 16, r.get("measured"))
+        expect("S1 valid: all checks pass", r.get("measured", {}).get("checks") == 17
+               and r.get("measured", {}).get("checks_pass") == 17, r.get("measured"))
         expect("S1 valid: result has summary and case_id", bool(r.get("summary_markdown"))
                and r.get("case_id") == "T-VALID")
         rc2, rb, err2 = run_readback(inp, tmp_path / "s1_out", tmp_path / "s1_work", cwd, env)

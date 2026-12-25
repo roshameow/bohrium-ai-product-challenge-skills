@@ -470,6 +470,38 @@ def extract_list(value):
     return []
 
 
+def _pdf_material(path, rel, limits, size=0):
+    """Extract text from a supplied PDF; return file record + honest summary."""
+    summary = {"rel": rel, "ok": False, "method": "none", "pages": 0, "chars": 0,
+               "unmapped_ratio": 0.0, "warnings": []}
+    try:
+        import tex_pdf  # local import: avoids an import cycle
+        res = tex_pdf.extract_text(
+            path,
+            min_chars=int(limits.get("min_pdf_text_chars", 200)),
+            max_pages=int(limits.get("max_pdf_pages", 200)),
+            max_chars=int(limits.get("max_source_chars", 1500000)),
+            timeout_s=int(limits.get("version_probe_timeout_s", 5)))
+    except Exception as exc:  # noqa: BLE001
+        res = {"ok": False, "method": "none", "pages": 0, "chars": 0, "text": "",
+               "warnings": ["pdf extractor error: %s" % type(exc).__name__],
+               "unmapped_ratio": 0.0}
+    summary.update({"ok": bool(res.get("ok")), "method": res.get("method"),
+                    "pages": res.get("pages", 0), "chars": res.get("chars", 0),
+                    "unmapped_ratio": res.get("unmapped_ratio", 0.0),
+                    "warnings": list(res.get("warnings") or [])})
+    text = res.get("text") if res.get("ok") else ""
+    record = None
+    if text:
+        record = {"rel": rel, "ext": ".pdf", "bytes": size, "kind": "material",
+                  "text": text, "extraction": {
+                      "method": res.get("method"), "pages": res.get("pages", 0),
+                      "chars": res.get("chars", 0),
+                      "unmapped_ratio": res.get("unmapped_ratio", 0.0),
+                      "note": "text extracted from the supplied PDF; locators are line ranges of this extracted text (=== page N === markers), not original PDF coordinates"}}
+    return {"text": text, "summary": summary, "file_record": record}
+
+
 def discover_input(input_dir, policy):
     """Inventory supplied material; never raises on missing/unreadable input."""
     root = pathlib.Path(input_dir)
@@ -489,6 +521,7 @@ def discover_input(input_dir, policy):
         "material_files": [],
         "graphics": [],
         "other_files": [],
+        "pdf_extractions": [],
     }
     limits = policy.get("limits") or {}
     max_files = int(limits.get("max_input_files", 200))
@@ -511,6 +544,25 @@ def discover_input(input_dir, policy):
         except OSError:
             continue
         rec = {"rel": rel, "ext": ext, "bytes": size, "kind": "other"}
+        if ext == ".pdf":
+            # A supplied PDF can be source material (a paper/notes) or a figure.
+            # Try text extraction; keep it as graphic when there is no usable
+            # text layer (honest record in pdf_extractions / warnings).
+            pdf_rec = _pdf_material(p, rel, limits, size)
+            info["pdf_extractions"].append(pdf_rec["summary"])
+            if pdf_rec["text"]:
+                info["material_files"].append(rel)
+                info["files"].append(pdf_rec["file_record"])
+                if pdf_rec["summary"].get("warnings"):
+                    info["warnings"].append("pdf %s: %s" % (rel, "; ".join(pdf_rec["summary"]["warnings"])))
+                continue
+            rec["kind"] = "graphic"
+            info["graphics"].append(rel)
+            info["files"].append(rec)
+            if pdf_rec["summary"].get("warnings"):
+                info["warnings"].append("pdf %s kept as graphic: %s"
+                                        % (rel, "; ".join(pdf_rec["summary"]["warnings"])))
+            continue
         if ext in BINARY_EXTS or ext in GRAPHICS_EXTS:
             rec["kind"] = "graphic" if ext in GRAPHICS_EXTS else "binary"
             if rec["kind"] == "graphic":
@@ -580,6 +632,7 @@ def case_hints(case, task_text, policy):
                                    (policy.get("required_frontmatter_default") or [])},
         "required_section_sources": {},
         "template_class": None,
+        "required_files": [],
         "task_trigger_found": False,
     }
     if isinstance(case, dict):
@@ -598,6 +651,21 @@ def case_hints(case, task_text, policy):
             v = case.get(key)
             if isinstance(v, str) and v.strip():
                 hints["template_class"] = v.strip().lstrip("\\")
+    # declared required files (case.json: required_files / requiredFiles / required_artifacts)
+    req_files = []
+    if isinstance(case, dict):
+        for key in ("required_files", "requiredFiles", "required_artifacts", "requiredArtifacts"):
+            raw = case.get(key)
+            if isinstance(raw, str):
+                raw = [raw]
+            if not isinstance(raw, list):
+                continue
+            for item in raw:
+                if isinstance(item, dict):
+                    item = item.get("path") or item.get("file") or item.get("name")
+                if isinstance(item, str) and item.strip() and item.strip() not in req_files:
+                    req_files.append(item.strip())
+    hints["required_files"] = req_files
     task = str(task_text or "")
     triggers = policy.get("task_hint_triggers") or []
     low = task.casefold()

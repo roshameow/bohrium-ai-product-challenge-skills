@@ -43,7 +43,7 @@ NOTICE = ("示意对比：由确定性脚本从同一合成输入构造两臂并
 # Ground truth for the synthetic defect fixture (messages checked against the
 # Arm B structural report; the same list is applied to Arm A).
 DEFECT_TRUTH = [
-    ("C03", "unclosed_env"),
+    ("C03", "repaired:close_unclosed_envs"),
     ("C04", "unbalanced_dollar"),
     ("C05", "section level jumps"),
     ("C07", "duplicate label 'eq:dup'"),
@@ -139,9 +139,14 @@ def score_arm(output_dir, input_dir, truth_defects, policy):
     # 3 defect detection recall against declared synthetic truth
     found_text = " ".join(str(i.get("message", "")) for c in checks for i in (c.get("issues") or []))
     hits = 0
+    repair_rules = [str(r.get("rule", "")) for r in ((result.get("repairs") or {}).get("records") or [])]
     for cid, needle in truth_defects:
         chk = next((c for c in checks if c.get("check_id") == cid), None)
         if chk is None:
+            continue
+        if needle.startswith("repaired:"):
+            if needle.split(":", 1)[1] in repair_rules:
+                hits += 1
             continue
         msg = " ".join(str(i.get("message", "")) for i in (chk.get("issues") or []))
         if needle.casefold() in msg.casefold() or needle == "unsupported":

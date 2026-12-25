@@ -413,6 +413,365 @@ def _resolve_bib_files(manuscript_root, input_root, bib_refs, bib_map):
     return resolved, missing
 
 
+# ---------------------------------------------------------------------------
+# Table structure + math structure (deterministic, bounded)
+# ---------------------------------------------------------------------------
+
+_UNIT_TO_PT = {"pt": 1.0, "bp": 1.00375, "mm": 2.845276, "cm": 28.45276,
+               "in": 72.27, "em": 10.0, "ex": 4.3, "pc": 12.0}
+_WIDTH_RE = re.compile(r"^\s*(-?\d+(?:\.\d+)?)?\s*(pt|bp|mm|cm|in|em|ex|pc)?\s*$")
+_SYMBOLIC_WIDTHS = ("\\linewidth", "\\textwidth", "\\columnwidth", "\\hsize")
+
+
+def _skip_ws(text, idx):
+    while idx < len(text) and text[idx] in " \t\r\n":
+        idx += 1
+    return idx
+
+
+def _parse_width_pt(raw):
+    raw = str(raw or "").strip()
+    if not raw:
+        return None, None
+    for sym in _SYMBOLIC_WIDTHS:
+        if sym in raw:
+            return None, sym
+    m = _WIDTH_RE.match(raw)
+    if not m:
+        return None, raw[:20]
+    try:
+        val = float(m.group(1)) if m.group(1) else 1.0
+    except ValueError:
+        return None, raw[:20]
+    return val * _UNIT_TO_PT.get(m.group(2) or "pt", 1.0), None
+
+
+def _parse_colspec(spec):
+    """Return (columns, widths, notes) for a LaTeX column specification."""
+    cols = 0
+    widths = []
+    notes = []
+    i = 0
+    n = len(spec)
+
+    def read_braced(pos):
+        pos = _skip_ws(spec, pos)
+        if pos < n and spec[pos] == "{":
+            try:
+                val, after = C.extract_braced(spec, pos)
+            except Exception:  # noqa: BLE001
+                return None, pos
+            return val, after
+        return None, pos
+
+    while i < n:
+        ch = spec[i]
+        if ch in " \t\r\n|":
+            i += 1
+            continue
+        if ch == "*":
+            num_s, i = read_braced(i + 1)
+            sub_s, i = read_braced(i)
+            if num_s is None or sub_s is None:
+                notes.append("malformed *{n}{spec} repeat")
+                continue
+            try:
+                count = max(0, min(200, int(str(num_s).strip())))
+            except ValueError:
+                count = 0
+            sub_cols, sub_widths, sub_notes = _parse_colspec(sub_s)
+            cols += sub_cols * count
+            widths += [dict(w, repeat=count) for w in sub_widths]
+            notes += sub_notes
+            continue
+        if ch in "@!><":
+            _arg, i = read_braced(i + 1)
+            continue
+        if ch in "pmb":
+            width_s, i = read_braced(i + 1)
+            cols += 1
+            pt, sym = _parse_width_pt(width_s)
+            widths.append({"col": cols, "raw": str(width_s or "")[:40], "pt": pt, "symbolic": sym})
+            continue
+        if ch in "lcrXSY":
+            cols += 1
+            i += 1
+            continue
+        if ch.isalpha():
+            # unknown column type (e.g. D{..}{..}{n}); count it and skip its args
+            cols += 1
+            i += 1
+            while True:
+                j = _skip_ws(spec, i)
+                if j < n and spec[j] == "{":
+                    _arg, i = read_braced(i)
+                else:
+                    break
+            notes.append("unknown column type '%s' counted as one column" % ch)
+            continue
+        i += 1
+    return cols, widths, notes
+
+
+def _split_top_level(text, sep_re):
+    """Split text on regex separators that appear at brace depth 0 (outside [])."""
+    parts = []
+    buf = []
+    depth = 0
+    i = 0
+    n = len(text)
+    sep = re.compile(sep_re)
+    while i < n:
+        ch = text[i]
+        if ch == "\\" and i + 1 < n:
+            m = sep.match(text, i)
+            if m and depth == 0:
+                parts.append("".join(buf))
+                buf = []
+                i = m.end()
+                continue
+            buf.append(text[i:i + 2])
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        if ch == "&" and depth == 0:
+            parts.append("".join(buf))
+            buf = []
+            i += 1
+            continue
+        buf.append(ch)
+        i += 1
+    parts.append("".join(buf))
+    return parts
+
+
+def _strip_row_rules(row):
+    r = row.strip()
+    for _ in range(8):
+        before = r
+        r = re.sub(r"^\\(?:hline|toprule|midrule|bottomrule|addlinespace|"
+                   r"morecmidrules|specialrule)\s*\b", "", r).strip()
+        r = re.sub(r"^\\(?:cline|cmidrule)(?:\([^)]*\))?\s*\{[^}]*\}", "", r).strip()
+        r = re.sub(r"^\\(?:endhead|endfirsthead|endfoot|endlastfoot)\b", "", r).strip()
+        if r == before:
+            break
+    return r
+
+
+def _cell_width(cell):
+    m = re.match(r"\s*\\multicolumn\s*\{\s*(\d+)\s*\}", cell)
+    if m:
+        try:
+            return max(1, min(200, int(m.group(1))))
+        except ValueError:
+            return 1
+    return 1
+
+
+def _parse_tables(expanded_text, offsets, policy, floats):
+    limits = policy.get("limits") or {}
+    max_tables = int(limits.get("max_float_items", 500))
+    max_pt = float(limits.get("max_table_width_pt", 469.0))
+    tables = []
+    float_spans = []
+    for fm in re.finditer(r"\\begin\s*\{(table|figure)\*?\}", expanded_text):
+        env_name = fm.group(1)
+        em = re.search(r"\\end\s*\{" + env_name + r"\*?\}", expanded_text[fm.end():])
+        fend = (fm.end() + em.end()) if em else len(expanded_text)
+        float_spans.append((fm.start(), fend, env_name))
+    begin_re = re.compile(r"\\begin\s*\{(tabular\*?|tabularx|longtable|array)\}")
+    for m in begin_re.finditer(expanded_text):
+        env = m.group(1)
+        idx = _skip_ws(expanded_text, m.end())
+        if idx < len(expanded_text) and expanded_text[idx] == "[":
+            end_b = expanded_text.find("]", idx)
+            idx = (end_b + 1) if end_b >= 0 else idx
+        args = []
+        for _ in range(3):
+            idx = _skip_ws(expanded_text, idx)
+            if idx < len(expanded_text) and expanded_text[idx] == "{":
+                try:
+                    val, after = C.extract_braced(expanded_text, idx)
+                except Exception:  # noqa: BLE001
+                    break
+                args.append(val)
+                idx = after
+            else:
+                break
+        if env in ("tabular", "array"):
+            colspec = args[0] if args else ""
+        elif env in ("tabular*", "tabularx"):
+            colspec = args[1] if len(args) > 1 else ""
+        else:
+            colspec = args[0] if args else ""
+        end_tok = "\\end{%s}" % env
+        end_pos = expanded_text.find(end_tok, idx)
+        body = expanded_text[idx:end_pos] if end_pos >= 0 else expanded_text[idx:idx + 4000]
+        loc = _pos_to_loc(offsets, m.start())
+        cols, widths, notes = _parse_colspec(colspec)
+        rows = []
+        body_rows = _split_top_level(body, r"\\\\\\*?(?:\[[^\]]*\])?")
+        # split_top_level splits on & too; rebuild rows properly:
+        rows = []
+        row_buf = []
+        depth = 0
+        i = 0
+        while i < len(body):
+            ch = body[i]
+            if ch == "\\" and i + 1 < len(body) and body[i + 1] == "\\":
+                if depth == 0:
+                    rows.append("".join(row_buf))
+                    row_buf = []
+                    i += 2
+                    if i < len(body) and body[i] == "*":
+                        i += 1
+                    if i < len(body) and body[i] == "[":
+                        j = body.find("]", i)
+                        i = (j + 1) if j >= 0 else i
+                    continue
+                row_buf.append(body[i:i + 2])
+                i += 2
+                continue
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth = max(0, depth - 1)
+            row_buf.append(ch)
+            i += 1
+        if row_buf:
+            rows.append("".join(row_buf))
+        parsed_rows = []
+        for raw_row in rows:
+            row = _strip_row_rules(raw_row)
+            if not row.strip():
+                continue
+            cells = _split_top_level(row, None) if False else None
+            # split on top-level & (re-using the scanner with a marker)
+            cells = []
+            buf = []
+            depth = 0
+            k = 0
+            while k < len(row):
+                c = row[k]
+                if c == "\\" and k + 1 < len(row):
+                    buf.append(row[k:k + 2])
+                    k += 2
+                    continue
+                if c == "{":
+                    depth += 1
+                elif c == "}":
+                    depth = max(0, depth - 1)
+                if c == "&" and depth == 0:
+                    cells.append("".join(buf))
+                    buf = []
+                    k += 1
+                    continue
+                buf.append(c)
+                k += 1
+            cells.append("".join(buf))
+            width = sum(_cell_width(c) for c in cells)
+            parsed_rows.append({"cells": len(cells), "columns": width,
+                                "preview": C.norm_ws(row)[:120]})
+        numeric_sum = 0.0
+        all_numeric = True
+        symbolic_widths = []
+        for w in widths:
+            if w.get("pt") is not None:
+                numeric_sum += float(w["pt"]) * int(w.get("repeat", 1) or 1)
+            else:
+                all_numeric = False
+                symbolic_widths.append(w.get("symbolic") or w.get("raw") or "")
+        span = next((sp for sp in float_spans if sp[0] <= m.start() <= sp[1]), None)
+        in_float = bool(span and span[2] == "table")
+        last_float_end = max([sp[1] for sp in float_spans if sp[1] < m.start()] or [0])
+        start_ctx = span[0] if span else max(0, m.start() - 300, last_float_end)
+        wrap_ctx = expanded_text[start_ctx:m.start()]
+        resizebox = "\\resizebox" in body or "\\resizebox" in wrap_ctx
+        rec = {
+            "environment": env,
+            "file": loc["file"], "line": loc["line"],
+            "colspec": C.norm_ws(colspec)[:120],
+            "columns": cols,
+            "rows": parsed_rows[:200],
+            "row_count": len(parsed_rows),
+            "width_sum_pt": round(numeric_sum, 2) if all_numeric and widths else None,
+            "width_sum_symbolic": (not all_numeric),
+            "symbolic_widths": symbolic_widths[:8],
+            "resizebox": resizebox,
+            "in_table_float": in_float,
+            "colspec_notes": notes[:5],
+            "issues": [],
+        }
+        for ri, row in enumerate(parsed_rows, start=1):
+            if cols and row["columns"] > cols:
+                rec["issues"].append({
+                    "kind": "row_too_wide", "severity": "major", "row": ri,
+                    "message": "tabular row %d uses %d column(s) but the column spec declares %d"
+                               % (ri, row["columns"], cols),
+                    "cells": row["columns"], "declared": cols})
+            elif cols and row["columns"] < cols:
+                rec["issues"].append({
+                    "kind": "row_too_narrow", "severity": "minor", "row": ri,
+                    "message": "tabular row %d has %d cell(s) but the column spec declares %d"
+                               % (ri, row["columns"], cols),
+                    "cells": row["columns"], "declared": cols})
+        if rec["width_sum_pt"] is not None and rec["width_sum_pt"] > max_pt + 0.01:
+            rec["issues"].append({
+                "kind": "table_width_overflow", "severity": "major",
+                "message": "fixed column widths sum to %.1f pt, above the %.1f pt text-width guard"
+                           % (rec["width_sum_pt"], max_pt),
+                "width_pt": rec["width_sum_pt"], "limit_pt": max_pt})
+        if rec["resizebox"]:
+            rec["issues"].append({
+                "kind": "resizebox_scaling", "severity": "minor",
+                "message": "table is wrapped in \\resizebox; fix column widths/alignment instead of scaling text",
+                "limit": "no scaling of table text"})
+        tables.append(rec)
+        if len(tables) >= max_tables:
+            break
+    return tables
+
+
+_NUMBERED_MATH = {"equation", "align", "alignat", "gather", "multline", "eqnarray", "flalign"}
+
+
+def _parse_math(expanded_text, offsets, policy):
+    envs = []
+    env_names = [e for e in (policy.get("math_environments") or [])
+                 if e.rstrip("*") in _NUMBERED_MATH or e in ("displaymath", "math")]
+    pat = re.compile(r"\\begin\s*\{(" + "|".join(re.escape(e) for e in sorted(
+        set(env_names) | {"equation", "align", "alignat", "gather", "multline",
+                          "eqnarray", "flalign", "displaymath", "math"}, key=len, reverse=True)) + r")\}")
+    for m in pat.finditer(expanded_text):
+        env = m.group(1)
+        end_tok = "\\end{%s}" % env
+        end_pos = expanded_text.find(end_tok, m.end())
+        body = expanded_text[m.end():end_pos] if end_pos >= 0 else expanded_text[m.end():m.end() + 3000]
+        loc = _pos_to_loc(offsets, m.start())
+        labels = [x.get("arg", "").strip() for x in C.find_commands(body, ["label"])]
+        base = env.rstrip("*")
+        envs.append({
+            "environment": env, "base": base, "starred": env.endswith("*"),
+            "numbered": base in _NUMBERED_MATH and not env.endswith("*"),
+            "file": loc["file"], "line": loc["line"],
+            "labels": labels, "has_label": bool([x for x in labels if x]),
+        })
+    # inline / display math outside environments (counts only)
+    masked = expanded_text
+    display_pairs = len(re.findall(r"(?<!\\)\\\[(.*?)\\\]", masked, re.S)) + \
+        len(re.findall(r"(?<!\\)\$\$(.*?)\$\$", masked, re.S))
+    stripped = re.sub(r"\\begin\s*\{(?:%s)\*?\}.*?\\end\s*\{(?:%s)\*?\}" % (
+        "|".join(_NUMBERED_MATH), "|".join(_NUMBERED_MATH)), " ", masked, flags=re.S)
+    stripped = re.sub(r"(?<!\\)\$\$.*?\$\$", " ", stripped, flags=re.S)
+    stripped = re.sub(r"(?<!\\)\\\[.*?\\\]", " ", stripped, flags=re.S)
+    inline = len(re.findall(r"(?<!\\)\$(?!\$)(?:[^$\\]|\\.)+\$", stripped)) + \
+        len(re.findall(r"\\\(.*?\\\)", stripped, re.S))
+    return {"environments": envs, "display_math": display_pairs, "inline_math": inline}
+
+
 def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
     """Analyze the manuscript tree rooted at manuscript_root."""
     manuscript_root = pathlib.Path(manuscript_root)
@@ -503,6 +862,8 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
             "title": "", "author": "", "abstract": "", "keywords": "",
             "packages": [], "includes": [], "missing_includes": [], "missing_graphics": [],
             "environment_issues": [], "brace_issues": [], "placeholders": [],
+            "tables": [], "math": {"environments": [], "inline_math": 0, "display_math": 0},
+            "math_environments_detail": [],
             "required_fields": hints.get("required_fields", []),
             "required_sections": hints.get("required_sections", []),
         }
@@ -550,9 +911,15 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
     if m_abs:
         abstract_val = m_abs.group(1)
     keywords_val = ""
-    kw_val, _ = _find_command_arg(main_masked, "keywords")
-    if kw_val is None:
-        kw_val, _ = _find_command_arg(main_masked, "keyword")
+    kw_val = None
+    for rec in C.find_commands(main_masked, ["keywords", "keyword"]):
+        if rec.get("arg") is None:
+            continue
+        pre = main_masked[max(0, rec["start"] - 48):rec["start"]]
+        if re.search(r"\\(?:providecommand|newcommand|renewcommand|def|DeclareRobustCommand)\s*\{?\s*$", pre):
+            continue
+        kw_val = rec["arg"]
+        break
     if kw_val is not None:
         keywords_val = kw_val
     else:
@@ -725,6 +1092,10 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
 
     missing_includes = [inc for inc in includes if inc.get("missing") or inc.get("cycle")]
 
+    # --- table structure + math structure (bounded, deterministic) ---------------
+    tables = _parse_tables(expanded_text, offsets, policy, floats)
+    math_info = _parse_math(expanded_text, offsets, policy)
+
     # --- per-file env/brace checks -----------------------------------------------
     environment_issues = []
     brace_issues = []
@@ -806,10 +1177,32 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
             "balance issue: %s" % iss.get("kind"), "major",
             [_loc(iss.get("file"), iss.get("line", 1))],
             C.basis("balance", iss.get("kind"), "balanced")))
+    for me in math_info["environments"]:
+        lab_list = [x for x in me.get("labels") or [] if x]
+        if me["starred"] and lab_list:
+            c04_issues.append(_issue(
+                "\\label{%s} inside starred %s has no equation number" % (lab_list[0], me["environment"]),
+                "minor", [_loc(me["file"], me["line"])],
+                C.basis("math.label", me["environment"], "numbered math environment for \\label"),
+                suggestion="use the unstarred %s environment or reference the surrounding text"
+                           % me["base"]))
+        if len(lab_list) > 1:
+            c04_issues.append(_issue(
+                "math environment %s has %d labels (%s)"
+                % (me["environment"], len(lab_list), ", ".join(lab_list[:4])),
+                "minor", [_loc(me["file"], me["line"])],
+                C.basis("math.labels", lab_list, "one label per numbered equation"),
+                suggestion="split the rows into separate numbered environments"))
     checks.append(_finding(
         "C04", "brace_and_math_balance", cat("C04").get("requirement", ""), "major",
         "review" if c04_issues else "pass",
-        {"issues": len(brace_issues)}, "braces and math delimiters balanced",
+        {"issues": len(brace_issues),
+         "math_environments": len(math_info["environments"]),
+         "numbered_equations": sum(1 for e in math_info["environments"] if e["numbered"]),
+         "labelled_equations": sum(1 for e in math_info["environments"] if e["has_label"]),
+         "inline_math": math_info["inline_math"],
+         "display_math": math_info["display_math"]},
+        "braces and math delimiters balanced; numbered equations carry at most one label",
         "issues == 0", "balance", c04_issues))
 
     # C05 section hierarchy
@@ -1014,13 +1407,32 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
             [_loc(mg["file"], mg["line"])],
             C.basis("float.graphic", mg["path"], "existing file"),
             suggestion="place the graphic under the manuscript tree or fix the path"))
+    for t in tables:
+        for ti in t["issues"]:
+            sev = ti.get("severity", "minor")
+            sug = None
+            if ti["kind"] == "row_too_wide":
+                sug = "add a missing \\\\ row break or reduce the cells to the %d declared columns" % ti.get("declared", 0)
+            elif ti["kind"] == "row_too_narrow":
+                sug = "add the missing cells or adjust the column specification"
+            elif ti["kind"] == "table_width_overflow":
+                sug = "narrow p{m}/m{b} widths to fit the text width instead of overflowing"
+            elif ti["kind"] == "resizebox_scaling":
+                sug = "remove \\resizebox and set explicit column widths (e.g. p{...}) so the text keeps its size"
+            c11_issues.append(_issue(
+                ti["message"], sev, [_loc(t["file"], t["line"])],
+                C.basis("table.%s" % ti["kind"], ti.get("cells", ti.get("width_pt", ti.get("limit"))),
+                        ti.get("declared", ti.get("limit_pt", "valid table layout"))),
+                suggestion=sug))
     checks.append(_finding(
         "C11", "floats_valid", cat("C11").get("requirement", ""), "major",
         "review" if c11_issues else "pass",
         {"floats": len(floats), "figures": sum(1 for f in floats if f["kind"] == "figure"),
          "tables": sum(1 for f in floats if f["kind"] == "table"),
+         "tabular_blocks": len(tables),
+         "table_issues": sum(len(t["issues"]) for t in tables),
          "missing_graphics": len(missing_graphics)},
-        "floats have captions, labels, valid placement and existing graphics",
+        "floats have captions, labels, valid placement and existing graphics; tabular rows match the column spec and widths fit",
         "major issues == 0", "float.issues", c11_issues))
 
     # C12 includes resolved
@@ -1070,16 +1482,33 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
             "supplied template class '%s' is not selected by \\documentclass" % template_class,
             "major", [_loc(main_file, 1)],
             C.basis("template.class", None, template_class)))
-    # required files from case.json
-    case = {}
-    required_files = []
-    for key in ("required_files", "requiredFiles"):
-        pass
+    # required files from case.json / task hints
+    required_files = list(hints.get("required_files") or [])
+    for rel_req in required_files:
+        found = False
+        for base in (manuscript_root, input_root):
+            if base is None or not pathlib.Path(base).is_dir():
+                continue
+            bp = pathlib.Path(base) / rel_req
+            if bp.is_file():
+                found = True
+                break
+            name = pathlib.PurePosixPath(str(rel_req).replace("\\", "/")).name
+            if any(p.name == name for p in pathlib.Path(base).rglob("*") if p.is_file()):
+                found = True
+                break
+        if not found:
+            c13_issues.append(_issue(
+                "required file '%s' is missing from the manuscript tree and input" % rel_req,
+                "major", [_loc(main_file, 1)],
+                C.basis("template.required_file", rel_req, "file present"),
+                suggestion="place '%s' in the manuscript tree (do not invent a replacement)" % rel_req))
     checks.append(_finding(
         "C13", "template_compliance", cat("C13").get("requirement", ""), "major",
         "review" if c13_issues else "pass",
         {"template_class": template_class, "documentclass": documentclass.get("name"),
-         "template_files": sorted(template_map.keys())},
+         "template_files": sorted(template_map.keys()),
+         "required_files": len(hints.get("required_files") or [])},
         "documentclass matches supplied template class",
         "issues == 0", "template.class", c13_issues))
 
@@ -1191,6 +1620,10 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
         "placeholders": len(placeholders),
         "required_fields": len(required_fields),
         "required_sections": len(required_sections),
+        "tables": len(tables),
+        "math_environments": len(math_info["environments"]),
+        "inline_math": math_info["inline_math"],
+        "display_math": math_info["display_math"],
         "missing_required_fields": sum(1 for i in c06_issues if i["severity"] in ("critical", "major")),
         "missing_required_sections": len(missing_sections),
     }
@@ -1234,6 +1667,9 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
         "placeholders": placeholders,
         "template": {"class": template_class, **template_info,
                      "files": sorted(template_map.keys())},
+        "tables": tables,
+        "math": math_info,
+        "math_environments_detail": math_info["environments"],
         "main_text": main_text,
         "expanded_text": expanded_text,
         "units": units,

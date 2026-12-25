@@ -60,7 +60,12 @@
     "resource_scale": 3.0,
     "resource_wall_limit_s": 60.0,
     "resource_rss_limit_mib": 512.0,
-    "example_units_baseline": 9
+    "example_units_baseline": 9,
+    "max_table_width_pt": 469.0,
+    "max_requirements": 50,
+    "max_pdf_pages": 200,
+    "min_pdf_text_chars": 200,
+    "max_float_items": 500
   },
   "documentclass_families": {
     "article": "article",
@@ -270,7 +275,7 @@
     {
       "check_id": "C04",
       "name": "brace_and_math_balance",
-      "requirement": "braces, $...$ pairs and \\(...\\) pairs are balanced",
+      "requirement": "braces, $...$ pairs, \\(...\\) pairs and math environments are balanced; a numbered equation carries one label and a starred math environment carries none",
       "severity": "major"
     },
     {
@@ -312,7 +317,7 @@
     {
       "check_id": "C11",
       "name": "floats_valid",
-      "requirement": "figure/table floats have captions and labels, valid placement specifiers, and referenced graphics exist",
+      "requirement": "figure/table floats have captions, labels, valid placement and existing graphics; tabular rows match the column spec and fixed widths fit the text width without \\resizebox scaling",
       "severity": "major"
     },
     {
@@ -332,6 +337,12 @@
       "name": "placeholders_scan",
       "requirement": "no TODO/FIXME/XXX or empty \\cite{}/\\ref{} placeholders remain",
       "severity": "minor"
+    },
+    {
+      "check_id": "C15",
+      "name": "task_requirements",
+      "requirement": "explicit task requirements (equation, table, figure, citation, bibliography, bilingual text, required field/section/file) are met by the written manuscript",
+      "severity": "major"
     },
     {
       "check_id": "P01",
@@ -375,9 +386,21 @@
     "abstentions": "abstentions",
     "limitations": "limitations",
     "decisions": "decisions",
-    "measured": "measured"
+    "measured": "measured",
+    "requirements": "task_requirements",
+    "task_requirements": "task_requirements",
+    "repairs": "repairs",
+    "repair": "repairs"
   },
   "contract_keyword_fallbacks": [
+    [
+      "repair",
+      "repairs"
+    ],
+    [
+      "require",
+      "task_requirements"
+    ],
     [
       "status",
       "status"
@@ -553,7 +576,9 @@
     "examples/example-case/EX02/input/material.json",
     "examples/example-case/EX02/expected/result.json",
     "examples/example-case/EX02/expected/summary.md",
-    "examples/example-case/EX02/expected/manuscript.tex"
+    "examples/example-case/EX02/expected/manuscript.tex",
+    "scripts/tex_pdf.py",
+    "scripts/tex_complete.py"
   ],
   "ab_rubric": {
     "provenance_coverage": 0.2,

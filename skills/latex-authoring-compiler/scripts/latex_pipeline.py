@@ -41,6 +41,7 @@ import tex_analyze as A  # noqa: E402
 import tex_provenance as PR  # noqa: E402
 import tex_build as B  # noqa: E402
 import tex_compile as K  # noqa: E402
+import tex_complete as CO  # noqa: E402
 
 PIPELINE_VERSION = "latex-authoring-compiler/1.0.0"
 
@@ -73,7 +74,7 @@ def _compact_discover(discover):
     }
 
 
-def _summary_markdown(result, checks, compile_report, prov, analysis):
+def _summary_markdown(result, checks, compile_report, prov, analysis, reqres=None, repair_info=None):
     lines = []
     lines.append("# LaTeX authoring result - %s" % result["case_id"])
     lines.append("")
@@ -97,7 +98,43 @@ def _summary_markdown(result, checks, compile_report, prov, analysis):
                  % (len(result.get("abstentions") or []),
                     result["measured"].get("critical_abstentions", 0),
                     len(result.get("uncertainties") or [])))
+    if reqres and reqres.get("requirements"):
+        lines.append("- **task requirements**: %d total, %d met, %d unmet"
+                     % (len(reqres["requirements"]),
+                        sum(1 for r in reqres["requirements"] if r.get("status") == "met"),
+                        sum(1 for r in reqres["requirements"] if r.get("status") == "unmet")))
+    if repair_info and repair_info.get("records"):
+        lines.append("- **deterministic repairs applied**: %d (%s)"
+                     % (len(repair_info["records"]),
+                        ", ".join(sorted((repair_info.get("rules") or {}).keys()))))
     lines.append("")
+    if reqres and reqres.get("requirements"):
+        lines.append("## Task requirements checklist")
+        lines.append("")
+        lines.append("| id | kind | status | requirement | source |")
+        lines.append("|-|-|-|-|-|")
+        for r in reqres["requirements"]:
+            lines.append("| %s | %s | %s | %s | %s |"
+                         % (r["requirement_id"], r["kind"], r["status"],
+                            str(r["requirement"]).replace("|", "/")[:140],
+                            str(r.get("source_locator") or "")[:60]))
+        lines.append("")
+        unmet = [r for r in reqres["requirements"] if r.get("status") == "unmet"]
+        if unmet:
+            lines.append("## Remaining work to complete (unmet requirements)")
+            lines.append("")
+            for r in unmet:
+                lines.append("- **%s** (%s, enforced by %s): %s"
+                             % (r["requirement_id"], r["kind"], r.get("enforced_by"),
+                                r.get("remediation") or "complete from the supplied material"))
+            lines.append("")
+    if repair_info and repair_info.get("records"):
+        lines.append("## Deterministic repairs applied")
+        lines.append("")
+        for rec in repair_info["records"][:40]:
+            lines.append("- `%s` %s (line %s): %s"
+                         % (rec.get("target"), rec.get("rule"), rec.get("line"), rec.get("summary")))
+        lines.append("")
     lines.append("## Structural checks")
     lines.append("")
     lines.append("| check | name | status | major+ issues | observed |")
@@ -216,7 +253,8 @@ def fill_contract_fields(result, contract_fields, policy, decisions):
     return filled
 
 
-def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, tex_bin=None):
+def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, tex_bin=None,
+                 repair=True):
     policy = C.load_policy()
     input_dir = pathlib.Path(input_dir)
     work_dir = pathlib.Path(work_dir)
@@ -241,6 +279,11 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
             "assembly_records": build.get("assembly_records") or [],
             "decisions": build.get("decisions") or [],
         })
+        analysis_pre = A.analyze(manuscript_root, input_dir, policy, hints)
+        repair_info = CO.repair_manuscript(
+            discover, hints, analysis_pre, manuscript_root, input_dir, work_dir, policy, build,
+            enabled=repair)
+        all_decisions.extend(repair_info.get("decisions") or [])
         analysis = A.analyze(manuscript_root, input_dir, policy, hints)
         all_decisions.extend(analysis.get("decisions") or [])
 
@@ -255,15 +298,18 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
             discover, analysis, manuscript_root, input_dir, policy,
             claims_path=claims_path,
             source_map=build.get("source_map") or {},
-            created_records=(build.get("created_records") or []) + (build.get("assembly_records") or []))
+            created_records=(build.get("created_records") or []) + (build.get("assembly_records") or [])
+            + (repair_info.get("records") or []))
         all_decisions.extend(prov.get("decisions") or [])
 
         compile_report = K.compile_manuscript(manuscript_root, input_dir, work_dir, policy,
                                               analysis, bin_dir=tex_bin)
         all_decisions.extend(compile_report.get("decisions") or [])
         k01 = K.compile_honesty_check(compile_report, policy)
+        reqres = CO.evaluate_requirements(discover, hints, analysis, policy,
+                                          manuscript_root, input_dir)
 
-        checks = list(analysis.get("checks") or []) + [prov.get("check"), k01]
+        checks = list(analysis.get("checks") or []) + [reqres.get("check"), prov.get("check"), k01]
         order = {c["check_id"]: i for i, c in enumerate(policy.get("check_catalog") or [])}
         checks.sort(key=lambda c: order.get(c.get("check_id"), 99))
         abstentions = list(prov.get("abstentions") or [])
@@ -311,11 +357,16 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
                           "file": s["file"], "line": s["line"]} for s in analysis.get("sections") or []],
             "counts": analysis.get("counts") or {},
         }
+        max_fixes = int((policy.get("limits") or {}).get("max_suggested_fixes", 100))
+        combined_fixes = ((analysis.get("suggested_fixes") or [])
+                          + (reqres.get("suggested_fixes") or []))[:max_fixes]
         structural = {
             "checks": checks,
             "check_catalog": [{"check_id": c["check_id"], "name": c["name"],
                                "requirement": c["requirement"]} for c in policy.get("check_catalog") or []],
-            "suggested_fixes": analysis.get("suggested_fixes") or [],
+            "suggested_fixes": combined_fixes,
+            "tables": analysis.get("tables") or [],
+            "math": analysis.get("math") or {},
             "citations": [{"key": c["key"], "command": c["command"], "file": c["file"],
                            "line": c["line"]} for c in analysis.get("citations") or []][:500],
             "refs": [{"target": r["target"], "command": r["command"], "file": r["file"],
@@ -364,6 +415,15 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
             "Official fixed cases, whiteboards and official scores are supplied by the evaluation platform and are not fabricated here.",
             "The bundled A/B is an illustrative deterministic script comparison on synthetic inputs, not a model run and not an official score.",
         ]
+        limitations.append(
+            "Deterministic repairs only touch mechanically determinable defects (unclosed environments, "
+            "missing \\end{document}, supplied template class, unique label/citation key matches, and "
+            "missing required front matter/sections present in the supplied material); every edit is a "
+            "change_record and anything uncertain is left to the Agent via suggested_fixes/unmet requirements.")
+        limitations.append(
+            "PDF material is read by pdftotext when present, else a pure-Python text-layer reader; "
+            "scanned PDFs and fonts without a usable encoding are reported as not-extracted, and PDF "
+            "locators are line ranges of the extracted text (with === page N === markers), not PDF page coordinates.")
         if compile_report.get("status") == "toolchain_unavailable":
             limitations.append("TeX toolchain unavailable in this runtime: %s searched."
                                % ",".join(compile_report.get("toolchain", {}).get("searched") or []))
@@ -372,11 +432,14 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
             "pipeline_version": PIPELINE_VERSION,
             "status": status,
             "status_reason": status_reason,
-            "summary": "%s | checks %d/%d pass | provenance %d/%d (%.2f) | compile=%s | changes=%d | abstentions=%d"
+            "summary": "%s | checks %d/%d pass | provenance %d/%d (%.2f) | compile=%s | changes=%d | repairs=%d | requirements %d/%d | abstentions=%d"
                        % (status, sum(1 for c in checks if c.get("status") == "pass"), len(checks),
                           prov.get("units_bound", 0), prov.get("units_total", 0),
                           prov.get("coverage", 0.0), compile_report.get("status"),
-                          len(change_records), len(abstentions)),
+                          len(change_records), len(repair_info.get("records") or []),
+                          sum(1 for r in (reqres.get("requirements") or []) if r.get("status") == "met"),
+                          len(reqres.get("requirements") or []),
+                          len(abstentions)),
             "summary_markdown": "",
             "manuscript": manuscript,
             "change_records": change_records,
@@ -385,7 +448,19 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
                 "sources": prov.get("sources") or [],
                 "bindings_total": sum(len(u.get("bindings") or []) for u in prov.get("units") or []),
                 "source_units_total": prov.get("source_units_total", 0),
-                "locator_kinds": ["json_pointer", "line_range", "bib_field"],
+                "locator_kinds": (["json_pointer", "line_range", "bib_field"]
+                                  + (["pdf_extracted_text_line_range"]
+                                     if any((f.get("extraction") or {}).get("chars")
+                                            for f in discover.get("files") or []) else [])),
+                "pdf_extractions": discover.get("pdf_extractions") or [],
+            },
+            "task_requirements": reqres.get("requirements") or [],
+            "repairs": {
+                "enabled": bool(repair),
+                "applied": len(repair_info.get("records") or []),
+                "rules": repair_info.get("rules") or {},
+                "records": repair_info.get("records") or [],
+                "skipped": repair_info.get("skipped") or [],
             },
             "structural": structural,
             "compile": compile_report,
@@ -518,9 +593,16 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
             if compile_report.get("pdf") else 0,
             "contract_fields_declared": len(declared),
             "contract_fields_filled": sum(1 for f in declared if f in result),
+            "repairs": len(repair_info.get("records") or []),
+            "requirements": len(reqres.get("requirements") or []),
+            "requirements_met": sum(1 for r in reqres.get("requirements") or [] if r.get("status") == "met"),
+            "requirements_unmet": sum(1 for r in reqres.get("requirements") or [] if r.get("status") == "unmet"),
+            "tables": len(analysis.get("tables") or []),
+            "math_environments": len((analysis.get("math") or {}).get("environments") or []),
         }
         result["summary_markdown"] = _summary_markdown(result, checks, compile_report,
-                                                       provenance_summary, analysis)
+                                                       provenance_summary, analysis,
+                                                       reqres=reqres, repair_info=repair_info)
         C.write_text(output_dir / "summary.md", result["summary_markdown"])
         summary_path = output_dir / "summary.md"
         result["artifacts"]["summary.md"] = {
@@ -584,6 +666,8 @@ def run_pipeline(input_dir, work_dir, output_dir, claims=None, refresh=False, te
                              "limit": "pipeline completes", "severity": "critical",
                              "basis": C.basis("pipeline.exception", type(exc).__name__, "pipeline completes")}],
             "decisions": [decision], "limitations": ["pipeline raised an internal error; see decision detail"],
+            "task_requirements": [], "repairs": {"enabled": bool(repair), "applied": 0, "rules": {},
+                                                 "records": [], "skipped": []},
             "contract_fields_declared": [], "contract_fields_filled": [], "measured": {},
             "artifacts": {}, "readback": {"verdict": "review", "failed": ["pipeline_error"]},
         }
@@ -617,10 +701,13 @@ def main(argv=None):
                     help="rebuild output/manuscript from /input instead of preserving edits")
     ap.add_argument("--tex-bin", default=None,
                     help="optional directory prepended to PATH for TeX toolchain discovery")
+    ap.add_argument("--no-repair", action="store_true",
+                    help="skip the deterministic repair/complete pass (advisory; default is on)")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
     res = run_pipeline(args.input, args.work, args.output, claims=args.claims,
-                       refresh=args.refresh_manuscript, tex_bin=args.tex_bin)
+                       refresh=args.refresh_manuscript, tex_bin=args.tex_bin,
+                       repair=not args.no_repair)
     if args.json:
         print(json.dumps(res, ensure_ascii=False))
     else:

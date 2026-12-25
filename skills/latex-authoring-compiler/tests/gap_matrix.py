@@ -160,12 +160,14 @@ def build_rows():
         note="官方固定案例与真实模板未提供，且本机无 TeX 发行版：真实模板编译通过未测（诚实静态校验 + 模拟工具链路径已测）。")
     row("A2", "实际效果·结果正确性", "公式、表格、引用与版式符合原文意图与模板要求",
         "model guesses references/format",
-        "partial", "C05/C07/C08/C09/C10/C11/C13 deterministic checks; EX01 16/16 pass, EX02 catches 12 issue classes",
+        "partial", "C04/C05/C07/C08/C09/C10/C11/C13/C15 + table/math structure checks; EX01 17/17 pass, EX02 catches 9 review classes and auto-repairs its unclosed itemize",
         [
-            ("EX01 all pass", lambda: ex1.get("measured", {}).get("checks_pass") == 16),
+            ("EX01 all pass", lambda: ex1.get("measured", {}).get("checks_pass") == 17),
             ("EX02 review checks", lambda: ex2.get("measured", {}).get("checks_review", 0) >= 8),
             ("defects covered", lambda: all(checks_ex2.get(c, {}).get("status") == "review"
-                                            for c in ("C03", "C04", "C05", "C07", "C08", "C09", "C10", "C11", "C14"))),
+                                            for c in ("C04", "C05", "C07", "C08", "C09", "C10", "C11", "C14"))
+             and checks_ex2.get("C03", {}).get("status") == "pass"
+             and any(x.get("rule") == "close_unclosed_envs" for x in (ex2.get("repairs") or {}).get("records") or [])),
         ],
         note="正确性只在合成样例上实测；官方 3 案例白板/真实论文正确性未测。")
     row("A3", "实际效果·结果完整性", "任务改动点、模板必填项与配套文件逐项覆盖",
@@ -221,12 +223,15 @@ def build_rows():
         note="对照可复跑且公平（同函数同权重同输入），但只在合成夹具上；未做官方/真人/模型对照。")
     row("I1", "创新增益·新增能力", "形成基础 Agent 或现有方案不具备/难稳定实现的能力",
         "ad-hoc, non-deterministic",
-        "measured", "toolchain-honest compile state + quote-verified provenance gate + structural check catalogue + baseline assembly",
+        "measured", "toolchain-honest compile + quote-verified provenance + safe deterministic repair/completion + task-requirement checklist (C15) + table/math structure + PDF material extraction + 17-check catalogue + assembly",
         [
             ("honest toolchain", lambda: has_all("scripts/tex_compile.py", ["toolchain_unavailable", "static_structural_only", "magic_ok"])),
             ("provenance gate", lambda: has_all("scripts/tex_provenance.py", ["verify_quote", "explicit_marker", "unsupported_number"])),
-            ("structural catalogue", lambda: len(policy.get("check_catalog") or []) == 16),
+            ("structural catalogue", lambda: len(policy.get("check_catalog") or []) == 17),
             ("assembly baseline", lambda: has_all("scripts/tex_build.py", ["assembled_from_material", "@source"])),
+            ("safe repair + completion", lambda: has_all("scripts/tex_complete.py", ["repair_manuscript", "close_unclosed_envs", "switch_documentclass", "fill_required_section_from_material", "evaluate_requirements"])),
+            ("table/math structure", lambda: has_all("scripts/tex_analyze.py", ["_parse_tables", "row_too_wide", "table_width_overflow", "resizebox_scaling", "_parse_math"])),
+            ("pdf material extraction", lambda: has_all("scripts/tex_pdf.py", ["extract_text", "pure_python", "pdftotext"])),
         ])
     row("I2", "创新增益·方法改进", "错误分类、修复策略、编译验证闭环带来实质改进",
         "stops at first error",
@@ -239,7 +244,7 @@ def build_rows():
         ])
     row("I3", "创新增益·创新证据", "证明创新点相对已有方案的边界和价值",
         "no evidence",
-        "measured", "self_test 103 checks + 14-shape matrix + gap table + illustrative A/B + declared limits",
+        "measured", "self_test 134 checks + 15-shape matrix + gap table + illustrative A/B + declared limits",
         [
             ("tests exist", lambda: all((ROOT / p).exists() for p in (
                 "scripts/self_test.py", "tests/run_tests.py", "tests/case_shape_matrix.py", "tests/gap_matrix.py"))),
@@ -253,21 +258,21 @@ def build_rows():
         "measured", "3-command quick start; run_tests S1/S10 invokes from different cwd with python3 -X utf8",
         [
             ("quick start commands", lambda: has_all("SKILL.md", ["latex_pipeline.py", "result_check.py", "precheck.py"])),
-            ("cli args", lambda: has_all("scripts/latex_pipeline.py", ["--input", "--work", "--output", "--claims", "--refresh-manuscript"])),
+            ("cli args", lambda: has_all("scripts/latex_pipeline.py", ["--input", "--work", "--output", "--claims", "--refresh-manuscript", "--no-repair"])),
             ("cwd independent", lambda: has_all("tests/run_tests.py", ["different cwd", "S10 cwd independence", "python3 -X utf8"])),
         ])
     row("R2", "可靠体验·运行稳定性", "不同模板、TeX 发行版和重复运行下持续产出可编译且一致源码",
         "non-deterministic, model-dependent",
-        "partial", "14 input shapes; determinism check; fake-toolchain success/fail branches; real TeX distribution variance not measured",
+        "partial", "15 input shapes (incl. PDF material); determinism check; fake-toolchain success/fail branches; real TeX distribution variance not measured",
         [
-            ("14 shapes", lambda: has_all("tests/case_shape_matrix.py", ["14 input shapes", "materials_markdown", "template_mismatch"])),
+            ("15 shapes", lambda: has_all("tests/case_shape_matrix.py", ["15 input shapes", "materials_markdown", "template_mismatch", "pdf_material"])),
             ("determinism", lambda: has_all("scripts/self_test.py", ["determin", "result.json"])),
             ("simulated compile", lambda: has_all("scripts/self_test.py", ["compile_ok", "compile_fail", "toolchain_unavailable"])),
         ],
         note="本机无 TeX 发行版；真实 pdflatex/xelatex/tectonic 与不同模板版本差异未测。")
     row("R3", "可靠体验·异常处理", "缺宏包、缺字体、报错级联、模板类缺失、权限不足的识别与处置",
         "stops at first error / crashes",
-        "partial", "failure-policy table; error classes incl. missing_package/font/class/permission; primary/cascade; abstention basis",
+        "partial", "failure-policy table; error classes incl. missing_package/font/class/permission; primary/cascade; abstention basis; PDF no-text-layer and repair-skip handling",
         [
             ("error classes", lambda: all(k in json.dumps(policy.get("compile_error_rules")) for k in
                                          ("missing_package", "missing_font", "missing_class", "permission_denied"))),

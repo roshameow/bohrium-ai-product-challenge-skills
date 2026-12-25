@@ -122,7 +122,7 @@ def test_valid(tmp):
     expect("valid: compile toolchain_unavailable", r["compile"]["status"] == "toolchain_unavailable")
     expect("valid: no PDF claimed", r["compile"]["claims_compiled_pdf"] is False
            and r["compile"]["verified_by"] == "static_structural_only")
-    expect("valid: all 16 checks present and pass", len(checks) == 16
+    expect("valid: all 17 checks present and pass", len(checks) == 17
            and all(c["status"] == "pass" for c in checks.values()),
            [(k, v["status"]) for k, v in checks.items() if v["status"] != "pass"])
     expect("valid: counts measured", r["measured"]["sections"] == 4 and r["measured"]["labels"] == 5
@@ -148,6 +148,10 @@ def test_valid(tmp):
                                              "provenance.json", "compile-report.json", "changes.json")))
     expect("valid: change records include copied files", len(r["change_records"]) >= 2
            and any(c["kind"] == "copied" for c in r["change_records"]))
+    expect("valid: undefined \\keywords command gets a safe \\providecommand definition",
+           r["repairs"]["rules"].get("define_keywords_command") == 1
+           and "\\providecommand{\\keywords}" in (out / "manuscript" / "manuscript.tex").read_text(encoding="utf-8"),
+           r["repairs"]["rules"])
     rb = RC.check_result(out, inp, work)
     expect("valid: read-back passes", rb["verdict"] == "pass" and not rb["failed"],
            rb["failed"][:3])
@@ -179,8 +183,10 @@ def test_defect(tmp):
     expect("defect: C01/C02/C12/C13/K01 pass",
            all(checks[c]["status"] == "pass" for c in ("C01", "C02", "C12", "C13", "K01")),
            {c: checks[c]["status"] for c in ("C01", "C02", "C12", "C13", "K01")})
-    expect("defect: C03 environment unclosed",
-           any("unclosed_env" in i["message"] for i in checks["C03"]["issues"]))
+    expect("defect: unclosed environment auto-repaired before the next section",
+           checks["C03"]["status"] == "pass"
+           and any(r["rule"] == "close_unclosed_envs" for r in (r.get("repairs") or {}).get("records") or []),
+           (checks["C03"]["status"], (r.get("repairs") or {}).get("rules")))
     expect("defect: C04 unbalanced dollar",
            any("unbalanced_dollar" in i["message"] for i in checks["C04"]["issues"]))
     expect("defect: C05 skipped section level",
@@ -397,9 +403,22 @@ def test_template(tmp):
         encoding="utf-8")
     res, r, out, work = _run(tmp, "tmpl_mismatch", inp)
     c13 = _checks_by_id(r)["C13"]
-    expect("template: mismatch detected", c13["status"] == "review"
-           and any("does not match template class" in i["message"] for i in c13["issues"]),
-           c13["issues"])
+    expect("template: supplied class auto-selected and recorded",
+           c13["status"] == "pass"
+           and any(x["rule"] == "switch_documentclass" for x in r["repairs"]["records"])
+           and "\\documentclass{myclass}" in (out / "manuscript" / "manuscript.tex").read_text(encoding="utf-8"),
+           (c13["status"], r["repairs"]["rules"]))
+    # explicit --no-repair leaves the mismatch reported -> C13 review
+    inp_no = pathlib.Path(tmp) / "in_tmpl_norepair"
+    fixtures.write_valid_case(inp_no)
+    (inp_no / "myclass.cls").write_text("\\ProvidesClass{myclass}\n\\LoadClass{article}\n", encoding="utf-8")
+    out_nr = pathlib.Path(tmp) / "tmpl_norepair" / "out"
+    work_nr = pathlib.Path(tmp) / "tmpl_norepair" / "work"
+    with toolchain_env("none"):
+        P.run_pipeline(inp_no, work_nr, out_nr, repair=False)
+    r_nr = C.read_json(out_nr / "result.json", {})
+    expect("template: --no-repair still reports C13 review",
+           _checks_by_id(r_nr)["C13"]["status"] == "review")
     # switch documentclass to myclass -> passes
     src = (inp / "manuscript.tex").read_text(encoding="utf-8").replace(
         "\\documentclass{article}", "\\documentclass{myclass}")
@@ -408,6 +427,256 @@ def test_template(tmp):
     expect("template: matching class passes", _checks_by_id(r2)["C13"]["status"] == "pass")
     expect("template: class file copied to editable tree",
            (out2 / "manuscript" / "myclass.cls").is_file())
+
+
+def test_repair_completion(tmp):
+    inp = pathlib.Path(tmp) / "in_complete"
+    inp.mkdir(parents=True, exist_ok=True)
+    C.write_json(inp / "case.json", {
+        "case_id": "T-COMPLETE",
+        "task": "Complete the manuscript from the supplied material.",
+        "required_fields": ["title", "author", "abstract", "keywords"],
+        "required_sections": ["Introduction", "Methods", "Conclusion"],
+        "output_contract": fixtures.DEFAULT_CONTRACT,
+    })
+    (inp / "task.md").write_text("# Task\n\nThe manuscript must include an abstract and a Conclusion section.\n",
+                                 encoding="utf-8")
+    C.write_json(inp / "material.json", {
+        "title": "Synthetic Completion Source",
+        "abstract": "This synthetic abstract reports a measured value of 7 units.",
+        "keywords": ["synthetic", "completion"],
+        "sections": [
+            {"heading": "Introduction", "paragraphs": ["Intro text with value 7."]},
+            {"heading": "Methods", "paragraphs": ["Methods text with value 7."]},
+            {"heading": "Conclusion", "paragraphs": [
+                "The synthetic completion run finished with value 7."]},
+        ],
+    })
+    (inp / "manuscript.tex").write_text(
+        "\\documentclass{article}\n\\title{Synthetic Completion Source}\n\\author{Test Author}\n"
+        "\\begin{document}\n\\maketitle\n\\section{Introduction}\nIntro text with value 7.\n"
+        "\\section{Methods}\nMethods text with value 7.\n\\end{document}\n", encoding="utf-8")
+    original = (inp / "manuscript.tex").read_text(encoding="utf-8")
+    res, r, out, work = _run(tmp, "complete", inp)
+    rules = r["repairs"]["rules"]
+    expect("completion: abstract filled from material",
+           "fill_abstract_from_material" in rules, rules)
+    expect("completion: keywords filled from material",
+           "fill_keywords_from_material" in rules, rules)
+    expect("completion: Conclusion section filled from material",
+           "fill_required_section_from_material" in rules, rules)
+    checks = _checks_by_id(r)
+    expect("completion: C05/C06 pass after completion",
+           checks["C05"]["status"] == "pass" and checks["C06"]["status"] == "pass",
+           (checks["C05"]["status"], checks["C06"]["status"]))
+    expect("completion: status not insufficient_evidence", r["status"] != "insufficient_evidence", r["status"])
+    expect("completion: input manuscript untouched",
+           (inp / "manuscript.tex").read_text(encoding="utf-8") == original)
+    text = (out / "manuscript" / "manuscript.tex").read_text(encoding="utf-8")
+    expect("completion: inserted section carries @source marker",
+           "\\section{Conclusion}" in text and "% @source material.json#/sections/2/paragraphs/0" in text,
+           text[-400:])
+    rb = RC.check_result(out, inp, work)
+    expect("completion: read-back passes (quotes re-verified)", rb["verdict"] == "pass", rb["failed"][:3])
+    # idempotent on rerun (preserved output, no new repairs)
+    res2, r2, out2, work2 = _run(tmp, "complete", inp)
+    expect("completion: rerun is idempotent",
+           (out2 / "manuscript" / "manuscript.tex").read_text(encoding="utf-8") == text)
+
+
+def test_tables_math(tmp):
+    inp = pathlib.Path(tmp) / "in_tables"
+    inp.mkdir(parents=True, exist_ok=True)
+    C.write_json(inp / "case.json", {"case_id": "T-TABLE", "output_contract": fixtures.DEFAULT_CONTRACT})
+    (inp / "manuscript.tex").write_text(r"""\documentclass{article}
+\begin{document}
+\title{Tables and Math}\author{A}\maketitle
+\section{Results}
+\begin{table}[htbp]
+\caption{Synthetic table}\label{tab:t}
+\begin{tabular}{lc}
+A & 1 \\
+B & 2 & 3 \\
+\end{tabular}
+\end{table}
+\begin{table}[htbp]
+\caption{Wide}\label{tab:w}
+\resizebox{\linewidth}{!}{\begin{tabular}{p{10cm}p{12cm}} x & y \\ \end{tabular}}
+\end{table}
+\begin{equation}\label{eq:a}\label{eq:b} a = b \end{equation}
+\begin{equation*}\label{eq:s} c = d \end{equation*}
+\end{document}
+""", encoding="utf-8")
+    res, r, out, work = _run(tmp, "tables", inp)
+    c11 = _checks_by_id(r)["C11"]
+    msgs = " | ".join(i["message"] for i in c11["issues"])
+    expect("tables: row wider than column spec found (major)",
+           "uses 3 column(s) but the column spec declares 2" in msgs
+           and any(i["severity"] == "major" and "column spec" in i["message"] for i in c11["issues"]),
+           msgs[:200])
+    expect("tables: fixed width overflow found (major)",
+           "above the 469.0 pt text-width guard" in msgs, msgs[:200])
+    expect("tables: resizebox scaling flagged (minor)",
+           any(i["severity"] == "minor" and "\\resizebox" in i["message"] for i in c11["issues"]),
+           msgs[:200])
+    expect("tables: structural.tables recorded",
+           len(r["structural"].get("tables") or []) == 2
+           and r["structural"]["tables"][0]["columns"] == 2)
+    c04 = _checks_by_id(r)["C04"]
+    c04_msgs = " | ".join(i["message"] for i in c04["issues"])
+    expect("math: multiple labels in one equation flagged",
+           "2 labels" in c04_msgs, c04_msgs[:200])
+    expect("math: label in starred equation flagged",
+           "starred equation*" in c04_msgs, c04_msgs[:200])
+    expect("math: structural.math records environments",
+           len((r["structural"].get("math") or {}).get("environments") or []) == 2)
+    rb = RC.check_result(out, inp, work)
+    expect("tables: read-back passes", rb["verdict"] == "pass", rb["failed"][:3])
+
+
+def test_requirements(tmp):
+    inp = pathlib.Path(tmp) / "in_req"
+    inp.mkdir(parents=True, exist_ok=True)
+    C.write_json(inp / "case.json", {"case_id": "T-REQ", "output_contract": fixtures.DEFAULT_CONTRACT})
+    (inp / "task.md").write_text(
+        "# Task\n\nThe manuscript must include a table and an equation, and must cite the supplied references.\n",
+        encoding="utf-8")
+    C.write_json(inp / "material.json", {
+        "title": "Requirement Fixture",
+        "abstract": "Synthetic abstract with value 42.7.",
+        "sections": [{"heading": "Results", "paragraphs": [
+            "The measured score is 42.7 on the synthetic split."]}],
+    })
+    (inp / "references.bib").write_text(
+        "@article{ref2024,\n  author = {Doe, J.},\n  title = {Synthetic Study},\n"
+        "  year = {2024},\n  journal = {J. Synth.}\n}\n", encoding="utf-8")
+    (inp / "manuscript.tex").write_text(
+        "\\documentclass{article}\n\\title{Requirement Fixture}\n\\author{A}\n"
+        "\\begin{document}\n\\maketitle\n\\section{Results}\n"
+        "The measured score is 42.7 on the synthetic split.\n\\end{document}\n", encoding="utf-8")
+    res, r, out, work = _run(tmp, "req_unmet", inp)
+    unmet = {x["kind"] for x in r["task_requirements"] if x["status"] == "unmet"}
+    expect("requirements: table/equation/citations unmet detected",
+           {"table", "math", "citations"} <= unmet, sorted(unmet))
+    c15 = _checks_by_id(r)["C15"]
+    expect("requirements: C15 review with major issues and remediation",
+           c15["status"] == "review" and len(c15["issues"]) >= 3
+           and all(i["severity"] == "major" and i.get("suggestion") for i in c15["issues"]),
+           [(i["severity"], i["message"]) for i in c15["issues"]])
+    expect("requirements: status needs_review", r["status"] == "needs_review", r["status"])
+    expect("requirements: suggested_fixes carry unmet_requirement",
+           any(x.get("finding") == "unmet_requirement" for x in r["structural"]["suggested_fixes"]))
+    # complete the manuscript from material and re-run
+    tex_path = out / "manuscript" / "manuscript.tex"
+    C.write_json(inp / "material.json", {
+        "title": "Requirement Fixture",
+        "abstract": "Synthetic abstract with value 42.7.",
+        "sections": [{"heading": "Results", "paragraphs": [
+            "The measured score is 42.7 on the synthetic split.",
+            "The baseline reaches 43.1 on the same split."]}],
+    })
+    completed = (
+        "\\documentclass{article}\n\\title{Requirement Fixture}\n\\author{A}\n"
+        "\\begin{document}\n\\maketitle\n\\section{Results}\n"
+        "The measured score is 42.7 on the synthetic split~\\cite{ref2024}.\n"
+        "\\begin{equation}\\label{eq:score} s = 42.7 \\end{equation}\n"
+        "\\begin{table}[htbp]\n\\caption{Synthetic result}\\label{tab:score}\n"
+        "\\begin{tabular}{lc}\nMethod & Score \\\\\nSynthetic & 43.1 \\\\\n\\end{tabular}\n"
+        "\\end{table}\n"
+        "The baseline reaches 43.1 on the same split.\n"
+        "\\bibliographystyle{plain}\n\\bibliography{references}\n"
+        "\\end{document}\n")
+    tex_path.write_text(completed, encoding="utf-8")
+    res2, r2, out2, work2 = _run(tmp, "req_unmet", inp)
+    reqs2 = {x["kind"]: x["status"] for x in r2["task_requirements"]}
+    expect("requirements: completed manuscript meets all C15 requirements",
+           reqs2.get("table") == "met" and reqs2.get("math") == "met"
+           and reqs2.get("citations") == "met" and _checks_by_id(r2)["C15"]["issues"] == [],
+           reqs2)
+    rb = RC.check_result(out2, inp, work2)
+    expect("requirements: read-back passes", rb["verdict"] == "pass", rb["failed"][:3])
+
+
+def _minimal_pdf(path, sentences):
+    """Write a tiny deterministic one-page PDF with a text layer (pure stdlib)."""
+    content = ["BT /F1 12 Tf 72 720 Td"]
+    first = True
+    for s in sentences:
+        esc = s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        if first:
+            content.append("(%s) Tj" % esc)
+            first = False
+        else:
+            content.append("0 -16 Td (%s) Tj" % esc)
+    content.append("ET")
+    stream = "\n".join(content).encode("latin-1")
+    objs = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"\nendstream",
+    ]
+    out = bytearray(b"%PDF-1.4\n")
+    offsets = []
+    for i, body in enumerate(objs, start=1):
+        offsets.append(len(out))
+        out += b"%d 0 obj\n" % i + body + b"\nendobj\n"
+    xref_pos = len(out)
+    out += b"xref\n0 %d\n" % (len(objs) + 1)
+    out += b"0000000000 65535 f \n"
+    for off in offsets:
+        out += b"%010d 00000 n \n" % off
+    out += b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % (len(objs) + 1, xref_pos)
+    pathlib.Path(path).write_bytes(bytes(out))
+
+
+def test_pdf_material(tmp):
+    import tex_pdf
+    pdf_path = pathlib.Path(tmp) / "paper.pdf"
+    _minimal_pdf(pdf_path, [
+        "Abstract",
+        "We report a measured score of 42.7 on 512 synthetic papers.",
+        "1 Introduction",
+        "Scientific summarisation requires long context models and careful evaluation on 512 papers.",
+        "2 Methods",
+        "We train a 12-layer transformer with 8 heads and a window of 64 tokens.",
+        "3 Results",
+        "Sparse attention reaches 43.1 on the same benchmark of 512 papers.",
+        "4 Conclusion",
+        "Sparse attention is efficient on long synthetic inputs.",
+    ])
+    ext = tex_pdf.extract_text(pdf_path, min_chars=100)
+    expect("pdf: pure-python extraction succeeds", ext["ok"] and ext["method"] in ("pure_python", "pdftotext"),
+           {k: v for k, v in ext.items() if k != "text"})
+    expect("pdf: extracted text contains the sentence and page marker",
+           "42.7" in ext["text"] and "=== page 1 ===" in ext["text"], ext["text"][:120])
+    # a PDF without text layer stays a graphic with a warning (honest)
+    blank = pathlib.Path(tmp) / "scan.pdf"
+    _minimal_pdf(blank, [])
+    ext_blank = tex_pdf.extract_text(blank, min_chars=100)
+    expect("pdf: text-less PDF reported honestly as not extracted",
+           ext_blank["ok"] is False and ext_blank["chars"] < 100 and ext_blank["warnings"],
+           ext_blank["warnings"])
+    inp = pathlib.Path(tmp) / "in_pdf"
+    inp.mkdir(parents=True, exist_ok=True)
+    C.write_json(inp / "case.json", {"case_id": "T-PDF", "output_contract": fixtures.DEFAULT_CONTRACT})
+    (inp / "task.md").write_text("# Task\n\nWrite a LaTeX manuscript from the supplied paper PDF.\n",
+                                 encoding="utf-8")
+    (inp / "paper.pdf").write_bytes(pdf_path.read_bytes())
+    res, r, out, work = _run(tmp, "pdf", inp)
+    expect("pdf: PDF classified as material and main.tex assembled",
+           (out / "manuscript" / "main.tex").is_file()
+           and any(e.get("chars", 0) > 0 for e in r["evidence"].get("pdf_extractions") or []),
+           r["evidence"].get("pdf_extractions"))
+    text = (out / "manuscript" / "main.tex").read_text(encoding="utf-8")
+    expect("pdf: assembled sections come from PDF headings",
+           "\\section{Introduction}" in text and "\\section{Methods}" in text,
+           text[:300])
+    expect("pdf: pdf locator kind recorded",
+           "pdf_extracted_text_line_range" in (r["evidence"].get("locator_kinds") or []),
+           r["evidence"].get("locator_kinds"))
+    rb = RC.check_result(out, inp, work)
+    expect("pdf: read-back passes", rb["verdict"] == "pass", rb["failed"][:3])
 
 
 def test_tamper(tmp):
@@ -461,6 +730,10 @@ def main(argv=None):
         test_refresh(tmp)
         test_toolchain(tmp)
         test_template(tmp)
+        test_repair_completion(tmp)
+        test_tables_math(tmp)
+        test_requirements(tmp)
+        test_pdf_material(tmp)
         test_tamper(tmp)
         test_empty_and_error(tmp)
     finally:

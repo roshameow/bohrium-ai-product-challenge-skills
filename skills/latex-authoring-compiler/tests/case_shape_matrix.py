@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""case_shape_matrix.py - run the shipped pipeline over 14 input shapes.
+"""case_shape_matrix.py - run the shipped pipeline over 15 input shapes.
 
 Every shape must complete without raising, write result.json with a declared
 status, preserve case_id when supplied, emit attributed decisions/checks/
@@ -237,9 +237,25 @@ def main(argv=None):
         _write(d13 / "synthetic.cls", "\\ProvidesClass{synthetic}\n\\LoadClass{article}\n")
         def s13(p, r, o, w):
             checks = {c["check_id"]: c for c in p["structural"]["checks"]}
-            expect("template_mismatch", "C13 review", checks["C13"]["status"] == "review")
-            expect("template_mismatch", "status needs_review", p["status"] == "needs_review")
+            expect("template_mismatch", "supplied class auto-selected (C13 pass)",
+                   checks["C13"]["status"] == "pass",
+                   [(c["check_id"], c["status"]) for c in p["structural"]["checks"]
+                    if c["status"] != "pass"])
+            expect("template_mismatch", "switch_documentclass repair recorded",
+                   any(x["rule"] == "switch_documentclass" for x in p["repairs"]["records"]))
         run_shape("template_mismatch", tmp, d13, policy, specific=s13)
+
+        # 15 supplied PDF paper as the only material (text layer extracted)
+        d15 = fixtures.write_pdf_case(tmp / "in15")
+        def s15(p, r, o, w):
+            expect("pdf_material", "PDF extracted and main.tex assembled",
+                   (o / "manuscript" / "main.tex").is_file()
+                   and any(e.get("chars", 0) > 0 for e in p["evidence"].get("pdf_extractions") or []))
+            expect("pdf_material", "PDF headings become sections",
+                   "\\section{Introduction}" in (o / "manuscript" / "main.tex").read_text(encoding="utf-8"))
+            expect("pdf_material", "pdf locator kind recorded",
+                   "pdf_extracted_text_line_range" in p["evidence"].get("locator_kinds", []))
+        run_shape("pdf_material", tmp, d15, policy, specific=s15)
 
         # 14 no case.json but structured material + explicit markers
         d14 = tmp / "in14"

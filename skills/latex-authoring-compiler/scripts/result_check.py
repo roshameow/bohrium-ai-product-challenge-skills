@@ -108,6 +108,19 @@ def check_result(output_dir, input_dir, work_dir, policy=None):
               if not all(k in c for k in ("change_id", "kind", "target", "basis"))]
     rec("change records are well formed", not bad_ch, bad_ch[:10])
 
+    # task requirements + repair records
+    reqs = result.get("task_requirements") or []
+    bad_req = [i for i, r in enumerate(reqs)
+               if not (isinstance(r, dict) and r.get("requirement_id") and r.get("kind")
+                       and r.get("status") in ("met", "unmet", "not_applicable", "unverifiable"))]
+    rec("task_requirements are well formed", not bad_req, bad_req[:10])
+    rep = result.get("repairs")
+    rep_recs = (rep or {}).get("records") if isinstance(rep, dict) else None
+    rec("repairs section has rule/target/summary records",
+        isinstance(rep, dict) and isinstance(rep_recs, list)
+        and all(all(k in r for k in ("rule", "target", "summary")) for r in rep_recs),
+        rep_recs[:3] if isinstance(rep_recs, list) else rep)
+
     # measured equality
     measured = result.get("measured") or {}
     expected = {
@@ -124,6 +137,10 @@ def check_result(output_dir, input_dir, work_dir, policy=None):
         "checks_pass": sum(1 for c in checks_list if c.get("status") == "pass"),
         "checks_review": sum(1 for c in checks_list if c.get("status") == "review"),
         "checks_abstain": sum(1 for c in checks_list if c.get("status") == "abstain"),
+        "requirements": len(reqs),
+        "requirements_met": sum(1 for r in reqs if r.get("status") == "met"),
+        "requirements_unmet": sum(1 for r in reqs if r.get("status") == "unmet"),
+        "repairs": len(rep_recs or []) if isinstance(rep_recs, list) else 0,
     }
     mismatches = []
     for k, v in expected.items():
