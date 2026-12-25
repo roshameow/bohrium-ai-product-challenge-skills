@@ -55,9 +55,7 @@ declared except `case_id`.
 | `summary`, `conclusion(s)`, `main_result`, `overall`, `answer` | synthesised bounded summary |
 | `review`, `review_report`, `literature_review`, `report` | markdown review built from claims |
 | `review_question`, `question`, `research_question`, `objective` | the exact question |
-| `protocol`, `search_protocol`, `search_strategy`, `search`, `pico` | `protocol` (query string, databases, fields, limits, execution date, per-block intent/query terms) |
-| `search_query`, `search_string`, `query`, `boolean_query` | executable query string (or the full search protocol if declared as an object) |
-| `criteria`, `inclusion_criteria`, `exclusion_criteria`, `eligibility_criteria` | versioned compiled criteria array |
+| `protocol`, `search_protocol`, `search_strategy`, `search`, `pico` | `protocol` (query string, databases, limits, execution date) |
 | `prisma`, `prisma_flow`, `flow`, `counts`, `selection_process` | `prisma` |
 | `screening`, `screening_records`, `screening_log`, `inclusion_exclusion`, `eligibility` | counts + per-record decisions + duplicates |
 | `evidence`, `evidence_matrix`, `evidence_table`, `sources`, `references`, `records` | evidence matrix rows |
@@ -65,14 +63,11 @@ declared except `case_id`.
 | `quality`, `quality_assessment`, `quality_appraisal`, `risk_of_bias`, `rob` | quality appraisal |
 | `synthesis`, `findings`, `key_findings`, `integrated_findings` | claims + conflicts + heterogeneity |
 | `conflicts`, `conflicting_evidence`, `disagreement` | conflict records |
-| `conflict_matrix`, `direction_matrix` | outcome-group × record direction matrix with evidence locators |
 | `research_gaps`, `gaps`, `open_questions` | gap claims |
 | `claims`, `assertions` | all claims |
-| `proposal`, `recommendations`, `next_steps`, `future_work`, `bounded_proposal` | bounded, explicitly untested proposals from extraction gaps/conflicts (or a bounded fallback) with explicit constraints and case constraints; array form returns the proposal list |
-| `constraints`, `boundary_conditions`, `proposal_constraints` | array form: flattened proposal+case+uncertainty constraints; object form: `{proposal_constraints, case_constraints, uncertainty_limitations}` |
-| `uncertainty`, `limitations`, `caveats` | uncertainty object (array form returns the limitations list) |
-| `case_requirements`, `requirements_checklist`, `compliance_checklist` | analyst-supplied case requirement compliance list, or a derived generic checklist |
-| `change_log`, `changes`, `modification_log`, `audit_trail` | `change_log` object (criteria version, overrides, dual review, overlay audit) |
+| `proposal`, `recommendations`, `next_steps`, `future_work`, `bounded_proposal` | bounded, explicitly untested proposals derived from extraction gaps/conflicts (array form returns the proposal list) |
+| `constraints`, `boundary_conditions` | uncertainty/limitations |
+| `uncertainty`, `limitations`, `caveats` | uncertainty object |
 | `coverage`, `scope`, `corpus_summary` | corpus scope |
 | `refusals`, `refused`, `unsupported` | refusal list |
 | `run_manifest`, `manifest`, `provenance`, `audit` | run manifest |
@@ -108,11 +103,3 @@ findings are also repeated in `status.reasons` and `uncertainty.limitations`;
 they do not downgrade the delivered result.
 `substantive_result.json` is the unmapped source of truth used to re-map if the
 contract was misread.
-
-`change_log.json` records the criteria version/digest, applied screening
-overrides, dual-review records, analyst overlay audit and proposal count. When an
-overlay was supplied, `analysis_audit.json` lists accepted counts and every
-rejected entry with its reason. An accepted `extra_fields` entry may fill an
-unmapped/empty declared field or add an undeclared field only when the contract
-does not set `additionalProperties: false`; those keys are listed in
-`contract_mapping._extra_fields`.

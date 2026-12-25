@@ -76,12 +76,3 @@ Every `low`/`high` judgement carries the sentence that produced it (JSON Pointer
 or material path + line + literal excerpt). An `unclear` judgement carries an
 empty evidence list plus the note "domain not reported in the supplied text;
 unclear, not low risk", so absence is visible instead of being scored as quality.
-
-
-## Reusable template
-
-`templates/quality-appraisal.json` is a copy-paste appraisal template containing
-the design-family domain shape, the `low`/`high`/`unclear` rule, the overall
-rating rules, weights and the basis object. It mirrors `references/policy.json`;
-the engine always reads the rubric from policy, so the template is for manual or
-external reuse and never becomes a second source of constants.

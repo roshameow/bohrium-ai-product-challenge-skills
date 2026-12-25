@@ -316,10 +316,6 @@ _CONTRACT_NAMES = {
     "resultshape", "outputshape", "answerformat", "expectedfields",
     "outputfields", "requiredfields", "rubric", "checklist", "checks",
     "deliverables", "answercontract", "outputtemplate",
-    "expectedresult", "expectedresultformat", "requiredoutput",
-    "requiredoutputs", "outputstructure", "outputspecification",
-    "responsecontract", "resultrequirements", "deliverablefields",
-    "resultfields", "requireddeliverables",
 }
 _CONTRACT_PRIORITY = {"outputcontract", "outputschema", "resultschema",
                       "resultcontract", "contract", "outputspec",
@@ -407,15 +403,7 @@ def contract_fields(contract):
         if isinstance(props, dict):
             return dict(props)
         if isinstance(contract.get("fields"), list):
-            out = {}
-            for entry in contract["fields"]:
-                if isinstance(entry, dict):
-                    name = entry.get("field") or entry.get("key") or entry.get("name")
-                    if name:
-                        out[str(name)] = entry.get("type") or entry.get("schema") or "string"
-                elif isinstance(entry, str) and entry.strip():
-                    out[entry.strip()] = "string"
-            return out
+            return {str(name): "string" for name in contract["fields"]}
         if str(contract.get("type", "")).lower() in ("array", "list"):
             items = contract.get("items")
             if isinstance(items, dict):
@@ -458,15 +446,7 @@ def contract_required(contract):
             if isinstance(value, list):
                 return [str(x) for x in value]
         if isinstance(contract.get("fields"), list):
-            names = []
-            for x in contract["fields"]:
-                if isinstance(x, dict):
-                    name = x.get("field") or x.get("key") or x.get("name")
-                    if name:
-                        names.append(str(name))
-                elif isinstance(x, str):
-                    names.append(str(x))
-            return names
+            return [str(x) for x in contract["fields"]]
         return []
     if isinstance(contract, list):
         names = []
@@ -607,44 +587,23 @@ def _pointer_escape(token: str) -> str:
 
 
 def _material_names(case):
-    """Collect declared material file names, including nested task blocks."""
     names = []
-
-    def add_descriptor(entry):
-        if isinstance(entry, str):
-            if entry.strip():
-                names.append(entry.strip())
-        elif isinstance(entry, dict):
-            for k in ("path", "file", "name", "filename", "material",
-                      "source", "url", "location", "href"):
-                if isinstance(entry.get(k), str) and entry[k].strip():
-                    names.append(entry[k].strip())
-                    break
-
-    def walk(node, depth):
-        if depth > 3:
-            return
-        if isinstance(node, dict):
-            for key, value in node.items():
-                if norm_key(key) in _MATERIAL_KEYS:
-                    if isinstance(value, list):
-                        for entry in value:
-                            add_descriptor(entry)
-                    elif isinstance(value, (str, dict)):
-                        add_descriptor(value)
-                if isinstance(value, (dict, list)):
-                    walk(value, depth + 1)
-        elif isinstance(node, list):
-            for value in node[:20]:
-                if isinstance(value, (dict, list)):
-                    walk(value, depth + 1)
-
-    walk(case, 0)
-    seen = []
-    for name in names:
-        if name not in seen:
-            seen.append(name)
-    return seen
+    if not isinstance(case, dict):
+        return names
+    for key, value in case.items():
+        if norm_key(key) not in _MATERIAL_KEYS:
+            continue
+        if isinstance(value, list):
+            for entry in value:
+                if isinstance(entry, str):
+                    names.append(entry)
+                elif isinstance(entry, dict):
+                    for k in ("path", "file", "name", "filename", "material",
+                              "source", "url"):
+                        if isinstance(entry.get(k), str):
+                            names.append(entry[k])
+                            break
+    return names
 
 
 def _string_field(record, names):
@@ -823,24 +782,6 @@ def discover_records(case, input_dir, materials=None):
     """
     arrays = []
     _collect_record_arrays(case, arrays)
-    # a mapping of id -> record text/document is also a record array
-    if not arrays and isinstance(case, dict):
-        for key, value in case.items():
-            if norm_key(key) not in (RECORD_KEYS | {"documents", "fulltexts"}):
-                continue
-            if isinstance(value, dict) and value and not any(
-                    k in value for k in ("type", "properties", "fields")):
-                entries = []
-                for entry_key, entry_val in value.items():
-                    if isinstance(entry_val, str):
-                        entries.append({"id": entry_key, "text": entry_val})
-                    elif isinstance(entry_val, dict):
-                        item = dict(entry_val)
-                        item.setdefault("id", entry_key)
-                        entries.append(item)
-                if entries:
-                    arrays.append(("/" + str(key), entries, key))
-                    break
     material_rels = []
     for name in (materials or _material_names(case)):
         rel = _resolve_material(input_dir, name)

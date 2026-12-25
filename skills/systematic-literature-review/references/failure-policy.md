@@ -30,11 +30,6 @@ produces a full deliverable, so the boundary is disclosed in `refusals` (with
 | contract nested required empty | `_audit_required` | dotted path in `_unmapped_required`, result delivered | `complete` + disclosure |
 | evidence locator fails at validation | `resolve_evidence` | `validate` lists every unresolved locator; advisory exit 0, `--strict` exits 1 | artifacts unchanged, audit advisory |
 | duplicate record | shared normalized DOI or title+year | `duplicates_removed`, retained in the log with `duplicate_of` | `complete` |
-| material link ambiguous/unmatched | no declared path and no unique DOI/title/id/positional match | record stays unlinked; `inspect` warns and `run_manifest.material_links.unlinked` lists it; full-text gate applies honestly | disclosed |
-| analyst overlay evidence does not resolve | excerpt not found at path/pointer/line | entry rejected, listed in `analysis_audit.json` with reason, never merged | `complete` + disclosure |
-| analyst overlay references an unknown record | support/grounded_in/adjudication id not in records | entry rejected and listed in `analysis_audit.json` | `complete` + disclosure |
-| analyst adjudication lacks reason or locator | decision change without a resolving locator | rejected; the rule-based decision stands | `complete` + disclosure |
-| overlay `extra_fields` blocked | contract sets `additionalProperties: false` and field is undeclared, or field already mapped | key not added; reason recorded in `analysis_audit.json` | `complete` + disclosure |
 
 ## Recovery
 
@@ -52,23 +47,11 @@ so a later failure cannot erase an honest earlier artifact. To recover:
    screening fill `reviewer_a_decision` and `reviewer_b_decision`; disagreement
    is output as `pending` with a `divergence` marker rather than silently
    resolved.
-5. If the task asks for an evidence-grounded synthesis/proposal beyond the
-   rule-based defaults, fill `analysis.json` (see `templates/analysis-overlay.json`
-   and `references/agent-playbook.md`), build locators with
-   `slr.py locate --input /input --find "<quote>"`, validate with
-   `slr.py check-analysis`, then re-run `finalize --analysis ...`.
-6. Run `python3 -X utf8 scripts/evaluate_result.py --result /app/output --input /input`
-   for a 17-check mechanical completeness checklist (not an official score).
-7. Run `python3 -X utf8 scripts/precheck.py` (fast public package pre-check),
+5. Run `python3 -X utf8 scripts/precheck.py` (fast public package pre-check),
    `scripts/self_test.py` (deterministic checks), `scripts/resource_guard.py`
    (3× example) and `scripts/ab_harness.py` (illustrative scripted A/B). These
    utilities are advisory and exit 0; thresholds and limits come from
    `references/policy.json`.
-
-If the Python scripts cannot be run at all, `templates/` provides the same
-protocol, criteria, screening record, evidence row, quality appraisal, synthesis
-claim and analysis overlay structures as text; produce the same fields manually
-with exact quotes and locators and state the limit honestly.
 
 ## Deliberate refusals
 

@@ -216,12 +216,6 @@
         "high": 0.4
       },
       "unclear_not_low": true
-    },
-    "analysis": {
-      "max_claims": 40,
-      "max_proposals": 12,
-      "max_extra_fields": 20,
-      "require_evidence": true
     }
   },
   "package": {
@@ -262,17 +256,7 @@
       "tests/run_tests.py",
       "tests/case_shape_matrix.py",
       "tests/_fixtures.py",
-      "tests/validate_package.py",
-      "scripts/evaluate_result.py",
-      "references/agent-playbook.md",
-      "templates/search-protocol.json",
-      "templates/eligibility-criteria.json",
-      "templates/screening-record.json",
-      "templates/evidence-row.json",
-      "templates/quality-appraisal.json",
-      "templates/synthesis-claim.json",
-      "templates/analysis-overlay.json",
-      "templates/case-protocol.md"
+      "tests/validate_package.py"
     ],
     "skill_sections": [
       "When to use",
@@ -296,11 +280,10 @@
   },
   "resource_guard": {
     "example_multiplier": 3.0,
-    "min_measured_multiplier": 1.0,
+    "min_measured_multiplier": 1.5,
     "max_measured_multiplier": 8.0,
     "budget_seconds": 20.0,
-    "budget_peak_mib": 200.0,
-    "note": "median of 3 in-child runs per arm; the lower band is 1.0 because sub-second runs are dominated by fixed report-writing overhead, while budgets and linear inclusion counts catch real blowups"
+    "budget_peak_mib": 200.0
   },
   "ab": {
     "label": "illustrative_scripted_ab_not_model_run",

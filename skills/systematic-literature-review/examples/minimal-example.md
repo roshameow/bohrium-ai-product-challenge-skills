@@ -61,21 +61,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py inspect  --input exampl
 PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py prepare  --input examples/synthetic-review --out-dir work/review --run-at 2026-01-01
 PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py finalize --input examples/synthetic-review --out-dir work/out   --run-at 2026-01-01
 PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py validate --input examples/synthetic-review --result work/out/result.json
-PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/evaluate_result.py --result work/out --input examples/synthetic-review
-```
-
-Optional evidence-grounded analyst pass (every locator must resolve to a literal
-substring of the supplied text; rejected entries are reported, never merged):
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py locate \
-  --input examples/synthetic-review --find "HbA1c decreased significantly"
-# copy a returned locator into /tmp/analysis.json (see templates/analysis-overlay.json)
-PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py check-analysis \
-  --input examples/synthetic-review --analysis /tmp/analysis.json
-PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py finalize \
-  --input examples/synthetic-review --out-dir work/out --run-at 2026-01-01 \
-  --analysis /tmp/analysis.json
 ```
 
 ## Illustrative output (excerpt, example only — not an official answer)
@@ -121,14 +106,9 @@ PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/slr.py finalize \
 }
 ```
 
-The full run also writes `prisma_flow.json`, `prisma_flow.md`,
-`screening_log.json`, `evidence_matrix.json`, `extraction_table.json`,
-`quality_appraisal.json`, `synthesis.json`, `protocol.json`,
-`contract_mapping.json`, `change_log.json` and a markdown `review.md`
-(search strategy, criteria, every screening row, extraction/quality with
-locators, synthesis, conflict matrix, proposals/constraints, uncertainty); an
-overlay run also writes `analysis_audit.json`. `review.md` is illustrative
-output, not an official review. The skeleton
+The full run also writes `prisma_flow.json`, `screening_log.json`,
+`evidence_matrix.json`, `extraction_table.json`, `quality_appraisal.json`,
+`protocol.json`, `contract_mapping.json` and a markdown `review.md`. The skeleton
 is also stored as `examples/synthetic-corpus.json`; `examples/illustrative-ab.json`
 is the separately labelled illustrative scripted A/B (not a model run, not an
 official score). All example files are synthetic.

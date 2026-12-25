@@ -29,9 +29,9 @@ SKILL = os.path.dirname(HERE)
 SHAPES = []
 
 
-def shape(case_id, description, build, expect, analysis=None):
+def shape(case_id, description, build, expect):
     SHAPES.append({"case_id": case_id, "description": description,
-                   "build": build, "expect": expect, "analysis": analysis})
+                   "build": build, "expect": expect})
 
 
 # ---------------------------------------------------------------------------
@@ -496,73 +496,6 @@ shape("single-record", "one included record yields bounded, single-study wording
       build_single_record, {"status": "complete", "included": 1, "problems": 0})
 
 
-def build_content_linked(tmp):
-    records = []
-    for i in range(1, 11):
-        rec = fx.record(1)
-        rec["id"] = "S%02d" % i
-        rec["doi"] = "10.1000/matrix.link.%02d" % i
-        rec["title"] = "Alpha matrix study %d" % i
-        rec["abstract"] = ("We studied 100 adults with type 2 diabetes receiving "
-                           "intermittent fasting; HbA1c decreased significantly "
-                           "(p = 0.01). Limitations: small sample.")
-        rec.pop("file", None)
-        records.append(rec)
-    records[9]["doi"] = records[0]["doi"]
-    files = {}
-    for i in range(1, 10):
-        files["sources/paper-%d.md" % i] = (
-            "# Source %d\n\nWe studied 100 adults with type 2 diabetes receiving "
-            "intermittent fasting; HbA1c decreased significantly (p = 0.01). "
-            "Limitations: small sample.\n" % i)
-    case = fx.base_case(records)
-    fx.write_case(tmp, case, files)
-    return tmp
-
-
-shape("content-linked-materials", "10 records / 9 unnamed source files link by filename number",
-      build_content_linked, {"status": "complete", "identified": 10, "duplicates": 1,
-                             "included": 9, "problems": 0, "links": 9})
-
-
-def build_analysis_overlay(tmp):
-    records = [fx.record(1), fx.record(2, direction="null")]
-    contract = {"fields": {"case_id": "string", "status": "string",
-                           "prisma": "object", "synthesis": "object",
-                           "uncertainty": "object", "summary": "string",
-                           "conflict_matrix": "array", "case_requirements": "array",
-                           "change_log": "object", "custom_note": "string"},
-                "required": ["case_id", "status", "summary", "custom_note"]}
-    case = fx.base_case(records, contract=contract)
-    fx.write_case(tmp, case, fx.materials_for(records))
-    return tmp
-
-
-shape("analysis-overlay", "validated analyst overlay fills a custom required field and adjudicates",
-      build_analysis_overlay,
-      {"status": "complete", "included": 1, "problems": 0, "required_present": True,
-       "analysis_clean": True, "keys_check_required": ["summary", "custom_note"]},
-      analysis={
-          "summary": "Bounded matrix analyst summary.",
-          "claims": [{"type": "finding", "statement": "Analyst matrix finding.",
-                      "support": ["S01"],
-                      "evidence": [{"pointer": "/records/0/abstract",
-                                    "excerpt": "We studied 100 adults with type 2 diabetes"}]}],
-          "proposals": [{"statement": "Bounded matrix proposal.",
-                         "grounded_in": ["S01"],
-                         "constraints": ["same outcome definition"],
-                         "evidence": [{"pointer": "/records/0/abstract",
-                                       "excerpt": "HbA1c decreased significantly"}]}],
-          "adjudications": [{"record_id": "R002", "decision": "exclude",
-                             "reason": "matrix adjudication",
-                             "evidence": [{"pointer": "/records/1/abstract",
-                                           "excerpt": "did not significantly change"}]}],
-          "extra_fields": {"custom_note": "validated custom note"},
-          "case_requirements": [{"requirement": "custom note", "addressed": "overlay",
-                                 "evidence": []}],
-      })
-
-
 # ---------------------------------------------------------------------------
 # Runner
 # ---------------------------------------------------------------------------
@@ -572,8 +505,7 @@ def check_shape(spec):
     try:
         spec["build"](tmp)
         out = os.path.join(tmp, "out")
-        payload = slr.run_pipeline(tmp, out, run_at="2026-01-01",
-                                   analysis=spec.get("analysis"))
+        payload = slr.run_pipeline(tmp, out, run_at="2026-01-01")
         result = payload["result"]
         substantive = payload["substantive"]
         mapping = payload["contract_mapping"]
@@ -641,23 +573,6 @@ def check_shape(spec):
             for field in mapping.get("_required", []):
                 if result.get(field) in (None, "", [], {}):
                     failures.append("required field empty: %s" % field)
-        if "links" in expectations:
-            links = (substantive.get("run_manifest", {}).get("material_links") or {})
-            got_links = len(links.get("links") or [])
-            if got_links != expectations["links"]:
-                failures.append("material links %d != expected %d"
-                                % (got_links, expectations["links"]))
-        if expectations.get("analysis_clean"):
-            audit = substantive.get("analysis_audit") or {}
-            if not audit:
-                failures.append("analysis_audit missing from overlay shape")
-            elif audit.get("rejected"):
-                failures.append("overlay entries rejected: %s" % audit["rejected"][:2])
-            elif not (audit.get("accepted") or {}).get("claims"):
-                failures.append("overlay accepted no claims")
-        for field in expectations.get("keys_check_required") or []:
-            if not result.get(field):
-                failures.append("required overlay field empty: %s" % field)
         if "run_issue" in expectations:
             issues = substantive["status"]["reasons"]
             if not any(expectations["run_issue"] in reason for reason in issues):

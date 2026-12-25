@@ -101,10 +101,9 @@ def check(package):
     allowed = {"argparse", "copy", "csv", "datetime", "hashlib", "io", "json",
                "math", "os", "re", "resource", "shutil", "subprocess", "sys",
                "tempfile", "time", "traceback", "unittest", "zlib", "slr",
-               "slr_core", "_fixtures", "case_shape_matrix", "evaluate_result",
-               "__future__"}
+               "slr_core", "_fixtures", "case_shape_matrix", "__future__"}
     for name in ("slr.py", "slr_core.py", "precheck.py", "self_test.py",
-                 "resource_guard.py", "ab_harness.py", "evaluate_result.py"):
+                 "resource_guard.py", "ab_harness.py"):
         path = os.path.join(package, "scripts", name)
         if not os.path.isfile(path):
             continue

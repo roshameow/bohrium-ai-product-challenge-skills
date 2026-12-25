@@ -16,8 +16,8 @@ every screening decision, stage decision and criterion cell carries an attribute
 Reproduce:
 
 ```bash
-python3 tests/case_shape_matrix.py -v          # 30 shapes
-python3 tests/run_tests.py                     # 51 unit/e2e tests + matrix
+python3 tests/case_shape_matrix.py -v          # 28 shapes
+python3 tests/run_tests.py                     # 39 unit/e2e tests + matrix
 ```
 
 | # | shape | exercises | expected behaviour |
@@ -50,8 +50,6 @@ python3 tests/run_tests.py                     # 51 unit/e2e tests + matrix
 | 26 | `unreadable-material` | binary material | reported as a run issue, 1 included |
 | 27 | `missing-case-json` | no case file | delivered empty-corpus review, `NO_RECORDS` notice, no crash |
 | 28 | `single-record` | one included record | single-study bounded wording |
-| 29 | `content-linked-materials` | 10 records / 9 unnamed source files | filename-number linking, 1 duplicate removed, 9 included |
-| 30 | `analysis-overlay` | validated analyst overlay | custom required field filled, adjudication applied, no overlay rejections |
 
 ## What the matrix does not claim
 
