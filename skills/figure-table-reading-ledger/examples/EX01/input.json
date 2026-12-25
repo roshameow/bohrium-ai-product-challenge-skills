@@ -1,0 +1,35 @@
+{
+  "case_id": "EX01",
+  "topic_id": "阅读 02",
+  "topic_title": "科研图表解析（synthetic illustrative example）",
+  "domain": "合成示例：柱状图（线性轴）+ 字面力学性能表",
+  "material_version": "synthetic-example-v2",
+  "source": {
+    "title": "Synthetic illustrative fixture (author-authored, NOT an organizer case)",
+    "doi": "10.0000/synthetic.example.v2"
+  },
+  "task_instruction": "仅依据包内材料完成任务；从给定原图与全部原表提取坐标轴类型、单位、刻度、数据点、图例、误差线与表格表头/分组/条件；每条主要结论附 paragraph_id、原文短引文和条件；无法读出的内容明确标注。",
+  "output_contract": {
+    "case_id": "原样保留",
+    "status": "answered|partial|insufficient_evidence|input_error",
+    "result": "题目主结果，结构化字段按题目任务卡",
+    "claims": "每条关键结论附 kind、evidence、source_id、location",
+    "uncertainties": "未报告、无法判断、冲突和人工复核项"
+  },
+  "adaptation_flags": ["image", "table"],
+  "case_input_version": "synthetic-example-v2",
+  "organizer_supplied_scope": {
+    "id": "SYNTH-EX01-SCOPE-v2",
+    "authority": "author-authored synthetic illustrative fixture; NOT an organizer case",
+    "actual_scientific_domain": "合成示例（柱状图 + 力学性能表）",
+    "required_actual_image_files": [
+      {"file": "artifacts/EX01-fig1.png", "sha256": "computed by examples/make_example.py"}
+    ],
+    "required_literal_source_table_ids": ["EX01-P003"],
+    "task": "逐一解析清单内真实图片，以及 material.json 内全部字面表格。",
+    "unprovided_objects": "文字中提到 Figure 2（仅图注、未提供像素）：列为缺口，不构造其点/轴/误差线。",
+    "completion": "完成清单内图片与原表的有边界解析即 answered。",
+    "source_fidelity": "数字与表头逐字保留；无单位标注不等同无量纲；像素读数标近似与误差。",
+    "_synthetic_notice": "作者自编合成示例，仅用于演示接口与输出，绝不是组织方固定案例或官方答案。"
+  }
+}

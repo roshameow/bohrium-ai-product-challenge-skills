@@ -1,0 +1,81 @@
+{
+  "schema": "figure-table-reading-policy/v2",
+  "skill_name": "figure-table-reading-ledger",
+  "version": "2.0.0",
+  "single_source_of_truth": true,
+  "about_zh": "所有阈值、枚举与状态规则只在本文件保存一份；SKILL.md 与脚本引用这里的值。",
+  "statuses": {
+    "allowed": ["answered", "partial", "insufficient_evidence", "input_error"],
+    "rules_zh": [
+      "input_error: case.json 缺失/不可解析，或 output_contract 无法映射。",
+      "insufficient_evidence: 输入目录没有任何材料，或全部必做对象在磁盘上都不存在。",
+      "partial: 任一必做对象（scope 内列出的图片或原表 id）尚未被解析。",
+      "answered: 全部必做对象均已解析；未提供像素的图注缺口不影响 answered（scope 的 completion 规则）。"
+    ],
+    "note_zh": "未提供的图（只在文字/图注里出现）列为 gaps，不进入分母，不用 partial 暗示它们是任务缺项。"
+  },
+  "claim_kinds": {
+    "allowed": ["readable", "inferred", "unverifiable", "conflict"],
+    "semantics_zh": {
+      "readable": "材料中直接可读（表头/单元格/图注/原文逐字可引）。",
+      "inferred": "由已读出的数字或文字推导，必须写清推导。",
+      "unverifiable": "材料未报告或读不出，必须写清查过什么。",
+      "conflict": "两处材料互相矛盾，两处都要给出定位。"
+    }
+  },
+  "claim_required_fields": ["kind", "evidence", "source_id", "location", "paragraph_id", "quote", "condition"],
+  "object_types": ["photo", "schematic", "chart", "micrograph", "diagram", "table", "text", "other", "unknown"],
+  "image_object_type_meanings_zh": {
+    "photo": "照片类（机械手照片、实物照片）——没有坐标轴时不申报任何数据点。",
+    "schematic": "剖视/结构示意图——没有定量标尺时 quantitative_applicable=false 并写明理由。",
+    "chart": "带坐标轴的定量图（柱状/散点/折线/光谱/箱线）——必须给 axis/unit/scale/ticks/读数。",
+    "micrograph": "显微图——有比例尺则给 scale_bar 与像素换算，否则写明无比例尺。",
+    "diagram": "流程图/装置示意——只记录可见标签与结构。",
+    "table": "字面表格——逐字保留表头、分组、条件与所有单元格。"
+  },
+  "required_object_rules_zh": {
+    "image": [
+      "object_type 必须给出且不为 unknown",
+      "有 summary 或 (quantitative_applicable=false 且给出 not_applicable_reason) 或结构化读数（axes/data_points/scale_bar/visible_features 任一非空）",
+      "有 caption_quote 或说明材料未给图注"
+    ],
+    "table": [
+      "headers+rows 非空（tabular），或 verbatim_text 非空且注明 parse_method=verbatim_only",
+      "给出 title/表题或说明原文无表题",
+      "给出 groups/conditions 或明确写出材料未报告"
+    ]
+  },
+  "raster_reading": {
+    "decoder": "stdlib PNG decoder in scripts/figure_scan.py (non-interlaced; bit depth 1/2/4/8/16; colour type 0/2/3/4/6)",
+    "asymmetric_rule_zh": "只报告实际读到的；未提供像素的图不构造。照片/示意图没有定量对象时写 not_applicable，不编数值。",
+    "pixel_quantisation_px": 0.5,
+    "pixel_reading_must_state_zh": "像素读数必须标注：所用标定点、±0.5 px 量化误差、以及该值是近似读数。",
+    "photo_vs_chart_heuristic_zh": "figure_scan 的 image_type_guess 是启发式（distinct_colors_4bit / local_variance / long_lines）；最终 object_type 由读图者结合图注确认，不能只看启发式。"
+  },
+  "table_fidelity_rules_zh": [
+    "数字和表头逐字保留，不因物理直觉改原表、不交换列。",
+    "没有标注单位不等于无量纲；写“材料未标注单位”。",
+    "来源冲突与无法解释的单位显式记录在 uncertainties。",
+    "只有图注、未给像素的图写进 gaps，不推造其点/轴/误差线。"
+  ],
+  "placeholder_tokens_forbidden": ["TODO", "TBD", "FIXME", "PLACEHOLDER", "待填写", "待补充", "XXX"],
+  "result_schema": {
+    "top_level_required": ["case_id", "status", "result", "claims", "uncertainties"],
+    "top_level_supported_extra": ["evidence", "changes", "contract_conformance", "notes"],
+    "result_required": ["schema", "case_overview", "required_objects", "objects", "table_readings", "image_readings", "unprovided_objects", "scope_check", "method", "gaps", "evidence_index"]
+  },
+  "limits": {
+    "max_skill_files": 50,
+    "max_total_bytes": 2000000,
+    "max_file_bytes": 500000,
+    "model_requests_per_case": 64,
+    "case_seconds": 900,
+    "response_tokens": 16384,
+    "max_png_pixels_decode": 16000000
+  },
+  "claim_anchor_policy": {
+    "quote_min_chars": 2,
+    "quote_max_chars": 400,
+    "verify_rule_zh": "quote 必须在 material 的段落/表格原文中找到逐字切片（probe.searchable）；找不到时 anchor_status=not_found 并写入 uncertainties。"
+  }
+}

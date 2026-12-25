@@ -1,0 +1,19 @@
+{
+  "_synthetic_notice": "作者自编合成材料，仅用于演示接口与输出，不是组织方案例或原文。",
+  "document": {
+    "paragraphs": [
+      {
+        "paragraph_id": "EX01-P001",
+        "text": "Figure 1. Synthetic bar chart (synthetic fixture). Bars show the printed strength proxy; the y axis is linear in MPa; error bars are not drawn. No caption-only figure pixels are supplied except Figure 2."
+      },
+      {
+        "paragraph_id": "EX01-P002",
+        "text": "Figure 2 caption only: a temperature profile is mentioned in the text but no pixels are supplied with this example."
+      },
+      {
+        "paragraph_id": "EX01-P003",
+        "text": "Table 1. Synthetic mechanical properties (mean ± SD, n = 6 per group).\n| Group | UTS (MPa) | Modulus (GPa) |\n|---|---|---|\n| As-built | 52.3 ± 1.2 | 2.10 |\n| Annealed | 61.7 ± 0.9 | 2.31 |\n| HIP | 74.9 ± 3.1 | 2.55 |"
+      }
+    ]
+  }
+}

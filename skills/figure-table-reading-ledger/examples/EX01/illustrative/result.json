@@ -1,0 +1,983 @@
+{
+ "case_id": "EX01",
+ "changes": [
+  "初始读数（synthetic illustrative example）"
+ ],
+ "claims": [
+  {
+   "anchor_status": "verified",
+   "claim_id": "CL01",
+   "condition": "n = 6 per group；mean ± SD；UTS (MPa)",
+   "evidence": "| HIP | 74.9 ± 3.1 | 2.55 |",
+   "kind": "readable",
+   "location": "material.json#EX01-P003",
+   "paragraph_id": "EX01-P003",
+   "quote": "| HIP | 74.9 ± 3.1 | 2.55 |",
+   "quote_verified": true,
+   "source_id": "material.json",
+   "text": "HIP 组 UTS 为 74.9 ± 3.1 MPa（逐字引用表行）。"
+  },
+  {
+   "anchor_status": "verified",
+   "claim_id": "CL02",
+   "condition": "线性轴；图中刻度像素 250→0, 50→100",
+   "evidence": "the y axis is linear in MPa",
+   "kind": "readable",
+   "location": "artifacts/EX01-fig1.png#EX01-P001",
+   "paragraph_id": "EX01-P001",
+   "quote": "the y axis is linear in MPa",
+   "quote_verified": true,
+   "source_id": "artifacts/EX01-fig1.png",
+   "text": "该图为线性 y 轴柱状图，y 轴量程 0–100 MPa（刻度间距 50 px = 25 MPa）。"
+  },
+  {
+   "anchor_status": "verified",
+   "claim_id": "CL03",
+   "condition": "标定点 y=250→0、y=50→100 MPa；±0.5 px",
+   "evidence": "bars: 50.0 / 70.0 / 80.0 (figure_scan bars)",
+   "implication": "由像素高度按线性标定计算，属近似读数，不是原文给出的数字。",
+   "kind": "inferred",
+   "location": "artifacts/EX01-fig1.png#EX01-P001",
+   "paragraph_id": "EX01-P001",
+   "quote": "Figure 1. Synthetic bar chart (synthetic fixture).",
+   "quote_verified": true,
+   "source_id": "artifacts/EX01-fig1.png",
+   "text": "像素标定读出 3 根柱约 50 / 70 / 80 MPa（±0.25 MPa 量化误差）。"
+  }
+ ],
+ "contract_conformance": {
+  "all_present": true,
+  "contract_keys": [
+   "case_id",
+   "status",
+   "result",
+   "claims",
+   "uncertainties"
+  ],
+  "present": [
+   "case_id",
+   "status",
+   "result",
+   "claims",
+   "uncertainties"
+  ]
+ },
+ "evidence": {
+  "files": [
+   {
+    "bytes": 1984,
+    "kind": "raster",
+    "path": "artifacts/EX01-fig1.png",
+    "sha256": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db"
+   },
+   {
+    "bytes": 2150,
+    "kind": "json",
+    "path": "case.json",
+    "sha256": "0e421aea9df841f7c7656122a896a4beda4137f0e9901ed3b6caadad6c08b040"
+   },
+   {
+    "bytes": 931,
+    "kind": "json",
+    "path": "material.json",
+    "sha256": "fdb2c8f5b38d94899c9fd535078569d9d51baece7a17ceba7fe3029eb1396adf"
+   }
+  ],
+  "paragraph_count": 3,
+  "tables_found": [
+   {
+    "found": true,
+    "source": "material.json",
+    "table_id": "EX01-P003"
+   }
+  ]
+ },
+ "notes": [
+  "required objects: 2, parsed: 2, coverage: 1.0",
+  "未提供像素的图列在 gaps.unprovided_figure_gaps，不构造其数据。",
+  "pixel readings are approximate with ±0.5 px quantisation error where applicable."
+ ],
+ "result": {
+  "case_overview": {
+   "actual_scientific_domain": "合成示例（柱状图 + 力学性能表）",
+   "case_id": "EX01",
+   "case_input_version": "synthetic-example-v2",
+   "difficulty": null,
+   "domain": "合成示例：柱状图（线性轴）+ 字面力学性能表",
+   "material_version": "synthetic-example-v2",
+   "output_contract": {
+    "case_id": "原样保留",
+    "claims": "每条关键结论附 kind、evidence、source_id、location",
+    "result": "题目主结果，结构化字段按题目任务卡",
+    "status": "answered|partial|insufficient_evidence|input_error",
+    "uncertainties": "未报告、无法判断、冲突和人工复核项"
+   },
+   "scope_completion": "完成清单内图片与原表的有边界解析即 answered。",
+   "scope_id": "SYNTH-EX01-SCOPE-v2",
+   "scope_source_fidelity": "数字与表头逐字保留；无单位标注不等同无量纲；像素读数标近似与误差。",
+   "scope_task": "逐一解析清单内真实图片，以及 material.json 内全部字面表格。",
+   "source": {
+    "doi": "10.0000/synthetic.example.v2",
+    "title": "Synthetic illustrative fixture (author-authored, NOT an organizer case)"
+   },
+   "task_instruction": "仅依据包内材料完成任务；从给定原图与全部原表提取坐标轴类型、单位、刻度、数据点、图例、误差线与表格表头/分组/条件；每条主要结论附 paragraph_id、原文短引文和条件；无法读出的内容明确标注。",
+   "topic_id": "阅读 02",
+   "topic_title": "科研图表解析（synthetic illustrative example）"
+  },
+  "evidence_index": {
+   "files": [
+    {
+     "bytes": 1984,
+     "kind": "raster",
+     "path": "artifacts/EX01-fig1.png",
+     "sha256": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db"
+    },
+    {
+     "bytes": 2150,
+     "kind": "json",
+     "path": "case.json",
+     "sha256": "0e421aea9df841f7c7656122a896a4beda4137f0e9901ed3b6caadad6c08b040"
+    },
+    {
+     "bytes": 931,
+     "kind": "json",
+     "path": "material.json",
+     "sha256": "fdb2c8f5b38d94899c9fd535078569d9d51baece7a17ceba7fe3029eb1396adf"
+    }
+   ],
+   "paragraph_count": 3,
+   "tables_found": [
+    {
+     "found": true,
+     "source": "material.json",
+     "table_id": "EX01-P003"
+    }
+   ]
+  },
+  "gaps": {
+   "note_zh": "scope 内必做对象未解析 -> partial；只在文字里提及、未提供像素的图是缺口，不构造也不计入分母。",
+   "required_object_gaps": [],
+   "unprovided_figure_gaps": [
+    {
+     "kind": "scope_statement",
+     "note_zh": "未提供像素/材料；不构造内容。",
+     "paragraph_id": null,
+     "text": "文字中提到 Figure 2（仅图注、未提供像素）：列为缺口，不构造其点/轴/误差线。"
+    },
+    {
+     "kind": "material_mention",
+     "note_zh": "未提供像素/材料；不构造内容。",
+     "paragraph_id": "EX01-P002",
+     "text": "Figure 2 caption only: a temperature profile is mentioned in the text but no pixels are supplied with this example."
+    }
+   ]
+  },
+  "image_readings": [
+   {
+    "axes": [
+     {
+      "axis": "y",
+      "calibration": {
+       "v1": 0,
+       "v2": 100,
+       "y1_px": 250,
+       "y2_px": 50
+      },
+      "label": "strength proxy (MPa)",
+      "scale_type": "linear",
+      "ticks_px": [
+       250,
+       200,
+       150,
+       100,
+       50
+      ],
+      "ticks_values": [
+       0,
+       25,
+       50,
+       75,
+       100
+      ],
+      "unit": "MPa"
+     },
+     {
+      "axis": "x",
+      "label": "condition (categorical)",
+      "note_zh": "x 轴标签未在图中绘制文本，仅有 3 个柱位。",
+      "scale_type": "categorical",
+      "unit": null
+     }
+    ],
+    "caption_paragraph_id": "EX01-P001",
+    "caption_quote": "Figure 1. Synthetic bar chart (synthetic fixture).",
+    "claims": [
+     {
+      "anchor_status": "verified",
+      "claim_id": "CL02",
+      "condition": "线性轴；图中刻度像素 250→0, 50→100",
+      "evidence": "the y axis is linear in MPa",
+      "kind": "readable",
+      "location": "artifacts/EX01-fig1.png#EX01-P001",
+      "paragraph_id": "EX01-P001",
+      "quote": "the y axis is linear in MPa",
+      "quote_verified": true,
+      "source_id": "artifacts/EX01-fig1.png",
+      "text": "该图为线性 y 轴柱状图，y 轴量程 0–100 MPa（刻度间距 50 px = 25 MPa）。"
+     },
+     {
+      "anchor_status": "verified",
+      "claim_id": "CL03",
+      "condition": "标定点 y=250→0、y=50→100 MPa；±0.5 px",
+      "evidence": "bars: 50.0 / 70.0 / 80.0 (figure_scan bars)",
+      "implication": "由像素高度按线性标定计算，属近似读数，不是原文给出的数字。",
+      "kind": "inferred",
+      "location": "artifacts/EX01-fig1.png#EX01-P001",
+      "paragraph_id": "EX01-P001",
+      "quote": "Figure 1. Synthetic bar chart (synthetic fixture).",
+      "quote_verified": true,
+      "source_id": "artifacts/EX01-fig1.png",
+      "text": "像素标定读出 3 根柱约 50 / 70 / 80 MPa（±0.25 MPa 量化误差）。"
+     }
+    ],
+    "data_points": [
+     {
+      "approximate": true,
+      "bar_index": 1,
+      "quantisation_error": 0.25,
+      "top_px": 150,
+      "unit": "MPa",
+      "value": 50.0,
+      "x_end_px": 120,
+      "x_start_px": 80
+     },
+     {
+      "approximate": true,
+      "bar_index": 2,
+      "quantisation_error": 0.25,
+      "top_px": 110,
+      "unit": "MPa",
+      "value": 70.0,
+      "x_end_px": 200,
+      "x_start_px": 160
+     },
+     {
+      "approximate": true,
+      "bar_index": 3,
+      "quantisation_error": 0.25,
+      "top_px": 90,
+      "unit": "MPa",
+      "value": 80.0,
+      "x_end_px": 280,
+      "x_start_px": 240
+     }
+    ],
+    "error_bars": null,
+    "exists": true,
+    "file": "artifacts/EX01-fig1.png",
+    "height": 300,
+    "kind": "image",
+    "legend": [],
+    "not_applicable_reason": "",
+    "notes": [],
+    "object_id": "artifacts/EX01-fig1.png",
+    "object_type": "chart",
+    "panels": [],
+    "pixel_measurements": [
+     {
+      "baseline_px": 250,
+      "calibration": "250:0,50:100 (linear)",
+      "note_zh": "data_points 里的值是像素标定近似值，带 ±0.5 px 对应的 0.25 MPa 量化误差。",
+      "quantisation_px": 0.5,
+      "roi_px": [
+       60,
+       40,
+       360,
+       250
+      ],
+      "tool": "figure_scan.py bars"
+     }
+    ],
+    "quantitative_applicable": true,
+    "resolved_path": "artifacts/EX01-fig1.png",
+    "scale_bar": null,
+    "scan": {
+     "decode": "ok",
+     "image_type_basis": {
+      "background_share": 0.8499,
+      "distinct_colors_4bit": 5,
+      "local_variance": 2.0965,
+      "n_horizontal_lines": 1,
+      "n_vertical_lines": 3,
+      "note_zh": "启发式初判，只用于提示阅读方式；最终 object_type 必须由读图者结合图注/文字确认。",
+      "rule": "distinct>=256 & local_variance>=10 -> photo_like; distinct<=64 & >=2 long lines -> chart_or_diagram; distinct<=64 -> lineart_or_schematic; <256 -> limited_palette_graphic; else photo_like"
+     },
+     "image_type_guess": "chart_or_diagram",
+     "long_lines": {
+      "horizontal": [
+       {
+        "center_analysis_px": 251.0,
+        "center_px": 251,
+        "norm": 0.8367,
+        "span_frac": 0.8025,
+        "thickness_px": 3
+       }
+      ],
+      "vertical": [
+       {
+        "center_analysis_px": 51.0,
+        "center_px": 51,
+        "norm": 0.1275,
+        "span_frac": 0.71,
+        "thickness_px": 3
+       },
+       {
+        "center_analysis_px": 180.0,
+        "center_px": 180,
+        "norm": 0.45,
+        "span_frac": 0.4767,
+        "thickness_px": 41
+       },
+       {
+        "center_analysis_px": 260.0,
+        "center_px": 260,
+        "norm": 0.65,
+        "span_frac": 0.5433,
+        "thickness_px": 41
+       }
+      ]
+     },
+     "note_zh": null,
+     "svg_texts": null,
+     "top_colors": [
+      {
+       "rgb": [
+        255,
+        255,
+        255
+       ],
+       "share": 0.8499
+      },
+      {
+       "bbox": [
+        0.6,
+        0.3,
+        0.7025,
+        0.8333
+       ],
+       "pixels_sampled": 6560,
+       "rgb": [
+        17,
+        17,
+        204
+       ],
+       "share": 0.0547
+      },
+      {
+       "bbox": [
+        0.4,
+        0.3667,
+        0.5025,
+        0.8333
+       ],
+       "pixels_sampled": 5740,
+       "rgb": [
+        17,
+        170,
+        17
+       ],
+       "share": 0.0478
+      },
+      {
+       "bbox": [
+        0.2,
+        0.5,
+        0.3025,
+        0.8333
+       ],
+       "pixels_sampled": 4100,
+       "rgb": [
+        204,
+        17,
+        17
+       ],
+       "share": 0.0342
+      },
+      {
+       "rgb": [
+        0,
+        0,
+        0
+       ],
+       "share": 0.0134
+      }
+     ]
+    },
+    "series": [
+     {
+      "n_bars": 3,
+      "name": "bar series"
+     }
+    ],
+    "sha256_actual": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+    "sha256_declared": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+    "sha256_match": true,
+    "significance": null,
+    "status": "parsed",
+    "summary": "线性 y 轴柱状图：3 根柱（y 轴 0–100 MPa，刻度 y_px=250→0、y_px=50→100），像素标定读数约 50 / 70 / 80 MPa；图中未画误差线，柱高只能按 ±0.5 px 量化给出近似值。",
+    "uncertainties": [
+     {
+      "item": "artifacts/EX01-fig1.png",
+      "kind": "note",
+      "reason_zh": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。",
+      "text": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。"
+     },
+     {
+      "item": "artifacts/EX01-fig1.png",
+      "kind": "note",
+      "reason_zh": "图中未绘制误差线，不能推断 SD/SEM。",
+      "text": "图中未绘制误差线，不能推断 SD/SEM。"
+     }
+    ],
+    "visible_features": [
+     "y 轴 x=50..52px",
+     "x 轴 y=250..252px",
+     "y 轴刻度 0/25/50/75/100（每 50px）",
+     "3 根彩色柱（红/绿/蓝）"
+    ],
+    "width": 400
+   }
+  ],
+  "method": {
+   "note_zh": "所有读数来自 /input 内实际文件；像素读数为近似值并带 ±0.5 px 量化误差；未提供像素的对象不构造。",
+   "paragraph_index_ids": [
+    "EX01-P001",
+    "EX01-P002",
+    "EX01-P003"
+   ],
+   "policy": "resources/reading-policy.json",
+   "raster_decoder": "stdlib PNG (non-interlaced, bit depth 1/2/4/8/16, colour type 0/2/3/4/6)",
+   "result_schema": "figure-table-reading-result/v2",
+   "skill": "figure-table-reading-ledger",
+   "tools": [
+    "scripts/figure_scan.py (probe + stdlib PNG decode + ASCII render + pixel calibration)",
+    "scripts/assemble_result.py",
+    "scripts/result_check.py"
+   ]
+  },
+  "objects": [
+   {
+    "axes": [
+     {
+      "axis": "y",
+      "calibration": {
+       "v1": 0,
+       "v2": 100,
+       "y1_px": 250,
+       "y2_px": 50
+      },
+      "label": "strength proxy (MPa)",
+      "scale_type": "linear",
+      "ticks_px": [
+       250,
+       200,
+       150,
+       100,
+       50
+      ],
+      "ticks_values": [
+       0,
+       25,
+       50,
+       75,
+       100
+      ],
+      "unit": "MPa"
+     },
+     {
+      "axis": "x",
+      "label": "condition (categorical)",
+      "note_zh": "x 轴标签未在图中绘制文本，仅有 3 个柱位。",
+      "scale_type": "categorical",
+      "unit": null
+     }
+    ],
+    "caption_paragraph_id": "EX01-P001",
+    "caption_quote": "Figure 1. Synthetic bar chart (synthetic fixture).",
+    "claims": [
+     {
+      "anchor_status": "verified",
+      "claim_id": "CL02",
+      "condition": "线性轴；图中刻度像素 250→0, 50→100",
+      "evidence": "the y axis is linear in MPa",
+      "kind": "readable",
+      "location": "artifacts/EX01-fig1.png#EX01-P001",
+      "paragraph_id": "EX01-P001",
+      "quote": "the y axis is linear in MPa",
+      "quote_verified": true,
+      "source_id": "artifacts/EX01-fig1.png",
+      "text": "该图为线性 y 轴柱状图，y 轴量程 0–100 MPa（刻度间距 50 px = 25 MPa）。"
+     },
+     {
+      "anchor_status": "verified",
+      "claim_id": "CL03",
+      "condition": "标定点 y=250→0、y=50→100 MPa；±0.5 px",
+      "evidence": "bars: 50.0 / 70.0 / 80.0 (figure_scan bars)",
+      "implication": "由像素高度按线性标定计算，属近似读数，不是原文给出的数字。",
+      "kind": "inferred",
+      "location": "artifacts/EX01-fig1.png#EX01-P001",
+      "paragraph_id": "EX01-P001",
+      "quote": "Figure 1. Synthetic bar chart (synthetic fixture).",
+      "quote_verified": true,
+      "source_id": "artifacts/EX01-fig1.png",
+      "text": "像素标定读出 3 根柱约 50 / 70 / 80 MPa（±0.25 MPa 量化误差）。"
+     }
+    ],
+    "data_points": [
+     {
+      "approximate": true,
+      "bar_index": 1,
+      "quantisation_error": 0.25,
+      "top_px": 150,
+      "unit": "MPa",
+      "value": 50.0,
+      "x_end_px": 120,
+      "x_start_px": 80
+     },
+     {
+      "approximate": true,
+      "bar_index": 2,
+      "quantisation_error": 0.25,
+      "top_px": 110,
+      "unit": "MPa",
+      "value": 70.0,
+      "x_end_px": 200,
+      "x_start_px": 160
+     },
+     {
+      "approximate": true,
+      "bar_index": 3,
+      "quantisation_error": 0.25,
+      "top_px": 90,
+      "unit": "MPa",
+      "value": 80.0,
+      "x_end_px": 280,
+      "x_start_px": 240
+     }
+    ],
+    "error_bars": null,
+    "exists": true,
+    "file": "artifacts/EX01-fig1.png",
+    "height": 300,
+    "kind": "image",
+    "legend": [],
+    "not_applicable_reason": "",
+    "notes": [],
+    "object_id": "artifacts/EX01-fig1.png",
+    "object_type": "chart",
+    "panels": [],
+    "pixel_measurements": [
+     {
+      "baseline_px": 250,
+      "calibration": "250:0,50:100 (linear)",
+      "note_zh": "data_points 里的值是像素标定近似值，带 ±0.5 px 对应的 0.25 MPa 量化误差。",
+      "quantisation_px": 0.5,
+      "roi_px": [
+       60,
+       40,
+       360,
+       250
+      ],
+      "tool": "figure_scan.py bars"
+     }
+    ],
+    "quantitative_applicable": true,
+    "resolved_path": "artifacts/EX01-fig1.png",
+    "scale_bar": null,
+    "scan": {
+     "decode": "ok",
+     "image_type_basis": {
+      "background_share": 0.8499,
+      "distinct_colors_4bit": 5,
+      "local_variance": 2.0965,
+      "n_horizontal_lines": 1,
+      "n_vertical_lines": 3,
+      "note_zh": "启发式初判，只用于提示阅读方式；最终 object_type 必须由读图者结合图注/文字确认。",
+      "rule": "distinct>=256 & local_variance>=10 -> photo_like; distinct<=64 & >=2 long lines -> chart_or_diagram; distinct<=64 -> lineart_or_schematic; <256 -> limited_palette_graphic; else photo_like"
+     },
+     "image_type_guess": "chart_or_diagram",
+     "long_lines": {
+      "horizontal": [
+       {
+        "center_analysis_px": 251.0,
+        "center_px": 251,
+        "norm": 0.8367,
+        "span_frac": 0.8025,
+        "thickness_px": 3
+       }
+      ],
+      "vertical": [
+       {
+        "center_analysis_px": 51.0,
+        "center_px": 51,
+        "norm": 0.1275,
+        "span_frac": 0.71,
+        "thickness_px": 3
+       },
+       {
+        "center_analysis_px": 180.0,
+        "center_px": 180,
+        "norm": 0.45,
+        "span_frac": 0.4767,
+        "thickness_px": 41
+       },
+       {
+        "center_analysis_px": 260.0,
+        "center_px": 260,
+        "norm": 0.65,
+        "span_frac": 0.5433,
+        "thickness_px": 41
+       }
+      ]
+     },
+     "note_zh": null,
+     "svg_texts": null,
+     "top_colors": [
+      {
+       "rgb": [
+        255,
+        255,
+        255
+       ],
+       "share": 0.8499
+      },
+      {
+       "bbox": [
+        0.6,
+        0.3,
+        0.7025,
+        0.8333
+       ],
+       "pixels_sampled": 6560,
+       "rgb": [
+        17,
+        17,
+        204
+       ],
+       "share": 0.0547
+      },
+      {
+       "bbox": [
+        0.4,
+        0.3667,
+        0.5025,
+        0.8333
+       ],
+       "pixels_sampled": 5740,
+       "rgb": [
+        17,
+        170,
+        17
+       ],
+       "share": 0.0478
+      },
+      {
+       "bbox": [
+        0.2,
+        0.5,
+        0.3025,
+        0.8333
+       ],
+       "pixels_sampled": 4100,
+       "rgb": [
+        204,
+        17,
+        17
+       ],
+       "share": 0.0342
+      },
+      {
+       "rgb": [
+        0,
+        0,
+        0
+       ],
+       "share": 0.0134
+      }
+     ]
+    },
+    "series": [
+     {
+      "n_bars": 3,
+      "name": "bar series"
+     }
+    ],
+    "sha256_actual": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+    "sha256_declared": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+    "sha256_match": true,
+    "significance": null,
+    "status": "parsed",
+    "summary": "线性 y 轴柱状图：3 根柱（y 轴 0–100 MPa，刻度 y_px=250→0、y_px=50→100），像素标定读数约 50 / 70 / 80 MPa；图中未画误差线，柱高只能按 ±0.5 px 量化给出近似值。",
+    "uncertainties": [
+     {
+      "item": "artifacts/EX01-fig1.png",
+      "kind": "note",
+      "reason_zh": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。",
+      "text": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。"
+     },
+     {
+      "item": "artifacts/EX01-fig1.png",
+      "kind": "note",
+      "reason_zh": "图中未绘制误差线，不能推断 SD/SEM。",
+      "text": "图中未绘制误差线，不能推断 SD/SEM。"
+     }
+    ],
+    "visible_features": [
+     "y 轴 x=50..52px",
+     "x 轴 y=250..252px",
+     "y 轴刻度 0/25/50/75/100（每 50px）",
+     "3 根彩色柱（红/绿/蓝）"
+    ],
+    "width": 400
+   },
+   {
+    "claims": [
+     {
+      "anchor_status": "verified",
+      "claim_id": "CL01",
+      "condition": "n = 6 per group；mean ± SD；UTS (MPa)",
+      "evidence": "| HIP | 74.9 ± 3.1 | 2.55 |",
+      "kind": "readable",
+      "location": "material.json#EX01-P003",
+      "paragraph_id": "EX01-P003",
+      "quote": "| HIP | 74.9 ± 3.1 | 2.55 |",
+      "quote_verified": true,
+      "source_id": "material.json",
+      "text": "HIP 组 UTS 为 74.9 ± 3.1 MPa（逐字引用表行）。"
+     }
+    ],
+    "conditions": [
+     "mean ± SD",
+     "n = 6 per group"
+    ],
+    "found_in_material": true,
+    "groups": [
+     "As-built",
+     "Annealed",
+     "HIP"
+    ],
+    "headers": [
+     "Group",
+     "UTS (MPa)",
+     "Modulus (GPa)"
+    ],
+    "headers_source": "readings",
+    "is_tabular": true,
+    "kind": "table",
+    "notes": [
+     "UTS 单位 MPa、模量单位 GPa；逐字保留原文数值与 ± 符号。"
+    ],
+    "object_id": "EX01-P003",
+    "paragraph_id": "EX01-P003",
+    "parse_method": "markdown_pipe",
+    "rows": [
+     [
+      "As-built",
+      "52.3 ± 1.2",
+      "2.10"
+     ],
+     [
+      "Annealed",
+      "61.7 ± 0.9",
+      "2.31"
+     ],
+     [
+      "HIP",
+      "74.9 ± 3.1",
+      "2.55"
+     ]
+    ],
+    "rows_source": "readings",
+    "rows_text": [
+     [
+      "As-built",
+      "52.3 ± 1.2",
+      "2.10"
+     ],
+     [
+      "Annealed",
+      "61.7 ± 0.9",
+      "2.31"
+     ],
+     [
+      "HIP",
+      "74.9 ± 3.1",
+      "2.55"
+     ]
+    ],
+    "source": "material.json",
+    "status": "parsed",
+    "table_id": "EX01-P003",
+    "title": "Table 1. Synthetic mechanical properties (mean ± SD, n = 6 per group)",
+    "uncertainties": [
+     {
+      "item": "EX01-P003",
+      "kind": "note",
+      "reason_zh": "误差口径为 SD（表题写明）；未报告显著性检验 p 值。",
+      "text": "误差口径为 SD（表题写明）；未报告显著性检验 p 值。"
+     }
+    ],
+    "verbatim_object": {
+     "paragraph_id": "EX01-P003",
+     "text": "Table 1. Synthetic mechanical properties (mean ± SD, n = 6 per group).\n| Group | UTS (MPa) | Modulus (GPa) |\n|---|---|---|\n| As-built | 52.3 ± 1.2 | 2.10 |\n| Annealed | 61.7 ± 0.9 | 2.31 |\n| HIP | 74.9 ± 3.1 | 2.55 |"
+    },
+    "verbatim_text": "EX01-P003\nTable 1. Synthetic mechanical properties (mean ± SD, n = 6 per group).\n| Group | UTS (MPa) | Modulus (GPa) |\n|---|---|---|\n| As-built | 52.3 ± 1.2 | 2.10 |\n| Annealed | 61.7 ± 0.9 | 2.31 |\n| HIP | 74.9 ± 3.1 | 2.55 |"
+   }
+  ],
+  "required_objects": {
+   "images": [
+    {
+     "exists": true,
+     "file": "artifacts/EX01-fig1.png",
+     "height": 300,
+     "sha256_actual": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+     "sha256_declared": "071d2705cbf0b70ce4b6b976a4eb7cf6c7739527d6d60f2f448ace7ce01449db",
+     "sha256_match": true,
+     "width": 400
+    }
+   ],
+   "scope_source": {
+    "required_images": "case.organizer_supplied_scope.required_actual_image_files",
+    "required_tables": "case.organizer_supplied_scope.required_literal_source_table_ids"
+   },
+   "tables": [
+    {
+     "found": true,
+     "is_tabular": true,
+     "parse_method": "markdown_pipe",
+     "source": "material.json",
+     "table_id": "EX01-P003",
+     "title": ""
+    }
+   ]
+  },
+  "schema": "figure-table-reading-result/v2",
+  "scope_check": {
+   "missing_objects": [],
+   "object_coverage": 1.0,
+   "parsed_count": 2,
+   "parsed_objects": [
+    "artifacts/EX01-fig1.png",
+    "EX01-P003"
+   ],
+   "required_count": 2,
+   "required_images": [
+    "artifacts/EX01-fig1.png"
+   ],
+   "required_tables": [
+    "EX01-P003"
+   ],
+   "sha256_checked": [
+    {
+     "file": "artifacts/EX01-fig1.png",
+     "match": true
+    }
+   ],
+   "unparsed_objects": []
+  },
+  "table_readings": [
+   {
+    "conditions": [
+     "mean ± SD",
+     "n = 6 per group"
+    ],
+    "groups": [
+     "As-built",
+     "Annealed",
+     "HIP"
+    ],
+    "headers": [
+     "Group",
+     "UTS (MPa)",
+     "Modulus (GPa)"
+    ],
+    "paragraph_id": "EX01-P003",
+    "parse_method": "markdown_pipe",
+    "rows": [
+     [
+      "As-built",
+      "52.3 ± 1.2",
+      "2.10"
+     ],
+     [
+      "Annealed",
+      "61.7 ± 0.9",
+      "2.31"
+     ],
+     [
+      "HIP",
+      "74.9 ± 3.1",
+      "2.55"
+     ]
+    ],
+    "source": "material.json",
+    "table_id": "EX01-P003",
+    "title": "Table 1. Synthetic mechanical properties (mean ± SD, n = 6 per group)",
+    "verbatim_text": "EX01-P003\nTable 1. Synthetic mechanical properties (mean ± SD, n = 6 per group).\n| Group | UTS (MPa) | Modulus (GPa) |\n|---|---|---|\n| As-built | 52.3 ± 1.2 | 2.10 |\n| Annealed | 61.7 ± 0.9 | 2.31 |\n| HIP | 74.9 ± 3.1 | 2.55 |"
+   }
+  ],
+  "unprovided_objects": [
+   {
+    "kind": "scope_statement",
+    "note_zh": "未提供像素/材料；不构造内容。",
+    "paragraph_id": null,
+    "text": "文字中提到 Figure 2（仅图注、未提供像素）：列为缺口，不构造其点/轴/误差线。"
+   },
+   {
+    "kind": "material_mention",
+    "note_zh": "未提供像素/材料；不构造内容。",
+    "paragraph_id": "EX01-P002",
+    "text": "Figure 2 caption only: a temperature profile is mentioned in the text but no pixels are supplied with this example."
+   }
+  ]
+ },
+ "status": "answered",
+ "status_zh": "清单内必做对象均已解析",
+ "uncertainties": [
+  {
+   "item": "EX01-P002",
+   "kind": "unprovided_figure",
+   "reason_zh": "Figure 2 仅有图注、未提供像素；列为缺口，不构造其数据。"
+  },
+  {
+   "item": "artifacts/EX01-fig1.png",
+   "kind": "note",
+   "reason_zh": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。",
+   "text": "柱高为像素近似读数，误差 ±0.25 MPa（±0.5 px 量化）。"
+  },
+  {
+   "item": "artifacts/EX01-fig1.png",
+   "kind": "note",
+   "reason_zh": "图中未绘制误差线，不能推断 SD/SEM。",
+   "text": "图中未绘制误差线，不能推断 SD/SEM。"
+  },
+  {
+   "item": "EX01-P003",
+   "kind": "note",
+   "reason_zh": "误差口径为 SD（表题写明）；未报告显著性检验 p 值。",
+   "text": "误差口径为 SD（表题写明）；未报告显著性检验 p 值。"
+  },
+  {
+   "excerpt": "文字中提到 Figure 2（仅图注、未提供像素）：列为缺口，不构造其点/轴/误差线。",
+   "item": "unprovided_objects",
+   "kind": "unprovided_figure_gap",
+   "reason_zh": "只在文字/图注中提及但未提供像素的对象：列为缺口，不属于必做对象，不构造其点/轴/误差线。"
+  },
+  {
+   "excerpt": "Figure 2 caption only: a temperature profile is mentioned in the text but no pixels are supplied with this example.",
+   "item": "EX01-P002",
+   "kind": "unprovided_figure_gap",
+   "reason_zh": "只在文字/图注中提及但未提供像素的对象：列为缺口，不属于必做对象，不构造其点/轴/误差线。"
+  }
+ ]
+}

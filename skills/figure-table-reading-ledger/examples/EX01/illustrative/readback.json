@@ -1,0 +1,110 @@
+{
+ "case_id": "EX01",
+ "checks": [
+  {
+   "detail": "all 5 contract fields present",
+   "id": "A04_contract_fields",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "status='answered'",
+   "id": "A05_status_enum",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "result.case_id='EX01' case.case_id='EX01'",
+   "id": "A06_case_id",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "1 required image(s) parsed",
+   "id": "A07_required_images_parsed",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "1 required table(s) parsed",
+   "id": "A08_required_tables_parsed",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "status='answered' expected~'answered' (partial/insufficient/input_error allowed when objects unparsed)",
+   "id": "A09_status_vs_coverage",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "3 claims all carry ['kind', 'evidence', 'source_id', 'location', 'paragraph_id', 'quote', 'condition']",
+   "id": "A10_claim_fields",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "3/3 quotes found verbatim in material",
+   "id": "A11_quotes_verified",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "all claims carry paragraph_id and condition",
+   "id": "A12_claim_anchor_fields",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "every required table has headers/rows or verbatim_text",
+   "id": "A13_table_readings",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "6 uncertainties",
+   "id": "A14_uncertainties",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "no placeholder tokens",
+   "id": "A15_no_placeholders",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "evidence sha256 values match files on disk",
+   "id": "A16_evidence_sha256",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "unprovided_objects listed=2, noted_in_uncertainties=True",
+   "id": "A17_unprovided_gaps",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "no unqualified pixel readings",
+   "id": "A18_pixel_measurements_stated",
+   "level": "PASS",
+   "ok": true
+  },
+  {
+   "detail": "status=answered object_coverage=1.0",
+   "id": "A19_answered_coverage",
+   "level": "PASS",
+   "ok": true
+  }
+ ],
+ "failed": 0,
+ "note_zh": "回读审计是诊断：WARN/FAIL 指向需要补的字段或未验证的锚点，不是拒答。",
+ "passed": 16,
+ "result_file": "/tmp/figread-example-final/output/result.json",
+ "schema": "figure-reading-result-check/v2",
+ "status": "answered",
+ "total": 16,
+ "verdict": "PASS",
+ "warned": 0
+}
