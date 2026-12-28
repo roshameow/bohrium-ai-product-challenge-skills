@@ -36,6 +36,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 PKG_ROOT = HERE.parent
 sys.path.insert(0, str(PKG_ROOT))
 from bind import bind  # noqa: E402
+import rdf_trig  # noqa: E402
 
 TOOL_VERSION = "1.1.0"
 SCHEMA_VERSION = "1.1.0"
@@ -1330,6 +1331,12 @@ def build_nanopublication(case_id, sources, assertions, flat_evidence, unresolve
         "id": np_id,
         "state": "local_draft_not_registered",
         "registration_claim": "none; no DOI/pubkey/registry publication is asserted",
+        "serializations": {
+            "json": "nanopub.json",
+            "trig": "nanopub.trig",
+            "trig_note": ("W3C RDF 1.1 TriG with nanopublication head/assertion/provenance/pubinfo "
+                          "named graphs; local unpublished content, not a registered nanopublication"),
+        },
         "case_id": case_id,
         "run_status": run_status,
         "named_graphs": {
@@ -1351,7 +1358,7 @@ def build_nanopublication(case_id, sources, assertions, flat_evidence, unresolve
                 "dedup_summary": dedup_section.get("summary", {}),
             },
         },
-    }
+    }, digest
 
 
 # ---------------------------------------------------------------------------
@@ -1665,18 +1672,26 @@ def export(case_index, draft, out_dir, allow_missing_contract=False, contract_ov
         warnings.append({"code": "contract_not_parsed",
                          "message": "output_contract did not yield required field names; use --contract-keys or contract_values explicitly."})
 
-    nanopub = build_nanopublication(case_id, sources, assertions, flat_evidence, unresolved,
-                                    result["status"], edges, relation_records, dedup_section)
+    nanopub, np_digest = build_nanopublication(
+        case_id, sources, assertions, flat_evidence, unresolved,
+        result["status"], edges, relation_records, dedup_section)
+    trig_text = rdf_trig.build_trig(
+        case_id, sources, assertions, flat_evidence, unresolved, result["status"],
+        edges, relation_records, dedup_section, vocab, nanopub["id"], np_digest)
     result["nanopublication"] = {
         "id": nanopub["id"],
         "state": nanopub["state"],
         "named_graphs": list(nanopub["named_graphs"].keys()),
+        "serializations": {"json": "nanopub.json", "trig": "nanopub.trig"},
+        "trig_graphs": ["sub:Head", "sub:assertion", "sub:provenance", "sub:pubinfo"],
+        "trig_sha256": hashlib.sha256(trig_text.encode("utf-8")).hexdigest(),
     }
 
     out = pathlib.Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out / "nanopub.json").write_text(json.dumps(nanopub, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out / "nanopub.trig").write_text(trig_text, encoding="utf-8")
 
     with (out / "assertions.csv").open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)

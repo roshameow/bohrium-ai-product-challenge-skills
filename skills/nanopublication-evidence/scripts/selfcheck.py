@@ -13,6 +13,7 @@ import argparse
 import copy
 import json
 import pathlib
+import hashlib
 import shutil
 import subprocess
 
@@ -22,6 +23,7 @@ sys.path.insert(0, str(PKG))
 sys.path.insert(0, str(HERE))
 from bind import bind  # noqa: E402
 import review_export  # noqa: E402
+import rdf_trig  # noqa: E402
 import case_prepare  # noqa: E402
 
 
@@ -147,11 +149,37 @@ def example_run(results, workdir):
     check(result["nanopublication"]["state"] == "local_draft_not_registered",
           "nanopublication not claimed registered", results)
     check(result["contract"]["missing_fields"] == [], "contract fields present", results)
-    for fn in ("result.json", "nanopub.json", "assertions.csv", "evidence.csv",
+    for fn in ("result.json", "nanopub.json", "nanopub.trig", "assertions.csv", "evidence.csv",
                "relations.csv", "dedup_decisions.csv", "dedup_candidates.csv"):
         check((out_dir / fn).is_file(), f"export file exists: {fn}", results)
     check(not any(p.suffix in {".jsonl", ".ndjson"} for p in out_dir.iterdir()),
           "exports contain no forbidden formats", results)
+
+    # TriG serialization checks on the synthetic 20-assertion demo.
+    trig_text = (out_dir / "nanopub.trig").read_text(encoding="utf-8")
+    check(not rdf_trig.lint_trig(trig_text),
+          f"nanopub.trig passes stdlib TriG lint: {rdf_trig.lint_trig(trig_text)[:3]}", results)
+    check(all(f"{g} {{" in trig_text for g in ("sub:Head", "sub:assertion", "sub:provenance", "sub:pubinfo")),
+          "nanopub.trig has head/assertion/provenance/pubinfo named graphs", results)
+    check("@prefix np: <http://www.nanopub.org/nschema#> ." in trig_text
+          and "a np:Nanopublication" in trig_text,
+          "TriG uses public nanopublication np namespace", results)
+    check("npev:publication-state-local-unpublished" in trig_text
+          and "npev:publiclyRegistered false" in trig_text and "npev:signed false" in trig_text,
+          "TriG declares local/unpublished state, no registration/signature", results)
+    check("npev:mergedInto <urn:nanopub:local:" in trig_text
+          and trig_text.count("npev:keptInExport true") == 20,
+          "TriG keeps merged member a19 and all 20 assertions", results)
+    check("npev:hasPremise <urn:nanopub:local:" in trig_text and "npev:inferencePremise" in trig_text
+          and "npev:fromAssertion" in trig_text and "npev:toAssertion" in trig_text,
+          "TriG links inference premises and controlled assertion relations", results)
+    check("npev:binding-quote_missing" in trig_text and trig_text.count("oa:hasTarget") == 19,
+          "TriG emits OA targets only for the 19 located evidence quotes", results)
+    check(result["nanopublication"]["serializations"]["trig"] == "nanopub.trig"
+          and result["nanopublication"]["trig_sha256"] == hashlib.sha256(trig_text.encode("utf-8")).hexdigest()
+          and result["nanopublication"]["trig_graphs"] ==
+          ["sub:Head", "sub:assertion", "sub:provenance", "sub:pubinfo"],
+          "result.json records TriG serialization, graphs and sha256", results)
 
     # New capability checks on the synthetic 20-assertion demo.
     check(result["confidence_summary"]["authored"] == 20
@@ -762,6 +790,51 @@ def feature_checks(results, workdir):
           "dedup_candidates.py emits hint-only clusters without auto-merge", results)
 
 
+def trig_checks(results, workdir):
+    """Determinism, escaping, missing metadata, default-low confidence, empty/failed TriG."""
+    idx = {"schema_version": "1.1.0", "case_id": "SC-TRIG", "synthetic": True,
+           "output_contract": {"required": ["case_id", "status", "assertions", "unresolved"]},
+           "sources": [{"source_id": "s 1/二", "version": "v1", "metadata": {},
+                        "missing_metadata_fields": ["title", "authors", "year"],
+                        "ingestion": {"status": "ok"},
+                        "blocks": [{"locator": "p1",
+                                    "text": 'Quote "x" \\ y\nnew line\ttab \x01 Δ 中文.'}]}]}
+    quote = 'Quote "x" \\ y\nnew line\ttab \x01 Δ 中文.'
+    draft = {"case_id": "SC-TRIG", "unresolved": [], "assertions": [{
+        "assertion_id": "a 1/二", "claim": "Quote test claim.",
+        "subject": "s", "predicate": "p", "object": None,
+        "polarity": "affirmative", "claim_type": "observation", "epistemic_type": "direct_report",
+        "qualifiers": [],
+        "evidence": [{"evidence_id": "e 1", "source_id": "s 1/二", "version": "v1",
+                      "quote": quote, "locator": "p1", "role": "primary"}],
+        "support": {"relation": "supported", "rationale": 'quote "and" \\ rationale'},
+    }]}
+    d1 = workdir / "trig_escape_1"
+    d2 = workdir / "trig_escape_2"
+    r1 = review_export.export(idx, copy.deepcopy(draft), d1)
+    r2 = review_export.export(idx, copy.deepcopy(draft), d2)
+    t1 = (d1 / "nanopub.trig").read_text(encoding="utf-8")
+    t2 = (d2 / "nanopub.trig").read_text(encoding="utf-8")
+    check(t1 == t2 and r1["nanopublication"]["trig_sha256"] == r2["nanopublication"]["trig_sha256"],
+          "TriG export is byte-stable across repeated exports", results)
+    check(not rdf_trig.lint_trig(t1), f"escaping TriG passes lint: {rdf_trig.lint_trig(t1)[:3]}", results)
+    check(r'\n' in t1 and r'\"' in t1 and r"\\" in t1 and r"\u0001" in t1 and "中文" in t1,
+          "TriG escapes quotes/backslash/newline/control and keeps Unicode", results)
+    check("dct:title" not in t1 and "dct:creator" not in t1 and "dct:date" not in t1
+          and 'npev:missingMetadataField "title"' in t1,
+          "TriG invents no metadata and marks missing fields", results)
+    check("npev:confidence-low" in t1 and "npev:honestPartial true" in t1
+          and "npev:machineProven false" in t1 and "npev:semanticSupportVerified false" in t1,
+          "default-low confidence still serializes honestly", results)
+    check("%E4%BA%8C" in t1, "non-ASCII IDs are percent-encoded into IRIs", results)
+    empty = review_export.export(idx, {"case_id": "SC-TRIG", "assertions": [], "unresolved": []},
+                                 workdir / "trig_empty")
+    te = (workdir / "trig_empty" / "nanopub.trig").read_text(encoding="utf-8")
+    check(empty["status"] == "failed" and not rdf_trig.lint_trig(te)
+          and "npev:run-status-failed" in te and "npev:evidenceId" not in te,
+          "empty/failed draft exports honest TriG without inventing evidence", results)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workdir", default="work/selfcheck")
@@ -774,6 +847,7 @@ def main():
     example_run(results, workdir)
     adversarial(results, workdir)
     feature_checks(results, workdir)
+    trig_checks(results, workdir)
     passed = sum(1 for ok, _ in results if ok)
     failed = len(results) - passed
     print(f"selfcheck: {passed} passed, {failed} failed; workdir={workdir}")

@@ -73,9 +73,26 @@ relations valid=6/6 confidence authored=20/20 dedup candidates=2 decisions=8 mer
 The `partial` status is intentional: the synthetic example includes one
 cross-version quote, one repeated/ambiguous quote and one wrong locator hint.
 They are exported with diagnostics and left unresolved instead of being
-silently accepted. Files written: `result.json`, `nanopub.json`,
+silently accepted. Files written: `result.json`, `nanopub.json`, `nanopub.trig`,
 `assertions.csv`, `evidence.csv`, `relations.csv`, `dedup_decisions.csv`,
 `dedup_candidates.csv`.
+
+`nanopub.trig` is the deterministic W3C RDF 1.1 TriG serialization of the same
+local graph: four named graphs `sub:Head`, `sub:assertion`, `sub:provenance`,
+`sub:pubinfo` under `<urn:nanopub:local:<sha256-id>>#...`, using the public
+`np:` nanopublication namespace plus `prov:`/`dct:`/`oa:` and local `npev:`
+terms. It is **local/unpublished** (no DOI/registration/signature claim) and
+byte-identical on repeated export. A quick stdlib structural check (no external
+RDF parser is needed for the package self-check):
+
+```bash
+python3 -c "import sys; sys.path.insert(0,'$SKILL_DIR/scripts'); import rdf_trig; \
+print(rdf_trig.lint_trig(open('work/demo_out/nanopub.trig',encoding='utf-8').read()))"
+```
+
+Expected output on the synthetic demo: `[]` (no lint problems). For real RDF
+parsing/SPARQL use any W3C TriG parser (e.g. rdflib `Dataset().parse(..., format='trig')`
+or Jena `riot --validate`); see `references/field_dictionary.md` §7.
 
 Synthetic example contents: 20 assertions with authored confidence and basis
 (13 high, 4 moderate, 3 low), 6 valid controlled relations covering
@@ -95,7 +112,7 @@ python3 -B "$SKILL_DIR/scripts/selfcheck.py" --workdir work/selfcheck
 Observed summary for this package version (synthetic/regression only):
 
 ```text
-selfcheck: 159 passed, 0 failed; workdir=...
+selfcheck: 176 passed, 0 failed; workdir=...
 ```
 
 ## 5. Mini binding test set

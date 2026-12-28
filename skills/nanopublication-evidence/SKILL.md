@@ -23,7 +23,7 @@ assertions, and points each assertion back to the original text. Deterministic
 scripts then bind every quoted span to an exact
 `source_id + version + block + character range`, enforce schema/vocabulary
 rules, validate relation endpoints/evidence and dedup decision integrity, and
-export JSON/CSV/nanopublication-shaped files.
+export JSON/CSV and a deterministic local TriG RDF serialization.
 
 **Division of labour (hard boundary):**
 
@@ -156,6 +156,17 @@ test -f "$SKILL_DIR/SKILL.md"
    - `nanopub.json` — local nanopublication-shaped graph, explicitly marked
      `local_draft_not_registered` (no DOI/registry claim); assertion graph
      contains assertions, inference edges, relation edges and dedup decisions;
+   - `nanopub.trig` — deterministic **W3C RDF 1.1 TriG** serialization of the
+     same local graph with the four nanopublication named graphs
+     (`sub:Head`, `sub:assertion`, `sub:provenance`, `sub:pubinfo`; `np:` =
+     `http://www.nanopub.org/nschema#`). Explicitly local/unpublished: no DOI,
+     registry entry, signature or public release is asserted. Node IRIs are
+     derived from content (`urn:nanopub:local:<sha256>`), quotes/sources/
+     evidence/relations/dedup merge mappings are linked as RDF, standard
+     `prov:`/`dct:`/`oa:` terms are reused where genuinely applicable and
+     project terms live under the local `npev:` namespace (see
+     `references/field_dictionary.md` §7). No reading-Agent field changes are
+     required; repeated exports are byte-identical (no wall-clock timestamps);
    - `assertions.csv`, `evidence.csv`, `relations.csv`,
      `dedup_decisions.csv`, `dedup_candidates.csv` — flat exports.
 
@@ -176,8 +187,10 @@ test -f "$SKILL_DIR/SKILL.md"
 7. **Run local checks if needed:** `python3 -B "$SKILL_DIR/scripts/selfcheck.py" --workdir
    /app/work/selfcheck` tests the binder contract, the 20 synthetic examples,
    and adversarial cases for binding, missing/invalid confidence, relation
-   direction/self-loop/dangling/unlocated evidence, dedup merge conflicts and
-   legal chains. It does not access the network or any hidden case.
+   direction/self-loop/dangling/unlocated evidence, dedup merge conflicts,
+   legal chains, and the TriG serialization (four named graphs, escaping,
+   metadata honesty, determinism, empty/failed drafts). It does not access the
+   network or any hidden case.
 
 ## Interface and status semantics
 
@@ -216,7 +229,16 @@ test -f "$SKILL_DIR/SKILL.md"
   evidence is a resolved verification result, not a support match.
 - **IDs**: assertion IDs stable and unique; evidence IDs unique per export;
   relation IDs and dedup group IDs unique; nanopublication ID is a local
-  sha256-derived identifier, not a published PID.
+  sha256-derived identifier used by both `nanopub.json` and `nanopub.trig`,
+  not a published PID. Generated RDF resource IRIs percent-encode arbitrary
+  IDs (Unicode/space/slash safe) and remain ASCII.
+- **RDF / TriG**: `nanopub.trig` is a local unpublished serialization using
+  the public `np:` schema plus `prov:`/`dct:`/`oa:` and local `npev:` terms.
+  Absent metadata yields no triple plus `npev:missingMetadataField`; unlocated
+  evidence keeps its honest binding status and gets no OA target/selector;
+  `npev:semanticSupportVerified`/`npev:machineProven` are always `false`;
+  merged dedup members stay in the graph with `npev:mergedInto`. Empty/failed
+  drafts still serialize an honest `failed` graph without invented evidence.
 
 ## Exception handling
 
@@ -235,7 +257,8 @@ test -f "$SKILL_DIR/SKILL.md"
 | Dedup candidate similar (including negation/different dose) | Hint only, never auto-merge; Agent records `kept`/`rejected` with rationale and located member evidence; attempted merge across polarity/qualifier conflict is rejected |
 | Dedup decision dangling/duplicate/no rationale/no evidence | Issue/fatal as specified (duplicate group ID fatal); assertions never deleted; unresolved hints remain visible |
 | Contract field unknown/missing | Read `case.json` contract; supply `contract_values`; missing required fields fail export cleanly |
-| No assertions / empty material | Return failed/partial with reason and unresolved list; do not fabricate filler |
+| No assertions / empty material | Return failed/partial with reason and unresolved list; do not fabricate filler; TriG is still written with `run-status-failed` and no evidence triples |
+| RDF serialization (`nanopub.trig`) | Deterministic TriG from already validated/exported records only; no DOI/registration/signature claim, no invented metadata, no timestamps; quotes/backslashes/newlines/control chars escaped, Unicode preserved |
 
 ## Hard rules
 
