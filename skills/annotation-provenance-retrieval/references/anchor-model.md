@@ -26,12 +26,17 @@ resolvable anchor is unsupported and fails validation.
 ## Resolution rules
 
 1. PDF annotations are read from the real objects: page membership comes from
-   the page tree `/Annots`; an annotation not reachable that way is attached by
-   rectangle containment, otherwise its page stays `null` with an uncertainty.
+   the page tree `/Annots`; an annotation not reachable that way is attached
+   only when its `/P` reference resolves into the page tree (its real 0-based
+   page index), otherwise its page stays `null` with an uncertainty. A
+   rectangle is never used to guess a page.
 2. Text-layer recovery is explicitly a bounded content-stream heuristic
-   (`span_method = quadpoint_overlap`). When no text layer exists, span text is
-   empty and the uncertainty says so; the annotation geometry, type and colour
-   are still real.
+   (`span_method = quadpoint_overlap`). Positioned runs honour `BT` text-matrix
+   resets, `TL`/`T*`/`'`/`"` line moves and indirect `/Contents` arrays, and
+   selected runs are ordered by page position; selection is still approximate
+   (font widths, rotated matrices and `TJ` offsets are not fully modelled).
+   When no text layer exists, span text is empty and the uncertainty says so;
+   the annotation geometry, type and colour are still real.
 3. A sidecar `page` value is copied verbatim and flagged
    `page_numbering_basis_unverified`; the engine never adds or subtracts one.
 4. A page taken from prose ("p.3") is flagged `inline_text_label` and is not

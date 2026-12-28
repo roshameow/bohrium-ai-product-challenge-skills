@@ -19,13 +19,17 @@ group with a canonical path. No file is modified.
   canonical type, `Rect`, `QuadPoints`, colour (`/C`, `/IC`), `/Contents`,
   author `/T`, dates `/M`, `/NM` id and `/IRT` reply link. A page-normalised
   copy of the geometry is computed from the real page box. An annotation not
-  reachable from `/Annots` is attached by rectangle containment, otherwise its
-  page is `null`.
-- **Text layer**: content streams are decoded and a bounded operator pass
-  (`Tf`, `Td`, `Tm`, `T*`, `Tj`, `TJ`, `'`, `"`) yields positioned runs. A
-  highlight span is the overlapping run set, recorded as
-  `span_method = quadpoint_overlap`; a page with no text layer reports
-  `no_text_layer` and yields no fabricated passage.
+  reachable from `/Annots` is attached only when its `/P` reference resolves to
+  a page in the page tree; an absent, ambiguous or broken `/P` leaves its page
+  `null` (no rectangle-based page guessing).
+- **Text layer**: content streams (including indirect `/Contents` arrays) are
+  decoded and a bounded operator pass (`BT` matrix reset, `Tf`, `Td`, `TD`,
+  `Tm`, `TL`, `T*`, `Tj`, `TJ`, `'`, `"`) yields positioned runs. A highlight
+  span is the overlapping run set, recorded as
+  `span_method = quadpoint_overlap`; this remains an approximate bounded
+  heuristic (font widths, rotated matrices and `TJ` offsets are not fully
+  modelled). A page with no text layer reports `no_text_layer` and yields no
+  fabricated passage.
 - **Sidecar JSON/JSONL**: annotation-shaped lists are found anywhere in the
   document; each record's page, rectangle, colour, type, text, comment, author,
   timestamp, id, tags and URL are read, with the JSON pointer as locator.

@@ -616,7 +616,7 @@ def _annotation_record(objects: dict, annot: dict, page_index, page_count, media
         "colour_raw": colour_components or None,
         "colour_components": raw_components,
         "interior_hex": interior_hex,
-        "normalized": _norm_coords(rect, quad, media_box) if (rect or quad) else None,
+        "normalized": _norm_coords(rect, quad, media_box) if media_box and (rect or quad) else None,
         "media_box": media_box,
         "flags": resolve(objects, annot.get("F")),
     }
@@ -647,8 +647,9 @@ def extract_annotations(objects: dict) -> tuple:
             annotations.append(
                 _annotation_record(objects, annot, index, page_count, media_box))
 
-    # Orphan annotations: present in the file but not reachable from a page's
-    # /Annots.  Attach by rectangle containment; otherwise page stays null.
+    # A rectangle does not identify a page: two pages usually have the
+    # same MediaBox. A /P back-reference must resolve into this page tree.
+    page_ids = {id(p["dict"]): i for i, p in enumerate(pages)}
     orphans = 0
     for num in sorted(objects):
         value = objects[num][0]
@@ -659,17 +660,9 @@ def extract_annotations(objects: dict) -> tuple:
         subtype = str(resolve(objects, value.get("Subtype")) or "")
         if subtype not in ANNOTATION_SUBTYPES:
             continue
-        rect = _number_list(resolve(objects, value.get("Rect")))
-        page_index = None
-        media_box = [0.0, 0.0, 612.0, 792.0]
-        if len(rect) == 4:
-            cx = (rect[0] + rect[2]) / 2.0
-            cy = (rect[1] + rect[3]) / 2.0
-            for index, box in enumerate(page_boxes):
-                if box[0] <= cx <= box[2] and box[1] <= cy <= box[3]:
-                    page_index = index
-                    media_box = box
-                    break
+        target = resolve(objects, value.get("P"))
+        page_index = page_ids.get(id(target))
+        media_box = page_boxes[page_index] if page_index is not None else None
         annotations.append(
             _annotation_record(objects, value, page_index, page_count, media_box))
         orphans += 1
@@ -690,6 +683,7 @@ def extract_text_runs(content: bytes, limit: int = 200000) -> list:
     runs = []
     operands = []
     size = 10.0
+    leading = None
     x = 0.0
     y = 0.0
     tx = 0.0
@@ -710,15 +704,28 @@ def extract_text_runs(content: bytes, limit: int = 200000) -> list:
             continue
         if isinstance(token, str) and not isinstance(token, Name) and not isinstance(token, bytes):
             op = token
-            if op == "Tf" and len(operands) >= 2:
+            if op == "BT":
+                # Each text object starts with an identity text matrix/line
+                # matrix; accumulating Td across BT blocks misplaces runs.
+                tx = ty = x = y = 0.0
+            elif op == "Tf" and len(operands) >= 2:
                 try:
                     size = abs(float(operands[-1]))
                 except (TypeError, ValueError):
                     pass
+            elif op == "TL" and len(operands) >= 1:
+                try:
+                    leading = float(operands[-1])
+                except (TypeError, ValueError):
+                    pass
             elif op in ("Td", "TD") and len(operands) >= 2:
                 try:
-                    tx += float(operands[-2])
-                    ty += float(operands[-1])
+                    dx = float(operands[-2])
+                    dy = float(operands[-1])
+                    tx += dx
+                    ty += dy
+                    if op == "TD":
+                        leading = -dy
                 except (TypeError, ValueError):
                     pass
                 x, y = tx, ty
@@ -730,9 +737,12 @@ def extract_text_runs(content: bytes, limit: int = 200000) -> list:
                     pass
                 x, y = tx, ty
             elif op == "T*":
-                ty -= size * 1.2
+                ty -= leading if leading is not None else size * 1.2
                 x, y = tx, ty
             elif op in _SHOW_OPS:
+                if op in ("'", '"'):
+                    ty -= leading if leading is not None else size * 1.2
+                    x, y = tx, ty
                 text = _show_text(operands)
                 if text:
                     runs.append({"x": round(x, 3), "y": round(y, 3),
@@ -794,26 +804,55 @@ def span_for_geometry(runs: list, rect, quad) -> tuple:
     bounded content-stream heuristic; when nothing overlaps, text is empty and
     confidence is ``none`` so the caller can record an honest limitation.
     """
-    xs = []
-    ys = []
-    for source in (quad, rect):
-        values = source or []
-        xs.extend(values[0::2])
-        ys.extend(values[1::2])
-    if not xs or not ys or not runs:
+    # Prefer individual marked regions to their enclosing rectangle. A run
+    # can intersect more than one quad, but must be transcribed only once.
+    boxes = []
+    if quad and len(quad) % 8 == 0:
+        for offset in range(0, len(quad), 8):
+            q = quad[offset:offset + 8]
+            x, y = q[::2], q[1::2]
+            if min(x) < max(x) and min(y) < max(y):
+                boxes.append((min(x), min(y), max(x), max(y)))
+    if not boxes and rect and len(rect) == 4:
+        x0, y0, x1, y1 = rect
+        boxes.append((min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)))
+    if not boxes or not runs:
         return "", "none", "none"
-    x_min, x_max = min(xs), max(xs)
-    y_min, y_max = min(ys), max(ys)
+    if len(boxes) * len(runs) > 2_000_000:
+        return "", "geometry_budget_exceeded", "none"
     selected = []
     for run in runs:
         width = run["size"] * 0.5 * max(1, len(run["text"]))
-        if (y_min - 2.0) <= run["y"] <= (y_max + 2.0) and \
-                (run["x"] + width) > x_min and run["x"] < (x_max + 2.0):
+        if any(y0 - 2 <= run["y"] <= y1 + 2 and run["x"] + width > x0
+               and run["x"] < x1 + 2 for x0, y0, x1, y1 in boxes):
             selected.append(run)
     if not selected:
         return "", "quadpoint_overlap", "none"
     selected.sort(key=lambda run: (-run["y"], run["x"]))
-    return "".join(run["text"] for run in selected), "quadpoint_overlap", "moderate"
+    return _join_runs(selected), "quadpoint_overlap", "moderate"
+
+
+def _join_runs(runs: list) -> str:
+    """Join selected runs in reading order, keeping line/column boundaries.
+
+    Runs on the same baseline that continue each other stay unseparated (a
+    split glyph run can be one word); a new baseline or a clear horizontal gap
+    gets one space so adjacent columns/lines are not fused.
+    """
+    parts = []
+    prev = None
+    for run in runs:
+        text = run["text"]
+        if prev is not None and parts:
+            size = max(prev["size"], run["size"], 1.0)
+            new_line = abs(run["y"] - prev["y"]) > max(2.0, size * 0.3)
+            prev_width = prev["size"] * 0.5 * max(1, len(prev["text"]))
+            gap = run["x"] > prev["x"] + prev_width + size * 0.5
+            if (new_line or gap) and not parts[-1].endswith(" ") and not text.startswith(" "):
+                parts.append(" ")
+        parts.append(text)
+        prev = run
+    return "".join(parts)
 
 
 def read_pdf(data: bytes, want_text: bool = True) -> dict:
@@ -851,7 +890,8 @@ def read_pdf(data: bytes, want_text: bool = True) -> dict:
 def _positional_runs(objects: dict, page: dict) -> list:
     """Decode one page's content streams into positioned text runs."""
     contents = page["dict"].get("Contents")
-    items = contents if isinstance(contents, list) else [contents]
+    resolved = resolve(objects, contents)
+    items = resolved if isinstance(resolved, list) else [contents]
     runs = []
     for item in items:
         value, stream = resolve_with_stream(objects, item)

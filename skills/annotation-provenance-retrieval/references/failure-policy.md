@@ -5,7 +5,7 @@
 | Scanned PDF with no text layer | annotations still extracted (page, geometry, colour, type); span text empty, uncertainty recorded; `--ocr` attempts bounded local OCR when tools exist |
 | OCR unavailable or fails | page recorded as `no_text_layer`; note where possible is anchored to geometry + annotation contents; run stays `partial` when a claim depends on missing text |
 | Low OCR/span confidence | `span_confidence` recorded; a claimed excerpt that is not a real substring still fails validation |
-| Annotation not reachable from `/Annots` | attached by rectangle containment; otherwise `page = null` with uncertainty |
+| Annotation not reachable from `/Annots` | attached only when `/P` resolves into the page tree to its real page index; otherwise `page = null` with uncertainty (no rectangle guessing) |
 | Sidecar page numbering ambiguous | value copied verbatim, `page_numbering_basis_unverified` recorded; never offset |
 | Markdown prose page label | accepted as `inline_text_label`, flagged as not cross-checked |
 | Encrypted / corrupt PDF | parser failure recorded in `operations`; no anchors invented; recovery action recorded |
