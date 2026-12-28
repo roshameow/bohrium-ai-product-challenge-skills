@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "synthetic_notice": "SYNTHETIC FIXTURE ONLY. This is a made-up toy paper for local regression tests. It is not a real study, not an official platform case, and must never be cited as scientific evidence.",
+  "case_id": "SYNTHETIC-NANO-001",
+  "task": "Synthetic toy case: split synthetic statements into atomic assertions, bind exact quotes per source version, keep qualifiers, separate location from semantic support, and report unresolved items.",
+  "output_contract": {
+    "required": ["case_id", "summary", "status", "assertions", "evidence", "unresolved", "sources"]
+  },
+  "materials": [
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "title": "Synthetic Micro-Assay Fixture (not a real study)",
+      "authors": ["Example Author A", "Example Author B"],
+      "year": 2099,
+      "doi": null,
+      "url": null,
+      "blocks": [
+        {"locator": "p1¶1", "text": "We evaluated the synthetic marker M in two fictional sample groups. This fixture is not a real scientific study."},
+        {"locator": "p2¶1", "text": "At 2 h after treatment, compound X reduced marker M by 18% in sample group A (n = 12) compared with the untreated control."},
+        {"locator": "p2¶2", "text": "No measurable change in marker M was observed in sample group B at 2 h."},
+        {"locator": "p2¶3", "text": "Marker M concentration was lower in group A than in group B at 2 h."},
+        {"locator": "p3.table1.row1", "text": "Table 1. Synthetic readings at 2 h. Group A: 18% reduction; control: 0%."},
+        {"locator": "p3.table1.row2", "text": "Table 1. Synthetic readings at 2 h. Group B: 0% change; control: 0%."},
+        {"locator": "p4¶1", "text": "The assay was run at 37 °C in buffer Z."},
+        {"locator": "p4¶2", "text": "The signal was detected only when reagent R was present."},
+        {"locator": "p5¶1", "text": "We did not test concentrations above 10 µM."},
+        {"locator": "p5¶2", "text": "These results suggest that compound X may act through pathway P, but the mechanism was not tested."},
+        {"locator": "p6¶1", "text": "Marker M was measured in sample group A."},
+        {"locator": "p7¶1", "text": "Marker M was measured in sample group A."},
+        {"locator": "p8¶1", "text": "Reagent R was present in all treated samples."},
+        {"locator": "p9¶1", "text": "The synthetic control showed no change."}
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v2",
+      "title": "Synthetic Micro-Assay Fixture (not a real study) - v2",
+      "authors": ["Example Author A", "Example Author B"],
+      "year": 2099,
+      "blocks": [
+        {"locator": "p2¶1", "text": "At 2 h after treatment, compound X reduced marker M by 21% in sample group A (n = 12) compared with the untreated control."},
+        {"locator": "p2¶2", "text": "No measurable change in marker M was observed in sample group B at 2 h."}
+      ]
+    }
+  ]
+}

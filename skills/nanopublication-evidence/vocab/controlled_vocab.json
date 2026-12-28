@@ -1,0 +1,53 @@
+{
+  "vocab_version": "1.0.0",
+  "claim_types": [
+    "measurement",
+    "observation",
+    "comparison",
+    "negative_finding",
+    "method",
+    "condition",
+    "limitation",
+    "hypothesis",
+    "synthesis_inference",
+    "scope_statement"
+  ],
+  "polarities": ["affirmative", "negative", "uncertain"],
+  "epistemic_types": ["direct_report", "inference", "unresolved"],
+  "support_relations": [
+    "supported",
+    "partially_supported",
+    "contradicted",
+    "not_supported",
+    "unclear"
+  ],
+  "evidence_roles": ["primary", "supporting", "contradicting", "qualifier"],
+  "qualifier_kinds": [
+    "timepoint",
+    "condition",
+    "population",
+    "sample",
+    "comparator",
+    "temperature",
+    "dose",
+    "location",
+    "scope",
+    "unit",
+    "other"
+  ],
+  "binding_statuses": [
+    "located",
+    "quote_missing",
+    "ambiguous",
+    "empty_quote",
+    "source_missing"
+  ],
+  "policy": {
+    "supported_requires_located_primary": true,
+    "contradicted_requires_located_contradicting": true,
+    "inference_requires_premises": true,
+    "supported_qualifiers_must_be_located": true,
+    "version_scoped_binding_only": true,
+    "no_semantic_inference_by_script": true
+  }
+}

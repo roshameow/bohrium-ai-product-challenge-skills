@@ -1,0 +1,100 @@
+{
+  "synthetic": true,
+  "synthetic_notice": "Synthetic mini test set for the bind contract only. Not real paper content, no semantic-support claim, not official platform cases.",
+  "documents": [
+    {
+      "source_id": "d1",
+      "version": "v1",
+      "blocks": [
+        {
+          "locator": "p1¶2",
+          "text": "At 2 h, group A recorded 12 units. Group B recorded 9 units."
+        },
+        {
+          "locator": "p3.table2.row1",
+          "text": "Group B recorded 9 units."
+        }
+      ]
+    },
+    {
+      "source_id": "d1",
+      "version": "v2",
+      "blocks": [
+        {
+          "locator": "p1¶2",
+          "text": "At 2 h, group A recorded 13 units."
+        }
+      ]
+    }
+  ],
+  "binding_cases": [
+    {
+      "id": "m01",
+      "kind": "unique_quote",
+      "quote": "At 2 h, group A recorded 12 units.",
+      "locator": "p1¶2",
+      "version": "v1",
+      "expected_status": "located"
+    },
+    {
+      "id": "m02",
+      "kind": "ambiguous_repeat",
+      "quote": "Group B recorded 9 units.",
+      "version": "v1",
+      "expected_status": "ambiguous"
+    },
+    {
+      "id": "m03",
+      "kind": "locator_disambiguates",
+      "quote": "Group B recorded 9 units.",
+      "locator": "p1¶2",
+      "version": "v1",
+      "expected_status": "located"
+    },
+    {
+      "id": "m04",
+      "kind": "wrong_locator",
+      "quote": "At 2 h, group A recorded 12 units.",
+      "locator": "p3.table2.row1",
+      "version": "v1",
+      "expected_status": "quote_missing"
+    },
+    {
+      "id": "m05",
+      "kind": "cross_version_value",
+      "quote": "At 2 h, group A recorded 12 units.",
+      "locator": "p1¶2",
+      "version": "v2",
+      "expected_status": "quote_missing"
+    },
+    {
+      "id": "m06",
+      "kind": "missing_version",
+      "quote": "At 2 h, group A recorded 12 units.",
+      "version": "v3",
+      "expected_status": "source_missing"
+    },
+    {
+      "id": "m07",
+      "kind": "missing_source",
+      "quote": "At 2 h, group A recorded 12 units.",
+      "source_id": "d2",
+      "version": "v1",
+      "expected_status": "source_missing"
+    },
+    {
+      "id": "m08",
+      "kind": "blank_quote",
+      "quote": "   ",
+      "version": "v1",
+      "expected_status": "empty_quote"
+    },
+    {
+      "id": "m09",
+      "kind": "numeric_drift",
+      "quote": "group A recorded 1.2 units.",
+      "version": "v1",
+      "expected_status": "quote_missing"
+    }
+  ]
+}

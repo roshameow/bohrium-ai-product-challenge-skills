@@ -1,0 +1,805 @@
+{
+  "case_id": "SYNTHETIC-NANO-001",
+  "synthetic": true,
+  "synthetic_notice": "All 20 assertions below are authored against a synthetic toy fixture for regression testing. They are not official platform case answers and contain no real-paper claims.",
+  "summary": "Synthetic 20-assertion demonstration: supports direct reports, qualifiers, negation, table-row evidence, two explicitly labelled inferences, version-isolated and ambiguous binding failures, a locator mismatch, and one contradicted claim. Not a platform result.",
+  "assertions": [
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a01",
+      "claim": "Compound X reduced marker M by 18% in sample group A at 2 h compared with the untreated control.",
+      "subject": "compound X",
+      "predicate": "reduced marker M by 18% at 2 h in sample group A versus untreated control",
+      "object": "marker M",
+      "polarity": "affirmative",
+      "claim_type": "measurement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "At 2 h after treatment",
+          "locator": "p2¶1"
+        },
+        {
+          "kind": "comparator",
+          "text": "compared with the untreated control",
+          "quote": "compared with the untreated control",
+          "locator": "p2¶1"
+        },
+        {
+          "kind": "sample",
+          "text": "sample group A (n = 12)",
+          "quote": "sample group A (n = 12)",
+          "locator": "p2¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e01",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "compound X reduced marker M by 18% in sample group A",
+          "locator": "p2¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The quoted clause states the 18% reduction in group A relative to untreated control at 2 h; qualifiers are quoted verbatim.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a02",
+      "claim": "Marker M showed no measurable change in sample group B at 2 h.",
+      "subject": "marker M",
+      "predicate": "showed no measurable change at 2 h in sample group B",
+      "object": null,
+      "polarity": "negative",
+      "claim_type": "negative_finding",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p2¶2"
+        },
+        {
+          "kind": "sample",
+          "text": "sample group B",
+          "quote": "sample group B",
+          "locator": "p2¶2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e02",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "No measurable change in marker M was observed in sample group B at 2 h.",
+          "locator": "p2¶2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The full sentence explicitly reports absence of measurable change in group B at 2 h; negation is retained.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a03",
+      "claim": "Marker M concentration was lower in group A than in group B at 2 h.",
+      "subject": "marker M concentration in group A",
+      "predicate": "was lower than in group B at 2 h",
+      "object": "marker M concentration in group B",
+      "polarity": "affirmative",
+      "claim_type": "comparison",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p2¶3"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e03",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Marker M concentration was lower in group A than in group B at 2 h.",
+          "locator": "p2¶3",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Direct comparison sentence with direction group A < group B at 2 h.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a04",
+      "claim": "Group A shows an 18% reduction in Table 1 at 2 h.",
+      "subject": "group A",
+      "predicate": "shows an 18% reduction at 2 h in Table 1",
+      "object": "marker M",
+      "polarity": "affirmative",
+      "claim_type": "measurement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "Table 1",
+          "quote": "Table 1",
+          "locator": "p3.table1.row1"
+        },
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p3.table1.row1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e04",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Table 1. Synthetic readings at 2 h. Group A: 18% reduction; control: 0%.",
+          "locator": "p3.table1.row1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Table row 1 explicitly records 18% reduction for group A at 2 h; row scope is preserved.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a05",
+      "claim": "Group B shows a 0% change in Table 1 at 2 h, matching a 0% control.",
+      "subject": "group B",
+      "predicate": "shows a 0% change at 2 h versus a 0% control in Table 1",
+      "object": "marker M",
+      "polarity": "affirmative",
+      "claim_type": "measurement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "Table 1",
+          "quote": "Table 1",
+          "locator": "p3.table1.row2"
+        },
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p3.table1.row2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e05",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Table 1. Synthetic readings at 2 h. Group B: 0% change; control: 0%.",
+          "locator": "p3.table1.row2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Table row 2 explicitly reports 0% change for group B and 0% for control at 2 h.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a06",
+      "claim": "The assay was run at 37 °C in buffer Z.",
+      "subject": "assay",
+      "predicate": "was run at 37 °C in buffer Z",
+      "object": null,
+      "polarity": "affirmative",
+      "claim_type": "method",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "temperature",
+          "text": "37 °C",
+          "quote": "37 °C",
+          "locator": "p4¶1"
+        },
+        {
+          "kind": "condition",
+          "text": "buffer Z",
+          "quote": "buffer Z",
+          "locator": "p4¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e06",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "The assay was run at 37 °C in buffer Z.",
+          "locator": "p4¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Methods sentence directly states temperature and buffer condition.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a07",
+      "claim": "The signal was detected only when reagent R was present.",
+      "subject": "signal",
+      "predicate": "was detected only when reagent R was present",
+      "object": "reagent R",
+      "polarity": "affirmative",
+      "claim_type": "condition",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "condition",
+          "text": "only when reagent R was present",
+          "quote": "only when reagent R was present",
+          "locator": "p4¶2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e07",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "The signal was detected only when reagent R was present.",
+          "locator": "p4¶2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The sentence states a necessity condition ('only when') for detection; condition is preserved.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a08",
+      "claim": "Concentrations above 10 µM were not tested.",
+      "subject": "concentrations above 10 µM",
+      "predicate": "were not tested",
+      "object": null,
+      "polarity": "negative",
+      "claim_type": "limitation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "above 10 µM",
+          "quote": "above 10 µM",
+          "locator": "p5¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e08",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "We did not test concentrations above 10 µM.",
+          "locator": "p5¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Direct limitation statement; negation and threshold 10 µM retained.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a09",
+      "claim": "The authors suggest that compound X may act through pathway P.",
+      "subject": "compound X",
+      "predicate": "may act through pathway P (author suggestion)",
+      "object": "pathway P",
+      "polarity": "uncertain",
+      "claim_type": "hypothesis",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "suggest that",
+          "quote": "suggest that",
+          "locator": "p5¶2"
+        },
+        {
+          "kind": "scope",
+          "text": "may act through pathway P",
+          "quote": "may act through pathway P",
+          "locator": "p5¶2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e09",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "These results suggest that compound X may act through pathway P, but the mechanism was not tested.",
+          "locator": "p5¶2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The claim reports the authors' hedged suggestion ('suggest'/'may') without converting it into an established mechanism.",
+        "needs_human_review": false
+      },
+      "uncertainty": [
+        "The underlying mechanism was not tested in the synthetic source."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a10",
+      "claim": "The mechanism of compound X through pathway P was not tested.",
+      "subject": "mechanism of compound X through pathway P",
+      "predicate": "was not tested",
+      "object": null,
+      "polarity": "negative",
+      "claim_type": "negative_finding",
+      "epistemic_type": "direct_report",
+      "qualifiers": [],
+      "evidence": [
+        {
+          "evidence_id": "e10",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "the mechanism was not tested",
+          "locator": "p5¶2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The quoted clause explicitly denies mechanistic testing; kept separate from the hedged hypothesis in a09.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a11",
+      "claim": "The 18% reduction in group A is recorded in both the results text and Table 1.",
+      "subject": "18% reduction in group A",
+      "predicate": "is recorded in both results text and Table 1",
+      "object": "two locations",
+      "polarity": "affirmative",
+      "claim_type": "synthesis_inference",
+      "epistemic_type": "inference",
+      "premises": [
+        "a01",
+        "a04"
+      ],
+      "qualifiers": [],
+      "evidence": [
+        {
+          "evidence_id": "e11a",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "compound X reduced marker M by 18% in sample group A",
+          "locator": "p2¶1",
+          "role": "primary"
+        },
+        {
+          "evidence_id": "e11b",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Group A: 18% reduction",
+          "locator": "p3.table1.row1",
+          "role": "supporting"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Inference cross-checks two explicit same-version reports (a01 and a04); it asserts co-location only, not new causality.",
+        "needs_human_review": true
+      },
+      "uncertainty": [
+        "Cross-location agreement is inferred from two assertions, not stated as a single sentence in the source."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a12",
+      "claim": "In v2, compound X reduced marker M by 18% in sample group A at 2 h.",
+      "subject": "compound X",
+      "predicate": "reduced marker M by 18% at 2 h in sample group A",
+      "object": "marker M",
+      "polarity": "affirmative",
+      "claim_type": "measurement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "At 2 h after treatment",
+          "locator": "p2¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e12",
+          "source_id": "syn-paper",
+          "version": "v2",
+          "quote": "compound X reduced marker M by 18% in sample group A",
+          "locator": "p2¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "unclear",
+        "rationale": "The 18% quote exists in v1 but the requested v2 reports 21%; cross-version quotation is not accepted as evidence.",
+        "needs_human_review": true
+      },
+      "uncertainty": [
+        "Version conflict: v1 reports 18%, v2 reports 21%."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a13",
+      "claim": "Marker M was measured in sample group A.",
+      "subject": "marker M",
+      "predicate": "was measured in sample group A",
+      "object": "sample group A",
+      "polarity": "affirmative",
+      "claim_type": "observation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [],
+      "evidence": [
+        {
+          "evidence_id": "e13",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Marker M was measured in sample group A.",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "unclear",
+        "rationale": "The sentence occurs in two different blocks (p6¶1 and p7¶1), so the locator hint cannot select a unique span.",
+        "needs_human_review": true
+      },
+      "uncertainty": [
+        "Ambiguous repeated sentence; needs block-level disambiguation."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a14",
+      "claim": "Reagent R was present in all treated samples.",
+      "subject": "reagent R",
+      "predicate": "was present in all treated samples",
+      "object": "all treated samples",
+      "polarity": "affirmative",
+      "claim_type": "observation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [],
+      "evidence": [
+        {
+          "evidence_id": "e14",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Reagent R was present in all treated samples.",
+          "locator": "p4¶2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "unclear",
+        "rationale": "The quote is not in the hinted block p4¶2; it exists at p8¶1 in the same version, so the locator hint must be corrected by the Agent.",
+        "needs_human_review": true
+      },
+      "uncertainty": [
+        "Locator hint mismatch between p4¶2 and actual p8¶1."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a15",
+      "claim": "The synthetic control showed no change.",
+      "subject": "synthetic control",
+      "predicate": "showed no change",
+      "object": null,
+      "polarity": "negative",
+      "claim_type": "observation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [],
+      "evidence": [
+        {
+          "evidence_id": "e15",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "The synthetic control showed no change.",
+          "locator": "p9¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Direct sentence; no extra qualifier is stated for this control statement, so qualifiers list is explicitly empty rather than invented.",
+        "needs_human_review": false
+      },
+      "uncertainty": [
+        "DOI and URL are null because the synthetic input does not report them."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a16",
+      "claim": "Sample group A had n = 12 at 2 h.",
+      "subject": "sample group A",
+      "predicate": "had sample size n = 12",
+      "object": "n = 12",
+      "polarity": "affirmative",
+      "claim_type": "scope_statement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "At 2 h after treatment",
+          "quote": "At 2 h after treatment",
+          "locator": "p2¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e16",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "sample group A (n = 12)",
+          "locator": "p2¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "The parenthetical sample size is quoted verbatim in the same block that gives the 2 h timepoint; no unit beyond n is invented.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a17",
+      "claim": "Reagent R was present in all treated samples.",
+      "subject": "reagent R",
+      "predicate": "was present in all treated samples",
+      "object": "all treated samples",
+      "polarity": "affirmative",
+      "claim_type": "observation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "all treated samples",
+          "quote": "all treated samples",
+          "locator": "p8¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e17",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Reagent R was present in all treated samples.",
+          "locator": "p8¶1",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Direct sentence at the correct locator p8¶1; scope 'all treated samples' is preserved verbatim.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a18",
+      "claim": "The reported signal-detection condition requiring reagent R was satisfied in all treated samples.",
+      "subject": "signal-detection condition requiring reagent R",
+      "predicate": "was satisfied in all treated samples",
+      "object": "all treated samples",
+      "polarity": "affirmative",
+      "claim_type": "synthesis_inference",
+      "epistemic_type": "inference",
+      "premises": [
+        "a07",
+        "a17"
+      ],
+      "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "all treated samples",
+          "quote": "all treated samples",
+          "locator": "p8¶1"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e18a",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "The signal was detected only when reagent R was present.",
+          "locator": "p4¶2",
+          "role": "primary"
+        },
+        {
+          "evidence_id": "e18b",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Reagent R was present in all treated samples.",
+          "locator": "p8¶1",
+          "role": "supporting"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Combines the explicit condition in p4¶2 with the explicit presence statement in p8¶1; labelled as inference, not a direct report of signal detection.",
+        "needs_human_review": true
+      },
+      "uncertainty": [
+        "The source does not state that the signal was actually detected in every treated sample; only the condition is combined with reagent presence."
+      ]
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a19",
+      "claim": "The table row for group B reports a 0% change versus a 0% control at 2 h.",
+      "subject": "group B table row",
+      "predicate": "reports a 0% change versus a 0% control at 2 h",
+      "object": "0% change",
+      "polarity": "affirmative",
+      "claim_type": "measurement",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p3.table1.row2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e19",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "Group B: 0% change; control: 0%.",
+          "locator": "p3.table1.row2",
+          "role": "primary"
+        }
+      ],
+      "support": {
+        "relation": "supported",
+        "rationale": "Table row 2 states both values; table-row scope is retained in the locator.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    },
+    {
+      "source_id": "syn-paper",
+      "version": "v1",
+      "assertion_id": "a20",
+      "claim": "Compound X reduced marker M in sample group B at 2 h.",
+      "subject": "compound X",
+      "predicate": "reduced marker M in sample group B at 2 h",
+      "object": "marker M",
+      "polarity": "affirmative",
+      "claim_type": "observation",
+      "epistemic_type": "direct_report",
+      "qualifiers": [
+        {
+          "kind": "timepoint",
+          "text": "at 2 h",
+          "quote": "at 2 h",
+          "locator": "p2¶2"
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "e20",
+          "source_id": "syn-paper",
+          "version": "v1",
+          "quote": "No measurable change in marker M was observed in sample group B at 2 h.",
+          "locator": "p2¶2",
+          "role": "contradicting"
+        }
+      ],
+      "support": {
+        "relation": "contradicted",
+        "rationale": "The source explicitly reports no measurable change in group B at 2 h, contradicting a reduction claim; recorded as rejected, not as support.",
+        "needs_human_review": false
+      },
+      "uncertainty": []
+    }
+  ],
+  "unresolved": [
+    {
+      "unresolved_id": "u_version",
+      "assertion_ids": [
+        "a12"
+      ],
+      "issue": "Requested v2 evidence quote matches v1 only; v1/v2 values differ (18% vs 21%).",
+      "needed": "Use v2 wording (21%) if the task is about v2, or declare v1 explicitly; never silently cross versions."
+    },
+    {
+      "unresolved_id": "u_ambiguous",
+      "assertion_ids": [
+        "a13"
+      ],
+      "issue": "Sentence appears twice in v1 (p6¶1, p7¶1); no unique location.",
+      "needed": "Specify block or quote a unique longer span after checking both occurrences."
+    },
+    {
+      "unresolved_id": "u_locator",
+      "assertion_ids": [
+        "a14"
+      ],
+      "issue": "Quoted sentence is at p8¶1, not the supplied hint p4¶2.",
+      "needed": "Confirm the intended block and correct the locator hint."
+    },
+    {
+      "unresolved_id": "u_metadata",
+      "assertion_ids": [],
+      "issue": "Synthetic source metadata lacks DOI and URL.",
+      "needed": "Keep null; do not invent identifiers."
+    }
+  ],
+  "contract_values": {}
+}
