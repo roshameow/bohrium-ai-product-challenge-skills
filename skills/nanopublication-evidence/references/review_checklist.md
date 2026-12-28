@@ -63,3 +63,59 @@ and the surrounding blocks before marking an assertion `supported`.
       platform results; synthetic fixtures are labelled synthetic.
 - [ ] The final `status` honestly reflects unresolved/failed items
       (`partial`/`failed` are acceptable and preferred over false success).
+
+## 6. Confidence basis (author-attested, not machine-proven)
+
+- [ ] Every assertion has `confidence.level` from the controlled vocabulary and
+      a non-empty `confidence.rationale` explaining evidence strength,
+      consistency and scope limits — not a bare self-rating.
+- [ ] `confidence.basis.directness` matches `epistemic_type`: direct quotes use
+      `direct_report`; derived claims use `inference`; unresolved claims use
+      `unresolved`.
+- [ ] `evidence_strength` reflects the actually located quotes (single explicit
+      quote, multiple consistent quotes, indirect/partial, premise-derived, or
+      not located/assessed); `consistency` reflects conflicting evidence when a
+      located contradicting quote exists; `scope` reflects verbatim qualifiers.
+- [ ] Treat exported `confidence.audit.findings` as review hints only: the
+      script does not prove semantic truth or confidence, and `machine_proven`
+      stays `false`. Fix or explain flagged mismatches manually.
+- [ ] If confidence was missing/invalid, confirm the conservative default
+      (`low`/`unresolved`, `honest_partial: true`) and diagnostics are still
+      visible; do not replace them with an unsupported high confidence.
+
+## 7. Assertion-to-assertion relations
+
+- [ ] Each relation uses a controlled type and the correct direction:
+      `supports`/`refutes`/`refines` are directed `from → to`;
+      `equivalent_or_duplicate` and `different_scope_or_population` are
+      symmetric but still record `from`/`to`.
+- [ ] `rationale` explains why the relation holds and why that direction (for
+      `refines`: from is narrower/more specific than to; for `supports`/`refutes`:
+      from is the established support/refutation side).
+- [ ] Every `evidence_id` exists, belongs to an endpoint assertion, and is
+      `located` in the requested source version. Never cite an unlocated or
+      ambiguous quote as relation evidence.
+- [ ] Negation or different dose/timepoint/population is not recorded as
+      `equivalent_or_duplicate`; use `different_scope_or_population` or no
+      relation.
+- [ ] No self-loops or dangling endpoints; rejected relations are not treated
+      as graph edges. `inference_premise` edges remain present alongside
+      relation edges.
+
+## 8. Semantic dedup / merge review
+
+- [ ] Candidate clusters are treated as deterministic lexical/structural hints
+      only (`candidate_only: true`, `auto_merge_applied: false`); similarity is
+      not equivalence.
+- [ ] Every candidate pair is reviewed and has a `dedup_decisions` record with
+      non-empty rationale, existing member assertion IDs, and located member
+      evidence IDs (or remains visible as an unreviewed hint/unresolved item).
+- [ ] True duplicates (same proposition, polarity, qualifiers, version scope)
+      may be `merged` with a representative inside the members and located
+      evidence covering every member; members stay in the export with
+      `merged_into` recorded.
+- [ ] Negation and different dose/timepoint/population are kept or rejected as
+      merge proposals, never merged; hunks with differing polarity or qualifier
+      values must not be merged.
+- [ ] No assertion is silently deleted; `assertions_kept_in_export` equals the
+      input assertion count, and `merge_map` only lists valid merged decisions.

@@ -83,6 +83,7 @@ def mini_suite_check(results):
 
 def pkg_checks(results):
     for rel in ("SKILL.md", "bind.py", "scripts/case_prepare.py", "scripts/review_export.py",
+                "scripts/dedup_candidates.py",
                 "vocab/controlled_vocab.json", "examples/synthetic_case.json",
                 "examples/synthetic_assertions_20.json", "examples/mini_suite.json",
                 "examples/demo_commands.md", "references/field_dictionary.md",
@@ -146,10 +147,51 @@ def example_run(results, workdir):
     check(result["nanopublication"]["state"] == "local_draft_not_registered",
           "nanopublication not claimed registered", results)
     check(result["contract"]["missing_fields"] == [], "contract fields present", results)
-    for fn in ("result.json", "nanopub.json", "assertions.csv", "evidence.csv"):
+    for fn in ("result.json", "nanopub.json", "assertions.csv", "evidence.csv",
+               "relations.csv", "dedup_decisions.csv", "dedup_candidates.csv"):
         check((out_dir / fn).is_file(), f"export file exists: {fn}", results)
     check(not any(p.suffix in {".jsonl", ".ndjson"} for p in out_dir.iterdir()),
           "exports contain no forbidden formats", results)
+
+    # New capability checks on the synthetic 20-assertion demo.
+    check(result["confidence_summary"]["authored"] == 20
+          and all(a["confidence"]["level"] in review_export.load_vocab()["confidence_levels"]
+                  and isinstance(a["confidence"]["rationale"], str) and a["confidence"]["rationale"].strip()
+                  and a["confidence"]["machine_proven"] is False
+                  for a in result["assertions"]),
+          "all 20 synthetic assertions carry authored controlled confidence with rationale (not machine-proven)", results)
+    rel_types = {r["type"] for r in result["assertion_relations"] if r["status"] == "valid"}
+    check(result["relation_summary"]["valid"] == 6 and result["relation_summary"]["total"] == 6
+          and rel_types == {"supports", "refutes", "equivalent_or_duplicate", "refines",
+                            "different_scope_or_population"},
+          "all six controlled assertion relations valid across five relation types", results)
+    edge_types = [e["type"] for e in result["edges"]]
+    check(edge_types.count("inference_premise") == 4
+          and all(t in edge_types for t in ("supports", "refutes", "equivalent_or_duplicate",
+                                            "refines", "different_scope_or_population")),
+          "inference_premise edges preserved and assertion relations included in result edges", results)
+    np_path = json.loads((out_dir / "nanopub.json").read_text(encoding="utf-8"))
+    np_edge_types = [e["type"] for e in np_path["named_graphs"]["assertion_graph"]["edges"]]
+    check("inference_premise" in np_edge_types and "refutes" in np_edge_types
+          and len(np_path["named_graphs"]["assertion_graph"]["assertion_relations"]) == 6
+          and "dedup_decisions" in np_path["named_graphs"]["assertion_graph"],
+          "nanopub assertion graph includes inference edges, assertion relations and dedup decisions", results)
+    csv_text = (out_dir / "relations.csv").read_text(encoding="utf-8")
+    check("r03" in csv_text and "refutes" in csv_text and "located" in csv_text,
+          "relations.csv exports relation with located evidence status", results)
+    dedup_sum = result["dedup"]["summary"]
+    check(dedup_sum["candidate_clusters"] == 2 and dedup_sum["candidate_pairs"] == 9
+          and dedup_sum["decisions"] == 8 and dedup_sum["merged"] == 1
+          and dedup_sum["unreviewed_pairs"] == 0
+          and dedup_sum["assertions_kept_in_export"] == 20,
+          "dedup candidates hinted, all pairs reviewed, true duplicate merged, no assertion deleted", results)
+    check(result["dedup"]["merge_map"] == {"a05": ["a19"]}
+          and by_id["a19"]["dedup"]["merged_into"] == "a05"
+          and by_id["a19"]["outcome"] == "resolved",
+          "merged representative/members recorded without deleting member assertion", results)
+    check(all(c["candidate_only"] is True and c["auto_merge_applied"] is False
+              and c["requires_agent_review"] is True for c in result["dedup"]["candidate_clusters"]),
+          "dedup clusters are hint-only and never auto-merged", results)
 
     # No-text material handling.
     empty_txt = workdir / "empty.txt"
@@ -185,11 +227,17 @@ def adversarial(results, workdir):
         return review_export.export(index, draft, out, **kw)
 
     def assertion(**over):
+        ep = over.get("epistemic_type", "direct_report")
+        direct = "inference" if ep == "inference" else ("unresolved" if ep == "unresolved" else "direct_report")
+        strength = "derived_from_supported_premises" if ep == "inference" else "explicit_single_quote"
         a = {"assertion_id": "x1", "claim": "Alpha reduced beta by 5% in sample S.",
              "subject": "Alpha", "predicate": "reduced beta by 5%", "object": "beta",
              "polarity": "affirmative", "claim_type": "measurement", "epistemic_type": "direct_report",
              "qualifiers": [], "evidence": [{"evidence_id": "e1", "source_id": "s", "version": "v1",
                                              "quote": "Alpha reduced beta by 5% in sample S.", "locator": "p1", "role": "primary"}],
+             "confidence": {"level": "moderate", "rationale": "test fixture confidence rationale",
+                            "basis": {"directness": direct, "evidence_strength": strength,
+                                      "consistency": "single_quote", "scope": "explicitly_bounded"}},
              "support": {"relation": "supported", "rationale": "explicit"}}
         a.update(over)
         return a
@@ -294,6 +342,426 @@ def adversarial(results, workdir):
           "missing metadata recorded, not invented", results)
 
 
+
+
+def feature_checks(results, workdir):
+    """Adversarial tests for confidence, assertion relations and dedup/merge."""
+    index = {
+        "schema_version": "1.1.0", "case_id": "F-1", "synthetic": True,
+        "output_contract": {"required": ["case_id", "status", "assertions", "unresolved"]},
+        "sources": [{
+            "source_id": "fs", "version": "v1",
+            "metadata": {"title": "synthetic feature fixture", "authors": ["Example"], "year": 2099},
+            "missing_metadata_fields": [], "ingestion": {"status": "ok"},
+            "blocks": [
+                {"locator": "p1", "text": "At 5 mg, compound Q reduced marker Z by 20% in sample A."},
+                {"locator": "p2", "text": "At 10 mg, compound Q reduced marker Z by 20% in sample A."},
+                {"locator": "p3", "text": "At 5 mg, compound Q did not reduce marker Z in sample A."},
+                {"locator": "p4", "text": "At 5 mg, compound Q lowered marker Z by 20% in sample A."},
+                {"locator": "p5", "text": "Marker Z was measured in sample A at 5 mg."},
+            ],
+        }],
+    }
+    vocab = review_export.load_vocab()
+
+    def conf(level="moderate", direct="direct_report", strength="explicit_single_quote",
+             consistency="single_quote", scope="explicitly_bounded",
+             rationale="Fixture confidence rationale for structural tests."):
+        return {"level": level, "rationale": rationale,
+                "basis": {"directness": direct, "evidence_strength": strength,
+                          "consistency": consistency, "scope": scope}}
+
+    def base_assert(aid, claim, subject, predicate, obj, polarity, claim_type, quote, locator,
+                    ev_id, qualifiers=None, **over):
+        a = {
+            "assertion_id": aid, "claim": claim, "subject": subject, "predicate": predicate,
+            "object": obj, "polarity": polarity, "claim_type": claim_type,
+            "epistemic_type": "direct_report", "qualifiers": qualifiers or [],
+            "evidence": [{"evidence_id": ev_id, "source_id": "fs", "version": "v1",
+                          "quote": quote, "locator": locator, "role": "primary"}],
+            "support": {"relation": "supported", "rationale": "Explicit fixture sentence."},
+            "confidence": conf(),
+        }
+        a.update(over)
+        return a
+
+    q1 = base_assert(
+        "q1", "At 5 mg, compound Q reduced marker Z by 20% in sample A.",
+        "compound Q", "reduced marker Z by 20% at 5 mg", "marker Z", "affirmative", "measurement",
+        "At 5 mg, compound Q reduced marker Z by 20% in sample A.", "p1", "e_q1",
+        qualifiers=[{"kind": "dose", "text": "5 mg", "quote": "At 5 mg", "locator": "p1"}],
+        confidence=conf("high"))
+    q2 = base_assert(
+        "q2", "At a 5 mg dose, compound Q reduced marker Z by 20% in sample A.",
+        "compound Q", "reduced marker Z by 20% at 5 mg", "marker Z", "affirmative", "measurement",
+        "At 5 mg, compound Q lowered marker Z by 20% in sample A.", "p4", "e_q2",
+        qualifiers=[{"kind": "dose", "text": "5 mg", "quote": "5 mg", "locator": "p4"}])
+    q3 = base_assert(
+        "q3", "At 10 mg, compound Q reduced marker Z by 20% in sample A.",
+        "compound Q", "reduced marker Z by 20% at 10 mg", "marker Z", "affirmative", "measurement",
+        "At 10 mg, compound Q reduced marker Z by 20% in sample A.", "p2", "e_q3",
+        qualifiers=[{"kind": "dose", "text": "10 mg", "quote": "At 10 mg", "locator": "p2"}])
+    q4 = base_assert(
+        "q4", "At 5 mg, compound Q did not reduce marker Z in sample A.",
+        "compound Q", "did not reduce marker Z at 5 mg", "marker Z", "negative", "negative_finding",
+        "At 5 mg, compound Q did not reduce marker Z in sample A.", "p3", "e_q4",
+        qualifiers=[{"kind": "dose", "text": "5 mg", "quote": "At 5 mg", "locator": "p3"}])
+    q6 = {
+        "assertion_id": "q6", "claim": "Marker Z was not measured in sample A.",
+        "subject": "marker Z", "predicate": "was not measured in sample A", "object": None,
+        "polarity": "negative", "claim_type": "negative_finding",
+        "epistemic_type": "direct_report", "qualifiers": [],
+        "evidence": [{"evidence_id": "e_q6", "source_id": "fs", "version": "v1",
+                      "quote": "Marker Z was not measured in sample A.", "locator": "p5", "role": "primary"}],
+        "support": {"relation": "unclear", "rationale": "Quote is absent from the fixture."},
+        "confidence": conf("low", strength="not_located_or_not_assessed",
+                           consistency="not_assessable", scope="not_bounded_or_not_assessed"),
+    }
+
+    def run_case(name, assertions, **extra):
+        draft = {"case_id": "F-1", "assertions": assertions, "unresolved": []}
+        draft.update(extra)
+        return review_export.export(index, draft, workdir / name)
+
+    # --- 1) Missing / invalid confidence: no crash, conservative default, honest partial.
+    no_conf = {
+        "assertion_id": "n1", "claim": "At 5 mg, compound Q reduced marker Z by 20% in sample A.",
+        "subject": "compound Q", "predicate": "reduced marker Z by 20% at 5 mg", "object": "marker Z",
+        "polarity": "affirmative", "claim_type": "measurement", "epistemic_type": "direct_report",
+        "qualifiers": [],
+        "evidence": [{"evidence_id": "e_n1", "source_id": "fs", "version": "v1",
+                      "quote": "At 5 mg, compound Q reduced marker Z by 20% in sample A.",
+                      "locator": "p1", "role": "primary"}],
+        "support": {"relation": "supported", "rationale": "Explicit fixture sentence."},
+    }
+    r = run_case("conf_missing", [no_conf])
+    a = r["assertions"][0]
+    codes = [i["code"] for i in r["issues"]]
+    check(r["status"] == "partial" and a["outcome"] == "resolved",
+          "missing confidence does not crash or fail assertion; honest partial status kept", results)
+    check(a["confidence"]["level"] == "low"
+          and a["confidence"]["source"] == "default_conservative_missing"
+          and a["confidence"]["honest_partial"] is True
+          and a["confidence"]["machine_proven"] is False
+          and bool(a["confidence"]["rationale"].strip()),
+          "missing confidence gets conservative default level/rationale and honest_partial flag", results)
+    check("confidence_missing_default_applied" in codes
+          and any(f["code"] == "confidence_defaulted_diagnostic" for f in a["confidence"]["audit"]["findings"]),
+          "missing confidence emits diagnostic and default-applied warning", results)
+    check(a["confidence"]["basis"]["directness"] == "direct_report"
+          and a["confidence"]["basis"]["evidence_strength"] == "not_located_or_not_assessed"
+          and a["confidence"]["basis"]["consistency"] == "not_assessable",
+          "missing confidence basis gets conservative per-field defaults", results)
+
+    bad_conf = base_assert(
+        "bc1", "At 5 mg, compound Q reduced marker Z by 20% in sample A.",
+        "compound Q", "reduced marker Z by 20% at 5 mg", "marker Z", "affirmative", "measurement",
+        "At 5 mg, compound Q reduced marker Z by 20% in sample A.", "p1", "e_bc1",
+        confidence={"level": "certain", "rationale": "   ",
+                    "basis": {"directness": "inference", "evidence_strength": "bogus",
+                              "consistency": "single_quote", "scope": "explicitly_bounded"}})
+    r = run_case("conf_bad", [bad_conf])
+    bc = r["assertions"][0]
+    codes = [i["code"] for i in r["issues"]]
+    check(r["status"] == "partial" and bc["confidence"]["level"] == "low"
+          and "confidence_level_invalid_default_applied" in codes
+          and "confidence_rationale_missing_default_applied" in codes
+          and "invalid_confidence_evidence_strength" in codes
+          and "confidence_directness_mismatch" in codes,
+          "invalid confidence level/basis and directness mismatch are diagnosed without crashing", results)
+    check(bc["outcome"] == "needs_fix" and bc["confidence"]["honest_partial"] is True,
+          "invalid confidence basis keeps honest partial and needs_fix diagnostics", results)
+
+    # Confidence audit diagnostics: high confidence without located evidence.
+    high_bad = dict(q6, assertion_id="hb1")
+    high_bad["confidence"] = conf("high")
+    high_bad["evidence"] = [dict(q6["evidence"][0], evidence_id="e_hb1")]
+    r = run_case("conf_audit_high", [high_bad])
+    flags = {f["code"] for f in r["review_flags"]}
+    check("high_confidence_without_located_evidence" in flags
+          and "strength_claimed_without_located_evidence" in flags
+          and r["assertions"][0]["outcome"] == "needs_fix"
+          and r["assertions"][0]["confidence"]["audit"]["semantic_truth_verified"] is False,
+          "high confidence with unlocated evidence is flagged as non-authoritative audit diagnostic", results)
+
+    # --- 2) Valid relation chain: inference_premise preserved + 5 relation types exported.
+    a7 = base_assert(
+        "a7", "At 5 mg in sample A, compound Q reduced marker Z by 20%.",
+        "compound Q", "reduced marker Z by 20% at 5 mg in sample A", "marker Z",
+        "affirmative", "measurement",
+        "At 5 mg, compound Q reduced marker Z by 20% in sample A.", "p1", "e_a7",
+        qualifiers=[{"kind": "dose", "text": "5 mg", "quote": "At 5 mg", "locator": "p1"},
+                    {"kind": "sample", "text": "sample A", "quote": "sample A", "locator": "p1"}],
+        confidence=conf("high"))
+    a4 = base_assert(
+        "a4", "Marker Z was measured in sample A at 5 mg.",
+        "marker Z", "was measured in sample A at 5 mg", "sample A", "affirmative", "observation",
+        "Marker Z was measured in sample A at 5 mg.", "p5", "e_a4",
+        qualifiers=[{"kind": "dose", "text": "5 mg", "quote": "5 mg", "locator": "p5"}],
+        confidence=conf("high"))
+    a5 = {
+        "assertion_id": "a5", "claim": "At 5 mg, marker Z was measured in sample A while compound Q reduced it by 20%.",
+        "subject": "compound Q", "predicate": "reduced marker Z by 20% at 5 mg where marker Z was measured",
+        "object": "marker Z", "polarity": "affirmative", "claim_type": "synthesis_inference",
+        "epistemic_type": "inference", "premises": ["q1", "a4"],
+        "qualifiers": [{"kind": "dose", "text": "5 mg", "quote": "At 5 mg", "locator": "p1"}],
+        "evidence": [
+            {"evidence_id": "e_a5a", "source_id": "fs", "version": "v1",
+             "quote": "At 5 mg, compound Q reduced marker Z by 20% in sample A.", "locator": "p1", "role": "primary"},
+            {"evidence_id": "e_a5b", "source_id": "fs", "version": "v1",
+             "quote": "Marker Z was measured in sample A at 5 mg.", "locator": "p5", "role": "supporting"}],
+        "support": {"relation": "supported", "rationale": "Combines two explicit fixture statements; labelled inference."},
+        "confidence": conf("moderate", direct="inference", strength="derived_from_supported_premises",
+                           consistency="multiple_consistent"),
+    }
+    clean_assertions = [q1, q2, q3, q4, a4, a7, a5]
+    relations = [
+        {"relation_id": "r_sup", "type": "supports", "from": "q1", "to": "a5",
+         "rationale": "q1 is the direct 5 mg reduction report grounding inference a5.",
+         "evidence_ids": ["e_q1", "e_a5a"]},
+        {"relation_id": "r_ref", "type": "refutes", "from": "q4", "to": "q1",
+         "rationale": "q4 states no reduction at 5 mg, contradicting q1's reduction claim.",
+         "evidence_ids": ["e_q4", "e_q1"]},
+        {"relation_id": "r_eq", "type": "equivalent_or_duplicate", "from": "q1", "to": "q2",
+         "rationale": "q1 and q2 report the same 5 mg 20% reduction proposition with matching polarity and dose qualifier.",
+         "evidence_ids": ["e_q1", "e_q2"]},
+        {"relation_id": "r_refines", "type": "refines", "from": "a7", "to": "q1",
+         "rationale": "a7 adds the explicit sample A qualifier, narrowing q1.",
+         "evidence_ids": ["e_a7", "e_q1"]},
+        {"relation_id": "r_diff", "type": "different_scope_or_population", "from": "q1", "to": "q3",
+         "rationale": "q1 is at 5 mg and q3 at 10 mg; different dose scope, not duplicates.",
+         "evidence_ids": ["e_q1", "e_q3"]},
+    ]
+    clean_decisions = [
+        {"group_id": "dg1", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q2"],
+         "rationale": "True duplicate paraphrase at 5 mg with same qualifying dose and polarity; q1 representative.",
+         "evidence_ids": ["e_q1", "e_q2"]},
+    ]
+    r = run_case("relation_chain", clean_assertions,
+                 assertion_relations=relations, dedup_decisions=clean_decisions)
+    valid_rels = [x for x in r["assertion_relations"] if x["status"] == "valid"]
+    edge_types = [e["type"] for e in r["edges"]]
+    check(len(valid_rels) == 5 and r["relation_summary"]["valid"] == 5,
+          "valid relation chain: supports/refutes/equivalent/refines/different_scope all valid", results)
+    check(edge_types.count("inference_premise") == 2
+          and all(t in edge_types for t in ("supports", "refutes", "equivalent_or_duplicate",
+                                            "refines", "different_scope_or_population")),
+          "inference_premise preserved alongside relation edges", results)
+    np = json.loads((workdir / "relation_chain" / "nanopub.json").read_text(encoding="utf-8"))
+    check(len(np["named_graphs"]["assertion_graph"]["assertion_relations"]) == 5
+          and len(np["named_graphs"]["assertion_graph"]["edges"]) == 7,
+          "nanopub assertion graph carries both inference and relation edges", results)
+    rows = (workdir / "relation_chain" / "relations.csv").read_text(encoding="utf-8").strip().splitlines()
+    check(len(rows) == 6 and all("valid" in line for line in rows[1:]),
+          "relations.csv exports all five valid relations", results)
+    for rel in r["assertion_relations"]:
+        if rel["status"] == "valid":
+            refs_ok = all(x.get("status") == "located" and x.get("locator")
+                          and isinstance(x.get("start"), int) and isinstance(x.get("end"), int)
+                          for x in rel["evidence_refs"])
+            if not refs_ok:
+                check(False, f"relation {rel['relation_id']} evidence refs must carry located offsets", results)
+    check(all(x.get("status") == "located" for rel in valid_rels for x in rel["evidence_refs"]),
+          "all valid relation evidence refs are located with offsets", results)
+
+    # --- 3) Wrong relation direction, polarity/qualifier equivalence, self-loop, dangling refs.
+    bad_relations = [
+        {"relation_id": "b_dir", "type": "supports", "from": "q6", "to": "q1",
+         "rationale": "Wrong direction: q6 is unresolved and has no located evidence.",
+         "evidence_ids": ["e_q1"]},
+        {"relation_id": "b_eq_pol", "type": "equivalent_or_duplicate", "from": "q1", "to": "q4",
+         "rationale": "Affirmative and negative cannot be equivalent.",
+         "evidence_ids": ["e_q1", "e_q4"]},
+        {"relation_id": "b_eq_dose", "type": "equivalent_or_duplicate", "from": "q1", "to": "q3",
+         "rationale": "Different dose values cannot be equivalent.",
+         "evidence_ids": ["e_q1", "e_q3"]},
+        {"relation_id": "b_loop", "type": "supports", "from": "q1", "to": "q1",
+         "rationale": "Self-loop must be rejected.",
+         "evidence_ids": ["e_q1"]},
+        {"relation_id": "b_endpoint", "type": "supports", "from": "missing_id", "to": "q1",
+         "rationale": "Dangling endpoint must be rejected.",
+         "evidence_ids": ["e_q1"]},
+        {"relation_id": "b_ev_dangling", "type": "supports", "from": "q2", "to": "q1",
+         "rationale": "Dangling evidence_id must be rejected.",
+         "evidence_ids": ["e_missing"]},
+        {"relation_id": "b_ev_unlocated", "type": "supports", "from": "q1", "to": "q6",
+         "rationale": "Unlocated evidence must not be promoted to located.",
+         "evidence_ids": ["e_q6"]},
+        {"relation_id": "b_ev_other", "type": "supports", "from": "q1", "to": "q6",
+         "rationale": "Evidence belonging to a non-endpoint assertion is rejected.",
+         "evidence_ids": ["e_q2"]},
+    ]
+    r = run_case("relation_bad", [q1, q2, q3, q4, q6], assertion_relations=bad_relations)
+    by_rel = {x["relation_id"]: x for x in r["assertion_relations"]}
+    codes = [i["code"] for i in r["issues"]]
+    check(by_rel["b_dir"]["status"] == "rejected" and "relation_direction_invalid" in codes,
+          "supports with wrong/unsupported direction is rejected", results)
+    check(by_rel["b_eq_pol"]["status"] == "rejected" and "relation_equivalence_polarity_mismatch" in codes,
+          "equivalence across negation polarity is rejected", results)
+    check(by_rel["b_eq_dose"]["status"] == "rejected" and "relation_equivalence_qualifier_conflict" in codes,
+          "equivalence across different doses is rejected", results)
+    check(by_rel["b_loop"]["status"] == "rejected" and "relation_self_loop" in codes,
+          "self-loop relation is rejected", results)
+    check(by_rel["b_endpoint"]["status"] == "rejected" and "relation_endpoint_not_found" in codes,
+          "dangling relation endpoint is rejected", results)
+    check(by_rel["b_ev_dangling"]["status"] == "rejected" and "relation_evidence_not_found" in codes,
+          "dangling relation evidence_id is rejected", results)
+    check(by_rel["b_ev_unlocated"]["status"] == "rejected" and "relation_evidence_not_located" in codes
+          and r["assertions"][4]["evidence"][0]["status"] == "quote_missing",
+          "unlocated evidence cited by relation is rejected and not upgraded", results)
+    check(by_rel["b_ev_other"]["status"] == "rejected" and "relation_evidence_not_endpoint" in codes,
+          "relation evidence outside endpoints is rejected", results)
+    check(not any(e.get("relation_id") in by_rel for e in r["edges"]),
+          "rejected relations are not exported as graph edges", results)
+    # Duplicate relation id is fatal.
+    dup_rel = [dict(relations[0]), dict(relations[1], relation_id="r_sup")]
+    r = run_case("relation_dup_id", [q1, q3, a5], assertion_relations=dup_rel)
+    check(r["status"] == "failed" and any(f["code"] == "duplicate_relation_id" for f in r["fatal_errors"]),
+          "duplicate relation_id is fatal", results)
+    # Refines direction suspect flag (from has fewer qualifiers than to).
+    r = run_case("relation_refines_suspect", [q1, a7],
+                 assertion_relations=[{"relation_id": "r_rev", "type": "refines", "from": "q1", "to": "a7",
+                                       "rationale": "Likely reversed refinement; flagged for manual check.",
+                                       "evidence_ids": ["e_q1", "e_a7"]}])
+    check(any(f["code"] == "relation_refines_direction_suspect" for f in r["review_flags"])
+          and r["assertion_relations"][0]["direction_check"]["status"] == "suspect",
+          "refines with fewer from-qualifiers is flagged as direction suspect", results)
+
+    # --- 4) Dedup: true duplicate merged vs negation / different dose rejected/kept.
+    r = run_case("dedup_true_duplicate", [q1, q2], dedup_decisions=clean_decisions)
+    check(r["status"] == "success", "clean true-duplicate merge yields success without unreviewed hints", results)
+    check(r["dedup"]["summary"]["merged"] == 1 and r["dedup"]["merge_map"] == {"q1": ["q2"]}
+          and len(r["assertions"]) == 2
+          and r["assertions"][1]["dedup"]["merged_into"] == "q1",
+          "true duplicate merged into representative; member kept in export with merged_into", results)
+    check(r["dedup"]["summary"]["auto_merge_applied"] is False
+          and r["dedup"]["candidate_clusters"][0]["candidate_only"] is True,
+          "dedup merge only happens through explicit agent decision", results)
+
+    neg_dose_decisions = [
+        {"group_id": "nd1", "decision": "rejected", "member_assertion_ids": ["q1", "q4"],
+         "rationale": "Negation differs (did not reduce vs reduced); not a duplicate.",
+         "evidence_ids": ["e_q1", "e_q4"]},
+        {"group_id": "nd2", "decision": "kept", "member_assertion_ids": ["q1", "q3"],
+         "rationale": "Different dose (5 mg vs 10 mg); kept as distinct scope-specific assertions.",
+         "evidence_ids": ["e_q1", "e_q3"]},
+    ]
+    r = run_case("dedup_neg_dose_ok", [q1, q3, q4], dedup_decisions=neg_dose_decisions)
+    by_g = {d["group_id"]: d for d in r["dedup"]["decisions"]}
+    check(by_g["nd1"]["status"] == "valid" and by_g["nd2"]["status"] == "valid"
+          and r["dedup"]["merge_map"] == {}
+          and all(a["dedup"]["merged_into"] is None for a in r["assertions"]),
+          "negation and different-dose pairs are reviewed without merging", results)
+    check(len(r["assertions"]) == 3,
+          "no assertion is deleted by kept/rejected dedup decisions", results)
+
+    try_merge_bad = [
+        {"group_id": "m_pol", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q4"], "rationale": "Attempt to merge negation.",
+         "evidence_ids": ["e_q1", "e_q4"]},
+        {"group_id": "m_dose", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q3"], "rationale": "Attempt to merge different doses.",
+         "evidence_ids": ["e_q1", "e_q3"]},
+    ]
+    r = run_case("dedup_merge_conflict", [q1, q3, q4], dedup_decisions=try_merge_bad)
+    codes = [i["code"] for i in r["issues"]]
+    by_g = {d["group_id"]: d for d in r["dedup"]["decisions"]}
+    check("dedup_merge_polarity_conflict" in codes and by_g["m_pol"]["status"] == "rejected",
+          "merging negation into affirmative duplicate is rejected", results)
+    check("dedup_merge_qualifier_conflict" in codes and by_g["m_dose"]["status"] == "rejected",
+          "merging different-dose assertions is rejected", results)
+    check(r["dedup"]["merge_map"] == {},
+          "rejected merge attempts produce no merge_map entry", results)
+
+    bad_dedup = [
+        {"group_id": "d1", "decision": "kept", "member_assertion_ids": ["q1", "missing_id"],
+         "rationale": "dangling member", "evidence_ids": ["e_q1"]},
+        {"group_id": "d2", "decision": "kept", "member_assertion_ids": ["q1", "q1"],
+         "rationale": "duplicate member id", "evidence_ids": ["e_q1"]},
+        {"group_id": "d3", "decision": "kept", "member_assertion_ids": ["q1", "q2"],
+         "rationale": "  ", "evidence_ids": []},
+        {"group_id": "d4", "decision": "merged", "representative_assertion_id": "q2",
+         "member_assertion_ids": ["q1", "q2"], "rationale": "missing member evidence",
+         "evidence_ids": ["e_q1"]},
+        {"group_id": "d5", "decision": "merged", "representative_assertion_id": "q3",
+         "member_assertion_ids": ["q1", "q2"], "rationale": "representative not a member",
+         "evidence_ids": ["e_q1", "e_q2"]},
+        {"group_id": "d6", "decision": "kept", "member_assertion_ids": ["q1"],
+         "rationale": "dangling evidence", "evidence_ids": ["e_missing"]},
+        {"group_id": "d7", "decision": "kept", "member_assertion_ids": ["q1"],
+         "rationale": "evidence not from member", "evidence_ids": ["e_q2"]},
+        {"group_id": "d8", "decision": "kept", "member_assertion_ids": ["q1"],
+         "rationale": "unlocated evidence", "evidence_ids": ["e_q6"]},
+        {"group_id": "d9", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q6"], "rationale": "unsupported unlocated member",
+         "evidence_ids": ["e_q1"]},
+    ]
+    r = run_case("dedup_bad_refs", [q1, q2, q3, q4, q6], dedup_decisions=bad_dedup)
+    codes = [i["code"] for i in r["issues"]]
+    for code in ("dedup_dangling_member_reference", "duplicate_dedup_member_id",
+                 "dedup_missing_rationale", "dedup_evidence_required",
+                 "dedup_merged_member_evidence_missing", "dedup_representative_invalid",
+                 "dedup_evidence_not_found", "dedup_evidence_not_member",
+                 "dedup_evidence_not_located", "dedup_merge_unsupported_member"):
+        check(code in codes, f"dedup validation reports {code}", results)
+    check(len(r["assertions"]) == 5 and r["dedup"]["merge_map"] == {},
+          "invalid dedup decisions never drop assertions or create merges", results)
+
+    dup_groups = [
+        {"group_id": "gdup", "decision": "kept", "member_assertion_ids": ["q1", "q2"],
+         "rationale": "first", "evidence_ids": ["e_q1", "e_q2"]},
+        {"group_id": "gdup", "decision": "kept", "member_assertion_ids": ["q2", "q3"],
+         "rationale": "duplicate group id", "evidence_ids": ["e_q2", "e_q3"]},
+    ]
+    r = run_case("dedup_dup_group", [q1, q2, q3], dedup_decisions=dup_groups)
+    check(r["status"] == "failed" and any(f["code"] == "duplicate_dedup_group_id" for f in r["fatal_errors"]),
+          "duplicate dedup group_id is fatal", results)
+
+    double_merge = [
+        {"group_id": "gm1", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q2"], "rationale": "first merge",
+         "evidence_ids": ["e_q1", "e_q2"]},
+        {"group_id": "gm2", "decision": "merged", "representative_assertion_id": "q1",
+         "member_assertion_ids": ["q1", "q2"], "rationale": "second merge of same members",
+         "evidence_ids": ["e_q1", "e_q2"]},
+    ]
+    r = run_case("dedup_double_merge", [q1, q2], dedup_decisions=double_merge)
+    check("dedup_assertion_in_multiple_merged_groups" in [i["code"] for i in r["issues"]]
+          and r["dedup"]["decisions"][1]["status"] == "rejected",
+          "assertion cannot be merged into more than one group", results)
+
+    # Unreviewed candidate pairs stay visible as warnings, never auto-merged.
+    r = run_case("dedup_unreviewed", [q1, q2])
+    check(any(i["code"] == "dedup_candidate_unreviewed" for i in r["issues"])
+          and r["dedup"]["summary"]["unreviewed_pairs"] > 0
+          and r["dedup"]["merge_map"] == {}
+          and any(u["unresolved_id"].startswith("dedup_hint_") for u in r["unresolved"]),
+          "unreviewed candidate pairs are visible diagnostics and never auto-merged", results)
+    check(all(a["dedup"]["merged_into"] is None for a in r["assertions"]),
+          "similarity alone never merges assertions", results)
+
+    # Standalone dedup candidate CLI: hints only, no merge.
+    draft_path = workdir / "dedup_cli_draft.json"
+    draft_path.write_text(json.dumps({"case_id": "F-1", "assertions": [q1, q2]}, ensure_ascii=False),
+                          encoding="utf-8")
+    cp = subprocess.run([sys.executable, "-B", str(HERE / "dedup_candidates.py"),
+                         "--draft", str(draft_path)], capture_output=True, text=True)
+    ok_json = False
+    payload = {}
+    try:
+        payload = json.loads(cp.stdout)
+        ok_json = True
+    except Exception:
+        ok_json = False
+    check(cp.returncode == 0 and ok_json
+          and payload.get("candidate_only") is True
+          and payload.get("auto_merge_applied") is False
+          and payload.get("requires_agent_review") is True
+          and any(c["member_assertion_ids"] == ["q1", "q2"] for c in payload.get("candidate_clusters", [])),
+          "dedup_candidates.py emits hint-only clusters without auto-merge", results)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--workdir", default="work/selfcheck")
@@ -305,6 +773,7 @@ def main():
     pkg_checks(results)
     example_run(results, workdir)
     adversarial(results, workdir)
+    feature_checks(results, workdir)
     passed = sum(1 for ok, _ in results if ok)
     failed = len(results) - passed
     print(f"selfcheck: {passed} passed, {failed} failed; workdir={workdir}")

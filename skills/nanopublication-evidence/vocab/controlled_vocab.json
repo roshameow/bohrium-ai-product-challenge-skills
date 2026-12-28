@@ -1,5 +1,5 @@
 {
-  "vocab_version": "1.0.0",
+  "vocab_version": "1.1.0",
   "claim_types": [
     "measurement",
     "observation",
@@ -42,12 +42,58 @@
     "empty_quote",
     "source_missing"
   ],
+  "confidence_levels": ["high", "moderate", "low", "unresolved"],
+  "confidence_directness": ["direct_report", "inference", "unresolved"],
+  "confidence_evidence_strength": [
+    "explicit_single_quote",
+    "explicit_multiple_consistent_quotes",
+    "indirect_or_partial_quote",
+    "derived_from_supported_premises",
+    "not_located_or_not_assessed"
+  ],
+  "confidence_consistency": [
+    "single_quote",
+    "multiple_consistent",
+    "conflicting_evidence",
+    "not_assessable"
+  ],
+  "confidence_scope": [
+    "explicitly_bounded",
+    "partially_bounded",
+    "not_bounded_or_not_assessed"
+  ],
+  "assertion_relation_types": [
+    "supports",
+    "refutes",
+    "equivalent_or_duplicate",
+    "refines",
+    "different_scope_or_population"
+  ],
+  "relation_direction_semantics": {
+    "supports": "directed: from provides grounds/evidence for to",
+    "refutes": "directed: from contradicts or undermines to",
+    "equivalent_or_duplicate": "symmetric: from and to express the same proposition (direction recorded for traceability; symmetric equivalence requires same polarity and compatible qualifiers)",
+    "refines": "directed: from is narrower/more specific than to",
+    "different_scope_or_population": "symmetric: from and to differ in scope/population/condition and are NOT duplicates"
+  },
+  "dedup_decisions": ["kept", "merged", "rejected"],
   "policy": {
     "supported_requires_located_primary": true,
     "contradicted_requires_located_contradicting": true,
     "inference_requires_premises": true,
     "supported_qualifiers_must_be_located": true,
     "version_scoped_binding_only": true,
-    "no_semantic_inference_by_script": true
+    "no_semantic_inference_by_script": true,
+    "confidence_missing_gets_conservative_default": true,
+    "confidence_is_author_attested_not_proven": true,
+    "confidence_default_causes_honest_partial": true,
+    "assertion_relations_require_rationale": true,
+    "assertion_relations_require_located_evidence": true,
+    "assertion_relations_forbid_self_loop": true,
+    "assertion_relations_forbid_dangling_endpoints": true,
+    "dedup_similarity_is_hint_only": true,
+    "dedup_merge_requires_representative": true,
+    "dedup_decisions_require_rationale_and_located_member_evidence": true,
+    "dedup_no_silent_deletion": true
   }
 }

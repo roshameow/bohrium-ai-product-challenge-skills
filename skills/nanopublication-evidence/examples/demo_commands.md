@@ -4,7 +4,8 @@
 > (`synthetic: true`) for demonstrating commands and regression tests. It is
 > not a real scientific paper, not an official platform case, and the output
 > below is an illustrative **synthetic example**, not a benchmark score or
-> hidden-case answer.
+> hidden-case answer. Confidence, assertion relations and dedup decisions in
+> the example are synthetic author-attested data, not machine-proven facts.
 
 Set `SKILL_DIR=/skills/weekly-skill` (the installed directory; use the local
 package root instead when trying this copy). Commands can run from any working
@@ -32,9 +33,28 @@ python3 -B "$SKILL_DIR/scripts/case_prepare.py" --case /input/case.json --out /a
 
 Exit code `3` means ingestion problem (e.g. `no_text_layer`); do not invent
 text. Read `work/case_index.json` for the actual blocks and output contract,
-then author `work/assertions.json` (see `references/field_dictionary.md`).
+then author `work/assertions.json` (see `references/field_dictionary.md`,
+including `confidence`, `assertion_relations` and `dedup_decisions`).
 
-## 2. Validate and export
+## 2. Inspect deterministic dedup candidate hints (optional, hints only)
+
+```bash
+python3 -B "$SKILL_DIR/scripts/dedup_candidates.py" \
+  --draft work/assertions.json --out work/dedup_candidates.json
+```
+
+Illustrative output on the synthetic draft:
+
+```text
+dedup_candidates: clusters=2 pairs=9 auto_merge_applied=false requires_agent_review=true
+```
+
+Candidate clusters are lexical/structural hints only. They never auto-merge or
+delete assertions; negations and different-dose pairs can appear as candidates
+and must be reviewed by the Agent, then recorded in `dedup_decisions`
+(`kept` / `merged` / `rejected`) with rationale and located evidence.
+
+## 3. Validate and export
 
 ```bash
 python3 -B "$SKILL_DIR/scripts/review_export.py" \
@@ -47,15 +67,26 @@ Illustrative output on the 20 synthetic assertions (example only):
 
 ```text
 case_id=SYNTHETIC-NANO-001 status=partial assertions=20 evidence_located=19/22 unresolved=4 issues=3 fatal=0
+relations valid=6/6 confidence authored=20/20 dedup candidates=2 decisions=8 merged=1 unreviewed_pairs=0
 ```
 
 The `partial` status is intentional: the synthetic example includes one
 cross-version quote, one repeated/ambiguous quote and one wrong locator hint.
 They are exported with diagnostics and left unresolved instead of being
 silently accepted. Files written: `result.json`, `nanopub.json`,
-`assertions.csv`, `evidence.csv`.
+`assertions.csv`, `evidence.csv`, `relations.csv`, `dedup_decisions.csv`,
+`dedup_candidates.csv`.
 
-## 3. Local self-check
+Synthetic example contents: 20 assertions with authored confidence and basis
+(13 high, 4 moderate, 3 low), 6 valid controlled relations covering
+`supports`, `refutes`, `equivalent_or_duplicate`, `refines`,
+`different_scope_or_population` plus 4 preserved `inference_premise` edges,
+and 8 dedup decisions (`kept`=4, `merged`=1 true duplicate a05/a19,
+`rejected`=3 including negation/duplicate-role rejections) covering all 9
+candidate pairs. The merged member `a19` stays in the export with
+`dedup.merged_into = "a05"`; no assertion is deleted.
+
+## 4. Local self-check
 
 ```bash
 python3 -B "$SKILL_DIR/scripts/selfcheck.py" --workdir work/selfcheck
@@ -64,10 +95,10 @@ python3 -B "$SKILL_DIR/scripts/selfcheck.py" --workdir work/selfcheck
 Observed summary for this package version (synthetic/regression only):
 
 ```text
-selfcheck: 97 passed, 0 failed; workdir=...
+selfcheck: 159 passed, 0 failed; workdir=...
 ```
 
-## 4. Mini binding test set
+## 5. Mini binding test set
 
 `examples/mini_suite.json` contains 9 synthetic binding-only cases (unique,
 ambiguous, locator-disambiguated, wrong locator, cross-version, missing

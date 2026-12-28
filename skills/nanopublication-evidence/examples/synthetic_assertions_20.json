@@ -1,8 +1,8 @@
 {
   "case_id": "SYNTHETIC-NANO-001",
   "synthetic": true,
-  "synthetic_notice": "All 20 assertions below are authored against a synthetic toy fixture for regression testing. They are not official platform case answers and contain no real-paper claims.",
-  "summary": "Synthetic 20-assertion demonstration: supports direct reports, qualifiers, negation, table-row evidence, two explicitly labelled inferences, version-isolated and ambiguous binding failures, a locator mismatch, and one contradicted claim. Not a platform result.",
+  "synthetic_notice": "All 20 assertions below are authored against a synthetic toy fixture for regression testing. Confidence levels, assertion relations and dedup decisions are synthetic author-attested examples, not machine-proven facts and not official platform case answers.",
+  "summary": "Synthetic 20-assertion demonstration: direct reports with confidence levels/bases, qualifiers, negation, table-row evidence, two explicitly labelled inferences, version-isolated and ambiguous binding failures, a locator mismatch, one contradicted claim, six controlled assertion relations (supports/refutes/refines/equivalent_or_duplicate/different_scope_or_population), and dedup review records covering true-duplicate merge, negation/dose-style rejection and kept-separate cases. Not a platform result and not a real paper.",
   "assertions": [
     {
       "source_id": "syn-paper",
@@ -50,7 +50,17 @@
         "rationale": "The quoted clause states the 18% reduction in group A relative to untreated control at 2 h; qualifiers are quoted verbatim.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct v1 sentence states the 18% reduction for group A versus untreated control at 2 h; all three qualifiers are quoted from the same block.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -92,7 +102,17 @@
         "rationale": "The full sentence explicitly reports absence of measurable change in group B at 2 h; negation is retained.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct sentence explicitly reports no measurable change in group B at 2 h; negation and sample/timepoint are quoted verbatim.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -128,7 +148,17 @@
         "rationale": "Direct comparison sentence with direction group A < group B at 2 h.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct comparison sentence states group A was lower than group B at 2 h; comparison direction is retained.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -170,7 +200,17 @@
         "rationale": "Table row 1 explicitly records 18% reduction for group A at 2 h; row scope is preserved.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Table 1 row 1 explicitly reports an 18% reduction for group A at 2 h; table-row scope and timepoint are quoted from the same row.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -212,7 +252,17 @@
         "rationale": "Table row 2 explicitly reports 0% change for group B and 0% for control at 2 h.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Table 1 row 2 explicitly reports 0% change for group B and 0% for control at 2 h; row scope and timepoint are quoted.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -254,7 +304,17 @@
         "rationale": "Methods sentence directly states temperature and buffer condition.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Methods sentence states 37 °C in buffer Z verbatim; both temperature and condition qualifiers are located.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -290,7 +350,17 @@
         "rationale": "The sentence states a necessity condition ('only when') for detection; condition is preserved.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "The direct necessity condition ('only when reagent R was present') is quoted in full.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -326,7 +396,17 @@
         "rationale": "Direct limitation statement; negation and threshold 10 µM retained.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "moderate",
+        "rationale": "Direct limitation sentence names the >10 µM untested threshold; moderate because it bounds only the stated range.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -370,7 +450,17 @@
       },
       "uncertainty": [
         "The underlying mechanism was not tested in the synthetic source."
-      ]
+      ],
+      "confidence": {
+        "level": "moderate",
+        "rationale": "Hedged author suggestion ('suggest'/'may') with an untested mechanism; moderate confidence reflects hypothesis status, not established mechanism.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -399,7 +489,17 @@
         "rationale": "The quoted clause explicitly denies mechanistic testing; kept separate from the hedged hypothesis in a09.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct clause denies mechanistic testing; no extra qualifier is stated, so the qualifier list is explicitly empty.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "not_bounded_or_not_assessed"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -442,7 +542,17 @@
       },
       "uncertainty": [
         "Cross-location agreement is inferred from two assertions, not stated as a single sentence in the source."
-      ]
+      ],
+      "confidence": {
+        "level": "moderate",
+        "rationale": "Inference combines two supported same-version locations (text e11a and table e11b); moderate because co-location is derived, not stated in one sentence.",
+        "basis": {
+          "directness": "inference",
+          "evidence_strength": "derived_from_supported_premises",
+          "consistency": "multiple_consistent",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -480,7 +590,17 @@
       },
       "uncertainty": [
         "Version conflict: v1 reports 18%, v2 reports 21%."
-      ]
+      ],
+      "confidence": {
+        "level": "low",
+        "rationale": "v2 reports 21% while the quoted 18% span exists only in v1; quote is unlocated in the requested version, so confidence is conservatively low.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "not_located_or_not_assessed",
+          "consistency": "not_assessable",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -510,7 +630,17 @@
       },
       "uncertainty": [
         "Ambiguous repeated sentence; needs block-level disambiguation."
-      ]
+      ],
+      "confidence": {
+        "level": "low",
+        "rationale": "The sentence occurs in two blocks (p6¶1, p7¶1) and has no unique location; confidence stays low pending disambiguation.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "not_located_or_not_assessed",
+          "consistency": "not_assessable",
+          "scope": "not_bounded_or_not_assessed"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -541,7 +671,17 @@
       },
       "uncertainty": [
         "Locator hint mismatch between p4¶2 and actual p8¶1."
-      ]
+      ],
+      "confidence": {
+        "level": "low",
+        "rationale": "Locator hint p4¶2 is wrong (actual p8¶1); binding is not located, so confidence stays low pending correction.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "not_located_or_not_assessed",
+          "consistency": "not_assessable",
+          "scope": "not_bounded_or_not_assessed"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -572,7 +712,17 @@
       },
       "uncertainty": [
         "DOI and URL are null because the synthetic input does not report them."
-      ]
+      ],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct sentence reports no change in the synthetic control; no qualifier is stated, so the qualifier list stays empty.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "not_bounded_or_not_assessed"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -608,7 +758,17 @@
         "rationale": "The parenthetical sample size is quoted verbatim in the same block that gives the 2 h timepoint; no unit beyond n is invented.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Parenthetical n = 12 is quoted verbatim with the 2 h timepoint in the same block.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -644,7 +804,17 @@
         "rationale": "Direct sentence at the correct locator p8¶1; scope 'all treated samples' is preserved verbatim.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Direct sentence at the corrected locator p8¶1; scope 'all treated samples' is quoted verbatim.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -694,7 +864,17 @@
       },
       "uncertainty": [
         "The source does not state that the signal was actually detected in every treated sample; only the condition is combined with reagent presence."
-      ]
+      ],
+      "confidence": {
+        "level": "moderate",
+        "rationale": "Inference combines condition a07 with reagent-presence a17; two located quotes support the derived scope, moderate because signal detection itself is not stated.",
+        "basis": {
+          "directness": "inference",
+          "evidence_strength": "derived_from_supported_premises",
+          "consistency": "multiple_consistent",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -708,6 +888,12 @@
       "claim_type": "measurement",
       "epistemic_type": "direct_report",
       "qualifiers": [
+        {
+          "kind": "scope",
+          "text": "Table 1",
+          "quote": "Table 1",
+          "locator": "p3.table1.row2"
+        },
         {
           "kind": "timepoint",
           "text": "at 2 h",
@@ -730,7 +916,17 @@
         "rationale": "Table row 2 states both values; table-row scope is retained in the locator.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "Table row 2 states group B 0% change versus control 0% at 2 h; scope and timepoint are quoted from the same row.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "single_quote",
+          "scope": "explicitly_bounded"
+        }
+      }
     },
     {
       "source_id": "syn-paper",
@@ -766,7 +962,17 @@
         "rationale": "The source explicitly reports no measurable change in group B at 2 h, contradicting a reduction claim; recorded as rejected, not as support.",
         "needs_human_review": false
       },
-      "uncertainty": []
+      "uncertainty": [],
+      "confidence": {
+        "level": "high",
+        "rationale": "The source explicitly reports no measurable change in group B at 2 h, directly contradicting the reduction claim; confidence is high in the contradicted verdict, not in the claim.",
+        "basis": {
+          "directness": "direct_report",
+          "evidence_strength": "explicit_single_quote",
+          "consistency": "conflicting_evidence",
+          "scope": "explicitly_bounded"
+        }
+      }
     }
   ],
   "unresolved": [
@@ -801,5 +1007,182 @@
       "needed": "Keep null; do not invent identifiers."
     }
   ],
-  "contract_values": {}
+  "contract_values": {},
+  "assertion_relations": [
+    {
+      "relation_id": "r01",
+      "type": "supports",
+      "from": "a01",
+      "to": "a11",
+      "rationale": "a01 is the textual 18% reduction report in group A and provides one ground/premise for the co-location inference a11.",
+      "evidence_ids": [
+        "e01",
+        "e11a"
+      ]
+    },
+    {
+      "relation_id": "r02",
+      "type": "supports",
+      "from": "a04",
+      "to": "a11",
+      "rationale": "Table 1 row 1 gives the second location supporting the co-location inference a11.",
+      "evidence_ids": [
+        "e04",
+        "e11b"
+      ]
+    },
+    {
+      "relation_id": "r03",
+      "type": "refutes",
+      "from": "a02",
+      "to": "a20",
+      "rationale": "a02's located quote reports no measurable change in group B at 2 h, contradicting a20's reduction claim.",
+      "evidence_ids": [
+        "e02",
+        "e20"
+      ]
+    },
+    {
+      "relation_id": "r04",
+      "type": "different_scope_or_population",
+      "from": "a02",
+      "to": "a15",
+      "rationale": "a02 concerns sample group B at 2 h while a15 concerns the synthetic control without a stated timepoint; different population/scope, not duplicates.",
+      "evidence_ids": [
+        "e02",
+        "e15"
+      ]
+    },
+    {
+      "relation_id": "r05",
+      "type": "refines",
+      "from": "a05",
+      "to": "a02",
+      "rationale": "a05 is the narrower Table 1 row report (0% change versus 0% control) consistent with and refining the general negative finding a02 in group B at 2 h.",
+      "evidence_ids": [
+        "e05",
+        "e02"
+      ]
+    },
+    {
+      "relation_id": "r06",
+      "type": "equivalent_or_duplicate",
+      "from": "a19",
+      "to": "a05",
+      "rationale": "a19 and a05 report the same Table 1 row 2 proposition (group B 0% change versus 0% control at 2 h) with matching polarity and qualifiers.",
+      "evidence_ids": [
+        "e19",
+        "e05"
+      ]
+    }
+  ],
+  "dedup_decisions": [
+    {
+      "group_id": "g01",
+      "decision": "kept",
+      "member_assertion_ids": [
+        "a01",
+        "a11",
+        "a12"
+      ],
+      "rationale": "Candidate cluster mixes a direct report (a01), a cross-location inference (a11) and a cross-version quote failure (a12); they are distinct assertion roles, not duplicates.",
+      "evidence_ids": [
+        "e01",
+        "e11a",
+        "e11b"
+      ]
+    },
+    {
+      "group_id": "g02",
+      "decision": "rejected",
+      "member_assertion_ids": [
+        "a02",
+        "a20"
+      ],
+      "rationale": "Merge proposal rejected: a02 is a supported negative finding while a20 is a contradicted affirmative claim; polarity differs, so they are not duplicates.",
+      "evidence_ids": [
+        "e02",
+        "e20"
+      ]
+    },
+    {
+      "group_id": "g03",
+      "decision": "kept",
+      "member_assertion_ids": [
+        "a12",
+        "a20"
+      ],
+      "rationale": "a12 concerns group A and is unresolved on a v1/v2 version conflict; a20 concerns group B and is a contradicted claim. Different scope and status; kept separate.",
+      "evidence_ids": [
+        "e20"
+      ]
+    },
+    {
+      "group_id": "g04",
+      "decision": "kept",
+      "member_assertion_ids": [
+        "a07",
+        "a18"
+      ],
+      "rationale": "a18 is an inference that uses a07 (and a17) as premises; sharing a quote does not make the condition and the derived scope claim duplicates.",
+      "evidence_ids": [
+        "e07",
+        "e18a",
+        "e18b"
+      ]
+    },
+    {
+      "group_id": "g05",
+      "decision": "rejected",
+      "member_assertion_ids": [
+        "a14",
+        "a17"
+      ],
+      "rationale": "Merge proposal rejected: a14 and a17 carry the same sentence but a14's locator hint is wrong and unresolved; merging while a14 is unlocated would hide the binding failure.",
+      "evidence_ids": [
+        "e17"
+      ]
+    },
+    {
+      "group_id": "g06",
+      "decision": "kept",
+      "member_assertion_ids": [
+        "a14",
+        "a18"
+      ],
+      "rationale": "a14 shares a quote with a18's supporting evidence, but a14 is a direct report with a binding error and a18 is a derived inference; kept separate.",
+      "evidence_ids": [
+        "e18a",
+        "e18b"
+      ]
+    },
+    {
+      "group_id": "g07",
+      "decision": "rejected",
+      "member_assertion_ids": [
+        "a17",
+        "a18"
+      ],
+      "rationale": "Merge proposal rejected: a17 is a direct presence report and a18 is an inference from a07+a17; an inference is not a duplicate of its premise.",
+      "evidence_ids": [
+        "e17",
+        "e18a",
+        "e18b"
+      ]
+    },
+    {
+      "group_id": "g08",
+      "decision": "merged",
+      "representative_assertion_id": "a05",
+      "member_assertion_ids": [
+        "a05",
+        "a19"
+      ],
+      "rationale": "True duplicate paraphrase: both assertions report Table 1 row 2 (group B 0% change versus 0% control at 2 h) with the same polarity and located qualifiers; a05 is retained as representative and a19 is marked merged_into=a05 without deletion.",
+      "evidence_ids": [
+        "e05",
+        "e19"
+      ]
+    }
+  ]
 }
