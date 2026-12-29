@@ -36,8 +36,8 @@ CI_RE = re.compile(
     r"(?:CI|置信区间)[^\d\-+\u2212]{0,6}([-+\u2212]?\d+(?:\.\d+)?)\s*[–\-—~至]\s*([-+\u2212]?\d+(?:\.\d+)?)[^\n]{0,30}?[)）]"
 )
 UNIT_PAIR_RE = re.compile(
-    r"([-+\u2212]?\d+(?:\.\d+)?)\s*([A-Za-zµμ%/·^]{1,10})\s*[（(](?:≈|约|等于|即)?\s*"
-    r"([-+\u2212]?\d+(?:\.\d+)?)\s*([A-Za-zµμ%/·^]{1,10})\s*[)）]"
+    r"([-+]?\d+(?:\.\d+)?)\s*([A-Za-zµ%/·^]{1,10})\s*[（(](?:≈|约|等于|即)?\s*"
+    r"([-+]?\d+(?:\.\d+)?)\s*([A-Za-zµ%/·^]{1,10})\s*[)）]"
 )
 CAPTION_RE = re.compile(r"(?:^|\n)\s*(?:表|图|Table|Figure|Fig\.)\s*(\d+)")
 REF_RE = re.compile(r"(?:见表|见图|表|图|Table|Figure|Fig\.)\s*(\d+)")
@@ -113,24 +113,20 @@ def check_unit_pairs(text: str, policy: dict) -> list[dict]:
     for m in UNIT_PAIR_RE.finditer(text or ""):
         v1, u1 = float(m.group(1).replace("\u2212", "-")), m.group(2)
         v2, u2 = float(m.group(3).replace("\u2212", "-")), m.group(4)
-        # Intersect the two unit families. A symbol can occur in multiple
-        # tables; the first family containing the first unit alone is not enough.
-        u1,u2=u1.replace('μ','µ'),u2.replace('μ','µ')
-        paths=[(family,table[u1],table[u2]) for family,table in policy['unit_factors'].items()
-               if u1 in table and u2 in table and u1!='note_zh' and u2!='note_zh']
-        if len(paths)!=1:
+        f1, k1 = unit_family(u1, policy)
+        f2, k2 = unit_family(u2, policy)
+        if not f1 or f1 != f2 or not k1 or not k2:
             continue
-        f1,k1,k2=paths[0]
-        recomputed=v1*k2/k1
-        if v2==0 and recomputed==0:
+        recomputed = v1 * k2 / k1
+        if v2 == 0:
             continue
-        rel=abs(recomputed-v2)/abs(v2 if v2 else recomputed)
+        rel = abs(recomputed - v2) / abs(v2)
         if rel > tol:
             findings.append({"check": "N03", "finding_type": "unit_inconsistency", "quote": m.group(0),
                              "observed": v2, "recomputed": round(recomputed, 6), "family": f1,
                              "basis": {"field": "unit_pair", "value": f"{v1} {u1} -> {u2}",
                                        "limit": f"unit_pair_rel_tolerance={tol}"},
-                             "reason_zh": (f"{u1}->{u2} 换算得 {recomputed:.4g}，印出为零，核实舍入精度和单位。" if not v2 else f"{u1}->{u2} 换算得 {recomputed:.4g}，与印出的 {v2} 相对偏差 {rel:.4f}")})
+                             "reason_zh": f"{u1}->{u2} 换算得 {recomputed:.4g}，与印出的 {v2} 相对偏差 {rel:.4f}"})
     return findings
 
 

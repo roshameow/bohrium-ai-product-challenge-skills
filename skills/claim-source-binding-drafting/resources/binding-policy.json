@@ -498,11 +498,7 @@
       "m": 1.0,
       "cm": 100.0,
       "mm": 1000.0,
-      "note_zh": "长度 m ↔ cm ↔ mm",
-      "km": 0.001,
-      "um": 1000000.0,
-      "µm": 1000000.0,
-      "nm": 1000000000.0
+      "note_zh": "长度 m ↔ cm ↔ mm"
     },
     "mass_g": {
       "g": 1.0,
@@ -532,42 +528,6 @@
       "%": 100.0,
       "proportion": 1.0,
       "note_zh": "百分比 ↔ 比例"
-    },
-    "pressure": {
-      "Pa": 1.0,
-      "hPa": 0.01,
-      "kPa": 0.001,
-      "MPa": 1e-06,
-      "bar": 1e-05,
-      "atm": 9.869e-06,
-      "note_zh": "气压 Pa ↔ hPa ↔ kPa ↔ MPa ↔ bar ↔ atm"
-    },
-    "velocity": {
-      "m/s": 1.0,
-      "km/h": 3.6,
-      "cm/s": 100.0,
-      "note_zh": "速度 m/s ↔ km/h ↔ cm/s"
-    },
-    "astronomy_distance": {
-      "AU": 1.0,
-      "au": 1.0,
-      "pc": 4.8481e-06,
-      "ly": 1.5813e-05,
-      "note_zh": "天文距离 AU ↔ pc ↔ ly"
-    },
-    "energy": {
-      "J": 1.0,
-      "kJ": 0.001,
-      "MJ": 1e-06,
-      "kWh": 2.7778e-07,
-      "note_zh": "能量 J ↔ kJ ↔ MJ ↔ kWh"
-    },
-    "power": {
-      "W": 1.0,
-      "kW": 0.001,
-      "MW": 1e-06,
-      "GW": 1e-09,
-      "note_zh": "功率 W ↔ kW ↔ MW ↔ GW"
     }
   },
   "cues": {
@@ -711,121 +671,6 @@
       "not observed",
       "no significant",
       "did not detect"
-    ],
-    "direction_up_cues": [
-      "升高",
-      "提高",
-      "增加",
-      "上升",
-      "增大",
-      "增强",
-      "高于",
-      "正相关",
-      "increase",
-      "increased",
-      "rise",
-      "rises",
-      "higher",
-      "elevated",
-      "enhanced",
-      "positive"
-    ],
-    "direction_down_cues": [
-      "降低",
-      "减少",
-      "下降",
-      "减小",
-      "减弱",
-      "低于",
-      "负相关",
-      "decrease",
-      "decreased",
-      "decline",
-      "declined",
-      "lower",
-      "reduced",
-      "negative"
-    ],
-    "negation_cues": [
-      "未观察到",
-      "无显著",
-      "未检测到",
-      "没有显著",
-      "未出现",
-      "not observed",
-      "no significant",
-      "did not detect",
-      "未见",
-      "未发现",
-      "不显著",
-      "无显著差异",
-      "无明显",
-      "not detected",
-      "no difference",
-      "did not differ"
-    ],
-    "negative_presence_cues": [
-      "显著",
-      "检测到",
-      "观察到",
-      "发现",
-      "存在",
-      "提高",
-      "降低",
-      "增加",
-      "减少",
-      "升高",
-      "下降",
-      "上升",
-      "detected",
-      "observed",
-      "found",
-      "significant",
-      "increase",
-      "decrease"
-    ],
-    "attribution_cues": [
-      "已有研究",
-      "既往研究",
-      "据报道",
-      "文献",
-      "综述",
-      "前人",
-      "已有报道",
-      "previous studies",
-      "reported",
-      "earlier work",
-      "prior work",
-      "in the literature",
-      "according to"
-    ],
-    "own_study_cues": [
-      "本研究",
-      "本工作",
-      "本文",
-      "我们",
-      "our study",
-      "we report",
-      "we found",
-      "we show",
-      "here we",
-      "this study"
-    ],
-    "report_verb_cues": [
-      "报告",
-      "发现",
-      "表明",
-      "显示",
-      "证实",
-      "展示",
-      "测得",
-      "观测到",
-      "report",
-      "reported",
-      "find",
-      "found",
-      "show",
-      "demonstrate"
     ]
   },
   "number_exemptions": {
