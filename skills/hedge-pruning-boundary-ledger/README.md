@@ -173,18 +173,3 @@ python3 /skills/weekly-skill/scripts/replay_edits.py --original original.txt --p
 ### 依据对照与编辑复核
 
 `scripts/span_ledger.py` 调用同目录 `contrast.py`（标准库）。叠词或自谦前缀删改后，若只剩一个措辞与研究记录整行对应，给出 `rewrite` 建议和原始位置；若原句已逐字出现，先 `keep`。整句纯客套可建议 `delete`。不能唯一决定的候选进入 `review_queue`，在 Markdown 中列出原文及待判断问题；逐项查清限制、假设、外推范围与授权，再写出实际修改。重复片段要回原稿定位，不要批量替换。只把核准的编辑项放入 `plan.json` 的 `changes`，另列 `locked`。`revision_check.py` 的 `requires_editor_review` 是源账本待核定位，`clean` 只代表未发现机械冲突，不代表已完成人工判读。如果不同来源实质矛盾、措辞跨行或属于译文，不依赖字面相同作科学判断。
-
-
-### 从终稿生成可回查的改动说明
-
-在包根运行下例（Python 3.10+，工作目录为空），从原稿重新读取 `from`，不由编辑者回忆。`decisions.json` 中 `supports` 的键是本案例记录的定位；每个 `edits` 项用 `locator` 指原稿句、`ref` 指依据，`to` 从终稿复制、删除时留空，另写 `reason`、`function` 和 `grade`。作者负责判断修改，工具不发明依据、状态或论文内容。
-
-```bash
-ex=examples/example-case/EX21
-w=$(mktemp -d)
-python3 -c 'import json,sys;sys.stdout.write(json.load(open(sys.argv[1]))["result"]["text"])' "$ex/illustrative/revised-skill.zh.json" > "$w/text.txt"
-python3 -B scripts/delivery.py --case "$ex/input.json" --text "$w/text.txt" --notes "$ex/illustrative/decisions.json" --out "$w/result.json"
-python3 -B scripts/revision_check.py --ledger "$ex/expected/span-ledger.json" --revision "$w/result.json"
-```
-
-来源缺失、重复定位、摘句错位或目标文件已存在时不写新稿。若资料不规则或为局部摘句，可手工组装并用 `revision_check.py` 比对；未解析到不等于作者从未报告。必要时如实标记 `partial`。锁定范围还要与原件逐字核查。

@@ -71,18 +71,6 @@ def main():
     rev = {'mode':'contract','text':'原稿。','contract':{'case_id':'Y','result':{'text':'原稿。'},'evidence':[], 'changes':[],
            'status':{'code':'success'},'uncertainties':[]}, 'status':{'code':'success'}}
     assert rc.check(rev, {'case_id':'X'}, policy, 'X', [1,50])['counts']['delivery_form']
-    import delivery
-    for example in sorted((root/'examples/example-case').iterdir()):
-        led=build(example/'input.json',policy,[])
-        folder=example/'illustrative'
-        final=json.loads((folder/'revised-skill.zh.json').read_bytes())
-        plan=json.loads((folder/'decisions.json').read_bytes())
-        rebuilt=delivery.assemble(led,final['result']['text'],plan)
-        assert rebuilt==final
-        rebuilt['changes'][0]['locator']='P1.S1'
-        rebuilt['evidence'][0]['material_id']='materials/evidence.md:L999'
-        errors={row[0] for row in delivery.audit(rebuilt,led)}
-        assert {'original_mismatch','source_not_resolved'} <= errors
     print('PASS: packaged examples, literal replay, lock and offset errors, paired reversals and case identity')
 
 

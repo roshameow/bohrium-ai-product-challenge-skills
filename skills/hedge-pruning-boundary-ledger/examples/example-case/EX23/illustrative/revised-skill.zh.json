@@ -1,68 +1,32 @@
 {
   "case_id": "EX23",
   "result": {
-    "text": "本研究评估一项两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期；纳入条件为住院时间不少于 48 小时，急诊直接入院患者除外，其数据不纳入主要分析，结论不能外推至基层门诊。\n\n主要终点评分从基线 7.4（95% CI 6.9–7.9）下降到 6.1（95% CI 5.6–6.6）。站点 A 终点为 6.3%，站点 B 为 5.5%，略低于站点 A，两站点差异 0.8 个百分点；与同期常规照护组（n = 120）相比，干预组改善幅度更大。\n\n8 周内再入院率未观察到下降（p = 0.44，n = 240）；本研究中未检出严重不良事件增加（2/240）。与主要终点评分相对基线的变化相比，再入院率反映的是住院期内的另一项结局。两项指标呈现的不同结果使改善的范围更加明确。\n\n研究对象限于两个站点中符合纳入条件的三级医院住院患者。这一比较不覆盖由急诊直接入院的患者，也不足以说明其他机构或基层门诊能获得同样的结果。\n\n解释站点间差异时，还需区分观测结果和可能的原因。站点 B 的终点低于站点 A，这是两个站点的直接比较。由于采用分阶段实施方式，两站点合并估计中无法分离实施强度差异的影响。研究未报告按实施强度分层的数据，因而不能将观测到的站点差异归因于实施强度。\n\n随访时间限制了对效果持续性的判断。现阶段的观察只覆盖 8 周，无法评估一年期效果。已有研究曾报告分阶段质量改进的类似趋势（文献 [3]）。本研究处于先导验证层级，多中心随机对照尚未实施。为验证观察到的变化，建议下一阶段开展多中心随机对照，并在 12 个月内完成随访。该随访计划与本次实际观察时窗不同。"
+    "text": "本研究评估一项两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期；纳入条件为住院时间不少于 48 小时，急诊直接入院患者除外，其数据不纳入主要分析，结论不能外推至基层门诊。\n\n主要终点评分从基线 7.4（95% CI 6.9–7.9）下降到 6.1（95% CI 5.6–6.6）。站点 A 终点为 6.3%，站点 B 为 5.5%，略低于站点 A，两站点差异 0.8 个百分点；与同期常规照护组（n = 120）相比，干预组改善幅度更大。\n\n8 周内再入院率未观察到下降（p = 0.44，n = 240）；本研究中未检出严重不良事件增加（2/240）。干预效果处于分阶段实施之下，主要终点的改善趋势不能排除偶然波动；分阶段实施会使站点间实施强度差异无法分离。\n\n结论限于三级医院住院患者与本研究的先导验证层级；本研究为两站点、分阶段实施，不能外推至其他机构层级。其余未纳入分析的变量是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。\n\n急诊直接入院患者的数据不纳入主要分析，上述两站点比较因此只覆盖非急诊入院的住院患者。分阶段实施使站点 A 与站点 B 的实施强度不同，该差异影响两站点合并估计的解释。先导研究的一般性局限已由他人评述（文献 [4]）。\n\n8 周随访窗口无法评估一年期效果，受影响的结论限于 8 周内；分阶段实施使站点间实施强度差异无法分离，受影响的结论限于两站点合并估计。站点间差异是否来自实施强度，材料尚未核实，未报告实施强度分层数据。已有研究曾报告分阶段质量改进的类似趋势（文献 [3]）。本研究处于先导验证层级；建议开展多中心随机对照，并在 12 个月内完成随访。"
   },
   "evidence": [
     {
       "material_id": "materials/evidence.md:L7",
-      "supports": "两站点、非随机、分阶段实施，覆盖 8 周住院期。"
+      "supports": "设计边界为两站点、非随机、分阶段、先导验证层级；「水平有限、难免有误」不在任何材料条目中，可删。"
     },
     {
-      "material_id": "materials/evidence.md:L8",
-      "supports": "外推边界为三级医院住院患者，不能推广到基层门诊。"
-    },
-    {
-      "material_id": "materials/evidence.md:L9",
-      "supports": "不纳入急诊直接入院患者。"
-    },
-    {
-      "material_id": "materials/evidence.md:L10",
-      "supports": "纳入条件包含住院不少于 48 小时。"
-    },
-    {
-      "material_id": "materials/evidence.md:L11",
-      "supports": "多中心随机对照仍是拟议工作。"
+      "material_id": "materials/evidence.md:L13",
+      "supports": "材料只声明数值与方向；「填补了空白、具有重大意义」无材料支持。"
     },
     {
       "material_id": "materials/evidence.md:L15",
-      "supports": "保留主要终点的估计和置信区间。"
+      "supports": "覆盖范围仅限三级医院住院患者，不能外推；「可推广至所有三级医院」超出材料支持的范围。"
     },
     {
-      "material_id": "materials/evidence.md:L16",
-      "supports": "站点 A、B 的终点及差值。"
+      "material_id": "materials/evidence.md:L24",
+      "supports": "材料声明的限制是随访窗口与分阶段实施；「可能存在一些不足」不指向任何条目。"
     },
     {
-      "material_id": "materials/evidence.md:L17",
-      "supports": "比较基线是同期常规照护组。"
-    },
-    {
-      "material_id": "materials/evidence.md:L21",
-      "supports": "再入院率未观察到下降。"
-    },
-    {
-      "material_id": "materials/evidence.md:L22",
-      "supports": "严重不良事件未检出增加。"
-    },
-    {
-      "material_id": "materials/evidence.md:L26",
-      "supports": "观察时窗不足以判断一年期效果。"
+      "material_id": "materials/evidence.md:L38",
+      "supports": "待核实问题须保持开放口径：站点间差异是否来自实施强度，材料尚未核实。"
     },
     {
       "material_id": "materials/evidence.md:L27",
-      "supports": "分阶段实施限制的是对合并估计的解释。"
-    },
-    {
-      "material_id": "materials/evidence.md:L31",
-      "supports": "文献 [3] 是趋势的外部归属。"
-    },
-    {
-      "material_id": "materials/evidence.md:L36",
-      "supports": "建议多中心随机对照和随访。"
-    },
-    {
-      "material_id": "materials/evidence.md:L40",
-      "supports": "没有强度分层数据，原因仍未核实。"
+      "supports": "分阶段实施要求把术语拆开：分阶段实施与实施强度差异是两个不同的约束。"
     }
   ],
   "changes": [
@@ -73,8 +37,9 @@
       "to": "",
       "function": "unlicensed_self_doubt",
       "grade": "redundant",
-      "basis": "materials/evidence.md:L7 — 自我评价与研究设计无关。",
-      "guard": []
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
     },
     {
       "locator": "P2.S3",
@@ -83,43 +48,47 @@
       "to": "",
       "function": "empty_importance",
       "grade": "redundant",
-      "basis": "materials/evidence.md:L15 — 直接报告主要终点，不增加首创性主张。",
-      "guard": []
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
     },
     {
       "locator": "P3.S2",
       "op": "rewrite",
       "from": "不过干预效果或许可能在一定程度上受到分阶段实施的影响，主要终点的改善趋势仍不能排除偶然波动，且该改善趋势的可信度仍然有限",
-      "to": "解释站点间差异时，还需区分观测结果和可能的原因。站点 B 的终点低于站点 A，这是两个站点的直接比较。由于采用分阶段实施方式，两站点合并估计中无法分离实施强度差异的影响。研究未报告按实施强度分层的数据，因而不能将观测到的站点差异归因于实施强度",
+      "to": "干预效果处于分阶段实施之下，主要终点的改善趋势不能排除偶然波动；分阶段实施会使站点间实施强度差异无法分离。",
       "function": "hedge_stack",
       "grade": "mixed",
-      "basis": "materials/evidence.md:L27 — 把笼统的可信度疑虑改成只针对合并估计的具体限制，保留归因未定。",
+      "basis": "材料 materials/evidence.md:L7：（必要限定）本研究为两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期。",
       "guard": [
         "boundary",
         "negation"
-      ]
+      ],
+      "basis_status": "provided"
     },
     {
       "locator": "P4.S1",
-      "op": "rewrite",
+      "op": "delete",
       "from": "本研究结论可推广至所有三级医院",
-      "to": "研究对象限于两个站点中符合纳入条件的三级医院住院患者。这一比较不覆盖由急诊直接入院的患者，也不足以说明其他机构或基层门诊能获得同样的结果",
+      "to": "",
       "function": "overbroad_disclaim",
-      "grade": "mixed",
-      "basis": "materials/evidence.md:L8 — 将普遍适用收回到实际研究对象。",
-      "guard": []
+      "grade": "redundant",
+      "basis": "材料 materials/evidence.md:L7：（必要限定）本研究为两站点、非随机、分阶段实施的三级医院住院患者质量改进干预，覆盖 8 周住院期。",
+      "guard": [],
+      "basis_status": "provided"
     },
     {
       "locator": "P4.S2",
       "op": "rewrite",
       "from": "是否还有其他未被纳入的变量参与该效应，材料尚未报告，因此现有结论的可信度有限",
-      "to": "研究未报告按实施强度分层的数据，因而不能将观测到的站点差异归因于实施强度",
+      "to": "其余未纳入分析的变量是否参与该效应，材料尚未报告，属待核实问题，不作为削弱本研究发现依据。",
       "function": "unreported_distractor",
       "grade": "mixed",
-      "basis": "materials/evidence.md:L40 — 去掉无明确对象的猜测，改为记录中仍待核实的具体问题；与后文合并说明。",
+      "basis": "材料 materials/evidence.md:L40：（待核实）站点间差异是否来自实施强度，材料尚未核实，未报告实施强度分层数据。",
       "guard": [
         "open_question"
-      ]
+      ],
+      "basis_status": "provided"
     },
     {
       "locator": "P4.S3",
@@ -128,8 +97,9 @@
       "to": "",
       "function": "generic_caveat",
       "grade": "redundant",
-      "basis": "materials/evidence.md:L26 — 保留随访窗口的具体后果而去掉泛化不足。",
-      "guard": []
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
     },
     {
       "locator": "P6.S1",
@@ -138,8 +108,9 @@
       "to": "",
       "function": "unlicensed_self_doubt",
       "grade": "redundant",
-      "basis": "materials/evidence.md:L36 — 保留研究建议，去掉客套结尾。",
-      "guard": []
+      "basis": "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。",
+      "guard": [],
+      "basis_status": "provided"
     }
   ],
   "status": {

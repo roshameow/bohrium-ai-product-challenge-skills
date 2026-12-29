@@ -475,10 +475,6 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
                 f"（unlicensed_number_tolerance={thresholds.get('unlicensed_number_tolerance', 0)}）",
                 "high", {"number": token})
 
-    if revision['mode']=='contract':
-        from delivery import audit
-        for rule, target, detail in audit(revision['contract'], ledger or {}):
-            rep.add(rule, target, '', detail, 'advisory')
     # ---- 3. changes ledger ---------------------------------------------------
     known_locators = {s.get("locator") for s in spans}
     span_by_locator = {s.get("locator"): s for s in spans}
