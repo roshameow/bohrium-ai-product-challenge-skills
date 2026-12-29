@@ -11,12 +11,6 @@ Turn a research-quality review into a reproducible evidence audit. A valid audit
 
 The original supplied files are authoritative. Case labels, filenames, metadata services, web snippets, and this Skill are navigation aids, not substitutes for the source text.
 
-## Start with the decisive evidence
-
-Use the requested schema and language. Give the reviewer the issue list first, not a narrative about the audit. For each item show **location → literal claim → source and short passage → verdict on the specific mismatch → impact/severity → smallest defensible replacement**. If the material supports the main statement but not a modifier, preserve the supported part. Explain why each major issue changes the interpretation. Do not force a finding in every category.
-
-Example: “Cooling reached 15% at every site [R1].” If R1 instead says “Cooling reached 5% at one site”, flag the magnitude as contradicted only when the metric, comparator and time match. “Every site” is unsupported, not necessarily false. Revise to “At the reported site, cooling reached 5% [R1].” If only the bibliography is available, neither number is verified: name the missing passage. If a correction changes 5% to 7%, cite both versions and the affected item; do not silently swap one for the other. Preserve separate scope and magnitude decisions, but do not multiply severity for the same underlying problem.
-
 ## Required deliverables
 
 For every case, create `/app/output/result.json` and, unless the case contract forbids extra files:
@@ -113,10 +107,6 @@ For each source record:
 ```
 
 Do not label a work retracted or corrected from a search snippet. Confirm through the publisher notice, Crossmark/Crossref update metadata, PubMed/NLM record when applicable, or another authoritative record and save the exact evidence.
-
-### Optional local replay (native text)
-
-For repeatable source checks keep the native UTF-8 snapshots under one selected directory. Supply the exact raw byte hash plus a relative `local_path` per snapshot. For extracted documents, keep the original file identity and locator separately: snapshot equality is not original-file verification. Use `L12` or `L12-L14`, or `p3:L8-L9` on a form-feed separated snapshot, counting from 1. Keep the manuscript locator identical between its ledger record and finding. Preserve human-readable section/table context in the locator map. Use JSON arrays for both registers. No network access is needed.
 
 ## Phase 2 — Build an atomic claim ledger
 
@@ -358,8 +348,6 @@ Do not use an aggregate score unless the case explicitly defines one. Never inve
 
 ```bash
 python3 /skills/weekly-skill/check_result.py /app/output/result.json
-# Only if the native-text replay profile above applies:
-python3 -B /skills/weekly-skill/replay_sources.py /app/output/result.json --root /app/work/snapshots > /app/work/replay.json
 ```
 
 If the installed path differs, run the copy next to this `SKILL.md`. If the case supplies a materially different schema, validate against that schema instead and do **not** distort required fields merely to satisfy the bundled default checker.
@@ -370,8 +358,6 @@ If the installed path differs, run the copy next to this `SKILL.md`. If the case
    - `unable_to_determine` — inputs are insufficient for a defensible audit;
    - `failed` — execution failed before a useful review was produced.
 6. Never set `success` merely because files were written.
-
-Read `issues` before signing off. A failed match is a request to revisit the exact original, not evidence that the author fabricated a claim. Do not guess a replacement locator or alter the source to get a pass. Route scans, ambiguous passages, nontextual evidence and unsupported formats to manual review. If still unresolved, state what could not be checked and narrow the verdict. A successful replay only locates supplied passages; now check meaning, authority and currency separately.
 
 ## Failure and recovery matrix
 

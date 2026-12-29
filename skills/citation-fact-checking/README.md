@@ -97,16 +97,3 @@ When revising controlled labels or required fields, update all of:
 3. `check_result.py`;
 4. the synthetic example;
 5. the version/change note in `SOLUTION.md` outside this package.
-
-
-### Offline passage replay
-
-`check_result.py` checks structure and required artifact paths. `replay_sources.py` is a separate local provenance check for findings and ledger quotations, not a scientific reviewer. Run `python3 -B selftest.py` from this directory for 25 paired checks, or try the synthetic engineering example in a fresh temporary directory:
-
-```sh
-w=$(mktemp -d)
-python3 -B -c 'import sys,pathlib,selftest; assert selftest.run(pathlib.Path(sys.argv[1]),"exact")' "$w"
-python3 -B replay_sources.py "$w/result.json" --root "$w"
-```
-
-The demo is a mechanical fixture, not a complete research audit. In a real audit point `--root` at a trusted directory containing only the intended snapshots. See SKILL.md for the profile. The tool checks a pinned native snapshot (up to 16 MB per file), a single page and inclusive line range, one whitespace-normalized occurrence, explicit manuscript/claim links, and coverage of cited IDs for verified citation findings. Review `issues` on exit 1. `claims_without_finding` may include correctly supported statements. Check passes, unresolved citations, comparisons, source provenance, OCR and semantic support manually. A legitimate alternative quotation range can require review; failure does not assert a contradiction.
