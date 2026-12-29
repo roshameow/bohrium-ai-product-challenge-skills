@@ -247,6 +247,21 @@ def norm_to_px(rect, width, height):
     return px0, py0, px1, py1
 
 
+def norm_point(point, width, height):
+    """Normalised polygon vertex [x,y] -> continuous pixel vertex (x,y).
+
+    Unlike a rect's x1/y1 (exclusive pixel edge), a polygon vertex at 1.0
+    denotes the canvas boundary `width` / `height`; clamping it to width-1
+    would silently drop the last column/row of a target touching the edge.
+    Out-of-range vertices are clamped to the canvas for tolerant rendering.
+    """
+    x = max(0.0, min(1.0, float(point[0])))
+    y = max(0.0, min(1.0, float(point[1])))
+    px = min(width, max(0, int(round(x * width))))
+    py = min(height, max(0, int(round(y * height))))
+    return px, py
+
+
 def rect_area_ratio(rect_px, width, height):
     x0, y0, x1, y1 = rect_px
     return ((x1 - x0) * (y1 - y0)) / float(max(1, width * height))

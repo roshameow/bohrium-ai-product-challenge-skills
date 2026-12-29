@@ -81,8 +81,7 @@ def region_geometry(region, width, height):
         pts = region.get("points")
         if not isinstance(pts, (list, tuple)) or len(pts) < 3:
             return "none", None
-        return "polygon", [pngkit.norm_to_px([float(p[0]), float(p[1]), float(p[0]), float(p[1])],
-                                             width, height)[:2] for p in pts]
+        return "polygon", [list(pngkit.norm_point(p, width, height)) for p in pts]
     if kind == "object_id" and region.get("coord"):
         return "rect", pngkit.norm_to_px([float(v) for v in region["coord"]], width, height)
     return "none", None
@@ -149,6 +148,13 @@ def cmd_verify(args) -> int:
     protects = plan.get("protects", [])
     inherits = plan.get("inherits", [])
     edits = plan.get("edits", [])
+    declared_base_sha = (plan.get("base") or {}).get("sha256")
+    actual_base_sha = _sha(args.base)
+    if declared_base_sha and actual_base_sha and declared_base_sha != actual_base_sha:
+        findings.append({"check_id": "V02", "field": "base.sha256",
+                         "offending_value": actual_base_sha, "limit": declared_base_sha,
+                         "severity": "S1",
+                         "message_zh": "实测底图字节与声明的版本 sha256 不一致，可能选错底图"})
 
     metrics = {"unsupported": None, "targets": [], "protects": [], "untouched": {},
                "changed": {}, "limits": {"channel_abs_tolerance": lm["channel_abs_tolerance"],
@@ -251,7 +257,7 @@ def cmd_verify(args) -> int:
                     area = max(1, (geom[2] - geom[0]) * (geom[3] - geom[1]))
                 else:
                     inside = pngkit.mask_count_inside_poly(changed_mask, width, height, geom)
-                    area = max(1, int(_poly_area(geom)))
+                    area = max(1, sum(region_mask(width, height, kind, geom)))
                 frac = inside / float(area)
                 landed = frac >= lm["changed_frac_min"]
                 metrics["targets"].append({"label": label, "region_kind": kind,
@@ -288,7 +294,7 @@ def cmd_verify(args) -> int:
                     area = max(1, (geom[2] - geom[0]) * (geom[3] - geom[1]))
                 else:
                     inside = pngkit.mask_count_inside_poly(changed_mask, width, height, geom)
-                    area = max(1, _poly_area(geom))
+                    area = max(1, sum(region_mask(width, height, kind, geom)))
                     ratio = 1.0 - inside / float(area)
                 metrics["protects"].append({"label": label, "region_kind": kind,
                                             "changed_pixels": inside, "region_area": area,
@@ -311,8 +317,9 @@ def cmd_verify(args) -> int:
                         area = max(1, (geom[2] - geom[0]) * (geom[3] - geom[1]))
                     else:
                         inside = pngkit.mask_count_inside_poly(changed_mask, width, height, geom)
-                        area = max(1, _poly_area(geom))
+                        area = max(1, sum(region_mask(width, height, kind, geom)))
                     row["unchanged_vs_base_ratio"] = round(1.0 - inside / float(area), 6)
+                    base_kept = row["unchanged_vs_base_ratio"] >= lm["inherited_region_min_ratio"]
                     if original_img and original_img[0:2] == (width, height):
                         omask, _c, _b = pngkit.diff_masks(original_img[2], epix, width, height,
                                                           lm["channel_abs_tolerance"])
@@ -321,15 +328,24 @@ def cmd_verify(args) -> int:
                         else:
                             oin = pngkit.mask_count_inside_poly(omask, width, height, geom)
                         row["still_differs_from_original_ratio"] = round(oin / float(area), 6)
-                        row["preserved"] = row["still_differs_from_original_ratio"] >= lm[
-                            "inherited_region_min_ratio"]
+                        row["preserved"] = (base_kept and row["still_differs_from_original_ratio"]
+                                            >= lm["inherited_region_min_ratio"])
                     else:
                         row["still_differs_from_original_ratio"] = None
-                        row["preserved"] = None
-                        row["reason_zh"] = "未提供 round-0 原图，连续性仅能按底图判定"
+                        row["preserved"] = base_kept
+                        row["reason_zh"] = "未提供 round-0 原图，连续性按相对底图未变比判定"
+                    if declared_base_sha and actual_base_sha != declared_base_sha:
+                        # Pixel equality to an incorrect base is not evidence
+                        # that a previously approved change was preserved.
+                        row.update(verifiable=False, preserved=None,
+                                   reason_zh='底图不符；本轮像素差异不能证明此前确认的修改仍在')
                     if row.get("preserved") is False:
-                        findings.append({"check_id": "V13", "field": "inherits.%s" % label,
-                                         "offending_value": row["still_differs_from_original_ratio"],
+                        offending = (row["unchanged_vs_base_ratio"] if not base_kept
+                                     else row["still_differs_from_original_ratio"])
+                        field = ("inherits.%s.unchanged_vs_base_ratio" % label if not base_kept
+                                 else "inherits.%s.still_differs_from_original_ratio" % label)
+                        findings.append({"check_id": "V13", "field": field,
+                                         "offending_value": offending,
                                          "limit": lm["inherited_region_min_ratio"], "severity": "S1",
                                          "message_zh": "此前已确认的改动未能延续"})
                 inherited_rows.append(row)

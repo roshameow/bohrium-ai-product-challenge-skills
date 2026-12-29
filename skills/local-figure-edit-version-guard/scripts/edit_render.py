@@ -106,8 +106,7 @@ def region_mask(region, width, height) -> bytearray:
         pts = geom
         if not isinstance(pts, (list, tuple)) or len(pts) < 3:
             points = region.get("points") or []
-            pts = [pngkit.norm_to_px([p[0], p[1], p[0], p[1]], width, height)[:2]
-                   for p in points]
+            pts = [list(pngkit.norm_point(p, width, height)) for p in points]
         if not isinstance(pts, (list, tuple)) or len(pts) < 3:
             return mask
         ys = [p[1] for p in pts]

@@ -1,46 +1,49 @@
-ab6d314487fb2382173f7fb06c1bde33446ffa3a5ab8988b15cd553f0914eb6d  GITHUB_URL.txt
-3bb2cf2e4228cca86a83019e767c9163cb707fbaedcb56b9fa718691c895ca69  METHOD.md
-d253a957d8e70f0904f22e6b175d25693ba5d3d933f7e5eee109f247e01d7aad  OUTPUT_CONTRACT.md
-c0939045404f9185b1d500cc5af4b06ebcad9e31ad304736be6d180b4c142ba2  README.md
-f426c7f1df83e3d4766d4d1246a1c9ae92c638c2432cca392371b4f0543a911f  SKILL.md
-27ca6eb555ec408b622ab622fdd59080b85895b3bd877e98f6d4f7561c63ff28  SUBMISSION.md
-adac062caa85151bae324d4e3c245abcb895016dcdada70150831ff869d67fe8  VALIDATION.md
-84e7b46ce13e3384b0cabe315b2c59d619252990acb68333618a8bde3e755ffe  examples/README.md
-d05b76f7eb34a9159edf7b488628f8958d49757a7d9f16bde50afe3459cb8322  examples/example-case/EX01/expected/EXPECTED.md
-87c79a3f5ec3f42ddd893fd50b979431ba8a68670b3aec3e836bcd21d34165dc  examples/example-case/EX01/expected/changes.md
-3991b8c474226d0731ad1bacab0db69899f21f050c384fc8036384a5985e4ae0  examples/example-case/EX01/expected/metrics.json
-4d00988b8ec7e5c224bc91fbbc6e21129321f8634ba037d1f2e7f3af7f1975b0  examples/example-case/EX01/input/capability_scope.json
-ef916c41ecc4cd7940f3655f3703d1a5010a7b7d66e27b143d49779849ec269d  examples/example-case/EX01/input/case.json
-d99b1b97b40fd32699cf1e497a54c442a79a0233bb2dad60efb27519dadb6a00  examples/example-case/EX01/input/edit-spec.json
-9c2eeb04197956e4d4fc126c17fc072ac858d2c73198be537ee268d142bacdec  examples/example-case/EX01/input/figure-spec.json
-fd979534dd626270d58b358fc1d1e0de42e0e322cbd727e8def44a5ee76eb6c4  examples/example-case/EX01/input/task.md
-3fd5645b93b16f5f3a4f95e800f08bbfd523899006687279c08e35c2d968224e  examples/example-case/EX01/input/versions.json
-907c669d16f9d6ad9f897b8ffb90120baa1e12580c57dd582acee0a3bd556612  examples/example-case/EX02/expected/changes.md
-c77d6f847856ba0e7cd618df3312e30d612f25c31f3faafb770d5d5643bd882c  examples/example-case/EX02/expected/metrics.json
-1722196f7b704713ff087002f5dfeef20c08b1cc805ba6f36d10ecf02b6d9455  examples/example-case/EX02/illustrative/ab.json
-1b9b76bb279242a950f25c165192c5bf33415ee87d620563b4a80a83a135ffa7  examples/example-case/EX02/input/capability_scope.json
-da229e88760feaa44a8aedbaa124ff46dcea7d80111f762aceedee9f381985eb  examples/example-case/EX02/input/case.json
-7620a6526bb3e0fc02ab5a5f467109a06e4718dcb66c0fadc2822b05748c760b  examples/example-case/EX02/input/edit-spec.json
-9c2eeb04197956e4d4fc126c17fc072ac858d2c73198be537ee268d142bacdec  examples/example-case/EX02/input/figure-spec.json
-aff0712640d7ce052e2ecdd695c2dd9567a95e85dda99663a23ac52f58a7e7c6  examples/example-case/EX02/input/task.md
-6e9bde009eb0b2bc0f0128b0368b46a9a6c1ccdd98ba263741b250abaf366aa3  examples/example-case/EX02/input/versions.json
-b043f2dd017c45a91911ea3feb9e3c124da6459ac2fa684747f739543736c469  examples/minimal-example.md
-1e16c67971d00b50725e492e8c9a9856c1e50675fdbbe7fd287434c11479d656  resources/edit-policy.json
-1d8cb6e108e58b92c6119447aed052f3f19c725c1fb4603548d1c5c802dc5ee9  resources/edit-protocol.md
-14f6a8191a6d28d5c624cb6bf4e30ace16464ce0d27c986ede830f02f97fd862  resources/failure-policy.md
-05654ec4dd1f9f70fb341b7c3d26e409d0e71ff6f5c03c41341b4da00c38c5a6  resources/image-model-prompt-library.md
-5fe818a8554902c1dadeae6eca36b428d65d230d46a5368b351f58d0bc47f26f  resources/version-ledger-rules.md
-6c7601188600317966433bef730f95d3223f36b26d5825f95c0c288668c79646  scripts/ab_harness.py
-a7fa325e046e49f3a76b009c6d5fc5ca52697bdcc6f16b15e7589fcdc715b7dc  scripts/edit_guard.py
-fa7566532b1e4fe4b94cbf3a1a25eb9a5294b24a78e7305b28d4691bc2d81498  scripts/edit_render.py
-f5f64738bbc4aee983d44e51a55d8912100b7a4853ece163dfc94e258fe527fd  scripts/edit_verify.py
-9eb236aaeed58ed98bf89fbaf402e064fd2ddb9019c6813cf09549ef08465e27  scripts/pngkit.py
-ba3db322205556aeb52a4f4040ee3be4a986812fa976dadad446f37fb79ef99b  scripts/precheck.py
-c497c3c0c4fcee78676f8675456719a811200bcd8716da0b1b7ad0bf946c3ae8  scripts/resource_guard.py
-78cc69b6207f7e9d9624785728a1027b44527721e971d4a89e87ec81367597e1  scripts/result_check.py
-7ce40bf685515dcaf0d6f1ab56565f15257f77a457ce57947df85c48788a4549  scripts/self_test.py
-feb7365882aa3deeba05b6fbd4e708f4ab9e5ab1f77c4e668a6b20897c5bd8f1  tests/case_shape_matrix.py
-18b4d2f76ddf15842bfd9a92c80585364895ee7c68458c10082daf92991f693f  tests/fixtures.py
-74f07e3928cf8c77f4515194eb8853a465424482cf29aa4b03389f0bc4aff59b  tests/gap_matrix.py
-8c84c9452a60aa20a4734f76024f76ab975d8592c5821bcb9966ad23f23dec56  tests/run_tests.py
-12d591f2a8bba1fe724115420aa49d105ca19c0433168337455e27787579b19c  tests/validate_package.py
+# MANIFEST — sha256  bytes  path
+# files=47
+ab6d314487fb2382173f7fb06c1bde33446ffa3a5ab8988b15cd553f0914eb6d      114  GITHUB_URL.txt
+3bb2cf2e4228cca86a83019e767c9163cb707fbaedcb56b9fa718691c895ca69     4849  METHOD.md
+d253a957d8e70f0904f22e6b175d25693ba5d3d933f7e5eee109f247e01d7aad     5276  OUTPUT_CONTRACT.md
+c0939045404f9185b1d500cc5af4b06ebcad9e31ad304736be6d180b4c142ba2     8895  README.md
+68bdecfe909908cd1b5f64e9c68ff61320d79285c7df65850feed9bbe08f95f5    25348  SKILL.md
+52e8f27e08ab453f161af6bc45ea6c3613396da6020f7d8349ab94f1c37f32c4     9953  SUBMISSION.md
+adac062caa85151bae324d4e3c245abcb895016dcdada70150831ff869d67fe8     6519  VALIDATION.md
+84e7b46ce13e3384b0cabe315b2c59d619252990acb68333618a8bde3e755ffe     3274  examples/README.md
+d05b76f7eb34a9159edf7b488628f8958d49757a7d9f16bde50afe3459cb8322      281  examples/example-case/EX01/expected/EXPECTED.md
+87c79a3f5ec3f42ddd893fd50b979431ba8a68670b3aec3e836bcd21d34165dc     1925  examples/example-case/EX01/expected/changes.md
+3991b8c474226d0731ad1bacab0db69899f21f050c384fc8036384a5985e4ae0     1215  examples/example-case/EX01/expected/metrics.json
+4d00988b8ec7e5c224bc91fbbc6e21129321f8634ba037d1f2e7f3af7f1975b0      461  examples/example-case/EX01/input/capability_scope.json
+ef916c41ecc4cd7940f3655f3703d1a5010a7b7d66e27b143d49779849ec269d      648  examples/example-case/EX01/input/case.json
+d99b1b97b40fd32699cf1e497a54c442a79a0233bb2dad60efb27519dadb6a00     1418  examples/example-case/EX01/input/edit-spec.json
+9c2eeb04197956e4d4fc126c17fc072ac858d2c73198be537ee268d142bacdec     2146  examples/example-case/EX01/input/figure-spec.json
+fd979534dd626270d58b358fc1d1e0de42e0e322cbd727e8def44a5ee76eb6c4      819  examples/example-case/EX01/input/task.md
+3fd5645b93b16f5f3a4f95e800f08bbfd523899006687279c08e35c2d968224e      368  examples/example-case/EX01/input/versions.json
+907c669d16f9d6ad9f897b8ffb90120baa1e12580c57dd582acee0a3bd556612     1964  examples/example-case/EX02/expected/changes.md
+c77d6f847856ba0e7cd618df3312e30d612f25c31f3faafb770d5d5643bd882c     1472  examples/example-case/EX02/expected/metrics.json
+1722196f7b704713ff087002f5dfeef20c08b1cc805ba6f36d10ecf02b6d9455     6892  examples/example-case/EX02/illustrative/ab.json
+1b9b76bb279242a950f25c165192c5bf33415ee87d620563b4a80a83a135ffa7      516  examples/example-case/EX02/input/capability_scope.json
+da229e88760feaa44a8aedbaa124ff46dcea7d80111f762aceedee9f381985eb      642  examples/example-case/EX02/input/case.json
+7620a6526bb3e0fc02ab5a5f467109a06e4718dcb66c0fadc2822b05748c760b     1644  examples/example-case/EX02/input/edit-spec.json
+9c2eeb04197956e4d4fc126c17fc072ac858d2c73198be537ee268d142bacdec     2146  examples/example-case/EX02/input/figure-spec.json
+aff0712640d7ce052e2ecdd695c2dd9567a95e85dda99663a23ac52f58a7e7c6      880  examples/example-case/EX02/input/task.md
+6e9bde009eb0b2bc0f0128b0368b46a9a6c1ccdd98ba263741b250abaf366aa3      492  examples/example-case/EX02/input/versions.json
+b043f2dd017c45a91911ea3feb9e3c124da6459ac2fa684747f739543736c469     5096  examples/minimal-example.md
+1e16c67971d00b50725e492e8c9a9856c1e50675fdbbe7fd287434c11479d656    10685  resources/edit-policy.json
+1d8cb6e108e58b92c6119447aed052f3f19c725c1fb4603548d1c5c802dc5ee9     7600  resources/edit-protocol.md
+14f6a8191a6d28d5c624cb6bf4e30ace16464ce0d27c986ede830f02f97fd862     3208  resources/failure-policy.md
+05654ec4dd1f9f70fb341b7c3d26e409d0e71ff6f5c03c41341b4da00c38c5a6     5338  resources/image-model-prompt-library.md
+5fe818a8554902c1dadeae6eca36b428d65d230d46a5368b351f58d0bc47f26f     5229  resources/version-ledger-rules.md
+6c7601188600317966433bef730f95d3223f36b26d5825f95c0c288668c79646     9423  scripts/ab_harness.py
+3fa24f753059ac4d606848b51ce63e2e96573c1476d7ce39336fc0bbeec5519b    57961  scripts/edit_guard.py
+2465ce1e8ce840b20627ee981feff5124fef0cb9587ed65eb9a15dc023e6dd13    15514  scripts/edit_render.py
+37e4863e47ad838e557bc8e9760970795ebf505372c648d251c7e27b67dd6703    28610  scripts/edit_verify.py
+8722ecbd2c031090875b9491296f02b2cd35421d318bd90308c61f2aea40eb2b    16114  scripts/pngkit.py
+ba3db322205556aeb52a4f4040ee3be4a986812fa976dadad446f37fb79ef99b    12392  scripts/precheck.py
+c497c3c0c4fcee78676f8675456719a811200bcd8716da0b1b7ad0bf946c3ae8    10849  scripts/resource_guard.py
+78cc69b6207f7e9d9624785728a1027b44527721e971d4a89e87ec81367597e1     2127  scripts/result_check.py
+7ce40bf685515dcaf0d6f1ab56565f15257f77a457ce57947df85c48788a4549    35940  scripts/self_test.py
+2b04e21fa68c25349b0b5472c7d4b3c0d12658c0a4ecfebd4706ba628f50d338     1461  selftest.py
+feb7365882aa3deeba05b6fbd4e708f4ab9e5ab1f77c4e668a6b20897c5bd8f1    13440  tests/case_shape_matrix.py
+18b4d2f76ddf15842bfd9a92c80585364895ee7c68458c10082daf92991f693f     7804  tests/fixtures.py
+74f07e3928cf8c77f4515194eb8853a465424482cf29aa4b03389f0bc4aff59b    13276  tests/gap_matrix.py
+8c84c9452a60aa20a4734f76024f76ab975d8592c5821bcb9966ad23f23dec56     3603  tests/run_tests.py
+12d591f2a8bba1fe724115420aa49d105ca19c0433168337455e27787579b19c     6581  tests/validate_package.py

@@ -27,6 +27,7 @@ import json
 import pathlib
 import re as _re
 import shutil
+import tempfile
 
 PKG_ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PKG_ROOT / "scripts"))
@@ -389,6 +390,12 @@ def normalize_region(region, limit_map):
             except (TypeError, ValueError, IndexError):
                 return None, [basis("region.points", pt, "each point is [x,y] normalised")]
             out.append([x, y])
+        for pt in out:
+            for v in pt:
+                if v < limit_map["region_coord_min"] or v > limit_map["region_coord_max"]:
+                    issues.append(basis("region.points", v,
+                                        "[%.2f, %.2f]" % (limit_map["region_coord_min"],
+                                                          limit_map["region_coord_max"])))
         return {"kind": "polygon", "points": out, "label": region.get("label"),
                 "object": region.get("object")}, issues
     if kind in ("object_id", "object", "id"):
@@ -408,7 +415,7 @@ def region_px(region, width, height):
     if region["kind"] == "rect":
         return "rect", pngkit.norm_to_px(region["coord"], width, height)
     if region["kind"] == "polygon":
-        pts = [pngkit.norm_to_px([p[0], p[1], p[0], p[1]], width, height)[:2] for p in region["points"]]
+        pts = [list(pngkit.norm_point(p, width, height)) for p in region["points"]]
         return "polygon", pts
     coord = region.get("coord")
     if coord:
@@ -467,6 +474,11 @@ def cmd_plan(args):
         base["computed_sha256"] = computed
         if declared:
             base["fidelity"] = "match" if declared == computed else "mismatch"
+            if declared != computed:
+                findings.append({"check_id": "V02", "field": "base.sha256",
+                                 "offending_value": computed, "limit": declared,
+                                 "severity": "S1",
+                                 "message_zh": "底图字节与 versions.json 声明的 sha256 不一致，可能选错底图或底图已丢失已确认改动"})
         else:
             base["fidelity"] = "unverified"
             uncertainties.append({"id": "U-base-sha", "reason_zh": "底图缺少声明 sha256",
@@ -749,7 +761,10 @@ def ledger_path(work):
 
 def read_ledger(work):
     data, state = read_json(ledger_path(work))
-    if not isinstance(data, dict):
+    if not isinstance(data, dict) or not isinstance(data.get('entries'), list) or not all(
+            isinstance(e, dict) and e.get('version_id') for e in data.get('entries', [])):
+        if state != 'absent':
+            state = 'invalid_ledger'
         data = {"schema": "local-figure-edit-version-ledger/v1", "case_id": None, "entries": []}
     data.setdefault("entries", [])
     return data, state
@@ -759,10 +774,16 @@ def cmd_commit(args):
     work = pathlib.Path(args.work)
     work.mkdir(parents=True, exist_ok=True)
     ledger, _state = read_ledger(work)
+    def unchanged(reason):
+        print(json.dumps({'cmd': 'commit', 'entry': None, 'entries': len(ledger['entries']),
+                          'notes_zh': [{'reason_zh': reason} ]}, ensure_ascii=False))
+        return 0
+    if _state not in ('ok', 'absent') or (args.case_id and ledger.get('case_id') not in (None, args.case_id)):
+        return unchanged('版本台账无法读取，未覆盖；请先恢复正确的台账')
     src = pathlib.Path(args.file)
     role = args.role or "candidate"
     notes = []
-    if not src.exists():
+    if not src.is_file():
         notes.append({"reason_zh": "源文件不存在，未登记", "basis": basis("file", str(src), "must exist")})
         entry = None
     else:
@@ -772,9 +793,25 @@ def cmd_commit(args):
         backups = work / "versions"
         backups.mkdir(parents=True, exist_ok=True)
         vid = args.id or ("v%d" % (len(ledger["entries"]) + 1))
-        dest = backups / ("%s%s" % (vid, src.suffix or ".png"))
-        if not dest.exists() or sha256_file(dest) != digest:
-            shutil.copyfile(src, dest)
+        if not vid.strip() or pathlib.Path(vid).name != vid or vid in ('.', '..'):
+            return unchanged('版本号必须是非空名称')
+        prior = next((e for e in ledger['entries'] if e.get('version_id') == vid), None)
+        if prior:
+            if prior.get('sha256') != digest:
+                return unchanged('同名版本已登记不同内容；请换新版本号，旧备份保持原样')
+            if not prior.get('backup') or not pathlib.Path(prior['backup']).is_file() or sha256_file(prior['backup']) != digest:
+                return unchanged('该版本的旧备份未通过校验；请先恢复台账副本')
+            print(json.dumps({'cmd':'commit', 'entry':prior, 'entries':len(ledger['entries']),
+                              'notes_zh':[{'reason_zh':'同一版本已登记，未重复写入'}]}, ensure_ascii=False))
+            return 0
+        dest = backups / (vid + (src.suffix or '.png'))
+        try:
+            with dest.open('xb') as out, src.open('rb') as inp:
+                shutil.copyfileobj(inp, out)
+        except FileExistsError:
+            return unchanged('该备份名已被占用，请更换版本号')
+        if sha256_file(dest) != digest:
+            return unchanged('备份字节与源文件不一致，未将其登记为新版本')
         entry = {
             "version_id": vid, "seq": len(ledger["entries"]), "role": role,
             "file": str(src), "backup": str(dest), "sha256": digest,
@@ -804,22 +841,32 @@ def cmd_rollback(args):
         if str(e.get("version_id")) == str(args.to):
             match = e
             break
-    if match is not None:
-        for cand in (match.get("backup"), match.get("file")):
-            if cand and pathlib.Path(cand).exists():
-                record["source"] = cand
-                break
-    if match is None or not record["source"]:
-        record["reason_zh"] = "台账中不存在该版本或其字节备份，未改动目标文件"
-        record["basis"] = basis("version_id", args.to, "must exist in version-ledger.json")
-    else:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(record["source"], target)
-        record["ok"] = True
-        record["sha256"] = sha256_file(target)
-        record["reason_zh"] = "已从台账版本回滚（历史台账未被改写）"
-    if not args.reason:
-        record["basis"] = basis("reason", None, "rollback_requires_reason=true")
+    expected = (match or {}).get('sha256')
+    reserved = (work / 'versions').resolve()
+    invalid_target = (reserved in target.resolve().parents or target.resolve() in
+                      (reserved, ledger_path(work).resolve(), (work / 'rollback.json').resolve()))
+    if not (args.reason or '').strip():
+        record['reason_zh'] = '未说明回滚原因，未改动目标文件'
+        record['basis'] = basis('reason', None, 'rollback_requires_reason=true')
+    elif invalid_target:
+        record['reason_zh'] = '不能将台账或历史备份作为回滚目标'
+    elif expected:
+        for cand in (match.get('backup'), match.get('file')):
+            if not cand or not pathlib.Path(cand).is_file() or sha256_file(cand) != expected:
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+                staged = pathlib.Path(temp) / 'restored'
+                shutil.copyfile(cand, staged)
+                if sha256_file(staged) != expected:
+                    continue
+                staged.replace(target)
+            record.update(ok=True, source=cand, sha256=expected,
+                          reason_zh='已从匹配台账摘要的版本回滚，历史未变')
+            break
+    if not record['ok'] and 'reason_zh' not in record:
+        record['reason_zh'] = '没有匹配台账摘要的版本，未改动目标文件'
+        record['basis'] = basis('version_id', args.to, 'requires a verified copy')
     rollbacks = []
     rb_path = work / "rollback.json"
     prev, _ = read_json(rb_path)
@@ -890,7 +937,9 @@ def cmd_finalize(args):
     metrics = (diff or {}).get("pixel_metrics") or {}
     verified = bool(metrics) and not metrics.get("unsupported")
     landed = any(t.get("landed") for t in metrics.get("targets", []))
-    hard_fail = [f for f in (diff or {}).get("findings", []) if f.get("severity") in ("S1", "S2")]
+    plan_findings = (plan or {}).get("findings", [])
+    hard_fail = [f for f in (diff or {}).get("findings", []) + plan_findings
+                 if f.get("severity") in ("S1", "S2")]
     missing_required = [k for k, v in produced.items() if v["required"] and not v["present"]]
 
     if case_state != "ok":
@@ -931,7 +980,14 @@ def cmd_finalize(args):
                      for p in (plan or {}).get("protects", [])],
     }
     result_block["pixel_metrics"] = metrics
-    result_block["findings"] = (diff or {}).get("findings", []) + findings
+    merged_findings, seen_keys = [], set()
+    for f in (diff or {}).get("findings", []) + plan_findings + findings:
+        key = (f.get("check_id"), f.get("field"), str(f.get("offending_value")))
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        merged_findings.append(f)
+    result_block["findings"] = merged_findings
     result_block["contract_conformance"] = {
         "form": contract_form, "required": [k for k, v in produced.items() if v["required"]],
         "present": [k for k, v in produced.items() if v["present"]],
@@ -946,7 +1002,7 @@ def cmd_finalize(args):
         "version_ledger": ledger,
         "rollback": rollback or {"schema": "local-figure-edit-rollback/v1", "entries": []},
         "uncertainties": uncertainties + (plan or {}).get("uncertainties", []) + (diff or {}).get("uncertainties", []),
-        "edit_verdict": (diff or {}).get("edit_verdict", "review"),
+        "edit_verdict": ("review" if hard_fail else (diff or {}).get("edit_verdict", "review")),
         "notes": "result.json 由 edit_guard finalize 依据案例 output_contract 组装；"
                  "未造任何未实测的改动；not_applied/partial 是诚实输出而非拒答。",
     }
