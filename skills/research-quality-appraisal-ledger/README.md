@@ -155,3 +155,9 @@ python3 <boer-repo>/scripts/pi_session_to_playground_trace.py <session> trace/tr
 playground trace validate --trace trace/trace.jsonl
 playground submit --challenge-id <id> --outputs outputs --trace trace/trace.jsonl --dry-run
 ```
+
+### 独立复核时怎么看
+
+`python3 -B selftest.py` 在包根运行 20 项合成对照。`grade_aggregate.py --ledger ... --json` 以逐篇 `documents[].rows` 为准，输出 `by_document` 与 `corpus_grade`。`overall_grade` 是保留的合并条目诊断，不能当作整组最差单篇等级。审阅时优先使用完整原始账本，不能只交编辑过的扁平副本。
+
+`review_workbench.py` 要求同案、同一量表快照、文献 ID 对应同一来源摘要和唯一条目。标识不齐或冲突时不报一致率。`agreement_rate` 按条目并集计，`paired_agreement_rate` 只按两边都有的行计，`missing_pairs` 列出数量。`evidence_differences` 单列同判异据；顺序不同不算分歧。`grade_if_b_replaces_a` 只把一个 B 判断代入 A 的其余记录，供排定复核顺序，既非第三人裁决也非改写原始研究。指纹比较只能验证两份登记记录相符，仍需回原件检查。

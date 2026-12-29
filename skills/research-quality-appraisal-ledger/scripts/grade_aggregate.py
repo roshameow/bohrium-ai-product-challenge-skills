@@ -125,11 +125,34 @@ def bias_domains(rows: list[dict], policy: dict) -> dict:
 
 
 def grade_ledger(ledger: dict, policy: dict) -> dict:
-    rows = ledger.get("appraisal", {}).get("rows", []) if isinstance(ledger.get("appraisal"), dict) \
-        else ledger.get("rows", [])
-    dimensions = [d["dimension_id"] for d in policy["dimensions"]]
-    result = overall(rows, policy["grades"], dimensions)
-    result["bias_domains"] = bias_domains(rows, policy)
+    dims = [d['dimension_id'] for d in policy['dimensions']]
+    docs = ledger.get('documents') or (ledger.get('result') or {}).get('documents') or (ledger.get('appraisal') or {}).get('documents')
+    if not docs:
+        rows = (ledger.get('appraisal') or {}).get('rows',ledger.get('rows',[]))
+        result = overall(rows,policy['grades'],dims)
+        result['bias_domains'] = bias_domains(rows,policy)
+        return result
+    # Do not use a stale flattened mirror when a reviewer edits one document.
+    result = overall([row for doc in docs for row in doc['rows']],policy['grades'],dims)
+    result['by_document'] = {}
+    issues = []
+    for doc in docs:
+        did = doc.get('document_id') or doc.get('source_id')
+        rows = doc['rows']
+        ids = [row.get('item_id') for row in rows]
+        if not did or did in result['by_document'] or not all(ids) or len(set(ids)) != len(ids):
+            issues.append('missing or duplicate document/item identity')
+            continue
+        calc = overall(rows,policy['grades'],dims)
+        calc['bias_domains'] = bias_domains(rows,policy)
+        calc['reported_grade'] = (doc.get('grade') or {}).get('overall_grade')
+        calc['grade_changed'] = calc['reported_grade'] is not None and calc['reported_grade'] != calc['overall_grade']
+        result['by_document'][did] = calc
+    result['document_grades'] = {k:v['overall_grade'] for k,v in result['by_document'].items()}
+    result['identity_issues'] = issues
+    result['corpus_grade'] = ('insufficient_evidence' if issues else min(result['document_grades'].values(),key=GRADE_ORDER.index))
+    result['bias_domains'] = next(iter(result['by_document'].values()))['bias_domains'] if len(docs)==1 and not issues else {}
+    result['scope_note'] = 'overall_grade 是扁平条目诊断；多文献结论取 corpus_grade，偏倚只逐篇解释。'
     return result
 
 
@@ -161,6 +184,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
+        if 'corpus_grade' in payload:
+            print('corpus_grade=',payload['corpus_grade'],'document_grades=',payload['document_grades'])
+            print(payload['scope_note'],payload['identity_issues'])
         print(f"overall_grade={payload['overall_grade']} coverage={payload['coverage']} "
               f"provisional_from_abstain={payload['provisional_from_abstain']}")
         for dim, value in payload["per_dimension"].items():

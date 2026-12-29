@@ -24,6 +24,13 @@ The challenge asks three things and this Skill answers exactly those three:
 2. the dimension coverage matches the checkpoints the document's own design requires;
 3. a second reviewer can reproduce the same judgement from the record.
 
+## 给研究者的第一屏
+
+先逐篇指出：**这篇文献的设计能支持什么判断，最影响可信度的条目是什么，要回到哪一处核实？** 按题目要求的字段和语言交付，不堆脚本运行记录。先写最影响结论的 1–3 项（题目若要求全表，仍须附上完整评价表）。例如，只有一座风电场的历史记录可支持场内关联，不能单凭它判定干预因果或跨场推广；关键是指出原文中的选站方法、对照条件与未控制因素。没有原文时列明缺哪一页或哪张表，不能自行补全。
+
+- 每个关键判断列出文献、条目、原句与定位、判断理由、风险如何影响结论、可行的复核动作。把“没看到报告”和“文中明确未做”分开；报告缺失本身不证明真实偏倚。程序给的是初筛信号，不能用命中词替代方法学解释。
+- 解释是哪一维度或哪一关键项限制了等级，分别列出已判、弃权和不适用项。使用逐篇等级，整体取 `corpus_grade`，不是把强弱文献混成一张表。`scripts/grade_aggregate.py --ledger /app/work/appraisal.json --json` 可单独复算。分歧复核优先处理能改变单篇等级的条目，其次是虽同判但所引原文不同的条目。没有独立第二位复核人时不得虚构一致率。
+
 ## 用途与适用对象（what this Skill does / does not do）
 
 适用对象：需要对**给定材料**做可复核研究质量评价的使用者与 Agent；输入是案例 JSON 与其指名的材料文件。
