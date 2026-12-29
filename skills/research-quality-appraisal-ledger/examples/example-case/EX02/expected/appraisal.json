@@ -16,7 +16,7 @@
         "path": "materials/abstract-only.txt",
         "extraction": "native",
         "chars": 327,
-        "locator_chunks": 2,
+        "locator_chunks": 1,
         "has_page_markers": true,
         "design": {
           "profile": "diagnostic_accuracy",
@@ -32,10 +32,7 @@
               "declaration_context": false
             }
           ],
-          "alternatives": [
-            "secondary_data",
-            "systematic_review"
-          ],
+          "alternatives": [],
           "standards": [
             "STARD"
           ],
@@ -66,7 +63,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -108,7 +105,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -149,7 +146,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -191,7 +188,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -233,7 +230,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -274,7 +271,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -338,7 +335,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -358,7 +355,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -400,7 +397,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -442,7 +439,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -610,7 +607,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -648,7 +645,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -686,7 +683,7 @@
                   "status": "verified",
                   "scope": "locator",
                   "scope_kind": "page",
-                  "matched_chunk": "S1-C02",
+                  "matched_chunk": "S1-C01",
                   "matched_locator": "p.1",
                   "checked_locator": "p.1",
                   "evidence_tier": 3
@@ -990,7 +987,7 @@
           "path": "materials/abstract-only.txt",
           "extraction": "native",
           "chars": 327,
-          "locator_chunks": 2,
+          "locator_chunks": 1,
           "has_page_markers": true,
           "design": {
             "profile": "diagnostic_accuracy",
@@ -1006,10 +1003,7 @@
                 "declaration_context": false
               }
             ],
-            "alternatives": [
-              "secondary_data",
-              "systematic_review"
-            ],
+            "alternatives": [],
             "standards": [
               "STARD"
             ],
@@ -1040,7 +1034,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1082,7 +1076,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1123,7 +1117,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1165,7 +1159,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1207,7 +1201,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1248,7 +1242,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1312,7 +1306,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1332,7 +1326,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1374,7 +1368,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1416,7 +1410,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1584,7 +1578,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1622,7 +1616,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -1660,7 +1654,7 @@
                     "status": "verified",
                     "scope": "locator",
                     "scope_kind": "page",
-                    "matched_chunk": "S1-C02",
+                    "matched_chunk": "S1-C01",
                     "matched_locator": "p.1",
                     "checked_locator": "p.1",
                     "evidence_tier": 3
@@ -2157,12 +2151,6 @@
         "chunks": [
           {
             "chunk_id": "S1-C01",
-            "locator": "document",
-            "tier": 3,
-            "heading": ""
-          },
-          {
-            "chunk_id": "S1-C02",
             "locator": "p.1",
             "tier": 3,
             "heading": ""
@@ -2312,7 +2300,7 @@
       "path": "materials/abstract-only.txt",
       "extraction": "native",
       "chars": 327,
-      "locator_chunks": 2,
+      "locator_chunks": 1,
       "has_page_markers": true,
       "design": {
         "profile": "diagnostic_accuracy",
@@ -2328,10 +2316,7 @@
             "declaration_context": false
           }
         ],
-        "alternatives": [
-          "secondary_data",
-          "systematic_review"
-        ],
+        "alternatives": [],
         "standards": [
           "STARD"
         ],
@@ -2362,7 +2347,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2404,7 +2389,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2445,7 +2430,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2487,7 +2472,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2529,7 +2514,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2570,7 +2555,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2634,7 +2619,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2654,7 +2639,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2696,7 +2681,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2738,7 +2723,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2906,7 +2891,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2944,7 +2929,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -2982,7 +2967,7 @@
                 "status": "verified",
                 "scope": "locator",
                 "scope_kind": "page",
-                "matched_chunk": "S1-C02",
+                "matched_chunk": "S1-C01",
                 "matched_locator": "p.1",
                 "checked_locator": "p.1",
                 "evidence_tier": 3
@@ -3226,7 +3211,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3268,7 +3253,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3309,7 +3294,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3351,7 +3336,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3393,7 +3378,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3434,7 +3419,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3498,7 +3483,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3518,7 +3503,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3560,7 +3545,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3602,7 +3587,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3770,7 +3755,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3808,7 +3793,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3
@@ -3846,7 +3831,7 @@
               "status": "verified",
               "scope": "locator",
               "scope_kind": "page",
-              "matched_chunk": "S1-C02",
+              "matched_chunk": "S1-C01",
               "matched_locator": "p.1",
               "checked_locator": "p.1",
               "evidence_tier": 3

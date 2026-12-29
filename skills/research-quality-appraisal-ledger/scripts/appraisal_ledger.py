@@ -228,6 +228,8 @@ def detect_design(policy: dict, doc_indexes: list[dict], metadata_index: dict | 
         best = None
         for index in doc_indexes:
             for chunk in index["chunks"]:
+                if chunk.get("bibliography"):
+                    continue
                 match = pattern.search(chunk["text"])
                 if not match:
                     continue
@@ -507,10 +509,16 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
     declared_docs = case.get("documents") or []
     doc_specs = [((d if isinstance(d, str) else (d.get("path") or "")), "document",
                   (d if isinstance(d, dict) else {})) for d in declared_docs]
-    declared_paths = {str(d.get("path") or "") for d in declared_docs if isinstance(d, dict)}
+    declared_paths = {p for p, _, _ in doc_specs}
     for rel in case.get("materials", []) or []:
-        if rel not in declared_paths:
-            doc_specs.append((rel, "", {}))
+        spec = rel if isinstance(rel, dict) else {}
+        rel = spec.get('path') if isinstance(rel, dict) else rel
+        if not isinstance(rel, str) or not rel.strip():
+            notes.append('Material without a valid path; not read')
+        elif rel not in declared_paths:
+            doc_specs.append((rel, '', spec))
+            declared_paths.add(rel)
+    stems = [pathlib.Path(rel).stem for rel, _, _ in doc_specs if isinstance(rel, str)]
     for i, spec in enumerate(doc_specs, start=1):
         rel, declared_role, spec_extra = spec
         declared = declared_role or str(spec_extra.get("role") or "")
@@ -528,7 +536,13 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
                  "extraction": "native", "chars": len(raw),
                  "sha256": hashlib.sha256(raw).hexdigest(), "data": None, "text": "",
                  "not_applicable_items": list(spec_extra.get("not_applicable_items") or [])}
-        if meta["kind"] == "json":
+        if meta["kind"] == 'pdf':
+            from page_text import read_pdf
+            text, state, note = read_pdf(path)
+            entry.update(text=text, chars=len(text), extraction=state)
+            if note:
+                notes.append(f'{source_id} {note}')
+        elif meta["kind"] == "json":
             data, error = load_json(path)
             entry["data"] = data
             entry["chars"] = len(raw)
@@ -556,24 +570,18 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
                     index["chars"] <= policy["thresholds"]["abstract_doc_max_chars"]:
                 default_tier = policy["thresholds"]["abstract_only_tier"]
             for chunk in index["chunks"]:
-                if not chunk["heading"]:
+                if not chunk["heading"] and chunk["tier"] != 3:
                     chunk["tier"] = default_tier
             index["default_tier"] = default_tier
             indexes[entry["source_id"]] = index
-            docs.append({"document_id": pathlib.Path(entry["path"]).stem, "source_id": entry["source_id"],
+            stem = pathlib.Path(entry["path"]).stem
+            doc_id = stem if stems.count(stem) == 1 else f"{stem}@{entry['source_id']}"
+            docs.append({"document_id": doc_id, "source_id": entry["source_id"],
                          "path": entry["path"], "extraction": entry["extraction"],
                          "not_applicable_items": list(entry.get("not_applicable_items") or [])})
-    metadata_index = None
-    for entry in materials:
-        if entry["role"] == "metadata_records" and entry.get("data") is not None:
-            metadata_index = ec.build_index(json.dumps(entry["data"], ensure_ascii=False, indent=2),
-                                            entry["source_id"], entry["path"])
-            metadata_index["default_tier"] = policy["thresholds"]["metadata_only_tier"]
-            for chunk in metadata_index["chunks"]:
-                chunk["tier"] = policy["thresholds"]["metadata_only_tier"]
-            break
-
-    readback = [appraise_document(doc, indexes[doc["source_id"]], policy, metadata_index) for doc in docs]
+    # A search result may describe another study. Never infer the design of
+    # this document from the whole search pool or from the bibliography.
+    readback = [appraise_document(doc, indexes[doc['source_id']], policy, None) for doc in docs]
     selection = build_selection(materials, case, policy)
 
     corpus = ga.overall([r for d in readback for r in d["rows"]], policy["grades"],
@@ -622,7 +630,7 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
             add_uncertainty(f"selection:{query['query_id']}", "检索式未执行",
                             "该检索式的结果不作为结果报告。", "执行检索并补 results_pointer。")
     for note in notes:
-        add_uncertainty("material", note, "相关材料未参与评价。", "补充材料后重跑。")
+        add_uncertainty("material", note, "缺失或不可读的部分不作为证据。", "补充材料后重跑。")
 
     manual_review = [u["uncertainty_id"] for u in uncertainties]
     operational = [n for n in notes]

@@ -3,9 +3,8 @@
 本文件是 `SKILL.md` 的配套使用说明：安装、调用、输入输出、限制、失败与恢复、自查、跨案例复用。
 
 - 版本：policy `v1.0.0`（`resources/appraisal-policy.json`），Skill 与 policy 同版本号。
-- 来源：全部为本包内文件，无外部依赖；纯 Python 标准库（Python ≥ 3.9）。
-- 依赖：无第三方包；OCR / PDF 解析使用宿主平台提供的工具（见 `environment/resources.yaml`），
-  本包不自带二进制。
+- 文本和 JSON 路径仅需 Python 3.10+ 标准库。PDF 原生文字层可选用本地 PyMuPDF，缺失时不尝试解码二进制。请用可信来源的文件，在隔离环境执行。
+- PDF 页号按文件物理页顺序从 1 开始。不能自动验证图像、双栏阅读序、表格结构或 OCR 正确性。部分页缺字时保留可读页并标出缺页；不要据此对整篇下结论。
 - 路径：Skill 挂载点为 `/skills/weekly-skill/`；脚本、资源、示例均使用相对路径引用。
 
 ## 1. 安装与自检
@@ -136,22 +135,13 @@ python3 /skills/weekly-skill/scripts/review_workbench.py \
   「这篇在哪一行报告了、层级如何、没报告就弃权」；检查点条目按标准编号对齐，但不冒充合规判定。
 - 与**期刊编辑初筛**的分工：初筛是一次专家判断，本 Skill 产出可被第二人复现的记录与分歧台账。
 - 可分享材料：`resources/appraisal-policy.json`（量表本体）、`resources/appraisal-protocol.md`（判据）、
-  `examples/example-case/EX01…EX03`（三个自编案例 + golden + 两臂示意输出）、`scripts/grade_aggregate.py`（可单独复算分级）、`tests/`（自检、
-  缺口探针、A/B、资源守卫）、以及本文件的失败与误判经验表（失败经验沉淀）。
+  `examples/example-case/EX01…EX03`（三个自编案例 + golden + 两臂示意输出）、`scripts/grade_aggregate.py`（可单独复算分级）、`selftest.py`（页码和章节反例、来源隔离、示例回归）。
 
-## 8. 复跑（本仓库作者侧）
+## 8. 在本目录复跑
 
 ```bash
-export PATH=/opt/homebrew/bin:$PATH
-cd <workdir>/challenge-bace1c46
-
-python3 tests/run_suite.py          # 全套测试 + 确定性三档
-python3 tests/regen_examples.py     # 由账本重建 golden 与两臂示意输出
-python3 outputs/scripts/precheck.py # 安装自检 < 1 s
-python3 <boer-repo>/scripts/boer_preflight.py outputs   # 平台预检模拟 → PASS
-
-# 真实轨迹与提交演练（作者侧）
-python3 <boer-repo>/scripts/pi_session_to_playground_trace.py <session> trace/trace.jsonl
-playground trace validate --trace trace/trace.jsonl
-playground submit --challenge-id <id> --outputs outputs --trace trace/trace.jsonl --dry-run
+python3 -B scripts/precheck.py
+python3 -B selftest.py
 ```
+
+对带页码的 Markdown，保留 `<!-- page: 1 -->` 标记和 `## Methods` 一类的标题。校验 `p.1 §Methods` 必须同时满足页码与完整标题。若引文只出现在第 10 页，结果为 `misplaced`，不会因为字符串前缀或章节同名被验证通过。只验证引文是否存在，不替代专家判断。
