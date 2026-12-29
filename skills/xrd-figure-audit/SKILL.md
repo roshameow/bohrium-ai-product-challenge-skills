@@ -21,8 +21,8 @@ python -B selftest.py
 ## 输入与检查步骤
 
 1. 读 `column`、`width_cm`、`panels.a.x_range`、`panels.b.x_range` 及有序 `samples`。`name` 为样品名；`two_theta` 升序，`intensity` 等长；`peaks` 为标注值；可选 `card` 含 `name`、`two_theta`、`intensity`。缺少来源数据则先请提供，不把标签当作实测数据。
-2. `xrd_audit/svgdom.py` 读取图元、继承样式及变换；`geometry.py` 恢复面板和可见线段。检查 `curve-a{i}` / `curve-b{i}` 横轴位置：只有明显偏移且与实测数据的拟合在仿射对齐后显著改善，才校正横坐标。不重建或互换样品强度。`sticks-{i}` 只在能按数量和顺序匹配且多数坐标可信时修复异常位置。
-3. `audit.py` 与 `textmetrics.py` 核对 `name-{i}`、`legend-{i}`、`leghandle-{i}`、`card-{i}`、`plabel-{i}-{j}`，序号从 1 起。核对化学计量数、卡号、峰值一位小数、颜色、字号、对齐、刻度与分图编号。图例文字若统一黑色则以图例线作色键。用可见几何查文字相交、出界、压线；不将裁切掉的线段当作冲突。
+2. `xrd_audit/svgdom.py` 读取图元、继承样式及变换；`geometry.py` 恢复面板和可见线段。曲线 `curve-a{i}` / `curve-b{i}` 与卡片竖线 `sticks-{i}` 是参考几何：不移动、缩放或按数据重绘其坐标。即使看起来两条曲线互换，也不根据拟合猜测样品身份；需人工比照原始测量。导出前按元素 ID 比对路径、坐标与变换，若变化则停止导出。若曲线/竖线与刻度或标签看似错位，优先用刻度或文字证据判定应修刻度位置/文字还是其他标注。
+3. `audit.py` 与 `textmetrics.py` 核对 `name-{i}`、`legend-{i}`、`leghandle-{i}`、`card-{i}`、`plabel-{i}-{j}`，序号从 1 起。核对化学计量数、卡号、峰值一位小数、颜色、字号、对齐、刻度与分图编号。图例文字统一黑色（含继承默认黑色）时以图例线作色键；每样品颜色按元素角色投票，避免两条曲线同时错色压过文字与图例线。用可见几何查文字相交、出界、压线；同一冲突优先移动偏离图例线或模板位置的那个文字；不将裁切掉的线段当作冲突。
 4. `export.py` 检查原位图宽度、分辨率与宽高比，直接用 PyMuPDF 渲染修订的 SVG，按每厘米 150 像素写入 381 dpi PNG。`cli.py` 汇总实际变更。
 5. 打开 `figure.svg`、`figure.png` 复看。`issues.json` 是 `element, problem, fix` 三字段对象的数组；对照前后图元和 `result.json` 核验清单、尺寸、标注及数据完整性。PNG 即使无独立错误也要随矢量图重新导出。若需二次检验，将同一份 data.json 和两个新图文件放到新输入目录，另选空输出目录运行。
 

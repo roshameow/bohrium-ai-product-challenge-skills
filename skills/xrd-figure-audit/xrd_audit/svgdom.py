@@ -663,7 +663,11 @@ class Doc:
         return parse_color(computed_prop(el, "stroke"))
 
     def fill_color(self, el):
-        return parse_color(computed_prop(el, "fill"))
+        raw = computed_prop(el, "fill")
+        if raw is None:
+            # SVG default fill is black; text without an explicit fill inherits it.
+            return "#000000"
+        return parse_color(raw)
 
     # -- shapes inside an element id ---------------------------------------
     def shapes_in(self, id_or_el):

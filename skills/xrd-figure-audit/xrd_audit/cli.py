@@ -15,6 +15,16 @@ def _load_json(path):
         return json.load(fh)
 
 
+def _geometry(root):
+    """Bind each experimental path to its original ID and coordinate system."""
+    keys = ('transform', 'd', 'points', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r')
+    def signature(node):
+        return (node.tag, tuple(node.get(k) for k in keys))
+    return [(g.get('id'), tuple(signature(n) for n in g.iterancestors()),
+             tuple(signature(n) for n in g.iter())) for g in root.iter()
+            if (g.get('id') or '').startswith(('curve-', 'sticks-'))]
+
+
 def audit_package(pkg_dir, out_dir):
     pkg_dir = os.path.abspath(pkg_dir)
     out_dir = os.path.abspath(out_dir)
@@ -43,7 +53,10 @@ def audit_package(pkg_dir, out_dir):
 
     # 2) audit & repair the SVG
     auditor = Auditor(doc, data)
+    immutable = _geometry(doc.root)
     issues = auditor.run()
+    if immutable != _geometry(doc.root):
+        raise ValueError('Geometry changed; no automatic repair may reassign a measured path')
 
     # reconcile issue list with actual mutations (1:1 correspondence)
     missing, extra = auditor.consistency()

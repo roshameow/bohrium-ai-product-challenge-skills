@@ -108,44 +108,6 @@ class Auditor:
                     out[(p, i)] = poly
         self.curve_polys = out
 
-    def _curve_xy(self, poly):
-        xs = [p[0] for p in poly]
-        ys = [p[1] for p in poly]
-        return xs, ys
-
-    def _fit_curve_to_data(self, poly, panel, two_theta, intensity):
-        """Fit y = a*I + b after mapping x via panel; return (a,b,rel_rms,corr).
-
-        Only points whose mapped 2theta lies inside the panel range are used
-        (curve paths may extend beyond the visible panel when clipped).
-        """
-        if np is None or poly is None or len(poly) < 4:
-            return None
-        t0, t1 = float(two_theta[0]), float(two_theta[-1])
-        tmin, tmax = min(t0, t1), max(t0, t1)
-        xs = np.array([p[0] for p in poly], dtype=float)
-        ys = np.array([p[1] for p in poly], dtype=float)
-        ts = (xs - panel.x_left) / panel.scale + panel.xmin
-        lo = max(tmin, panel.xmin) - 1e-6
-        hi = min(tmax, panel.xmax) + 1e-6
-        mask = (ts >= lo) & (ts <= hi)
-        if mask.sum() < 4:
-            return None
-        tt = np.array(sorted(zip(ts[mask], ys[mask])))
-        order = np.argsort(np.asarray(two_theta, dtype=float))
-        td = np.asarray(two_theta, dtype=float)[order]
-        Id = np.asarray(intensity, dtype=float)[order]
-        Iv = np.interp(tt[:, 0], td, Id)
-        if np.std(Iv) < 1e-12:
-            return None
-        A = np.vstack([Iv, np.ones_like(Iv)]).T
-        coef, *_ = np.linalg.lstsq(A, tt[:, 1], rcond=None)
-        pred = A @ coef
-        resid = float(np.sqrt(np.mean((pred - tt[:, 1]) ** 2)))
-        span = float(max(abs(tt[:, 1].max() - tt[:, 1].min()), 1e-9))
-        corr = float(np.corrcoef(Iv, tt[:, 1])[0, 1])
-        return float(coef[0]), float(coef[1]), resid / span, corr
-
     def _sample_arrays(self, i):
         s = self.samples[i - 1]
         tt = s.get("two_theta") or []
@@ -153,218 +115,6 @@ class Auditor:
         n = min(len(tt), len(ii))
         return tt[:n], ii[:n]
 
-    # -- curve checks -------------------------------------------------------
-    def _curve_candidates(self, panel, tt):
-        t0, t1 = sorted([float(tt[0]), float(tt[-1])])
-        t_lo = max(panel.xmin, t0)
-        t_hi = min(panel.xmax, t1)
-        cands = []
-        if t_hi > t_lo:
-            cands.append(("sliced", panel.to_x(t_lo), panel.to_x(t_hi)))
-        if abs((t1 - t0) - (t_hi - t_lo)) > 1e-9 and t1 > t0:
-            cands.append(("full", panel.to_x(t0), panel.to_x(t1)))
-        return cands
-
-    def check_curves(self):
-        n = len(self.samples)
-        for p in ("a", "b"):
-            panel = self.panels.get(p)
-            if panel is None:
-                continue
-            for i in range(1, n + 1):
-                eid = f"curve-{p}{i}"
-                if eid not in self.doc.by_id:
-                    continue
-                poly = self.curve_polys.get((p, i))
-                if poly is None or len(poly) < 4:
-                    continue
-                tt, ii = self._sample_arrays(i)
-                if len(tt) < 4:
-                    continue
-                original = self._fit_curve_to_data(poly, panel, tt, ii)
-                xs, ys = self._curve_xy(poly)
-                act_l, act_r = min(xs), max(xs)
-                if abs(act_r - act_l) < 1e-9:
-                    continue
-                cands = self._curve_candidates(panel, tt)
-                fits = []
-                for mode, exp_l, exp_r in cands:
-                    sx = (exp_r - exp_l) / (act_r - act_l)
-                    tx = exp_l - sx * act_l
-                    new_poly = [(sx * x + tx, y) for x, y in poly]
-                    fit = self._fit_curve_to_data(new_poly, panel, tt, ii)
-                    if fit is None:
-                        continue
-                    slope, intercept, rel, corr = fit
-                    if rel < 0.09 and corr < -0.85 and slope < 0:
-                        fits.append((rel, mode, sx, tx, exp_l, exp_r))
-                if fits:
-                    fits.sort(key=lambda f: f[0])
-                    rel, mode, sx, tx, exp_l, exp_r = fits[0]
-                    width = max(exp_r - exp_l, 1e-6)
-                    tol = max(self.pt(1.2), 0.008 * width)
-                    # Do not redraw intensities or substitute a different sample.
-                    # Only apply demonstrable affine x-axis registration errors,
-                    # confirmed by the supplied observations, not endpoint jitter.
-                    if (max(abs(act_l-exp_l), abs(act_r-exp_r)) > tol
-                            and original is not None and original[2] > max(0.015, 3*rel)
-                            and rel < 0.035 and .65 < sx < 1.5):
-                        self._apply_curve_affine(eid, panel, sx, tx, act_l, act_r, exp_l, exp_r)
-
-    def _apply_curve_affine(self, eid, panel, sx, tx, act_l, act_r, exp_l, exp_r):
-        root_m = (sx, 0.0, 0.0, 1.0, tx, 0.0)
-        shapes = self.doc.shapes_in(eid)
-        touched = False
-        for sh in shapes:
-            if local(sh.tag) in ("path", "line", "polyline", "polygon"):
-                self.doc.rewrite_shape_with_root_matrix(sh, root_m)
-                touched = True
-        if not touched:
-            return False
-        self.refresh_geometry_after_curve()
-        max_dev_pt = max(abs(act_l - exp_l), abs(act_r - exp_r)) / self.root_per_pt
-        self.report(
-            eid,
-            f"曲线横向位置/比例与坐标轴刻度不一致（相对 data.json 的 2θ 范围偏离 {max_dev_pt:.1f} pt）",
-            "按横轴刻度映射恢复曲线 x 坐标（平移/缩放），保持曲线形状、强度与颜色不变",
-        )
-        return True
-
-    def refresh_geometry_after_curve(self):
-        self.panels, self.axis_segs = geo.recover_panels(self.doc, self.data)
-        self.refresh_curves()
-
-    def _stick_subpaths(self, eid):
-        """List of dicts describing each stick line: shape, sub-index, xc."""
-        entries = []
-        for sh in self.doc.shapes_in(eid):
-            if not self.doc.shape_visible_stroke(sh) and local(sh.tag) != "line":
-                continue
-            tag = local(sh.tag)
-            ctm = self.doc.ctm(sh)
-            from .svgdom import mat_point, NUM_RE
-            if tag == "line":
-                x1 = float(sh.get("x1", 0) or 0)
-                x2 = float(sh.get("x2", 0) or 0)
-                p1 = mat_point(ctm, x1, 0.0)
-                p2 = mat_point(ctm, x2, 0.0)
-                entries.append({"shape": sh, "kind": "line", "sub": None,
-                                "xc": (p1[0] + p2[0]) / 2.0})
-            elif tag == "path":
-                sps = parse_path_points(sh.get("d", ""))
-                for si, sp in enumerate(sps):
-                    if not sp:
-                        continue
-                    rp = [mat_point(ctm, x, y) for x, y in sp]
-                    xs = [q[0] for q in rp]
-                    entries.append({"shape": sh, "kind": "path", "sub": si,
-                                    "xc": (min(xs) + max(xs)) / 2.0})
-            elif tag == "polyline":
-                nums = [float(v) for v in re.findall(NUM_RE, sh.get("points", ""))]
-                rp = [mat_point(ctm, nums[k], nums[k + 1]) for k in range(0, len(nums) - 1, 2)]
-                if rp:
-                    xs = [q[0] for q in rp]
-                    entries.append({"shape": sh, "kind": "polyline", "sub": None,
-                                    "xc": (min(xs) + max(xs)) / 2.0})
-        return entries
-
-    def check_sticks(self):
-        for i, sample in enumerate(self.samples, 1):
-            card = sample.get("card")
-            if not card:
-                continue
-            eid = f"sticks-{i}"
-            if eid not in self.doc.by_id:
-                continue
-            card_tt = [float(t) for t in (card.get("two_theta") or [])]
-            if not card_tt:
-                continue
-            entries = self._stick_subpaths(eid)
-            if not entries:
-                continue
-            entries.sort(key=lambda e: e["xc"])
-            actual = [e["xc"] for e in entries]
-
-            variants = []
-            for p in ("a", "b"):
-                panel = self.panels.get(p)
-                if panel is None:
-                    continue
-                for mode in ("filtered", "all"):
-                    if mode == "filtered":
-                        exp_t = [t for t in card_tt if panel.xmin - 1e-6 <= t <= panel.xmax + 1e-6]
-                    else:
-                        exp_t = list(card_tt)
-                    if not exp_t:
-                        continue
-                    exp_x = sorted(panel.to_x(t) for t in exp_t)
-                    if len(exp_x) != len(actual):
-                        continue
-                    mean_dev = sum(abs(a - b) for a, b in zip(actual, exp_x)) / len(exp_x)
-                    # penalise sticks far outside the panel plot range
-                    w = panel.x_right - panel.x_left
-                    outside = sum(1 for x in actual if x < panel.x_left - 0.25 * w or x > panel.x_right + 0.25 * w)
-                    variants.append((mean_dev + outside * w, p, exp_x))
-            if not variants:
-                continue
-            variants.sort(key=lambda v: v[0])
-            _, p, exp_x = variants[0]
-            panel = self.panels[p]
-            tol = self.pt(0.6)
-            devs = [b - a for a, b in zip(actual, exp_x)]
-            bad = [k for k, d in enumerate(devs) if abs(d) > tol]
-            if not bad:
-                continue
-            # Require an identifiable card and agreement on at least half
-            # its positions. Avoid interpolating missing or reordered sticks.
-            if len(bad) * 2 > len(actual) or len(actual) < 3:
-                continue
-            devs = [v if abs(v)>tol else 0.0 for v in devs]
-            # apply per-stick x shifts
-            by_shape = {}
-            for k, ent in enumerate(entries):
-                by_shape.setdefault(id(ent["shape"]), []).append((k, ent))
-            for sid, items in by_shape.items():
-                sh = items[0][1]["shape"]
-                kind = items[0][1]["kind"]
-                if kind == "line":
-                    k, ent = items[0]
-                    dx = devs[k]
-                    self.doc.rewrite_shape_with_root_matrix(sh, (1.0, 0.0, 0.0, 1.0, dx, 0.0))
-                elif kind == "path":
-                    sps = parse_path_points(sh.get("d", ""))
-                    from .svgdom import mat_point, mat_inv
-                    ctm = self.doc.ctm(sh)
-                    inv = mat_inv(ctm)
-                    new_sps = []
-                    for si, sp in enumerate(sps):
-                        match = None
-                        for k, ent in items:
-                            if ent["sub"] == si:
-                                match = k
-                                break
-                        if match is None or abs(devs[match]) <= 1e-9:
-                            new_sps.append(sp)
-                            continue
-                        dx = devs[match]
-                        # root translate dx -> local: shift in root then back to local
-                        pts_root = [mat_point(ctm, x, y) for x, y in sp]
-                        new_sps.append([mat_point(inv, x + dx, y) for x, y in pts_root])
-                    sh.set("d", points_to_path(new_sps))
-                elif kind == "polyline":
-                    from .svgdom import mat_point, mat_inv
-                    k, ent = items[0]
-                    self.doc.rewrite_shape_with_root_matrix(sh, (1.0, 0.0, 0.0, 1.0, devs[k], 0.0))
-            max_dev_pt = max(abs(devs[k]) for k in bad) / self.root_per_pt
-            self.report(
-                eid,
-                f"卡片竖线坐标与 data.json 中 card.two_theta 不一致（最大横向偏差 {max_dev_pt:.1f} pt）",
-                "按横轴映射恢复竖线 x 坐标，保留原 y 范围、线宽、颜色与竖线数量",
-            )
-            self.refresh_curves()
-            # text bboxes unaffected by sticks
-
-    # -- text content -------------------------------------------------------
     def _fix_text_if_needed(self, eid, expected_display, kind, sample_idx=None):
         rec = self.doc.text_rec(eid, fresh=True)
         if rec is None:
@@ -532,6 +282,31 @@ class Auditor:
         return [eid for eid in self.doc.by_id if TEXT_ID_RE.match(eid) and self.doc.text_el_of(eid) is not None]
 
     # -- colours ------------------------------------------------------------
+    def _legend_handle_y(self, sample_idx):
+        eid = f"leghandle-{sample_idx}"
+        segs, polys = self.doc.lines_of_id(eid)
+        pts = []
+        for x1, y1, x2, y2 in segs:
+            pts.extend((y1, y2))
+        for poly in polys:
+            pts.extend(q[1] for q in poly)
+        if not pts:
+            return None
+        return statistics.median(pts)
+
+    def _text_fill_explicit(self, eid):
+        el = self.doc.text_el_of(eid)
+        node = el
+        while node is not None:
+            if node.get("fill") is not None:
+                return True
+            sd = self.doc._style_dict(node) if hasattr(self.doc, "_style_dict") else {}
+            from .svgdom import style_dict
+            if "fill" in style_dict(node):
+                return True
+            node = self.doc.parents.get(node)
+        return False
+
     def _element_color(self, eid, mode):
         if eid not in self.doc.by_id:
             return None
@@ -569,16 +344,53 @@ class Auditor:
                     c = self._element_color(eid, mode)
                     if c:
                         obs[(tname, i)] = c
+        # Legend template convention: uniform black text (colour key is the
+        # handle) or per-sample coloured text.  Infer from all legend samples.
+        legend_colors = {i: obs.get(("legend", i)) for i in range(1, n + 1)
+                         if obs.get(("legend", i))}
+        black_count = sum(1 for c in legend_colors.values() if c == "#000000")
+        total_leg = len(legend_colors)
+        implicit_black = any(
+            legend_colors.get(i) == "#000000" and not self._text_fill_explicit(f"legend-{i}")
+            for i in range(1, n + 1) if legend_colors.get(i)
+        )
+        uniform_legend = False
+        if total_leg:
+            if black_count * 2 > total_leg:
+                uniform_legend = True
+            elif black_count * 2 == total_leg and implicit_black and black_count >= 1:
+                uniform_legend = True
+        # Per-sample ground-truth colour.  Combine curve-a/curve-b as one role
+        # so two corrupted curves cannot outvote labels/handles.
         truth = {}
         for i in range(1, n + 1):
             votes = {}
             first_rank = {}
+
+            def add_vote(color, weight, rank):
+                if not color:
+                    return
+                votes[color] = votes.get(color, 0.0) + weight
+                first_rank.setdefault(color, rank)
+
+            ca = obs.get(("curve_a", i))
+            cb = obs.get(("curve_b", i))
+            if ca and cb:
+                if ca == cb:
+                    add_vote(ca, 2.0, 0)
+                else:
+                    add_vote(ca, 1.0, 0)
+                    add_vote(cb, 1.0, 1)
+            elif ca or cb:
+                add_vote(ca or cb, 2.0, 0)
             for rank, (tname, pat, mode, weight, kind) in enumerate(types):
-                c = obs.get((tname, i))
-                if not c:
+                if tname in ("curve_a", "curve_b"):
                     continue
-                votes[c] = votes.get(c, 0.0) + weight
-                first_rank.setdefault(c, rank)
+                if tname == "legend" and uniform_legend:
+                    continue
+                c = obs.get((tname, i))
+                if c:
+                    add_vote(c, weight, rank)
             if votes:
                 truth[i] = sorted(votes.keys(), key=lambda c: (-votes[c], first_rank[c]))[0]
         by_type = {}
@@ -588,14 +400,8 @@ class Auditor:
             tcolors = by_type.get(tname, {})
             if not tcolors:
                 continue
-            pairs = [(i, c) for i, c in tcolors.items() if i in truth]
-            if not pairs:
-                continue
-            n_match = sum(1 for i, c in pairs if c == truth[i])
-            if tname == 'legend' and sum(c == '#000000' for c in tcolors.values()) > len(tcolors) / 2:
-                # A monochrome legend may use the handle, not the text, as its key.
-                uniform = _majority(list(tcolors.values()))
-                targets = {i: uniform for i in tcolors}
+            if tname == "legend" and uniform_legend:
+                targets = {i: "#000000" for i in tcolors}
                 convention = "uniform"
             else:
                 targets = {i: truth.get(i, c) for i, c in tcolors.items()}
@@ -621,8 +427,12 @@ class Auditor:
                 elif tname == "legend":
                     role = "图例文字颜色"
                 if convention == "per_sample":
-                    problem = f"{role}与样品 {i} 的曲线颜色不一致（图中为 {c}，应为 {tgt}）"
-                    fix = f"将 {eid} 的颜色修正为与曲线一致的 {tgt}"
+                    if kind == "curve":
+                        problem = f"{role}与同一样品其它元素颜色不一致（图中为 {c}，应为 {tgt}）"
+                        fix = f"将 {eid} 的颜色修正为与样品 {i} 其它元素一致的 {tgt}"
+                    else:
+                        problem = f"{role}与样品 {i} 的曲线颜色不一致（图中为 {c}，应为 {tgt}）"
+                        fix = f"将 {eid} 的颜色修正为与曲线一致的 {tgt}"
                 else:
                     problem = f"{role}与同类型元素/模板约定不一致（图中为 {c}，应为 {tgt}）"
                     fix = f"将 {eid} 的颜色修正为 {tgt}"
@@ -694,7 +504,18 @@ class Auditor:
             end = geo.right_end(poly)
             if end is None:
                 continue
-            xr, yr = end
+            xr_curve, yr = end
+            # Name x is derived from the panel mapping and supplied 2theta end,
+            # not from a possibly mis-placed curve stroke.
+            xr = xr_curve
+            panel_a = self.panels.get("a")
+            tt, _ii = self._sample_arrays(i)
+            if panel_a is not None and tt:
+                tx_end = max(float(v) for v in tt)
+                tx_lo = max(panel_a.xmin, min(float(v) for v in tt))
+                tx_hi = min(panel_a.xmax, tx_end)
+                if tx_hi >= tx_lo:
+                    xr = panel_a.to_x(tx_hi)
             anchor_changed = False
             problems = []
             if rec.anchor != "end":
@@ -949,6 +770,31 @@ class Auditor:
             xs = [self._anchor_point(r)[0] for _, r in sibs]
             medx = statistics.median(xs)
             dev += abs(ax - medx)
+            if prefix == "legend-":
+                try:
+                    idx = int(eid.rsplit("-", 1)[1])
+                    hy = self._legend_handle_y(idx)
+                    if hy is not None:
+                        nominal = 0.35 * rec.size_user
+                        offs = []
+                        for o, r in sibs + [(eid, rec)]:
+                            if not o.startswith("legend-"):
+                                continue
+                            try:
+                                oi = int(o.rsplit("-", 1)[1])
+                            except Exception:
+                                continue
+                            ohy = self._legend_handle_y(oi)
+                            if ohy is not None:
+                                offs.append(self._anchor_point(r)[1] - ohy)
+                        if offs:
+                            if len(offs) >= 3:
+                                ref = statistics.median(offs)
+                            else:
+                                ref = min(offs, key=lambda o: abs(o - nominal))
+                            dev += abs((ay - hy) - ref)
+                except Exception:
+                    pass
             # vertical trend by sample index when at least 2 siblings
             if len(sibs) >= 2:
                 try:
@@ -1042,8 +888,33 @@ class Auditor:
             dirs = [(0, -1), (0, 1), (1, 0), (-1, 0), (1, -1), (-1, -1), (1, 1), (-1, 1)]
 
         # alignment restoration for legends/cards when enough siblings exist
-        if eid.startswith(("legend-", "card-")):
-            prefix = "legend-" if eid.startswith("legend-") else "card-"
+        if eid.startswith("legend-"):
+            sibs = [(o, r) for o, r in recs.items() if o != eid and o.startswith("legend-")]
+            xs = [self._anchor_point(r)[0] for _, r in sibs]
+            medx = statistics.median(xs) if xs else self._anchor_point(rec)[0]
+            ax, ay = self._anchor_point(rec)
+            cands = []
+            try:
+                idx = int(eid.rsplit("-", 1)[1])
+                hy = self._legend_handle_y(idx)
+                if hy is not None:
+                    nominal = 0.35 * fs
+                    offs = []
+                    for o, r in sibs:
+                        try:
+                            oi = int(o.rsplit("-", 1)[1])
+                        except Exception:
+                            continue
+                        ohy = self._legend_handle_y(oi)
+                        if ohy is not None:
+                            offs.append(self._anchor_point(r)[1] - ohy)
+                    ref = statistics.median(offs) if offs else nominal
+                    cands.append((medx - ax, (hy + ref) - ay))
+            except Exception:
+                pass
+            cands.append((medx - ax, 0.0))
+        elif eid.startswith("card-"):
+            prefix = "card-"
             sibs = [(o, r) for o, r in recs.items() if o != eid and o.startswith(prefix)]
             if len(sibs) >= 2:
                 xs = [self._anchor_point(r)[0] for _, r in sibs]
@@ -1196,9 +1067,6 @@ class Auditor:
 
     def run(self):
         self.refresh_geometry()
-        self.check_curves()
-        self.refresh_geometry()
-        self.check_sticks()
         self.check_text_content()
         self.check_font_sizes()
         self.check_colors()
