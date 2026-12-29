@@ -411,6 +411,7 @@
     "parse_modes": [
       "inline_records",
       "parsed_markdown",
+      "parsed_json",
       "shape_walk",
       "none"
     ],

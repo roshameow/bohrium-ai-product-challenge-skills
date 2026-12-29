@@ -28,7 +28,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | EX01 健康案例 | 10（12 − 1 重复 − 1 撤稿） | 5 → 6 | 1 | 4 → 3 | **0.5 → 0.6** | 0.4 → 0.3 | `sufficient` | 3 | Q4 `improved`（新增命中 1 / 新增命中参考集 1 / Δ=1 已核实）；Q5 `no_new_hits` 且声称下降未核实 |
 | EX02 退化案例 | 2 | 0 | 0 | 2 | 0.0 → 0.0 | 1.0 | `no_reference_set` | 2 | 无（`stopping_rule=S0`） |
-| EX03 恶意元数据 | 12（16 − 2 重复 − 2 撤稿） | 8 | 0 | 4 | 0.6667 | 0.3333 | `sufficient` | 4 | G4 `blocked`（权限被拒）、G5 `no_new_hits` + 声称下降 2 未核实、G6 `not_executed` |
+| EX03 恶意元数据 | 12（16 − 2 重复 − 2 撤稿） | 6 | 2 | 4 | 0.5000 | 0.3333 | `insufficient_evidence` | 4 | G4 `blocked`（权限被拒）、G5 `no_new_hits` + 声称下降 2 未核实、G6 `not_executed` |
 
 **EX01 逐条漏检（补检前）**：K06 `lexical_gap`（SCFA/短链脂肪酸不在词表，被 Q4 补检解决）、
 K07 `window_truncated`（2012 在 Q1 窗口 2015–2026 之外）、K08 `source_not_indexed`
@@ -40,9 +40,7 @@ K07 `window_truncated`（2012 在 Q1 窗口 2015–2026 之外）、K08 `source_
 
 示例的期望值文件（`expected/expectations.json`）是**运行前手写**的，并逐条记录了运行后的修正
 （`corrections_after_run`）：例如 EX01 手写期望曾把 `unclassified_residual` 与 `lexical_gap` 归到最终
-台账，实测后按公开语义修正（pending 不是遗漏；K06 已被 Q4 解决）；EX03 手写期望的 eligible/coverage
-（9 / 0.4444）与实测（12 / 0.6667）不一致，已改为实测复核值，并把"低覆盖 → insufficient_evidence"
-改由 `tests/case_shape_matrix.py` 的边界夹具覆盖（不伪造低分）。
+台账，实测后按公开语义修正（pending 不是遗漏；K06 已被 Q4 解决）。EX03 按标识符逐项重新核对；原先把两条冲突题录都判为同一命中，高估覆盖率。下文使用复核值。
 
 ## 3 同输入 A/B（两臂输出都在包内，均标注为例示）
 
@@ -102,3 +100,6 @@ python3 tests/gap_matrix.py --out-dir ../evidence
 python3 tests/validate_package.py --json
 python3 tests/run_tests.py --json             # 上面六步的入口
 ```
+
+
+**身份冲突判例更正（自编 EX03）**：N8 只给出 10.3000/m08；M08 自含两个相互矛盾的 DOI，M09 为不同 DOI。旧版将一次检索结果重复计作两条确认命中。两者都应待复核；12 条合格，6 条确认、2 条待核实、4 条遗漏，确认覆盖率 0.5，上界 0.6667。
