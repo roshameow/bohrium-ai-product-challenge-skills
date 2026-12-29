@@ -20,6 +20,8 @@ description: >-
 
 # Methods & statistics review ledger
 
+**先核口径，再判统计错误。** 给每项发现附上「原句与位置 → 对象、检验与自由度 → 复算区间 → 可执行改法」。原文中的 `p < .05` 不是 `p = .05`；不能把下个指标的 p 借给本句。正文扫描 N04–06 保留负号、尾零和科学记数法，按统计量最末位的半单位向两侧重算。区间跨阈值、明确单侧 t、校正后概率或方法不明时查原表和分析计划，不能直接判错；可能只因截断产生的偏差记 `unverifiable` 并附 `note`。结构化补录须回看原始印刷精度。若一个问题已由数值检查指出，正文按同一证据合并，不要重复加重。
+
 Turn a supplied manuscript into **one reviewable review sheet**: 检查面 → 判断 → 缺陷类型 →
 严重度 → 原文定位 → 依据 → 修改建议, with every judgement anchored to a verbatim slice of a
 real file, every executed threshold read from `resources/review-policy.json`, and every

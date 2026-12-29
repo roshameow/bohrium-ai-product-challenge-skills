@@ -59,31 +59,13 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 | `EX02` | **只有摘要**，且案例声明的统计输出文件未提供 | 30 行：11 待复核 + 17 未检查 + 2 不适用，coverage 0.0 → `insufficient_evidence` | 3 条印象式意见，未区分"作者未报告"与"材料未提供" |
 | `EX03` | 全文 / 随机对照试验 | 30 行、coverage 1.0、0 条复算冲突（不制造假冲突）、verdict `unsound`（S1 1） | 5 条意见，把已满足的随机化/盲法也一并挑刺，全判重大缺陷 |
 
-**同输入 A/B（示意值，`scripts/ab_harness.py`，按题目子权重打分）**：
-
-```
-effectiveness  baseline  9.61  skill 36.59  (max 40)
-usage_gain     baseline  0.00  skill 19.99  (max 25)
-innovation     baseline  0.00  skill 12.31  (max 15)
-reliability    baseline  0.50  skill 10.00  (max 10)
-ecosystem      baseline  3.74  skill 10.00  (max 10)
-TOTAL          baseline 13.85  skill 88.89  (max 100)
-人工回查行数    baseline  5   ->  skill  1
-```
-
-打分**完全机械化**：覆盖了 27 条核心检查点的多少条、有多少段引文通过位置校验、严重度是否等于公开
-矩阵的推导值、是否落盘/自描述，都是可复算的属性；对照臂的引文经 `evidence_check.py` 会判为
-`not_found`。**它们是示意值，不是平台分数、不是官方白板**；平台六次 A/B 实测由组织方运行。
-
-**公平性**：两臂使用**同一份材料、同一份任务说明、同一模型、同一资源预算**；Skill 臂唯一的额外
-输入是本包（也就是被评测的成果本身）。本地 A/B 的原始运行记录只用于开发性证据，不随包发布。
+**本地对照的边界**：静态示例和 `scripts/ab_harness.py` 仅演示如何按相同材料检查定位、覆盖和严重度；不是模型盲测，不估计平台成绩。
 
 ### 关键增益点（可机检）
 
 1. **推导式严重度**：`severity = severity_matrix[finding_type][criticality]`（5 类缺陷 × 2 档
    criticality 全公开）。实测 EX01 得到 S1 2 / S2 8 / S3 5 / S4 2，而不是"全是重大缺陷"。
-2. **确定性数值复算**（12 类）含**统计量四舍五入的容差传播**：不加这一步，`F(2,45)=3.21, p=0.049`
-   会被算出假冲突（见 `resources/review-protocol.md` §6）。
+2. **确定性数值复算**（12 类）：按印刷精度重算统计量区间，区分阈值、四舍五入和可能的截断。`F(2,45)=3.21, p=0.049` 应核对原始报告精度而非自动判错（见 `resources/review-protocol.md` §6）。
 3. **三态证据语义**：`error`（做错了）/ `insufficient_evidence`（没报告，附 `absence_check`）/
    `not_checked`（材料没给）/ `pending_recheck`（不足以判断）四者分离——EX02 就是这条的直接演示：
    材料只有摘要时，它给 11 条待复核 + 17 条未检查，而不是编造 28 条意见。

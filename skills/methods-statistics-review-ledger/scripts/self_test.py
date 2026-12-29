@@ -215,9 +215,12 @@ def suite(tmp: pathlib.Path, example_root: pathlib.Path) -> Suite:
     i = na.check_chi_square("A χ2(1) = 4.12, p = 0.400 comparison.", "x")
     S.eq("numeric", "N04 conflict for a wrong p", i[0]["status"], "conflict")
     j = na.check_f("the omnibus test was F(2, 45) = 3.21, p = 0.049.", "x")
-    S.eq("numeric", "N06 consistent for F with two dfs", j[0]["status"], "consistent")
-    S.eq("numeric", "N06 does not produce a false conflict from rounded F", j[0]["status"],
-         "consistent")
+    # For df1=2 the survival function is (df2/(df2+2F))**(df2/2).
+    lo, hi = [(45/(45+2*v))**22.5 for v in (3.215, 3.205)]
+    S.check('numeric', 'N06 analytic interval excludes rounding to .049',
+            .0495 < lo < hi < .050 and all(abs(a-b)<1e-12 for a,b in zip(j[0]['recomputed']['p_interval'],(lo,hi))))
+    S.eq('numeric', 'N06 truncation requires review, not a definitive error', j[0]['status'], 'unverifiable')
+    S.eq('numeric', 'N06 ordinary rounding to .050', na.check_f('F(2,45)=3.21, p=.050')[0]['status'], 'consistent')
     k = na.check_or_rr("OR = 2.31 (95% CI 1.42 to 3.75)", "x")
     S.eq("numeric", "N07 consistent when the log CI is centred", k[0]["status"], "consistent")
     m = na.check_or_rr("RR = 1.20 (95% CI 0.90 to 1.95)", "x")
