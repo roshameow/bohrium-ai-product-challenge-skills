@@ -135,33 +135,25 @@ TEXT_KEYS = ("text", "note", "content", "record", "detail", "description", "summ
 TEXT_KEYS_SKIP = ("id", "item_id", "case_id", "record_id", "key", "status", "type", "seq", "index", "name", "title")
 
 
-STATUS_KEYS=('status','source_status','evidence_status','来源状态','状态')
-
-
-def walk_json(node, pointer, out, declarations=None, inherited=()):
-    """Bind explicit labels to the text records they govern, not sibling records."""
-    def child(key):return pointer+'/'+str(key).replace('~','~0').replace('/','~1')
-    if isinstance(node,dict):
-        own=tuple(node[k].strip() for k in STATUS_KEYS if isinstance(node.get(k),str) and node[k].strip())
-        labels=own or inherited
-        text_keys=[k for k in TEXT_KEYS if isinstance(node.get(k),str) and node[k].strip()]
-        if text_keys:
-            for k in text_keys:
-                ptr=child(k);out.append((ptr,node[k]))
-                if declarations is not None:declarations[ptr]=labels
-            # Preserve nested source records without turning metadata into claims.
-            for k,value in node.items():
-                if isinstance(value,(list,dict)) and k in ('records','items','children','evidence'):
-                    walk_json(value,child(k),out,declarations,labels)
+def walk_json(node, pointer: str, out: list[tuple[str, str]]) -> None:
+    if isinstance(node, dict):
+        text_key = next((k for k in TEXT_KEYS if isinstance(node.get(k), str) and len(node[k]) >= 8), None)
+        if text_key:
+            out.append((f"{pointer}/{text_key}" or "/", node[text_key]))
             return
-        for k,value in node.items():
-            if k not in STATUS_KEYS:walk_json(value,child(k),out,declarations,labels)
-    elif isinstance(node,list):
-        for i,value in enumerate(node):walk_json(value,child(i),out,declarations,inherited)
-    elif node is not None and not isinstance(node,bool):
-        if isinstance(node,str) and len(node)<=120 and pointer.rsplit('/',1)[-1] in TEXT_KEYS_SKIP:return
-        out.append((pointer or '/',str(node)))
-        if declarations is not None:declarations[pointer or '/']=inherited
+        for key, value in node.items():
+            walk_json(value, f"{pointer}/{key}", out)
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            walk_json(value, f"{pointer}/{index}", out)
+    elif node is None:
+        return
+    elif isinstance(node, bool):
+        return
+    elif isinstance(node, str) and len(node) <= 120 and pointer.rsplit("/", 1)[-1] in TEXT_KEYS_SKIP:
+        return
+    else:
+        out.append((pointer or "/", str(node)))
 
 
 def parse_json_material(path: pathlib.Path, rel: str, policy: dict, case_id: str,
@@ -172,24 +164,11 @@ def parse_json_material(path: pathlib.Path, rel: str, policy: dict, case_id: str
         notes.append(f"{rel}: JSON 解析失败（{exc}）；请人工阅读该材料")
         return parse_text_material(path, rel, policy, case_id, counter, notes)
     leaves: list[tuple[str, str]] = []
-    labels={}
-    walk_json(data, "", leaves,labels)
-    table={k.casefold():v for k,v in policy['declared_status_map'].items()}
-    table.update({k.casefold():k for k in policy['statuses']})
+    walk_json(data, "", leaves)
     items = []
     for pointer, value in leaves:
         locator = f"{rel}#{pointer}"
         declared, raw = declared_status(value, policy)
-        local = [(tag,table[tag.casefold()]) for tag in labels.get(pointer,()) if tag.casefold() in table]
-        if local:
-            choices={v for _,v in local}
-            if declared:choices.add(declared)
-            if len(choices)>1:
-                declared='unresolved_question';raw=' / '.join(tag for tag,_ in local)+(' / '+raw if raw else '')
-                notes.append(f'{locator}: 声明冲突（{raw}），暂列待核，勿写成观测结论。')
-                item=make_item(policy,case_id,counter,rel,locator,value,declared,raw,0)
-                item.update(status_source='conflicting_declarations',confidence=0.0);items.append(item);continue
-            raw,declared=local[0]
         items.append(make_item(policy, case_id, counter, rel, locator, value, declared, raw, 0))
     if len(leaves) == 1 and isinstance(data, str):
         notes.append(f"{rel}: 整份材料是单个字符串，未做结构拆分")
