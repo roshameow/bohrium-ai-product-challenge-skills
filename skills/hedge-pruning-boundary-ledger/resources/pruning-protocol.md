@@ -207,7 +207,7 @@ V 比较封顶前的原始分项，S 独立核验。
   `cues` / `numbers` / `licence{}`；
 - `spans[]`：`span_id` / `locator`（`P<段>.S<句>`）/ `line` / `paragraph` / `text` /
   `functions[]`（`function` / `grade` / `cues` / `source`）/ `primary_function` / `grade` /
-  `locked` / `decision`（`delete` / `rewrite` / `keep`）/ `reason` / `matched_source_items[]` /
+  `locked` / `decision`（`delete` / `rewrite` / `keep` / `review`）/ `reason` / `matched_source_items[]` /
   `linkage` / `basis_status` / `necessary_elements[]{kind,value}`；
 - `propositions[]`：原稿命题登记册，`prop_id` / `kind`（`number` / `negation` / `direction_up` /
   `direction_down` / `baseline` / `boundary` / `condition` / `limitation` / `attribution` /
@@ -283,3 +283,8 @@ V 比较封顶前的原始分项，S 独立核验。
 | 把 `retained_cue_min_chars` 当作判定门槛 | 误报「可能」等正当限定词 | 判定用 `cue_min_chars`；`retained_cue_min_chars` 只作「是否删干净」比对 |
 | 把脚本 `verdict=review` 当成拒答条件 | 停止交付 | 它是提示；人工核对后照常交付（退出码恒为 0） |
 | 把 `(p = 0.31)` 里的 `0.31`、`[1]` 里的 `1` 当成普通编号 | 误报 `unlicensed_number` | 数字索引同时登记复合串与原子数；上下文排除词公开 |
+
+
+### 依据对照与编辑复核
+
+`scripts/span_ledger.py` 调用同目录 `contrast.py`（标准库）。叠词或自谦前缀删改后，若只剩一个措辞与研究记录整行对应，给出 `rewrite` 建议和原始位置；若原句已逐字出现，先 `keep`。整句纯客套可建议 `delete`。不能唯一决定的候选进入 `review_queue`，在 Markdown 中列出原文及待判断问题；逐项查清限制、假设、外推范围与授权，再写出实际修改。重复片段要回原稿定位，不要批量替换。只把核准的编辑项放入 `plan.json` 的 `changes`，另列 `locked`。`revision_check.py` 的 `requires_editor_review` 是源账本待核定位，`clean` 只代表未发现机械冲突，不代表已完成人工判读。如果不同来源实质矛盾、措辞跨行或属于译文，不依赖字面相同作科学判断。

@@ -283,16 +283,21 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
         rep.add("delivery_form", "deliverable", rev_text[:60],
                 "修订正文疑似 JSON：result.text 必须是完整修订正文本身", "high")
 
+    # A kept exact record is not an editing defect. Pending decisions must
+    # still be resolved by the author before calling a manuscript complete.
     # ---- 1. deletion boundary -------------------------------------------------
     for span in spans:
         grade = span.get("grade")
         locator = span.get("locator", "")
-        if grade in {"redundant", "mixed"}:
+        if grade in {"redundant", "mixed"} and span.get("decision") != "keep":
             cues = [c for f in span.get("functions", []) if f.get("grade") == "redundant"
                     for c in (f.get("cues") or [])
                     if len(str(c)) >= retained_cue_min]
             kept = count_cues(rev_text, cues)
-            if kept:
+            if kept and span.get('decision') == 'review' and span.get('text') in rev_text:
+                rep.add('redundant_hedge_retained', locator, span.get('text', ''),
+                        '仍含待核的退让措辞；请查对应记录。有具体依据则保留，不能因关键词而删。', 'advisory')
+            elif kept and span.get('decision') != 'review':
                 rep.add("redundant_hedge_retained", locator, span.get("text", ""),
                         f"{grade} 跨度（{span.get('primary_function')}）的冗余线索词（长度 ≥ "
                         f"retained_cue_min_chars={retained_cue_min}）仍留在改稿中："
@@ -552,6 +557,7 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
         },
         "retention": {"marker_classes": retention, "boundary_retention": boundary_retention,
                       "necessary_items": len(nec_items), "rows": retention_rows},
+        "requires_editor_review": [x["locator"] for x in ledger.get("review_queue", [])],
         "changes_ledger": {"rows": changes_rows, "required_fields": required_fields,
                            "min_basis_chars": min_basis},
         "completeness": {"span_coverage": completeness, "spans_present": present_spans,

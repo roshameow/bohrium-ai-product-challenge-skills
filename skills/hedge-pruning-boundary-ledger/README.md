@@ -95,11 +95,11 @@ python3 /skills/weekly-skill/scripts/replay_edits.py --original original.txt --p
 - `source_items`：研究记录每条材料的 `function`（语义功能）、`grade`、`function_source`
   （`declared` / `inferred` / `default`）、`cues`、`numbers`、`licence`；
 - `spans`：原稿每个句级跨度的 `primary_function`、`grade`（`redundant` / `necessary` /
-  `mixed` / `locked`）、`decision`（`delete` / `rewrite` / `keep`）、`reason`、
+  `mixed` / `locked`）、`decision`（`delete` / `rewrite` / `keep` / `review`）、`reason`、
   `matched_source_items`、`necessary_elements`（必须逐字保留的元素）；
 - `propositions`：原稿命题登记册（数字 / 否定 / 方向 / 基线 / 条件 / 例外 / 状态 / 边界 /
   归属 / 建议 / 过度确定）；
-- `candidate_changes`：交付 `changes[]` 的模板（`basis` 与 `guard` 已算好）；
+- `candidate_changes`：需人工核准的局部建议，不等同完整交付；
 - `notes`：缺失或无法解析的材料、未声明但存在的材料文件。
 
 `revision-report.json`
@@ -168,3 +168,8 @@ python3 /skills/weekly-skill/scripts/replay_edits.py --original original.txt --p
 本 Skill 为本次比赛的作品；示例材料为作者自编合成材料，可随作品一起公开与复现。
 包内不含账号、密码、令牌、API Key，也不含组织方案例的材料或答案。
 `GITHUB_URL.txt` 指向公开作品目录，提交前应使用未登录窗口确认可访问。
+
+
+### 依据对照与编辑复核
+
+`scripts/span_ledger.py` 调用同目录 `contrast.py`（标准库）。叠词或自谦前缀删改后，若只剩一个措辞与研究记录整行对应，给出 `rewrite` 建议和原始位置；若原句已逐字出现，先 `keep`。整句纯客套可建议 `delete`。不能唯一决定的候选进入 `review_queue`，在 Markdown 中列出原文及待判断问题；逐项查清限制、假设、外推范围与授权，再写出实际修改。重复片段要回原稿定位，不要批量替换。只把核准的编辑项放入 `plan.json` 的 `changes`，另列 `locked`。`revision_check.py` 的 `requires_editor_review` 是源账本待核定位，`clean` 只代表未发现机械冲突，不代表已完成人工判读。如果不同来源实质矛盾、措辞跨行或属于译文，不依赖字面相同作科学判断。

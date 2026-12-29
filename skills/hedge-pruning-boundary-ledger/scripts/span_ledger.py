@@ -29,6 +29,7 @@ as a failure.
 from __future__ import annotations
 
 import argparse
+from contrast import build_index, reconcile
 import json
 import os
 import pathlib
@@ -310,16 +311,18 @@ def segment_manuscript(text: str, min_chars: int) -> list[dict]:
             paragraph += 1
             last_blank = False
             sentence_index = 0
-        for chunk in SENTENCE_SPLIT_RE.split(line):
-            chunk = chunk.strip()
+        for part in re.finditer(r'([^。！？!?]+)([。！？!?]*)', line):
+            chunk = part.group(1).strip()
             if len(chunk) < min_chars:
                 continue
             sentence_index += 1
             spans.append({
                 "locator": f"P{paragraph}.S{sentence_index}",
                 "line": line_no,
+                "ending": part.group(1)[len(part.group(1).rstrip()):] + part.group(2),
                 "paragraph": paragraph,
                 "section": "",
+                "truncated": len(chunk) > int(_POLICY_LIMITS.get("span_text_max_chars", 400)),
                 "text": chunk[:int(_POLICY_LIMITS.get("span_text_max_chars", 400))],
             })
     return spans
@@ -424,6 +427,7 @@ def build(case_json: pathlib.Path, policy: dict, notes: list[str],
                         "material": rel,
                         "locator": locator,
                         "section": section or "",
+                        "truncated": len(body) > int(_POLICY_LIMITS.get("item_text_max_chars", 600)),
                         "text": body[:int(_POLICY_LIMITS.get("item_text_max_chars", 600))],
                         "declared_function": declared_raw,
                         "function": fn,
@@ -562,6 +566,9 @@ def build(case_json: pathlib.Path, policy: dict, notes: list[str],
                               linkage=strength, basis_status=basis_status,
                               necessary_elements=nec_elements))
 
+    record_index = build_index(source_items)
+    for span in spans:
+        reconcile(span, record_index, policy)
     # primary_function: pick the highest-priority redundant function present, else the
     # highest-priority necessary function, to keep the ledger stable and publishable.
     priority_red = policy.get("function_detection_priority", {}).get("redundant", [])
@@ -601,23 +608,17 @@ def build(case_json: pathlib.Path, policy: dict, notes: list[str],
 
     candidate_changes = []
     for span in spans:
-        if span["decision"] == "keep":
+        if span["decision"] not in ("rewrite", "delete"):
             continue
         matched_basis = [i for i in source_items if i["item_id"] in span["matched_source_items"]]
-        basis = ""
+        basis = span['reason']
         if matched_basis:
-            basis = f"材料 {matched_basis[0]['locator']}：{matched_basis[0]['text'][:80]}"
-        elif span["grade"] == "mixed":
-            kinds = sorted({e["kind"] for e in span["necessary_elements"]})
-            basis = (f"材料未声明该退让；该跨度携带必须保留元素（{'、'.join(kinds)}），"
-                     "只能改顺不得删除。")
-        elif span["grade"] == "redundant":
-            basis = "材料未声明该退让；该跨度不携带任何必须保留元素（无材料支持）。"
+            basis = f"{matched_basis[0]['locator']}：{matched_basis[0]['text']}。{basis}"
         candidate_changes.append({
             "locator": span["locator"],
             "op": "delete" if span["decision"] == "delete" else "rewrite",
-            "from": span["text"],
-            "to": "",
+            "from": span["text"] + (span.get("ending", "") if span["decision"] == "delete" else ""),
+            "to": span.get("replacement", ""),
             "function": span["primary_function"],
             "grade": span["grade"],
             "basis": basis,
@@ -642,6 +643,8 @@ def build(case_json: pathlib.Path, policy: dict, notes: list[str],
         "source_items": source_items,
         "spans": spans,
         "candidate_changes": candidate_changes,
+        "review_queue": [{"locator": s["locator"], "material": s["material"], "sentence": s["text"],
+                          "question": s["reason"]} for s in spans if s["decision"] == "review"],
         "propositions": propositions,
         "summary": {
             "source_items": len(source_items),
@@ -671,6 +674,12 @@ def to_markdown(ledger: dict) -> str:
         elements = "、".join(f"{e['kind']}:{e['value']}" for e in span["necessary_elements"]) or "—"
         lines.append(f"| `{span['locator']}` | {span['grade']} | `{span['primary_function']}` | "
                      f"{span['decision']} | {basis} | {elements} |")
+    lines += ["", "## 可核对的最小改动（先核授权）", ""]
+    for row in ledger["candidate_changes"]:
+        lines.append(f"- {row['locator']}：{row['from']} → {row['to'] or '〔拟删除〕'}。依据：{row['basis']}")
+    lines += ["", "## 还须判断的句子（不是保留指令）", ""]
+    for row in ledger['review_queue']:
+        lines.append(f"- {row['locator']}：{row['sentence']} — {row['question']}")
     lines += ["", "## 原稿命题登记册（改稿后必须仍然成立）", "",
               "| 命题 | 类型 | 值 | 定位 |", "|---|---|---|---|"]
     for prop in ledger["propositions"]:

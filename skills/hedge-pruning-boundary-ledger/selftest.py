@@ -17,6 +17,23 @@ def main():
     policy = json.loads((root/'resources/hedge-boundary-policy.json').read_text(encoding='utf-8'))
     run = subprocess.run([sys.executable, '-B', str(root/'scripts/precheck.py')], capture_output=True, text=True, check=True)
     assert run.stdout.startswith('PASS'), run.stdout
+    from span_ledger import build
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        case = work/'case.json'
+        case.write_text(json.dumps({'case_id':'wind', 'materials':['original.txt','evidence.md']}))
+        raw = '本研究水平有限，恳请谅解。风速或许可能影响颗粒扩散。'
+        (work/'original.txt').write_text(raw, encoding='utf-8')
+        for fact in ('风速影响颗粒扩散', '风速可能影响颗粒扩散', '风速或许可能影响颗粒扩散'):
+            (work/'evidence.md').write_text(fact+'。', encoding='utf-8')
+            ledger = build(case, policy, [])
+            plan = {'locked':[], 'changes':ledger['candidate_changes']}
+            assert replay(raw, plan)['result']['text'] == fact+'。'
+        for fact in ('并非风速影响颗粒扩散', '风速影响颗粒扩散。\n风速可能影响颗粒扩散', ''):
+            (work/'evidence.md').write_text(fact, encoding='utf-8')
+            ledger = build(case, policy, [])
+            assert ledger['spans'][-1]['decision']=='review'
+            assert not any('风速' in c['from'] for c in ledger['candidate_changes'])
     source = '甲站升温 2 度。\r\n【锁定】只分析冬季。\r\n乙站降温 5 度。或许可能如此。'
     change = {'from':'或许可能如此。', 'to':'', 'op':'delete', 'basis':'记录只报告两站温差，末句未说明额外限制。',
               'locator':'P1.S4', 'grade':'redundant', 'function':'duplicate_weakening', 'guard':[]}
