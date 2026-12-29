@@ -110,6 +110,7 @@ def _parse_frontmatter(text):
 
 
 def validate(root, run_tests=True):
+    root = os.path.abspath(root)  # tests run with cwd=root; do not prefix a relative root twice
     errors = []
     warnings = []
     files = list(_iter_files(root))

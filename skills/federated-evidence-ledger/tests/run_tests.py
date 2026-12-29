@@ -306,5 +306,89 @@ class TestDeterminismAndContracts(BaseCase):
         self.assertEqual(code, 0)
 
 
+class TestWorkflowIdentityAndPlans(BaseCase):
+    def test_nested_workflow_records_keep_source_identity_and_pointers(self):
+        _, _, s, _, _ = self.run_case("workflows.json")
+        by_source = {src["source_id"]: src for src in s["sources"]}
+        self.assertEqual(by_source["astro_survey"]["records"], 1)
+        self.assertEqual(by_source["geo_log"]["records"], 1)
+        self.assertEqual(by_source["eng_reports"]["records"], 0)
+        recs = {r["source_id"]: r for r in s["source_records"]}
+        self.assertEqual(recs["astro_survey"]["source_pointer"],
+                         "/sources/Astro-Survey/workflow/queries/0/records/0")
+        self.assertEqual(recs["geo_log"]["source_pointer"],
+                         "/sources/Geo.Log/workflow/queries/0/records/0")
+        self.assertNotIn("queries", by_source)
+        self.assertEqual(recs["astro_survey"]["declared_source"], None)
+
+    def test_planned_queries_are_not_reported_as_executed(self):
+        _, out, s, _, _ = self.run_case("workflows.json")
+        self.assertEqual(s["status"], "partial")
+        eng_plan = next(p for p in s["query_plans"]["plans"]
+                        if p["source_id"] == "eng_reports")
+        self.assertNotEqual(eng_plan["execution"]["observed"],
+                            "supplied_query_workflow")
+        self.assertEqual(eng_plan["execution"]["observed"],
+                         "organizer_supplied_plan_not_executed")
+        self.assertEqual(
+            eng_plan["execution"]["supplied_workflow_state_counts"]
+            ["planned_not_executed"], 1)
+        astro_plan = next(p for p in s["query_plans"]["plans"]
+                          if p["source_id"] == "astro_survey")
+        self.assertEqual(astro_plan["execution"]["observed"],
+                         "organizer_supplied_execution_log")
+        self.assertEqual(astro_plan["query_expression"],
+                         "query.bibliographic=asteroid thermal survey")
+        # planned-only source with no records cannot be reported complete
+        issue_types = {(i["type"], i.get("source_id")) for i in s["run_issues"]}
+        self.assertIn(("query_plan_not_executed", "eng_reports"), issue_types)
+        gap_types = {(g["type"], g.get("source_id"))
+                     for g in s["coverage"]["gaps"]}
+        self.assertIn(("query_plan_not_executed", "eng_reports"), gap_types)
+        with open(os.path.join(out, "result.json"), encoding="utf-8") as f:
+            result = json.load(f)
+        evidence_kinds = {e.get("kind") for e in result["evidence"]}
+        self.assertIn("query_or_workflow_evidence", evidence_kinds)
+
+    def test_source_identity_kind_capabilities_and_declared_priority(self):
+        _, _, s, _, _ = self.run_case("workflows.json")
+        plans = {p["source_id"]: p for p in s["query_plans"]["plans"]}
+        self.assertEqual(plans["astro_survey"]["kind"], "crossref")
+        self.assertEqual(plans["astro_survey"]["syntax_family"],
+                         "crossref_declared_test")
+        self.assertEqual(plans["geo_log"]["kind"], "europe_pmc")
+        self.assertEqual(plans["eng_reports"]["kind"], "publisher")
+        # shared DOI merges; declared raw-id priority selects Astro-Survey title
+        cluster = next(c for c in s["cluster_details"]
+                       if "r0001" in c["member_record_ids"])
+        self.assertEqual(set(cluster["source_ids"]),
+                         {"astro_survey", "geo_log"})
+        self.assertEqual(cluster["fields"]["title"]["winner"]["source_id"],
+                         "astro_survey")
+
+    def test_distinct_raw_source_ids_are_not_silently_merged(self):
+        case = {
+            "case_id": "synthetic-collision-001",
+            "research_question": "Synthetic source identity collision test.",
+            "sources": {
+                "astro-geology": {"status": "ok", "records": [
+                    {"DOI": "10.9999/syn.a.1", "title": "Synthetic asteroid belt survey",
+                     "author": [{"family": "Rhea"}], "year": 2021}]},
+                "astro_geology": {"status": "ok", "records": [
+                    {"DOI": "10.9999/syn.b.1", "title": "Synthetic geology core survey",
+                     "author": [{"family": "Dione"}], "year": 2022}]}
+            }
+        }
+        out = os.path.join(self.tmp, "collision")
+        fedlib.run_pipeline(case, out)
+        with open(os.path.join(out, "substantive_result.json"), encoding="utf-8") as f:
+            s = json.load(f)
+        self.assertEqual(s["counts"]["source_records"], 2)
+        self.assertEqual(s["counts"]["clusters"], 2)
+        ids = [src["source_id"] for src in s["sources"]]
+        self.assertEqual(ids, ["astro_geology", "astro_geology_2"])
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

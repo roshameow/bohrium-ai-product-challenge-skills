@@ -44,6 +44,7 @@
 - canonical summaries and detailed clusters;
 - pair-level dedup scores/reasons/thresholds;
 - field winners, alternatives and provenance;
+- preserved query/workflow evidence items with pointer, declared state (`declared_executed`, `planned_not_executed`, `state_unspecified`) and `skill_executed: false`;
 - coverage/gaps and import state;
 - failures, uncertainties, limitations and changes.
 
@@ -62,7 +63,7 @@
 ## Status
 
 - `complete`: all discovered supplied sources were processed without declared failure/malformed rows and contract mapping is supported.
-- `partial`: one or more source, parsing, metadata, review or contract-mapping gaps remain; useful artifacts are preserved.
+- `partial`: one or more source, parsing, metadata, planned-only empty query, review or contract-mapping gaps remain; useful artifacts are preserved.
 - `failed`: the case could not be read or the pipeline aborted before a valid substantive result.
 
 Zero records can be `complete` if all requested supplied sources were successfully processed; it does not mean no relevant literature exists globally.

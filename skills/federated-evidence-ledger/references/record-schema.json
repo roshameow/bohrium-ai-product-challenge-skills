@@ -59,6 +59,7 @@
     "relations": {"type": "array"},
     "warnings": {"type": "array"},
     "raw_field_names": {"type": "array", "items": {"type": "string"}},
+    "declared_source": {"type": ["string", "null"]},
     "raw_snippet": {
       "type": "string",
       "description": "Bounded serialized source fragment for audit, not an authorization to republish full payloads."

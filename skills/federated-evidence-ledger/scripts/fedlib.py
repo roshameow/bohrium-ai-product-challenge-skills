@@ -658,51 +658,426 @@ def _source_status(entry):
     return "unknown"
 
 
+NON_RECORD_SCAN_KEYS = {
+    "capabilities", "output_contract", "contract", "search_terms", "keywords",
+    "concepts", "terms", "requested_sources", "required_sources",
+    "critical_fields", "source_capabilities", "source_priority", "priority",
+    "available_sources", "research_question", "question", "outputcontract",
+}
+
+QUERY_CONTAINER_KEYS = {
+    "queries", "querylog", "queryplan", "plannedqueries", "searchqueries",
+    "searchplan", "searchworkflow", "queryworkflow", "querysteps",
+    "workflow", "workflows", "workflowlog", "searchlog", "retrievallog",
+    "executionlog", "referencegraph", "referencetraversal",
+    "referenceworkflow", "iterations", "iterationlog", "qualitychecks",
+    "qualityworkflow", "qualitylog", "searchevidence", "queryhistory",
+    "querysteps", "searchsteps", "stepresults", "referenceresults",
+}
+
+QUERY_TEXT_KEYS = (
+    "query", "query_expression", "query_text", "search_query",
+    "query_string", "expression", "term", "terms", "q",
+)
+QUERY_STATUS_KEYS = ("status", "state", "result_status", "outcome", "result")
+PLAN_STATUSES = {
+    "planned", "plan", "proposed", "scheduled", "pending", "not_executed",
+    "notexecuted", "not_run", "notrun", "unexecuted", "skipped", "draft",
+    "todo", "queued",
+}
+EXECUTED_STATUSES = {
+    "executed", "completed", "complete", "ok", "success", "succeeded",
+    "done", "returned", "partial", "failed", "failure", "error", "timeout",
+    "rate_limited", "unauthorized", "forbidden", "empty", "zero",
+    "no_results", "retrieved",
+}
+
+
+def _norm_token(value):
+    return re.sub(r"[^a-z0-9]+", "_", str(value).strip().lower()).strip("_")
+
+
+def _declared_kind(entry):
+    if not isinstance(entry, dict):
+        return None
+    for key in ("source_kind", "kind", "provider_kind", "source_type", "type"):
+        val = entry.get(key)
+        if isinstance(val, str) and val.strip():
+            token = _norm_token(val)
+            mapping = {
+                "crossref": "crossref", "crossref_rest": "crossref",
+                "europe_pmc": "europe_pmc", "europepmc": "europe_pmc",
+                "epmc": "europe_pmc", "pmc": "europe_pmc",
+                "pubmed": "pubmed", "pubmed_eutils": "pubmed",
+                "reference_graph": "reference_graph", "reference": "reference_graph",
+                "citation_graph": "reference_graph",
+                "publisher": "publisher", "publisher_response": "publisher",
+                "local": "local", "local_import": "local", "import": "local",
+            }
+            if token in mapping:
+                return mapping[token]
+    return None
+
+
+def _collect_record_groups(entry, pointer):
+    """Locate record arrays anywhere inside a declared source entry.
+
+    Returns a list of {"pointer": array_pointer, "records": list}.  Direct
+    record keys and known response wrappers are preferred at each level;
+    nested query/workflow objects are still scanned so their records keep the
+    owning source identity instead of becoming a synthetic source.
+    """
+    groups = []
+    seen_lists = set()
+
+    def add_group(recs, ptr):
+        if not isinstance(recs, list) or id(recs) in seen_lists:
+            return
+        seen_lists.add(id(recs))
+        groups.append({"pointer": ptr, "records": recs})
+
+    def walk(obj, ptr, depth=0):
+        if depth > 8:
+            return
+        if isinstance(obj, list):
+            if obj and looks_like_record_list(obj):
+                add_group(obj, ptr)
+                return
+            for i, item in enumerate(obj):
+                if isinstance(item, (dict, list)):
+                    walk(item, pointer_join(ptr, i), depth + 1)
+            return
+        if not isinstance(obj, dict):
+            return
+        consumed_keys = set()
+        direct = None
+        for key in RECORDS_KEYS:
+            if isinstance(obj.get(key), list):
+                direct = key
+                if looks_like_record_list(obj[key]):
+                    add_group(obj[key], pointer_join(ptr, key))
+                consumed_keys.add(key)
+                break
+        if direct is None:
+            unwrapped, hint = unwrap_records(obj)
+            if unwrapped:
+                add_group(unwrapped, ptr + hint)
+                if hint:
+                    consumed_keys.update(part for part in hint.strip("/").split("/") if part)
+        for key, val in obj.items():
+            if key in consumed_keys:
+                continue
+            if _norm_token(key) in NON_RECORD_SCAN_KEYS:
+                continue
+            if isinstance(val, (dict, list)):
+                walk(val, pointer_join(ptr, key), depth + 1)
+
+    if isinstance(entry, list):
+        if entry and looks_like_record_list(entry):
+            add_group(entry, pointer)
+        else:
+            walk(entry, pointer)
+    elif isinstance(entry, dict):
+        walk(entry, pointer)
+    return groups
+
+
+def _is_query_or_workflow_step(obj, container):
+    if not isinstance(obj, dict):
+        return False
+    keys = {_norm_token(k) for k in obj}
+    if any(_norm_token(k) in keys for k in QUERY_TEXT_KEYS):
+        if any(isinstance(obj.get(k), (str, list)) and obj.get(k) for k in QUERY_TEXT_KEYS):
+            return True
+    if keys & {"query_id", "queryid", "executed", "was_executed"}:
+        return True
+    if container in {
+        "referencegraph", "referencetraversal", "referenceworkflow",
+        "iterations", "iterationlog", "qualitychecks", "qualityworkflow",
+        "qualitylog",
+    }:
+        if keys & {"seed", "seed_id", "direction", "depth", "iteration",
+                   "iteration_id", "round", "check", "check_id", "rule",
+                   "metric", "passed", "target"}:
+            return True
+    return False
+
+
+def _execution_state(item, container):
+    explicit = None
+    for key in ("executed", "was_executed", "executed_declared", "ran", "attempted"):
+        if key in item:
+            explicit = item[key]
+            break
+    if isinstance(explicit, str):
+        low = _norm_token(explicit)
+        if low in {"false", "no", "0", "not_executed", "planned"}:
+            explicit = False
+        elif low in {"true", "yes", "1", "executed", "completed"}:
+            explicit = True
+    if type(explicit) is int and explicit in (0,1):
+        explicit = bool(explicit)
+    status = next((_norm_token(item[k]) for k in QUERY_STATUS_KEYS
+                   if isinstance(item.get(k),str) and item[k].strip()),None)
+    if explicit is False:
+        return 'planned_not_executed'
+    if explicit is True:
+        return 'state_unspecified' if status in PLAN_STATUSES else 'declared_executed'
+    if status in PLAN_STATUSES:
+        return "planned_not_executed"
+    if status in EXECUTED_STATUSES:
+        return "declared_executed"
+    if "plan" in container or "planned" in container:
+        return "planned_not_executed"
+    return "state_unspecified"
+
+
+def _bounded_preview(obj, limit=320):
+    def scrub(value):
+        if isinstance(value, dict):
+            out = {}
+            for k, v in value.items():
+                if _norm_token(k) in RECORD_LIST_KEYS:
+                    if isinstance(v, list):
+                        out[k] = "<%d records>" % len(v)
+                    else:
+                        out[k] = "<records %s>" % type(v).__name__
+                else:
+                    out[k] = scrub(v)
+            return out
+        if isinstance(value, list):
+            return [scrub(x) for x in value[:5]]
+        return value
+    try:
+        text = json.dumps(scrub(obj), ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        text = str(obj)
+    return text[:limit] + ("…" if len(text) > limit else "")
+
+
+def _collect_query_evidence(entry, pointer):
+    """Preserve organizer-supplied query/reference/iteration/quality logs.
+
+    Planned items stay explicitly planned; nothing is marked as executed by
+    this Skill.  Each item retains its original local pointer.
+    """
+    if not isinstance(entry, dict):
+        return []
+    evidence = []
+    seen = set()
+
+    def emit(item, path, container, seen_key=None):
+        key = seen_key if seen_key is not None else id(item)
+        if key in seen or not _is_query_or_workflow_step(item, container):
+            return
+        seen.add(key)
+        query_text = None
+        for key in QUERY_TEXT_KEYS:
+            val = item.get(key)
+            if isinstance(val, str) and val.strip():
+                query_text = norm_space(val)
+                break
+            if isinstance(val, list):
+                parts = [norm_space(str(x)) for x in val if isinstance(x, (str, int))]
+                parts = [x for x in parts if x]
+                if parts:
+                    query_text = " ".join(parts)
+                    break
+        query_id = None
+        for key in ("query_id", "queryid", "id", "name", "label", "step_id"):
+            val = item.get(key)
+            if isinstance(val, (str, int)) and str(val).strip():
+                query_id = str(val).strip()
+                break
+        status = None
+        for key in ("status", "state", "result_status", "outcome", "result"):
+            if isinstance(item.get(key), str) and item[key].strip():
+                status = norm_space(item[key])
+                break
+        executed_declared = None
+        for key in ("executed", "was_executed", "executed_declared", "ran", "attempted"):
+            if key in item:
+                executed_declared = item[key]
+                break
+        pages = item.get("pages")
+        page_count = None
+        if isinstance(pages, list):
+            page_count = len(pages)
+        elif isinstance(pages, int) and not isinstance(pages, bool):
+            page_count = pages
+        elif isinstance(item.get("page_count"), int):
+            page_count = item["page_count"]
+        cursors = []
+        for key in ("cursor", "cursors", "cursor_mark", "next_cursor", "page_cursor"):
+            val = item.get(key)
+            if isinstance(val, str) and val.strip():
+                cursors.append(val.strip())
+            elif isinstance(val, list):
+                cursors.extend(str(x) for x in val if isinstance(x, (str, int)))
+        if isinstance(pages, list):
+            for pg in pages:
+                if isinstance(pg, dict):
+                    cur = pg.get("cursor") or pg.get("cursor_mark") or pg.get("page")
+                    if cur is not None:
+                        cursors.append(str(cur))
+        cursors = list(dict.fromkeys(cursors))
+        iteration = None
+        for key in ("iteration", "iteration_id", "iteration_index", "round",
+                    "depth", "step_index"):
+            val = item.get(key)
+            if isinstance(val, (str, int)) and not isinstance(val, bool):
+                iteration = val
+                break
+        timestamps = {}
+        for key in ("timestamp", "time", "started_at", "finished_at",
+                    "retrieved_at", "date"):
+            if isinstance(item.get(key), str) and item[key].strip():
+                timestamps[key] = item[key].strip()
+        err = item.get("error") or item.get("errors") or item.get("exception")
+        ev = {
+            "source_id": None,
+            "pointer": path,
+            "container": container,
+            "query_id": query_id,
+            "query": query_text,
+            "query_text": query_text,
+            "status": status,
+            "executed_declared": executed_declared,
+            "execution_state": _execution_state(item, container),
+            "pages_declared": page_count,
+            "cursors_declared": cursors,
+            "iteration_declared": iteration,
+            "timestamps": timestamps,
+            "error": err if isinstance(err, (str, type(None))) else _bounded_preview(err, 200),
+            "declared_by": "organizer_supplied_local_material",
+            "skill_executed": False,
+            "preview": _bounded_preview(item),
+        }
+        evidence.append(ev)
+
+    def walk(obj, path, container, depth=0):
+        if depth > 6:
+            return
+        if isinstance(obj, dict):
+            if _is_query_or_workflow_step(obj, container):
+                emit(obj, path, container)
+            container_flat = str(container or "").replace("_", "")
+            for key, val in obj.items():
+                if _norm_token(key) in RECORD_LIST_KEYS:
+                    continue
+                if _norm_token(key) in NON_RECORD_SCAN_KEYS:
+                    continue
+                norm = _norm_token(key)
+                flat = norm.replace("_", "")
+                is_container = (
+                    norm in QUERY_CONTAINER_KEYS or
+                    flat in QUERY_CONTAINER_KEYS or
+                    any(token in flat for token in ("query", "queries", "workflow",
+                                                    "iteration", "quality",
+                                                    "traversal")))
+                if isinstance(val, (dict, list)) and (
+                        is_container or norm in {
+                            "steps", "results", "logs", "entries", "plan", "plans",
+                            "sequence", "history"} or
+                        container_flat in QUERY_CONTAINER_KEYS):
+                    walk(val, pointer_join(path, key), norm or container, depth + 1)
+        elif isinstance(obj, list):
+            container_flat = str(container or "").replace("_", "")
+            for i, item in enumerate(obj):
+                if isinstance(item, (dict, list)):
+                    walk(item, pointer_join(path, i), container, depth + 1)
+                elif isinstance(item, str) and item.strip() and (
+                        container_flat in QUERY_CONTAINER_KEYS or
+                        any(token in container_flat for token in
+                            ("query", "queries", "plan", "workflow"))):
+                    synthetic = {"query": item}
+                    emit(synthetic, pointer_join(path, i), container,
+                         seen_key=pointer_join(path, i))
+
+    top_containers = {
+        "queries", "query_log", "query_plan", "planned_queries",
+        "search_queries", "search_plan", "search_evidence", "query_workflow",
+        "workflow", "workflows", "reference_traversal", "reference_workflow",
+        "reference_graph", "iterations", "quality_checks", "quality_workflow",
+        "search_log", "retrieval_log", "execution_log"}
+    for key, val in entry.items():
+        norm = _norm_token(key)
+        flat = norm.replace("_", "")
+        if norm in top_containers or flat in {x.replace("_", "") for x in top_containers}:
+            if isinstance(val, (dict, list)):
+                walk(val, pointer_join(pointer, key), norm)
+    return evidence
+
+
 def discover_sources(case, records_pointer=None):
     """Discover declared and implicit source bundles without network access."""
     sources = []
     consumed_pointers = set()
+    source_id_registry = {}
 
     def add_source(entry, pointer, fallback_id, declared=True):
-        sid = _source_entry_id(entry, fallback_id)
-        sid = safe_source_id(sid)
+        raw_sid = _source_entry_id(entry, fallback_id)
+        sid = safe_source_id(raw_sid)
+        if sid in source_id_registry and source_id_registry[sid] != raw_sid:
+            n = 2
+            while "%s_%d" % (sid, n) in source_id_registry:
+                n += 1
+            sid = "%s_%d" % (sid, n)
+        source_id_registry.setdefault(sid, raw_sid)
+
+        groups = _collect_record_groups(entry, pointer)
+        if records_pointer and (not pointer or records_pointer == pointer or
+                                records_pointer.startswith(pointer.rstrip("/") + "/")):
+            val = get_pointer(case, records_pointer)
+            if isinstance(val, list):
+                groups = [{"pointer": records_pointer, "records": val}]
         recs = []
-        rec_ptr = None
-        blob_for_kind = entry if isinstance(entry, dict) else None
-        if isinstance(entry, list):
-            recs = entry
-            rec_ptr = pointer
-        elif isinstance(entry, dict):
-            for key in RECORDS_KEYS:
-                if isinstance(entry.get(key), list):
-                    recs = entry[key]
-                    rec_ptr = pointer_join(pointer, key)
-                    break
-            if not recs:
-                unwrapped, hint = unwrap_records(entry)
-                if unwrapped:
-                    recs = unwrapped
-                    rec_ptr = pointer + hint
-            if records_pointer:
-                val = get_pointer(case, records_pointer)
-                if isinstance(val, list):
-                    recs = val
-                    rec_ptr = records_pointer
-        recs = recs if isinstance(recs, list) else []
-        kind = infer_kind(sid, blob_for_kind)
+        for group in groups:
+            recs.extend(group["records"])
+        rec_ptr = groups[0]["pointer"] if groups else pointer
+        query_evidence = _collect_query_evidence(entry, pointer)
+        for ev in query_evidence:
+            ev["source_id"] = sid
+            ev["records_located"] = sum(
+                len(g["records"]) for g in groups
+                if g["pointer"] == ev["pointer"] or
+                g["pointer"].startswith(ev["pointer"].rstrip("/") + "/"))
+        kind = _declared_kind(entry) or infer_kind(raw_sid, entry if isinstance(entry, dict) else None)
         declared_caps = entry.get("capabilities") if isinstance(entry, dict) else None
-        if declared_caps is None and isinstance(case.get("source_capabilities"), dict):
-            declared_caps = case["source_capabilities"].get(sid)
+        caps_map = case.get("source_capabilities")
+        if declared_caps is None and isinstance(caps_map, dict):
+            declared_caps = caps_map.get(raw_sid)
+            if declared_caps is None:
+                declared_caps = caps_map.get(sid)
         caps = source_capabilities(kind, declared_caps, case)
         priority = None
         if isinstance(entry, dict):
             priority = entry.get("priority", caps.get("priority"))
         if priority is None:
             for key in ("source_priority", "priority"):
-                if isinstance(case.get(key), dict) and sid in case[key]:
-                    priority = case[key][sid]
+                table = case.get(key)
+                if isinstance(table, dict):
+                    if raw_sid in table:
+                        priority = table[raw_sid]
+                        break
+                    if sid in table:
+                        priority = table[sid]
+                        break
+        mode_val = entry.get("mode") if isinstance(entry, dict) else None
+        if not isinstance(mode_val, str) and isinstance(entry, dict):
+            wf = entry.get("workflow")
+            if isinstance(wf, str):
+                mode_val = wf
+            elif isinstance(wf, dict):
+                for key in ("mode", "type", "kind"):
+                    if isinstance(wf.get(key), str):
+                        mode_val = wf[key]
+                        break
+        if not isinstance(mode_val, str):
+            mode_val = None
         sources.append({
             "source_id": sid,
+            "raw_source_id": raw_sid,
             "pointer": pointer,
             "declared": declared,
             "kind": kind,
@@ -711,14 +1086,15 @@ def discover_sources(case, records_pointer=None):
             "status_declared": _source_status(entry),
             "error": (entry.get("error") or entry.get("errors")
                       if isinstance(entry, dict) else None),
-            "mode": (entry.get("mode") or entry.get("workflow")
-                     if isinstance(entry, dict) else None),
+            "mode": mode_val,
             "records": recs,
+            "record_groups": groups,
             "records_pointer": rec_ptr or pointer,
+            "query_evidence": query_evidence,
             "entry": entry,
         })
-        if rec_ptr:
-            consumed_pointers.add(rec_ptr)
+        for group in groups:
+            consumed_pointers.add(group["pointer"])
         if pointer:
             consumed_pointers.add(pointer)
 
@@ -730,7 +1106,8 @@ def discover_sources(case, records_pointer=None):
                 if isinstance(entry, dict) and record_likeness(entry) >= 3 and not any(
                         k in entry for k in ("records", "results", "items",
                                              "documents", "papers", "response",
-                                             "capabilities", "status")):
+                                             "capabilities", "status", "queries",
+                                             "workflow", "search_evidence")):
                     continue  # a flat record list, handled below
                 add_source(entry, pointer_join(pointer_join("", key), i),
                            "%s_%d" % (key, i))
@@ -786,8 +1163,10 @@ def discover_sources(case, records_pointer=None):
     order = []
     for src in sources:
         sid = src["source_id"]
-        if sid in merged:
+        if sid in merged and merged[sid].get("raw_source_id") == src.get("raw_source_id"):
             merged[sid]["records"].extend(src["records"])
+            merged[sid]["record_groups"].extend(src.get("record_groups", []))
+            merged[sid]["query_evidence"].extend(src.get("query_evidence", []))
             merged[sid].setdefault("extra_pointers", []).append(src["pointer"])
             if src["status_declared"] == "failed":
                 merged[sid]["status_declared"] = "failed"
@@ -890,9 +1269,17 @@ def build_plans(case, sources, task_text=""):
         sid = src["source_id"]
         kind = src["kind"]
         caps = src["capabilities"]
-        mode = (src.get("mode") or "").lower()
+        raw_mode = src.get("mode")
+        mode = raw_mode.strip().lower() if isinstance(raw_mode, str) else ""
         if mode not in {"query", "reference", "import", "quality"}:
             mode = "reference" if kind == "reference_graph" else "query"
+        evidence = list(src.get("query_evidence") or [])
+        state_counts = {"declared_executed": 0, "planned_not_executed": 0,
+                        "state_unspecified": 0}
+        for ev in evidence:
+            st = ev.get("execution_state")
+            if st in state_counts:
+                state_counts[st] += 1
         plan = {
             "plan_id": "qp%03d" % (i + 1),
             "source_id": sid,
@@ -912,6 +1299,7 @@ def build_plans(case, sources, task_text=""):
                 "observed": "local_supplied_snapshot",
                 "records_in_snapshot": len(src["records"]),
                 "requests_this_skill_will_send": 0,
+                "requests_sent_by_skill": 0,
                 "interpretation": (
                     "This plan describes how the source would be queried under "
                     "its declared syntax. The Skill does not execute it; records "
@@ -920,27 +1308,29 @@ def build_plans(case, sources, task_text=""):
             },
             "adaptation_notes": [],
         }
-        supplied_queries = None
+        if evidence:
+            plan["supplied_workflow_evidence"] = evidence
+            plan["supplied_queries"] = evidence
+            plan["execution"]["supplied_workflow_state_counts"] = dict(state_counts)
+            plan["execution"]["skill_executed_supplied_workflow"] = False
         entry = src.get("entry")
-        if isinstance(entry, dict):
+        legacy_queries = None
+        if not evidence and isinstance(entry, dict):
             for key in ("queries", "query_plan", "search_queries"):
                 if isinstance(entry.get(key), list):
-                    supplied_queries = entry[key]
+                    legacy_queries = entry[key]
                     break
-        if supplied_queries is not None:
-            plan["mode"] = "query"
-            plan["supplied_queries"] = supplied_queries
-            plan["query_expression"] = None
-            plan["execution"]["observed"] = "supplied_query_workflow"
-            plan["adaptation_notes"].append(
-                "Reused organizer-supplied query definitions; not re-executed.")
-        elif mode == "reference" or kind == "reference_graph":
+        if kind == "reference_graph" or mode == "reference":
             plan["mode"] = "reference"
             plan["query_expression"] = (
                 "seed=%s; direction=references|cited_by; depth=1" %
                 (",".join(seeds) if seeds else "<no-seed-supplied>"))
             plan["pagination"] = caps.get("pagination", {})
             plan["execution"]["observed"] = "supplied_reference_graph"
+            if evidence:
+                plan["adaptation_notes"].append(
+                    "Attached organizer-supplied reference/iteration workflow "
+                    "evidence; planned steps are not treated as executed.")
             if not seeds:
                 plan["status"] = "no_seed_supplied"
                 plan["adaptation_notes"].append(
@@ -953,6 +1343,31 @@ def build_plans(case, sources, task_text=""):
             plan["execution"]["observed"] = "local_import_snapshot"
             plan["adaptation_notes"].append(
                 "Local snapshot/import only; no remote query is implied.")
+        elif evidence or legacy_queries is not None:
+            plan["mode"] = "query"
+            if not evidence:
+                legacy_queries = [x for x in legacy_queries if isinstance(x, (dict, str))]
+                plan["supplied_queries"] = legacy_queries
+                plan["execution"]["observed"] = (
+                    "organizer_supplied_query_workflow_state_unspecified")
+            else:
+                first_text = next((e.get("query_text") for e in evidence
+                                   if e.get("query_text")), None)
+                plan["query_expression"] = first_text
+                if state_counts["planned_not_executed"] and not (
+                        state_counts["declared_executed"] or
+                        state_counts["state_unspecified"]):
+                    observed = "organizer_supplied_plan_not_executed"
+                elif state_counts["planned_not_executed"] and state_counts["declared_executed"]:
+                    observed = "organizer_supplied_execution_and_plan_log"
+                elif state_counts["declared_executed"]:
+                    observed = "organizer_supplied_execution_log"
+                else:
+                    observed = "organizer_supplied_query_workflow_state_unspecified"
+                plan["execution"]["observed"] = observed
+            plan["adaptation_notes"].append(
+                "Preserved organizer-supplied query/workflow definitions and "
+                "state with original pointers; not re-executed by the Skill.")
         elif kind == "crossref":
             q = " ".join(terms) if terms else ""
             filters = []
@@ -1023,7 +1438,31 @@ def build_plans(case, sources, task_text=""):
                 for key in ("import_batch", "batch_id", "_import", "import_id"):
                     if rec.get(key) is not None:
                         imports.add(str(rec[key]))
-        plan["execution"]["pages_observed"] = len(pages) if pages else (1 if src["records"] else 0)
+        declared_pages = 0
+        declared_cursors = []
+        iterations = []
+        for ev in evidence:
+            if isinstance(ev.get("pages_declared"), int):
+                declared_pages += ev["pages_declared"]
+            for cur in ev.get("cursors_declared") or []:
+                if cur not in declared_cursors:
+                    declared_cursors.append(cur)
+            if ev.get("iteration_declared") is not None:
+                iterations.append(str(ev["iteration_declared"]))
+        if declared_cursors:
+            declared_pages = max(declared_pages, len(declared_cursors))
+        if pages:
+            observed_pages = len(pages)
+        elif declared_pages:
+            observed_pages = declared_pages
+        elif src["records"]:
+            observed_pages = 1
+        else:
+            observed_pages = 0
+        plan["execution"]["pages_observed"] = observed_pages
+        plan["execution"]["declared_pages_observed"] = declared_pages
+        plan["execution"]["declared_cursors_observed"] = declared_cursors
+        plan["execution"]["iterations_observed"] = iterations
         plan["execution"]["import_batches_observed"] = sorted(imports)
         plans.append(plan)
     return {
@@ -1038,8 +1477,17 @@ def build_plans(case, sources, task_text=""):
             "executed_requests": 0,
             "supplied_snapshots": len(sources),
             "records_in_snapshots": sum(len(s["records"]) for s in sources),
+            "supplied_query_evidence_items": sum(
+                len(s.get("query_evidence") or []) for s in sources),
+            "declared_executed_query_items": sum(
+                1 for s in sources for ev in (s.get("query_evidence") or [])
+                if ev.get("execution_state") == "declared_executed"),
+            "planned_not_executed_query_items": sum(
+                1 for s in sources for ev in (s.get("query_evidence") or [])
+                if ev.get("execution_state") == "planned_not_executed"),
             "note": ("The Skill sends no requests and claims no live execution. "
-                     "Query accounting describes only the supplied local snapshot."),
+                     "Organizer-supplied query/workflow logs keep their own "
+                     "declared state and pointers."),
         },
     }
 
@@ -1612,27 +2060,45 @@ def deduplicate(records):
             if vals:
                 uf.ids[idx][kind] = vals
 
-    pair_reports = []
-    review_pairs = []
-    auto_pairs = []
-    for a, b in pairs:
-        report = score_pair(records[a], records[b])
-        pair_reports.append(report)
-        if report["decision"] == "auto_merge":
-            ok, conflicts = uf.can_union(a, b)
-            if ok:
-                uf.union(a, b)
-                auto_pairs.append(report)
+    # Classify before mutating the partition. A record without a DOI must
+    # not acquire the first of two incompatible DOIs by input order.
+    candidates = [(a,b,score_pair(records[a],records[b])) for a,b in pairs]
+    for shared in (True,False):
+        edges = [(a,b,r) for a,b,r in candidates if r['decision']=='auto_merge'
+                 and bool(r['shared_identifiers'])==shared]
+        # Build components on current roots, not on raw records. Strong-ID
+        # edges are settled first and never poisoned by later fuzzy evidence.
+        graph={}
+        for a,b,_ in edges:
+            x,y=uf.find(a),uf.find(b)
+            if x!=y:
+                graph.setdefault(x,set()).add(y);graph.setdefault(y,set()).add(x)
+        seen=set();ambiguous={}
+        for node in sorted(graph):
+            if node in seen:continue
+            pending=[node];members=[];identities={}
+            while pending:
+                v=pending.pop()
+                if v in seen:continue
+                seen.add(v);members.append(v);pending.extend(graph[v]-seen)
+                for kind,values in uf.ids[v].items():
+                    identities.setdefault(kind,set()).update(values)
+            conflicts=[kind+':'+ ' != '.join(sorted(values)[:2])
+                       for kind,values in sorted(identities.items()) if len(values)>1]
+            if conflicts:
+                for v in members:ambiguous[v]=conflicts
+        for a,b,r in edges:
+            root=uf.find(a)
+            if root==uf.find(b):continue
+            if root in ambiguous:
+                r.update(decision='manual_review',rule='transitive_identifier_conflict',
+                         identifier_conflicts=ambiguous[root])
+                r['reasons'].append('conflicting identifiers in the connected candidate group; no arbitrary attachment')
             else:
-                report = dict(report)
-                report["decision"] = "manual_review"
-                report["rule"] = "transitive_identifier_conflict"
-                report["identifier_conflicts"] = conflicts
-                report["reasons"] = list(report.get("reasons", [])) + [
-                    "union would create a cluster with conflicting identifiers"]
-                review_pairs.append(report)
-        elif report["decision"] == "manual_review":
-            review_pairs.append(report)
+                uf.union(a,b)
+    pair_reports=[r for _,_,r in candidates]
+    auto_pairs=[r for r in pair_reports if r['decision']=='auto_merge']
+    review_pairs=[r for r in pair_reports if r['decision']=='manual_review']
 
     # Group records by root; preserve input order.
     groups = {}
@@ -1651,6 +2117,7 @@ def deduplicate(records):
         involved = []
         for m in members:
             involved.extend(review_by_record.get(records[m]["record_id"], []))
+        involved=list({(p['record_a'],p['record_b']):p for p in involved}.values())
         decision = "auto_merge" if len(members) > 1 else "distinct"
         review_status = "manual_review" if involved else "none"
         clusters.append({
@@ -2139,6 +2606,18 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
         gaps.append({"type": "requested_source_not_supplied", "source_id": sid,
                      "impact": "requested source is absent from the local snapshot",
                      "action": "supply the source response or report the gap"})
+    for plan in plans["plans"]:
+        counts = plan.get("execution", {}).get("supplied_workflow_state_counts") or {}
+        if counts.get("planned_not_executed") and not (
+                counts.get("declared_executed") or counts.get("state_unspecified")):
+            gaps.append({
+                "type": "query_plan_not_executed",
+                "source_id": plan["source_id"],
+                "planned_items": counts.get("planned_not_executed", 0),
+                "impact": "the supplied query/workflow evidence is planned only, "
+                          "not a record of completed retrieval",
+                "action": "execute the declared query in an authorized workflow "
+                          "or treat this source snapshot as incomplete"})
     if not records:
         gaps.append({"type": "zero_records_in_snapshot",
                      "impact": "no records were observed in the supplied local snapshots",
@@ -2148,15 +2627,21 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
     # Query/page/import accounting.
     accounts = []
     for plan in plans["plans"]:
+        ex = plan["execution"]
         accounts.append({
             "plan_id": plan["plan_id"],
             "source_id": plan["source_id"],
             "mode": plan["mode"],
             "query_expression": plan.get("query_expression"),
-            "records_in_snapshot": plan["execution"].get("records_in_snapshot", 0),
-            "pages_observed": plan["execution"].get("pages_observed", 0),
-            "import_batches_observed": plan["execution"].get(
-                "import_batches_observed", []),
+            "observed_evidence_state": ex.get("observed"),
+            "supplied_workflow_state_counts": ex.get(
+                "supplied_workflow_state_counts", {}),
+            "records_in_snapshot": ex.get("records_in_snapshot", 0),
+            "pages_observed": ex.get("pages_observed", 0),
+            "declared_pages_observed": ex.get("declared_pages_observed", 0),
+            "declared_cursors_observed": ex.get("declared_cursors_observed", []),
+            "iterations_observed": ex.get("iterations_observed", []),
+            "import_batches_observed": ex.get("import_batches_observed", []),
             "requests_sent_by_skill": 0,
         })
 
@@ -2276,11 +2761,17 @@ def normalize_all(sources):
     records = []
     idx = 0
     for src in sources:
-        for i, raw in enumerate(src["records"]):
-            ptr = pointer_join(src.get("records_pointer") or src["pointer"], i)
-            rec = normalize_record(raw, src, idx, ptr)
-            records.append(rec)
-            idx += 1
+        groups = src.get("record_groups")
+        if not groups:
+            groups = [{"pointer": src.get("records_pointer") or src["pointer"],
+                       "records": src.get("records", [])}]
+        for group in groups:
+            base_ptr = group.get("pointer") or src["pointer"]
+            for i, raw in enumerate(group.get("records") or []):
+                ptr = pointer_join(base_ptr, i)
+                rec = normalize_record(raw, src, idx, ptr)
+                records.append(rec)
+                idx += 1
     return records
 
 
@@ -2329,6 +2820,7 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
             "identifiers": rec.get("identifiers"),
             "other_ids": rec.get("other_ids"),
             "field_states": rec.get("field_states"),
+            "declared_source": rec.get("declared_source"),
             "relations": rec.get("relations"),
             "warnings": rec.get("warnings"),
             "raw_snippet": rec.get("raw_snippet"),
@@ -2361,13 +2853,33 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
             uncertainties.append({"type": "low_information_record",
                                   "record_id": rec["record_id"],
                                   "detail": "record has no usable title/identifier and is retained"})
+    for src in sources:
+        for ev in src.get("query_evidence") or []:
+            if ev.get("execution_state") == "planned_not_executed":
+                uncertainties.append({
+                    "type": "planned_query_not_executed",
+                    "source_id": src["source_id"],
+                    "query_id": ev.get("query_id"),
+                    "pointer": ev.get("pointer"),
+                    "detail": ("organizer-supplied query/workflow item is marked "
+                               "planned or not executed; it is not a completed search"),
+                })
     if not records:
         uncertainties.append({"type": "zero_results",
                               "detail": "the supplied snapshots contain no records"})
 
+    query_evidence = []
+    for src in sources:
+        for ev in src.get("query_evidence") or []:
+            item = dict(ev)
+            item["source_id"] = src["source_id"]
+            query_evidence.append(item)
+
     changes = [
         "Read the supplied case material; no network request was made.",
-        "Planned per-source queries descriptively; no query was executed.",
+        "Planned per-source queries descriptively; no query was executed by this Skill.",
+        "Preserved organizer-supplied query/workflow evidence with original pointers "
+        "and separate declared execution states.",
         "Normalized %d source records into a shared schema." % len(records),
         "Preserved every source record, pointer, and bounded raw snippet.",
         "Ran exact identifier and fuzzy candidate deduplication.",
@@ -2409,6 +2921,7 @@ def build_substantive(case, sources, records, dedup, merged, coverage,
         },
         "coverage": coverage,
         "query_plans": plans,
+        "query_evidence": query_evidence,
         "imports": imports,
         "failures": [u for u in uncertainties if u["type"] in
                      {"source_failed", "source_partial"}],
@@ -2469,6 +2982,21 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         issues.append({"type": "source_partial", "source_id": s["source_id"],
                        "impact": "source response may be incomplete",
                        "action": "check pagination/error and retry"})
+    planned_only_empty = [
+        s for s in sources
+        if s.get("status_declared") == "ok" and not s["records"] and
+        s.get("query_evidence") and
+        all(ev.get("execution_state") == "planned_not_executed"
+            for ev in s["query_evidence"])
+    ]
+    for s in planned_only_empty:
+        issues.append({
+            "type": "query_plan_not_executed",
+            "source_id": s["source_id"],
+            "impact": "the source has only planned/not-executed query evidence and "
+                      "no supplied records; zero results is not a completed search",
+            "action": "execute the declared query in an authorized workflow or "
+                      "supply the retained response"})
 
     status = "complete"
     if not sources:
@@ -2482,11 +3010,21 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
     substantive["run_issues"] = issues
     substantive["sources"] = [{
         "source_id": s["source_id"],
+        "raw_source_id": s.get("raw_source_id"),
         "kind": s["kind"],
         "declared": s.get("declared"),
         "status": s.get("status_declared"),
         "records": len(s["records"]),
         "pointer": s.get("pointer"),
+        "record_pointer_groups": [g.get("pointer") for g in
+                                  (s.get("record_groups") or [])],
+        "query_evidence_count": len(s.get("query_evidence") or []),
+        "query_execution_states": {
+            state: sum(1 for ev in (s.get("query_evidence") or [])
+                       if ev.get("execution_state") == state)
+            for state in ("declared_executed", "planned_not_executed",
+                          "state_unspecified")
+        },
     } for s in sources]
 
     # Contract adaptation is deliberately last: it must not invent result facts.

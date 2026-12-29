@@ -179,6 +179,18 @@ def _evidence_list(substantive):
                 "records": src.get("records"), "status": src.get("status")}
         if item not in out:
             out.append(item)
+    for ev in substantive.get("query_evidence", []):
+        item = {
+            "kind": "query_or_workflow_evidence",
+            "source_id": ev.get("source_id"),
+            "pointer": ev.get("pointer"),
+            "query_id": ev.get("query_id"),
+            "query": ev.get("query_text"),
+            "execution_state": ev.get("execution_state"),
+            "status": ev.get("status"),
+        }
+        if item not in out:
+            out.append(item)
     return out
 
 

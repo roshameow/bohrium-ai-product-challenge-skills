@@ -31,6 +31,7 @@ Do not label these values recall, sensitivity, exhaustive coverage, newest cover
 | source failed | state error/impact; retry authorized query or supply response |
 | partial pages/imports | identify last observed page/batch; resume from supplied state |
 | zero records | report zero in snapshot; broaden/refine only if the case authorizes it |
+| planned-only query / not executed | label `planned_not_executed`; do not report it as an executed search; execute in an authorized workflow or mark the snapshot partial |
 | missing critical field | name source/field/state; inspect source semantics or original response |
 | malformed record | retain pointer/snippet; repair parser/export, never drop silently |
 | manual duplicate | keep separate clusters until evidence-based adjudication |
