@@ -144,6 +144,36 @@ def required_phrase_sets(policy: dict) -> dict:
     return policy.get("required_phrase_sets", {})
 
 
+_BOUND=r'[+−-]?(?:\d+(?:\.\d+)?|\.\d+)'
+_CI=re.compile(r'(?:\bCI\b|置信区间|confidence interval)\s*[:：=]?\s*[\[(（]?\s*('+_BOUND+r')\s*(?:–|—|-|,|，|至|~)\s*('+_BOUND+r')(?![\d.eE%])',re.I)
+_ZERO=re.compile(r'(?P<all>均|都|各自|全部)?(?P<no>不|未)?(?P<op>跨过|跨越|跨|包含|包括|覆盖)\s*(?:零|0(?![\d.]))')
+
+
+def interval_issues(text):
+    """Audit literal zero claims only. No p-value or equivalence inference."""
+    from decimal import Decimal
+    for n,line in enumerate(text.splitlines(),1):
+        for sentence in re.split('[。！？!?]',line):
+            hits=list(_CI.finditer(sentence))
+            for i,m in enumerate(hits):
+                lo,hi=(Decimal(x.replace('−','-')) for x in m.groups())
+                if lo>hi:yield n,m.group(),'区间端点次序颠倒，回查原表。'
+            for claim in _ZERO.finditer(sentence):
+                earlier=[h for h in hits if h.end()<=claim.start()]
+                if not earlier:continue
+                group=bool(claim['all'])
+                context=sentence[earlier[-1].end():claim.start()]
+                if len(context)>38 or (not group and re.search(r'[；;]|另一个|另一项',context)):continue
+                if len(earlier)>1 and not group and re.search(r'两站|两组|各组',context):continue
+                for h in earlier if group else earlier[-1:]:
+                    lo,hi=(Decimal(x.replace('−','-')) for x in h.groups())
+                    if lo>hi:continue
+                    contains=(lo<0<hi if claim['op'].startswith('跨') else lo<=0<=hi)
+                    if contains==bool(claim['no']):
+                        yield n,sentence[h.start():claim.end()],f'{h.group()} 与“{claim.group()}”不符；区分点估计、端点与区间。'
+                        break
+
+
 def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
           word_range: list[int]) -> dict:
     items = ledger.get("items", []) if ledger else []
@@ -158,6 +188,8 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
             row.update(extra)
         findings.append(row)
 
+    for line,quote,reason in interval_issues(draft_text):
+        add('interval_interpretation',f'draft:L{line}',quote,reason,'high')
     sentences = split_sentences(draft_text, policy)
     hedges = policy.get("hedge_lexicon", {})
     redundant = hedges.get("redundant_defensive", [])
