@@ -155,10 +155,11 @@ cannot-determine block says so explicitly.
 ## R15 time/order inconsistency
 
 * **Formula** a timestamp column (name matched as time/date/clock/elapsed/duration)
-  decreases between consecutive known readings within the same series key in file order. Skip incomplete group keys; if no grouping column is identified, treat the file as one series. The diagnostic gives both source rows and the first signed time change.
+  decreases between adjacent rows.
 * **Guard** the axis must *be* a time axis. A word-boundary match is used, so
   `displacement_mm` is not mistaken for a timestamp column (`...t_mm`).
-* **Interpretation** compare both records against the acquisition log before inferring drift. A restart, clock reset or a reordered export are alternatives, not conclusions.
+* **Interpretation** concatenated runs or a clock reset: the row order is not the
+  acquisition order, and any drift argument must use the original file order.
 
 ## R16 response column absent or unparsed
 

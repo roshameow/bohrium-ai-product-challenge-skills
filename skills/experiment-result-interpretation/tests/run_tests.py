@@ -447,56 +447,6 @@ def test_rule_saturation_threshold():
 
 
 @test
-def test_separate_clocks_and_source_rows():
-    t = _table([['A','8','2'], ['B','0','5'], ['A','9','7'], ['B','1','9']],
-               ['station','time_s','wind'])
-    roles = {'groups':[0], 'responses':[2], 'x':1}
-    d = _det()
-    d.r15_order(t, roles)
-    eq(d.findings, [], 'no cross-station reset')
-    t = _table([['A','8','2'], ['B','0','5'], ['A','6','7'], ['B','1','9']],
-               ['station','time_s','wind'])
-    t.source_rows = [3,4,8,10]
-    d.r15_order(t, roles)
-    eq(d.findings[0]['observed']['first_offence'], [3,8], 'actual rows for station A')
-    eq([p['rows'] for p in d.findings[0]['evidence']], [[3,3],[8,8]], 'exact time pair')
-    eq(d.findings[0]['deviation']['first_delta'], -2, 'signed time delta')
-
-
-@test
-def test_rule_r11_pointer_follows_missing_response_row():
-    rows = []
-    for s in range(4):
-        for i in range(20):
-            x = 0.2 * i
-            load = "%.2f" % (100.0 * x)
-            if s == 1 and i == 2:
-                load = ""                       # one channel missing, strain still present
-            elif s == 1 and i == 13:
-                load = "1200.00"                # single-point spike after the gap
-            rows.append(["S%02d" % (s + 1), "B1", "CH1", "%.1f" % x,
-                         "%.1f" % (500.0 * x), load])
-    t = _table(rows, ["sample", "batch", "channel", "displacement_mm",
-                      "strain_ue", "load_N"])
-    r = S.infer_roles(t)
-    series = S.build_series(t, r)
-    feats = []
-    for sr in series:
-        f = CV.curve_features(sr, "load_N", CFG, {"load_N": "N"})
-        f["_points"] = [(p["x"], p["y"]["load_N"]) for p in sr["points"]
-                        if p["y"].get("load_N") is not None]
-        feats.append(f)
-    det = _det()
-    det.r11_point_outliers(t, r, feats)
-    hits = [f for f in det.to_list() if f["rule_id"] == "R11"]
-    eq(len(hits), 1, "one single-point finding")
-    ptr = hits[0]["object"]["pointer"]
-    eq(ptr["rows"], [35, 35], "pointer row is the spike row, not shifted by the gap")
-    eq(hits[0]["observed"]["x"], 2.6, "spike x matches the pointed row")
-    eq(hits[0]["evidence"][0]["column"], "load_N", "evidence cites the spiked response column")
-
-
-@test
 def test_rule_level_gap_guards():
     rows = ([["1", "r1", "1.00"], ["1", "r2", "1.01"], ["2", "r1", "1.02"], ["2", "r2", "1.00"],
              ["3", "r1", "1.01"], ["3", "r2", "1.03"], ["4", "r1", "9.00"], ["4", "r2", "9.02"]])

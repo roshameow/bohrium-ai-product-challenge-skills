@@ -74,16 +74,12 @@ def _series_y(series, response):
 
 
 def curve_features(series, response, cfg, units=None, declared_max=None):
-    # Keep each point's original row so every later finding cites the row the
-    # value actually came from.  A missing reading in one response column must
-    # not shift the pointers of the remaining points in a multi-response sweep.
-    keep = [(p["x"], p["y"][response], p["row"]) for p in series["points"]
-            if p["y"].get(response) is not None and p["x"] is not None]
+    xs, ys_all = _series_y(series, response)
+    keep = [(x, y) for x, y in zip(xs, ys_all) if y is not None and x is not None]
     if len(keep) < 2:
         return None
     xs = [k[0] for k in keep]
     ys = [k[1] for k in keep]
-    rows = [k[2] for k in keep]
     n = len(ys)
     tcfg = cfg["trend"]
     unit = (units or {}).get(response)
@@ -248,7 +244,7 @@ def curve_features(series, response, cfg, units=None, declared_max=None):
         "shape": shape,
         "smoothing_window": window,
         "fit_method": "OLS on %d-point centered moving average; R^2 against the smoothed series" % window,
-        "rows": rows,
+        "rows": [series["points"][i]["row"] for i in range(len(series["points"]))],
         "table": series["table"],
     }
 

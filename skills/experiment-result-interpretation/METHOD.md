@@ -141,7 +141,3 @@ No timestamps, no absolute paths, no unordered iteration in output; findings,
 causes and steps are sorted by published keys and numbers rounded once at write
 time. `validate --check-determinism` re-runs into a second directory and compares
 the bytes of all three artifacts.
-
-### Source coordinates and separate clocks
-
-Delimited readings use 1-based physical lines (one record per line); blanks and `#` comments are not measurements. Sparse XLSX uses the worksheet row number, not the ordinal of a nonempty row. For R11 the axis and the affected channel use the same original row even after channel-specific gaps. For R15 only compare known times within the same grouping tuple in source order. A range spanning interleaved records is context: the two exact evidence pointers identify the comparison. A wrong inferred key, unrecorded reset or ambiguous column name still requires review. Multiline quoted CSV fields are outside this reader's contract.
