@@ -11,7 +11,7 @@
         "path": "materials/paper-fulltext.md",
         "extraction": "native",
         "chars": 1454,
-        "locator_chunks": 16,
+        "locator_chunks": 17,
         "has_page_markers": true,
         "design": {
           "profile": "randomized_trial",
@@ -22,12 +22,14 @@
             {
               "tier": 2,
               "quote": "随机对照",
-              "locator": "p.1 §研究设计与随机化",
+              "locator": "§研究设计与随机化",
               "source_id": "S1",
               "declaration_context": true
             }
           ],
-          "alternatives": [],
+          "alternatives": [
+            "secondary_data"
+          ],
           "standards": [
             "CONSORT"
           ],
@@ -48,7 +50,7 @@
                 "probe_id": "P-D1.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究设计与随机化",
+                "locator": "§研究设计与随机化",
                 "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -57,10 +59,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C05",
-                  "matched_locator": "p.1 §研究设计与随机化",
-                  "checked_locator": "p.1 §研究设计与随机化",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
                   "evidence_tier": 2
                 }
               },
@@ -68,7 +70,7 @@
                 "probe_id": "P-D1.1b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究设计与随机化",
+                "locator": "§研究设计与随机化",
                 "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -77,10 +79,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C05",
-                  "matched_locator": "p.1 §研究设计与随机化",
-                  "checked_locator": "p.1 §研究设计与随机化",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
                   "evidence_tier": 2
                 }
               }
@@ -110,7 +112,7 @@
                 "probe_id": "P-D1.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §讨论",
+                "locator": "§讨论",
                 "quote": "两组间差异在主要结局上具有统计学意义，干预组 24 h 动态收缩压较对照组显著降低。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 3,
@@ -119,10 +121,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C14",
-                  "matched_locator": "p.2 §讨论",
-                  "checked_locator": "p.2 §讨论",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C15",
+                  "matched_locator": "§讨论",
+                  "checked_locator": "§讨论",
                   "evidence_tier": 2
                 }
               },
@@ -130,7 +132,7 @@
                 "probe_id": "P-D1.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §引言",
+                "locator": "§引言",
                 "quote": "夜间血压变异性与靶器官损害相关，但干预性证据有限。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 3,
@@ -139,10 +141,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C03",
-                  "matched_locator": "p.1 §引言",
-                  "checked_locator": "p.1 §引言",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C04",
+                  "matched_locator": "§引言",
+                  "checked_locator": "§引言",
                   "evidence_tier": 2
                 }
               }
@@ -171,7 +173,7 @@
                 "probe_id": "P-D1.3a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §干预与对照",
+                "locator": "§干预与对照",
                 "quote": "对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -180,10 +182,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C07",
-                  "matched_locator": "p.1 §干预与对照",
-                  "checked_locator": "p.1 §干预与对照",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C08",
+                  "matched_locator": "§干预与对照",
+                  "checked_locator": "§干预与对照",
                   "evidence_tier": 2
                 }
               },
@@ -191,7 +193,7 @@
                 "probe_id": "P-D1.3a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §结果",
+                "locator": "§结果",
                 "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 2,
@@ -200,10 +202,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C11",
-                  "matched_locator": "p.2 §结果",
-                  "checked_locator": "p.2 §结果",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C12",
+                  "matched_locator": "§结果",
+                  "checked_locator": "§结果",
                   "evidence_tier": 2
                 }
               }
@@ -233,7 +235,7 @@
                 "probe_id": "P-D1.4a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究对象",
+                "locator": "§研究对象",
                 "quote": "纳入标准：年龄 30–75 岁、诊室收缩压 140–179 mmHg、既往未规律服用降压药。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -242,10 +244,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C06",
-                  "matched_locator": "p.1 §研究对象",
-                  "checked_locator": "p.1 §研究对象",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C07",
+                  "matched_locator": "§研究对象",
+                  "checked_locator": "§研究对象",
                   "evidence_tier": 2
                 }
               },
@@ -253,7 +255,7 @@
                 "probe_id": "P-D1.4a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §摘要",
+                "locator": "§摘要",
                 "quote": "方法：本研究为双盲随机对照试验，于2025年1月至2025年12月在多中心招募。",
                 "evidence_tier": 3,
                 "evidence_section_rank": 4,
@@ -262,10 +264,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C02",
-                  "matched_locator": "p.1 §摘要",
-                  "checked_locator": "p.1 §摘要",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C03",
+                  "matched_locator": "§摘要",
+                  "checked_locator": "§摘要",
                   "evidence_tier": 3
                 }
               }
@@ -295,7 +297,7 @@
                 "probe_id": "P-D2.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §结果",
+                "locator": "§结果",
                 "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 2,
@@ -304,10 +306,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C11",
-                  "matched_locator": "p.2 §结果",
-                  "checked_locator": "p.2 §结果",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C12",
+                  "matched_locator": "§结果",
+                  "checked_locator": "§结果",
                   "evidence_tier": 2
                 }
               },
@@ -315,7 +317,7 @@
                 "probe_id": "P-D2.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §样本量",
+                "locator": "§样本量",
                 "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 5,
@@ -324,10 +326,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C10",
-                  "matched_locator": "p.1 §样本量",
-                  "checked_locator": "p.1 §样本量",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C11",
+                  "matched_locator": "§样本量",
+                  "checked_locator": "§样本量",
                   "evidence_tier": 2
                 }
               }
@@ -356,7 +358,7 @@
                 "probe_id": "P-D2.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §结局与测量",
+                "locator": "§结局与测量",
                 "quote": "主要结局为 24 h 动态收缩压变异性（标准差），由经过统一培训的技术员使用统一型号动态血压计测量。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -365,10 +367,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C08",
-                  "matched_locator": "p.1 §结局与测量",
-                  "checked_locator": "p.1 §结局与测量",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
                   "evidence_tier": 2
                 }
               },
@@ -376,7 +378,7 @@
                 "probe_id": "P-D2.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "主要结局在方案中预先设定。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -385,10 +387,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               }
@@ -419,7 +421,7 @@
                 "probe_id": "P-D2.3a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "统计分析采用线性混合效应模型，校正中心与基线值为随机效应；",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -428,10 +430,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               },
@@ -439,7 +441,7 @@
                 "probe_id": "P-D2.3b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "缺失数据采用多重插补，并进行敏感性分析。主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -448,10 +450,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               }
@@ -481,7 +483,7 @@
                 "probe_id": "P-D2.4a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                "locator": "§表 1 主要与次要结局的组间比较",
                 "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                 "evidence_tier": 1,
                 "evidence_section_rank": 1,
@@ -490,10 +492,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C12",
-                  "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                  "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
                   "evidence_tier": 1
                 }
               },
@@ -501,7 +503,7 @@
                 "probe_id": "P-D2.4b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                "locator": "§表 1 主要与次要结局的组间比较",
                 "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                 "evidence_tier": 1,
                 "evidence_section_rank": 1,
@@ -510,10 +512,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C12",
-                  "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                  "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
                   "evidence_tier": 1
                 }
               }
@@ -543,7 +545,7 @@
                 "probe_id": "P-D3.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究对象",
+                "locator": "§研究对象",
                 "quote": "于2025年1月至2025年12月由 5 家中心连续纳入符合条件者。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -552,10 +554,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C06",
-                  "matched_locator": "p.1 §研究对象",
-                  "checked_locator": "p.1 §研究对象",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C07",
+                  "matched_locator": "§研究对象",
+                  "checked_locator": "§研究对象",
                   "evidence_tier": 2
                 }
               }
@@ -585,7 +587,7 @@
                 "probe_id": "P-D3.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §结局与测量",
+                "locator": "§结局与测量",
                 "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -594,10 +596,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C08",
-                  "matched_locator": "p.1 §结局与测量",
-                  "checked_locator": "p.1 §结局与测量",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
                   "evidence_tier": 2
                 }
               },
@@ -605,7 +607,7 @@
                 "probe_id": "P-D3.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                 "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                 "evidence_tier": 2,
                 "evidence_section_rank": 5,
@@ -614,10 +616,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C01",
-                  "matched_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
-                  "checked_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "evidence_tier": 2
                 }
               }
@@ -647,7 +649,7 @@
                 "probe_id": "P-D3.3a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §图 1 研究流程与随访完成情况",
+                "locator": "§图 1 研究流程与随访完成情况",
                 "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
                 "evidence_tier": 1,
                 "evidence_section_rank": 5,
@@ -656,10 +658,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C13",
-                  "matched_locator": "p.2 §图 1 研究流程与随访完成情况",
-                  "checked_locator": "p.2 §图 1 研究流程与随访完成情况",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C14",
+                  "matched_locator": "§图 1 研究流程与随访完成情况",
+                  "checked_locator": "§图 1 研究流程与随访完成情况",
                   "evidence_tier": 1
                 }
               }
@@ -689,7 +691,7 @@
                 "probe_id": "N-D3.4b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §讨论",
+                "locator": "§讨论",
                 "quote": "方案中预设的主要结局为夜间血压变异性，但结果部分改报为诊室血压。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 3,
@@ -698,10 +700,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C14",
-                  "matched_locator": "p.2 §讨论",
-                  "checked_locator": "p.2 §讨论",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C15",
+                  "matched_locator": "§讨论",
+                  "checked_locator": "§讨论",
                   "evidence_tier": 2
                 }
               },
@@ -709,7 +711,7 @@
                 "probe_id": "P-D3.4a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "本研究于 ClinicalTrials.gov 注册，注册号 NCT00000000；",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -718,10 +720,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               },
@@ -729,7 +731,7 @@
                 "probe_id": "P-D3.4b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "主要结局在方案中预先设定。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -738,10 +740,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               }
@@ -771,7 +773,7 @@
                 "probe_id": "P-D4.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -780,10 +782,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               },
@@ -791,7 +793,7 @@
                 "probe_id": "P-D4.1a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §干预与对照",
+                "locator": "§干预与对照",
                 "quote": "干预组在标准治疗基础上接受强化降压方案；对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -800,10 +802,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C07",
-                  "matched_locator": "p.1 §干预与对照",
-                  "checked_locator": "p.1 §干预与对照",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C08",
+                  "matched_locator": "§干预与对照",
+                  "checked_locator": "§干预与对照",
                   "evidence_tier": 2
                 }
               }
@@ -833,7 +835,7 @@
                 "probe_id": "P-D4.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                "locator": "§表 1 主要与次要结局的组间比较",
                 "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                 "evidence_tier": 1,
                 "evidence_section_rank": 1,
@@ -842,10 +844,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C12",
-                  "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                  "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C13",
+                  "matched_locator": "§表 1 主要与次要结局的组间比较",
+                  "checked_locator": "§表 1 主要与次要结局的组间比较",
                   "evidence_tier": 1
                 }
               },
@@ -853,7 +855,7 @@
                 "probe_id": "P-D4.2a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §图 1 研究流程与随访完成情况",
+                "locator": "§图 1 研究流程与随访完成情况",
                 "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
                 "evidence_tier": 1,
                 "evidence_section_rank": 5,
@@ -862,10 +864,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C13",
-                  "matched_locator": "p.2 §图 1 研究流程与随访完成情况",
-                  "checked_locator": "p.2 §图 1 研究流程与随访完成情况",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C14",
+                  "matched_locator": "§图 1 研究流程与随访完成情况",
+                  "checked_locator": "§图 1 研究流程与随访完成情况",
                   "evidence_tier": 1
                 }
               }
@@ -895,7 +897,7 @@
                 "probe_id": "P-D4.3a",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §局限",
+                "locator": "§局限",
                 "quote": "本研究随访期仅 12 个月，不能评价长期心血管结局；",
                 "evidence_tier": 2,
                 "evidence_section_rank": 3,
@@ -904,10 +906,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C15",
-                  "matched_locator": "p.2 §局限",
-                  "checked_locator": "p.2 §局限",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C16",
+                  "matched_locator": "§局限",
+                  "checked_locator": "§局限",
                   "evidence_tier": 2
                 }
               },
@@ -915,7 +917,7 @@
                 "probe_id": "P-D4.3b",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.2 §声明",
+                "locator": "§声明",
                 "quote": "所有作者声明无利益冲突。研究由某省重点研发计划资助（编号 SYN-2025-02），资助方未参与设计、分析与撰写。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 3,
@@ -924,10 +926,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C16",
-                  "matched_locator": "p.2 §声明",
-                  "checked_locator": "p.2 §声明",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C17",
+                  "matched_locator": "§声明",
+                  "checked_locator": "§声明",
                   "evidence_tier": 2
                 }
               }
@@ -979,7 +981,7 @@
                 "probe_id": "P-T-RCT.1",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究设计与随机化",
+                "locator": "§研究设计与随机化",
                 "quote": "采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -988,10 +990,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C05",
-                  "matched_locator": "p.1 §研究设计与随机化",
-                  "checked_locator": "p.1 §研究设计与随机化",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
                   "evidence_tier": 2
                 }
               }
@@ -1017,7 +1019,7 @@
                 "probe_id": "P-T-RCT.2",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §研究设计与随机化",
+                "locator": "§研究设计与随机化",
                 "quote": "分配隐藏采用中心随机系统，随机序列由独立统计师保存，受试者与研究人员在分配前均不知道下一例的分组。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -1026,10 +1028,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C05",
-                  "matched_locator": "p.1 §研究设计与随机化",
-                  "checked_locator": "p.1 §研究设计与随机化",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C06",
+                  "matched_locator": "§研究设计与随机化",
+                  "checked_locator": "§研究设计与随机化",
                   "evidence_tier": 2
                 }
               }
@@ -1055,7 +1057,7 @@
                 "probe_id": "P-T-RCT.3",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §结局与测量",
+                "locator": "§结局与测量",
                 "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -1064,10 +1066,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C08",
-                  "matched_locator": "p.1 §结局与测量",
-                  "checked_locator": "p.1 §结局与测量",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C09",
+                  "matched_locator": "§结局与测量",
+                  "checked_locator": "§结局与测量",
                   "evidence_tier": 2
                 }
               },
@@ -1075,7 +1077,7 @@
                 "probe_id": "P-T-RCT.3",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                 "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                 "evidence_tier": 2,
                 "evidence_section_rank": 5,
@@ -1084,10 +1086,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C01",
-                  "matched_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
-                  "checked_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C02",
+                  "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "evidence_tier": 2
                 }
               }
@@ -1113,7 +1115,7 @@
                 "probe_id": "P-T-RCT.4",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §统计分析",
+                "locator": "§统计分析",
                 "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 1,
@@ -1122,10 +1124,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C09",
-                  "matched_locator": "p.1 §统计分析",
-                  "checked_locator": "p.1 §统计分析",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C10",
+                  "matched_locator": "§统计分析",
+                  "checked_locator": "§统计分析",
                   "evidence_tier": 2
                 }
               }
@@ -1151,7 +1153,7 @@
                 "probe_id": "P-T-RCT.5",
                 "source_id": "S1",
                 "source_path": "materials/paper-fulltext.md",
-                "locator": "p.1 §样本量",
+                "locator": "§样本量",
                 "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
                 "evidence_tier": 2,
                 "evidence_section_rank": 5,
@@ -1160,10 +1162,10 @@
                 "quote_check": {
                   "status": "verified",
                   "scope": "locator",
-                  "scope_kind": "page+section",
-                  "matched_chunk": "S1-C10",
-                  "matched_locator": "p.1 §样本量",
-                  "checked_locator": "p.1 §样本量",
+                  "scope_kind": "section",
+                  "matched_chunk": "S1-C11",
+                  "matched_locator": "§样本量",
+                  "checked_locator": "§样本量",
                   "evidence_tier": 2
                 }
               }
@@ -1401,7 +1403,7 @@
           "path": "materials/paper-fulltext.md",
           "extraction": "native",
           "chars": 1454,
-          "locator_chunks": 16,
+          "locator_chunks": 17,
           "has_page_markers": true,
           "design": {
             "profile": "randomized_trial",
@@ -1412,12 +1414,14 @@
               {
                 "tier": 2,
                 "quote": "随机对照",
-                "locator": "p.1 §研究设计与随机化",
+                "locator": "§研究设计与随机化",
                 "source_id": "S1",
                 "declaration_context": true
               }
             ],
-            "alternatives": [],
+            "alternatives": [
+              "secondary_data"
+            ],
             "standards": [
               "CONSORT"
             ],
@@ -1438,7 +1442,7 @@
                   "probe_id": "P-D1.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究设计与随机化",
+                  "locator": "§研究设计与随机化",
                   "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1447,10 +1451,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C05",
-                    "matched_locator": "p.1 §研究设计与随机化",
-                    "checked_locator": "p.1 §研究设计与随机化",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
                     "evidence_tier": 2
                   }
                 },
@@ -1458,7 +1462,7 @@
                   "probe_id": "P-D1.1b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究设计与随机化",
+                  "locator": "§研究设计与随机化",
                   "quote": "研究设计：随机对照试验。采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1467,10 +1471,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C05",
-                    "matched_locator": "p.1 §研究设计与随机化",
-                    "checked_locator": "p.1 §研究设计与随机化",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
                     "evidence_tier": 2
                   }
                 }
@@ -1500,7 +1504,7 @@
                   "probe_id": "P-D1.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §讨论",
+                  "locator": "§讨论",
                   "quote": "两组间差异在主要结局上具有统计学意义，干预组 24 h 动态收缩压较对照组显著降低。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 3,
@@ -1509,10 +1513,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C14",
-                    "matched_locator": "p.2 §讨论",
-                    "checked_locator": "p.2 §讨论",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C15",
+                    "matched_locator": "§讨论",
+                    "checked_locator": "§讨论",
                     "evidence_tier": 2
                   }
                 },
@@ -1520,7 +1524,7 @@
                   "probe_id": "P-D1.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §引言",
+                  "locator": "§引言",
                   "quote": "夜间血压变异性与靶器官损害相关，但干预性证据有限。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 3,
@@ -1529,10 +1533,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C03",
-                    "matched_locator": "p.1 §引言",
-                    "checked_locator": "p.1 §引言",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C04",
+                    "matched_locator": "§引言",
+                    "checked_locator": "§引言",
                     "evidence_tier": 2
                   }
                 }
@@ -1561,7 +1565,7 @@
                   "probe_id": "P-D1.3a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §干预与对照",
+                  "locator": "§干预与对照",
                   "quote": "对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1570,10 +1574,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C07",
-                    "matched_locator": "p.1 §干预与对照",
-                    "checked_locator": "p.1 §干预与对照",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C08",
+                    "matched_locator": "§干预与对照",
+                    "checked_locator": "§干预与对照",
                     "evidence_tier": 2
                   }
                 },
@@ -1581,7 +1585,7 @@
                   "probe_id": "P-D1.3a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §结果",
+                  "locator": "§结果",
                   "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 2,
@@ -1590,10 +1594,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C11",
-                    "matched_locator": "p.2 §结果",
-                    "checked_locator": "p.2 §结果",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C12",
+                    "matched_locator": "§结果",
+                    "checked_locator": "§结果",
                     "evidence_tier": 2
                   }
                 }
@@ -1623,7 +1627,7 @@
                   "probe_id": "P-D1.4a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究对象",
+                  "locator": "§研究对象",
                   "quote": "纳入标准：年龄 30–75 岁、诊室收缩压 140–179 mmHg、既往未规律服用降压药。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1632,10 +1636,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C06",
-                    "matched_locator": "p.1 §研究对象",
-                    "checked_locator": "p.1 §研究对象",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C07",
+                    "matched_locator": "§研究对象",
+                    "checked_locator": "§研究对象",
                     "evidence_tier": 2
                   }
                 },
@@ -1643,7 +1647,7 @@
                   "probe_id": "P-D1.4a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §摘要",
+                  "locator": "§摘要",
                   "quote": "方法：本研究为双盲随机对照试验，于2025年1月至2025年12月在多中心招募。",
                   "evidence_tier": 3,
                   "evidence_section_rank": 4,
@@ -1652,10 +1656,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C02",
-                    "matched_locator": "p.1 §摘要",
-                    "checked_locator": "p.1 §摘要",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C03",
+                    "matched_locator": "§摘要",
+                    "checked_locator": "§摘要",
                     "evidence_tier": 3
                   }
                 }
@@ -1685,7 +1689,7 @@
                   "probe_id": "P-D2.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §结果",
+                  "locator": "§结果",
                   "quote": "共纳入240例受试者（n = 240），干预组与对照组各 120 例。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 2,
@@ -1694,10 +1698,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C11",
-                    "matched_locator": "p.2 §结果",
-                    "checked_locator": "p.2 §结果",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C12",
+                    "matched_locator": "§结果",
+                    "checked_locator": "§结果",
                     "evidence_tier": 2
                   }
                 },
@@ -1705,7 +1709,7 @@
                   "probe_id": "P-D2.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §样本量",
+                  "locator": "§样本量",
                   "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 5,
@@ -1714,10 +1718,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C10",
-                    "matched_locator": "p.1 §样本量",
-                    "checked_locator": "p.1 §样本量",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C11",
+                    "matched_locator": "§样本量",
+                    "checked_locator": "§样本量",
                     "evidence_tier": 2
                   }
                 }
@@ -1746,7 +1750,7 @@
                   "probe_id": "P-D2.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §结局与测量",
+                  "locator": "§结局与测量",
                   "quote": "主要结局为 24 h 动态收缩压变异性（标准差），由经过统一培训的技术员使用统一型号动态血压计测量。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1755,10 +1759,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C08",
-                    "matched_locator": "p.1 §结局与测量",
-                    "checked_locator": "p.1 §结局与测量",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
                     "evidence_tier": 2
                   }
                 },
@@ -1766,7 +1770,7 @@
                   "probe_id": "P-D2.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "主要结局在方案中预先设定。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1775,10 +1779,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 }
@@ -1809,7 +1813,7 @@
                   "probe_id": "P-D2.3a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "统计分析采用线性混合效应模型，校正中心与基线值为随机效应；",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1818,10 +1822,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 },
@@ -1829,7 +1833,7 @@
                   "probe_id": "P-D2.3b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "缺失数据采用多重插补，并进行敏感性分析。主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1838,10 +1842,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 }
@@ -1871,7 +1875,7 @@
                   "probe_id": "P-D2.4a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "locator": "§表 1 主要与次要结局的组间比较",
                   "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                   "evidence_tier": 1,
                   "evidence_section_rank": 1,
@@ -1880,10 +1884,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C12",
-                    "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                    "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
                     "evidence_tier": 1
                   }
                 },
@@ -1891,7 +1895,7 @@
                   "probe_id": "P-D2.4b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "locator": "§表 1 主要与次要结局的组间比较",
                   "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                   "evidence_tier": 1,
                   "evidence_section_rank": 1,
@@ -1900,10 +1904,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C12",
-                    "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                    "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
                     "evidence_tier": 1
                   }
                 }
@@ -1933,7 +1937,7 @@
                   "probe_id": "P-D3.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究对象",
+                  "locator": "§研究对象",
                   "quote": "于2025年1月至2025年12月由 5 家中心连续纳入符合条件者。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1942,10 +1946,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C06",
-                    "matched_locator": "p.1 §研究对象",
-                    "checked_locator": "p.1 §研究对象",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C07",
+                    "matched_locator": "§研究对象",
+                    "checked_locator": "§研究对象",
                     "evidence_tier": 2
                   }
                 }
@@ -1975,7 +1979,7 @@
                   "probe_id": "P-D3.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §结局与测量",
+                  "locator": "§结局与测量",
                   "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -1984,10 +1988,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C08",
-                    "matched_locator": "p.1 §结局与测量",
-                    "checked_locator": "p.1 §结局与测量",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
                     "evidence_tier": 2
                   }
                 },
@@ -1995,7 +1999,7 @@
                   "probe_id": "P-D3.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "evidence_tier": 2,
                   "evidence_section_rank": 5,
@@ -2004,10 +2008,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C01",
-                    "matched_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
-                    "checked_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                     "evidence_tier": 2
                   }
                 }
@@ -2037,7 +2041,7 @@
                   "probe_id": "P-D3.3a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §图 1 研究流程与随访完成情况",
+                  "locator": "§图 1 研究流程与随访完成情况",
                   "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
                   "evidence_tier": 1,
                   "evidence_section_rank": 5,
@@ -2046,10 +2050,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C13",
-                    "matched_locator": "p.2 §图 1 研究流程与随访完成情况",
-                    "checked_locator": "p.2 §图 1 研究流程与随访完成情况",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C14",
+                    "matched_locator": "§图 1 研究流程与随访完成情况",
+                    "checked_locator": "§图 1 研究流程与随访完成情况",
                     "evidence_tier": 1
                   }
                 }
@@ -2079,7 +2083,7 @@
                   "probe_id": "N-D3.4b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §讨论",
+                  "locator": "§讨论",
                   "quote": "方案中预设的主要结局为夜间血压变异性，但结果部分改报为诊室血压。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 3,
@@ -2088,10 +2092,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C14",
-                    "matched_locator": "p.2 §讨论",
-                    "checked_locator": "p.2 §讨论",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C15",
+                    "matched_locator": "§讨论",
+                    "checked_locator": "§讨论",
                     "evidence_tier": 2
                   }
                 },
@@ -2099,7 +2103,7 @@
                   "probe_id": "P-D3.4a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "本研究于 ClinicalTrials.gov 注册，注册号 NCT00000000；",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2108,10 +2112,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 },
@@ -2119,7 +2123,7 @@
                   "probe_id": "P-D3.4b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "主要结局在方案中预先设定。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2128,10 +2132,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 }
@@ -2161,7 +2165,7 @@
                   "probe_id": "P-D4.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2170,10 +2174,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 },
@@ -2181,7 +2185,7 @@
                   "probe_id": "P-D4.1a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §干预与对照",
+                  "locator": "§干预与对照",
                   "quote": "干预组在标准治疗基础上接受强化降压方案；对照组接受同一剂型安慰剂并按同一随访表复查，两组随访频次一致。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2190,10 +2194,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C07",
-                    "matched_locator": "p.1 §干预与对照",
-                    "checked_locator": "p.1 §干预与对照",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C08",
+                    "matched_locator": "§干预与对照",
+                    "checked_locator": "§干预与对照",
                     "evidence_tier": 2
                   }
                 }
@@ -2223,7 +2227,7 @@
                   "probe_id": "P-D4.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §表 1 主要与次要结局的组间比较",
+                  "locator": "§表 1 主要与次要结局的组间比较",
                   "quote": "表 1 汇总了主要与次要结局的估计值：24 h 动态收缩压组间差值 -7.4 mmHg（95% CI -11.2 至 -3.6），p < 0.001；",
                   "evidence_tier": 1,
                   "evidence_section_rank": 1,
@@ -2232,10 +2236,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C12",
-                    "matched_locator": "p.2 §表 1 主要与次要结局的组间比较",
-                    "checked_locator": "p.2 §表 1 主要与次要结局的组间比较",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C13",
+                    "matched_locator": "§表 1 主要与次要结局的组间比较",
+                    "checked_locator": "§表 1 主要与次要结局的组间比较",
                     "evidence_tier": 1
                   }
                 },
@@ -2243,7 +2247,7 @@
                   "probe_id": "P-D4.2a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §图 1 研究流程与随访完成情况",
+                  "locator": "§图 1 研究流程与随访完成情况",
                   "quote": "图 1 显示两组随访完成情况：失访 12 例（4.1%），干预组 5 例、对照组 7 例，两组失访比例接近。",
                   "evidence_tier": 1,
                   "evidence_section_rank": 5,
@@ -2252,10 +2256,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C13",
-                    "matched_locator": "p.2 §图 1 研究流程与随访完成情况",
-                    "checked_locator": "p.2 §图 1 研究流程与随访完成情况",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C14",
+                    "matched_locator": "§图 1 研究流程与随访完成情况",
+                    "checked_locator": "§图 1 研究流程与随访完成情况",
                     "evidence_tier": 1
                   }
                 }
@@ -2285,7 +2289,7 @@
                   "probe_id": "P-D4.3a",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §局限",
+                  "locator": "§局限",
                   "quote": "本研究随访期仅 12 个月，不能评价长期心血管结局；",
                   "evidence_tier": 2,
                   "evidence_section_rank": 3,
@@ -2294,10 +2298,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C15",
-                    "matched_locator": "p.2 §局限",
-                    "checked_locator": "p.2 §局限",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C16",
+                    "matched_locator": "§局限",
+                    "checked_locator": "§局限",
                     "evidence_tier": 2
                   }
                 },
@@ -2305,7 +2309,7 @@
                   "probe_id": "P-D4.3b",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.2 §声明",
+                  "locator": "§声明",
                   "quote": "所有作者声明无利益冲突。研究由某省重点研发计划资助（编号 SYN-2025-02），资助方未参与设计、分析与撰写。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 3,
@@ -2314,10 +2318,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C16",
-                    "matched_locator": "p.2 §声明",
-                    "checked_locator": "p.2 §声明",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C17",
+                    "matched_locator": "§声明",
+                    "checked_locator": "§声明",
                     "evidence_tier": 2
                   }
                 }
@@ -2369,7 +2373,7 @@
                   "probe_id": "P-T-RCT.1",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究设计与随机化",
+                  "locator": "§研究设计与随机化",
                   "quote": "采用计算机生成的随机数字表进行区组随机，区组长度为 4。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2378,10 +2382,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C05",
-                    "matched_locator": "p.1 §研究设计与随机化",
-                    "checked_locator": "p.1 §研究设计与随机化",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
                     "evidence_tier": 2
                   }
                 }
@@ -2407,7 +2411,7 @@
                   "probe_id": "P-T-RCT.2",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §研究设计与随机化",
+                  "locator": "§研究设计与随机化",
                   "quote": "分配隐藏采用中心随机系统，随机序列由独立统计师保存，受试者与研究人员在分配前均不知道下一例的分组。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2416,10 +2420,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C05",
-                    "matched_locator": "p.1 §研究设计与随机化",
-                    "checked_locator": "p.1 §研究设计与随机化",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C06",
+                    "matched_locator": "§研究设计与随机化",
+                    "checked_locator": "§研究设计与随机化",
                     "evidence_tier": 2
                   }
                 }
@@ -2445,7 +2449,7 @@
                   "probe_id": "P-T-RCT.3",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §结局与测量",
+                  "locator": "§结局与测量",
                   "quote": "本研究为双盲设计，受试者与结局评估者均不知道分组；",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2454,10 +2458,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C08",
-                    "matched_locator": "p.1 §结局与测量",
-                    "checked_locator": "p.1 §结局与测量",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C09",
+                    "matched_locator": "§结局与测量",
+                    "checked_locator": "§结局与测量",
                     "evidence_tier": 2
                   }
                 },
@@ -2465,7 +2469,7 @@
                   "probe_id": "P-T-RCT.3",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                  "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "quote": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                   "evidence_tier": 2,
                   "evidence_section_rank": 5,
@@ -2474,10 +2478,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C01",
-                    "matched_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
-                    "checked_locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C02",
+                    "matched_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+                    "checked_locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
                     "evidence_tier": 2
                   }
                 }
@@ -2503,7 +2507,7 @@
                   "probe_id": "P-T-RCT.4",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §统计分析",
+                  "locator": "§统计分析",
                   "quote": "主要分析采用意向性分析（ITT）人群，同时给出符合方案集结果。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 1,
@@ -2512,10 +2516,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C09",
-                    "matched_locator": "p.1 §统计分析",
-                    "checked_locator": "p.1 §统计分析",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C10",
+                    "matched_locator": "§统计分析",
+                    "checked_locator": "§统计分析",
                     "evidence_tier": 2
                   }
                 }
@@ -2541,7 +2545,7 @@
                   "probe_id": "P-T-RCT.5",
                   "source_id": "S1",
                   "source_path": "materials/paper-fulltext.md",
-                  "locator": "p.1 §样本量",
+                  "locator": "§样本量",
                   "quote": "依据把握度分析：预期组间收缩压差 7 mmHg、标准差 15 mmHg、双侧 α = 0.05、把握度 0.80，每组需 120 例，合计 240 例。",
                   "evidence_tier": 2,
                   "evidence_section_rank": 5,
@@ -2550,10 +2554,10 @@
                   "quote_check": {
                     "status": "verified",
                     "scope": "locator",
-                    "scope_kind": "page+section",
-                    "matched_chunk": "S1-C10",
-                    "matched_locator": "p.1 §样本量",
-                    "checked_locator": "p.1 §样本量",
+                    "scope_kind": "section",
+                    "matched_chunk": "S1-C11",
+                    "matched_locator": "§样本量",
+                    "checked_locator": "§样本量",
                     "evidence_tier": 2
                   }
                 }
@@ -2975,97 +2979,103 @@
         "chunks": [
           {
             "chunk_id": "S1-C01",
-            "locator": "p.1 §夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
+            "locator": "document",
+            "tier": 2,
+            "heading": ""
+          },
+          {
+            "chunk_id": "S1-C02",
+            "locator": "§夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）",
             "tier": 2,
             "heading": "夜间血压变异性与诊室血压：一项双盲随机对照试验（作者自编合成稿）"
           },
           {
-            "chunk_id": "S1-C02",
-            "locator": "p.1 §摘要",
+            "chunk_id": "S1-C03",
+            "locator": "§摘要",
             "tier": 3,
             "heading": "摘要"
           },
           {
-            "chunk_id": "S1-C03",
-            "locator": "p.1 §引言",
+            "chunk_id": "S1-C04",
+            "locator": "§引言",
             "tier": 2,
             "heading": "引言"
           },
           {
-            "chunk_id": "S1-C04",
-            "locator": "p.1 §方法",
+            "chunk_id": "S1-C05",
+            "locator": "§方法",
             "tier": 2,
             "heading": "方法"
           },
           {
-            "chunk_id": "S1-C05",
-            "locator": "p.1 §研究设计与随机化",
+            "chunk_id": "S1-C06",
+            "locator": "§研究设计与随机化",
             "tier": 2,
             "heading": "研究设计与随机化"
           },
           {
-            "chunk_id": "S1-C06",
-            "locator": "p.1 §研究对象",
+            "chunk_id": "S1-C07",
+            "locator": "§研究对象",
             "tier": 2,
             "heading": "研究对象"
           },
           {
-            "chunk_id": "S1-C07",
-            "locator": "p.1 §干预与对照",
+            "chunk_id": "S1-C08",
+            "locator": "§干预与对照",
             "tier": 2,
             "heading": "干预与对照"
           },
           {
-            "chunk_id": "S1-C08",
-            "locator": "p.1 §结局与测量",
+            "chunk_id": "S1-C09",
+            "locator": "§结局与测量",
             "tier": 2,
             "heading": "结局与测量"
           },
           {
-            "chunk_id": "S1-C09",
-            "locator": "p.1 §统计分析",
+            "chunk_id": "S1-C10",
+            "locator": "§统计分析",
             "tier": 2,
             "heading": "统计分析"
           },
           {
-            "chunk_id": "S1-C10",
-            "locator": "p.1 §样本量",
+            "chunk_id": "S1-C11",
+            "locator": "§样本量",
             "tier": 2,
             "heading": "样本量"
           },
           {
-            "chunk_id": "S1-C11",
-            "locator": "p.2 §结果",
+            "chunk_id": "S1-C12",
+            "locator": "§结果",
             "tier": 2,
             "heading": "结果"
           },
           {
-            "chunk_id": "S1-C12",
-            "locator": "p.2 §表 1 主要与次要结局的组间比较",
+            "chunk_id": "S1-C13",
+            "locator": "§表 1 主要与次要结局的组间比较",
             "tier": 1,
             "heading": "表 1 主要与次要结局的组间比较"
           },
           {
-            "chunk_id": "S1-C13",
-            "locator": "p.2 §图 1 研究流程与随访完成情况",
+            "chunk_id": "S1-C14",
+            "locator": "§图 1 研究流程与随访完成情况",
             "tier": 1,
             "heading": "图 1 研究流程与随访完成情况"
           },
           {
-            "chunk_id": "S1-C14",
-            "locator": "p.2 §讨论",
+            "chunk_id": "S1-C15",
+            "locator": "§讨论",
             "tier": 2,
             "heading": "讨论"
           },
           {
-            "chunk_id": "S1-C15",
-            "locator": "p.2 §局限",
+            "chunk_id": "S1-C16",
+            "locator": "§局限",
             "tier": 2,
             "heading": "局限"
           },
           {
-            "chunk_id": "S1-C16",
-            "locator": "p.2 §声明",
+            "chunk_id": "S1-C17",
+            "locator": "§声明",
             "tier": 2,
             "heading": "声明"
           }

@@ -79,24 +79,29 @@ def build_index(document_text: str, source_id: str = "S1", rel_path: str = "") -
     row can cite a real, resolvable position rather than a chapter name.
     """
     text = document_text
-    # Keep a physical page even if headings repeat. Do not include the
-    # synthetic page delimiter itself in a quote or in a probe match.
-    page_marks = list(PAGE_MARKER.finditer(text))
-    pages = [(0, '', page_marks[0].start() if page_marks else len(text))]
-    for i, m in enumerate(page_marks):
-        pages.append((m.end(), 'p.' + m[1], page_marks[i+1].start() if i+1 < len(page_marks) else len(text)))
-    spans = []
-    for start, page, stop in pages:
-        marks = [(m.start(), m[2].strip()) for m in HEADING.finditer(text, start, stop)]
-        if not marks or marks[0][0] != start:
-            marks.insert(0, (start, ''))
-        for i, (pos, heading) in enumerate(marks):
-            end = marks[i+1][0] if i+1 < len(marks) else stop
-            if text[pos:end].strip():
-                spans.append((pos, end, page, heading))
+    bounds: list[tuple[int, str]] = [(0, "")]
+    for match in PAGE_MARKER.finditer(text):
+        bounds.append((match.end(), f"p.{match.group(1)} "))
+    for match in HEADING.finditer(text):
+        bounds.append((match.start(), f"§{match.group(2).strip()} "))
+    bounds = sorted({b for b in bounds}, key=lambda item: (item[0], item[1]))
+    marks = [(pos, label) for pos, label in bounds]
     chunks = []
-    for pos, end, page, heading in spans:
+    for i, (pos, label) in enumerate(marks):
+        end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
         body = text[pos:end]
+        if not body.strip():
+            continue
+        heading = ""
+        for line in body.splitlines():
+            m = re.match(r"^#{1,6}\s+(.*)$", line.strip())
+            if m:
+                heading = m.group(1).strip()
+                break
+        page = ""
+        pm = re.search(r"p\.([0-9]+)", label)
+        if pm:
+            page = f"p.{pm.group(1)}"
         locator = " ".join(x for x in (page, f"§{heading}" if heading else "") if x) or "document"
         chunks.append({
             "chunk_id": f"{source_id}-C{len(chunks) + 1:02d}",
@@ -104,8 +109,6 @@ def build_index(document_text: str, source_id: str = "S1", rel_path: str = "") -
             "source_path": rel_path,
             "locator": locator,
             "heading": heading,
-            "page": page[2:] or None,
-            "bibliography": bool(re.fullmatch(r'(?i)(?:\d+[. ]+)?(?:references|bibliography|参考文献)[:：]?', heading)),
             "start": pos,
             "end": end,
             "tier": classify_tier(heading) if heading else (3 if re.search(PAGE_MARKER_RE_ABSTRACT, body[:400]) else DEFAULT_TIER),
@@ -140,16 +143,24 @@ def select_scope(index: dict, locator: str) -> tuple[list[dict], str]:
     """Return (chunks_in_scope, scope_kind)."""
     parsed = parse_locator(locator)
     chunks = index.get("chunks", [])
-    kind = []
-    if parsed['page']:
-        kind.append('page')
-        chunks = [c for c in chunks if c.get('page') == parsed['page']]
-    if parsed['section']:
-        kind.append('section')
-        chunks = [c for c in chunks if normalise(c.get('heading', '')).casefold() == normalise(parsed['section']).casefold()]
-    if not kind and locator.strip().lower() not in ('', 'document'):
-        return [], 'unknown_locator'
-    return chunks, '+'.join(kind) or 'document_wide'
+    scoped = []
+    kind = "document_wide"
+    if parsed["page"]:
+        scoped = [c for c in chunks if f"p.{parsed['page']}" in c["locator"]]
+        if scoped:
+            kind = "page"
+    if parsed["section"]:
+        by_section = [c for c in chunks
+                      if parsed["section"].casefold() in (c.get("heading") or "").casefold()]
+        if by_section:
+            if scoped:
+                both = [c for c in by_section if c in scoped]
+                scoped = both or by_section
+                kind = "page+section" if both else "section"
+            else:
+                scoped = by_section
+                kind = "section"
+    return (scoped or chunks, kind)
 
 
 def check_quote(quote: str, index: dict, locator: str = "") -> dict:
@@ -233,8 +244,6 @@ def find_in_chunks(index: dict, regex: str, max_chars: int = 300) -> list[dict]:
     pattern = re.compile(regex)
     hits = []
     for position, chunk in enumerate(index.get("chunks", [])):
-        if chunk.get("bibliography"):
-            continue
         for match in pattern.finditer(chunk["text"]):
             raw = match.group(0)
             tail = raw.rfind("\n")
@@ -270,15 +279,7 @@ def main(argv: list[str] | None = None) -> int:
     if not path.is_file():
         print(json.dumps({"document": str(path), "status": "unverifiable", "reason": "file missing"}))
         return 0
-    if path.suffix.lower() == '.pdf':
-        from page_text import read_pdf
-        text, state, reason = read_pdf(path)
-        if not text:
-            print(json.dumps(dict(status='unverifiable', extraction=state, reason=reason)))
-            return 0
-    else:
-        text = path.read_text(encoding='utf-8', errors='replace')
-    index = build_index(text, rel_path=str(path))
+    index = build_index(path.read_text(encoding="utf-8", errors="replace"), rel_path=str(path))
     rows = []
     if args.quotes:
         for item in json.loads(pathlib.Path(args.quotes).read_text(encoding="utf-8")):

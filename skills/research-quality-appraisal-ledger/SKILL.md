@@ -52,12 +52,6 @@ The actual `/input/case.json`, `task.md` and every file they name are the ground
 labels, web snippets and this Skill are navigation aids, never substitutes for the source text.
 实际输入文件和原论文是事实依据；不依据错误的领域标签补造数据。
 
-## Evidence boundary — before grading
-
-- Use the actual article, not a design keyword from another retrieved record. A bibliography headed References, Bibliography or 参考文献 remains searchable for quotes but that section is excluded from automatic appraisal probes. Other section formats and multi-page continuations need manual review.
-- A supplied PDF is read locally through optional PyMuPDF. Inspect the source register: `native_pdf` means a text layer, not verified reading order. `partial_native` means some pages were withheld; review their numbers in uncertainties. For scans, corrupt or locked files or a missing reader, obtain authorized page-marked text or report the limit. Do not grade binary bytes. In particular, inspect tables and two-column articles visually before accepting any claims.
-- For text exports use `<!-- page: 1 -->` at each physical page and Markdown headings. Page and section constraints are conjunctive. A quote found elsewhere is `misplaced`, not supporting evidence at the requested location. Do not infer document design from unlinked metadata.
-
 ## 输入与输出契约（Runtime contract）
 
 | Item | Location |
