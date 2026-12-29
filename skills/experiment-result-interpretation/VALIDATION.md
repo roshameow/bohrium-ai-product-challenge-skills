@@ -65,3 +65,5 @@ comparison against a no-Skill baseline (labelled illustrative).
   and no binary blob are shipped.
 * The adversarial matrix checks that every shape yields a usable result; it cannot
   enumerate every malformed file a real instrument exports.
+
+Additional local source checks: CSV with a missing reading, comment and blank line located the same load spike at row 37 in both response orders. Sparse workbook header/data were at rows 3/4/7. Six clock probes cover independent starts, interleaving, a true reversal, equal times, missing lines and absent keys. These are deterministic software checks, not a model comparison.

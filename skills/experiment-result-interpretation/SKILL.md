@@ -36,6 +36,10 @@ rows, column) that a reviewer can open.
 * The conclusion must be reproducible: a second person has to be able to recompute
   every statement and see which threshold produced it.
 
+## Before prioritizing an anomaly
+
+Read the cited cells back against the supplied file. For a spike, report the sample, response and unit, axis value, actual reading, neighboring baseline and deviation. A gap in another channel must not move the pointer. For a clock reversal compare the **two actual times in one series**, not the end of one experiment with the beginning of another. Check inferred grouping against the protocol first. If the group key is missing or ambiguous, report the coverage gap; do not claim a clean clock. Distinguish a source observation from a proposed explanation and say which re-export or repeated measurement could distinguish competing causes. Do not silently repair, sort, interpolate or discard a suspect measurement.
+
 ## Runtime contract
 
 | Item | Value |

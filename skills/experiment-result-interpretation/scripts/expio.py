@@ -300,6 +300,9 @@ class Table(object):
 
     def row_number(self, row_index):
         """1-based spreadsheet row for a 0-based data row."""
+        physical = getattr(self, 'source_rows', None)
+        if physical is not None and 0 <= row_index < len(physical):
+            return physical[row_index]
         return self.header_row + 1 + row_index
 
     def pointer(self, row_index=None, column=None, row_span=None):
@@ -435,7 +438,8 @@ def read_delimited(path, max_rows=200000, name=None):
     columns = [str(c).strip() for c in header_cells]
 
     rows = []
-    for line in lines[header_line_idx + 1:]:
+    positions = []
+    for physical, line in enumerate(lines[header_line_idx + 1:], start=header_line_idx+2):
         if not line.strip():
             continue
         cells = _split_line(line, delimiter)
@@ -446,6 +450,7 @@ def read_delimited(path, max_rows=200000, name=None):
             cells = cells + [""] * (len(columns) - len(cells))
         elif len(cells) > len(columns):
             cells = cells[:len(columns)]
+        positions.append(physical)
         rows.append([c.strip() for c in cells])
         if len(rows) >= max_rows:
             break
@@ -453,6 +458,7 @@ def read_delimited(path, max_rows=200000, name=None):
     tbl = Table(name=name or os.path.basename(path), file=path, sheet=None,
                 header_row=header_line_idx + 1, columns=columns, rows=rows,
                 delimiter=delimiter, encoding=encoding)
+    tbl.source_rows = positions
     tbl.comment_lines = len(comments)
     tbl.comment_samples = comments[:5]
     tbl.truncated = len(rows) >= max_rows
@@ -554,8 +560,14 @@ def read_xlsx(path, max_rows=200000, name=None):
         shared = _shared_strings(zf)
         for sheet_name, sheet_path in _xlsx_sheet_paths(zf):
             root = ET.fromstring(zf.read(sheet_path))
-            grid = []
+            grid, sheet_rows = [], []
             for row in root.iter(NS_MAIN + "row"):
+                # XLSX may omit any number of unused worksheet rows. Never
+                # allocate the holes; retain the row number as a separate map.
+                pos = int(row.get('r') or (sheet_rows[-1]+1 if sheet_rows else 1))
+                if pos <= 0 or (sheet_rows and pos <= sheet_rows[-1]):
+                    raise ValueError('worksheet rows are not in unique ascending order')
+                sheet_rows.append(pos)
                 cells = {}
                 for cell in row.iter(NS_MAIN + "c"):
                     ref = cell.get("r") or ""
@@ -590,7 +602,8 @@ def read_xlsx(path, max_rows=200000, name=None):
                 header.pop()
             columns = header
             rows = []
-            for row in grid[header_idx + 1:]:
+            positions = []
+            for index, row in enumerate(grid[header_idx + 1:], start=header_idx+1):
                 if not any(str(c).strip() for c in row):
                     continue
                 if is_comment_line(row):
@@ -598,12 +611,14 @@ def read_xlsx(path, max_rows=200000, name=None):
                     continue
                 vals = [str(c).strip() for c in row[:len(columns)]]
                 vals += [""] * (len(columns) - len(vals))
+                positions.append(sheet_rows[index])
                 rows.append(vals)
                 if len(rows) >= max_rows:
                     break
             tbl = Table(name="%s!%s" % (os.path.basename(path), sheet_name),
-                        file=path, sheet=sheet_name, header_row=header_idx + 1,
+                        file=path, sheet=sheet_name, header_row=sheet_rows[header_idx],
                         columns=columns, rows=rows, encoding="utf-8")
+            tbl.source_rows = positions
             tbl.comment_lines = len(comments)
             tbl.comment_samples = comments[:5]
             tbl.truncated = len(rows) >= max_rows

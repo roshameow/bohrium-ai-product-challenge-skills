@@ -505,6 +505,10 @@ class Detector(object):
                 if abs(z) > self.cfg["anomaly"]["robust_z_threshold"]:
                     hits.append((i, ys[i], z))
             hits.sort(key=lambda h: -abs(h[2]))
+            resp_col = tbl.col_index(f["response"])
+            if resp_col is None:
+                self.log.record('R11',0,0,tbl.name,'unknown response column; do not borrow a different channel')
+                continue
             for i, y, z in hits[:max_per_sweep]:
                 flagged += 1
                 self.add(
@@ -518,10 +522,10 @@ class Detector(object):
                     {"robust_z": z, "absolute_delta": res[i], "unit": f.get("unit")},
                     {"type": "point", "group_keys": f["group_keys"],
                      "pointer": tbl.pointer(rows[i], role["x"])},
-                    [tbl.pointer(rows[i], role["responses"][0])],
+                    [tbl.pointer(rows[i], resp_col)],
                     "mild",
-                    "Re-read the raw row: a single-frame spike that disappears in "
-                    "the un-smoothed acquisition file is an electrical glitch, not "
+                    "Re-read the raw row and adjacent frames. If the spike is absent from the raw file, "
+                    "first check export and processing before assuming "
                     "a material event.")
         self.log.record("R11", sum(len(f.get("_points") or []) for f in feats), flagged, tbl.name)
 
@@ -642,26 +646,38 @@ class Detector(object):
                          r"seconds?|minutes?|hours?|t)([\s_\-]|$)", name):
             self.log.record("R15", 0, 0, tbl.name, "axis is not a time axis")
             return
-        vals = [(r, v) for r, v in enumerate(tbl.numeric(roles["x"])) if v is not None]
-        back = [(a, b) for (a, va), (b, vb) in zip(vals[:-1], vals[1:]) if vb < va]
-        if not back:
-            self.log.record("R15", len(vals), 0, tbl.name)
-            return
-        self.add(
-            "R15", "%d timestamp(s) go backwards in %s" % (len(back), tbl.name),
-            "major",
-            self._threshold("anomaly.time_order", 0, ">", "R15"),
-            {"backward_steps": len(back),
-             "first_offence": [tbl.row_number(back[0][0]), tbl.row_number(back[0][1])]},
-            {"backward_steps": len(back)},
-            {"type": "rows", "pointer": tbl.pointer(row_span=(back[0][0], back[0][1]),
-                                                    column=roles["x"])},
-            [tbl.pointer(r, roles["x"]) for r, _v in back[:3]],
-            "anomalous",
-            "A backwards timestamp means concatenated runs or a clock reset; the "
-            "row order is not the acquisition order and any drift analysis must "
-            "use the original file order.")
-        self.log.record("R15", len(vals), len(back), tbl.name)
+        # Compare successive known times within the same acquisition key,
+        # in the original file order (which may interleave channels).
+        groups = roles.get('groups') or []
+        labels = [tbl.labels(i) for i in groups]
+        last, back, compared, skipped = {}, [], 0, 0
+        for r, v in enumerate(tbl.numeric(roles['x'])):
+            key = tuple(col[r] for col in labels)
+            if any(not x for x in key) or v is None or not math.isfinite(v):
+                skipped += 1
+                continue
+            if key in last:
+                prev_row, prev_value = last[key]
+                compared += 1
+                if v < prev_value:
+                    back.append((prev_row, r, key, prev_value, v))
+            last[key] = r, v
+        if back:
+            a, b, key, start, end = back[0]
+            self.add(
+                'R15', '%d within-series timestamp reversal(s) in %s' % (len(back), tbl.name),
+                'major', self._threshold('anomaly.time_order', 0, '>', 'R15'),
+                {'backward_steps':len(back), 'first_offence':[tbl.row_number(a),tbl.row_number(b)],
+                 'previous_time':start, 'current_time':end, 'compared_pairs':compared},
+                {'backward_steps':len(back), 'first_delta':end-start},
+                {'type':'rows', 'group_keys':{tbl.columns[g]:v for g,v in zip(groups,key)},
+                 'pointer':tbl.pointer(row_span=(a,b),column=roles['x'])},
+                [tbl.pointer(row,roles['x']) for pair in back[:3] for row in pair[:2]],
+                'anomalous',
+                'Compare both timestamps with the original acquisition log for this channel. '
+                'A clock reset, an export reorder or an unlabelled restart are alternatives, not established causes.')
+        self.log.record('R15', compared, len(back), tbl.name,
+                        'within-series timestamp pairs; %d missing time or group rows skipped' % skipped)
 
     # -- R14 -------------------------------------------------------------- #
     def r14_cross_source(self, pairs):
