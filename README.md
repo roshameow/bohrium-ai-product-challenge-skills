@@ -4,6 +4,19 @@ A public, self-contained collection of reusable Skills prepared for the December
 
 Each directory contains a complete text-only Skill package with its runtime instructions, reusable scripts or resources, synthetic examples, validation guidance, and honest limitations. The repository does **not** contain official hidden cases, prepared official answers, private evaluation traces, account data, credentials, submission receipts, or local machine configuration.
 
+## Quick checks on synthetic inputs
+
+Run these from the repository root using the dependencies in each Skill. The examples below exercise local behavior, not a competition score.
+
+| Need | Try |
+|---|---|
+| Choose a feasible parameter setting | `cd skills/experiment-parameter-optimisation && python3 -B scripts/precheck.py --self-test` |
+| Trace a research trend back to sources | [Run the example](skills/evidence-backed-research-trend-analysis/README.md#run-the-shipped-example) |
+| Check terminology and provenance | `cd skills/domain-terminology-database && python3 -B -m unittest discover -s tests` |
+| Verify diagram relations | `cd skills/relation-arrow-reflow-guard && python3 -B scripts/self_test.py` |
+| Check a battery plot | `cd skills/battery-cycle-plot && python3 -B selftest.py` |
+| Verify a microscopy montage | `cd skills/channel-scale-montage && python3 -B selfcheck.py` |
+
 ## Skills
 
 | Skill | Challenge | Public package |
@@ -28,7 +41,7 @@ Each directory contains a complete text-only Skill package with its runtime inst
 
 ## Using a Skill
 
-1. Open the chosen directory and read its `README.md` and `SKILL.md`.
+1. Open the chosen directory and read `SKILL.md`, plus `README.md` if present.
 2. Copy that directory to the Skill location expected by your Agent environment.
 3. Run the included synthetic tests or package validator where provided.
 4. Use the Skill on your own source material and preserve honest evidence, uncertainty, and failure states.
@@ -66,8 +79,6 @@ The same package format, one directory per work:
 | Literature update tracker | [`challenge-1e85736f`](https://play.bohrium.com/challenge/challenge-1e85736f/guide) | [`skills/literature-update-tracker`](skills/literature-update-tracker) |
 | Research topic novelty assessment | [`challenge-041f89c5`](https://play.bohrium.com/challenge/challenge-041f89c5/guide) | [`skills/research-topic-novelty-assessment`](skills/research-topic-novelty-assessment) |
 | Research library qa | [`challenge-80dd5ddc`](https://play.bohrium.com/challenge/challenge-80dd5ddc/guide) | [`skills/research-library-qa`](skills/research-library-qa) |
-| Research library ingestion archiving | [`challenge-2bfd9194`](https://play.bohrium.com/challenge/challenge-2bfd9194/guide) | [`skills/research-library-ingestion-archiving`](skills/research-library-ingestion-archiving) |
-| Annotation provenance retrieval | [`challenge-c050aaed`](https://play.bohrium.com/challenge/challenge-c050aaed/guide) | [`skills/annotation-provenance-retrieval`](skills/annotation-provenance-retrieval) |
 | Writing boundary switch | [`challenge-7817b701`](https://play.bohrium.com/challenge/challenge-7817b701/guide) | [`skills/writing-boundary-switch`](skills/writing-boundary-switch) |
 | Experiment result interpretation | [`challenge-8354c69a`](https://play.bohrium.com/challenge/challenge-8354c69a/guide) | [`skills/experiment-result-interpretation`](skills/experiment-result-interpretation) |
 | Experiment parameter optimisation | [`challenge-ec02b694`](https://play.bohrium.com/challenge/challenge-ec02b694/guide) | [`skills/experiment-parameter-optimisation`](skills/experiment-parameter-optimisation) |
@@ -97,3 +108,9 @@ The same package format, one directory per work:
 | Literature knowledge graph builder | [`product-arena-10-760d1a0b`](https://play.bohrium.com/challenge/product-arena-10-760d1a0b/guide) | [`skills/literature-knowledge-graph-builder`](skills/literature-knowledge-graph-builder) |
 | Scientific PDF structure reader | [`product-arena-08-3027d350`](https://play.bohrium.com/challenge/product-arena-08-3027d350/guide) | [`skills/scientific-pdf-structure-reader`](skills/scientific-pdf-structure-reader) |
 | LaTeX authoring compiler | [`product-arena-07-865de7e4`](https://play.bohrium.com/challenge/product-arena-07-865de7e4/guide) | [`skills/latex-authoring-compiler`](skills/latex-authoring-compiler) |
+| Figure reading with source locators | [`challenge-f35e4ca5`](https://play.bohrium.com/challenge/challenge-f35e4ca5/guide) | [`skills/figure-table-reading-ledger`](skills/figure-table-reading-ledger) |
+| Atomic claims and nanopublication evidence | [`product-arena-09-0e8befd4`](https://play.bohrium.com/challenge/product-arena-09-0e8befd4/guide) | [`skills/nanopublication-evidence`](skills/nanopublication-evidence) |
+| XRD figure audit and repair | [`xrd-60bd1981`](https://play.bohrium.com/challenge/xrd-60bd1981/guide) | [`skills/xrd-figure-audit`](skills/xrd-figure-audit) |
+| Battery charge, discharge and cycle plots | [`challenge-c855eb23`](https://play.bohrium.com/challenge/challenge-c855eb23/guide) | [`skills/battery-cycle-plot`](skills/battery-cycle-plot) |
+| Microscopy montage and scale bars | [`challenge-b4718418`](https://play.bohrium.com/challenge/challenge-b4718418/guide) | [`skills/channel-scale-montage`](skills/channel-scale-montage) |
+| Sample counts, paired observations and error bars | [`challenge-c4f793cd`](https://play.bohrium.com/challenge/challenge-c4f793cd/guide) | [`skills/sample-unit-statplot`](skills/sample-unit-statplot) |
