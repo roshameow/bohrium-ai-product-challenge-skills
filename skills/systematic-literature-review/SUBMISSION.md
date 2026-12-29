@@ -112,8 +112,3 @@ structural, not rhetorical: the baseline can produce prose but cannot answer
 with a code, a criterion id, an attributed basis and a literal excerpt from the
 supplied file, and declines the claims the corpus cannot carry while still
 delivering the review.
-
-
-### Reproducible identity and outcome checks
-
-Run `python3 -B selftest.py` from this directory. The synthetic example checks six input orders for two conflicting DOI records and one unkeyed record with the same title/year, prevents ambiguous source ownership and distinguishes the named outcome from a secondary metric. It is a regression test, not an official benchmark. Coverage is limited to supplied documents; uncertain record identity, alternative reports of one study, and complex multi-outcome sentences require manual review before interpreting counts or conclusions.

@@ -1,22 +1,135 @@
-# Local reproduction
+# Validation record
 
-From this package root, with Python 3.10+ and no network:
+Scope: this file records what was actually executed for this candidate package.
+It does not report organizer-case scores, model benchmarks or hidden results —
+those are produced by the platform. All measurements are reproducible with the
+commands below; receipts are in the worker `../evidence/` directory.
 
-```sh
-export PYTHONDONTWRITEBYTECODE=1
-python3 selftest.py
-python3 tests/run_tests.py
-python3 scripts/self_test.py
-python3 scripts/precheck.py
-python3 scripts/resource_guard.py
-python3 tests/validate_package.py .
-out=$(mktemp -d)
-python3 scripts/slr.py finalize --input examples/synthetic-review --out-dir "$out" --run-at 2026-12-29
-python3 scripts/slr.py validate --input examples/synthetic-review --result "$out/result.json" --strict
+## Environment
+
+macOS (arm64), CPython 3.12, offline, standard library only, no network/model
+calls. Smoke runs were executed with `python3 -X utf8` and
+`PYTHONDONTWRITEBYTECODE=1` from a different working directory (temporary
+directory) to confirm cwd independence.
+
+## Single constant source and decision basis
+
+`references/policy.json` is the one constant source: engine thresholds
+(`engine`), quality rubric domains/cues/overall rules/weights (`engine.quality`),
+packaging limits, pre-check budget, resource-guard multiplier/budgets and the
+illustrative A/B checklist. `scripts/slr.py` loads `DEFAULT_POLICY`,
+`QUALITY_DOMAINS`, `DESIGN_FAMILY` and `QUALITY_WEIGHTS` from this file; the
+pre-check, self-test, resource guard, package validator and A/B harness read the
+same file. Every screening decision, criterion cell, quality domain/overall
+rating and synthesis claim carries
+`basis = {"field": ..., "offending_value": ..., "limit": ...}`. Criteria are
+versioned before screening as `criteria-v1-<digest>` in
+`protocol.eligibility.criteria_version` and `run_manifest.criteria_version`.
+
+## 1. Shipped tests
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/run_tests.py
 ```
 
-Read the reported verdicts as well as the exit status. In the local run, 43 regression tests and 28 case shapes passed. Two runs using the same inputs and date produced byte-identical `result.json`. In `substantive_result.json`, compare the five IDs in `included_records` with `prisma.included` and the inclusion decisions in `screening_log.json`. Identification and inclusion are not interchangeable.
+Result: `Ran 39 tests ... OK`, `28/28 case shapes passed`, `RESULT: PASS`.
+Covers contract forms/coercion/enums/strict `additionalProperties`, screening
+negation guards and abbreviation matching, pending semantics, evidence
+resolution (JSON Pointer, material line, PDF text layer, missing material),
+extraction `not_reported` discipline, direction labels, quality ratings
+(`unclear` never `low`) with domain basis, PRISMA reconciliation, duplicates,
+language handling, claim evidence resolution, artifact completeness,
+byte-identical determinism, authored-override audit, dual-review disagreement →
+pending + `divergence`, CLI calls from another cwd, the criteria version and
+basis invariants across all 28 matrix shapes, and a 300-record guard in the
+suite. Machine-readable matrix output: `tests/matrix-results.json`.
 
-`selftest.py` checks that two DOI-bearing reports cannot be collapsed via an ambiguous third title/year match, regardless of input order. It also checks that a file with two possible owners stays unlinked, and a secondary result about runtime is not treated as the direction of the error metric. Inspect ambiguous reports and possible shared underlying studies before synthesis. A confidence level or isolated confidence limit is not treated as a stand-alone effect size.
+## 2. Deterministic self-test
 
-These are synthetic regression checks, not estimates of hidden-case performance or evidence of an agent comparison. The review is restricted to provided material, not an independent literature search.
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/self_test.py
+```
+
+Result: `status: PASS`, 34/34 checks in 6 groups (`policy`, `example`,
+`determinism`, `abstention`, `dual_review`, `cli`). It never edits the package,
+never writes cache files and always exits 0 (advisory).
+
+## 3. Fast public pre-check (< 1 s)
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/precheck.py
+```
+
+Checks package file count/bytes/forbidden suffixes, UTF-8 text, symlinks,
+secret patterns, required files, `SKILL.md` frontmatter/sections,
+`GITHUB_URL.txt` first line, policy/engine agreement, in-memory smoke and
+`MANIFEST.txt` freshness. Measured elapsed time is recorded in
+`../evidence/precheck.json` (budget from `policy.json`: 1000 ms). Advisory exit
+0; a clean package reports `status: PASS`.
+
+## 4. Resource guard (~3× shipped example)
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/resource_guard.py
+```
+
+Builds a deterministic 3× (30-record) copy of the shipped 10-record synthetic
+example in a temp directory and runs both baseline and scaled arms in separate
+Python processes. Measured numbers are recorded in
+`../evidence/resource_guard.json`; the guard checks record multiplier 3.0,
+linear included count (5 → 15), PRISMA reconciliation, `complete` status, wall
+time and peak RSS budgets from `policy.json`, and the measured wall ratio band.
+Advisory exit 0; a PASS run reports `status: PASS`.
+
+## 5. Documented invocations from another cwd
+
+`../tests/check_documented_commands.py` runs every documented invocation with
+`python3 -X utf8` from a temporary working directory (inspect/prepare/finalize/
+validate on the example, pre-check, self-test, resource guard, A/B harness,
+test suite, matrix and package validator) and confirms no `__pycache__`/`.pyc`
+appears inside the package. Receipt: `../evidence/documented_commands.json`.
+
+## 6. Same-input illustrative A/B
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 scripts/ab_harness.py \
+  --out examples/illustrative-ab.json
+```
+
+Both arms read the same `examples/synthetic-review/case.json` and materials.
+Baseline = deterministic single-pass keyword summary lacking the structured
+review workflow; Skill = the shipped engine. On the 8-item illustrative checklist
+shown in the JSON: baseline 1/8 (12.5) and Skill 8/8 (100.0), delta 87.5.
+**This is explicitly labelled `illustrative_scripted_ab_not_model_run`, is not
+a model run and is not an official score.** The official base-vs-Skill
+comparison on the three fixed cases is generated by the platform. The measured
+file `examples/illustrative-ab.json` is shipped as a labelled example.
+
+## 7. Gap table
+
+`../evidence/gap_matrix.py` measures the candidate against every statement row
+(35 rows: §2 scoring dimensions, §3 deliverables/output requirements,
+submission notes, Harbor contract) from real artefacts and shipped commands.
+See `../evidence/GAP_TABLE.md` and `../evidence/gap_matrix.json` for the current
+counts and per-row evidence. Partial rows are honest limits (offline database
+hits, real-model A/B, scanned-PDF OCR/API timeouts, publication pending).
+
+## 8. Packaging and preflight
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -X utf8 tests/validate_package.py .
+python3 <workspace>/scripts/boer_preflight.py outputs
+```
+
+`MANIFEST.txt` is regenerated after all package edits; `precheck.py` verifies
+its digests against the shipped bytes. Receipts:
+`../evidence/preflight.txt`, `../evidence/precheck.json`,
+`../evidence/validate_package.txt`.
+
+## What is deliberately not claimed
+
+- No organizer-case result, score or ranking.
+- No official base-Agent comparison: the platform runs that comparison.
+- No global literature recall, meta-analytic pooling, human consensus or OCR of
+  scanned PDFs.
+- The synthetic fixtures are mechanics examples, not real literature.

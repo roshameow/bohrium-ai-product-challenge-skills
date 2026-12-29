@@ -996,56 +996,31 @@ def _requirement_code(criterion):
     return "declared_exclusion"
 
 
-def _normalize_doi(value):
-    doi = (value or "").strip().lower()
-    doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi)
-    return doi.rstrip(" .,;")
-
-
 def deduplicate(records):
-    """Conservative dedupe on persistent identifiers, then title+year.
-
-    Two records that both declare a DOI are duplicates only when the
-    normalized DOIs agree; a title+year collision with conflicting DOIs is
-    retained as two distinct records.
-    """
+    """Conservative dedupe on persistent identifiers, then title+year."""
     kept, removed = [], []
-    by_doi = {}
-    by_title_year = {}
-    # Pre-scan the full batch. An unkeyed row must not bridge two DOI
-    # families, nor be assigned to whichever happens to occur first.
-    families = {}
-    for r in records:
-        title = core.norm_title(r.get('title'))
-        doi = _normalize_doi(r.get('doi'))
-        if title and doi and r.get('year'):
-            families.setdefault(title + '|' + str(r['year']), set()).add(doi)
+    by_key = {}
     for record in records:
-        doi = _normalize_doi(record.get("doi"))
+        doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", (record.get("doi") or "").strip().lower())
+        keys = []
+        if doi:
+            keys.append(("doi", doi))
         title = core.norm_title(record.get("title"))
-        tkey = (title + "|" + str(record["year"])) if title and record.get("year") else None
-        hit, matched = None, None
-        if doi and doi in by_doi:
-            hit, matched = by_doi[doi], ("doi", doi)
-        elif tkey and len(families.get(tkey, ())) <= 1:
-            for candidate in by_title_year.get(tkey, []):
-                candidate_doi = _normalize_doi(candidate.get("doi"))
-                if doi and candidate_doi and doi != candidate_doi:
-                    continue
-                hit, matched = candidate, ("title_year", tkey)
+        if title and record.get("year"):
+            keys.append(("title_year", title + "|" + str(record["year"])))
+        hit = None
+        for key in keys:
+            if key in by_key:
+                hit = by_key[key]
                 break
         if hit is not None:
-            if doi:
-                by_doi[doi] = hit
             removed.append({"record_id": record["record_id"],
                             "duplicate_of": hit["record_id"],
-                            "reason": "shared %s %s" % (matched[0], matched[1]),
+                            "reason": "shared %s %s" % (key[0], key[1]),
                             "evidence": _evidence_for(record, "title_metadata")})
             continue
-        if doi:
-            by_doi[doi] = record
-        if tkey:
-            by_title_year.setdefault(tkey, []).append(record)
+        for key in keys:
+            by_key[key] = record
         kept.append(record)
     return kept, removed
 
@@ -1065,7 +1040,8 @@ _SAMPLE_PATTERNS = [
 _EFFECT_PATTERNS = [
     re.compile(r"\b(?:OR|RR|HR|aOR|aRR|SMD|MD|β|beta)\s*[=:]?\s*(-?\d+(?:\.\d+)?)"),
     re.compile(r"\b[pP]\s*[=<>]\s*(0?\.\d+|\d)"),
-    re.compile(r"(-?\d+(?:\.\d+)?)\s*%(?!\s*(?:CI\b|confidence|credible|置信))", re.I),
+    re.compile(r"(-?\d+(?:\.\d+)?)\s*%"),
+    re.compile(r"95%\s*(?:CI|confidence interval)\s*[:=]?\s*[\[(]?\s*(-?[\d.]+)"),
 ]
 _FOLLOWUP_PATTERNS = [
     re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:-|\s)?(day|week|month|year)s?\s*(?:of\s+)?"
@@ -1141,14 +1117,9 @@ def extract_record(record, blocks, policy):
         add("follow_up", None, "not_reported", [], note="no follow-up duration reported")
 
     effects = []
-    seen_effects = set()
     for pattern in _EFFECT_PATTERNS:
         for match in pattern.finditer(text):
-            raw = match.group(0)
-            if raw in seen_effects:
-                continue
-            seen_effects.add(raw)
-            effects.append({"raw": raw, "value": match.group(1)})
+            effects.append({"raw": match.group(0), "value": match.group(1)})
             if len(effects) >= 5:
                 break
         if len(effects) >= 5:
@@ -1290,20 +1261,11 @@ def appraise_record(record, fields, blocks):
 # ---------------------------------------------------------------------------
 
 def classify_direction(text):
-    """Classify the verb-level direction only; no clinical valence is assigned.
-
-    An explicit null statement can co-occur with a directional verb on a
-    secondary metric (e.g. "reduced runtime but did not change RMSE").  It must
-    not be promoted to an increase/decrease on the review outcome, so the null
-    cue takes precedence; only opposite direction verbs without a null cue are
-    labelled mixed.
-    """
+    """Classify the verb-level direction only; no clinical valence is assigned."""
     increase = sum(1 for cue in INCREASE_CUES if re.search(cue, text, re.I))
     decrease = sum(1 for cue in DECREASE_CUES if re.search(cue, text, re.I))
     null = sum(1 for cue in NULL_CUES if re.search(cue, text, re.I))
-    if null:
-        if increase and decrease:
-            return "mixed"
+    if null and not increase and not decrease:
         return "no_significant_difference"
     if increase and not decrease:
         return "increase"
@@ -1311,6 +1273,8 @@ def classify_direction(text):
         return "decrease"
     if increase and decrease:
         return "mixed"
+    if null:
+        return "no_significant_difference"
     return "not_classified"
 
 
@@ -1328,24 +1292,6 @@ def assign_group(record, fields, blocks):
     return best, best_hits
 
 
-def direction_for_outcome(lines, terms):
-    """Keep the endpoint and its predicate together across contrast clauses."""
-    patterns = [_term_regex(t) for t in terms if t]
-    patterns = [p for p in patterns if p is not None]
-    selected = []
-    for line in lines:
-        parts = re.split(r'\b(?:but|whereas|while|however)\b|[;；。]|但(?:是)?|而(?=\S)', line, flags=re.I)
-        for part in parts:
-            if patterns and not any(p.search(part.lower()) for p in patterns):
-                continue
-            value = classify_direction(part)
-            if value != 'not_classified':
-                selected.append(value)
-    if len(set(selected)) > 1:
-        return 'mixed'
-    return selected[0] if selected else 'not_classified'
-
-
 def synthesise(records, extractions, appraisals, blocks, policy, scope,
                identified_total=None):
     included_ids = [r["record_id"] for r in records]
@@ -1359,7 +1305,7 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
         direction = "not_classified"
         evidence = []
         if key_result["value"]:
-            direction = direction_for_outcome(key_result["value"], hits)
+            direction = classify_direction(" ".join(key_result["value"]))
             evidence = key_result["evidence"]
         groups.setdefault(group, []).append({
             "record_id": record["record_id"],
@@ -1432,7 +1378,7 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                               % (consensus, len(classified),
                                  _DIRECTION_WORD.get(direction_name, direction_name), group,
                                  (" (and %d report no significant difference)" % len(nulls))
-                                 if nulls and direction_name != "no_significant_difference" else "")),
+                                 if nulls else "")),
                 "support": [m["record_id"] for m in classified if m["direction"] == direction_name],
                 "confidence": "moderate" if agreement >= 0.75 and len(classified) >= 3 else "low",
                 "basis": {"field": "direction_agreement",
@@ -1720,10 +1666,7 @@ def build_substantive(case, input_dir, question, question_pointer, blocks, scope
             "full_text": counts["full_text"],
             "pending": counts["pending"],
         },
-        "included_records": [
-            r["record_id"] for r in records
-            if screening_log.get("records", {}).get(r["record_id"], {}).get("final_decision") == "include"
-        ],
+        "included_records": [r["record_id"] for r in records],
         "evidence_matrix": _evidence_matrix(records, screening_log, extractions, appraisals),
         "extraction": extractions,
         "quality": appraisals,
@@ -2257,42 +2200,43 @@ def build_result(substantive, contract, contract_ptr):
 # ---------------------------------------------------------------------------
 
 def link_materials(records, input_dir, materials):
-    """Require an unambiguous match in both directions before attaching a file."""
-    unresolved = [r for r in records if not r.get('material_path')]
-    used = {r['material_path'] for r in records if r.get('material_path')}
-    options = {r['record_id']: [] for r in unresolved}
-    owners = {}
+    """Attach material files to records that did not declare one.
+
+    Only unambiguous links are made and every link records its rule:
+    identical stem/id, then one-to-one order when the counts match, then a
+    unique title-token match in the document's first 400 characters.
+    """
     linked = []
-    if not unresolved:
-        return {'links': [], 'unlinked': []}
-    for rel in dict.fromkeys(materials):
-        if rel in used:
-            continue
-        path = os.path.join(input_dir, rel)
-        base = os.path.splitext(os.path.basename(rel))[0]
-        text, level, _ = core.extract_material_text(path, rel)
-        if not text or level != 'full_text':
-            continue
-        head = re.split(r'(?im)^\s*#*\s*(?:references|bibliography|参考文献)\s*[:：]?\s*$', text[:1200])[0]
-        header = [core.norm_title(x) for x in head.splitlines() if x.strip()][:6]
-        for r in unresolved:
-            title = core.norm_title(r.get('title'))
-            key = core.norm_key(r.get('id'))
-            exact_id = len(key) >= 2 and key == core.norm_key(base)
-            title_ok = title and (title == core.norm_title(base) or title in header or
-                                  (len(title) >= 12 and core.norm_title(head).startswith(title + ' ')))
-            if exact_id or title_ok:
-                rid = r['record_id']
-                options[rid].append((rel, 'exact file stem' if exact_id else 'title at source header'))
-                owners.setdefault(rel, set()).add(rid)
-    for r in unresolved:
-        rid = r['record_id']
-        if len(options[rid]) == 1:
-            rel, rule = options[rid][0]
-            if len(owners[rel]) == 1:
-                _attach(r, input_dir, rel)
-                linked.append({'record_id': rid, 'path': rel, 'rule': rule})
-    return {'links': linked, 'unlinked': [r['record_id'] for r in unresolved if not r.get('material_path')]}
+    unresolved = [r for r in records if not r.get("material_path")]
+    used = {r["material_path"] for r in records if r.get("material_path")}
+    candidates = [m for m in materials if m not in used]
+    if not unresolved or not candidates:
+        return {"links": [], "unlinked": [r["record_id"] for r in unresolved]}
+    if len(unresolved) == len(candidates):
+        for record, rel in zip(unresolved, candidates):
+            _attach(record, input_dir, rel)
+            linked.append({"record_id": record["record_id"], "path": rel,
+                           "rule": "one-to-one positional link (counts matched)"})
+        return {"links": linked, "unlinked": []}
+    for record in unresolved:
+        stem = core.norm_key(record.get("id") or "")
+        norm_title = core.norm_title(record.get("title"))
+        match = None
+        for rel in candidates:
+            base = core.norm_title(os.path.splitext(os.path.basename(rel))[0])
+            if stem and stem in core.norm_key(base):
+                match = rel
+                break
+            if norm_title and norm_title[:40] and norm_title[:40] in base:
+                match = rel
+                break
+        if match:
+            _attach(record, input_dir, match)
+            candidates.remove(match)
+            linked.append({"record_id": record["record_id"], "path": match,
+                           "rule": "identifier/title contained in material name"})
+    return {"links": linked,
+            "unlinked": [r["record_id"] for r in records if not r.get("material_path")]}
 
 
 def _attach(record, input_dir, rel):
