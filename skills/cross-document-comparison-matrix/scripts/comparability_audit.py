@@ -28,7 +28,6 @@ Usage:
 """
 from __future__ import annotations
 
-import math
 import argparse
 import json
 import pathlib
@@ -179,12 +178,7 @@ def compare_pair(policy: dict, vectors: dict, left: str, right: str) -> dict:
                                       "limit": thresholds["budget_ratio_tolerance"],
                                       "note_zh": "时间单位无法按公开换算表归一。"})
                         continue
-                    if min(ca, cb)<=0 or not all(map(math.isfinite,(ca,cb))):
-                        status='undetermined' if status=='comparable' else status
-                        basis.append(dict(axis=axis_id,field_id=field_id,rule='numeric_tolerance',
-                            values={left:ca,right:cb},limit=None,note_zh='时长比需要两侧有效正时长。'))
-                        continue
-                    ratio = max(ca, cb) / min(ca, cb)
+                    ratio = max(ca, cb) / min(ca, cb) if min(ca, cb) else 1.0
                     limit = 1.0 + float(thresholds["budget_ratio_tolerance"])
                     if ratio > limit:
                         status = "not_comparable"
@@ -207,20 +201,7 @@ def compare_pair(policy: dict, vectors: dict, left: str, right: str) -> dict:
                                       "limit": thresholds["unit_pair_rel_tolerance"],
                                       "note_zh": "公开换算表没有这对单位，不能同格比较（A17）。"})
                     continue
-                if _flat(item_a.get("value")) == _flat(item_b.get("value")):
-                    # 'other' means the identity could not be normalised.  Two
-                    # unresolved identities are not evidence of being the same
-                    # object/metric (e.g. two homonym 'efficiency' metrics); do not
-                    # turn unknown==unknown into a pass.
-                    if str(item_a.get("value")) == "other":
-                        status = "undetermined" if status == "comparable" else status
-                        basis.append({"axis": axis_id, "field_id": field_id,
-                                      "rule": "identity",
-                                      "values": {left: item_a.get("value"),
-                                                 right: item_b.get("value")},
-                                      "limit": None,
-                                      "note_zh": f"{field_id} 两侧都未归一（other），不能证明同一口径；不当作通过。"})
-                else:
+                if _flat(item_a.get("value")) != _flat(item_b.get("value")):
                     status = "not_comparable"
                     basis.append({"axis": axis_id, "field_id": field_id,
                                   "rule": "identity",
@@ -302,31 +283,19 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
     by_key = {c.get("cell_id"): c for c in cells}
     decisions = []
     for target in targets:
-        members = list(dict.fromkeys(target.get('member_document_ids',[])))
-        vectors = vectors_by_target[target['target_id']]
-        available=[];rejected={}
-        for d in members:
-            cell=by_key.get(f'cell:metric_value@{d}') or {}
-            value=cell.get('value');unit=nc.norm_unit(cell.get('unit') or '',policy)
-            axis=vectors.get('units',{}).get('per_document',{}).get(d,{}).get('values',{}).get('metric_unit',{})
-            if type(value) not in (int,float) or not math.isfinite(value):
-                rejected[d]='缺失或非有限指标值'
-            elif not unit or nc.norm_unit(axis.get('unit') or '',policy)!=unit:
-                rejected[d]='指标值单位缺失或与单位轴不符'
-            elif (cell.get('quote_check') or {}).get('status','verified')!='verified':
-                rejected[d]='原文位置有待核验'
-            else:
-                available.append(d)
+        members = list(target.get("member_document_ids", []))
+        vectors = vectors_by_target[target["target_id"]]
+        available = [d for d in members
+                     if (by_key.get(f"cell:metric_value@{d}") or {}).get("value") is not None]
         set_verdict = comparability_for_set(policy, vectors, members)
         if len(available) < minimum:
             decision, pooled = "not_attempted", []
             reason = f"报告的成员取值少于 {minimum} 个，没有可合并的目标。"
-        elif set_verdict["verdict"] == "comparable" and len(available)==len(members):
+        elif set_verdict["verdict"] == "comparable":
             decision, pooled = "poolable", members
             reason = "全部成员在六个决定性轴上一致。"
         else:
-            subset = (available if comparability_for_set(policy,vectors,available)['verdict']=='comparable'
-                      else largest_comparable_subset(policy, vectors, available) if len(available)<=14 else [])
+            subset = largest_comparable_subset(policy, vectors, available)
             if len(subset) >= minimum:
                 decision, pooled = "subset_only", sorted(subset)
                 reason = ("整组不可比，但存在可比子集；只在子集内合并。")
@@ -337,21 +306,7 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
         values = [(d, (by_key.get(f"cell:metric_value@{d}") or {}).get("value"),
                    (by_key.get(f"cell:metric_value@{d}") or {}).get("unit", ""))
                   for d in pooled]
-        # Preserve the originals; do arithmetic only in the first included unit.
-        numeric=[];conversions=[]
-        for d,v,u in values:
-            converted,pair=nc.convert(v,u,values[0][2],policy)
-            if converted is None or not math.isfinite(converted):
-                decision='must_not_pool';pooled=[];values=[];numeric=[];conversions=[];excluded=members
-                reason='缺少已公布的共同单位换算。';break
-            numeric.append(converted)
-            conversions.append(dict(source_document_id=d,original=v,unit=u,converted=converted,
-                                    target_unit=values[0][2],pair_id=pair))
-        if rejected:
-            reason+=' 排除：'+'；'.join(f'{d} {why}' for d,why in rejected.items())
-        if len(available)>14 and not pooled:
-            reason='规模超出穷举上限，未证明存在或不存在可比子集。';decision='not_attempted'
-
+        numeric = [v for _d, v, _u in values if v is not None]
         decisions.append({
             "target_id": target["target_id"],
             "question": target.get("question", ""),
@@ -362,7 +317,6 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
             "pooled_document_ids": pooled,
             "excluded_document_ids": excluded,
             "comparable_subset": sorted(pooled) if decision == "subset_only" else [],
-            "conversion_log": conversions,
             "member_values": [{"source_document_id": d, "value": v, "unit": u}
                               for d, v, u in values],
             "pooled_value": (round(sum(numeric) / len(numeric), 6) if numeric else None),

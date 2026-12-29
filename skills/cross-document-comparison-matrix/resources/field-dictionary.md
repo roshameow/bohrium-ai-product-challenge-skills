@@ -128,14 +128,6 @@ python3 scripts/evidence_check.py --document /input/paper-a.pdf \
 5. 最后抽 `claim_direction` / `claim_strength` / `stated_limitation`；
 6. 每抽完一篇立刻跑一次 `comparison_ledger.py`（先落盘），再继续下一篇。
 
-## 8.1 跨领域与别名边界（2026-12 补丁）
-
-- **别名匹配带 ASCII 词边界**：长度 ≤ 5 的 ASCII 别名（`MB`、`MO`、`P25`、`ZnO`、`TiO2`、`Fe2O3`）不再匹配普通单词内部；`numbers` 里的 `mb`、`removal` 里的 `mo` 不会被当成亚甲基蓝/甲基橙。
-- **污染去除指标探针带领域上下文守卫**：`comparison-policy.json` 的 `metric_scope_guard` 只在文档出现废水/污染物/光催化/吸附/电解等上下文时启用 `quantum_yield`、`rate_constant`、`half_life`、`toc_removal`、`removal_efficiency` 五个探针。天文闪烁体量子产率、光伏转换效率、膜法 CO₂ 去除率等不再被套上污染物去除定义，而是 `not_reported`（诚实弃权）。这些领域由 Agent 读原文后用 `--spec` 写入真实 `metric_name` / `metric_definition` / `metric_value` / `metric_unit`。
-- **印出单位原样保留**：`metric_value` / `metric_unit` 记录句中印出的单位（`h-1`、`h`、`%`…），仅在未印出单位时回退到表的 `default_unit`；M03/M04 在比较前按公开换算表归一到 `min-1` / `min`。
-- **未归一 `other` 不算通过**：可比性轴上两侧决定性身份都是 `other` 时记 `undetermined`，不把「未知 == 未知」当同一口径（同名异义指标不得因此被合并）。
-- **同段重复取值也检**：M03 扫描每段内**所有**匹配，不只每段第一个；同一段里 `78.4%` 与 `81.0%` 的互斥重述会被检出。
-
 ## 9. 字段缺失时怎么办
 
 | 情况 | 该格 | 运行 |

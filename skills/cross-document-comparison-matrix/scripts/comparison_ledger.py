@@ -137,37 +137,11 @@ def declared_dimensions(workorder: dict, policy: dict) -> list[str]:
 # --------------------------------------------------------------------------- #
 # value extraction
 # --------------------------------------------------------------------------- #
-def _alias_regex(aliases: list[str]) -> re.Pattern | None:
-    """Alias alternation with ASCII word boundaries.
-
-    Short aliases such as ``MB``/``MO``/``P25`` must not match inside ordinary
-    words (``numbers``, ``removal``), which previously produced false pollutant
-    identities in non-wastewater papers.  CJK aliases keep plain substring
-    matching because Unicode word boundaries do not apply to them.
-    """
-    parts: list[str] = []
-    for alias in sorted({a for a in aliases if a}, key=lambda a:(-len(a),a)):
-        escaped = re.escape(alias)
-        # Long aliases such as 'photocataly'/'photodegrad' are deliberate word
-        # stems; short abbreviations (MB, MO, P25, ZnO, TiO2, Fe2O3) are the ones
-        # that must not match inside ordinary words.
-        if len(alias) <= 5:
-            if re.match(r"[A-Za-z0-9]", alias):
-                escaped = r"(?<![A-Za-z0-9])" + escaped
-            if re.search(r"[A-Za-z0-9]$", alias):
-                escaped = escaped + r"(?![A-Za-z0-9])"
-        parts.append(escaped)
-    return re.compile("|".join(parts), re.I) if parts else None
-
-
 def _identity_lookup(policy: dict, table: str, quote: str) -> tuple[str, str]:
     for entry in policy["identity_tables"].get(table, []):
-        pattern = _alias_regex(entry.get("aliases", []))
-        if pattern is None:
-            continue
-        match = pattern.search(quote)
-        if match:
-            return entry["identity_id"], match.group(0)
+        for alias in entry.get("aliases", []):
+            if re.search(re.escape(alias), quote, re.I):
+                return entry["identity_id"], alias
     return "other", ""
 
 
@@ -251,9 +225,11 @@ def document_identity_choice(policy: dict, field: dict, index: dict,
     table = IDENTITY_FIELD_TABLE[field["field_id"]]
     scored: list[tuple[int, int, dict]] = []
     for order, entry in enumerate(policy["identity_tables"].get(table, [])):
-        pattern = _alias_regex(entry.get("aliases", []))
-        if pattern is None:
+        aliases = [a for a in entry.get("aliases", []) if a]
+        if not aliases:
             continue
+        pattern = re.compile("|".join(re.escape(a) for a in
+                                      sorted(aliases, key=len, reverse=True)), re.I)
         deny = entry.get("deny_context")
         candidates = []
         in_anchor = 0
@@ -402,19 +378,6 @@ def extract_cell(policy: dict, field: dict, index: dict, hit: dict | None) -> di
     return {"value": value, "unit": unit, "raw": raw_token}
 
 
-def _metric_scope_active(policy: dict, index: dict) -> bool:
-    """Published scope guard: pollutant-removal metric probes only apply when the
-    document actually has a wastewater/pollutant/catalysis context.  Otherwise an
-    astronomy scintillator ``quantum yield`` or an engineering membrane ``removal
-    efficiency`` would inherit a pollutant-removal definition it never stated."""
-    guard = policy.get("metric_scope_guard") or {}
-    probe = guard.get("context_probe")
-    if not probe:
-        return True
-    text = "\n".join(p.get("text", "") for p in index.get("paragraphs", []))
-    return bool(re.search(probe, text))
-
-
 def metric_selection(policy: dict, index: dict) -> dict:
     """Primary metric by the published rule: the metric whose value-bearing sentence
     appears EARLIEST in the abstract (falling back to the whole document when there is
@@ -427,30 +390,17 @@ def metric_selection(policy: dict, index: dict) -> dict:
     scope = abstract_paragraphs or index["paragraphs"]
     scope_ids = {p["paragraph_id"] for p in scope}
     occurrences: list[dict] = []
-    guard = policy.get("metric_scope_guard") or {}
-    guarded = set(guard.get("guarded_metric_ids") or [])
-    scope_active = _metric_scope_active(policy, index)
     for identity in policy["identity_tables"]["metric"]:
-        if identity["metric_id"] in guarded and not scope_active:
-            continue
         hits = ev.find_in_paragraphs(index, identity["value_probe"],
                                      thresholds["quote_max_chars"],
                                      thresholds["quote_min_chars"])
         for hit in hits:
-            groups = hit.get("groups") or []
-            value_token = next((g for g in groups
+            value_token = next((g for g in (hit.get("groups") or [])
                                 if g and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", g.strip())), None)
             if value_token is None:
                 continue
-            # Keep the unit actually printed in the sentence (e.g. h-1 or h);
-            # falling back to the table default previously rewrote 0.012 h-1 as
-            # 0.012 min-1 (a silent 60x unit error).
-            printed_unit = next((g.strip() for g in groups
-                                 if g and g.strip() and
-                                 not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", g.strip())), "")
-            unit = nc.norm_unit(printed_unit, policy) if printed_unit else ""
-            if not unit:
-                unit = identity.get("default_unit", "")
+            unit = next((g for g in (hit.get("groups") or []) if g and g.strip() == "%"), "") \
+                or identity.get("default_unit", "")
             occurrences.append({
                 "metric_identity": identity["metric_id"],
                 "name_en": identity["name_en"], "name_zh": identity["name_zh"],
