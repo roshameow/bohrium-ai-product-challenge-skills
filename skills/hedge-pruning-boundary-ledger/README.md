@@ -45,7 +45,7 @@ PASS  (0.2 s / 1000 ms budget, 5 checks)
 | `SUBMISSION.md` | 本题要求的提交说明（好任务 / 好作品 / 好效果） | 本作品 v1.0.0 |
 | `VALIDATION.md` | 实际跑过的检查与结果（命令、数值、未验证项） | 本作品 v1.0.0 |
 | `GITHUB_URL.txt` | 公开作品链接（首行为链接） | 发布脚本写入 |
-| `MANIFEST.txt` | 每个文件的 SHA-256（不含自身） | 由 `tests/regen_manifest.py` 重生成 |
+| `MANIFEST.txt` | 每个文件的 SHA-256（不含自身） | 按相对路径逐文件核验 |
 
 **依赖与来源**：全部脚本仅依赖 Python 3 标准库；判定规则的来源是本题题面声明的
 「研究记录 + 完整原稿 + 编辑要求」与案例附带的 `output-contract.md`（运行输出契约）；
@@ -64,7 +64,7 @@ python3 /skills/weekly-skill/scripts/span_ledger.py \
 # 4) 成稿回读（建议）
 python3 /skills/weekly-skill/scripts/revision_check.py \
   --revision /app/output/result.json --ledger /app/work/span-ledger.json \
-  --case-id C03 --report /app/work/revision-report.json
+  --report /app/work/revision-report.json
 
 # 5) 交付：主响应 = 运行输出契约的 JSON 对象
 #    {case_id, result:{text}, evidence, changes, status, uncertainties}
@@ -74,6 +74,20 @@ python3 /skills/weekly-skill/scripts/revision_check.py \
 （C01/C02 350–500，C03 500–700），其余案例回落到 `word_range_default` 350–500；
 自编示例 EX23 属 500–700 形态，演示时可显式传 `--word-range 500-700`。
 题面明确「字数是编辑目标，不按合理的少量超出机械扣内容分」，因此字数永不构成 finding。
+
+### 原样回放局部修改（可选，需要 Python 3 标准库）
+
+在可写工作目录准备 `original.txt`、`plan.json`。下面是独立合成示例；把命令中的工具目录换成实际安装位置。
+
+```bash
+printf '%s' '仅限冬季。甲站温度或许可能上升 2 度。' > original.txt
+cat > plan.json <<'EOF'
+{"locked":[{"from":"仅限冬季。"}],"changes":[{"locator":"P1.S2","op":"rewrite","from":"甲站温度或许可能上升 2 度。","to":"甲站温度上升 2 度。","grade":"mixed","function":"hedge_stack","basis":"观测记录直接报告温升，保留冬季范围。","guard":["方向","数值"]}]}
+EOF
+python3 /skills/weekly-skill/scripts/replay_edits.py --original original.txt --plan plan.json --out working.json
+```
+
+回放前声明全部保护片段（无则 `locked: []`），按原文精确匹配；若片段重复，在相应对象加 `start`（从零起、Unicode 字符计，换行 CR/LF 各占一位）。修改相交、碰锁、缺依据、原文不匹配或目标已存在就停止，不覆盖原件。删除用 `op: delete`、`grade: redundant` 和空 `to`；混合句改写而非删除。行内锁标记保守地保护整行。脚本不核实编辑理由是否为真。核对 `result.text` 全文与 `changes`，补齐实际证据、编号、状态和缺口；工作副本不是交付件。实际路径以宿主为准，若仅回复 JSON，可用工作目录中的草稿做回读。
 
 ## 4. 脚本输出怎么读
 

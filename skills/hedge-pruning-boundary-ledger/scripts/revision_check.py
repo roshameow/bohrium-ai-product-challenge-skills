@@ -101,7 +101,7 @@ def read_deliverable(path: pathlib.Path, policy: dict) -> dict:
                 "status": {}, "uncertainties": [], "extra_keys": []}
     result = parsed.get("result")
     if isinstance(result, dict):
-        text = result.get("text") or ""
+        text = result.get("text") if isinstance(result.get("text"), str) else ""
     elif isinstance(result, str):
         text = result
     else:
@@ -161,6 +161,65 @@ def span_presence(span: dict, rev_bigrams: set[str], rev_numbers: set[str], poli
     return False
 
 
+
+# Use the subject, not the number, to align findings. Ambiguous matches are
+# left to the editor; changing paragraph order alone must not flip a finding.
+CLAUSE = re.compile(r'[，,；;。!?！？\n]|(?<!\d)\.(?=\s|$)|(?<=\d)\.(?=\s|$)')
+MEASURE = re.compile(r'(?:<=|>=|[<>≤≥=])?\s*[+−-]?\s*(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?:\s*[%％])?')
+UP = re.compile(r'上升|增加|升高|提高|高于|\b(?:rose|increased|higher|grew)\b', re.I)
+DOWN = re.compile(r'下降|减少|降低|低于|\b(?:fell|decreased|lower|dropped)\b', re.I)
+NEG = re.compile(r'未观察到|未发现|未检出|未见|未达|没有|无显著|不显著|并未|\b(?:not|no|never|without)\b', re.I)
+PRED = re.compile('|'.join(f'(?:{r.pattern})' for r in (UP, DOWN, NEG)) + r'|出现|显示|观察到|检出|[为是]|显著|\b(?:was|were|showed)\b', re.I)
+
+def local_claims(text):
+    for part in CLAUSE.split(text):
+        if not part.strip():
+            continue
+        prefix = PRED.split(part, maxsplit=1)[0]
+        key = norm(MEASURE.split(prefix, maxsplit=1)[0]).casefold().strip(':')
+        if len(key) < 2 or len(key) > 72:
+            continue
+        values = [re.sub(r'\s+', '', m.group()).replace('−','-').replace('％','%').replace('<=','≤').replace('>=','≥')
+                  for m in MEASURE.finditer(part)]
+        direction = int(bool(UP.search(part))) - int(bool(DOWN.search(part)))
+        yield key, (values, direction, bool(NEG.search(part)), part.strip())
+
+
+def check_local(spans, revision, rep):
+    from collections import Counter, defaultdict
+    original = defaultdict(list)
+    updated = defaultdict(list)
+    locks = Counter()
+    for span in spans:
+        text = span.get('text', '')
+        if (span.get('locked') or span.get('grade') == 'locked') and text:
+            locks[text] += 1
+            if revision.count(text) < locks[text]:
+                rep.add('locked_text_changed', span['locator'], text,
+                        '锁定原文未逐字出现或重复次数减少；还原原文并核对标点、位置和授权范围。')
+        if span.get('grade') == 'redundant':
+            continue
+        for key, claim in local_claims(text):
+            original[key].append((span['locator'], claim))
+    for key, claim in local_claims(revision):
+        updated[key].append(claim)
+    aligned = 0
+    for key, group in original.items():
+        if len(group) != 1 or len(updated[key]) != 1:
+            continue
+        locator, old = group[0]
+        new = updated[key][0]
+        aligned += 1
+        for rule, test, label in [('fact_number_loss', old[0] and old[0] != new[0], '带符号数值、比较符、百分号或次序'),
+                                  ('direction_flip', old[1] * new[1] == -1, '升降方向'),
+                                  ('polarity_flip', old[2] != new[2], '否定范围')]:
+            if test:
+                rep.add(rule, locator, old[3], f'同一短语「{key}」的{label}变化，逐项对照原记录，勿用其他句抵消。',
+                        'high', {'match': 'unique_clause', 'revision_quote': new[3][:150]})
+    return {'unique_pairs': aligned, 'unpaired_source_keys': len(original)-aligned,
+            'locked_spans': sum(locks.values()), 'note': '未配对不表示正确；改名、重述、同名端点和翻译需人工对齐。'}
+
+
 def check(revision: dict, ledger: dict, policy: dict, case_id: str,
           word_range: list[int]) -> dict:
     rep = Report()
@@ -195,11 +254,20 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
                     "（纯正文仍可用于人工复核，本项只作交付形态提示。）", "high")
     else:
         contract = revision["contract"] or {}
+        if contract.get('case_id') != case_id or (ledger.get('case_id') and ledger['case_id'] != case_id):
+            rep.add('delivery_form', 'case_id', '', '正文、账本与当前输入编号不一致；从输入读取而非沿用上轮编号。')
+        if not isinstance(contract.get('result'), dict) or not isinstance(contract['result'].get('text'), str):
+            rep.add('delivery_form', 'result.text', '', '完整正文必须是 result.text 字符串。')
+        for field in ('evidence', 'changes', 'uncertainties'):
+            if not isinstance(contract.get(field), list):
+                rep.add('delivery_form', field, '', f'{field} 应为数组。')
         missing = [f for f in contract_fields if f not in contract]
         if missing:
             rep.add("delivery_form", "deliverable", "", f"JSON 契约缺少字段：{', '.join(missing)}", "high")
         status = revision["status"]
         code = status.get("code") if isinstance(status, dict) else status
+        if not isinstance(status, dict) or (code != 'success' and not str(status.get('reason') or '').strip()):
+            rep.add('delivery_form', 'status', '', 'status 应含 code；非成功须说明原因。')
         if not code:
             rep.add("delivery_form", "deliverable", "", "status.code 缺失", "high")
         elif code not in policy.get("status_codes", {}):
@@ -271,6 +339,7 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
         orig_by_kind.setdefault(prop["kind"], []).append(prop)
     orig_text = "。".join(s.get("text", "") for s in spans)
 
+    alignment = check_local(spans, rev_text, rep)
     # 2a. numbers: every original number must survive
     for prop in orig_by_kind.get("number", []):
         if prop["value"] not in rev_numbers:
@@ -468,7 +537,7 @@ def check(revision: dict, ledger: dict, policy: dict, case_id: str,
         "schema": "discussion-hedge-pruning-report/v1",
         "policy_version": policy.get("version", "unknown"),
         "case_id": case_id,
-        "advisory": True,
+        "advisory": True, "local_alignment": alignment,
         "verdict": "clean" if not rep.findings else "review",
         "deliverable_mode": revision["mode"],
         "high_severity_findings": high,

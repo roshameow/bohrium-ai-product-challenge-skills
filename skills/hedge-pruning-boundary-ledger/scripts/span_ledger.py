@@ -309,7 +309,7 @@ def segment_manuscript(text: str, min_chars: int) -> list[dict]:
         if last_blank:
             paragraph += 1
             last_blank = False
-        sentence_index = 0
+            sentence_index = 0
         for chunk in SENTENCE_SPLIT_RE.split(line):
             chunk = chunk.strip()
             if len(chunk) < min_chars:
@@ -489,7 +489,7 @@ def build(case_json: pathlib.Path, policy: dict, notes: list[str],
                                                     "cues": [declared_raw or ""],
                                                     "source": "declared"}],
                                   primary_function=declared_fn,
-                                  grade=spec.get("grade", "necessary"),
+                                  grade="locked" if LOCK_RE.search(span["text"]) else spec.get("grade", "necessary"),
                                   declared_function=declared_raw,
                                   locked=bool(LOCK_RE.search(span["text"])),
                                   decision="keep", reason="材料/编辑要求在跨度内显式声明了该功能。",
