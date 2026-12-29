@@ -137,11 +137,11 @@ python -X utf8 selftest.py
 - Font Arial, all text 7 pt (within the 6–8 pt requirement), `svg.fonttype = 'none'`.
 - No bars hiding points: individual data points are drawn as small filled circles
   (deterministically jittered horizontally inside the group band when unpaired;
-  centred on the group tick when paired so pairing line endpoints lie exactly on
+  offset consistently by subject when paired so pairing line endpoints lie exactly on
   the points). Mean is a short horizontal line, error bar a vertical line; the
   y-axis is padded to contain all points, means and error-bar bounds.
 - `gid` prefixes: `pts-<group>-<point>`, `mean-<group>`, `err-<group>`,
-  `pair-<left-group>-<unit>` (paired only). Prefix plus suffix is unique per element.
+  `pair-<left-group>-<subject-ordinal>` (paired only). Prefix plus suffix is unique per element.
 - Group labels stay horizontal when they fit the available width; otherwise they
   are rotated 90° (tick label contains group name then `n = k` on the next line).
 - `figure.png` is saved at 600 dpi from the same canvas with no `bbox_inches`

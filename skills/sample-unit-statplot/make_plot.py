@@ -351,9 +351,11 @@ def make_figure(summary, design, svg_path, png_path):
         for gi in range(k - 1):
             left = value_lookup.get(gi, {})
             right = value_lookup.get(gi + 1, {})
-            for seq, unit in enumerate(sorted(set(left) & set(right)), 1):
+            common = sorted(set(left) & set(right))
+            paired_offsets = _jitter_offsets(len(common))
+            for seq, unit in enumerate(common, 1):
                 ax.plot(
-                    [float(gi), float(gi + 1)],
+                    [float(gi) + paired_offsets[seq - 1], float(gi + 1) + paired_offsets[seq - 1]],
                     [left[unit], right[unit]],
                     color=pair_color,
                     linewidth=0.6,
@@ -369,7 +371,9 @@ def make_figure(summary, design, svg_path, png_path):
             continue
         x_center = float(gi)
         if paired:
-            offsets = np.zeros(item["n"], dtype=float)
+            rank = {u: j for j, u in enumerate(sorted(item["units"]))}
+            jitter = _jitter_offsets(item["n"])
+            offsets = [jitter[rank[u]] for u in item["units"]]
         else:
             offsets = _jitter_offsets(item["n"])
 
@@ -434,11 +438,19 @@ def make_figure(summary, design, svg_path, png_path):
             pad = max(0.08 * span, 0.045)
             ax.set_yscale("log")
             ax.set_ylim(10.0 ** (llo - pad), 10.0 ** (lhi + pad))
-            ax.yaxis.set_major_locator(LogLocator(base=10.0, subs=(1.0,), numticks=8))
+            # With a decade-only locator the final SVG can have zero or one
+            # labelled values. Choose 1,2,5 where possible, otherwise choose
+            # four well-separated actual values inside the displayed interval.
+            from matplotlib.ticker import FixedLocator, NullLocator
+            lower, upper = ax.get_ylim()
+            ticks = [m * (10.0 ** exp) for exp in range(math.floor(math.log10(lower)), math.ceil(math.log10(upper))+1)
+                     for m in (1, 2, 5) if lower <= m * 10.0 ** exp <= upper]
+            if len(ticks) < 3 or len(ticks) > 6:
+                vals = np.geomspace(lower, upper, 6)[1:-1]
+                ticks = [float(f"{v:.5g}") for v in vals]
+            ax.yaxis.set_major_locator(FixedLocator(ticks))
             ax.yaxis.set_major_formatter(FuncFormatter(_plain_number))
-            ax.yaxis.set_minor_locator(
-                LogLocator(base=10.0, subs=tuple(np.arange(2, 10) * 0.1), numticks=40)
-            )
+            ax.yaxis.set_minor_locator(NullLocator())
             ax.yaxis.set_minor_formatter(NullFormatter())
         else:
             span = hi - lo
@@ -448,8 +460,9 @@ def make_figure(summary, design, svg_path, png_path):
                 pad = 0.10 * span
             lo2 = lo - pad
             hi2 = hi + pad
-            if lo >= 0 and lo2 < 0:
-                lo2 = 0.0 if lo > 0 else -0.3 * pad
+            # Keep at least a marker radius below near-zero observations.
+            if lo >= pad * 0.5 and lo2 < 0:
+                lo2 = 0.0
             ax.set_ylim(lo2, hi2)
             ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
             fmt = FuncFormatter(lambda v, pos: f"{v:.6g}")
@@ -538,7 +551,7 @@ def build_caption(summary, design):
     else:
         point_sentence = (
             f"Each point represents one biological individual ({unit}); each individual "
-            f"contributes a single measurement and no technical replicates were aggregated."
+            f"contributes one measurement per group."
         )
 
     # Sample size sentence.
@@ -551,7 +564,7 @@ def build_caption(summary, design):
         n_list = ", ".join(n_parts[:-1]) + f", and {n_parts[-1]}"
     n_sentence = (
         f"Sample sizes were {n_list}; n is the number of {unit} (biological "
-        f"individuals, counted once per individual), not technical replicates."
+        f"individuals, counted once per individual)."
     )
 
     # Error-bar sentence: exactly one of SD / SEM / 95% CI is named.
