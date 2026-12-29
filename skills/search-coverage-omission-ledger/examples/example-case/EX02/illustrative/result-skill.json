@@ -460,7 +460,7 @@
         }
       },
       "policy_schema": "search-coverage-policy/v1",
-      "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e"
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
     },
     "run_status": {
       "flags": [
@@ -544,7 +544,7 @@
         ]
       }
     ],
-    "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e",
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
     "denominator_source": "frozen_reference_set",
     "refset_version": "refset@2bb38165f1d4"
   },
@@ -645,5 +645,6 @@
     "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
   },
   "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
-  "_arm": "skill"
+  "_arm": "skill",
+  "_ledger_path": "work/EX02-ledger.json"
 }

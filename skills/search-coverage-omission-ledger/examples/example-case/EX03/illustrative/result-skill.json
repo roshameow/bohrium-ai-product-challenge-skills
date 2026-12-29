@@ -167,6 +167,62 @@
           "locator": "materials/known-set.md"
         },
         {
+          "ref_id": "M08",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "authors": [
+            "Russo G"
+          ],
+          "source_declared": "中华神经外科杂志",
+          "identifiers": {
+            "doi": "10.3000/m08|10.3000/m08x"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
+          "ref_id": "M09",
+          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
+          "year": 2022,
+          "authors": [
+            "Russo G"
+          ],
+          "source_declared": "中华神经外科杂志",
+          "identifiers": {
+            "doi": "10.3000/m09"
+          },
+          "language": "zh",
+          "availability": "full_text",
+          "hit_status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
+          "matched_hit_ids": [
+            "N8"
+          ],
+          "evidence": {
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
+            "matched_hit_id": "N8",
+            "similarity": 1.0
+          },
+          "pending_reason": "",
+          "locator": "materials/known-set.md"
+        },
+        {
           "ref_id": "M13",
           "title": "中文综述：术中影像与胶质瘤边界判定",
           "year": 2019,
@@ -218,76 +274,6 @@
             "matched_hit_id": "N14"
           },
           "pending_reason": "",
-          "locator": "materials/known-set.md"
-        },
-        {
-          "ref_id": "M08",
-          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
-          "year": 2022,
-          "authors": [
-            "Russo G"
-          ],
-          "source_declared": "中华神经外科杂志",
-          "identifiers": {
-            "doi": "10.3000/m08|10.3000/m08x"
-          },
-          "language": "zh",
-          "availability": "full_text",
-          "hit_status": "pending_recheck",
-          "match_level": "title_only",
-          "match_rule": "M3",
-          "matched_hit_ids": [
-            "N8"
-          ],
-          "evidence": {
-            "field": "identifiers",
-            "matched_hit_id": "N8",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.3000/m08|10.3000/m08x",
-                "10.3000/m08"
-              ]
-            }
-          },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi",
-          "locator": "materials/known-set.md"
-        },
-        {
-          "ref_id": "M09",
-          "title": "中文标题：胶质瘤术中对比剂的多中心经验",
-          "year": 2022,
-          "authors": [
-            "Russo G"
-          ],
-          "source_declared": "中华神经外科杂志",
-          "identifiers": {
-            "doi": "10.3000/m09"
-          },
-          "language": "zh",
-          "availability": "full_text",
-          "hit_status": "pending_recheck",
-          "match_level": "title_only",
-          "match_rule": "M3",
-          "matched_hit_ids": [
-            "N8"
-          ],
-          "evidence": {
-            "field": "identifiers",
-            "matched_hit_id": "N8",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.3000/m09",
-                "10.3000/m08"
-              ]
-            }
-          },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi",
           "locator": "materials/known-set.md"
         },
         {
@@ -477,20 +463,20 @@
     "coverage_report": {
       "denominator": 12,
       "denominator_source": "frozen_reference_set",
-      "matched": 6,
-      "pending_recheck": 2,
+      "matched": 8,
+      "pending_recheck": 0,
       "omitted": 4,
-      "coverage": 0.5,
+      "coverage": 0.6667,
       "coverage_upper_bound": 0.6667,
       "omission_rate": 0.3333,
       "rounding_digits": 4,
       "before_supplementary": {
-        "coverage": 0.5,
+        "coverage": 0.6667,
         "omission_rate": 0.3333,
         "omitted": 4
       },
-      "grade": "insufficient_evidence",
-      "grade_basis": "coverage=0.5 < 0.6 或 未分类占比=0.0 > 0.25",
+      "grade": "sufficient",
+      "grade_basis": "coverage=0.6667 ≥ 0.6 且 未分类占比=0.0 ≤ 0.25",
       "per_source_matrix": [
         {
           "source": "cnki",
@@ -499,14 +485,16 @@
             "G3"
           ],
           "hits": 2,
-          "matched": 1,
+          "matched": 3,
           "matched_ref_ids": [
+            "M08",
+            "M09",
             "M13"
           ],
           "refset_indexed_declared": 4,
           "coverage_basis": "declared_indexed_in",
-          "coverage": 0.25,
-          "below_floor": true,
+          "coverage": 0.75,
+          "below_floor": false,
           "queries_windows": [
             {
               "from": "2018",
@@ -891,10 +879,6 @@
           "matched_ref_ids": [],
           "marginal_yield": 0.0,
           "status": "blocked",
-          "unresolved_before": 6,
-          "unresolved_after": 6,
-          "omitted_before": 4,
-          "omitted_after": 4,
           "omission_before": 4,
           "omission_after": 4,
           "omission_delta": 0,
@@ -926,10 +910,6 @@
           "matched_ref_ids": [],
           "marginal_yield": 0.0,
           "status": "no_new_hits",
-          "unresolved_before": 6,
-          "unresolved_after": 6,
-          "omitted_before": 4,
-          "omitted_after": 4,
           "omission_before": 4,
           "omission_after": 4,
           "omission_delta": 0,
@@ -961,10 +941,6 @@
           "matched_ref_ids": [],
           "marginal_yield": 0.0,
           "status": "not_executed",
-          "unresolved_before": 6,
-          "unresolved_after": 6,
-          "omitted_before": 4,
-          "omitted_after": 4,
           "omission_before": 4,
           "omission_after": 4,
           "omission_delta": 0,
@@ -1342,49 +1318,35 @@
         },
         {
           "ref_id": "M08",
-          "status": "pending_recheck",
-          "match_level": "title_only",
-          "match_rule": "M3",
+          "status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
           "matched_hit_ids": [
             "N8"
           ],
           "evidence": {
-            "field": "identifiers",
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
             "matched_hit_id": "N8",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.3000/m08|10.3000/m08x",
-                "10.3000/m08"
-              ]
-            }
+            "similarity": 1.0
           },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi"
+          "pending_reason": ""
         },
         {
           "ref_id": "M09",
-          "status": "pending_recheck",
-          "match_level": "title_only",
-          "match_rule": "M3",
+          "status": "matched",
+          "match_level": "title_author_year",
+          "match_rule": "M2",
           "matched_hit_ids": [
             "N8"
           ],
           "evidence": {
-            "field": "identifiers",
+            "field": "title+authors+year",
+            "value": "中文标题 胶质瘤术中对比剂的多中心经验",
             "matched_hit_id": "N8",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.3000/m09",
-                "10.3000/m08"
-              ]
-            }
+            "similarity": 1.0
           },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi"
+          "pending_reason": ""
         },
         {
           "ref_id": "M10",
@@ -1490,20 +1452,11 @@
           "kind": "identifier_conflict",
           "detail": "标识符同类型不同值：{'doi': '10.3000/m08|10.3000/m08x'} vs {'doi': '10.3000/m09'}",
           "action": "保留双方、不静默合并，进人工裁决队列"
-        },
-        {
-          "cluster_id": "K2",
-          "ref_ids": [
-            "M08"
-          ],
-          "kind": "identifier_conflict_within_record",
-          "detail": "同一记录内同类型标识符出现多个值：{'doi': ['10.3000/m08', '10.3000/m08x']}",
-          "action": "保留原始值、不静默择一，进人工裁决队列"
         }
       ],
       "closed_loop": {
-        "sampled_rows": 7,
-        "agreements": 7,
+        "sampled_rows": 6,
+        "agreements": 6,
         "disagreements": 0,
         "agreement_rate": 1.0,
         "recheck_queue": [],
@@ -1522,13 +1475,12 @@
         }
       },
       "policy_schema": "search-coverage-policy/v1",
-      "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e"
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
     },
     "run_status": {
       "flags": [
         "empty_results",
         "identifier_conflict",
-        "pending_adjudication",
         "permission_denied",
         "search_log_hit_outside_query_window",
         "unexecuted_queries"
@@ -1536,7 +1488,6 @@
       "flag_labels_zh": {
         "empty_results": "已执行查询命中数为 0",
         "identifier_conflict": "存在标识符冲突簇",
-        "pending_adjudication": "存在待人工裁决行",
         "permission_denied": "来源声明无权限",
         "search_log_hit_outside_query_window": "",
         "unexecuted_queries": "存在未执行查询"
@@ -1544,7 +1495,7 @@
       "empty_result_queries": [
         "G5"
       ],
-      "conflict_clusters": 2,
+      "conflict_clusters": 1,
       "permission_denied_queries": [
         "G4"
       ],
@@ -1559,10 +1510,7 @@
       "sources_not_executed": [
         "embase"
       ],
-      "pending_adjudication": [
-        "M08",
-        "M09"
-      ],
+      "pending_adjudication": [],
       "completed_zh": "参考集冻结、逐条命中判定、覆盖率/遗漏率、漏检分类、补检台账、闭环复核均已产出",
       "not_completed_zh": [
         "field_gap 类遗漏未在本案例出现（不代表不存在）",
@@ -1614,7 +1562,7 @@
         "notes": []
       }
     ],
-    "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e",
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
     "denominator_source": "frozen_reference_set",
     "refset_version": "refset@24ce2a979cbc"
   },
@@ -1638,11 +1586,6 @@
       "kind": "identifier_conflict",
       "path": "",
       "impact_zh": "冲突簇 K1：标识符同类型不同值：{'doi': '10.3000/m08|10.3000/m08x'} vs {'doi': '10.3000/m09'}（未静默合并）"
-    },
-    {
-      "kind": "identifier_conflict",
-      "path": "",
-      "impact_zh": "冲突簇 K2：同一记录内同类型标识符出现多个值：{'doi': ['10.3000/m08', '10.3000/m08x']}（未静默合并）"
     },
     {
       "kind": "query_not_executed",
@@ -1730,34 +1673,6 @@
       "action_zh": "人工确认两条记录是否同一文献；不得静默合并"
     },
     {
-      "kind": "identifier_conflict",
-      "ref_ids": [
-        "M08"
-      ],
-      "action_zh": "人工确认两条记录是否同一文献；不得静默合并"
-    },
-    {
-      "kind": "identifier_anomaly",
-      "ref_ids": [
-        "M15"
-      ],
-      "action_zh": "标识异常：人工核对标识符，或改用精确题名定位"
-    },
-    {
-      "kind": "pending_adjudication",
-      "ref_ids": [
-        "M08"
-      ],
-      "action_zh": "标题弱匹配：人工核对作者/年份/摘要"
-    },
-    {
-      "kind": "pending_adjudication",
-      "ref_ids": [
-        "M09"
-      ],
-      "action_zh": "标题弱匹配：人工核对作者/年份/摘要"
-    },
-    {
       "kind": "permission",
       "ref_ids": [],
       "action_zh": "查询 G4 来源权限被拒：需授权账号人工执行"
@@ -1786,5 +1701,6 @@
     "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
   },
   "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
-  "_arm": "skill"
+  "_arm": "skill",
+  "_ledger_path": "work/EX03-ledger.json"
 }

@@ -133,59 +133,13 @@ def norm_text(text: str) -> str:
 
 
 def source_key(text: str) -> str:
-    """Stable key for a source/database name (separator/space/case insensitive)."""
-    return norm_text(text).replace(" ", "")
+    """Stable key for a source/database name (underscore/space/case insensitive)."""
+    return norm_text(text).replace(" ", "_")
 
 
-LANGUAGE_ALIASES = {
-    "en": "en", "eng": "en", "english": "en", "英文": "en", "英语": "en",
-    "zh": "zh", "zho": "zh", "chi": "zh", "chinese": "zh", "中文": "zh", "汉语": "zh", "简体中文": "zh",
-    "de": "de", "ger": "de", "deu": "de", "german": "de", "德语": "de",
-    "fr": "fr", "fra": "fr", "fre": "fr", "french": "fr", "法语": "fr",
-    "es": "es", "spa": "es", "spanish": "es", "西班牙语": "es",
-    "ja": "ja", "jpn": "ja", "japanese": "ja", "日语": "ja",
-    "ko": "ko", "kor": "ko", "korean": "ko", "韩语": "ko",
-    "ru": "ru", "rus": "ru", "russian": "ru", "俄语": "ru",
-}
-
-
-def norm_language(value) -> str:
-    key = norm_text(value).replace(" ", "_")
-    if key in LANGUAGE_ALIASES:
-        return LANGUAGE_ALIASES[key]
-    base = key.split("_")[0]
-    return LANGUAGE_ALIASES.get(base, key)
-
-
-def author_display_text(author) -> str:
-    """Read a family name from structured author metadata, else the raw display string."""
-    if isinstance(author, dict):
-        for key in ("family", "familyName", "family_name", "last", "lastName", "last_name", "surname"):
-            if author.get(key):
-                return text_of(author[key])
-        for key in ("name", "full_name", "fullName", "display_name", "displayName", "literal"):
-            if author.get(key):
-                return text_of(author[key])
-        return ""  # no supported author field; never compare dict keys as surnames
-    return text_of(author)
-
-
-def authors_of(value) -> list:
-    return [author_display_text(a) for a in as_list(value)]
-
-
-def norm_author_family(author) -> str:
-    raw = author_display_text(author).strip()
-    if "," in raw:
-        raw = raw.split(",", 1)[0]
-    parts = norm_text(raw).split(" ")
-    if not parts:
-        return ""
-    if len(parts) >= 2 and len(parts[-1]) == 1:
-        return parts[0]
-    if len(parts) >= 2 and len(parts[0]) == 1:
-        return parts[-1]
-    return parts[0]
+def norm_author_family(text: str) -> str:
+    token = norm_text(text).split(" ")[0] if norm_text(text) else ""
+    return token
 
 
 TOKEN_STOP = {"the", "and", "for", "with", "from", "into", "that", "this", "are", "was", "were",
@@ -338,26 +292,20 @@ ID_KEYS = ("doi", "pmid", "arxiv", "isbn", "handle")
 
 
 def parse_identifier_values(record: dict) -> dict:
-    """{key: [raw value,...]} from nested identifiers or flat keys (canonical keys only)."""
+    """{key: [raw value,...]} from nested identifiers or flat keys."""
     found: dict = {}
-
-    def add(key: str, value) -> None:
-        for item in as_list(value):
-            if text_of(item):
-                found.setdefault(key, []).append(text_of(item))
-
     nested = record.get("identifiers")
     if isinstance(nested, dict):
         for key, value in nested.items():
-            key_l = norm_text(key).replace(" ", "_")
-            if key_l in ID_KEYS:
-                add(key_l, value)
-    for key, value in record.items():
-        if key == "identifiers":
-            continue
-        key_l = norm_text(str(key)).replace(" ", "_")
-        if key_l in ID_KEYS:
-            add(key_l, value)
+            key_l = norm_text(key)
+            for item in as_list(value):
+                if text_of(item):
+                    found.setdefault(key_l, []).append(text_of(item))
+    for key in ID_KEYS:
+        if record.get(key):
+            for item in as_list(record[key]):
+                if text_of(item):
+                    found.setdefault(key, []).append(text_of(item))
     return found
 
 
@@ -554,7 +502,7 @@ def build_reference_set(case: dict, case_path: pathlib.Path, materials: list, po
     for source_index, source in enumerate(sources):
         source = source if isinstance(source, dict) else {"name": text_of(source)}
         inline = None
-        for key in ("records", "reference_records", "entries", "references", "items"):
+        for key in ("records", "reference_records", "entries"):
             if isinstance(source.get(key), list):
                 inline = source[key]
                 break
@@ -562,9 +510,8 @@ def build_reference_set(case: dict, case_path: pathlib.Path, materials: list, po
             parse_modes.append("inline_records")
             for index, item in enumerate(inline):
                 if isinstance(item, dict):
-                    record = record_from_object(item, index)
-                    if str(record.get("ref_id", "")).startswith("AUTO-"):
-                        record["ref_id"] = f"S{source_index + 1}-{index + 1}"
+                    record = dict(item)
+                    record.setdefault("ref_id", f"S{source_index + 1}-{index + 1}")
                     record["declared_source"] = source.get("name") or source.get("label")
                     record["inclusion_reason"] = source.get("inclusion_reason") or record.get("inclusion_reason")
                     supplied.append(record)
@@ -573,56 +520,18 @@ def build_reference_set(case: dict, case_path: pathlib.Path, materials: list, po
         if locator:
             path = (base / text_of(locator)) if not pathlib.Path(text_of(locator)).is_absolute() \
                 else pathlib.Path(text_of(locator))
-            parsed = []
-            parse_notes = []
-            if path.suffix.lower() == ".json":
-                payload, jnote = load_json(path)
-                items = []
-                if isinstance(payload, list):
-                    items = [x for x in payload if isinstance(x, dict)]
-                elif isinstance(payload, dict):
-                    for key in ("reference_records", "records", "references", "entries", "items",
-                                "known_set", "reference_set"):
-                        if isinstance(payload.get(key), list):
-                            items = [x for x in payload[key] if isinstance(x, dict)]
-                            break
-                    if not items:
-                        found = walk_container(payload, {"reference_records", "references", "records",
-                                                         "entries", "items"})
-                        if found:
-                            items = [x for x in found[0] if isinstance(x, dict)]
-                if items:
-                    for index, item in enumerate(items):
-                        record = record_from_object(item, index)
-                        if str(record.get("ref_id", "")).startswith("AUTO-"):
-                            record["ref_id"] = f"S{source_index + 1}-{index + 1}"
-                        if record.get("title") or record.get("identifiers") or record.get("doi"):
-                            parsed.append(record)
-                    parse_modes.append("parsed_json" if parsed else "none")
-                    if jnote:
-                        notes.append(f"JSON 参考集来源读取问题: {jnote}")
-                else:
-                    parse_modes.append("none")
-                    notes.append(f"JSON 参考集来源未解析到记录: {locator}"
-                                 + (f" ({jnote})" if jnote else ""))
+            text = material_text(path)
+            if text:
+                parsed, parse_notes = parse_markdown_refset(text, policy)
                 for record in parsed:
                     record["declared_source"] = source.get("name") or source.get("label")
                     record["refset_locator"] = text_of(locator)
                     record["inclusion_reason"] = source.get("inclusion_reason")
                     supplied.append(record)
+                parse_modes.append("parsed_markdown" if parsed else "none")
+                notes.extend(parse_notes)
             else:
-                text = material_text(path)
-                if text:
-                    parsed, parse_notes = parse_markdown_refset(text, policy)
-                    for record in parsed:
-                        record["declared_source"] = source.get("name") or source.get("label")
-                        record["refset_locator"] = text_of(locator)
-                        record["inclusion_reason"] = source.get("inclusion_reason")
-                        supplied.append(record)
-                    parse_modes.append("parsed_markdown" if parsed else "none")
-                    notes.extend(parse_notes)
-                else:
-                    notes.append(f"参考集来源文本不可读: {locator}")
+                notes.append(f"参考集来源文本不可读: {locator}")
     if not supplied:
         found = walk_container(case, {"reference_set", "known_set", "reference_records",
                                       "references", "refset", "records"})
@@ -655,7 +564,7 @@ def build_reference_set(case: dict, case_path: pathlib.Path, materials: list, po
             "ref_id": text_of(record.get("ref_id")) or f"R{index + 1}",
             "title": text_of(record.get("title")),
             "year": int(record["year"]) if str(record.get("year", "")).strip().isdigit() else None,
-            "authors": authors_of(record.get("authors") or record.get("author")),
+            "authors": [text_of(a) for a in as_list(record.get("authors") or record.get("author"))],
             "source_declared": text_of(record.get("source_declared") or record.get("venue")
                                        or record.get("journal") or record.get("declared_source")),
             "language": text_of(record.get("language") or record.get("lang")),
@@ -826,7 +735,7 @@ def normalise_hit(obj: dict, query_id: str, index: int, policy, source: str) -> 
     match = re.search(r"(1[8-9]\d{2}|20\d{2})", text_of(year))
     if match:
         year_value = int(match.group(1))
-    authors = authors_of(hit.get("authors") or hit.get("author"))
+    authors = [text_of(a) for a in as_list(hit.get("authors") or hit.get("author"))]
     return {
         "hit_id": hit_id, "query_id": query_id, "source": text_of(hit.get("source") or source),
         "title": title, "title_key": norm_text(title), "year": year_value,
@@ -920,7 +829,7 @@ def build_query_records(case: dict, case_path: pathlib.Path, policy, corpus: dic
         executed = raw.get("executed")
         if executed is None:
             executed = bool(raw.get("hits") or raw.get("results") or raw.get("records"))
-        executed = str(executed).strip().casefold() in {'true', '1', 'yes'} and query_id not in declared_unexecuted
+        executed = bool(executed) and query_id not in declared_unexecuted
         hits_raw = raw.get("hits") or raw.get("results") or raw.get("records") or []
         if isinstance(hits_raw, dict):
             hits_raw = hits_raw.get("items") or hits_raw.get("records") or []
@@ -928,14 +837,8 @@ def build_query_records(case: dict, case_path: pathlib.Path, policy, corpus: dic
                 for h_index, h in enumerate(as_list(hits_raw))
                 if isinstance(h, (dict, str))]
         declared_count = raw.get("hit_count") or raw.get("total") or raw.get("n_hits")
-        block_status = text_of(raw.get('status')).strip().casefold().replace(' ', '_')
-        permission = str(raw.get('permission_denied')).strip().casefold() in {'true', '1', 'yes'} or block_status in ('blocked', 'permission_denied')
-        if block_status in ('not_executed', 'unexecuted', 'failed', 'cancelled', 'planned'):
-            executed = False
-        usable_hits = hits if (executed and not permission) else []
-        iter_raw = raw.get("iteration")
-        iteration = int(iter_raw) if isinstance(iter_raw, int) or \
-            (isinstance(iter_raw, str) and iter_raw.strip().isdigit()) else None
+        block_status = text_of(raw.get("status"))
+        permission = bool(raw.get("permission_denied")) or block_status in ("blocked", "permission_denied")
         records.append({
             "query_id": query_id, "round": round_name, "source": source,
             "syntax": syntax,
@@ -946,17 +849,13 @@ def build_query_records(case: dict, case_path: pathlib.Path, policy, corpus: dic
             "executed": executed,
             "permission_denied": permission,
             "declared_status": block_status,
-            "hit_count": len(usable_hits) if usable_hits else (int(declared_count) if str(declared_count or "").isdigit() and not permission else 0),
-            "hits": usable_hits,
-            "declared_hits_in_log": len(hits) if (not executed or permission) else 0,
-            "hits_pointer": (f"queries[{query_id}].hits" if (usable_hits and executed and not permission) else None),
-            "declared_hits_ignored_zh": (("查询未执行：日志里若有命中清单一律不采信（规则 C08/G4）"
-                                          if not executed else
-                                          "来源权限被拒：日志里若有命中清单一律不采信（blocked）")
-                                         if (hits and (not executed or permission)) else ""),
+            "hit_count": len(hits) if hits else (int(declared_count) if str(declared_count or "").isdigit() else 0),
+            "hits": hits if executed else [],
+            "declared_hits_in_log": len(hits) if not executed else 0,
+            "hits_pointer": (f"queries[{query_id}].hits" if (hits and executed) else None),
+            "declared_hits_ignored_zh": ("查询未执行：日志里若有命中清单一律不采信（规则 C08/G4）"
+                                         if (hits and not executed) else ""),
             "derived_from_class": derived,
-            "iteration": iteration,
-            "order": index,
             "declared_claimed_reduction": int(raw["claimed_reduction"]) if str(raw.get("claimed_reduction", "")).strip().isdigit() else None,
             "declared_hit_count": int(declared_count) if str(declared_count or "").isdigit() else None,
             "hit_count_mismatch": bool(str(declared_count or "").isdigit() and int(declared_count) != len(hits)),
@@ -993,35 +892,12 @@ def adjudicate_records(records: list, hits: dict, policy) -> list:
                          "pending_reason": record.get("excluded_reason", ""), "confidence": "high"})
             continue
         status, level, rule, matched, evidence, pending = "omitted", "none", "", [], {}, ""
-        # Never let a shared title or one matching identifier override a
-        # contradictory article-level identifier. Unrelated hits are not conflicts.
-        conflicts = {}
-        for hit_id, hit in hits.items():
-            left, right = record['identifiers'], hit['identifiers']
-            shared = sorted(k for k in left.keys() & right.keys() if left[k] and right[k])
-            disagree = [k for k in shared if left[k] != right[k] or '|' in left[k]]
-            if not disagree:
-                continue
-            conflicts[hit_id] = disagree
-            related = any(left[k] == right[k] for k in shared) or (
-                record['title_key'] and hit['title_key'] and
-                similarity(record['title_key'], hit['title_key'], cache) >= thresholds['title_similarity_threshold'])
-            if related:
-                status, level, rule = 'pending_recheck', 'title_only', 'M3'
-                matched.append(hit_id)
-                evidence = {'field':'identifiers', 'matched_hit_id':hit_id, 'conflicting_keys':disagree,
-                            'values':{k:[left[k],right[k]] for k in disagree}}
-                pending = '同文献候选的标识符相互矛盾，须查原始记录：' + ', '.join(disagree)
         # M1 identifier exact
         for hit_id in sorted(hits):
-            if hit_id in conflicts:
-                continue
             hit = hits[hit_id]
             for key, value in sorted(record["identifiers"].items()):
                 hit_value = hit["identifiers"].get(key, "")
                 if value and hit_value and value == hit_value:
-                    if status != "matched":
-                        matched = []
                     matched.append(hit_id)
                     status, level, rule = "matched", "identifier_exact", "M1"
                     evidence = {"field": f"identifier.{key}", "value": value,
@@ -1029,30 +905,26 @@ def adjudicate_records(records: list, hits: dict, policy) -> list:
         if status != "matched" and record["title_key"] and len(record["title_key"]) >= 1:
             for hit_id in sorted(hits):
                 hit = hits[hit_id]
-                if hit_id in conflicts or not hit["title_key"]:
+                if not hit["title_key"]:
                     continue
                 sim = similarity(record["title_key"], hit["title_key"], cache)
                 author_ok = bool(record["author_family_key"]) and bool(hit["author_family_key"]) and \
                     record["author_family_key"] == hit["author_family_key"]
-                year_ok = False
+                year_ok = True
                 if record["year"] is not None and hit["year"] is not None:
                     year_ok = abs(record["year"] - hit["year"]) <= thresholds["ta_year_window"]
                 if sim >= 1.0 and author_ok and year_ok:
-                    if status != "matched":
-                        matched = []
                     matched.append(hit_id)
                     status, level, rule = "matched", "title_author_year", "M2"
                     evidence = {"field": "title+authors+year", "value": record["title_key"],
                                 "matched_hit_id": hit_id, "similarity": sim}
                 elif sim >= thresholds["title_similarity_threshold"] and (author_ok and year_ok):
-                    if status != "matched":
-                        matched = []
                     matched.append(hit_id)
                     status, level, rule = "matched", "title_author_year", "M2"
                     evidence = {"field": "title+authors+year", "value": record["title_key"],
                                 "matched_hit_id": hit_id, "similarity": sim}
                 elif sim >= thresholds["title_similarity_threshold"] and not (author_ok and year_ok):
-                    if status != "matched" and not evidence.get("conflicting_keys"):
+                    if status != "matched":
                         matched.append(hit_id)
                         status, level, rule = "pending_recheck", "title_only", "M3"
                         evidence = {"field": "title", "value": record["title_key"],
@@ -1094,7 +966,7 @@ def coverage_block(case: dict, refset: dict, query_bundle: dict, adj: list, poli
     omitted = [row for row in eligible if adj_by_ref.get(row["ref_id"], {}).get("status") == "omitted"]
     denominator = len(eligible)
     hits_index = query_bundle["hits_index"]
-    used_hits = sorted({hit_id for row in adj if row["status"] == "matched" for hit_id in row.get("matched_hit_ids", [])})
+    used_hits = sorted({hit_id for row in adj for hit_id in row.get("matched_hit_ids", [])})
     coverage_row = {
         "phase": phase,
         "denominator": denominator,
@@ -1111,8 +983,7 @@ def coverage_block(case: dict, refset: dict, query_bundle: dict, adj: list, poli
         "omitted_ref_ids": [row["ref_id"] for row in omitted],
         "hits_total": len(hits_index),
         "hits_matched_to_refset": len(used_hits),
-        "hits_pending_only": sorted({h for r in adj if r['status'] == 'pending_recheck' for h in r['matched_hit_ids']} - set(used_hits)),
-        "hits_outside_refset": sorted(set(hits_index) - {h for r in adj for h in r['matched_hit_ids']}),
+        "hits_outside_refset": sorted(set(hits_index) - set(used_hits)),
         "hit_utilisation": frac(len(used_hits), len(hits_index)),
     }
     return coverage_row
@@ -1367,8 +1238,8 @@ def classify_omissions(refset: dict, query_bundle: dict, adj: list, case: dict, 
             langs = as_list((attributed.get("filters") or {}).get("language")
                             or (attributed.get("filters") or {}).get("lang"))
             if langs and record["language"]:
-                allowed = {norm_language(x) for x in langs}
-                if norm_language(record["language"]) not in allowed:
+                allowed = {norm_text(x) for x in langs}
+                if norm_text(record["language"]) not in allowed:
                     cls = "language_restricted"
                     evidence = {"field": "filters.language", "offending_value": record["language"],
                                 "limit": f"query {attributed['query_id']} allows {sorted(langs)}"}
@@ -1518,9 +1389,8 @@ def supplementary_ledger(refset: dict, query_bundle: dict, policy, base_adj: lis
     thresholds = policy_thresholds(policy)
     supplementary = [q for q in query_bundle["query_records"]
                      if q["round"] == "supplementary" or q.get("derived_from_class")]
-    supplementary.sort(key=lambda q: (
-        q.get("iteration") if isinstance(q.get("iteration"), int) else q.get("order", 0) + 1,
-        q.get("order", 0), q["query_id"]))
+    supplementary.sort(key=lambda q: (q.get("iteration") if isinstance(q.get("iteration"), int) else 0,
+                                      q["query_id"]))
     scope = case.get("search_scope") if isinstance(case.get("search_scope"), dict) else {}
     scope_window = window_years(scope.get("window") if isinstance(scope.get("window"), dict) else {})
     seen_hits: set = set(query_bundle["hits_index"])
@@ -1528,15 +1398,13 @@ def supplementary_ledger(refset: dict, query_bundle: dict, policy, base_adj: lis
     running_adj = {row["ref_id"]: dict(row) for row in base_adj}
     iterations: list = []
     for index, query in enumerate(supplementary[: thresholds.get("max_iterations_reported", 8)]):
-        usable = query["executed"] and not query.get("permission_denied")
-        new_hits = sorted({hit["hit_id"] for hit in query["hits"]} - seen_hits) if usable else []
+        new_hits = sorted({hit["hit_id"] for hit in query["hits"]} - seen_hits)
         eligible_records = [r for r in refset["records"] if r["eligible"]]
         before = adjudicate_records(eligible_records, running_hits, policy)
         before_status = {row["ref_id"]: row["status"] for row in before}
-        if usable:
-            for hit in query["hits"]:
-                running_hits.setdefault(hit["hit_id"], hit)
-            seen_hits |= {hit["hit_id"] for hit in query["hits"]}
+        for hit in query["hits"]:
+            running_hits.setdefault(hit["hit_id"], hit)
+        seen_hits |= {hit["hit_id"] for hit in query["hits"]}
         after = adjudicate_records(eligible_records, running_hits, policy)
         after_status = {row["ref_id"]: row["status"] for row in after}
         new_matches = sorted(ref_id for ref_id in after_status
@@ -1577,7 +1445,6 @@ def supplementary_ledger(refset: dict, query_bundle: dict, policy, base_adj: lis
             "status": status,
             "unresolved_before": unresolved_before, "unresolved_after": unresolved_after,
             "omitted_before": omitted_before, "omitted_after": omitted_after,
-            "omission_before": omitted_before, "omission_after": omitted_after,
             "omission_delta": delta,
             "declared_claimed_reduction": claimed,
             "verified_reduction": verified,
@@ -1871,13 +1738,7 @@ def _build_ledger(case_path: pathlib.Path, policy, policy_path: pathlib.Path, po
     coverage = coverage_block(case, refset, query_bundle, adj, policy, "before_supplementary")
     source_matrix = per_source_matrix(refset, query_bundle, adj, case, policy)
     continuity = window_continuity(case, refset, query_bundle)
-    initial_bundle = dict(query_bundle)
-    initial_bundle["query_records"] = [q for q in query_bundle["query_records"]
-                                       if q.get("round", "initial") == "initial"]
-    initial_bundle["sources_executed"] = sorted({q["source"] for q in initial_bundle["query_records"]
-                                                 if q["executed"] and not q.get("permission_denied")
-                                                 and q["source"]})
-    omission = classify_omissions(refset, initial_bundle, adj, case, policy, spec, corpus)
+    omission = classify_omissions(refset, query_bundle, adj, case, policy, spec, corpus)
     supplement = supplementary_ledger(refset, query_bundle, policy, adj, case)
     # post-supplementary coverage uses the union of all executed hits
     all_hits = dict(query_bundle["hits_index_all"])
@@ -2424,7 +2285,7 @@ def render_markdown(ledger: dict) -> str:
     lines += ["", "| kind | ref_ids | action |", "|---|---|---|"]
     for row in ledger["manual_review"]:
         lines.append(f"| {row['kind']} | {', '.join(row['ref_ids']) or '-'} | {row['action_zh']} |")
-    lines += ["", "> 本台账所有数字均可由 `scripts/result_check.py` 与 `scripts/evidence_check.py` 独立复算；",
+    lines += ["", "> 本台账所有数字均可由 `scripts/result_check.py` 与 `scripts/recall_account.py` 独立复算；",
               "> 弃权项（pending_recheck / unclassified_residual / 未执行查询）是公开输出，不是拒答。"]
     return "\n".join(lines) + "\n"
 

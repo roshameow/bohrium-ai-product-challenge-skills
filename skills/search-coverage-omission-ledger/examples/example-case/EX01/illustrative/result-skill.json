@@ -244,19 +244,12 @@
             "H10"
           ],
           "evidence": {
-            "field": "identifiers",
+            "field": "title",
+            "value": "iron deficiency anaemia and the gut microbiome",
             "matched_hit_id": "H10",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.1000/abc010",
-                "10.1000/xyz010"
-              ]
-            }
+            "similarity": 1.0
           },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi",
+          "pending_reason": "标题相似但作者/年份缺失或不一致，无法确认同一文献：author_ok=False, year_ok=False",
           "locator": "materials/known-set.md"
         },
         {
@@ -792,10 +785,6 @@
           ],
           "marginal_yield": 1.0,
           "status": "improved",
-          "unresolved_before": 5,
-          "unresolved_after": 4,
-          "omitted_before": 4,
-          "omitted_after": 3,
           "omission_before": 4,
           "omission_after": 3,
           "omission_delta": 1,
@@ -828,10 +817,6 @@
           "matched_ref_ids": [],
           "marginal_yield": 0.0,
           "status": "no_new_hits",
-          "unresolved_before": 4,
-          "unresolved_after": 4,
-          "omitted_before": 3,
-          "omitted_after": 3,
           "omission_before": 3,
           "omission_after": 3,
           "omission_delta": 0,
@@ -1224,19 +1209,12 @@
             "H10"
           ],
           "evidence": {
-            "field": "identifiers",
+            "field": "title",
+            "value": "iron deficiency anaemia and the gut microbiome",
             "matched_hit_id": "H10",
-            "conflicting_keys": [
-              "doi"
-            ],
-            "values": {
-              "doi": [
-                "10.1000/abc010",
-                "10.1000/xyz010"
-              ]
-            }
+            "similarity": 1.0
           },
-          "pending_reason": "同文献候选的标识符相互矛盾，须查原始记录：doi"
+          "pending_reason": "标题相似但作者/年份缺失或不一致，无法确认同一文献：author_ok=False, year_ok=False"
         },
         {
           "ref_id": "K11",
@@ -1279,7 +1257,7 @@
         }
       },
       "policy_schema": "search-coverage-policy/v1",
-      "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e"
+      "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57"
     },
     "run_status": {
       "flags": [
@@ -1356,7 +1334,7 @@
         "notes": []
       }
     ],
-    "policy_sha256": "318be64811ef8b10a97cc30c10b549f5104edd192c4140fce81b75b56a84819e",
+    "policy_sha256": "a19913216f7f3ebb807bdf1bf7b992dfeca4ee058f9eb5597106a199ae272e57",
     "denominator_source": "frozen_reference_set",
     "refset_version": "refset@33a898996b9e"
   },
@@ -1465,5 +1443,6 @@
     "policy": "契约字段无法映射时写进 contract_conformance.missing 并升级为 partial，绝不编造科学内容"
   },
   "_illustrative_notice": "AUTHOR-SIMULATED ILLUSTRATIVE OUTPUT — 示例输出，不是平台评分、不是官方案例结果。skill 臂是 coverage_ledger.py 的真实运行结果；baseline 臂是作者按题面所述四种失效方式模拟的对照输出（不是平台跑出来的基线）。",
-  "_arm": "skill"
+  "_arm": "skill",
+  "_ledger_path": "work/EX01-ledger.json"
 }
