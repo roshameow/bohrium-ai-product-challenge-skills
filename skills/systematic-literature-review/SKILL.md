@@ -140,8 +140,12 @@ in `screening_log.json` and one row in the evidence matrix. Each row carries:
 Derived decision rules: a decisive requirement `mismatch` excludes; a decisive
 `unknown` defers to `pending`; an exclusion criterion must be affirmatively
 matched. Missing metadata is never turned into an exclusion. Duplicates collapse
-only on a shared normalized DOI (or identical normalized title + year) and are
-reported separately from screening.
+on a shared normalized DOI, or on identical normalized title + year only if
+that title/year does not point to multiple DOIs. Records without a DOI in a
+conflicting cluster stay separate for manual review. Do not equate a count of
+included reports with a count of independent studies.
+
+**Before using the synthesis:** inspect ambiguous titles and material links. Do not attach a paper by list position. Links inferred from an exact filename stem or title/header must be unique in both directions. Check the declared file yourself if its content contradicts the record. A retrieved document mentioning a title only in its bibliography does not establish identity. Compare `included_records` with the final inclusion decisions. Read the outcome-bearing clause: a runtime improvement does not imply an error reduction. Mixed outcomes, long paraphrases and implicit subjects still need review; an unclassified result is not a null result.
 
 ### 5. PRISMA counts
 

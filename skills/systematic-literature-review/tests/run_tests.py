@@ -212,6 +212,66 @@ class ExtractionTests(unittest.TestCase):
         self.assertEqual(slr.classify_direction("the intervention adherence was low"),
                          "not_classified")
 
+    def test_null_outcome_not_promoted_by_secondary_metric(self):
+        self.assertEqual(slr.classify_direction(
+            "decreased training time but did not significantly change forecast error (RMSE)"),
+            "no_significant_difference")
+
+    def test_confidence_level_is_not_an_effect_measure(self):
+        built = core.make_record("/nonexistent", 0, "/records/0",
+                                 {"title": "Solar benchmark", "abstract":
+                                  "RMSE was 1.24 (95% CI 1.05 to 1.43)."})
+        fields = slr.extract_record(built, [], slr.DEFAULT_POLICY)
+        raws = [item["raw"] for item in fields["effect_measures"]["value"]]
+        self.assertNotIn("95%", raws)
+
+
+class DedupAndLinkTests(unittest.TestCase):
+    def test_conflicting_dois_not_collapsed_by_title_year(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            recs = []
+            for i in (1, 2):
+                rec = fx.record(i, doi="10.1000/solar.%d" % i)
+                rec["title"] = "Same benchmark title"
+                rec["year"] = 2022
+                rec.pop("file")
+                rec["full_text"] = rec["abstract"]
+                recs.append(rec)
+            payload = slr.run_pipeline(fx.write_case(tmp, fx.base_case(recs), {}),
+                                       os.path.join(tmp, "out"), run_at="2026-01-01")
+            prisma = payload["substantive"]["prisma"]
+            self.assertEqual(prisma["duplicates_removed"], 0)
+            self.assertEqual(prisma["included"], 2)
+            self.assertEqual(payload["substantive"]["included_records"],
+                             ["R001", "R002"])
+        finally:
+            shutil.rmtree(tmp)
+
+    def test_reordered_materials_are_not_matched_by_position(self):
+        tmp = tempfile.mkdtemp()
+        try:
+            r1 = fx.record(1)
+            r2 = fx.record(2, direction="null")
+            r1.pop("file")
+            r2.pop("file")
+            r1["title"] = "Alpha solar benchmark"
+            r2["title"] = "Beta wind benchmark"
+            case = fx.base_case([r1, r2])
+            case["materials"] = ["materials/beta.md", "materials/alpha.md"]
+            materials = {
+                "materials/alpha.md": fx.material_text(r1),
+                "materials/beta.md": fx.material_text(r2),
+            }
+            payload = slr.run_pipeline(fx.write_case(tmp, case, materials),
+                                       os.path.join(tmp, "out"), run_at="2026-01-01")
+            matrix = {row["record_id"]: row for row in
+                      payload["substantive"]["evidence_matrix"]}
+            self.assertEqual(matrix["R001"]["material_path"], "materials/alpha.md")
+            self.assertEqual(matrix["R002"]["material_path"], "materials/beta.md")
+        finally:
+            shutil.rmtree(tmp)
+
 
 class QualityTests(unittest.TestCase):
     def _appraisal(self, text, design="randomized_controlled_trial"):

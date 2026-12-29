@@ -8,7 +8,7 @@ check the method rather than trust the prose.
 ```
 case.json + task.md + material files
    │  discover records (arrays, structured files, or one record per document)
-   │  link materials to records (declared path, identifier/title, 1:1 order)
+   │  link materials to records (declared path, or name/content-confirmed identifier/title)
    ▼
  prepare ── derive PICO blocks ──► search strings + limits + databases
    │        compile eligibility criteria (declared first, defaults otherwise)
