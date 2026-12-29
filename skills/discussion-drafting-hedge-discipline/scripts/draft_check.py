@@ -26,6 +26,9 @@ import pathlib
 import re
 import sys
 
+import polarity
+import numeric_direction
+
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 SENTENCE_SPLIT_RE = re.compile(r"[。！？!?\n]")
 CLAUSE_SPLIT_RE = re.compile(r"[，,、；;：:]")
@@ -250,6 +253,11 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
             f"{policy.get('thresholds', {}).get('unlicensed_number_tolerance', 0)}）",
             "high", {"number": token})
 
+    for change in numeric_direction.changes(items, draft_text):
+        add('numeric_direction', f"draft:L{change['line']}", change['quote'],
+            '材料中相同量值与单位的符号或统计比较符和草稿不一致。先核对方向与量纲，不自动替换。',
+            'high', change)
+
     if draft_text.strip().startswith("{") and draft_text.strip().endswith("}"):
         add("delivery_form", "draft:L1", draft_text[:80],
             "主响应疑似 JSON；本题主响应必须是完整讨论正文", "high")
@@ -261,8 +269,6 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
         sig_by_id = {id(it): signatures[k] for k, it in enumerate(items)}
         draft_bigrams = bigrams(draft_text)
         draft_numbers = set(re.findall(r"(?<![A-Za-z0-9_.])\d+(?:\.\d+)?", draft_text))
-        negation = policy.get("negation_markers", [])
-        has_negation_draft = any(m in draft_text for m in negation)
         role_items = {
             "negative_result": [i for i in items if i["status"] == "negative_result"],
             "design_boundary": [i for i in items if i["status"] == "design_boundary"],
@@ -277,6 +283,8 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
             statuses = {i["status"] for i in rows}
             markers = sorted({m for st in statuses for m in phrase_sets.get(st, [])})
             marker_ok = any(m in draft_text for m in markers) if markers else True
+            if role == 'negative_result' and rows:
+                marker_ok = bool(polarity.NEGATIVE.search(draft_text))
             if rows and not marker_ok:
                 add("missing_required_item", "draft", draft_text[:60],
                     f"{role} 的限定/状态口径没有在正文中出现（缺 {'、'.join(markers[:6])} 一类标记）",
@@ -284,17 +292,23 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
             for item in rows:
                 info = presence(item, sig_by_id[id(item)], draft_numbers, draft_bigrams, policy)
                 ok = False
+                local = None
+                if item['status'] == 'negative_result':
+                    local = polarity.locate(item['text'], draft_text)
+                    info['present'] = 'locator' in local
                 if info["present"]:
                     present += 1
                     ok = marker_ok or item["status"] in {"established_fact", "negative_result"}
+                    if local is not None:
+                        ok = local['supported']
                     if ok:
                         stated += 1
                     if item["status"] == "negative_result":
-                        if has_negation_draft:
+                        if ok:
                             neg_present += 1
                         else:
-                            add("missing_required_item", "draft", draft_text[:60],
-                                f"阴性结果 {item['item_id']} 出现在正文但否定口径丢失", "high",
+                            add("missing_required_item", local['locator'], local['quote'],
+                                f"阴性结果 {item['item_id']} 的对应分句未核实否定口径，请回查原始记录", "high",
                                 {"item_id": item["item_id"], "role": role, "subcategory": "negation_lost"})
                 else:
                     add("missing_required_item", "draft", draft_text[:60],
@@ -305,7 +319,7 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
                          "signature_overlap": info["signature_overlap"], "shared_numbers": info["shared_numbers"]})
                 covered.append({"item_id": item["item_id"], "present": info["present"],
                                 "stated": bool(ok), "signature_overlap": info["signature_overlap"],
-                                "shared_numbers": info["shared_numbers"]})
+                                "shared_numbers": info["shared_numbers"], **({"local_check": local} if local else {})})
             denom = len(rows)
             roles[role] = {
                 "items": denom,
