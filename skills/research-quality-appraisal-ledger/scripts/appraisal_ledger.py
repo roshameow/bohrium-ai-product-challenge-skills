@@ -602,7 +602,7 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
             if row["abstain"]:
                 add_uncertainty(f"{doc['document_id']}:{row['item_id']}",
                                 row["abstain_reason"],
-                                "该项不进入得分分母，但进入覆盖率分母；材料不足不等于明确缺陷。",
+                                "该检查点无法判定，未计入分母；等级由可判定的检查点支撑。",
                                 "补充可定位的原文证据后重跑；或在人工复核中裁决。")
         if doc["design"]["confidence"] != "declared":
             add_uncertainty(f"{doc['document_id']}:design", doc["design"]["note_zh"],
@@ -714,30 +714,19 @@ def render_markdown(ledger: dict, policy: dict) -> str:
         lines += ["", f"## 二、{doc['document_id']} 维度—判断—证据—等级表", "",
                   "| 条目 | 维度 | 判断 | 证据定位 | 原文片段（verbatim） | 层级 | 校验 |",
                   "|---|---|---|---|---|---|---|"]
-        def cell(x):
-            return str(x).replace('|',r'\|').replace('\r','').replace('\n','<br>')
-        for row in doc['rows']:
-            title=f"| {row['item_id']} | {row['dimension']} | {row['judgement']}（{row['judgement_zh']}）"
-            if row['evidence']:
-                for ev in row['evidence']:
-                    source = f"{ev['source_id']} · {ev['locator']}"
-                    lines.append(f"{title} | {cell(source)} | {cell(ev['quote'])} | "
-                                 f"{ev['evidence_tier']} · {ev['evidence_role']} | {ev['quote_check'].get('status','')} |")
-            elif row['judgement']=='not_applicable':
-                lines.append(f"{title} | — | {cell(row.get('reason_zh') or '不适用，不计入分母')} | — | excluded |")
+        for row in doc["rows"]:
+            if row["evidence"]:
+                ev = row["evidence"][0]
+                quote = ev["quote"].replace("|", "\\|")[:120]
+                check = ev["quote_check"].get("status", "")
+                lines.append(f"| {row['item_id']} | {row['dimension']} | {row['judgement']}"
+                             f"（{row['judgement_zh']}） | {ev['locator']} | {quote} | "
+                             f"{ev['evidence_tier']} | {check} |")
             else:
-                lines.append(f"{title} | — | **ABSTAIN：{cell(row['abstain_reason'])}** | — | abstain |")
-        lines += ['', '### 分级依据（grade_derivation）', '']
-        grade=doc['grade']
-        lines.append(f"- 最低维度等级 {grade['worst_dimension_grade']}；总覆盖率 {grade['coverage']}；综合等级 **{grade['overall_grade']}**。")
-        if grade['critical_items_not_met']:
-            cap='已触发封顶' if grade['critical_cap_applied'] else '未进一步改变等级'
-            lines.append(f"- 关键未满足项：{', '.join(grade['critical_items_not_met'])}；上限 {grade['critical_item_cap']}，{cap}。")
-        if grade['provisional_from_abstain']:
-            lines.append('- 证据不足的维度：'+', '.join(grade['provisional_from_abstain'])+'。先补材料，再解释等级；不能据此断言实际存在偏倚。')
-        for row in doc['rows']:
-            if row['abstain'] and row['item_id'] in policy['grades']['critical_items']:
-                lines.append(f"- 优先回查 {row['item_id']}：{row['question_zh']} 所需依据：{row.get('required_evidence') or '请提供对应方法、结果或原始表格'}。")
+                lines.append(f"| {row['item_id']} | {row['dimension']} | {row['judgement']}"
+                             f"（{row['judgement_zh']}） | — | **ABSTAIN：{row['abstain_reason'][:80]}** | "
+                             f"— | abstain |")
+        lines += ["", "### 分级依据（grade_derivation）", ""]
         for dim, value in doc["grade"]["per_dimension"].items():
             lines.append(f"- {dim}：score={value['score']} coverage={value['coverage']} → "
                          f"**{value['grade']}**（{value['items_graded']} 判定 / {value['items_abstained']} 弃权 / "

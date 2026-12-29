@@ -20,8 +20,6 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-import grade_aggregate as ga
-
 DEFAULT_POLICY = pathlib.Path(__file__).resolve().parent.parent / "resources" / "appraisal-policy.json"
 ADJUDICATION = ("分歧裁决：先看证据层级与定位（tier 低者优先）；同级则由第三人按同一量表独立判定，"
                 "裁决结果写回 disagreements.json 的 adjudication 字段；同一 item_id 反复分歧时，"
@@ -48,47 +46,8 @@ def index_rows(ledger: dict) -> dict[tuple[str, str], dict]:
     return out
 
 
-def identity(ledger,policy):
-    docs=ledger.get('documents') or (ledger.get('result') or {}).get('documents') or []
-    case=ledger.get('case_id')
-    rubric=(ledger.get('policy') or {}).get('sha256') or (ledger.get('evidence') or {}).get('rubric',{}).get('policy_sha256')
-    sources={};bindings={};issues=[]
-    for src in (ledger.get('evidence') or {}).get('source_register',[]):
-        sid=src.get('source_id')
-        if sid in sources:issues.append('duplicate_source')
-        sources[sid]=src.get('sha256')
-    if not case or not rubric or not docs:issues.append('missing_case_rubric_or_documents')
-    for doc in docs:
-        did=doc.get('document_id');sid=doc.get('source_id');seen=set()
-        if not did or did in bindings or not sources.get(sid):issues.append('unresolved_document')
-        bindings[did]=sources.get(sid)
-        for row in doc.get('rows',[]):
-            item=row.get('item_id')
-            if not item or item in seen or row.get('judgement') not in policy['judgement_levels']:
-                issues.append('invalid_or_duplicate_item')
-            seen.add(item)
-    return (case,rubric,bindings),issues
-
-
-def evidence_key(row):
-    return sorted(tuple(str(e.get(k,'')).strip() for k in
-                        ('source_id','locator','quote','evidence_role','evidence_tier'))
-                  for e in row.get('evidence',[]))
-
-
 def compare(a: dict, b: dict, policy: dict) -> dict:
-    key_a,ia=identity(a,policy);key_b,ib=identity(b,policy)
-    issues=sorted(set(ia+ib))
-    if key_a!=key_b:issues.append('case_policy_or_material_mismatch')
-    if issues:
-        return {'identity_issues':issues,'items_compared':0,'items_agree':0,'items_disagree':0,
-                'agreement_rate':None,'items':[],'disagreements':[],
-                'note_zh':'不能确认同案、同量表、同一版本材料与唯一条目；先对齐再复核。'}
     rows_a, rows_b = index_rows(a), index_rows(b)
-    evidence_differences=[];paired=0
-    dims=[d['dimension_id'] for d in policy['dimensions']]
-    by_doc={}
-    for (doc,item),row in rows_a.items():by_doc.setdefault(doc,[]).append(row)
     keys = sorted(set(rows_a) | set(rows_b))
     items, disagreements, counter = [], [], 0
     for key in keys:
@@ -97,21 +56,7 @@ def compare(a: dict, b: dict, policy: dict) -> dict:
         jb = rb.get("judgement") if rb else None
         entry = {"document_id": key[0], "item_id": key[1], "reviewer_a": ja, "reviewer_b": jb,
                  "agree": ja == jb}
-        if ra and rb:
-            paired+=1
-            if ja==jb and evidence_key(ra)!=evidence_key(rb):
-                evidence_differences.append({'document_id':key[0],'item_id':key[1],
-                    'a_evidence':ra.get('evidence',[]),'b_evidence':rb.get('evidence',[]),
-                    'action':'核对原句、角色、层级及定位；判断相同并不等于依据一致。'})
         if ja != jb:
-            if ra and rb:
-                original=by_doc[key[0]]
-                changed=[dict(row,judgement=jb) if row['item_id']==key[1] else row for row in original]
-                before=ga.overall(original,policy['grades'],dims)
-                after=ga.overall(changed,policy['grades'],dims)
-                entry.update(grade_a=before['overall_grade'],grade_if_b_replaces_a=after['overall_grade'],
-                             changes_grade=before['overall_grade']!=after['overall_grade'],
-                             critical=key[1] in policy['grades']['critical_items'])
             counter += 1
             ev_a = (ra or {}).get("evidence") or []
             ev_b = (rb or {}).get("evidence") or []
@@ -133,11 +78,6 @@ def compare(a: dict, b: dict, policy: dict) -> dict:
     total = len(items)
     payload = {
         "reviewers": {"a": a.get("case_id"), "b": b.get("case_id")},
-        'paired_items':paired,'missing_pairs':total-paired,
-        'paired_agreement_rate':round((total-len(disagreements))/paired,4) if paired else None,
-        'evidence_differences':evidence_differences,
-        'priority_review':[v['disagreement_id'] for v in disagreements if v.get('changes_grade') or v.get('critical')],
-        'scope_note':'原 agreement_rate 按两侧并集；paired_agreement_rate 只用双侧齐全项。单项替换是敏感性检查，不是裁决。',
         "items_compared": total,
         "items_agree": total - len(disagreements),
         "items_disagree": len(disagreements),
@@ -176,8 +116,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=2))
     else:
-        if payload.get('identity_issues'):print(payload['note_zh'])
-        print('evidence_differences=',len(payload.get('evidence_differences',[])),'priority=',payload.get('priority_review',[]))
         print(f"items={payload.get('items_compared')} agree={payload.get('items_agree')} "
               f"disagree={payload.get('items_disagree')} rate={payload.get('agreement_rate')}")
     return 0
