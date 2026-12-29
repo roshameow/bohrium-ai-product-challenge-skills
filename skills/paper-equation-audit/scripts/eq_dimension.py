@@ -182,10 +182,6 @@ class _UnitParser:
         elif t[0] == "name":
             self.next()
             name = t[1]
-            # Greek mu (U+03BC) and micro sign (U+00B5) are visually identical
-            # SI prefixes; normalise to the micro-sign spelling in the policy.
-            if "\u03bc" in name:
-                name = name.replace("\u03bc", "\u00b5")
             units = self.policy.get("units", {})
             affine = self.policy.get("affine_units", {})
             if name in affine:

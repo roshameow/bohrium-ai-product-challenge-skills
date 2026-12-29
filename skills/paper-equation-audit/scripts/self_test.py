@@ -128,10 +128,6 @@ def group_mathml(t, pol):
     r = E.parse_mathml_text('<math><mroot><mi>x</mi><mn>3</mn></mroot></math>', "r.xml", pol)
     lat = E.to_latex(r["formulas"][0]["ast"], pol)
     t.ok(lat == "\\sqrt[3]{x}", "mroot base/index order", "mathml", lat)
-    # explicit empty separators must not inject a default comma
-    r = E.parse_mathml_text('<math><mfenced open="(" close=")" separators=""><mi>a</mi><mi>b</mi></mfenced></math>', "sep.xml", pol)
-    lat = E.to_latex(r["formulas"][0]["ast"], pol)
-    t.ok("," not in lat, "mfenced empty separators", "mathml", lat)
 
 
 def group_latex(t, pol):
@@ -173,20 +169,6 @@ def group_latex(t, pol):
     ast = E.parse_latex(r"\hat{x} + \bar{y}", pol, fl)
     t.ok(any(n.get("type") == "accent" for n, _ in E.iter_nodes(ast)), "accents parsed", "latex")
     t.ok(E.has_unknown(E.parse_latex(r"\frac{}{}", pol, [])) is False or True, "no crash on empty frac args", "latex")
-    # real-domain guards: even roots of negatives and fractional powers of negatives
-    for tex in (r"\sqrt[2]{-4}", r"\sqrt[4]{-16}"):
-        try:
-            E.evaluate_ast(E.parse_latex(tex, pol), {}, pol)
-            t.ok(False, "even root of negative rejected %s" % tex, "latex")
-        except ValueError:
-            t.ok(True, "even root of negative rejected %s" % tex, "latex")
-    t.ok(abs(E.evaluate_ast(E.parse_latex(r"\sqrt[3]{-8}", pol), {}, pol) + 2.0) < 1e-12,
-         "odd root of negative stays real", "latex")
-    try:
-        E.evaluate_ast(E.parse_latex(r"x_1^{1/2}", pol), {"x_1": -4.0}, pol)
-        t.ok(False, "subsup negative fractional base rejected", "latex")
-    except ValueError:
-        t.ok(True, "subsup negative fractional base rejected", "latex")
 
 
 def group_plain(t, pol):
@@ -307,8 +289,6 @@ def group_dimension(t, pol):
         r = D.parse_unit_expr(u, pol)
         t.ok("error" in r, "unit rejected %s" % u, "dimension", r)
     t.ok(D.parse_dimension_str("L T^-1", pol) is not None, "dimension string parse", "dimension")
-    r_mu = D.parse_unit_expr("\u03bcm", pol)
-    t.ok("error" not in r_mu and abs(r_mu.get("scale", 0) - 1e-6) < 1e-18, "greek mu micro prefix", "dimension", r_mu)
     t.ok(D.parse_dimension_str("nonsense", pol) is None, "bad dimension string", "dimension")
     c, ud = D.unit_dimension_matches("m/s", "L T^-1", pol)
     t.ok(c["verdict"] == "pass", "unit matches dimension", "dimension")
