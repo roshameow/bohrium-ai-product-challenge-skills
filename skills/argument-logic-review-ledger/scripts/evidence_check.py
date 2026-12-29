@@ -277,8 +277,8 @@ def _sentence_quote(text: str, start: int, end: int, max_chars: int,
     return quote[:max_chars], left + lead
 
 
-def find_in_chunks(index: dict, regex: str, max_chars: int = 300) -> list[dict]:
-    """First match of a probe per chunk, expanded to its enclosing sentence,
+def find_in_chunks(index: dict, regex: str, max_chars: int = 300, each_claim: bool = False) -> list[dict]:
+    """First match per chunk (or successive claims when requested), expanded to its sentence,
     strongest tier first. Every returned quote is a verbatim slice of the real
     file, so a row can only cite text that exists at the cited position."""
     try:
@@ -292,18 +292,27 @@ def find_in_chunks(index: dict, regex: str, max_chars: int = 300) -> list[dict]:
         # like ``[^\n]{0,60}`` can still reach across a line wrap of the real file;
         # offsets map 1:1 back onto the original text, so every quote stays verbatim.
         flat = body.replace("\n", " ")
-        for match in pattern.finditer(flat):
+        for ordinal, match in enumerate(pattern.finditer(flat)):
             raw = match.group(0)
             tail = raw.rfind("\n")
             mstart = match.start() + tail + 1 if tail >= 0 else match.start()
             quote, qstart = _sentence_quote(body, mstart, match.end(), max_chars)
+            if each_claim and not (qstart <= mstart and match.end() <= qstart+len(quote)):
+                # Very long or line-wrapped text: cite the match, not a detached heading.
+                qstart = max(0, mstart - max_chars//3)
+                quote = body[qstart:qstart+max_chars]
             if not quote.strip():
                 continue
             hits.append({"quote": quote, "locator": chunk["locator"], "chunk_id": chunk["chunk_id"],
                          "tier": chunk["tier"], "section_rank": chunk.get("section_rank", DEFAULT_SECTION_RANK),
                          "char_offset": chunk["start"] + qstart, "document_position": position,
                          "source_id": index["source_id"], "source_path": index["source_path"]})
-            break
+            if each_claim:
+                hits[-1]['probe_offset'] = mstart-qstart
+                if ordinal >= 255:
+                    break
+            else:
+                break
     hits.sort(key=lambda h: (h["tier"], h.get("section_rank", DEFAULT_SECTION_RANK),
                              h["document_position"]))
     return hits

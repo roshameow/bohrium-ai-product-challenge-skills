@@ -113,6 +113,32 @@ def sentence_voice(sentence: str, pol: dict) -> str:
     return "author_claim"
 
 
+def negated_or_limited(text: str, start: int, end: int, pol: dict | None = None) -> bool:
+    """True when the cue at text[start:end] sits inside an explicit negation,
+    limitation or scope-qualification window: "不能将 A 归因于 B", "不适用于所有 X",
+    "not caused by", "局限在于...". Such a sentence is a compliant limitation
+    (policy A14) and must not be graded as the author's logical fallacy."""
+    pol = pol or _policy()
+    cfg = pol.get("negation_guard", {}) or {}
+    win = int(cfg.get("prefix_window_chars", 28))
+    cues = cfg.get("cues", [])
+    if not cues:
+        return False
+    raw_prefix = text[max(0, start - win):start]
+    # keep only the clause before the cue (never cross a sentence boundary)
+    prefix = re.split(r"[。；！？;\n]|(?<=[.!?])\s+|[，,]\s*(?=但|然而|因此|相反|本文|本研究|故|结果|故而|but\b|therefore\b|however\b)|但是|然而|\b(?:but|however)\b", raw_prefix, flags=re.I)[-1]
+    for cue in cues:
+        try:
+            if re.search(cue, prefix, re.I):
+                return True
+        except re.error:
+            continue
+    # standalone negator immediately before the cue ("不适用..." / "不 ...")
+    if re.search(r"(?:不|未|无|非|勿|没|否|\bnot|\bno|\bcannot|\bnever|\bwithout)\s*$", prefix, re.I):
+        return True
+    return False
+
+
 def guarded(status: str, sentence: str, pol: dict, check_id: str) -> tuple[str, str]:
     """Downgrade a deterministic finding to `note` when the offending sentence is
     not the author's own claim (cited view / assumed scenario / quoted material)."""
@@ -179,10 +205,15 @@ def check_direction_conflict(text: str, locator: str = "", pol: dict | None = No
         sent = _sentence_at(text, m.start())
         if val == 0:
             continue
-        says_pos = re.search(POS_WORDS, sent) is not None
-        says_neg = re.search(NEG_WORDS, sent) is not None
+        says_pos_m = re.search(POS_WORDS, sent)
+        says_neg_m = re.search(NEG_WORDS, sent)
+        says_pos = says_pos_m is not None
+        says_neg = says_neg_m is not None
         if says_pos == says_neg:
             continue                      # neither, or both -> not decidable here
+        dir_m = says_pos_m or says_neg_m
+        if dir_m and negated_or_limited(sent, dir_m.start(), dir_m.end(), pol):
+            continue                      # "并未增加" is a negated direction, not a conflict
         conflict = (val < 0 and says_pos) or (val > 0 and says_neg)
         out.append(result("L02", "direction_conflict",
                           "conflict" if conflict else "consistent",
@@ -279,13 +310,19 @@ def check_quantifier(text: str, locator: str = "", sections: list[dict] | None =
     narrow = re.compile(lex.get("scope_narrow_sample", {}).get("regex_zh", r"$^"))
     limited = re.compile("|".join(lex.get("limited_evidence", {}).get("zh", [])[:6] +
                                   lex.get("limited_evidence", {}).get("en", [])[:6]), re.I)
-    n_univ = [m for m in uni.finditer(text)] + [m for m in uni_en.finditer(text)]
+    raw_univ = [m for m in uni.finditer(text)] + [m for m in uni_en.finditer(text)]
+    n_univ = [m for m in raw_univ
+              if not negated_or_limited(text, m.start(), m.end(), pol)]
     n_narrow = [m for m in narrow.finditer(text)]
     n_limited = [m for m in limited.finditer(text)]
     if not n_univ:
-        return [result("L04", "quantifier_scope", "note", observed=None, recomputed=None,
+        return [result("L04", "quantifier_scope", "note",
+                       observed={"universal_hits": len(raw_univ),
+                                 "negated_or_limited_hits": len(raw_univ)} if raw_univ else None,
+                       recomputed=None,
                        limit_key="quantifier_hit_min", limit=limit, locator=locator,
-                       note="未检到普适量词；L04 无法判定，弃权。")]
+                       note=("普适量词只出现在否定/限定语境（如“不适用于所有”）；L04 弃权。"
+                             if raw_univ else "未检到普适量词；L04 无法判定，弃权。"))]
     # a universal claim inside a conclusion-like sentence AND a narrow-sample descriptor elsewhere
     claim_like = re.compile(r"(表明|说明|证明|因此|综上|可见|提示|结论|本文|本研究|suggest|show|indicate|conclude)")
     claim_section = re.compile(r"(摘要|Abstract|结论|Conclusion|讨论|Discussion)", re.I)
@@ -337,15 +374,25 @@ def check_causal(text: str, locator: str = "", pol: dict | None = None) -> list[
     obs_en = re.compile(lex.get("observational_design", {}).get("regex_en", r"$^"), re.I)
     rnd = re.compile(lex.get("randomization_design", {}).get("regex_zh", r"$^"))
     rnd_en = re.compile(lex.get("randomization_design", {}).get("regex_en", r"$^"), re.I)
-    c = list(causal.finditer(text)) + list(causal_en.finditer(text))
-    o = list(obs.finditer(text)) + list(obs_en.finditer(text))
+    raw_c = list(causal.finditer(text)) + list(causal_en.finditer(text))
+    c = [m for m in raw_c if not negated_or_limited(text, m.start(), m.end(), pol)
+         and sentence_voice(_sentence_at(text, m.start()),pol) == 'author_claim']
+    o = [m for m in list(obs.finditer(text)) + list(obs_en.finditer(text))
+         if sentence_voice(_sentence_at(text,m.start()),pol) == 'author_claim'
+         and not negated_or_limited(text,m.start(),m.end(),pol)]
     rec = re.compile(r"(仍需|需要|应当|建议|未来|应进一步|should be|future|is needed)")
     r = [m for m in (list(rnd.finditer(text)) + list(rnd_en.finditer(text)))
-         if not rec.search(_sentence_at(text, m.start()))]
+         if sentence_voice(_sentence_at(text, m.start()),pol) == 'author_claim'
+         and not rec.search(_sentence_at(text, m.start()))
+         and not negated_or_limited(text, m.start(), m.end(), pol)]
     if not c:
-        return [result("L05", "causal_from_observational", "note", observed=None, recomputed=None,
+        return [result("L05", "causal_from_observational", "note",
+                       observed={"causal_hits_guarded": len(raw_c)} if raw_c else None,
+                       recomputed=None,
                        limit_key="causal_from_observational_flag", limit=limit,
-                       locator=locator, note="未检到因果动词；L05 弃权。")]
+                       locator=locator,
+                       note=("因果动词只出现在转述、假设或否定/限定语境（如“不能归因于”“不主张导致”）；"
+                             "不按作者因果主张处理，L05 弃权。" if raw_c else "未检到因果动词；L05 弃权。"))]
     if not o:
         if r:
             return [result("L05", "causal_from_observational", "consistent",
@@ -358,19 +405,24 @@ def check_causal(text: str, locator: str = "", pol: dict | None = None) -> list[
                        limit_key="causal_from_observational_flag", limit=limit, locator=locator,
                        context=_ctx(text, c[0].start(), c[0].end()),
                        note="因果动词存在但未识别到观察性设计线索；L05 弃权。")]
-    if r and len(c) <= len(o):
-        return [result("L05", "causal_from_observational", "consistent",
-                       observed={"causal_hits": len(c), "design_hits": len(o),
-                                 "randomization_hits": len(r)}, recomputed={"design": "randomized"},
-                       limit_key="causal_from_observational_flag", limit=limit, locator=locator)]
-    # observational cues present and no randomization -> causal verbs are over-reach
+    if r:
+        return [result('L05','causal_from_observational','note',
+                       observed={'causal_hits':len(c),'design_hits':len(o),'randomization_hits':len(r)},
+                       recomputed={'design':'mixed_or_unresolved'},limit_key='causal_from_observational_flag',
+                       limit=limit,locator=locator,context=_ctx(text,c[0].start(),c[0].end()),
+                       note='存在不止一种设计；必须先确认因果句对应的分析人群和随机单元，不能用出现次数判定。')]
+    # observational cues present and no randomization -> causal verbs are over-reach.
+    # Prefer the author's own causal sentence as the conflict anchor so a leading
+    # cited-view sentence cannot mask a later author overreach (A11 still applies later).
+    author_c = [m for m in c if sentence_voice(_sentence_at(text, m.start()), pol) == "author_claim"]
+    anchor = (author_c or c)[0]
     return [result("L05", "causal_from_observational", "conflict",
-                   observed={"causal_verb": c[0].group(0),
+                   observed={"causal_verb": anchor.group(0),
                              "design_cue": o[0].group(0),
                              "randomization_cues": len(r)},
                    recomputed={"design": "observational", "randomization_absent": len(r) == 0},
                    limit_key="causal_from_observational_flag", limit=limit, locator=locator,
-                   context=_ctx(text, c[0].start(), c[0].end()),
+                   context=_ctx(text, anchor.start(), anchor.end()),
                    note=("因果动词出现在观察性设计语境且无随机化线索；按 F05 判相关当因果。"
                          if not r else "同时存在随机化与观察性线索；按 note 交人工确认设计层级。"))]
 
