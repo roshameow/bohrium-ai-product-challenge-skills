@@ -558,6 +558,17 @@ def detect_bars(img: dict, roi, baseline_px: int, y1: int, v1: float, y2: int, v
                       if abs(lum[yy * w + x] - bg_l) > ink_threshold)
             if cnt >= 0.5 * (baseline_px - top):
                 tops[x] = top
+    # A continuous axis drawn a few pixels above the supplied baseline is
+    # not a bar. Exclude only runs whose shallow top is shared by nearly
+    # the entire ROI width, not isolated small bars on an otherwise blank axis.
+    axis_rows = []
+    for y in range(baseline_px-1, max(y0-1,baseline_px-7), -1):
+        coverage = sum(abs(lum[y*w+x]-bg_l)>ink_threshold for x in range(x0,x1))/(x1-x0)
+        if coverage < 0.95:
+            break
+        axis_rows.append(y)
+    if axis_rows:
+        tops = {x:y for x,y in tops.items() if y < min(axis_rows)-1}
     xs = sorted(tops)
     runs = []
     for x in xs:
@@ -594,7 +605,7 @@ def detect_bars(img: dict, roi, baseline_px: int, y1: int, v1: float, y2: int, v
             "roi_px": [x0, y0, x1, y1r], "baseline_px": baseline_px,
             "calibration": {"y1_px": y1, "v1": v1, "y2_px": y2, "v2": v2, "scale": scale},
             "background_luminance": bg_l, "ink_threshold": ink_threshold,
-            "bar_count": len(bars), "bars": bars,
+            "baseline_ink_rows": axis_rows, "bar_count": len(bars), "bars": bars,
             "note_zh": "像素到数据坐标的标定读数；必须把 ±0.5 px 量化误差与所用标定点一起写进 uncertainties。"}
 
 
@@ -694,46 +705,46 @@ def walk_material(obj, source: str, paragraphs: dict, objects: dict, tables_seen
 
 
 def parse_markdown_table(text: str):
-    lines = [ln.rstrip() for ln in text.splitlines()]
-    pipe = [ln for ln in lines if ln.count("|") >= 2 and ln.strip().startswith("|")]
-    if len(pipe) >= 2:
-        sep_re = re.compile(r"^\|?[\s:\-|]+\|?$")
-        rows = []
-        keep = True
-        for ln in pipe:
-            if sep_re.match(ln.strip()) and "-" in ln:
-                keep = False
-                continue
-            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
-            rows.append(cells)
-            keep = True
-        if len(rows) >= 2 and all(len(r) == len(rows[0]) for r in rows[:3]):
-            return {"headers": rows[0], "rows": rows[1:], "parse_method": "markdown_pipe",
-                    "is_tabular": True}
-    # tab / multi-space separated
-    cand = []
-    for ln in lines:
-        if not ln.strip():
-            continue
-        cells = [c.strip() for c in (ln.split("\t") if "\t" in ln else re.split(r"\s{2,}", ln.strip()))]
+    """Do not splice separate tables or silently discard ragged data rows."""
+    fallback = {'headers': [], 'rows': [], 'parse_method':'verbatim_only', 'is_tabular':False}
+    blocks, block = [], []
+    for raw in text.splitlines()+['']:
+        line = raw.strip()
+        if '|' in line:
+            cells = re.split(r'(?<!\\)\|', line)
+            if not cells[0]:
+                cells = cells[1:]
+            if cells and not cells[-1]:
+                cells.pop()
+            block.append([c.strip().replace('\\|','|') for c in cells])
+        elif block:
+            blocks.append(block)
+            block = []
+    if blocks:
+        if len(blocks) != 1:
+            return fallback
+        rows = blocks[0]
+        width = len(rows[0])
+        if width < 2 or any(len(row)!=width for row in rows):
+            return fallback
+        if len(rows)>1 and all(re.fullmatch(r':?-{2,}:?',v) for v in rows[1]):
+            rows.pop(1)
+        if len(rows)<2 or any(all(re.fullmatch(r':?-{2,}:?',v) for v in row) for row in rows[1:]):
+            return fallback
+        return dict(headers=rows[0],rows=rows[1:],parse_method='markdown_pipe',is_tabular=True)
+    blocks, block = [], []
+    for raw in text.splitlines()+['']:
+        cells = raw.split('\t') if '\t' in raw else re.split(r'  +',raw.strip())
         if len(cells) >= 2:
-            cand.append(cells)
-    if len(cand) >= 2:
-        width = max(len(r) for r in cand)
-        if width >= 2 and all(len(r) >= 2 for r in cand):
-            # keep only the longest contiguous block with the modal width
-            widths = {}
-            for r in cand:
-                widths[len(r)] = widths.get(len(r), 0) + 1
-            modal = max(widths.items(), key=lambda kv: (kv[1], kv[0]))[0]
-            block = [r for r in cand if len(r) == modal]
-            if len(block) >= 2:
-                numeric = sum(1 for r in block[1:] for c in r[1:]
-                              if re.search(r"-?\d", c))
-                return {"headers": block[0], "rows": block[1:], "parse_method": "whitespace_table",
-                        "is_tabular": True,
-                        "numeric_cells": numeric}
-    return {"headers": [], "rows": [], "parse_method": "verbatim_only", "is_tabular": False}
+            block.append([c.strip() for c in cells])
+        elif block:
+            blocks.append(block)
+            block = []
+    if len(blocks)==1 and len(blocks[0])>=2 and len(set(map(len,blocks[0])))==1:
+        rows = blocks[0]
+        return dict(headers=rows[0],rows=rows[1:],parse_method='whitespace_table',is_tabular=True,
+                    numeric_cells=sum(bool(re.search(r'\d',v)) for row in rows[1:] for v in row[1:]))
+    return fallback
 
 
 def extract_table(table_id: str, index: dict) -> dict:
@@ -756,10 +767,10 @@ def extract_table(table_id: str, index: dict) -> dict:
     if raw_obj is None and table_id in index["paragraphs"]:
         p = index["paragraphs"][table_id]
         raw_text, source = p["text"], p["source"]
-    # last resort: search every text source for the id
+    # A mention of P10 cannot stand in for P1 or for a table body.
     if raw_obj is None and not raw_text:
         for item in index["searchable"]:
-            if table_id in item["text"]:
+            if item.get('paragraph_id') == table_id and parse_markdown_table(item.get('text') or '')['is_tabular']:
                 raw_text = item["text"]
                 source = item.get("source") or item.get("source_id") or ""
                 break
@@ -780,6 +791,21 @@ def extract_table(table_id: str, index: dict) -> dict:
             cols = raw_obj.get("columns") or raw_obj.get("headers")
             rows = raw_obj.get("rows")
             if isinstance(cols, list) and isinstance(rows, list):
+                # Object rows must follow the declared keys, never dict order.
+                keys = [c.get('key', c.get('id',c.get('name'))) if isinstance(c,dict) else c for c in cols]
+                headers = [c.get('label',c.get('name',key)) if isinstance(c,dict) else c for c,key in zip(cols,keys)]
+                matrix = []
+                for row in rows:
+                    if isinstance(row,dict) and all(isinstance(k,str) for k in keys) and len(set(keys))==len(keys) and set(row)==set(keys):
+                        row = [row[k] for k in keys]
+                    if not isinstance(row,list) or len(row)!=len(cols):
+                        record.update(parse_method='verbatim_only',note_zh='行宽或对象键与表头不一致；保留原表，逐行核对。')
+                        return record
+                    matrix.append(row)
+                if not matrix or not cols or None in headers:
+                    record.update(parse_method='verbatim_only',note_zh='表头或数据不完整；不能推断列对应。')
+                    return record
+                cols, rows = headers, matrix
                 record.update({
                     "headers": [str(c) for c in cols],
                     "rows": [[c if isinstance(c, (int, float, bool)) or c is None else str(c) for c in r]
@@ -901,11 +927,13 @@ def build_index(input_dir: pathlib.Path, case_path: pathlib.Path | None = None) 
                 txt = p.read_text(encoding="utf-8", errors="replace")
                 searchable.append({"source_id": f["path"], "paragraph_id": None, "text": txt})
                 if f["kind"] == "table_text":
-                    parsed = parse_markdown_table(txt.replace(",", "\t")) if f["path"].endswith((".csv", ".tsv")) else {}
-                    if parsed.get("is_tabular"):
+                    import csv, io
+                    sep = '\t' if p.suffix.lower()=='.tsv' else ','
+                    matrix = list(csv.reader(io.StringIO(txt.lstrip('\ufeff'), newline=''), delimiter=sep, strict=True))
+                    if len(matrix)>1 and len(matrix[0])>1:
                         tid = pathlib.Path(f["path"]).stem
                         tables_seen.setdefault(tid, {"table_id": tid, "source": f["path"],
-                                                     "raw_object": None, "raw_text": txt,
+                                                     "raw_object": {"columns":matrix[0], "rows":matrix[1:]}, "raw_text": txt,
                                                      "title": tid})
                         objects.setdefault(tid, {"source": f["path"], "obj": {"id": tid, "text": txt}, "path": "$csv"})
         except Exception as exc:
@@ -1009,6 +1037,7 @@ def build_index(input_dir: pathlib.Path, case_path: pathlib.Path | None = None) 
         "tool": {"name": "figure_scan.py", "version": TOOL_VERSION},
         "input_dir": str(input_dir),
         "case_path": str(case_path),
+        "case_sha256": sha256_file(case_path) if case_path.is_file() else None,
         "case_error": case_error,
         "case": case_overview,
         "output_contract_keys": list((case.get("output_contract") or {}).keys()),
@@ -1045,11 +1074,30 @@ def quote_search(index: dict, quote: str) -> list:
     return out
 
 
+def quote_witness(index, quote, source_id='', paragraph_id=''):
+    """One material/paragraph pair, never the first global substring hit."""
+    if not isinstance(quote,str) or not quote.strip():
+        return []
+    hits = quote_search(index,quote)
+    pairs = {}
+    for hit in hits:
+        src, pid = hit.get('source_id'), hit.get('paragraph_id')
+        if not src or not pid or (source_id and source_id!=src) or (paragraph_id and paragraph_id!=pid):
+            continue
+        pairs.setdefault((src,pid),hit)
+    return list(pairs.values()) if len(pairs)==1 else []
+
+
 def load_index(work_dir: pathlib.Path, input_dir: pathlib.Path, case_path: pathlib.Path):
     probe_path = pathlib.Path(work_dir) / "probe.json"
     try:
         idx = json.loads(probe_path.read_text(encoding="utf-8"))
-        if idx.get("schema") == SCHEMA_PROBE and idx.get("input_dir") == str(input_dir):
+        seen = {f['path']:f['sha256'] for f in idx['files']}
+        actual = {p.relative_to(input_dir).as_posix():sha256_file(p) for p in input_dir.rglob('*')
+                  if p.is_file() and p.name not in IGNORED_NAMES and not p.name.startswith('.')}
+        if (idx.get('schema')==SCHEMA_PROBE and idx.get('input_dir')==str(input_dir)
+                and idx.get('case_path')==str(case_path) and case_path.is_file()
+                and idx.get('case_sha256')==sha256_file(case_path) and seen==actual):
             return idx, "loaded probe.json"
     except Exception:
         pass

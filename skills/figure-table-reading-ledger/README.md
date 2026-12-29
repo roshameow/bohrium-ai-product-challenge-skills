@@ -137,3 +137,7 @@ python3 scripts/self_test.py        # 80 项行为自检
 python3 tests/run_tests.py          # self_test + precheck + validate_package
 python3 tests/validate_package.py --write-manifest   # 重新生成 MANIFEST（改动后）
 ```
+
+### 版本与证据复核
+
+换材料后重新生成读数，不能只改案例号。探针按输入文件和内容摘要判断是否需要重建。旧 `answered` 在同一来源漏交读数时受保护；若材料已变，旧稿备份到工作目录而不沿用其完成判定。`source_id` 和 `paragraph_id` 同时约束引文，材料里仅出现表号不能代替原表。`partial` 时先处理 `uncertainties`，再用 `result_check.py` 回读。

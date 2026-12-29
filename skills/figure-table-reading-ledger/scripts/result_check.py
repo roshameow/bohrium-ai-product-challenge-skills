@@ -114,7 +114,9 @@ def check(result_path: pathlib.Path, case_path: pathlib.Path, input_dir: pathlib
     bad_tabs = []
     for tid in req_tabs:
         o = obj_by_id.get(tid)
-        if not o or o.get("kind") != "table" or o.get("status") != "parsed":
+        record = next((v for v in index.get('tables',[]) if v.get('table_id')==tid), {})
+        mismatch = record.get('is_tabular') and o and any(record.get(name) and record[name]!=o.get(name) for name in ('headers','rows'))
+        if not record.get('found') or mismatch or not o or o.get("kind") != "table" or o.get("status") != "parsed":
             bad_tabs.append(tid)
     if req_tabs:
         add("A08_required_tables_parsed", not bad_tabs,
@@ -160,7 +162,7 @@ def check(result_path: pathlib.Path, case_path: pathlib.Path, input_dir: pathlib
             if not isinstance(c, dict):
                 continue
             q = c.get("quote") or ""
-            if q and not fs.quote_search(index, q):
+            if q and not fs.quote_witness(index, q, c.get("source_id"), c.get("paragraph_id")):
                 unverified.append(i)
     add("A11_quotes_verified", not unverified,
         f"{len(claims) - len(unverified)}/{len(claims)} quotes found verbatim in material"
