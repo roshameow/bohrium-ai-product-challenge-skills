@@ -1637,26 +1637,23 @@
           "severity": "S2",
           "severity_zh": "重大",
           "severity_confirmed": true,
-          "reason_zh": "确定性复算与原文报告不一致（类型 error）：N05 t_df_p，observed={'p_reported': 0.002, 'p_kind': 'exact', 'p_operator': '=', 'p_literal': '0.002', 'stat_literal': '2.31', 't': 2.31, 'df': 38}，recomputed={'p_recomputed': 0.026414930517699914, 'statistic_rounding_tolerance': 0.00030726958358208087, 'p_interval': [0.026110838250611987, 0.026722200101281995]}，限值 p_tolerance=0.0008072695835820809。",
+          "reason_zh": "确定性复算与原文报告不一致（类型 error）：N05 t_df_p，observed={'statistic': 2.31, 'df': 38, 'p_reported': 0.002, 'p_kind': 'exact'}，recomputed={'p_recomputed': 0.026415, 'statistic_rounding_tolerance': 0.000611}，限值 p_tolerance=0.001111。",
           "basis": {
             "field": "N05@materials/paper-fulltext.md",
             "offending_value": {
+              "statistic": 2.31,
+              "df": 38,
               "p_reported": 0.002,
-              "p_kind": "exact",
-              "p_operator": "=",
-              "p_literal": "0.002",
-              "stat_literal": "2.31",
-              "t": 2.31,
-              "df": 38
+              "p_kind": "exact"
             },
-            "limit": "p_tolerance=0.0008072695835820809 | recomputed={'p_recomputed': 0.026414930517699914, 'statistic_rounding_tolerance': 0.00030726958358208087, 'p_interval': [0.026110838250611987, 0.026722200101281995]}"
+            "limit": "p_tolerance=0.001111 | recomputed={'p_recomputed': 0.026415, 'statistic_rounding_tolerance': 0.000611}"
           },
           "revision_suggestion": "复核 t 统计量与自由度，按自由度重新给出精确 P 值。",
           "locator": "materials/paper-fulltext.md",
           "source_path": "materials/paper-fulltext.md",
           "evidence": [
             {
-              "quote": "outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave t",
+              "quote": "y outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave",
               "locator": "materials/paper-fulltext.md",
               "source_path": "materials/paper-fulltext.md",
               "evidence_tier": 2,
@@ -1682,24 +1679,17 @@
             "kind": "t_df_p",
             "status": "conflict",
             "observed": {
+              "statistic": 2.31,
+              "df": 38,
               "p_reported": 0.002,
-              "p_kind": "exact",
-              "p_operator": "=",
-              "p_literal": "0.002",
-              "stat_literal": "2.31",
-              "t": 2.31,
-              "df": 38
+              "p_kind": "exact"
             },
             "recomputed": {
-              "p_recomputed": 0.026414930517699914,
-              "statistic_rounding_tolerance": 0.00030726958358208087,
-              "p_interval": [
-                0.026110838250611987,
-                0.026722200101281995
-              ]
+              "p_recomputed": 0.026415,
+              "statistic_rounding_tolerance": 0.000611
             },
             "limit_key": "p_tolerance",
-            "limit": 0.0008072695835820809,
+            "limit": 0.001111,
             "note": null
           }
         },
@@ -3203,7 +3193,8 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N01",
@@ -3226,7 +3217,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N02",
@@ -3252,7 +3244,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N03",
@@ -3280,31 +3273,25 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N04",
           "kind": "chi_square_df_p",
           "status": "consistent",
           "observed": {
-            "p_reported": 0.042,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.042",
-            "stat_literal": "4.12",
             "chi2": 4.12,
-            "df": 1
+            "df": 1,
+            "p_reported": 0.042,
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.0423790783509723,
-            "statistic_rounding_tolerance": 0.00012544682952397163,
-            "p_interval": [
-              0.04225402065442226,
-              0.04250452518049627
-            ]
+            "p_recomputed": 0.042379,
+            "statistic_rounding_tolerance": 0.000251
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0006254468295239716,
+          "limit": 0.000751,
           "locator": "materials/paper-fulltext.md",
           "context": "h a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave t(38) = 2.31, p = 0.002. A ",
           "_source_path": "materials/paper-fulltext.md",
@@ -3312,71 +3299,59 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N05",
           "kind": "t_df_p",
           "status": "conflict",
           "observed": {
+            "statistic": 2.31,
+            "df": 38,
             "p_reported": 0.002,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.002",
-            "stat_literal": "2.31",
-            "t": 2.31,
-            "df": 38
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.026414930517699914,
-            "statistic_rounding_tolerance": 0.00030726958358208087,
-            "p_interval": [
-              0.026110838250611987,
-              0.026722200101281995
-            ]
+            "p_recomputed": 0.026415,
+            "statistic_rounding_tolerance": 0.000611
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0008072695835820809,
+          "limit": 0.001111,
           "locator": "materials/paper-fulltext.md",
-          "context": "outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave t",
+          "context": "y outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave",
           "_source_path": "materials/paper-fulltext.md",
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N06",
           "kind": "f_df_p",
-          "status": "unverifiable",
+          "status": "consistent",
           "observed": {
-            "p_reported": 0.049,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.049",
-            "stat_literal": "3.21",
             "F": 3.21,
             "df1": 2,
-            "df2": 45
+            "df2": 45,
+            "p_reported": 0.049,
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.04975193003199664,
-            "statistic_rounding_tolerance": 0.00021819923763358867,
-            "p_interval": [
-              0.04953472573466709,
-              0.04997012926963023
-            ]
+            "p_recomputed": 0.049752,
+            "statistic_rounding_tolerance": 0.000435
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0007181992376335887,
+          "limit": 0.000935,
           "locator": "materials/paper-fulltext.md",
-          "context": "12, p = 0.042 comparison of the proportion with a low MMSE at baseline is reported in Table 1, and the omnibus test was ",
-          "note": "Compatible only with truncation, not nearest rounding. Request full precision before calling an error.",
+          "context": ".12, p = 0.042 comparison of the proportion with a low MMSE at baseline is reported in Table 1, and the omnibus test was",
           "_source_path": "materials/paper-fulltext.md",
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N07",
@@ -3402,7 +3377,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N07",
@@ -3428,7 +3404,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N08",
@@ -3461,7 +3438,8 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N09",
@@ -3485,7 +3463,8 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N10",
@@ -3510,7 +3489,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N11",
@@ -3537,7 +3517,8 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N12",
@@ -3564,7 +3545,8 @@
           "_source_id": "S1",
           "layers": [
             "text_scan"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N12",
@@ -3592,7 +3574,8 @@
           "layers": [
             "agent_finding_spec",
             "text_scan"
-          ]
+          ],
+          "agree": false
         },
         {
           "check_id": "N07",
@@ -3628,7 +3611,8 @@
           "_source_path": "spec.json",
           "layers": [
             "agent_finding_spec"
-          ]
+          ],
+          "agree": true
         },
         {
           "check_id": "N10",
@@ -3653,16 +3637,17 @@
           "_source_path": "spec.json",
           "layers": [
             "agent_finding_spec"
-          ]
+          ],
+          "agree": true
         }
       ],
       "summary": {
         "checks": 17,
         "status_counts": {
-          "consistent": 9,
+          "consistent": 10,
           "conflict": 7,
           "note": 0,
-          "unverifiable": 1
+          "unverifiable": 0
         },
         "conflicts": [
           "N01",
@@ -3731,98 +3716,6 @@
         "bytes": 1345
       }
     ],
-    "locator_index": {
-      "S1": {
-        "default_tier": 2,
-        "has_page_markers": false,
-        "chunks": [
-          {
-            "chunk_id": "S1-C01",
-            "locator": "§Sleep duration and cognitive decline in older adults: a prospective cohort study",
-            "tier": 2,
-            "heading": "Sleep duration and cognitive decline in older adults: a prospective cohort study"
-          },
-          {
-            "chunk_id": "S1-C02",
-            "locator": "§Abstract",
-            "tier": 3,
-            "heading": "Abstract"
-          },
-          {
-            "chunk_id": "S1-C03",
-            "locator": "§1 Introduction",
-            "tier": 2,
-            "heading": "1 Introduction"
-          },
-          {
-            "chunk_id": "S1-C04",
-            "locator": "§2 Methods 方法",
-            "tier": 2,
-            "heading": "2 Methods 方法"
-          },
-          {
-            "chunk_id": "S1-C05",
-            "locator": "§2.1 Study design",
-            "tier": 2,
-            "heading": "2.1 Study design"
-          },
-          {
-            "chunk_id": "S1-C06",
-            "locator": "§2.2 Exposure and outcomes",
-            "tier": 2,
-            "heading": "2.2 Exposure and outcomes"
-          },
-          {
-            "chunk_id": "S1-C07",
-            "locator": "§2.3 Covariates and statistical analysis",
-            "tier": 2,
-            "heading": "2.3 Covariates and statistical analysis"
-          },
-          {
-            "chunk_id": "S1-C08",
-            "locator": "§2.4 Sample size",
-            "tier": 2,
-            "heading": "2.4 Sample size"
-          },
-          {
-            "chunk_id": "S1-C09",
-            "locator": "§2.5 Missing data and ethics",
-            "tier": 2,
-            "heading": "2.5 Missing data and ethics"
-          },
-          {
-            "chunk_id": "S1-C10",
-            "locator": "§3 Results 结果",
-            "tier": 2,
-            "heading": "3 Results 结果"
-          },
-          {
-            "chunk_id": "S1-C11",
-            "locator": "§4 Discussion",
-            "tier": 2,
-            "heading": "4 Discussion"
-          },
-          {
-            "chunk_id": "S1-C12",
-            "locator": "§References",
-            "tier": 2,
-            "heading": "References"
-          }
-        ]
-      },
-      "S2": {
-        "default_tier": 4,
-        "has_page_markers": false,
-        "chunks": [
-          {
-            "chunk_id": "S2-C01",
-            "locator": "document",
-            "tier": 4,
-            "heading": ""
-          }
-        ]
-      }
-    },
     "numeric_audit": {
       "rows": [
         {
@@ -3931,24 +3824,17 @@
           "kind": "chi_square_df_p",
           "status": "consistent",
           "observed": {
-            "p_reported": 0.042,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.042",
-            "stat_literal": "4.12",
             "chi2": 4.12,
-            "df": 1
+            "df": 1,
+            "p_reported": 0.042,
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.0423790783509723,
-            "statistic_rounding_tolerance": 0.00012544682952397163,
-            "p_interval": [
-              0.04225402065442226,
-              0.04250452518049627
-            ]
+            "p_recomputed": 0.042379,
+            "statistic_rounding_tolerance": 0.000251
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0006254468295239716,
+          "limit": 0.000751,
           "locator": "materials/paper-fulltext.md",
           "context": "h a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave t(38) = 2.31, p = 0.002. A ",
           "_source_path": "materials/paper-fulltext.md",
@@ -3963,26 +3849,19 @@
           "kind": "t_df_p",
           "status": "conflict",
           "observed": {
+            "statistic": 2.31,
+            "df": 38,
             "p_reported": 0.002,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.002",
-            "stat_literal": "2.31",
-            "t": 2.31,
-            "df": 38
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.026414930517699914,
-            "statistic_rounding_tolerance": 0.00030726958358208087,
-            "p_interval": [
-              0.026110838250611987,
-              0.026722200101281995
-            ]
+            "p_recomputed": 0.026415,
+            "statistic_rounding_tolerance": 0.000611
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0008072695835820809,
+          "limit": 0.001111,
           "locator": "materials/paper-fulltext.md",
-          "context": "outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave t",
+          "context": "y outcome were estimated with a model-adjusted mean difference = 1.2 (95% CI 0.4 to 2.1); the unadjusted comparison gave",
           "_source_path": "materials/paper-fulltext.md",
           "_source_id": "S1",
           "layers": [
@@ -3992,30 +3871,22 @@
         {
           "check_id": "N06",
           "kind": "f_df_p",
-          "status": "unverifiable",
+          "status": "consistent",
           "observed": {
-            "p_reported": 0.049,
-            "p_kind": "exact",
-            "p_operator": "=",
-            "p_literal": "0.049",
-            "stat_literal": "3.21",
             "F": 3.21,
             "df1": 2,
-            "df2": 45
+            "df2": 45,
+            "p_reported": 0.049,
+            "p_kind": "exact"
           },
           "recomputed": {
-            "p_recomputed": 0.04975193003199664,
-            "statistic_rounding_tolerance": 0.00021819923763358867,
-            "p_interval": [
-              0.04953472573466709,
-              0.04997012926963023
-            ]
+            "p_recomputed": 0.049752,
+            "statistic_rounding_tolerance": 0.000435
           },
           "limit_key": "p_tolerance",
-          "limit": 0.0007181992376335887,
+          "limit": 0.000935,
           "locator": "materials/paper-fulltext.md",
-          "context": "12, p = 0.042 comparison of the proportion with a low MMSE at baseline is reported in Table 1, and the omnibus test was ",
-          "note": "Compatible only with truncation, not nearest rounding. Request full precision before calling an error.",
+          "context": ".12, p = 0.042 comparison of the proportion with a low MMSE at baseline is reported in Table 1, and the omnibus test was",
           "_source_path": "materials/paper-fulltext.md",
           "_source_id": "S1",
           "layers": [
@@ -4303,10 +4174,10 @@
       "summary": {
         "checks": 17,
         "status_counts": {
-          "consistent": 9,
+          "consistent": 10,
           "conflict": 7,
           "note": 0,
-          "unverifiable": 1
+          "unverifiable": 0
         },
         "conflicts": [
           "N01",

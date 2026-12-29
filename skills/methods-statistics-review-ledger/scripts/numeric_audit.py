@@ -299,11 +299,19 @@ def _unverifiable(check_id, kind, reason, locator="", text=""):
 NUM = r"-?\d+(?:\.\d+)?"
 INT = r"\d{1,6}"
 PCT = r"(?:[0-9]{1,3}(?:\.\d{1,3})?|[0-9]{1,3}\.[0-9]{1,3})"
-# One complete probability literal. Never take a numeric prefix of a
-# malformed decimal, scientific notation, percentage, or identifier.
-P_LITERAL = r'(?:\d{1,12}(?:\.\d{1,15})?|\.\d{1,15})(?:[eE][+−-]?\d{1,3})?'
-PCV = rf'p[ \t]*(<=|>=|[=＝<>≤≥])[ \t]*([+−-]?{P_LITERAL})(?![a-zA-Z0-9_]|\.\d|[ \t]*[%％])'
+PCV = rf"(?:p|P)\s*[=＝]\s*({PCT}(?:\s*e-?\d+)?|<+\s*0?\.\d+|<+\s*{INT}|0?\.\d+)"
 LABEL_STOP = r"[^\n。；]{0,120}"
+
+
+def _p_from_group(raw: str) -> tuple[float | None, str]:
+    raw = (raw or "").strip()
+    m = re.match(rf"(?:<|≤)\s*({PCT})", raw)
+    if m:
+        return float(m.group(1)), "upper_bound"
+    m = re.match(rf"({PCT}(?:\s*e-?\d+)?)", raw)
+    if m:
+        return float(m.group(1).replace(" e", "e")), "exact"
+    return None, "none"
 
 
 def _ctx(text: str, start: int, end: int) -> str:
@@ -416,90 +424,124 @@ def check_ci(text: str, locator: str = "") -> list[dict]:
     return out
 
 
-# --- N04–N06: local, precision-aware text checks -----------------------------
-_STAT = r'([+−-]?(?:\d{1,12}(?:\.\d{1,15})?|\.\d{1,15}))'
-_SEP = r'[ \t]*[,，;；]?[ \t]*'
-_CHI = r'(?:χ2|χ²|chi[- ]?squared?|卡方)'
-_DF = r'(?:df|degrees? of freedom|自由度)\s*[=＝]\s*(\d{1,5})'
-CHI2_STAT_P = re.compile(rf'{_CHI}\s*[（(]?\s*(\d{{1,5}})\s*[)）]?\s*[=＝]\s*{_STAT}{_SEP}{PCV}', re.I)
-CHI2_DF_P = re.compile(rf'{_CHI}\s*[=＝]\s*{_STAT}{_SEP}{_DF}{_SEP}{PCV}', re.I)
-T_DF_P = re.compile(rf'(?<![A-Za-z])t\s*[（(]\s*(\d{{1,5}})\s*[)）]\s*[=＝]\s*{_STAT}{_SEP}{PCV}', re.I)
-T_DF_P_ALT = re.compile(rf't[- ]?(?:value|statistic|检验|值)\s*[=＝]\s*{_STAT}{_SEP}{_DF}{_SEP}{PCV}', re.I)
-F_DF_P = re.compile(rf'(?<![A-Za-z])f\s*[（(]\s*(\d{{1,5}})\s*[,，]\s*(\d{{1,5}})\s*[)）]\s*[=＝]\s*{_STAT}{_SEP}{PCV}', re.I)
+# --- N04 chi-square / df / p -------------------------------------------------
+CHI2_STAT_P = re.compile(
+    rf"(?i)(?:χ2|χ²|chi[- ]?squared?|卡方)\s*[（(]?\s*(\d{{1,3}})\s*[)）]?\s*"
+    rf"[=＝]\s*({NUM})\s*[,，;；]?\s*{PCV}"
+)
+CHI2_DF_P = re.compile(
+    rf"(?i)(?:χ2|χ²|chi[- ]?squared?|卡方)\s*[=＝]\s*({NUM})\s*[,，;；]?\s*"
+    rf"(?:df|degrees? of freedom|自由度)\s*[=＝]\s*(\d{{1,3}})\s*[,，;；]?\s*{PCV}"
+)
 
 
-def _half_step(literal):
-    # Keep trailing zeros. The exponent scales the last printed place too.
-    mantissa, _, exponent = literal.lower().partition('e')
-    places = len(mantissa.partition('.')[2])
-    return 0.5 * 10.0 ** (int(exponent or 0) - places)
-
-
-def _printed_test(cid, kind, raw, dfs, match, text, locator):
-    raw = raw.replace('−', '-')
-    op, printed = match.groups()[-2:]
-    printed = printed.replace('−', '-')
-    op = {'＝':'=', '<=':'≤', '>=':'≥'}.get(op, op)
-    value, p = float(raw), float(printed)
-    quote = _ctx(text, match.start(), match.end())
-    def unknown(why):
-        return _unverifiable(cid, kind, why, locator, quote)
-    if min(dfs) <= 0 or (cid != 'N05' and value < 0):
-        return unknown('invalid statistic or degrees of freedom')
-    near = re.split(r'[。；;\n]|\.(?=\s)', text[max(0,match.start()-80):match.start()])[-1]
-    after = text[match.end():match.end()+52]
-    if cid == 'N05' and (re.search(r'one[- ](?:sided|tailed)|单侧|单尾',near,re.I) or
-                         re.match(r'\s*[(（,，]?\s*(?:one[- ](?:sided|tailed)|单侧|单尾)',after,re.I)):
-        return unknown('one-tailed t: verify direction against the specified alternative')
-    if not math.isfinite(p) or (p == 0 and re.search('[1-9]',printed.lower().split('e')[0])):
-        return unknown('reported probability outside floating point range')
-    fn = {'N04':chi2_p_two_sided, 'N05':t_p_two_sided, 'N06':f_p_two_sided}[cid]
-    center, step = abs(value), _half_step(raw)
-    rec = fn(center, *dfs)
-    low = fn(center + step, *dfs)
-    high = fn(max(0.0, center - step), *dfs)
-    tol = max(high - rec, rec - low)
-    kind_p = 'exact' if op == '=' else ('upper_bound' if op in ('<','≤') else 'lower_bound')
-    note = ''
-    if not 0 <= p <= 1:
-        verdict = 'conflict'
-    elif op == '=':
-        tol += _half_step(printed)
-        verdict = 'consistent' if low <= p + _half_step(printed) and high >= p - _half_step(printed) else 'conflict'
-        if verdict == 'conflict' and p < low < p + 2*_half_step(printed):
-            verdict = 'unverifiable'
-            note = 'Compatible only with truncation, not nearest rounding. Request full precision before calling an error.'
-    else:
-        test = {'<':lambda x:x<p, '≤':lambda x:x<=p, '>':lambda x:x>p, '≥':lambda x:x>=p}[op]
-        verdict = ('consistent' if test(low) else 'conflict') if test(low)==test(high) else 'unverifiable'
-    obs = {'p_reported':p, 'p_kind':kind_p, 'p_operator':op, 'p_literal':printed, 'stat_literal':raw,
-           {'N04':'chi2','N05':'t','N06':'F'}[cid]:value}
-    obs.update({'df':dfs[0]} if len(dfs)==1 else {'df1':dfs[0], 'df2':dfs[1]})
-    return result(cid, kind, verdict, observed=obs, recomputed={'p_recomputed':rec,
-                  'statistic_rounding_tolerance':max(high-rec,rec-low), 'p_interval':[low,high]},
-                  limit_key='p_tolerance', limit=tol, locator=locator, text=quote,
-                  note='Compare the entire rounding interval with the printed bound; a straddling bound needs review.' if op!='=' else note)
-
-
-def _scan_tests(text, locator, cid, kind, rules):
+def check_chi_square(text: str, locator: str = "") -> list[dict]:
     out = []
-    for regex, stat_index, df_indices in rules:
-        for m in regex.finditer(text):
-            dfs = tuple(int(m.group(i)) for i in df_indices)
-            out.append(_printed_test(cid, kind, m.group(stat_index), dfs, m, text, locator))
+    for m, df, x2, praw in ((m, int(m.group(1)), float(m.group(2)), m.group(3))
+                            for m in CHI2_STAT_P.finditer(text)):
+        p, pk = _p_from_group(praw)
+        rec = chi2_p_two_sided(x2, df)
+        stat_tol = stat_p_tolerance(x2, lambda v: chi2_p_two_sided(v, df))
+        status = "consistent" if pk == "upper_bound" else "unverifiable"
+        limit = None
+        if pk == "exact" and p is not None:
+            limit = p_rounding_tolerance(p) + stat_tol
+            status = "consistent" if abs(rec - p) <= limit else "conflict"
+        elif pk == "upper_bound" and p is not None:
+            status = "consistent" if rec <= p + stat_tol + 1e-12 else "conflict"
+            limit = p + stat_tol
+        out.append(result("N04", "chi_square_df_p", status,
+                          observed={"chi2": x2, "df": df, "p_reported": p, "p_kind": pk},
+                          recomputed={"p_recomputed": round(rec, 6),
+                                      "statistic_rounding_tolerance": round(stat_tol, 6)},
+                          limit_key="p_tolerance", limit=round(limit, 6) if limit else None,
+                          locator=locator, text=_ctx(text, m.start(), m.end())))
+    for m in CHI2_DF_P.finditer(text):
+        x2, df, praw = float(m.group(1)), int(m.group(2)), m.group(3)
+        p, pk = _p_from_group(praw)
+        rec = chi2_p_two_sided(x2, df)
+        stat_tol = stat_p_tolerance(x2, lambda v: chi2_p_two_sided(v, df))
+        limit = (p_rounding_tolerance(p) + stat_tol) if (pk == "exact" and p is not None) else None
+        status = "unverifiable"
+        if pk == "exact" and p is not None:
+            status = "consistent" if abs(rec - p) <= limit else "conflict"
+        out.append(result("N04", "chi_square_df_p", status,
+                          observed={"chi2": x2, "df": df, "p_reported": p, "p_kind": pk},
+                          recomputed={"p_recomputed": round(rec, 6),
+                                      "statistic_rounding_tolerance": round(stat_tol, 6)},
+                          limit_key="p_tolerance", limit=round(limit, 6) if limit else None,
+                          locator=locator, text=_ctx(text, m.start(), m.end())))
     return out
 
 
-def check_chi_square(text: str, locator: str = '') -> list[dict]:
-    return _scan_tests(text,locator,'N04','chi_square_df_p',[(CHI2_STAT_P,2,(1,)),(CHI2_DF_P,1,(2,))])
+# --- N05 t / df / p ----------------------------------------------------------
+T_DF_P = re.compile(
+    rf"(?i)(?:^|[^A-Za-z(])(t)\s*[（(]\s*(\d{{1,4}})\s*[)）]\s*[=＝]\s*({NUM})\s*"
+    rf"[,，;；]?\s*{PCV}"
+)
+T_DF_P_ALT = re.compile(
+    rf"(?i)(?:t[- ]?(?:value|statistic|检验)|t 值)\s*[=＝]\s*({NUM})\s*[,，;；]?\s*"
+    rf"(?:df|自由度)\s*[=＝]\s*(\d{{1,4}})\s*[,，;；]?\s*{PCV}"
+)
 
 
-def check_t(text: str, locator: str = '') -> list[dict]:
-    return _scan_tests(text,locator,'N05','t_df_p',[(T_DF_P,2,(1,)),(T_DF_P_ALT,1,(2,))])
+def check_t(text: str, locator: str = "") -> list[dict]:
+    out = []
+    for m in T_DF_P.finditer(text):
+        df, t, praw = int(m.group(2)), float(m.group(3)), m.group(4)
+        out.append(_stat_result("N05", "t_df_p", t, df, praw, text, m, locator))
+    for m in T_DF_P_ALT.finditer(text):
+        t, df, praw = float(m.group(1)), int(m.group(2)), m.group(3)
+        out.append(_stat_result("N05", "t_df_p", t, df, praw, text, m, locator))
+    return out
 
 
-def check_f(text: str, locator: str = '') -> list[dict]:
-    return _scan_tests(text,locator,'N06','f_df_p',[(F_DF_P,3,(1,2))])
+# --- N06 F / df / p ----------------------------------------------------------
+F_DF_P = re.compile(
+    rf"(?i)(?:^|[^A-Za-z(])(F)\s*[（(]\s*(\d{{1,3}})\s*[,，]\s*(\d{{1,3}})\s*[)）]\s*"
+    rf"[=＝]\s*({NUM})\s*[,，;；]?\s*{PCV}"
+)
+
+
+def check_f(text: str, locator: str = "") -> list[dict]:
+    out = []
+    for m in F_DF_P.finditer(text):
+        d1, d2, f, praw = int(m.group(2)), int(m.group(3)), float(m.group(4)), m.group(5)
+        p, pk = _p_from_group(praw)
+        rec = f_p_two_sided(f, d1, d2)
+        stat_tol = stat_p_tolerance(f, lambda v: f_p_two_sided(v, d1, d2))
+        limit = (p_rounding_tolerance(p) + stat_tol) if (pk == "exact" and p is not None) else None
+        status = "unverifiable"
+        if pk == "exact" and p is not None:
+            status = "consistent" if abs(rec - p) <= limit else "conflict"
+        out.append(result("N06", "f_df_p", status,
+                          observed={"F": f, "df1": d1, "df2": d2, "p_reported": p, "p_kind": pk},
+                          recomputed={"p_recomputed": round(rec, 6),
+                                      "statistic_rounding_tolerance": round(stat_tol, 6)},
+                          limit_key="p_tolerance", limit=round(limit, 6) if limit else None,
+                          locator=locator, text=_ctx(text, m.start(), m.end())))
+    return out
+
+
+def _stat_result(check_id, kind, stat, df, praw, text, m, locator):
+    p, pk = _p_from_group(praw)
+    if kind == "t_df_p":
+        rec = t_p_two_sided(abs(stat), df)
+        pfun = lambda v: t_p_two_sided(abs(v), df)
+    else:
+        rec = chi2_p_two_sided(abs(stat), df)
+        pfun = lambda v: chi2_p_two_sided(abs(v), df)
+    stat_tol = stat_p_tolerance(stat, pfun)
+    limit = (p_rounding_tolerance(p) + stat_tol) if (pk == "exact" and p is not None) else None
+    status = "unverifiable"
+    if pk == "exact" and p is not None:
+        status = "consistent" if abs(rec - p) <= limit else "conflict"
+    return result(check_id, kind, status,
+                  observed={"statistic": stat, "df": df, "p_reported": p, "p_kind": pk},
+                  recomputed={"p_recomputed": round(rec, 6),
+                              "statistic_rounding_tolerance": round(stat_tol, 6)},
+                  limit_key="p_tolerance", limit=round(limit, 6) if limit else None,
+                  locator=locator, text=_ctx(text, m.start(), m.end()))
 
 
 # --- N07 OR/RR with CI -------------------------------------------------------
