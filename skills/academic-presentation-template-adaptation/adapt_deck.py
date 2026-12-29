@@ -24,8 +24,11 @@ from pptx.dml.color import RGBColor
 from pptx.enum.dml import MSO_THEME_COLOR
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from copy import deepcopy
+from math_transfer import equation_pair
 from pptx.oxml.xmlchemy import OxmlElement
 from pptx.util import Emu, Pt
+
 
 EMU = 914400
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
@@ -301,6 +304,73 @@ def shape_text_value(shape) -> str:
     return ""
 
 
+def math_containers(shape):
+    """Keep inline order of text, breaks and native equations. Source objects only."""
+    result=[];found=False
+    for para in shape.text_frame.paragraphs:
+        parts=[]
+        for child in para._p:
+            if child.tag in ('{%s}r'%A,'{%s}fld'%A):
+                parts.append(('text',child.findtext('{%s}t'%A) or ''))
+            elif child.tag=='{%s}br'%A:
+                parts.append(('break',None))
+            elif any(el.tag in ('{http://schemas.openxmlformats.org/officeDocument/2006/math}oMath','{http://schemas.openxmlformats.org/officeDocument/2006/math}oMathPara') for el in child.iter()):
+                found=True;parts.append(('formula',deepcopy(child)))
+        result.append(parts)
+    return result if found else []
+
+
+def restore_equations(shape,parts,theme,preferred):
+    # Reapply target typography on ordinary runs, without converting the
+    # equations to images or moving them to the end of the text box.
+    labels=[''.join((part if tag=='text' else ' '.join(part.itertext()) if tag=='formula' else chr(10)) for tag,part in line) for line in parts]
+    fit=set_text_frame(shape,labels,theme,preferred=preferred)
+    fit["math_alternatives"]=[]
+    for para,line in zip(shape.text_frame.paragraphs,parts):
+        para.clear()
+        for tag,value in line:
+            if tag=='text':
+                run=para.add_run();run.text=value;style_run(run,fit['font_pt'],theme)
+            elif tag=='break':para.add_line_break()
+            else:
+                try:
+                    choice,label,warning=equation_pair(value,fit['font_pt'])
+                    para._p.append(choice)
+                    fit['math_alternatives'].append(label)
+                except ValueError as exc:
+                    warning=str(exc)
+                if warning:fit.setdefault('math_review',[]).append(warning)
+    return fit
+
+
+def chart_title_text(chart) -> str:
+    try:
+        if chart.has_title:
+            return str(chart.chart_title.text_frame.text).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def axis_title_text(chart, axis_name: str) -> str:
+    try:
+        axis = getattr(chart, axis_name)
+        if axis.has_title:
+            return str(axis.axis_title.text_frame.text).strip()
+    except Exception:
+        pass
+    return ""
+
+
+def source_notes_text(slide) -> str:
+    try:
+        if getattr(slide, "has_notes_slide", False):
+            return str(slide.notes_slide.notes_text_frame.text).strip()
+    except Exception:
+        pass
+    return ""
+
+
 def source_units(prs: Presentation | None) -> tuple[dict[str, dict[str, Any]], dict[int, list[str]]]:
     units: dict[str, dict[str, Any]] = {}; by_slide: dict[int, list[str]] = {}
     if prs is None:
@@ -325,18 +395,30 @@ def source_units(prs: Presentation | None) -> tuple[dict[str, dict[str, Any]], d
                 except Exception:
                     cats = []
                 payload.update({"chart_type": chart.chart_type, "categories": cats,
-                                "series": [{"name": str(s.name), "values": list(s.values)} for s in chart.series]})
+                                "series": [{"name": str(s.name), "values": list(s.values)} for s in chart.series],
+                                "chart_title": chart_title_text(chart),
+                                "category_axis_title": axis_title_text(chart, "category_axis"),
+                                "value_axis_title": axis_title_text(chart, "value_axis")})
             elif shape.shape_type == MSO_SHAPE_TYPE.PICTURE:
                 kind = "figure"; payload.update({"blob": shape.image.blob, "ext": shape.image.ext,
                                                   "crop": [shape.crop_left, shape.crop_top, shape.crop_right, shape.crop_bottom]})
-            elif getattr(shape, "has_text_frame", False) and shape_text_value(shape):
-                kind = "text"; payload["paragraphs"] = [p.text for p in shape.text_frame.paragraphs if p.text.strip()]
+            elif getattr(shape, "has_text_frame", False):
+                paras = [p.text for p in shape.text_frame.paragraphs if p.text.strip()]
+                maths = math_containers(shape)
+                if paras or maths:
+                    kind = "text"; payload["paragraphs"] = paras
+                    if maths: payload["_math_runs"] = maths
             if kind == "other" and getattr(shape, "is_placeholder", False) and not shape_text_value(shape):
                 kind = "nonsemantic"
             elif kind == "other":
                 kind = "unsupported"
             units[uid] = {"unit_id": uid, "source_slide": si, "source_shape": ui, "name": shape.name,
                           "kind": kind, "bbox": [int(shape.left), int(shape.top), int(shape.width), int(shape.height)], **payload}
+        notes = source_notes_text(slide)
+        if notes:
+            nid = f"S{si:03d}-N001"; by_slide[si].append(nid)
+            units[nid] = {"unit_id": nid, "source_slide": si, "source_shape": 0, "name": "Notes",
+                          "kind": "notes", "bbox": [0, 0, 0, 0], "notes": notes}
     return units, by_slide
 
 
@@ -346,7 +428,7 @@ def auto_blocks(unit_ids: list[str], units: dict[str, dict[str, Any]], title_uid
         if uid == title_uid:
             continue
         u = units[uid]
-        if u["kind"] in {"nonsemantic", "unsupported"}:
+        if u["kind"] in {"nonsemantic", "unsupported", "notes"}:
             continue
         block = {k: v for k, v in u.items() if k not in {"blob", "bbox", "source_shape", "source_slide", "name"}}
         block["source_unit_ids"] = [uid]
@@ -364,6 +446,12 @@ def add_block(slide, block: dict[str, Any], box: tuple[int, int, int, int], them
         paras = block.get("paragraphs") or block.get("bullets") or [str(block.get("text", ""))]
         shape = slide.shapes.add_textbox(x, y, w, h); shape.name = "Adapted text"
         result["fit"] = set_text_frame(shape, [str(t) for t in paras], theme, preferred=float(block.get("preferred_font_pt", 20)), bullets=bool(block.get("bullets")))
+        if block.get('_math_runs'):
+            result['fit']=restore_equations(shape,block['_math_runs'],theme,float(block.get('preferred_font_pt',20)))
+        if result['fit'].get('math_review'):
+            result['error']='Manual formula check: '+'; '.join(result['fit']['math_review'])
+        if block.get('_formula_review'):
+            result['error']='Edited text with inline equations requires a manual position check.'
         result["target_shape"] = shape.name
     elif kind == "table":
         rows = block.get("rows", [])
@@ -398,18 +486,54 @@ def add_block(slide, block: dict[str, Any], box: tuple[int, int, int, int], them
         else:
             data = ChartData(); data.categories = cats
             for s in series:
-                data.add_series(str(s.get("name", "Series")), [float(v) for v in s.get("values", [])])
+                try:
+                    vals=[float(v) if v is not None else None for v in s.get('values',[])]
+                    if len(vals)!=len(cats) or not all(v is None or math.isfinite(v) for v in vals):
+                        raise ValueError('invalid category count or numeric value')
+                except (TypeError,ValueError,OverflowError):
+                    result['error']='Check category alignment and numeric chart data; use null for a gap.'
+                    return [],result
+                data.add_series(str(s.get('name','Series')), vals)
+            from pptx.enum.chart import XL_CHART_TYPE
             chart_type = block.get("chart_type")
-            if isinstance(chart_type, str) or chart_type is None:
-                from pptx.enum.chart import XL_CHART_TYPE
+            if isinstance(chart_type, str):
+                token = chart_type.strip().split()[0].split("(")[0] if chart_type.strip() else ""
+                chart_type = getattr(XL_CHART_TYPE, token, None)
+                if chart_type is None:
+                    try: chart_type = XL_CHART_TYPE(int(token))
+                    except Exception:
+                        result['error']='Unresolved chart type; do not silently change it to a column chart.'
+                        return [],result
+            if chart_type is None:
                 chart_type = XL_CHART_TYPE.COLUMN_CLUSTERED
-            shape = slide.shapes.add_chart(chart_type, x, y, w, h, data)
+            try:
+                shape = slide.shapes.add_chart(chart_type, x, y, w, h, data)
+            except (TypeError, ValueError, AttributeError, KeyError, NotImplementedError) as exc:
+                result['error']=f'Unsupported editable chart: {exc}'
+                return [],result
             shape.name = "Adapted editable chart"
             try:
                 shape.chart.has_legend = len(series) > 1
                 shape.chart.value_axis.has_major_gridlines = True
             except Exception:
                 pass
+            chart_title = str(block.get("chart_title") or "").strip()
+            if chart_title:
+                try:
+                    shape.chart.has_title = True
+                    shape.chart.chart_title.text_frame.text = chart_title
+                except Exception as exc:
+                    result.setdefault("warnings", []).append(f"chart title not recreated: {exc}")
+            for axis_name, key in (("category_axis", "category_axis_title"), ("value_axis", "value_axis_title")):
+                axis_title = str(block.get(key) or "").strip()
+                if not axis_title:
+                    continue
+                try:
+                    axis = getattr(shape.chart, axis_name)
+                    axis.has_title = True
+                    axis.axis_title.text_frame.text = axis_title
+                except Exception as exc:
+                    result.setdefault("warnings", []).append(f"{key} not recreated: {exc}")
             result["target_shape"] = shape.name
     elif kind == "figure":
         blob = block.get("_image_blob")
@@ -425,21 +549,36 @@ def add_block(slide, block: dict[str, Any], box: tuple[int, int, int, int], them
         else:
             from PIL import Image
             with Image.open(ip) as im: iw, ih = im.size
-            ratio = min(w / max(iw, 1), h / max(ih, 1)); pw, ph = int(iw * ratio), int(ih * ratio)
-            pic = slide.shapes.add_picture(str(ip), x + (w - pw)//2, y + (h - ph)//2, pw, ph)
             crop = block.get("crop")
+            crop_vals = [0.0, 0.0, 0.0, 0.0]
+            if crop is not None:
+                try:
+                    if not isinstance(crop,list) or len(crop)!=4:raise ValueError()
+                    crop_vals=[float(v) for v in crop]
+                    if not all(math.isfinite(v) and -1<=v<=1 for v in crop_vals):raise ValueError()
+                    cl,ct,cr,cb=crop_vals
+                    if cl+cr>=1 or ct+cb>=1:raise ValueError()
+                except (TypeError,ValueError,OverflowError):
+                    result['error']='Unusable image crop; inspect source before reuse.'
+                    return [],result
+            cl,ct,cr,cb=crop_vals
+            vw = max(1.0, iw * (1.0 - cl - cr)); vh = max(1.0, ih * (1.0 - ct - cb))
+            ratio = min(w / vw, h / vh); pw, ph = max(1, int(vw * ratio)), max(1, int(vh * ratio))
+            pic = slide.shapes.add_picture(str(ip), x + (w - pw)//2, y + (h - ph)//2, pw, ph)
             if isinstance(crop, list) and len(crop) == 4:
-                pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = [float(v) for v in crop]
+                pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = crop_vals
                 result["source_crop_preserved"] = True
             pic.name = "Adapted figure (aspect preserved)"; result["target_shape"] = pic.name
             result["aspect_preserved"] = True
     else:
         result["error"] = f"unsupported block kind: {kind}"
+    if result.get('warnings'):
+        result['error']='; '.join(result['warnings'])
     return mapped, result
 
 
-def add_notes(slide, row: dict[str, Any]) -> None:
-    lines = [str(row.get("speaker_notes", "")).strip(), "", "PROVENANCE"]
+def add_notes(slide, row: dict[str, Any], speaker_notes: str | None = None) -> None:
+    lines = [str(row.get("speaker_notes", "")).strip() if speaker_notes is None else str(speaker_notes).strip(), "", "PROVENANCE"]
     for src in row.get("sources", []):
         if isinstance(src, dict):
             lines.append(f"- {src.get('id', 'SRC')}: {src.get('locator', '')}")
@@ -499,36 +638,63 @@ def main() -> int:
             title = str(row.get("title") or (source.slides[source_slide - 1].shapes.title.text if source_slide and source and source.slides[source_slide - 1].shapes.title else f"Slide {out_i}"))
             _, title_fit = add_title(slide, title, theme, sw, sh)
             if title_uid:
-                mapped_units.add(title_uid)
+                if units[title_uid].get('_math_runs'):
+                    asset_issues.append({'slide':out_i,'error':'Title equation requires manual alignment','unit':title_uid})
+                else:mapped_units.add(title_uid)
             boxes = content_rects(slide, sw, sh, max(1, len(blocks)))
             block_results = []
             for bi, block in enumerate(blocks):
                 block = dict(block)
+                block.pop('_math_runs',None)
                 # Rehydrate source image/chart/table payload when a block only references one unit.
                 refs = [str(x) for x in block.get("source_unit_ids", [])]
                 if len(refs) == 1 and refs[0] in units:
                     src = units[refs[0]]
-                    for key in ("rows", "merges", "categories", "series", "chart_type", "paragraphs", "crop"):
+                    if src.get('_math_runs'):
+                        if block.get('bullets') or block.get('text') or block.get('paragraphs',src.get('paragraphs'))!=src.get('paragraphs'):
+                            block['_formula_review']=True
+                        else:block['_math_runs']=src['_math_runs']
+                    if src.get('_math_runs') and block.get('kind','text')!='text':
+                        asset_issues.append({'slide':out_i,'error':'Formula converted to another content type','unit':refs[0]})
+                    for key in ("rows", "merges", "categories", "series", "chart_type", "paragraphs", "crop",
+                                "chart_title", "category_axis_title", "value_axis_title"):
+                        if key=='paragraphs' and ('text' in block or 'bullets' in block):continue
                         if key not in block and key in src: block[key] = src[key]
                     if src["kind"] == "figure" and "_image_blob" not in block:
                         block["_image_blob"] = src["blob"]; block["image_ext"] = src["ext"]
                     block.setdefault("kind", src["kind"])
+                missing_refs=[uid for uid in refs if uid not in units]
+                if missing_refs:asset_issues.append({'slide':out_i,'error':'Unknown source units','units':missing_refs})
+                if len(refs)>1 and any(units.get(uid,{}).get('_math_runs') for uid in refs):
+                    asset_issues.append({'slide':out_i,'error':'Review equations in merged text','units':refs})
                 mapped, result = add_block(slide, block, boxes[min(bi, len(boxes)-1)], theme, temp)
-                mapped_units.update(mapped); block_results.append(result)
+                if not result.get('error'):mapped_units.update(uid for uid in mapped if uid in units)
+                block_results.append(result)
                 if result.get("error"): asset_issues.append({"slide": out_i, **result})
                 if result.get("fit", {}).get("estimated_overflow"): fit_issues.append({"slide": out_i, **result})
+            plan_notes = str(row.get("speaker_notes", "")).strip()
+            notes_uid = f"S{source_slide:03d}-N001" if source_slide else None
+            source_notes = ""
+            if notes_uid and notes_uid in units and notes_uid not in omissions:
+                source_notes = str(units[notes_uid].get("notes", "")).strip()
+            combined_notes = plan_notes
+            if source_notes:
+                if not args.no_embed_notes or args.speaker_notes:mapped_units.add(notes_uid)
+                if source_notes not in combined_notes:
+                    combined_notes = (plan_notes + "\n\nSOURCE NOTES:\n" + source_notes).strip() if plan_notes else source_notes
             if not args.no_embed_notes:
-                add_notes(slide, row)
+                add_notes(slide, row, combined_notes)
             decision.update({"event": "slide_created", "output_slide": out_i, "source_slide": source_slide,
-                             "notes_embedded": not args.no_embed_notes})
+                             "notes_embedded": not args.no_embed_notes,
+                             "source_notes_preserved": bool(source_notes and notes_uid in mapped_units)})
             events.append(decision)
             slide_ev = {"slide": out_i, "role": role, "title": title, "claim": row.get("claim"),
                         "sources": row.get("sources", []), "uncertainty": row.get("uncertainty", "none stated"),
                         "source_slide": source_slide, "layout": layout.name, "layout_decision": decision,
                         "title_fit": title_fit, "blocks": block_results,
-                        "speaker_notes_present": bool(str(row.get("speaker_notes", "")).strip())}
+                        "speaker_notes_present": bool(combined_notes.strip())}
             evidence["slides"].append(slide_ev)
-            notes_rows.append({"slide": out_i, "title": title, "speaker_notes": row.get("speaker_notes", ""),
+            notes_rows.append({"slide": out_i, "title": title, "speaker_notes": combined_notes,
                                "sources": row.get("sources", []), "uncertainty": row.get("uncertainty", "none stated")})
 
     for s, reason in omitted_slides.items():
@@ -569,6 +735,7 @@ def main() -> int:
                        (["One or more assets could not be recreated."] if asset_issues else []),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True); target.save(str(args.output))
+    report["pptx_sha256"]=sha256(args.output)
     events.insert(0, {"event": "template_loaded", "path": str(args.template), "master_count": len(target.slide_masters),
                       "layout_count": len(target.slide_layouts), "theme_fonts": theme})
     events.append({"event": "deck_saved", "path": str(args.output), "status": status, "slide_count": len(target.slides)})

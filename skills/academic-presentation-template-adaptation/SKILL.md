@@ -7,6 +7,26 @@ description: Compile scientific sources or an existing deck into a target PowerP
 
 Treat adaptation as a checked compilation, not recoloring. Read the actual case, scientific files, target template, and starting deck. Work under `/app/work`; put all final artifacts in `/app/output`.
 
+## Fast path from a reviewed plan
+
+Read the case and the original materials first. Inspect the template and write the plan described in phases 1–2. Do not spend the run reading every script. Once the plan is ready, this one command runs inventory, editable compilation, export, validation and contract assembly:
+
+```bash
+python /skills/weekly-skill/deliver.py --case /input/case.json \
+  --template /app/work/target.pptx --source-deck /app/work/starting.pptx \
+  --plan /app/work/slide-plan.json --output /app/output
+```
+
+Use the actual paths. Omit `--source-deck` for a new talk. Add `--source PATH` per other material and `--slides N` for the actual required slide count. Pass `--draft PATH` for reviewed case-specific fields. Start in an empty destination; if keeping a previous pass, run into a new work directory, verify it, then deliver the full current bundle to the required output directory. Never mix revisions. The individual phase commands below are alternatives for diagnosis, not additional mandatory reruns.
+
+Open `contact-sheet.png` and relevant full-size previews. Check every claim against its source (including chart series, units, group labels, merged cells, crops, math and footnotes). Correct the plan and rerender if needed. The generated status concerns technical checks only. Do not deliver a complete status until the source and visual checks are done. Keep limitations explicit. If the exporter is missing or checks fail, read `steps.json`, `render-manifest.json` and `validation-report.json`; exit 2 may still leave a useful editable file and partial result.
+
+## Transfer and export checks
+
+Use a fresh output directory per revision. For unchanged slide content prefer `source_slide` with no `blocks`; to reposition individual units, use a single `source_unit_ids` reference per block. This preserves ordinary body text around native inline math, existing chart and axis titles, rectangular merges, source image crops and speaker notes. Use `null` for a missing chart point (one entry per category). If a title contains math or an equation-bearing body is rewritten, review and correct the native equation positions; the compiler cannot certify that edit. Compare chart data and units with the input; inspect cropped figures and equations on the exported pages.
+
+Keep the standard output names below. Finalization checks the current PPTX, PDF, and each numbered preview against the compilation, render and validation records. A changed deck, stale report, unknown page count or incomplete render needs a fresh export, not a copied status. No stage should identify an old PDF as the result of a failed conversion. Run `python selftest.py` to check inline ordering, notes, template controls, preview ordering and failure handling offline; this is not a visual test.
+
 ## Required final bundle
 
 Produce as many as the case permits:
@@ -151,6 +171,8 @@ python /skills/weekly-skill/render_deck.py \
   --manifest /app/output/render-manifest.json \
   --backend auto --timeout 120
 ```
+
+For ordinary inline math, a native Office math choice is paired with a readable text alternative for renderers that would otherwise omit it. The conservative alternative covers basic runs, scripts and simple fractions. For unsupported operators the deck keeps the native object where possible, flags a manual check and must not be treated as finished. Inspect the actual export, not just the stored formula count.
 
 The renderer records exact command, exit code, stderr/stdout tail, hashes, PDF, per-slide PNGs, and contact sheet. It uses LibreOffice/soffice in typical organizer environments and Keynote only when explicitly available on macOS. Never claim render success from command exit alone; files and page previews must exist.
 

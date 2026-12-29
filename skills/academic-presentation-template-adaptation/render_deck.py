@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -83,18 +84,18 @@ def pdf_to_png(pdf: Path, previews: Path, dpi: int, timeout: int) -> list[dict[s
 
 
 def normalize_preview_names(previews: Path) -> list[Path]:
-    files = sorted(previews.rglob("*.png"))
-    if not files:
-        return []
-    normalized = []
-    for i, p in enumerate(files, 1):
-        target = previews / f"slide-{i:02d}.png"
-        if p.resolve() != target.resolve():
-            if target.exists(): target.unlink()
-            shutil.move(str(p), str(target))
-        normalized.append(target)
-    for d in sorted([x for x in previews.iterdir() if x.is_dir()], reverse=True):
-        shutil.rmtree(d, ignore_errors=True)
+    def page_key(path):
+        return tuple((0,int(x)) if x.isdigit() else (1,x.lower()) for x in re.split(r'(\d+)',str(path.relative_to(previews))))
+    files=sorted(previews.rglob('*.png'),key=page_key)
+    normalized=[]
+    # This function receives a fresh renderer-owned directory. Rename in two
+    # phases; slide-10 must not overwrite a page not yet visited.
+    with tempfile.TemporaryDirectory(dir=previews) as temp:
+        staged=[]
+        for i,f in enumerate(files,1):
+            dest=Path(temp)/str(i);f.rename(dest);staged.append(dest)
+        for i,f in enumerate(staged,1):
+            dest=previews/f'slide-{i:02d}.png';f.rename(dest);normalized.append(dest)
     return normalized
 
 
@@ -123,9 +124,10 @@ def main() -> int:
     ap.add_argument("--png-dir", required=True, type=Path)
     ap.add_argument("--manifest", required=True, type=Path)
     ap.add_argument("--contact-sheet", type=Path)
-    ap.add_argument("--backend", choices=["auto", "office", "keynote"], default="auto")
+    ap.add_argument("--backend", choices=["auto", "office", "keynote", "wasm"], default="auto")
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--dpi", type=int, default=144)
+    ap.add_argument('--font-file', type=Path, action='append', default=[], help='Trusted local font for optional WASM engine')
     args = ap.parse_args()
     backend = args.backend
     if backend == "auto":
@@ -135,29 +137,45 @@ def main() -> int:
             backend = "keynote"
         else:
             backend = "office"
-    if args.png_dir.exists():
-        shutil.rmtree(args.png_dir)
-    events = keynote_render(args.pptx, args.pdf, args.png_dir, args.timeout) if backend == "keynote" else office_render(args.pptx, args.pdf, args.timeout)
-    if args.pdf.is_file() and not list(args.png_dir.rglob("*.png")):
-        events.extend(pdf_to_png(args.pdf, args.png_dir, args.dpi, args.timeout))
-    previews = normalize_preview_names(args.png_dir) if args.png_dir.exists() else []
-    if args.contact_sheet and previews:
-        contact_sheet(previews, args.contact_sheet)
+    outputs=[f.resolve() for f in (args.pdf,args.contact_sheet,args.manifest,args.png_dir) if f]
+    if len(set(outputs))!=len(outputs) or args.pptx.resolve() in outputs:
+        ap.error('input and output paths must be distinct')
+    previews=[];fresh=False;fresh_sheet=False
+    with tempfile.TemporaryDirectory(prefix='deck-export-') as tmp:
+        pdf=Path(tmp)/'preview.pdf';directory=Path(tmp)/'pages'
+        if backend=='wasm':
+            events=[run(['node',str(Path(__file__).resolve().with_name('office_wasm.cjs')),str(args.pptx.resolve()),str(pdf),*[str(f.resolve()) for f in args.font_file]],args.timeout)]
+        elif backend=='keynote':events=keynote_render(args.pptx,pdf,directory,args.timeout)
+        else:events=office_render(args.pptx,pdf,args.timeout)
+        if pdf.is_file() and pdf.stat().st_size and all(e.get('exit_code')==0 for e in events):
+            args.pdf.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(pdf,args.pdf);fresh=True
+            if not list(directory.rglob('*.png')):events.extend(pdf_to_png(pdf,directory,args.dpi,args.timeout))
+            generated=normalize_preview_names(directory) if directory.exists() else []
+            args.png_dir.mkdir(parents=True,exist_ok=True)
+            for page in generated:
+                dest=args.png_dir/page.name
+                if dest.is_symlink():raise ValueError('refusing linked preview destination')
+                shutil.copyfile(page,dest);previews.append(dest)
+            if args.contact_sheet and previews:
+                contact_sheet(previews,args.contact_sheet);fresh_sheet=True
+            stale=[f for f in args.png_dir.glob('*.png') if f not in previews]
+            if stale:events.append({'exit_code':2,'error':'Unrelated or older PNGs retained; use an empty preview directory.'})
     failures = [e for e in events if e.get("exit_code") not in (0,)]
-    status = "complete" if args.pdf.is_file() and previews and not failures else "partial"
+    status = "complete" if fresh and previews and not failures else "partial"
     manifest = {
         "schema": "academic-deck-render/v2", "status": status, "backend": backend,
         "input": {"path": str(args.pptx), "sha256": sha256(args.pptx)}, "events": events,
-        "pdf": {"path": str(args.pdf), "sha256": sha256(args.pdf), "bytes": args.pdf.stat().st_size} if args.pdf.is_file() else None,
+        "pdf": {"path": str(args.pdf), "sha256": sha256(args.pdf), "bytes": args.pdf.stat().st_size} if fresh else None,
         "previews": [{"path": str(p), "sha256": sha256(p), "bytes": p.stat().st_size} for p in previews],
         "contact_sheet": ({"path": str(args.contact_sheet), "sha256": sha256(args.contact_sheet)}
-                          if args.contact_sheet and args.contact_sheet.is_file() else None),
-        "limitations": ["PDF export failed"] if not args.pdf.is_file() else [],
+                          if fresh_sheet else None),
+        "limitations": ["PDF export failed"] if not fresh else [],
     }
     if not previews: manifest["limitations"].append("Per-slide PNG export failed")
     args.manifest.parent.mkdir(parents=True, exist_ok=True)
     args.manifest.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({"status": status, "backend": backend, "pdf": args.pdf.is_file(), "previews": len(previews)}))
+    print(json.dumps({"status": status, "backend": backend, "pdf": fresh, "previews": len(previews)}))
     return 0 if status == "complete" else 2
 
 
