@@ -516,6 +516,10 @@ def build_pdf(spec: dict) -> bytes:
                 y_bottom = ph - (y_top + eh)
                 content.append(b"q %.3f 0 0 %.3f %.3f %.3f cm /%s Do Q\n"
                                % (ew, eh, x, y_bottom, name.encode()))
+            elif kind == "raw":
+                # Escape hatch for regression fixtures (e.g. an inline image):
+                # literal content-stream bytes, no interpretation.
+                content.append(bytes(el.get("bytes", b"")).decode("latin-1").encode("latin-1"))
             elif kind == "rule":
                 x0, y0, x1, y1 = (float(el["x0"]), ph - float(el["y0"]),
                                   float(el["x1"]), ph - float(el["y1"]))

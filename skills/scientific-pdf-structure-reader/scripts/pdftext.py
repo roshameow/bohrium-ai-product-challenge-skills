@@ -30,6 +30,9 @@ Ref = pdfcore.Ref
 Stream = pdfcore.Stream
 PDFError = pdfcore.PDFError
 
+# PDF whitespace bytes (ISO 32000-1 §7.2.2): used when scanning inline-image data.
+WS = b" \t\r\n\x0c\x00"
+
 UNMAPPED = "\ufffd"
 
 # --------------------------------------------------------------------------- encodings

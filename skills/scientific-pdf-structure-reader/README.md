@@ -20,7 +20,7 @@ gutter rule that does not mistake ragged line overhangs for spanning text.
 
 - Python 3.8+ (standard library only: `zlib`, `hashlib`, `struct`, `re`, `json`,
   `argparse`, `math`, `unicodedata`, `time`, `os`, `sys`).
-- No network, no third-party PDF libraries, no OCR engine.
+- No network. The native path needs no third-party PDF library or OCR engine.
 
 ## Install
 
@@ -76,7 +76,7 @@ python3 scripts/precheck.py        # constants + package limits
 
 ## Limits
 
-No OCR, no image codecs, no font-program rendering, no XFA, no non-empty user
+The native path uses no OCR, no image codecs, no font-program rendering, no XFA, no non-empty user
 passwords. Tables are geometric and single-page. Figure content is not
 interpreted. Scanned pages and undecodable fonts become explicit abstentions.
 
@@ -85,3 +85,5 @@ interpreted. Scanned pages and undecodable fonts become explicit abstentions.
 No open-source license is granted by default. The package is publicly viewable
 for evaluation and reference; contact the repository owner before redistribution
 or commercial reuse.
+
+See SKILL.md for the optional local PyMuPDF and Tesseract scan review branch. OCR words remain separate, unverified and do not satisfy native quote checks. Use `--native-only` to disable the branch.

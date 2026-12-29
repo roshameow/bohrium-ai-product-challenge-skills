@@ -96,7 +96,10 @@ def discover_pdfs(case, base_dir):
             return
         p = str(p)
         cand = p if os.path.isabs(p) else os.path.join(base_dir, p)
-        cand = os.path.normpath(cand)
+        cand = os.path.realpath(cand)
+        folder = os.path.realpath(base_dir)
+        if os.path.commonpath([cand, folder]) != folder:
+            return
         if cand not in seen and os.path.isfile(cand):
             seen.add(cand)
             found.append(cand)
@@ -1036,6 +1039,14 @@ def run_case(args):
         if rr.get("doc"):
             doc = rr["doc"]
             doc["_magic_ok"] = True
+            if not getattr(args,"native_only",False) and not doc.get("encrypted"):
+                try:
+                    from page_witness import verify
+                    rescue = verify(path,doc,min(deadline,time.monotonic()+18))
+                except Exception as error:
+                    rescue = [{"status":"unavailable", "reason":type(error).__name__}]
+                if rescue:
+                    doc["page_witnesses"] = rescue
             docs.append(doc)
         elif rr.get("meta"):
             meta = rr["meta"]
@@ -1129,7 +1140,7 @@ def run_case(args):
         "uncertainties": uncertainties,
         "normalizations": [n for d in docs for n in d.get("normalizations") or []],
         "notes": [
-            "Pure standard-library parser; no OCR and no image codecs.",
+            "Native parser is standard library only. Optional page_witnesses are unverified and excluded from quotes.",
             "Every unit carries page + bbox + segment ids + character span provenance.",
             "An abstention is an output with a reason, never a refusal.",
         ],
@@ -1140,6 +1151,11 @@ def run_case(args):
         json.dump(extraction, fh, ensure_ascii=False, indent=2, sort_keys=False)
         fh.write("\n")
     report = build_report(case, docs, metrics, checks, findings, answers, contract_info, pol, elapsed)
+    witnesses = [(doc["file"], row) for doc in docs for row in doc.get("page_witnesses", [])]
+    if witnesses:
+        report += "\n\n## Unverified scan review — not native evidence\n\n"
+        for file, row in witnesses:
+            report += "- %s, page %s: %s, %s tokens. Review boxes in extraction.json.\n" % (file, row.get("page","?"),row["status"],len(row.get("words",[])))
     with open(os.path.join(out_dir, "report.md"), "w", encoding="utf-8") as fh:
         fh.write(report)
     result = dict(contract_result)
@@ -1151,6 +1167,8 @@ def run_case(args):
                         "reference_entries": metrics["references"],
                         "answers": metrics["answered"], "abstentions": len(abstentions),
                         "extraction": "extraction.json", "report": "report.md"}
+    if witnesses:
+        result["result"]["page_witness_count"] = len(witnesses)
     allowed = set((pol.get("output_contract") or {}).get("extra_top_level") or [])
     extras = {"summary": {"status": status, "verdict": verdict,
                           "documents": len(docs), "pages": metrics["pages"],
@@ -1241,6 +1259,7 @@ def main(argv=None):
     p.add_argument("--task", default=None)
     p.add_argument("--out", required=True)
     p.add_argument("--policy", default=None)
+    p.add_argument("--native-only", action="store_true", help="Do not inspect image-only pages with optional local tools")
     p.set_defaults(func=run_case)
     p = sub.add_parser("inspect", help="inspect one PDF")
     p.add_argument("--pdf", required=True)

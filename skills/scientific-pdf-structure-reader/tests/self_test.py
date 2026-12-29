@@ -359,11 +359,35 @@ def test_package_limits():
     check("unsupported *.jsonl rejected", any("jsonl" in p for p in problems), problems)
 
 
+
+def test_inline_image():
+    """An inline image (BI ... ID <bytes> EI) must be skipped, not crash.
+
+    Regression: the content interpreter referenced an undefined whitespace constant,
+    so any page carrying an inline image died with NameError (caught by a real
+    evaluation, not by our own tests). Text around the image must still be extracted.
+    """
+    spec = {"pages": [{"width": 300, "height": 200, "elements": [
+        {"kind": "text", "x": 20, "y": 30, "size": 10, "font": "body", "text": "Before inline"},
+        {"kind": "raw", "bytes": b"q 30 0 0 20 10 40 cm BI /W 4 /H 4 /CS /G /BPC 8 ID "
+                                  + bytes(range(16)) + b" EI Q\n"},
+        {"kind": "text", "x": 20, "y": 80, "size": 10, "font": "body", "text": "After inline"},
+    ]}]}
+    path = build(spec, "inline_image")
+    doc = read(path)
+    units = (doc.get("doc") or {}).get("units") or []
+    text = " ".join(u.get("text", "") for u in units)
+    check("inline-image: no crash and text before the image is extracted",
+          "Before" in text, text[:120])
+    check("inline-image: text after the image is still extracted",
+          "After" in text, text[:120])
+
 def main():
     tests = [test_policy, test_text_fidelity, test_reading_order, test_provenance,
              test_tables_and_margins, test_encryption, test_damaged_and_objstm,
              test_cjk_and_greek, test_hyphenation, test_scanned_abstention,
-             test_contracts_and_answers, test_determinism, test_package_limits]
+             test_contracts_and_answers, test_determinism, test_package_limits,
+             test_inline_image]
     verbose = "-v" in sys.argv
     for t in tests:
         print("== " + t.__name__)
