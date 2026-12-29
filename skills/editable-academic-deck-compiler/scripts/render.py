@@ -128,25 +128,15 @@ def pdf_from_pages(model: dict, policy: dict, out_pdf: pathlib.Path) -> dict:
                 continue
             if shape["kind"] == "chart" and shape.get("chart"):
                 data = shape["chart"]
-                series=data.get('series',[]);labels=data.get('categories',[])
-                values=[v for seq in series for v in seq.get('values',[]) if isinstance(v,(int,float))]
-                if values and h>60 and w>40:
-                    high=max(0,max(values));low=min(0,min(values));scale=(h-54)/(high-low or 1)
-                    zero=y+28+high*scale
-                    step=w/len(values);bar_w=step*0.62
-                    name=' / '.join(str(q.get('name','')) for q in series)
-                    if raster.text_width_pt(name,11,{})<w-10:
-                        writer.text(x+5,y+3,[{'text':name,'size_pt':11}])
-                    writer.fill_rect_rgb(x,zero,w,0.6,(0.4,0.4,0.4))
-                    for index,value in enumerate(values):
-                        bar_h=abs(value)*scale;left=x+step*(index+0.19)
-                        if bar_h:
-                            writer.fill_rect_rgb(left,zero-bar_h if value>0 else zero,bar_w,bar_h,(0.27,0.45,0.77))
-                        label=str(labels[index%len(labels)]) if labels else ''
-                        for txt,top in [(label,y+h-13),(str(value),zero-value*scale-(13 if value>=0 else -1))]:
-                            width=raster.text_width_pt(txt,10,{})
-                            if width<step-5:
-                                writer.text(left+(bar_w-width)/2,top,[{'text':txt,'size_pt':10}])
+                values = [v for series in data.get("series", []) for v in series.get("values", [])
+                          if isinstance(v, (int, float))]
+                if values:
+                    peak = max(values) or 1.0
+                    bar_w = w / max(1, len(values)) * 0.7
+                    for index, value in enumerate(values):
+                        bar_h = max(1.0, h * 0.72 * (value / peak))
+                        writer.fill_rect_rgb(x + index * (w / max(1, len(values))) + bar_w * 0.2,
+                                             y + h - bar_h - 12.0, bar_w, bar_h, (0.27, 0.45, 0.77))
                 writer.rect(x, y, w, h, 0.4)
                 continue
             if shape["kind"] == "table" and shape.get("table"):

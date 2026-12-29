@@ -144,5 +144,3 @@ python3 tests/gap_matrix.py --out ../evidence --json
    图表数据与页面数值的一致性由 D09 机检。
 4. 随包 PDF 的 CJK 字形依赖查看器替换；已实现**字体替换检测**，但不宣称字形一定可见。
 5. 探针是启发式：非常规措辞会让某条复算**弃权**（可见于 `numeric-audit.totals.unverifiable = 2`）。
-
-新增 `numbers_test.py`、`chart_test.py`，在包根直接用 Python 3 运行。自编输入覆盖小数、指数、符号、百分比阈值、计数与率混列、缺测类别和千分位。布局和源文歧义仍需人工复核；这些检查不代表 Office 引擎渲染或盲测分数。

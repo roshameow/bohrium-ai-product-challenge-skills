@@ -108,25 +108,14 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
         headings = [u for u in units if u.get("kind") == "section_heading"]
         title = (headings[0]["text"] if headings else
                  str(pathlib.Path(paper.get("path") or "study").stem))
-    title = dc.clip_text(title, int(limits.get("title_max_chars", 64)))
+    title = title[:int(limits.get("title_max_chars", 64))]
 
     def add_page(slide_type: str, claim: str, bullets: list[dict], sources: list[dict],
                  notes: dict, figures: list[dict] | None = None, **extra) -> None:
         role = taxonomy.get(slide_type, {}).get("role", "content")
-        warnings=[]
-        for bullet in bullets:
-            text=bullet.get('text','')
-            conflicts=dc.threshold_conflicts(text)
-            if conflicts:
-                warnings.extend(conflicts)
-                bullet['text']=dc.clip_text('原文待核：'+text,int(limits.get('bullet_max_chars',120)))
-        if warnings:
-            notes=dict(notes)
-            notes['caveat']='百分数与达标表述不符，请核对原始比较符号及阈值：'+'；'.join(warnings)+'。'+str(notes.get('caveat') or '')
-            extra['threshold_review']=warnings
         pages.append({"index": len(pages) + 1, "slide_type": slide_type, "role": role,
                       "title": extra.pop("page_title", title if slide_type in
-                                         ("title", "agenda") else dc.clip_text(claim,40)),
+                                         ("title", "agenda") else claim[:40]),
                       "claim": claim, "claim_kind": extra.pop("claim_kind", "reported_fact"),
                       "bullets": bullets, "figure_refs": figures or [], "sources": sources,
                       "speaker_notes": notes, "time_seconds": per_page,
@@ -183,8 +172,8 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
         claim = slice_from(primary)
         bullets = []
         for unit in chosen:
-            text = slice_from(unit)  # show the same passage that the source map cites
-            bullets.append({"text": dc.clip_text(text, int(limits.get("bullet_max_chars", 120))),
+            text = slice_from(unit, len(unit["text"]) // 2)
+            bullets.append({"text": text[:int(limits.get("bullet_max_chars", 120))],
                             "level": 0, "source_refs": [unit["unit_id"]]})
         bullets = bullets[:int(limits.get("bullets_per_page_max", 7))]
         sources = [{"id": "S%d.%d" % (len(pages) + 1, position + 1),
@@ -192,11 +181,11 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
                     "kind": "reported_fact", "unit_id": unit["unit_id"],
                     "tier": unit.get("tier", 2)} for position, unit in enumerate(chosen)]
         add_page(section_type, claim, bullets, sources,
-                 {"explain": "本页只讲一条主张：%s" % dc.clip_text(claim,60),
+                 {"explain": "本页只讲一条主张：%s" % claim[:60],
                   "transition": extra_notes or "进入下一页。", "caveat": "",
                   "emphasis": ""},
                  figures or [],
-                 page_title=dc.clip_text(heading or claim, int(limits.get("title_max_chars", 64))))
+                 page_title=(heading or claim)[:int(limits.get("title_max_chars", 64))])
 
     emit_content("background", pick("background", section_units.get("background", []), 3))
     emit_content("methods", pick("methods", section_units.get("methods", []), 3))
@@ -207,7 +196,7 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
         caption_unit = figure_pool[0]
         figure_refs.append({"object_id": _figure_id(caption_unit["text"]),
                             "kind": guess_figure_kind(caption_unit["text"]),
-                            "caption": dc.clip_text(caption_unit["text"],200),
+                            "caption": caption_unit["text"][:200],
                             "locator": caption_unit["locator"],
                             "migration_state": "pending"})
         emit_content("results_figure", figure_pool[:3], figure_refs,
@@ -223,11 +212,10 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
     if table_pool and slide_count >= len(pages) + len(remaining_required) + 1:
         caption_unit = next((u for u in table_pool if u.get("kind") == "table_caption"),
                             table_pool[0]) if table_pool else None
-        rows_units = [u for u in table_pool if u.get("kind") == "table_row" and u.get("scope")==caption_unit.get("scope")][:int(limits.get("bullets_per_page_max", 7))] if table_pool else []
+        rows_units = [u for u in table_pool if u.get("kind") == "table_row"][:2] if table_pool else []
         if caption_unit and rows_units:
             claim = slice_from(caption_unit)
-            bullets = [{"text": dc.clip_text(slice_from(u),
-                                               int(limits.get("bullet_max_chars", 120))),
+            bullets = [{"text": slice_from(u)[:int(limits.get("bullet_max_chars", 120))],
                         "level": 0, "source_refs": [u["unit_id"]]} for u in rows_units]
             sources = [{"id": "S%d.1" % (len(pages) + 1), "locator": caption_unit["locator"],
                         "quote": slice_from(caption_unit), "kind": "reported_fact",
@@ -240,10 +228,9 @@ def build_draft(material: dict, workorder: dict, policy: dict) -> dict:
                      {"explain": "把同一批读数画成可编辑图表，方便听众看出差异。",
                       "transition": "下一页核对限制与不确定性。", "caveat": "", "emphasis": ""},
                      [{"object_id": _figure_id(caption_unit["text"]), "kind": "measured_data",
-                       "caption": dc.clip_text(caption_unit["text"],200), "locator": caption_unit["locator"],
+                       "caption": caption_unit["text"][:200], "locator": caption_unit["locator"],
                        "migration_state": "pending"}],
-                     page_title=dc.clip_text("数据图：" + caption_unit["text"],
-                                             int(limits.get("title_max_chars", 64))))
+                     page_title=("数据图：" + caption_unit["text"])[:int(limits.get("title_max_chars", 64))])
 
     if len(pages) < len(required_types) or required_types:
         for required_type in required_types:

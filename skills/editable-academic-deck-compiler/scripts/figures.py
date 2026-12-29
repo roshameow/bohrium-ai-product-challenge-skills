@@ -27,7 +27,7 @@ import deck_common as dc                              # noqa: E402
 import pptx_io                                        # noqa: E402
 import raster                                         # noqa: E402
 
-NUM = re.compile(r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?")
+NUM = re.compile(r"[-+]?\d[\d,]*(?:\.\d+)?")
 
 
 def _is_number(token: str) -> bool:
@@ -52,15 +52,16 @@ def table_groups(units: list[dict]) -> list[dict]:
 
 def chart_from_table(group: dict) -> dict | None:
     """A real editable chart rebuild from the material's own numbers."""
-    # Do not drop an entire category just because its readings are missing.
-    rows=list(group['rows'])
-    if not rows:return None
-    if not any(_is_number(c) for c in rows[0]):
-        header=rows.pop(0)
-    else:
-        header=['col%d'%(i+1) for i in range(len(rows[0]))]
-    rows=[row for row in rows if any(str(c).strip(' :|-') for c in row)]
-    if len(rows)<2:return None
+    rows = [row for row in group["rows"] if any(_is_number(c) for c in row)]
+    if len(rows) < 2:
+        return None
+    header = None
+    for row in group["rows"]:
+        numeric = sum(1 for cell in row if _is_number(cell))
+        if numeric == 0 and (header is None or len(row) > len(header)):
+            header = row
+    if header is None:
+        header = ["col%d" % (i + 1) for i in range(len(rows[0]))]
     width = max(len(row) for row in rows)
     columns = list(range(width))
     label_column = None
@@ -88,16 +89,11 @@ def chart_from_table(group: dict) -> dict | None:
         for row in rows:
             token = row[column] if column < len(row) else ""
             if _is_number(token):
-                values.append(float(str(token).replace(",", "").replace("−", "-")))
+                values.append(float(token.replace(",", "")))
                 source_values.append(token)
-        if len(values)==len(rows):
+        if values:
             series.append({"name": str(label), "column": column, "values": values,
                            "source_values": source_values})
-    # Keep numerator/denominator in the source table, not as bars on a rate axis.
-    names={str(h).strip().lower() for h in header}
-    rates=[q for q in series if re.search(r'(?i)\brate\b|percent|通过率|比例|率[（(]?%',q['name'])]
-    if names & {'total','n','总数','总计'} and names & {'count','passed','success','通过数','数量'} and len(rates)==1:
-        series=rates
     if not series:
         return None
     return {"categories": categories, "series": series, "units": group["units"],
