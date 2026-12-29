@@ -37,9 +37,6 @@ PASS  (0.2 s / 1000 ms budget, 5 checks)
 | `resources/hedge-policy.json` | **唯一常量源**：状态、声明映射、词表、必须保留角色、阈值、规则编号、白名单/黑名单。两个脚本只从这里读 | 本作品 v1.0.0，schema `discussion-drafting-hedge-policy/v1` |
 | `resources/drafting-protocol.md` | 判定协议：licence 矩阵、三问判定、核心反例、六步流程、**公开阈值表**、账本/报告字段、三案走查、常见误判、词表附录 | 本作品 v1.0.0 |
 | `scripts/materials_ledger.py` | 建来源状态账本（建议层，退出码恒 0） | 本作品 v1.0.0，Python 3 标准库 |
-| `scripts/polarity.py` | 在各分句匹配结果陈述，定位否定口径丢失 | Python 标准库 |
-| `scripts/numeric_direction.py` | 对照材料中的单位、正负号和 p 值比较符 | Python 标准库 |
-| `selftest.py` | 运行 `python3 -B selftest.py` 检查局部否定和符号 | 合成示例 |
 | `scripts/draft_check.py` | 成稿回读（建议层，退出码恒 0） | 本作品 v1.0.0，Python 3 标准库 |
 | `scripts/precheck.py` | 安装自检 < 1 s（缺文件/阈值不一致/探针回归时给出诊断） | 本作品 v1.0.0，Python 3 标准库 |
 | `examples/example-case/EX01`、`EX03` | 作者自编合成案例：材料 + 账本 golden + illustrative 交付（明示为例） | 作者自编，2026-12-19 |
