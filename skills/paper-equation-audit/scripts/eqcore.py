@@ -792,7 +792,7 @@ def _mathml_to_ast(el, policy, flags):
         op = attr.get("open", "(")
         cl = attr.get("close", ")")
         sep = attr.get("separators", ",")
-        sepch = sep[0] if sep else ","
+        sepch = sep[0] if sep else ""
         content = _mathml_children_nodes(el, policy, flags)
         joined = []
         for i, n in enumerate(content):
@@ -1946,13 +1946,30 @@ def evaluate_ast(ast, env, policy=None):
     """
     if policy is None:
         policy = load_policy()
-    return _eval(ast, env, policy)
+    try:
+        value = _eval(ast, env, policy)
+        if isinstance(value, complex) or not math.isfinite(value):
+            raise ValueError('not_finite_real')
+        return value
+    except (ZeroDivisionError, OverflowError) as exc:
+        raise ValueError('undefined_or_overflow') from exc
 
 
 def _to_float(v):
     if isinstance(v, Fraction):
         return float(v)
     return float(v)
+
+
+def _eval_power(base, exp):
+    """Real-domain power: reject complex results instead of returning complex numbers."""
+    if base < 0 and abs(exp - round(exp)) > 1e-12:
+        raise ValueError("negative_base_fractional_exponent")
+    if base == 0 and exp < 0:
+        raise ValueError("zero_negative_exponent")
+    if base < 0 and abs(exp - round(exp)) <= 1e-12:
+        exp = int(round(exp))
+    return base ** exp
 
 
 def _eval(ast, env, policy):
@@ -1982,25 +1999,17 @@ def _eval(ast, env, policy):
     if t == "superscript":
         base = _eval(ast.get("base"), env, policy)
         exp = _eval(ast.get("sup"), env, policy)
-        if base < 0 and abs(exp - round(exp)) > 1e-12:
-            raise ValueError("negative_base_fractional_exponent")
-        if base == 0 and exp < 0:
-            raise ValueError("zero_negative_exponent")
-        return base ** exp
-    if t == "subscript":
-        # subscripted symbol: name(x_i) if env has it; else evaluate base
+        return _eval_power(base, exp)
+    if t in ('subscript', 'subsup'):
+        # x, x_i and x_(i+1) are not interchangeable. There is no array
+        # resolver: never substitute a scalar for an unsupported expression.
         name = _subscript_name(ast)
-        if name and name in env:
-            return float(env[name])
-        return _eval(ast.get("base"), env, policy)
-    if t == "subsup":
-        name = _subscript_name(ast)
-        if name and name in env:
-            base = float(env[name])
-        else:
-            base = _eval(ast.get("base"), env, policy)
-        exp = _eval(ast.get("sup"), env, policy)
-        return base ** exp
+        if not name or name not in env:
+            raise ValueError('unresolved_subscript:' + (name or 'compound'))
+        base = float(env[name])
+        if t == 'subscript':
+            return base
+        return _eval_power(base, _eval(ast.get('sup'), env, policy))
     if t == "sqrt":
         rad = _eval(ast.get("radicand"), env, policy)
         idx = ast.get("index")
@@ -2009,10 +2018,12 @@ def _eval(ast, env, policy):
                 raise ValueError("sqrt_negative")
             return math.sqrt(rad)
         n = _eval(idx, env, policy)
-        if rad < 0 and abs(n - round(n)) > 1e-12:
-            raise ValueError("sqrt_negative")
         if abs(n) < 1e-12:
             raise ValueError("zero_root_index")
+        if rad < 0:
+            # negative radicand: only odd integer roots are real
+            if abs(n - round(n)) > 1e-12 or int(round(n)) % 2 == 0:
+                raise ValueError("sqrt_negative")
         return math.copysign(abs(rad) ** (1.0 / n), rad) if rad < 0 else rad ** (1.0 / n)
     if t == "fenced":
         children = ast.get("children", [])
@@ -2091,7 +2102,7 @@ def _eval_function(ast, env, policy):
         raise ValueError("unknown_function:" + str(name))
     scr = ast.get("script")
     if isinstance(scr, dict) and scr.get("sup") is not None:
-        result = result ** _eval(scr.get("sup"), env, policy)
+        result = _eval_power(result, _eval(scr.get("sup"), env, policy))
     return result
 
 

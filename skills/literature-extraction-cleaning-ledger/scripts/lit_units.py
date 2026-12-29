@@ -54,7 +54,8 @@ ENGLISH_STOP_WORDS = {"as", "of", "in", "to", "by", "for", "and", "or", "the",
                       "basis", "value", "unit", "units", "与", "为", "按", "以", "和"}
 
 
-_UNIT_CHARSET = re.compile(r"^[A-Za-z0-9%\u00b5\u03bc\u00c5\u00b0/*^.!\-\u00b7 ]+$")
+_SUP = "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207a\u207b"
+_UNIT_CHARSET = re.compile(r"^[A-Za-z0-9%\u00b5\u03bc\u00c5\u00b0/*^.!\-\u00b7 " + _SUP + r"]+$")
 
 
 def unit_tail_charset_ok(tail):
@@ -400,6 +401,28 @@ def split_value_unit(token, policy):
 # conversion
 # ---------------------------------------------------------------------------
 
+def _canonical_dimension(pu):
+    """Dimension key with area/volume expressed in powers of length.
+
+    ``L`` is published as family ``volume`` (factor in m^3) while ``m3`` parses
+    to ``length^3``; the two are the same physical dimension, so a plain
+    signature comparison must not refuse ``mg/L -> mg/m3`` or ``M -> mol/m3``.
+    """
+    vec = {}
+    for fam, exp in pu.vector.items():
+        if fam == "volume":
+            fam, exp = "length", exp * 3
+        elif fam == "area":
+            fam, exp = "length", exp * 2
+        vec[fam] = vec.get(fam, 0) + exp
+    return {f: e for f, e in vec.items() if e}
+
+
+def _same_dimension(fp, tp):
+    return (fp.signature() == tp.signature()
+            or _canonical_dimension(fp) == _canonical_dimension(tp))
+
+
 def _explicit(policy, from_key, to_key):
     norm = normalize_unit_text
     for rule in list(policy.get("_case_unit_rules") or []) + \
@@ -443,7 +466,7 @@ def convert(value, from_unit, to_unit, policy, is_delta=False):
     if not tp.ok:
         out["note"] = "to_unit_unparsed:" + ",".join(tp.unknown)
         return out
-    same = fp.signature() == tp.signature()
+    same = _same_dimension(fp, tp)
     out["signature_match"] = same
     # a case-declared or published explicit rule wins over the generic path:
     # the case may know a conventional printed factor (e.g. blood glucose 18)

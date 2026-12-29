@@ -303,6 +303,9 @@ def extract_unit(token, policy, declared_unit=None):
             lit_units.parse_unit(m.group(2), policy).display() and \
             not lit_units.has_stop_word(m.group(2), policy):
         return m.group(1).strip(), m.group(2).strip(), "cell_bracketed"
+    pm = _pm_with_units_on_both_sides(s, policy)
+    if pm:
+        return pm[0], pm[1], "cell_pm_suffix"
     # leftmost split whose head parses as a value and whose tail looks like a
     # unit (a unit the parser cannot resolve is kept as an *unknown* unit so
     # R14 can flag it instead of the whole cell being unparseable)
@@ -325,10 +328,52 @@ def extract_unit(token, policy, declared_unit=None):
     return s, None, None
 
 
+def _strip_numeric_unit_suffix(text, policy):
+    """Return ``(head, unit)`` when ``text`` ends in a unit after a number."""
+    s = str(text).strip()
+    parts = re.split(r"\s+", s)
+    for k in range(1, len(parts)):
+        head = " ".join(parts[:k])
+        tail = " ".join(parts[k:])
+        if not _value_parses(head) or not _unit_tail_ok(tail):
+            continue
+        if lit_units.has_stop_word(tail, policy) or \
+                not lit_units.unit_tail_charset_ok(tail):
+            continue
+        if re.search(r"[A-Za-z%\u00b5\u03bc\u00c5\u00b0]", tail) and \
+                lit_units.parse_unit(tail, policy).display():
+            return head, tail
+    tail = _compact_unit_tail(s, policy)
+    if tail:
+        return tail[0], tail[1]
+    return s, None
+
+
+def _pm_with_units_on_both_sides(s, policy):
+    """`20 °C ± 1 °C` / `10 mg/L +/- 2 mg/L` -> (`20 ± 1`, `°C`)."""
+    m = _PM_SPLIT.search(s)
+    if not m:
+        return None
+    left, right = s[:m.start()].strip(), s[m.end():].strip()
+    lh, lu = _strip_numeric_unit_suffix(left, policy)
+    rh, ru = _strip_numeric_unit_suffix(right, policy)
+    if not lu or not ru:
+        return None
+    pu_l = lit_units.parse_unit(lu, policy)
+    pu_r = lit_units.parse_unit(ru, policy)
+    if not pu_l.ok or not pu_r.ok or pu_l.key != pu_r.key:
+        return None
+    if not _value_parses(lh) or not _value_parses(rh):
+        return None
+    return "%s %s %s" % (lh, m.group(0), rh), lu
+
+
 def _compact_unit_tail(s, policy):
-    """`12.5mgL` / `10.2ugmL` — value immediately followed by a unit run."""
-    m = re.match(r"^(.+?)([A-Za-z\u00b5\u03bc%\u00c5][A-Za-z0-9\u00b5\u03bc/^\-.%]*)"
-                 r"$", s)
+    """`12.5mgL` / `10.2ugmL` / `25°C` / `10µg/m³` — value followed by a unit."""
+    unit_start = "[A-Za-z\u00b5\u03bc%\u00c5\u00b0" + lit_units._SUP + "]"
+    unit_body = r"[A-Za-z0-9\u00b5\u03bc/^.\-.%\u00b7\u00b0" + lit_units._SUP + "]*"
+    m = re.match(r"^(.+?)(%s%s)" % (unit_start, unit_body)
+                 + r"$", s)
     if not m:
         return None
     head, tail = m.group(1).strip(), m.group(2).strip()

@@ -259,15 +259,44 @@ def split_long_format(tables, case_dict, policy, metric_units, disclosures):
     return expanded, augmented, used
 
 
-def pivot_wide(all_rows, long_format):
-    """Merge per-metric rows that share a context key into one analysis row."""
+def _context_key(fields, required):
+    # Labels may use aliases, but values identify experiments. In particular
+    # punctuation and minus signs are not slug separators in scientific data.
+    if not fields or any(key not in fields for key in required):
+        return ''
+    def encode(value):
+        return value.replace('%', '%25').replace('|', '%7C').replace('=', '%3D')
+    if any(value.strip().casefold() in ('', 'na', 'n/a', 'null', 'unknown', '未报告', '-', '—')
+           for value in fields.values()):
+        return ''
+    return '|'.join(encode(key)+'='+encode(value) for key, value in sorted(fields.items()))
+
+
+def pivot_wide(all_rows, long_format, metrics=None):
+    """Combine complementary metrics, never select a winner of a conflict."""
     if not long_format or not all_rows:
         return None
     groups = {}
-    for r in all_rows:
-        groups.setdefault(r.get("_context_key") or "", []).append(r)
+    for index, row in enumerate(all_rows):
+        context = row.get('_context_key')
+        key = (0, context) if context else (1, index)
+        groups.setdefault(key, []).append(row)
+    partitions = []
+    for key, rows in sorted(groups.items()):
+        seen = {}
+        ambiguous = False
+        for row in rows:
+            for name in (metrics or set()).intersection(row):
+                fingerprint = _blob([row[name], row['_units'].get(name), row['_kinds'].get(name)])
+                if name in seen and (seen[name] != fingerprint or row[name] is None or row['_flags'].get(name)):
+                    ambiguous = True
+                seen[name] = fingerprint
+        if ambiguous:
+            partitions.extend([row] for row in rows)
+        else:
+            partitions.append(rows)
     wide = []
-    for key, members in sorted(groups.items(), key=lambda kv: kv[0]):
+    for members in partitions:
         members = sorted(members, key=lambda r: (r["_table"], r["_source_row"]))
         keeper = members[0]
         row = {k: v for k, v in keeper.items() if not k.startswith("_")}
@@ -470,8 +499,7 @@ def run(input_dir, decisions=None, policy_path=None):
                 if col in columns:
                     ci = columns.index(col)
                     ctx[col] = str(row[ci]).strip() if ci < len(row) else ""
-            ctx_display = "|".join("%s=%s" % (c, lit_norm.slug(v))
-                                   for c, v in sorted(ctx.items()))
+            ctx_display = _context_key(ctx, pol.get('_declared_context_fields') or [])
             sub_raw = None
             for col in sub_cols:
                 if col in columns:
@@ -487,6 +515,7 @@ def run(input_dir, decisions=None, policy_path=None):
                                       "note": "case carries no analyte column"}}
             substance = sub_info["canonical"] or ""
             values, raws, units, kinds, flags, prov, cens = {}, {}, {}, {}, {}, {}, {}
+            norm_units = {}
             changed = False
             raw_map = {}
             for col in columns:
@@ -576,6 +605,12 @@ def run(input_dir, decisions=None, policy_path=None):
                 values[canon] = value
                 raws[canon] = raw_cell
                 units[canon] = cell.get("unit") or target_unit
+                nu = units[canon]
+                if target_unit and any(op.get('rule_id') == 'R13' for op in conf):
+                    # Values have already been converted. Report their target,
+                    # not the raw unit preserved in the source and operation log.
+                    units[canon] = nu = target_unit
+                norm_units[canon] = nu
                 kinds[canon] = kind
                 flags[canon] = fl
                 prov[canon] = conf
@@ -693,7 +728,8 @@ def run(input_dir, decisions=None, policy_path=None):
             all_rows.append(row_obj)
             content = {k: v for k, v in values.items()
                        if k not in noncontent_canonical}
-            content_units = {k: v for k, v in units.items()
+            content_units = {k: norm_units.get(k, v)
+                             for k, v in units.items()
                              if k not in noncontent_canonical}
             keyed_rows.append({"rid": rid, "row": row_obj, "table": t["name"],
                                "context_key": ctx_display, "substance": substance,
@@ -702,7 +738,7 @@ def run(input_dir, decisions=None, policy_path=None):
                                "units": units, "content": content,
                                "content_units": content_units})
 
-    wide_rows = pivot_wide(all_rows, long_format)
+    wide_rows = pivot_wide(all_rows, long_format, metric_canonical)
 
     # ----------------------------------------------- duplicates and conflicts
     duplicates, dup_issues, dup_manual = _detect_duplicates(
@@ -1187,13 +1223,21 @@ def _unchanged_proof(table, row_id, source_row, raw_map):
 # duplicates + conflicts (R17-R20)
 # ---------------------------------------------------------------------------
 
-def _row_signature(kr):
-    """Content signature: identity and locator columns are excluded so a
-    re-extracted copy with a new id is still recognised as a duplicate."""
+def _row_signature(kr, metric_fields=None):
+    """Decision-key signature: substance + context + canonical metric values
+    and their target-normalised units.  Identity/locator/annotation columns
+    (replicates, remark, raw analyte spelling) are excluded so a re-extracted
+    copy with a new id or different metadata is still recognised, and two rows
+    of the same measurement reported in different scales share the key."""
     content = kr.get("content") or kr["values"]
     units = kr.get("content_units") or kr["units"]
+    keys = sorted(content)
+    if metric_fields:
+        filtered = [k for k in keys if k in metric_fields]
+        if filtered:
+            keys = filtered
     vals = []
-    for canon in sorted(content):
+    for canon in keys:
         vals.append([canon, _blob(content[canon]), _blob(units.get(canon))])
     return _blob([kr["context_key"], kr["substance"], vals])
 
@@ -1237,7 +1281,9 @@ def _detect_duplicates(keyed_rows, pol, thresholds, keep_rule,
     issues, manual = [], []
     by_sig = {}
     for kr in keyed_rows:
-        by_sig.setdefault(_row_signature(kr), []).append(kr)
+        if not kr["context_key"]:
+            continue  # R17: no context -> no cross-row duplicate verdict
+        by_sig.setdefault(_row_signature(kr, metric_canonical), []).append(kr)
     for sig, group in sorted(by_sig.items(), key=lambda kv: (-len(kv[1]), kv[0])):
         if len(group) < 2:
             continue
@@ -1245,6 +1291,10 @@ def _detect_duplicates(keyed_rows, pol, thresholds, keep_rule,
         for other in group[1:]:
             keys = sorted(set(keeper.get("content") or keeper["values"]) |
                           set(other.get("content") or other["values"]))
+            if metric_canonical:
+                filtered = [k for k in keys if k in metric_canonical]
+                if filtered:
+                    keys = filtered
             for canon in keys:
                 a = (keeper.get("content") or keeper["values"]).get(canon)
                 b = (other.get("content") or other["values"]).get(canon)
@@ -1293,7 +1343,7 @@ def _detect_duplicates(keyed_rows, pol, thresholds, keep_rule,
             continue
         by_declared.setdefault(kr["row"]["_row_id"], []).append(kr)
     for rid_value, group in sorted(by_declared.items()):
-        sigs = {_row_signature(g) for g in group}
+        sigs = {_row_signature(g, metric_canonical) for g in group}
         if len(group) > 1 and len(sigs) > 1:
             issues.append(_issue(
                 pol, "duplicate_conflict", "critical",

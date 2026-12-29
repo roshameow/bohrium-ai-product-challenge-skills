@@ -13,12 +13,17 @@
  factor_to_base_kg_mol_s, signature, unknown_symbols, prefixes_folded, affine}
 ```
 
-`signature` 是**物理族指数向量**（如 `mass^1.volume^-1`）。两个单位可换算当且仅当
-`signature` 相同且都不需要非线性偏移，或命中显式规则（`explicit_unit_conversions`
+`signature` 是**物理族指数向量**（如 `mass^1.volume^-1`）。维度比较时把面积/体积
+折算为长度的幂（`area = length^2`、`volume = length^3`），因此 `mg/L` 与 `mg/m³`、
+`M` 与 `mol/m³`、`ha` 与 `m²` 可按因子直接换算，不需要另造系数。两个单位可换算当且仅当
+物理维度相同且都不需要非线性偏移，或命中显式规则（`explicit_unit_conversions`
 /案例 `unit_rules`）。
 
 文本归一（公开约定）：NFKC；`µ`(U+00B5) 与 `μ`(U+03BC) 都读作 `u`；上标 `L⁻¹` → `L^-1`；
 `·`/`*`/`.` 作分隔；`per` → `/`；`x 10^n` / `e^n` → `10^n`；`°C`/`°F`/`℃` → `degC`/`degF`。
+单元格内的上标单位（`10 µg/m³`、`1.5 m³/d`）、无空格温度（`25°C`、`77°F`）以及两侧
+重复单位的 ± 不确定度（`20 °C ± 1 °C`、`10 mg/L ± 2 mg/L`）都在值/单位拆分阶段保留
+原单位，再进入同一结构化换算路径。
 
 ## 2. SI 前后缀（20 个，区分大小写）
 

@@ -15,11 +15,21 @@
     },
     {
      "find": {
-      "sample_id": "S-01"
+      "sample_id": "S-01",
+      "_row_id": "E-001"
      },
      "field": "nitrate_mgL",
      "value": 12.5,
-     "why": "同一样本 S-01 的两条记录冲突，保留首见值 12.5 并交人工裁决"
+     "why": "S-01 第一个报告值来自 E-001；两条记录各自保留，冲突人工复核。"
+    },
+    {
+     "find": {
+      "sample_id": "S-01",
+      "_row_id": "E-005"
+     },
+     "field": "nitrate_mgL",
+     "value": 120,
+     "why": "E-005 同条件异值 1.2E2，不能用 E-001 的值替换。"
     },
     {
      "find": {

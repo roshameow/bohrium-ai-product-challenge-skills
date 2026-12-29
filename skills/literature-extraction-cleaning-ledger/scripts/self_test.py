@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -455,7 +456,7 @@ def group_package(s, pol):
                 text = fh.read()
         except (UnicodeDecodeError, OSError):
             continue
-        if "/Use" + "rs/wenliu" in text:
+        if re.search(r"/(?:Users|home)/[A-Za-z0-9._-]+/", text):
             bad_home.append(os.path.relpath(f, PKG))
     s.check("package", "no_author_home_paths", not bad_home, {"files": bad_home})
     s.check("package", "no_prepared_official_answers",

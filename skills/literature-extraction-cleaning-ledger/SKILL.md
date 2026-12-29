@@ -33,6 +33,12 @@ task statement asks are answered structurally, not by prose:
 Anything the tool cannot confirm is an **output** (`unclear` / `not_reported` /
 `manual_review`), never a refusal and never a guess.
 
+## 交表前先核对三个容易悄悄改掉结论的地方
+
+1. **保留实验身份。** 表头可以匹配别名，条件值不能按表头规则去标点：`-5C` 和 `5C`、`Site-03` 和 `Site 03` 都不是同一个键。先对照原文补齐来源、样品、时间、温度、压力等真正的条件列。缺条件时单列待核，不把多个空值当同一个实验。切勿把重复测量当作重复抽取直接删掉。
+2. **用目标单位读回一条记录。** 例如 `1500 µg/L` 变为 `1.5 mg/L`，成表的值和 `_units` 必须一起变；原值和原单位回查转换日志。不能把 1.5 误标为 µg/L。对区间、± 和删失值分别核对上下界与不等号。未知维度不得强转。
+3. **从长表回查宽表。** 同条件同指标值冲突时保留各行，不让首行代替全组。用 `_merged_from` 回到 `cleaned_records_long`，逐条核对身份、单位和标志；需要人工判断的重复/冲突在报告中明确列出，不以输出行数减少作为成功依据。
+
 ## 用途与适用对象（trigger / does / does not）
 
 **触发（trigger）**：给定一批文献抽取记录（长表或宽表）、字段字典或单位/数字区域

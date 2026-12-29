@@ -74,7 +74,7 @@ def main(argv=None):
                 text = fh.read()
         except (UnicodeDecodeError, OSError):
             continue
-        if "/Use" + "rs/wenliu" in text or "/home/" + "user" in text:
+        if re.search(r"/(?:Users|home)/[A-Za-z0-9._-]+/", text):
             home.append(r)
     add("no_author_home_paths", not home, {"files": home})
     secrets = []
