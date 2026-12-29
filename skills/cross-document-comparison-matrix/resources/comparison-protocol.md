@@ -144,7 +144,7 @@ unverifiable   材料不可读或片段短于 quote_min_chars(=24) → 弃权
 | M03 | 同一文档同一指标两个印出的取值必须一致 | C2.5 | `pct_tolerance_pp`（比率族）/ `rate_rel_tolerance`（速率族） | 含 from-X-to-Y 的条件对比句被 G5 排除 |
 | M04 | 一阶动力学 `k = ln2 / t_half` | C2.5 | `rate_rel_tolerance` | 任一 k 匹配即判一致（k 随条件变化） |
 | M05 | 方向词与数值增减同号 | C3.1 | `direction_sign_tolerance` | 只看命中句窗口 |
-| M06 | 印出的汇总值必须落在成员取值区间内 | C4.6 | `pooled_range_tolerance` | 无汇总值时报告引擎均值 |
+| M06 | 印出的汇总值必须落在成员取值区间内 | C4.6 | `pooled_range_tolerance` | 无对应汇总值时为 unverifiable，不把参考均值当作材料印证 |
 | M07 | 合并要求数据集 id + 版本相同 | C1.6 | `numeric_rel_tolerance` | 已声明合并才判 `conflict` |
 | M08 | 合并要求污染物 identity 相同 | C1.4 | 同上 | 不同染料不得合并 |
 | M09 | 合并要求指标名称与单位族相同 | C3.2 | 同上 | 否则 `metric_mismatch` |

@@ -1726,6 +1726,17 @@
    ]
   }
  ],
+ "metric_scope_guard": {
+  "guarded_metric_ids": [
+   "quantum_yield",
+   "rate_constant",
+   "half_life",
+   "toc_removal",
+   "removal_efficiency"
+  ],
+  "context_probe": "(?i)(methylene blue|rhodamine|methyl orange|congo red|phenol|tetracycline|Cr\\(VI\\)|photocataly|photodegrad|adsorption|fenton|electrolysis|wastewater|effluent|deionised water|deionized water|ultrapure water|dye|total organic carbon|TOC|亚甲基蓝|罗丹明|甲基橙|刚果红|苯酚|四环素|六价铬|光催化|光降解|吸附|芬顿|电解|废水|尾水|去离子水|染料)",
+  "rule_zh": "污染去除类指标探针只在文档出现废水/污染物/催化或吸附上下文时启用；否则该格记 not_reported 并保留 absence_check，不把污染物指标定义套到天文、能源、工程等其他领域。"
+ },
  "threshold_rows": [
   {
    "key": "quote_min_chars",

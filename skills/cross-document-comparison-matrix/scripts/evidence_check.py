@@ -306,7 +306,7 @@ def scope_paragraphs(index: dict, paragraph_id: str) -> list[dict]:
         return list(index.get("paragraphs", []))
     wanted = paragraph_id.strip()
     scoped = [p for p in index.get("paragraphs", [])
-              if p["paragraph_id"] == wanted or wanted in p["paragraph_id"]]
+              if p["paragraph_id"] == wanted]
     return scoped
 
 

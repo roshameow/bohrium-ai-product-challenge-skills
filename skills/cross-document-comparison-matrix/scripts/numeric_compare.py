@@ -25,6 +25,7 @@ Usage:
 """
 from __future__ import annotations
 
+import math
 import argparse
 import json
 import pathlib
@@ -236,15 +237,22 @@ def _duplicate_metric_rows(policy: dict, cells: list[dict], indexes: dict) -> li
             continue
         occurrences = _occurrences(policy, index, identity, cell.get("unit") or "")
         occurrences = [o for o in occurrences if not change_cue.search(o["quote"])]
-        values = sorted({o["value"] for o in occurrences})
-        if len(values) < 2:
+        unit=cell.get('unit') or ''
+        converted=[convert(o['value'],o['unit'],unit,policy)[0] for o in occurrences]
+        if any(v is None or not math.isfinite(v) for v in converted):
+            rows.append(_row(policy,'M03','unverifiable',{'metric_identity':identity},
+                             {'unit':unit},limit,source_document_id=cell['source_document_id'],
+                             reason_zh='同名量的单位无法归一，不据裸数判定冲突。'))
+            continue
+        values=sorted(set(converted))
+        if len(converted)<2:
             rows.append(_row(policy, "M03", "unverifiable",
                              {"metric_identity": identity,
                               "values": [round(v, 6) for v in values]},
                              {"distinct_values": len(values)}, limit,
                              source_document_id=cell["source_document_id"],
                              metric_identity=identity,
-                             reason_zh="同一文档内该指标只解析出一个取值，无需一致性判断。"))
+                             reason_zh="同一文档内不足两处独立有效读数，不做一致性判断。"))
             continue
         spread = max(values) - min(values)
         relative = spread / max(abs(v) for v in values) if max(abs(v) for v in values) else 0.0
@@ -271,33 +279,45 @@ def _duplicate_metric_rows(policy: dict, cells: list[dict], indexes: dict) -> li
 
 
 def _occurrences(policy: dict, index: dict, metric_identity: str, unit_hint: str) -> list[dict]:
+    """Every printed value of one metric in the document, not just the first per
+    paragraph.  Two restatements inside the same paragraph (e.g. 78.4% and 81.0%)
+    must both be seen, otherwise M03 silently misses an in-text contradiction.  The
+    unit printed next to each value is preserved instead of inheriting one default."""
     spec = next((m for m in policy["identity_tables"]["metric"]
                  if m["metric_id"] == metric_identity), None)
     if not spec:
         return []
-    hits = ev.find_in_paragraphs(index, spec["value_probe"],
-                                 policy["thresholds"]["quote_max_chars"],
-                                 policy["thresholds"]["quote_min_chars"])
+    try:
+        pattern = re.compile(spec["value_probe"])
+    except re.error:
+        return []
+    max_chars = policy["thresholds"]["quote_max_chars"]
+    min_chars = policy["thresholds"]["quote_min_chars"]
     out = []
-    for hit in hits:
-        match = re.search(spec["value_probe"], hit["quote"].replace("\n", " "))
-        if not match:
-            match = re.search(spec["value_probe"], hit["groups"][0] if hit["groups"] else "")
-        value_text = None
-        for group in (hit.get("groups") or []):
-            if group and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", group.strip()):
-                value_text = group.strip()
-                break
-        if value_text is None:
-            continue
-        try:
-            value = float(value_text)
-        except ValueError:
-            continue
-        unit = unit_hint
-        out.append({"value": value, "printed": value_text, "unit": unit,
-                    "paragraph_id": hit["paragraph_id"], "locator": hit["locator"],
-                    "quote": hit["quote"]})
+    for paragraph in index.get("paragraphs", []):
+        flat = paragraph["text"].replace("\n", " ")
+        for match in pattern.finditer(flat):
+            groups = list(match.groups())
+            value_text = None
+            for group in groups:
+                if group and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", group.strip()):
+                    value_text = group.strip()
+                    break
+            if value_text is None:
+                continue
+            try:
+                value = float(value_text)
+            except ValueError:
+                continue
+            printed_unit = next((g.strip() for g in groups
+                                 if g and g.strip() and
+                                 not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", g.strip())), "")
+            unit = norm_unit(printed_unit, policy) if printed_unit else (unit_hint or "")
+            quote, _qstart = ev._sentence_quote(paragraph["text"], match.start(),
+                                                match.end(), max_chars, min_chars)
+            out.append({"value": value, "printed": value_text, "unit": unit,
+                        "paragraph_id": paragraph["paragraph_id"],
+                        "locator": paragraph["locator"], "quote": quote})
     return out
 
 
@@ -307,12 +327,25 @@ def _rate_half_life_rows(policy: dict, indexes: dict) -> list[dict]:
     limit = float(policy["thresholds"]["rate_rel_tolerance"])
     ln2 = float(policy["thresholds"]["ln2"])
     for source_id, index in indexes.items():
-        rates = _occurrences(policy, index, "rate_constant", "min-1")
-        halves = _occurrences(policy, index, "half_life", "min")
+        rates_raw = _occurrences(policy, index, "rate_constant", "min-1")
+        halves_raw = _occurrences(policy, index, "half_life", "min")
+        # Convert printed units to the canonical pair (min-1, min) before applying
+        # k = ln2/t_half; a half-life printed in hours must not be treated as minutes.
+        rates, halves = [], []
+        for item in rates_raw:
+            converted, _pair = convert(item["value"], item.get("unit") or "min-1",
+                                       "min-1", policy)
+            if converted is not None:
+                rates.append(dict(item, value=converted, canonical_unit="min-1"))
+        for item in halves_raw:
+            converted, _pair = convert(item["value"], item.get("unit") or "min",
+                                       "min", policy)
+            if converted is not None:
+                halves.append(dict(item, value=converted, canonical_unit="min"))
         if not rates or not halves:
             rows.append(_row(policy, "M04", "unverifiable",
-                             {"rate_values": [r["value"] for r in rates],
-                              "half_life_values": [h["value"] for h in halves]},
+                             {"rate_values": [r["value"] for r in rates_raw],
+                              "half_life_values": [h["value"] for h in halves_raw]},
                              {"recomputed": None}, limit,
                              source_document_id=source_id,
                              reason_zh="速率常数或半衰期未同时报告，按 A07 弃权。"))
@@ -392,18 +425,20 @@ def _pooled_range_rows(policy: dict, cells: list[dict], targets: list[dict],
     """M06: a declared aggregate must lie inside the [min,max] of its members."""
     rows: list[dict] = []
     limit = float(policy["thresholds"]["pooled_range_tolerance"])
-    aggregate = re.compile(r"(?i)\b(?:pooled mean|mean|average|combined)\b[^0-9%\n]{0,60}?"
-                           r"([0-9]+(?:\.[0-9]+)?)\s*%")
+    aggregate = re.compile(r'(?i)\b(?:pooled(?: mean| average)?|combined(?: mean| average)?|overall mean)\b'
+                           r'[^0-9%\n.;:!?]{0,60}?([0-9]+(?:\.[0-9]+)?)\s*%')
     by_id = {c.get("cell_id"): c for c in cells}
     for target in targets:
         members = [by_id.get(f"cell:metric_value@{d}") for d in target.get("member_document_ids", [])]
-        values = [m["value"] for m in members if m and m.get("value") is not None]
-        if len(values) < 2:
+        values=[convert(m['value'],m.get('unit') or '', '%',policy)[0] for m in members
+                if m and type(m.get('value')) in (int,float)]
+        if (len(values)<2 or len(values)!=len(members) or len(set(target.get('member_document_ids',[])))!=len(members)
+            or any(v is None or not math.isfinite(v) for v in values)):
             rows.append(_row(policy, "M06", "unverifiable",
                              {"members": [m["source_document_id"] for m in members if m],
                               "values": values}, {"recomputed": None}, limit,
                              target_id=target.get("target_id"),
-                             reason_zh="报告的成员取值少于 2 个，无法做区间包含检查，按 A07 弃权。"))
+                             reason_zh="百分比成员缺失、重复或单位无法归一，按 A07 弃权。"))
             continue
         low, high = min(values), max(values)
         declared = []
@@ -416,6 +451,15 @@ def _pooled_range_rows(policy: dict, cells: list[dict], targets: list[dict],
             for paragraph in index["paragraphs"]:
                 flat = paragraph["text"].replace("\n", " ")
                 for match in aggregate.finditer(flat):
+                    # Require the aggregate phrase to identify the target, not
+                    # merely some percentage elsewhere in the same paragraph.
+                    quantity=str(target.get('quantity','')).lower()
+                    terms=set(re.findall(r'[a-z]{4,}',quantity))-{'with','after','under','mean','pooled','average','from','percent'}
+                    phrase=set(re.findall(r'[a-z]{4,}',match.group(0).lower()))
+                    if 'efficiency' in terms and 'removal' in terms:
+                        terms.add('activity')
+                    if not terms.intersection(phrase):
+                        continue
                     declared.append({"source_document_id": member["source_document_id"],
                                      "paragraph_id": paragraph["paragraph_id"],
                                      "locator": paragraph["locator"],
@@ -423,12 +467,12 @@ def _pooled_range_rows(policy: dict, cells: list[dict], targets: list[dict],
                                      "quote": match.group(0)})
         computed_mean = round(sum(values) / len(values), 6)
         if not declared:
-            rows.append(_row(policy, "M06", "consistent",
+            rows.append(_row(policy, "M06", "unverifiable",
                              {"members": list(target.get("member_document_ids", [])),
                               "member_values": values, "range": [low, high]},
                              {"engine_mean": computed_mean, "declared_aggregate": None},
                              limit, target_id=target.get("target_id"),
-                             context_zh="材料没有印出汇总值；引擎算出的均值按构造必落在成员区间内。"))
+                             context_zh="未定位明确汇总值；计算得到的参考均值不是独立印证。"))
             continue
         for item in declared:
             inside = low - limit <= item["value"] <= high + limit
