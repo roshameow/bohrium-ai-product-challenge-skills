@@ -108,7 +108,7 @@ def load_raw(path, design):
     out["_value"] = numeric.astype(float)
 
     # Rows without a group, unit or valid value carry no usable measurement.
-    bad_group = out["_group"].str.lower().isin(MISSING_TOKENS)
+    bad_group = ~out["_group"].isin(design["groups"])  # explicit labels such as NA are not missing values
     bad_unit = out["_unit"].str.lower().isin(MISSING_TOKENS)
     out = out[~bad_group & ~bad_unit].copy()
     out = out[out["_value"].notna()].copy()
@@ -228,7 +228,7 @@ def _jitter_offsets(n):
     """Deterministic, symmetric horizontal offsets that avoid point pile-up."""
     if n <= 1:
         return np.zeros(max(n, 0), dtype=float)
-    spread = 0.13
+    spread = min(0.28, max(0.13, (n - 1) * 0.033))
     raw = np.linspace(-spread, spread, n)
     # Interleave ends so offsets do not encode data order.
     order = []
@@ -250,29 +250,11 @@ def _plain_number(v, _pos=None):
     if v is None or not np.isfinite(v) or v <= 0:
         return ""
     s = f"{v:.6g}"
-    if "e" in s or "E" in s:
+    # Keep small values compact on a narrow page; use plain scientific
+    # notation, never a detached multiplier or an exponent in mathtext.
+    if 1e-4 <= v < 1e5 and ("e" in s or "E" in s):
         s = np.format_float_positional(v, trim="-")
     return s
-
-
-def _wrap_group_names(groups, width_cm, rotation):
-    """Keep each group name intact in one SVG text element.
-
-    Horizontal labels are only chosen when the longest name already fits, so no
-    wrapping is needed there.  Vertical labels stay on one line as well unless
-    a name is so long that it could not fit in the 8 cm canvas height; only
-    then is it hard-wrapped as a last resort.
-    """
-    wrapped = []
-    for g in groups:
-        if rotation == 90 and len(g) > 28:
-            lines = textwrap.wrap(
-                g, width=28, break_long_words=True, break_on_hyphens=False
-            ) or [g]
-            wrapped.append("\n".join(lines))
-        else:
-            wrapped.append(g)
-    return wrapped
 
 
 def make_figure(summary, design, svg_path, png_path):
@@ -282,23 +264,9 @@ def make_figure(summary, design, svg_path, png_path):
     paired = design["paired"]
     log_scale = design["scale"] == "log"
 
-    # Decide whether x tick labels can stay horizontal, based on estimated width.
-    per_group_cm = (width_cm * 0.78) / max(k, 1)
-    longest_name = max(len(g) for g in groups)
-    rotation = 0 if longest_name * 0.135 <= per_group_cm * 0.95 else 90
-    wrapped = _wrap_group_names(groups, width_cm, rotation)
-
-    max_line_len = max(len(line) for w in wrapped for line in w.split("\n"))
-    base_h = max(4.6, 0.72 * width_cm + 0.9)
-    if rotation == 90:
-        # Reserve vertical room for rotated group names + n row, capped at 8 cm.
-        needed_h = 3.0 + max_line_len * 0.155 + 0.5
-        height_cm = max(base_h, needed_h)
-    else:
-        n_lines = max(w.count("\n") for w in wrapped) + 1  # + n row
-        needed_h = 3.3 + n_lines * 0.34
-        height_cm = max(base_h, needed_h)
-    height_cm = float(min(8.0, height_cm))
+    # Preserve a full-height canvas for vertical labels and the independent
+    # sample-size row. Width stays physical; never crop on export.
+    height_cm = 7.94
 
     plt.rcParams.update(
         {
@@ -328,10 +296,10 @@ def make_figure(summary, design, svg_path, png_path):
 
     fig, ax = plt.subplots(
         figsize=(width_cm / 2.54, height_cm / 2.54),
-        layout="constrained",
+        layout="constrained", dpi=180,
     )
     try:
-        fig.get_layout_engine().set(w_pad=2 / 72, h_pad=2 / 72, wspace=0, hspace=0)
+        fig.get_layout_engine().set(w_pad=4 / 72, h_pad=4 / 72, wspace=0, hspace=0)
     except Exception:
         pass
 
@@ -465,7 +433,7 @@ def make_figure(summary, design, svg_path, png_path):
                 lo2 = 0.0
             ax.set_ylim(lo2, hi2)
             ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
-            fmt = FuncFormatter(lambda v, pos: f"{v:.6g}")
+            fmt = FuncFormatter(lambda v, pos: f"{v:.12g}")
             ax.yaxis.set_major_formatter(fmt)
     else:
         ax.set_ylim(0, 1)
@@ -474,26 +442,69 @@ def make_figure(summary, design, svg_path, png_path):
 
     ax.set_xlim(-0.6, k - 1 + 0.6)
 
-    # X tick labels: group name on the first line, n below it.
-    tick_labels = []
-    for g, item, w in zip(groups, summary, wrapped):
-        tick_labels.append(f"{w}\nn = {item['n']}")
+    # Measure at the final axis width (after reserving space for y ticks).
+    # Place sample sizes in their own row, not in a rotated multiline label:
+    # otherwise the name and n move to opposite sides of the tick.
+    from matplotlib.font_manager import FontProperties
     ax.set_xticks(list(range(k)))
-    ax.set_xticklabels(
-        tick_labels,
-        fontsize=7,
-        rotation=rotation,
-        ha="center" if rotation == 0 else "right",
-        va="top" if rotation == 0 else "center",
-        rotation_mode="anchor",
-        linespacing=1.15,
-    )
+    ax.set_xticklabels([])
     ax.tick_params(axis="x", pad=2.0)
     ax.tick_params(axis="y", pad=1.8)
-
-    ax.set_ylabel(design["y_label"], fontsize=7, labelpad=3.0)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+    ax.set_ylabel(design["y_label"], fontsize=7, labelpad=3.0, parse_math=False)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    def length(text, size):
+        prop = FontProperties(family='Arial', size=size)
+        return renderer.get_text_width_height_descent(text, prop, False)[0] * 72 / fig.dpi
+
+    step = ax.bbox.width * 72 / fig.dpi / (k + .2)
+    size = 6.2 if step < 22 else 7
+    rotation = 0 if all(length(g, size)*1.08+3 < step for g in groups) else 90
+    if rotation and max(length(g, size) for g in groups) > 109:
+        size = 6.1
+    labels = []
+    for group in groups:
+        if rotation and length(group, size) > 116:
+            labels.append('\n'.join(textwrap.wrap(group, max(10, int(len(group)*108/length(group,size))))))
+        else:
+            labels.append(group)
+    ax.set_xticklabels(labels, fontsize=size, rotation=rotation, ha='center', va='top',
+                       rotation_mode='default', parse_math=False)
+    counts = []
+    rotate_counts = any(length(f"n = {item['n']}",size)+2 >= step for item in summary)
+    for j, item in enumerate(summary):
+        label = f"n = {item['n']}"
+        counts.append(ax.text(j, 1.025, label, transform=ax.get_xaxis_transform(),
+                              ha='center', va='bottom', fontsize=size, clip_on=False,
+                              rotation=90 if rotate_counts else 0))
+    fig.canvas.draw()
+    # The axis centre moves up for long rotated labels, unlike the canvas
+    # centre. Keep the entire literal y-axis title inside the canvas.
+    title = ax.yaxis.label
+    for fs in (7, 6.5, 6):
+        title.set_fontsize(fs)
+        if length(design['y_label'],fs) < height_cm * 72 / 2.54 - 16:
+            break
+    fig.canvas.draw()
+    half = length(design['y_label'],fs)*fig.dpi/144 + fig.dpi*6/72
+    cy = min(fig.bbox.height - half, max(half, ax.bbox.y0 + .5*ax.bbox.height))
+    title.set_y((cy-ax.bbox.y0)/ax.bbox.height)
+    fig.canvas.draw()
+    # Avoid merging near-equal points on narrow canvases. Never change the
+    # ordinate or the corresponding paired-line coordinates.
+    for item in summary:
+        n = item['n']
+        if n < 2:
+            continue
+        distance = ax.bbox.width * 72 / fig.dpi / (k + .2)
+        diameter = min(2.9, max(1.5, 0.86 * distance * .56 / (n - 1)))
+        for line in ax.lines:
+            if (line.get_gid() or '').startswith(f"pts-{item['index'] + 1}-"):
+                line.set_markersize(diameter)
+    # Freeze one measured layout so the SVG/PNG backends agree on tick centres.
+    fig.set_layout_engine('none')
 
     # Save without bbox_inches='tight' so the canvas keeps the exact width_cm.
     fig.savefig(svg_path, format="svg")
@@ -504,7 +515,7 @@ def make_figure(summary, design, svg_path, png_path):
         "width_cm": width_cm,
         "height_cm": height_cm,
         "rotation": rotation,
-        "tick_labels": tick_labels,
+        "tick_labels": labels,
     }
 
 

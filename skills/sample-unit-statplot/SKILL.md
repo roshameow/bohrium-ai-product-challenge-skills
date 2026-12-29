@@ -120,7 +120,7 @@ python -X utf8 selftest.py
    - one `pts-*` marker per biological individual in each group (total per group = `n`);
    - one `mean-*` horizontal centre marker and one `err-*` vertical error line per group;
    - `pair-*` lines only when `paired` is true, count = n × (number of adjacent group pairs);
-   - x tick labels follow `design.json` `groups` order and include `n = <integer>`;
+   - x tick labels follow `design.json` `groups` order with a separate `n = <integer>` row above each group;
    - SVG root width matches `width_cm` within 0.05 cm and height ≤ 8 cm;
    - PNG pixel width = round(`width_cm` / 2.54 × 600), DPI metadata ≈ 600.
 4. Audit `caption.txt`: for `scale=log` it must say `geometric mean`; otherwise
@@ -134,7 +134,7 @@ python -X utf8 selftest.py
 
 ## Plot and SVG conventions produced
 
-- Font Arial, all text 7 pt (within the 6–8 pt requirement), `svg.fonttype = 'none'`.
+- Font Arial, text 6–7 pt (within the 6–8 pt requirement), `svg.fonttype = 'none'`.
 - No bars hiding points: individual data points are drawn as small filled circles
   (deterministically jittered horizontally inside the group band when unpaired;
   offset consistently by subject when paired so pairing line endpoints lie exactly on
@@ -143,7 +143,7 @@ python -X utf8 selftest.py
 - `gid` prefixes: `pts-<group>-<point>`, `mean-<group>`, `err-<group>`,
   `pair-<left-group>-<subject-ordinal>` (paired only). Prefix plus suffix is unique per element.
 - Group labels stay horizontal when they fit the available width; otherwise they
-  are rotated 90° (tick label contains group name then `n = k` on the next line).
+  are rotated 90°. Sample counts sit above the matching tick, rotated only if crowded. Group labels are literal, including a declared group named NA; missing measurement codes still apply to values.
 - `figure.png` is saved at 600 dpi from the same canvas with no `bbox_inches`
   trimming, so the canvas width equals `width_cm` and height stays ≤ 8 cm.
 - The caption is English, UTF-8, one paragraph. It names the centre, names exactly
