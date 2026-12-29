@@ -25,7 +25,12 @@
       "allows_hedge_removal": false,
       "allows_deletion": false,
       "must_keep_all_content": true,
-      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留"
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留",
+      "source": "source.txt",
+      "node_ids": [
+        "P02"
+      ],
+      "scope": "paragraph"
     },
     {
       "block_id": "B2",
@@ -41,7 +46,12 @@
       "allows_hedge_removal": true,
       "allows_deletion": true,
       "must_keep_all_content": false,
-      "deliverable": "改后正文：删除无来源的示弱、套话与空泛退让，保留全部有来源的结果、限制与设计边界"
+      "deliverable": "改后正文：删除无来源的示弱、套话与空泛退让，保留全部有来源的结果、限制与设计边界",
+      "source": "source.txt",
+      "node_ids": [
+        "P02"
+      ],
+      "scope": "paragraph"
     }
   ],
   "action": "compose",
@@ -51,9 +61,7 @@
   "object": {
     "source": "source.txt",
     "source_evidence": [
-      "source.txt",
-      "evidence.json",
-      "P02"
+      "source.txt"
     ],
     "version": "original",
     "version_evidence": [
@@ -64,8 +72,10 @@
     "paper_id": "P02"
   },
   "scope": {
-    "unit": "whole",
-    "evidence": []
+    "unit": "paragraph",
+    "evidence": [
+      "P02"
+    ]
   },
   "authorization": {
     "edit_allowed": true,

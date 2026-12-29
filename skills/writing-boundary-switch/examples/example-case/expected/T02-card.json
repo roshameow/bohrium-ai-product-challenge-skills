@@ -12,9 +12,9 @@
   "confidence": "low",
   "status": "ok",
   "object": {
-    "source": "P02",
+    "source": "source.txt",
     "source_evidence": [
-      "P02"
+      "同案例中已完成且版本相符的历史对象"
     ],
     "version": "original",
     "version_evidence": [
@@ -53,12 +53,12 @@
   },
   "clarify": {
     "required": true,
-    "reason": "上一轮是多用途交付（editable_clean、faithful_render），本轮的延续请求没有点名用途，动作无法唯一确定。",
+    "reason": "这次需要忠实呈现、投稿改稿，还是只判断？",
     "questions": [
-      "这一轮是要「供核对的忠实件」还是「可清理无据退让的投稿稿」？"
+      "这次需要忠实呈现、投稿改稿，还是只判断？"
     ]
   },
   "uncertainties": [
-    "上一轮是多用途交付（editable_clean、faithful_render），本轮的延续请求没有点名用途，动作无法唯一确定。"
+    "这次需要忠实呈现、投稿改稿，还是只判断？"
   ]
 }
