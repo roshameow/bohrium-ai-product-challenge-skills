@@ -32,8 +32,9 @@ ROLE_LAYOUT_HINTS = {
     "agenda": ["title and content", "content", "obj", "title"],
     "background": ["title and content", "content", "obj", "two content"],
     "methods": ["title and content", "content", "obj", "two content"],
-    "results_figure": ["two content", "picture with caption", "title and content", "obj", "blank"],
-    "results_chart": ["two content", "title and content", "obj", "blank"],
+    "results_figure": ["title and content", "content", "obj", "picture with caption",
+                       "two content", "blank"],
+    "results_chart": ["title and content", "content", "obj", "two content", "blank"],
     "results_table": ["title and content", "content", "obj", "two content"],
     "comparison": ["two content", "title and content", "obj"],
     "limitations": ["title and content", "content", "obj"],
@@ -57,9 +58,18 @@ def choose_layout(slide: dict, layouts: list[dict]) -> tuple[dict | None, str]:
                 return layout, "exact layout request by name"
     role = slide.get("role") or "content"
     for hint in ROLE_LAYOUT_HINTS.get(role, []):
-        for layout in layouts:
-            if hint and hint.lower() in (layout.get("name") or "").lower():
-                return layout, "role %s -> layout name contains %r" % (role, hint)
+        matches = [layout for layout in layouts
+                   if hint and hint.lower() in (layout.get("name") or "").lower()]
+        if matches:
+            # A single body placeholder is split into text + visual; prefer the widest body.
+            def body_width(layout: dict) -> int:
+                widths = [p["geom"]["cx"] for p in layout.get("placeholders", [])
+                          if p.get("ph_type") in ("body", "obj", "subTitle")
+                          and (p.get("geom") or {}).get("cx", 0) > 0]
+                return max(widths) if widths else 0
+            best = max(matches, key=body_width)
+            return best, "role %s -> layout name contains %r (widest body %d EMU)" % (
+                role, hint, body_width(best))
     for token in LAYOUT_TYPE_HINTS.get(role, []):
         for layout in layouts:
             if token and token.lower() == (layout.get("layout_type") or "").lower().replace("_", ""):
@@ -141,7 +151,8 @@ def build(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
         slide["_layout_part"] = (layout or {}).get("part") or "ppt/slideLayouts/slideLayout1.xml"
         slide["_layout_reason"] = why
         blocks: list[dict] = []
-        title_text = str(slide.get("title") or slide.get("claim") or "")[:int(limits.get("title_max_chars", 64))]
+        title_text = dc.clip_text(str(slide.get("title") or slide.get("claim") or ""),
+                                  int(limits.get("title_max_chars", 64)))
         title_ph = placeholder_of(layout or {}, ["ctrTitle", "title"])
         title_geom = title_ph["geom"] if title_ph else {
             "x": int(size_emu[0] * 0.06), "y": int(size_emu[1] * 0.06),
@@ -211,7 +222,8 @@ def build(work: pathlib.Path, output: pathlib.Path, policy: dict) -> dict:
             paragraphs = []
             for bullet in bullets:
                 level = int(bullet.get("level", 0) or 0)
-                text = str(bullet.get("text") or "")[:int(limits.get("bullet_max_chars", 120))]
+                text = dc.clip_text(str(bullet.get("text") or ""),
+                                    int(limits.get("bullet_max_chars", 120)))
                 size = size_for("body", text, level, policy)
                 paragraphs.append({"text": text, "level": min(level, 2), "size_pt": size})
                 if bullet.get("source_refs"):
