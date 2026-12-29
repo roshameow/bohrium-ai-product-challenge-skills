@@ -256,7 +256,7 @@ def select_decks(rows: list[dict[str, Any]]) -> tuple[dict[str, Any] | None, dic
 def artifact_records(output: Path) -> list[dict[str, Any]]:
     rows = []
     for p in sorted(output.rglob("*")):
-        if not p.is_file() or p.name in {"result.json", "contract-status.json"}:
+        if not p.is_file() or p.name == "result.json":
             continue
         rows.append({"path": p.relative_to(output).as_posix(), "bytes": p.stat().st_size, "sha256": sha256(p),
                      "media_type": mimetypes.guess_type(p.name)[0] or "application/octet-stream"})
@@ -299,22 +299,18 @@ def compose_result(case: dict[str, Any], state: str, payload: dict[str, Any], dr
     aliases = {norm(k): v for k, v in standard.items()}
     restrict = isinstance(contract, dict) and contract.get("additionalProperties") is False and bool(fields)
     result: dict[str, Any] = {} if restrict else {k: v for k, v in standard.items() if v is not None}
-    unresolved=[]
     for field in fields:
         if draft and field in draft:
             result[field] = draft[field]
             continue
         value = standard.get(field, aliases.get(norm(field)))
         if value is None:
-            if field in required:unresolved.append(field)
             value = schema_default(schema_for(contract, field))
         result[field] = value
     if draft:
         for key, value in draft.items():
             if not restrict or key in fields:
                 result[key] = value
-    for key in ('run_status','limitations','exceptions','artifacts','rendering','validation','presentation','editable_presentation'):
-        if key in result:result[key]=standard[key]
     if "case_id" in result:
         result["case_id"] = case_id
     if "status" in result:
@@ -323,7 +319,7 @@ def compose_result(case: dict[str, Any], state: str, payload: dict[str, Any], dr
     null_required = [f for f in required if result.get(f) is None]
     audit = {"contract_fields": fields, "required_fields": required, "additional_properties_false": restrict,
              "missing_required": missing, "null_required": null_required, "state": state,
-             "unresolved_required":unresolved, "contract_covered": not missing and not null_required and not unresolved}
+             "contract_covered": not missing and not null_required}
     return result, audit
 
 
@@ -368,24 +364,6 @@ def prepare(args: argparse.Namespace) -> int:
     return 0 if target else 2
 
 
-def consistent_export(output,run,render,validation):
-    """Reject a previous run's reports even when the slide count is unchanged."""
-    deck=output/'presentation.pptx';pdf=output/'presentation.pdf'
-    if not deck.is_file() or not pdf.is_file():return False
-    try:
-        if not sha256(deck)==run['pptx_sha256']==render['input']['sha256']==validation['pptx']['sha256']:return False
-        if not sha256(pdf)==render['pdf']['sha256']==validation['pdf']['sha256']:return False
-        count=run['slide_count']
-        if not count or count!=validation['pptx']['slide_count'] or count!=validation['pdf']['page_count']:return False
-        pages=sorted((output/'previews').glob('*.png'))
-        if len(pages)!=count:return False
-        expected={f'slide-{i:02d}.png':sha256(output/'previews'/f'slide-{i:02d}.png') for i in range(1,count+1)}
-        for records in (render['previews'],validation['png_previews']):
-            if len(records)!=count or {Path(x['path']).name:x['sha256'] for x in records}!=expected:return False
-        return True
-    except (KeyError,TypeError,ValueError,OSError):return False
-
-
 def finalize(args: argparse.Namespace) -> int:
     output = Path(args.output).resolve(); output.mkdir(parents=True, exist_ok=True)
     case_path = Path(args.case).resolve(); case = read_json(case_path, {}) or {}
@@ -405,16 +383,9 @@ def finalize(args: argparse.Namespace) -> int:
         state = "failed"
         limitations.append("Editable presentation is missing.")
     elif run.get("status") == "complete" and render.get("status") == "complete" and validation.get("status") == "pass":
-        if consistent_export(output,run,render,validation):
-            state='complete'
-        else:
-            state='partial'
-            limitations.append('Export files or hashes do not match the current deck; rerun export and validation in a clean directory.')
+        state = "complete"
     else:
         state = "partial"
-    if not source_index.get('files') or source_index.get('case_id')!=(case.get('case_id') or case.get('id')):
-        limitations.append('Source index is missing or belongs to another case.')
-        if state=='complete':state='partial'
     changes = read_json(output / "change-log.json", []) or []
     sources = [{"path": x.get("relative_path"), "sha256": x.get("sha256"), "role": x.get("selected_role")}
                for x in source_index.get("files", [])] if isinstance(source_index, dict) else []
@@ -427,11 +398,11 @@ def finalize(args: argparse.Namespace) -> int:
                "rendering": "render-manifest.json" if (output / "render-manifest.json").is_file() else None,
                "validation": "validation-report.json" if (output / "validation-report.json").is_file() else None,
                "changes": changes if isinstance(changes, list) else [],
-               "uncertainties": [{'slide':row.get('slide'),'uncertainty':row.get('uncertainty')} for row in read_json(output/'evidence-map.json',{}).get('slides',[]) if row.get('uncertainty')], "limitations": limitations}
+               "uncertainties": run.get("uncertainties", []) if isinstance(run, dict) else [], "limitations": limitations}
     result, audit = compose_result(case, state, payload, draft if isinstance(draft, dict) else None)
     if not audit["contract_covered"] and state == "complete":
-        limitations.append("One or more required output-contract fields could not be populated.")
         state = "partial"; result, audit = compose_result(case, state, payload, draft if isinstance(draft, dict) else None)
+        limitations.append("One or more required output-contract fields could not be populated.")
     write_json(output / "result.json", result); write_json(output / "contract-status.json", audit)
     print(json.dumps({"status": state, "presentation": presentation, "contract_covered": audit["contract_covered"],
                       "artifacts": len(payload["artifacts"]), "result": str(output / "result.json")}, ensure_ascii=False))

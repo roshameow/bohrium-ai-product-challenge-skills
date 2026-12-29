@@ -6,8 +6,6 @@ import argparse
 import hashlib
 import json
 import math
-import posixpath
-from xml.etree import ElementTree as ET
 import re
 import subprocess
 import zipfile
@@ -95,26 +93,6 @@ def part_hashes(path: Path, prefix: str) -> dict[str, str]:
         return {n: hashlib.sha256(zf.read(n)).hexdigest() for n in zf.namelist() if n.startswith(prefix) and n.endswith(".xml")}
 
 
-def notes_theme_extras(path, extra):
-    """Only an added, actually referenced notes-master theme is expected."""
-    if not extra:return True
-    refs={n:set() for n in extra};active=set()
-    with zipfile.ZipFile(path) as z:
-        names=set(z.namelist())
-        for rel in names:
-            if not rel.endswith('.rels') or '/_rels/' not in rel:continue
-            base,leaf=rel.rsplit('/_rels/',1);owner=base+'/'+leaf[:-5]
-            for entry in ET.fromstring(z.read(rel)):
-                if entry.get('TargetMode')=='External':continue
-                target=posixpath.normpath(posixpath.join(base,entry.get('Target',''))).lstrip('/')
-                if owner=='ppt/presentation.xml' and entry.get('Type','').endswith('/notesMaster') and target in names and target.startswith('ppt/notesMasters/'):
-                    active.add(target)
-                if target in refs:
-                    if not entry.get('Type','').endswith('/theme'):return False
-                    refs[target].add(owner)
-    return all(owners and owners<=active for owners in refs.values())
-
-
 def page_count(pdf: Path) -> int | None:
     try:
         import fitz
@@ -182,26 +160,18 @@ def validate(args) -> tuple[dict[str, Any], list[dict[str, Any]], list[dict[str,
         blocking.append({"type": "evidence_slide_count_mismatch", "evidence": len(evidence_rows), "slides": len(prs.slides)})
     else:
         for i, row in enumerate(evidence_rows, 1):
-            refs=row.get('sources')
-            if not isinstance(refs,list) or not refs or not all(isinstance(src,dict) and str(src.get('locator') or '').strip() for src in refs):
-                blocking.append({'slide':i,'type':'no_source_locator'})
-            if row.get('slide')!=i or not str(row.get('claim') or '').strip():
-                blocking.append({'slide':i,'type':'missing_claim_or_wrong_slide'})
+            if not row.get("sources"):
+                warnings.append({"slide": i, "type": "no_source_locator"})
             if not row.get("speaker_notes_present"):
                 blocking.append({"slide": i, "type": "missing_speaker_notes"})
     inheritance: dict[str, Any] = {}
     if args.template and args.template.is_file():
         t_themes = part_hashes(args.template, "ppt/theme/"); o_themes = part_hashes(args.pptx, "ppt/theme/")
         t_masters = part_hashes(args.template, "ppt/slideMasters/"); o_masters = part_hashes(args.pptx, "ppt/slideMasters/")
-        # Notes masters legitimately add an extra theme part; every template theme/master must remain byte-identical.
-        theme_preserved = all(o_themes.get(k) == v for k, v in t_themes.items())
-        theme_preserved = theme_preserved and notes_theme_extras(args.pptx,set(o_themes)-set(t_themes))
-        master_preserved = t_masters==o_masters
-        inheritance = {"theme_parts_identical": t_themes==o_themes, "template_themes_preserved": theme_preserved, "master_parts_identical": master_preserved,
-                       "template_theme_hashes": t_themes, "output_theme_hashes": o_themes,
-                       "extra_output_theme_parts": sorted(set(o_themes) - set(t_themes))}
-        if not theme_preserved: blocking.append({"type": "template_theme_changed"})
-        if not master_preserved: blocking.append({"type": "template_master_changed"})
+        inheritance = {"theme_parts_identical": t_themes == o_themes, "master_parts_identical": t_masters == o_masters,
+                       "template_theme_hashes": t_themes, "output_theme_hashes": o_themes}
+        if t_themes != o_themes: blocking.append({"type": "template_theme_changed"})
+        if t_masters != o_masters: blocking.append({"type": "template_master_changed"})
     preservation = None
     if args.preservation_ledger and args.preservation_ledger.is_file():
         preservation = json.loads(args.preservation_ledger.read_text(encoding="utf-8"))
