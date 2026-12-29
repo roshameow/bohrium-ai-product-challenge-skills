@@ -1,0 +1,81 @@
+{
+  "case_id": "EX21",
+  "supports": {
+    "materials/evidence.md:L7": "单中心、非随机、先导设计，研究对象为成年门诊人群。",
+    "materials/evidence.md:L8": "仅限完成基线评估者，并排除妊娠期受试者。",
+    "materials/evidence.md:L9": "下一阶段的验证尚未实施。",
+    "materials/evidence.md:L13": "原始评分、区间与下降方向。",
+    "materials/evidence.md:L14": "退出率组间差值为 6.2 个百分点。",
+    "materials/evidence.md:L15": "比较对象是同期等待名单组。",
+    "materials/evidence.md:L19": "症状评分比较未达显著，p = 0.31。",
+    "materials/evidence.md:L20": "不良事件结果须按未检出增加表述，保留 0/42。",
+    "materials/evidence.md:L24": "样本量影响亚组分析，不据此否定全部发现。",
+    "materials/evidence.md:L25": "随访窗口限制长期效果的判断。",
+    "materials/evidence.md:L29": "相关趋势来自同行研究。",
+    "materials/evidence.md:L34": "延长随访和开展对照研究是建议。",
+    "materials/evidence.md:L38": "依从性与退出的关系尚待核实。"
+  },
+  "status": {
+    "code": "success",
+    "reason": ""
+  },
+  "uncertainties": [],
+  "edits": [
+    {
+      "locator": "P1.S2",
+      "ref": "materials/evidence.md:L7",
+      "to": "",
+      "reason": "自谦不说明研究设计，直接保留实际边界。",
+      "function": "unlicensed_self_doubt",
+      "grade": "redundant"
+    },
+    {
+      "locator": "P2.S3",
+      "ref": "materials/evidence.md:L13",
+      "to": "",
+      "reason": "保留主要评分变化，不宣称填补空白。",
+      "function": "empty_importance",
+      "grade": "redundant"
+    },
+    {
+      "locator": "P3.S2",
+      "ref": "materials/evidence.md:L13",
+      "to": "主要终点评分的下降描述的是相对于基线的变化，不能据此推断第 12 周两组症状评分存在差异",
+      "reason": "将对下降趋势的笼统怀疑改为区分基线变化与组间比较，保留原有阴性结果。",
+      "function": "hedge_stack",
+      "grade": "mixed"
+    },
+    {
+      "locator": "P4.S1",
+      "ref": "materials/evidence.md:L7",
+      "to": "在上述纳入条件下，这些观察限于完成基线评估的成年门诊受试者。由于研究采用单中心、非随机的先导设计，不能将观察到的差异直接归因于干预，也不能外推至未纳入的人群",
+      "reason": "将全人群的泛化改为实际纳入范围。",
+      "function": "overbroad_disclaim",
+      "grade": "mixed"
+    },
+    {
+      "locator": "P4.S2",
+      "ref": "materials/evidence.md:L38",
+      "to": "依从性与退出之间的关系尚未核实",
+      "reason": "去掉无明确对象的猜测，改为记录中仍待核实的具体问题；与后文合并说明。",
+      "function": "unreported_distractor",
+      "grade": "mixed"
+    },
+    {
+      "locator": "P4.S3",
+      "ref": "materials/evidence.md:L24",
+      "to": "",
+      "reason": "已有具体的亚组限制，不再重复空泛不足。",
+      "function": "generic_caveat",
+      "grade": "redundant"
+    },
+    {
+      "locator": "P6.S1",
+      "ref": "materials/evidence.md:L34",
+      "to": "",
+      "reason": "让后续建议自然收束，不再追加客套句。",
+      "function": "rhetorical_close",
+      "grade": "redundant"
+    }
+  ]
+}

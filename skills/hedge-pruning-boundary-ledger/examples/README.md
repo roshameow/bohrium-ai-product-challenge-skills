@@ -1,7 +1,7 @@
 # 示例目录说明（示例，不是组织方案例）
 
 本目录下的全部材料与产物都是**作者自编的合成材料**，用于演示本 Skill 的输入形态、
-账本形态与同输入 A/B 效果；它们**不是**组织方的 C01–C03 材料，**也不包含**任何固定案例
+账本形态与同输入的正反示范；它们**不是**组织方的 C01–C03 材料，**也不包含**任何固定案例
 的答案。案例 ID 使用 `EX21` / `EX23`（golden 账本里的条目号为 `EX21-*`），以避免与官方案例
 ID 混淆；`input.json` 的 `illustrative` 字段也明示了这一点。
 
@@ -39,5 +39,4 @@ python3 scripts/revision_check.py --revision examples/example-case/EX21/illustra
   --ledger /tmp/span-ledger.json --case-id EX21
 ```
 
-两臂的完整分项分数与转录见工作目录的 `evidence/ab/`（由 `tests/ab_harness.py` 生成），
-并已明确标注为**示意值**，不是官方成绩，也不是官方 V 的复算。
+两个示例都附有 `illustrative/decisions.json`。用 `delivery.py` 从同案例记录重建改动和证据。静态对照不属于模型实测。
