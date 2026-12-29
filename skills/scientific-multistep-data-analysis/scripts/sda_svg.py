@@ -185,7 +185,7 @@ def histogram_panel(series, title="Numeric distributions", max_panels=6, subtitl
         parts.append(_text(ox, oy - 8, label[:56], anchor="start", size=12, weight="bold", fill="#222222"))
         parts.append(_text(ox + pw - 2, oy + 14, f"n={len(vals)}", anchor="end", size=10, fill="#555555"))
         srt = sorted(vals)
-        med = _quantile(srt, 0.5)
+        med = srt[len(srt) // 2]
         mean_v = sum(vals) / len(vals)
         parts.append(_text(ox + 4, oy + 14, f"mean={fmt_num(mean_v, 3)} med={fmt_num(med, 3)}",
                            anchor="start", size=10, fill="#555555"))

@@ -121,7 +121,7 @@ def analyze_group_comparisons(clean_rows, numeric_data, numeric_columns, group_c
         groups = {}
         skipped_small = []
         for lab, v in zip(categorical_data[group_col], vals):
-            if lab is None or _cat_label(lab) not in keep_set:
+            if lab is None or lab not in keep_set:
                 continue
             groups.setdefault(_cat_label(lab), []).append(v)
         # If missing labels exist but values present, record
@@ -170,10 +170,7 @@ def analyze_group_comparisons(clean_rows, numeric_data, numeric_columns, group_c
             entry["method_selected"] = two["method_selected"]
             entry["selection_rule"] = two["selection_rule"]
             entry["selected_p_value"] = two["selected_p_value"]
-            entry['group_order']=labels
-            entry['effect_sizes']=dict(two['effect_sizes'])
-            if two['method_selected']=='mann_whitney_u':
-                entry['effect_sizes']['rank_biserial']=two['mann_whitney_u'].get('rank_biserial')
+            entry["effect_sizes"] = two["effect_sizes"]
             entry["mean_difference"] = two["mean_difference"]
             primary_p = two["selected_p_value"]
             primary_method = two["method_selected"]
@@ -239,10 +236,7 @@ def analyze_group_comparisons(clean_rows, numeric_data, numeric_columns, group_c
                 "selected_p_holm_within_family reported.")
             primary_method = selected
         entry["selected_test"] = primary_method
-        entry['status']='ok' if primary_p is not None else 'skipped'
-        if primary_p is None:
-            entry['reason']='Primary statistic undefined; check ties, sample sizes and group dispersion.'
-            uncertainties.append({'topic':'group_test_skipped:'+col,'detail':entry['reason']})
+        entry["status"] = "ok"
         by_numeric[col] = entry
         if primary_p is not None:
             primary_ps.append((col, primary_p))

@@ -60,8 +60,7 @@ Row accounting invariant for default/flag/median policies:
 
 - Mean, sample standard deviation (n−1), standard error, median, Q1/Q3 (linear
   interpolation, R type 7), IQR, min, max, coefficient of variation, skewness
-  and excess kurtosis (standardized population moments m3/m2^1.5 and
-  m4/m2^2 − 3 with divisor n, consistent with the Jarque-Bera test),
+  (m3/s³ with population third moment over sample sd), excess kurtosis,
   t-based 95% CI for the mean (df = n−1), IQR/MAD outlier counts.
 - Categorical frequencies, proportions, number of categories and mode.
 
@@ -163,7 +162,3 @@ Causal inference, instrumental variables, propensity scores, survival analysis,
 mixed/random-effects models, GEE, survey weights, multiple imputation,
 time-series decomposition, causal discovery, deep learning, interactive HTML
 dashboards, network access, file/DB mutation.
-
-### Direction of rank comparisons
-
-`group_order` fixes orientation. For independent samples A then B, the signed rank-biserial effect is `2*U_A/(n_A*n_B)-1`, equivalent to (wins minus losses) / all pairs, counting ties as neither. The reported two-sided test statistic remains `min(U_A, U_B)`. In the tie-adjusted normal approximation the continuity correction stops at the null center. Constant pooled ranks have no usable variance. Distinguish this from nonsignificance. `matrix_n` uses nonmissing per-column counts on the diagonal and pairwise complete counts off it.

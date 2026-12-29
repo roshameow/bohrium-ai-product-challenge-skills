@@ -19,10 +19,6 @@ or target explicitly. Never train on an outcome copied into the features.
 Read the actual dictionary and compare row counts and units with the source;
 do not treat a successful rerun as proof of a correct study design.
 
-## Tell the reader which groups differ and how
-
-State the actual group order, sample sizes, observed direction, effect measure and adjusted p-value together. A rank test is not a test of the arithmetic means. A positive rank-biserial effect means the first group more often has larger observations; changing group order reverses the sign but not the two-sided p-value. Check the displayed group medians against the structured output. A normality screen has low power in small samples; do not describe a non-rejection as proof of normality. If tied or constant readings make a test undefined, state that it could not be evaluated.
-
 ## 1. When to use
 
 Use this skill when the task asks to take one or more raw scientific tables or a
