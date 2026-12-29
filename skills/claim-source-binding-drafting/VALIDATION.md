@@ -107,54 +107,11 @@ python3 -B tests/gap_table.py
 `evidence/GAP_TABLE.md`：base **17/48** → candidate **48/48**（未闭合 0）。
 量测只读包内文件、计数与已落盘证据，不运行隐藏案例、不声称案例成绩。
 
-## 7. 包体、平台预检与 MANIFEST
+## 7. 在下载的目录中复核
 
-```bash
-python3 -B tests/regen_manifest.py            # 对包的最后一次写入
-python3 -B tests/regen_manifest.py --check
-python3 -B tests/package_audit.py
-python3 -B ~/boer/scripts/boer_preflight.py outputs
-```
+包根运行 `python3 -B scripts/self_test.py`、`python3 -B scripts/precheck.py`、`python3 -B scripts/resource_guard.py`。分句与物理量对照可分别执行 `python3 -B pairs_test.py` 和 `python3 -B units_test.py`。前者检查 22 组单句/复句，后者检查 27 个物理量对。审查时要看实际 verdict，不要只看退出码。MANIFEST.txt 为除自身外每个文件的 SHA-256 和相对路径。历史版本的打包记录不是当前版本的测试证明。
 
-- `evidence/package-audit.json`：`pass: true`，41 文件、40 条 MANIFEST、无符号链接、无绝对用户路径；
-  文件数/总字节/单文件最大值见该文件的最新一次测量。
-- `evidence/suite-preflight.stdout.txt`：`PASS precheck simulation`（boer 预检，exit 0）。
-- `evidence/suite-verify-manifest.stdout.txt`：`PASS MANIFEST.txt verified (40 entries)`。
-
-## 8. 全量套件
-
-```bash
-python3 -B tests/run_suite.py
-```
-
-`evidence/suite-results.json`：13 步 **全部 ok**，`all_pass: true`，`determinism_identical: true`。
-步骤：selftest / equivalence-policy / install-precheck / ab-harness / resource-guard /
-gap-probe-base / gap-probe-candidate / gap-table / regen-manifest / verify-manifest /
-package-audit / preflight / bundle-artifact-check。
-
-## 9. 真实轨迹与 dry-run
-
-```bash
-python3 ~/boer/scripts/pi_session_to_playground_trace.py <真实 Pi 会话> trace/trace.jsonl
-playground trace validate --trace trace/trace.jsonl
-```
-
-`evidence/trace-validate.json`：**121 events，121 usable，`valid: true`**（真实 Pi 会话导出，不伪造）。
-
-```bash
-HTTPS_PROXY=http://127.0.0.1:7890 playground submit --challenge-id challenge-308a6fdc \
-  --outputs outputs --trace trace/trace.jsonl --model deepseek-v4.1-flash --harness pi \
-  --bundle-out playground-arm.zip --dry-run
-```
-
-`evidence/dry-run-receipt.json`：**exit 0**，`status: dry_run`，41 artifacts；
-整包字节数与哈希随 run_id 变，精确值见该回执；**逐文件负载哈希**才是稳定判据。
-`evidence/bundle-artifact-check.json`：**PASS**，bundle 内 40/40 个文件的 SHA-256 与
-`MANIFEST.txt` 一致（`MANIFEST.txt` 自身由 `regen_manifest.py --check` 单独验证）。
-
-**本轮未创建任何 attempt**：只跑 `--dry-run`，不消耗提交次数。
-
-## 10. 已知限制与未验证项（诚实清单）
+## 8. 已知限制与未验证项（诚实清单）
 
 | 项 | 状态 | 说明 |
 |---|---|---|
@@ -168,3 +125,5 @@ HTTPS_PROXY=http://127.0.0.1:7890 playground submit --challenge-id challenge-308
 | 探针的语言覆盖 | 中英文 | 非常规措辞会让该行弃权（诚实输出，见 `coverage` 与 `abstain_grade`） |
 | `citation_check` 的语义支持判定 | 代理指标 | 用词元重叠 + 归属线索做代理；无法判断时标 `unverifiable` 而不硬判 |
 | 可渲染预览（Office/幻灯片/图） | 不适用 | 本 Skill 交付的是文本章节稿；若宿主需要预览，规则写在 SKILL.md §10 |
+
+独立工程回读：方向、归属、否定及同值异指标等 22 个分句对照；9 组单位各测试正确值、倍数错误和零值。另有天文、工程、气候三组正反稿从建账到回读。确定性诊断，不是模型盲测。

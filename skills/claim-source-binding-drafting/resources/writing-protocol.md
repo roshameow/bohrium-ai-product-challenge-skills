@@ -104,8 +104,9 @@
 
 换算系数表（`unit_factors`）：血糖 `mg/dL↔mmol/L` 18；胆固醇 0.02586；血红蛋白 `g/dL↔g/L` 10；
 肌酐 `mg/dL↔µmol/L` 88.4；血压 `mmHg↔kPa` 0.133322；体重 `kg↔lb` 2.20462；
-长度 `m↔cm↔mm`；质量 `g↔mg↔kg`；体积 `L↔mL↔µL`；浓度 `mg/L↔mg/mL↔g/L`；时间 `s↔min↔h`；
-百分比 ↔ 比例。
+长度 `m↔cm↔mm↔km↔µm↔nm`；质量 `g↔mg↔kg`；体积 `L↔mL↔µL`；浓度 `mg/L↔mg/mL↔g/L`；时间 `s↔min↔h`；
+百分比 ↔ 比例；气压 `Pa↔hPa↔kPa↔MPa↔bar↔atm`；速度 `m/s↔km/h↔cm/s`；
+天文距离 `AU↔pc↔ly`；能量 `J↔kJ↔MJ↔kWh`；功率 `W↔kW↔MW↔GW`。
 
 **导出规则**：所有比对都必须记录 `observed` / `recomputed` / `limit_key` / `limit` / `locator`，
 使第二位复核者能用同一输入复现同一条判定（规则 E11）。

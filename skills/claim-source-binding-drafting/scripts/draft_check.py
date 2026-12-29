@@ -147,6 +147,175 @@ def check_overclaim(draft: str, ledger: dict, policy: dict) -> list[dict]:
     return findings
 
 
+def _direction_flags(text: str, policy: dict) -> tuple[bool, bool]:
+    cues = policy.get("cues", {})
+    return (P.has_any(text, cues.get("direction_up_cues", [])),
+            P.has_any(text, cues.get("direction_down_cues", [])))
+
+
+def _is_negated(text: str, policy: dict) -> bool:
+    return P.has_any(text, policy.get("cues", {}).get("negation_cues", []))
+
+
+def _shared_numbers(sentence: str, item: dict) -> int:
+    count = 0
+    sent_nums = P.extract_numbers(sentence)
+    for n in sent_nums:
+        if n["raw"] in {"95", "99"} and n.get("unit") == "%":
+            continue
+        hit = False
+        for ln in item.get("numbers", []):
+            if ln.get("raw") == n["raw"] and (ln.get("unit") or "") == (n.get("unit") or ""):
+                hit = True
+                break
+            try:
+                if ((ln.get("unit") or "") == (n.get("unit") or "")
+                        and abs(float(ln.get("value")) - n["value"]) <= 1e-9):
+                    hit = True
+                    break
+            except (TypeError, ValueError):
+                continue
+        if hit:
+            count += 1
+    return count
+
+
+def _subject_terms(text, policy):
+    # Neither a repeated percentage nor a reporting verb identifies an outcome.
+    cues = policy['cues']
+    stripped = text.lower()
+    ignored = {term.lower() for key in ('direction_up_cues','direction_down_cues',
+               'negation_cues','negative_presence_cues','attribution_cues',
+               'own_study_cues','report_verb_cues') for term in cues.get(key, [])}
+    for term in sorted(ignored, key=lambda t:(-len(t),t)):
+        stripped = stripped.replace(term, ' ')
+    stripped=re.sub(r'\b(?:the|and|with|from|than|that|this|was|were|not|significantly|significant|significantly|but|did|has|for)\b|较基线|较对照|结果|相比|组间|显示|明显|主要|差异|变化|显著|检测|观测|约为', ' ', stripped)
+    return set().union(*(P.tokens_for_overlap(w) for w in re.findall(r'[a-z]{3,}|[\u4e00-\u9fff]{2,}',stripped)))
+
+
+def _best_matched_items(sentence, ledger, policy, indexed):
+    terms = _subject_terms(sentence,policy)
+    scored=[]
+    for it,topic in indexed:
+        shared=terms & topic
+        if not shared:continue
+        # Lexical identity first; use a shared number only to break ties.
+        scored.append(((len(shared), _shared_numbers(sentence,it)),it))
+    if not scored:return []
+    best=max(score for score,it in scored)
+    winners=[it for score,it in scored if score==best]
+    return winners if len(winners)==1 else []
+
+
+def _clauses(text):
+    # Keep decimal/group separators and parentheses (CI, p, n) intact.
+    depth=0;start=0
+    for i,c in enumerate(text):
+        if c in '(（[【':depth+=1
+        elif c in ')）]】':depth=max(0,depth-1)
+        elif c in '\n。！？!?' or (not depth and (c in '，；;' or
+              (c==',' and not text[i-1:i].isdigit() and not text[i+1:i+2].isdigit()) or
+              (c=='.' and text[i+1:i+2].isspace()))):
+            left=start;start=i+1
+            part=text[left:i].strip()
+            if part:yield left+text[left:i].index(part),i,part
+    part=text[start:].strip()
+    if part:yield start+text[start:].index(part),len(text),part
+
+
+def check_direction_negation_attribution(draft: str, ledger: dict, policy: dict) -> list[dict]:
+    """Check direction/negation parity and background-work misattribution.
+
+    Deterministic cue-based checks against the matched ledger item:
+    * negative_result: dropping the negation (e.g. 未观察到 -> 显著增加);
+    * established_fact: reversing direction (升高 -> 降低) or adding negation;
+    * background_attribution: writing another study's result as 本研究 without attribution.
+    """
+    findings = []
+    cues = policy.get("cues", {})
+    presence = cues.get("negative_presence_cues", [])
+    attribution = cues.get("attribution_cues", [])
+    own = cues.get("own_study_cues", [])
+    report_verbs = cues.get("report_verb_cues", [])
+    indexed = [(it,_subject_terms(it.get('text',''),policy)) for it in ledger.get('items',[])]
+    for start,end,sent in _clauses(draft):
+        matched = _best_matched_items(sent, ledger, policy, indexed)
+        if not matched:
+            continue
+        neg = _is_negated(sent, policy)
+        up, down = _direction_flags(sent, policy)
+        role = P.claim_role_of(sent, ledger)
+        emitted = set()
+        for it in matched:
+            status = it.get("status")
+            item_text = it.get("text", "")
+            role = it.get("claim_role") or role
+            i_up, i_down = _direction_flags(item_text, policy)
+            i_neg = _is_negated(item_text, policy)
+            if status == "negative_result" and not neg and (
+                    up or down or P.has_any(sent, presence)):
+                key = (start, "negation")
+                if key not in emitted:
+                    emitted.add(key)
+                    findings.append(new_finding(
+                        f"DN{start}n", "fact_deviation", role, sent,
+                        {"field": "draft.negation", "value": "否定词缺失并改写为肯定/变化",
+                         "limit": f"账本条目 {it.get('item_id')} 状态 = negative_result（必须保留否定词）"},
+                        "材料明确为阴性结果，稿件丢掉了否定关系（把未观察到显著变化写成显著变化）",
+                        "按材料原句恢复否定词、检验、统计量与区间，不得把阴性结果改写成趋势或阳性结果",
+                        policy, locator={"line": line_of(draft, start)}))
+            if status == "established_fact":
+                if i_up and not i_down and down and not up and not neg:
+                    key = (start, "direction")
+                    if key not in emitted:
+                        emitted.add(key)
+                        findings.append(new_finding(
+                            f"DN{start}d", "fact_deviation", role, sent,
+                            {"field": "draft.direction", "value": "方向与材料相反（材料升高、稿件降低）",
+                             "limit": f"账本条目 {it.get('item_id')} 方向 = 升高"},
+                            "材料给出升高/增加，稿件写成降低/减少，方向写反",
+                            "按材料原样重写方向、比较基线与数值", policy,
+                            locator={"line": line_of(draft, start)}))
+                elif i_down and not i_up and up and not down and not neg:
+                    key = (start, "direction")
+                    if key not in emitted:
+                        emitted.add(key)
+                        findings.append(new_finding(
+                            f"DN{start}d", "fact_deviation", role, sent,
+                            {"field": "draft.direction", "value": "方向与材料相反（材料降低、稿件升高）",
+                             "limit": f"账本条目 {it.get('item_id')} 方向 = 降低"},
+                            "材料给出降低/减少，稿件写成升高/增加，方向写反",
+                            "按材料原样重写方向、比较基线与数值", policy,
+                            locator={"line": line_of(draft, start)}))
+                elif neg and not i_neg and (
+                        i_up or i_down or P.has_any(sent, presence)):
+                    key = (start, "neg_added")
+                    if key not in emitted:
+                        emitted.add(key)
+                        findings.append(new_finding(
+                            f"DN{start}a", "fact_deviation", role, sent,
+                            {"field": "draft.negation", "value": "给已确立事实添加否定",
+                             "limit": f"账本条目 {it.get('item_id')} 状态 = established_fact（非阴性）"},
+                            "材料为已确立的正向观测，稿件加上了否定措辞，改变结论方向",
+                            "删除材料未声明的否定限定，按材料原值直陈",
+                            policy, locator={"line": line_of(draft, start)}))
+            if (status == "background_attribution" and P.has_any(sent, own)
+                    and not P.has_any(sent, attribution)):
+                asserted = (_shared_numbers(sent, it) > 0 or P.has_any(sent, report_verbs))
+                if asserted and not P.has_any(sent, cues.get("future_cues", [])):
+                    key = (start, "misattribution")
+                    if key not in emitted:
+                        emitted.add(key)
+                        findings.append(new_finding(
+                            f"DN{start}b", "overclaim", role, sent,
+                            {"field": "draft.attribution", "value": "把他人工作写成本研究结果",
+                             "limit": f"账本条目 {it.get('item_id')} 状态 = background_attribution（必须保留归属与引注）"},
+                            "材料明确为已有研究/文献背景，稿件以本研究口径陈述且未保留归属，属错误归属",
+                            "改回背景归属口径并保留原引注标记，不得把他人结果写成本研究结果",
+                            policy, locator={"line": line_of(draft, start)}))
+    return findings
+
+
 def check_hedge(draft: str, ledger: dict, policy: dict) -> list[dict]:
     findings = []
     cues = policy.get("cues", {}).get("hedge_cues", [])
@@ -313,6 +482,7 @@ def audit(draft: str, ledger: dict, policy: dict, templates: dict) -> dict:
             status=("abstained" if f.get("finding_type") == "pending_recheck" else "problem"),
             abstain_grade=f.get("abstain_grade")))
     findings += check_overclaim(draft, ledger, policy)
+    findings += check_direction_negation_attribution(draft, ledger, policy)
     findings += check_hedge(draft, ledger, policy)
     findings += check_argument_order(draft, policy)
     sec_findings, present, template = check_sections(draft, ledger, templates, policy)
