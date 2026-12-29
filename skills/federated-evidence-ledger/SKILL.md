@@ -12,12 +12,6 @@ description: >-
 
 Build one auditable literature set from the **actual local materials supplied for the case**. Do not claim live database access, global recall, latest-publication coverage, or facts absent from those materials.
 
-## 先交可回查的检索结果
-
-按题目契约，先给纳入的论文、身份标识、来源数据库和逐条相关性理由，再给候选冲突与遗漏。明确区分本次真实执行、随材料提供的执行记录、仅计划和导入的离线题录。执行过不等于成功，成功也不等于有命中；计划旁的离线题录不能反证执行。保留失败原因、窗口、原式和可重跑的下一步。无法确认时标待核，不编时间或命中数。
-
-同名同作者同年份也可能是不同版本。先按一致的持久标识核对，再检查模糊候选的连通组。若缺 DOI 的 B 同时像 A 和 C，而 A、C 的 DOI 冲突，B 单列待核，不随输入顺序归到第一篇。不要把待核数量写成确定的独立文献数；回查出版方版本关系后再合并。候选对被截断时不得声称全量去重。
-
 ## Runtime contract
 
 Read `/input/case.json`, the case task, every supplied material under `/input`, and `environment/resources.yaml` when present. Work in `/app/work`; final artifacts belong in `/app/output`. Preserve the exact `case_id` and every original `output_contract` field/name/type in `/app/output/result.json`. A failed source makes the run `partial`, not silently complete.
@@ -61,10 +55,8 @@ When material lives outside `case.json`:
 
 - JSON/JSONL/CSV: parse actual rows; keep the original local path plus row/key/pointer in the source entry or record.
 - PDFs/HTML: use only explicit bibliographic fields or passages actually read. A paper PDF is not proof that a database returned that paper.
-- Query/reference/quality logs: preserve query text, source, page/cursor, iteration, timestamp if supplied, and stopping/failure state. Nested records inside a declared source's query/workflow objects belong to that source and keep their original JSON pointer.
-- Planned vs executed: an organizer-supplied plan, `executed: false`, or planned/pending status is **planned_not_executed**. Never report it as an observed execution or completed search. Declared execution logs keep their declared status and pointer; this Skill still sends zero requests.
+- Query/reference/quality logs: preserve query text, source, page/cursor, iteration, timestamp if supplied, and stopping/failure state.
 - Incremental imports: preserve `batch_id`/`import_batch`; do not replace an older record silently.
-- Source identity: do not merge distinct raw source IDs that only collapse to the same slug; use declared `kind`, capabilities and priority before normalized aliases.
 - Unreadable or absent material: create a failed/partial source entry and explain impact.
 
 Do not include credentials, cookies, or full unauthorized payloads. Bounded raw snippets are enough for audit.
@@ -143,8 +135,6 @@ Then verify manually:
 - no unsupported auto-merge;
 - field winner and alternatives trace to real source pointers;
 - failed/empty sources are explicit;
-- nested workflow records retain their owning source ID and original pointer;
-- planned/not-executed query items are never reported as executed searches;
 - no live/global/latest claim;
 - final paths exist under `/app/output`.
 
