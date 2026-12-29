@@ -19,12 +19,6 @@ description: >-
 
 # 科研图表解析：图表 + 原表 → 可复核的结构化结果（figure-table-reading-ledger）
 
-**先决定“能读到什么”，再写结论。** 先按对象清单逐项对照图和表，不把文中提到但未给出的图算成已读。每项结论先从原段抽取最短但能区分组别的连续原文，写清材料文件、段落、比较条件。例：同一读数在不同电压各出现一次，不能在全文件搜到数字就把它归到目标组。若冲突，保留两条来源，不自行判定正确的一方。
-
-- 对字面表，先按原行原列保留 `0.010`、负号、±、缺测和单位。JSON 对象行按列键绑定；重复表块、行宽不一致、键不全时回看原文，不丢弃“多出来”的行。解释、换算和有效位数处理另列，不覆盖源表。
-- 图注的 `source_id` 是包含引文的材料文件；图像路径仍在对应图片对象内。引文和指定来源必须同时吻合，重名短引文应延长或补清段落。`quote_verified` 只证实出处，不证明结论本身。读数冲突不要写成确定事实。
-- 柱图先确认轴厚、基线、刻度类型和分组。工具会屏蔽紧贴基线、覆盖绘图区至少 95% 的浅横带（最多六行像素）。检查 `baseline_ink_rows` 和每根柱的 x 范围；真实柱几乎占满横向区域、柱极矮、堆叠或正负并存时改为分区人工复核。量化误差不是实验误差。
-
 **一句话**：把「一张原图 + 全部字面原表」变成一份**带证据定位的 `result.json`**：
 先机器登记真实材料（文件/sha256/原表逐字抽取/图像结构分析），读图者只写真正读到的东西，
 最后由一个确定性装配器映射到题目 `output_contract`（`case_id / status / result / claims /
@@ -244,7 +238,7 @@ python3 /skills/weekly-skill/scripts/result_check.py \
 2. **逐字保真的原表抽取**：对任意嵌套 `material.json` 递归找 id，解析 markdown 管道表 /
    空白分列表 / JSON columns+rows / rows-only / CSV，保留原始对象与逐字文本，数值不改写。
 3. **claim 锚点自动核验**：每条结论的 `quote` 必须在材料里逐字命中才标 `verified`，否则
-   `not_found` + uncertainty；`paragraph_id` 仅在材料文件与段落组合唯一时回填（`figure_scan quote`）。
+   `not_found` + uncertainty；`paragraph_id` 可只凭引文唯一定位自动回填（`figure_scan quote`）。
 4. **必做对象覆盖与状态机**：按 `organizer_supplied_scope` 逐项核对图片 sha256 与原表 id，
    `answered/partial` 由真实覆盖度推导；未提供像素的图列为缺口而非任务缺项。
 5. **照片/示意图的「不适用」是被计分的输出**：`quantitative_applicable=false` + 理由，

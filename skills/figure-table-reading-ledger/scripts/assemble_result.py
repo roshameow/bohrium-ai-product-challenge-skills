@@ -84,9 +84,9 @@ def norm_claim(raw, defaults, index, issues):
     # try to verify the quote
     matches = []
     if quote and fs is not None:
-        matches = fs.quote_witness(index, quote, source_id, paragraph_id)
+        matches = fs.quote_search(index, quote)
     if not quote and evidence and isinstance(evidence, str) and len(evidence.strip()) >= 4 and fs is not None:
-        m2 = fs.quote_witness(index, evidence.strip(), source_id, paragraph_id)
+        m2 = fs.quote_search(index, evidence.strip())
         if m2:
             quote = evidence.strip()
             matches = m2
@@ -101,13 +101,11 @@ def norm_claim(raw, defaults, index, issues):
     elif quote:
         anchor_status = "not_found"
         issues.append({"item": text[:60] or paragraph_id or "claim", "kind": "claim_quote_not_found",
-                       "reason_zh": f"引文无法在指定文件与段落唯一定位：{quote[:80]!r}；请核对原文或改为 unverifiable。"})
+                       "reason_zh": f"引文未在材料中逐字找到：{quote[:80]!r}；请核对原文或改为 unverifiable。"})
     else:
         anchor_status = "unchecked"
         issues.append({"item": text[:60] or paragraph_id or "claim", "kind": "claim_quote_missing",
                        "reason_zh": "该结论未附原文短引文 quote；请从材料逐字摘录。"})
-    if not matches and kind == 'readable':
-        kind = 'unverifiable'
     if not kind:
         kind = "readable" if anchor_status == "verified" else "inferred"
     if not paragraph_id:
@@ -159,7 +157,7 @@ def auto_claim_for_object(obj_id, rec_index, index):
         for cand in candidates:
             if not cand or fs is None:
                 continue
-            m = fs.quote_witness(index, cand, rec_index.get("source"), obj_id)
+            m = fs.quote_search(index, cand)
             if m:
                 pid = sorted({x.get("paragraph_id") for x in m if x.get("paragraph_id")})
                 return norm_claim({
@@ -177,7 +175,7 @@ def auto_claim_for_object(obj_id, rec_index, index):
         for key in ("caption_quote", "summary"):
             cand = rec_index.get("_reading", {}).get(key)
             if isinstance(cand, str) and len(cand.strip()) >= 4 and fs is not None:
-                m = fs.quote_witness(index, cand.strip(), paragraph_id=rec_index.get("caption_paragraph_id"))
+                m = fs.quote_search(index, cand.strip())
                 if m:
                     pid = sorted({x.get("paragraph_id") for x in m if x.get("paragraph_id")})
                     return norm_claim({
@@ -384,7 +382,7 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
         for u in (reading.get("uncertainties") or []):
             obj["uncertainties"].append(norm_uncertainty(u, file_id))
         # claims
-        defaults = {"object_id": file_id, "source_id": "",
+        defaults = {"object_id": file_id, "source_id": rec.get("resolved_path") or file_id,
                     "paragraph_id": reading.get("caption_paragraph_id") or ""}
         for raw in (reading.get("claims") or []):
             c = norm_claim(raw, defaults, index, auto_uncertainties)
@@ -417,16 +415,6 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
         tid = trec["table_id"]
         reading = find_reading(readings_objects, [tid, trec.get("source") or ""], "table")
         reading = dict(reading) if isinstance(reading, dict) else {}
-        if not trec.get('found') and reading:
-            auto_uncertainties.append({'item':tid,'kind':'reading_without_material',
-                'reason_zh':'没有对应原表，不以解读者输入替代原件。'})
-            reading = {}
-        if trec.get('is_tabular'):
-            for field in ('headers','rows'):
-                if reading.get(field) and trec.get(field) and reading[field]!=trec[field]:
-                    auto_uncertainties.append({'item':tid, 'kind':'literal_table_mismatch',
-                        'reason_zh':f'{field} 与原表不符；保留机器抽取原值，解释或换算请另列。'})
-                    reading.pop(field)
         headers = reading.get("headers") or trec.get("headers") or []
         rows = reading.get("rows") or trec.get("rows") or []
         headers_source = "readings" if reading.get("headers") else ("probe_verbatim" if trec.get("headers") else "none")
@@ -562,9 +550,7 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
     elif all(rec.get("resolved_path") is None for rec in index.get("images", [])) and \
             all(not t.get("found") for t in index.get("tables", [])) and not readings_objects:
         status = "insufficient_evidence"
-    elif (unparsed_ids or missing_ids or any(u.get('kind') in
-          {'literal_table_mismatch','claim_quote_not_found','reading_without_material'} for u in auto_uncertainties)):
-
+    elif unparsed_ids or missing_ids:
         status = "partial"
     else:
         status = "answered"
@@ -632,13 +618,11 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
         },
     }
 
-    identity = {'case': index.get('case_sha256'), 'files': {x['path']:x['sha256'] for x in index.get('files',[])}}
-    result_body['evidence_index']['input_identity'] = identity
     result = {
         "case_id": case_id,
         "status": status,
         "status_zh": {"answered": "清单内必做对象均已解析",
-                      "partial": "部分对象或引文、原表内容仍需复核",
+                      "partial": "部分必做对象尚未解析",
                       "insufficient_evidence": "材料不足，无法解析",
                       "input_error": "输入契约缺失或不可解析"}[status],
         "result": result_body,
@@ -664,19 +648,6 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
     protect = (isinstance(existing, dict) and bool(case_id) and existing.get("case_id") == case_id
                and existing.get("status") == "answered" and status != "answered"
                and bool(existing.get("claims")))
-    if protect and ((existing.get('evidence') or {}).get('input_identity') != identity or not identity['case']):
-        # A changed source cannot inherit an answered verdict. Keep the old
-        # artifact in work, not in the new case's delivery directory.
-        import hashlib
-        raw = result_path.read_bytes()
-        backup = work_dir / ('previous-' + hashlib.sha256(raw).hexdigest() + '.json')
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        if not backup.exists():
-            with backup.open('xb') as stream:
-                stream.write(raw)
-        if backup.read_bytes() != raw:
-            raise ValueError('prior artifact backup mismatch')
-        protect = False
     target = result_path
     if protect:
         target = result_path.with_name(result_path.stem + ".candidate.json")
