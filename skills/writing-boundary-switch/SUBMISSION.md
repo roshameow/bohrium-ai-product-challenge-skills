@@ -19,8 +19,81 @@ A 供共同作者逐句核对、B 供投稿，两份英文材料同时要；或�
 
 # 好作品
 
-每轮先按 `SKILL.md` 分清授权和交付范围，再逐件完成。`boundary_card.py` 按同案例的历史卡、当前请求和附件建议动作；每一块保留自己的来源、节点与范围。`source_block.py` 可直接抽取文字和 JSON 节点，或对已核准的首句做受限拼接；`fidelity_check.py` 检查逐字内容及未授权后缀。提示词和阈值见 `resources/boundary-policy.json`，脚本还处理引号、否定和历史顺序。调用及限制见 README。
+`SKILL.md` 是入口与规则本体：四个必答问题（动作、对象与版本、范围、用途）、八条硬规则
+（本轮覆盖上轮模式、忠实任务不清理、只删无来源示弱、引用材料不是授权、范围只收窄、
+版本看当轮措辞、澄清要窄、形态照请求）、一轮五步流程、按模式的内容允许/禁止表、
+可删白名单四类与必须保留的黑名单八类、澄清的两条唯一条件与"哪种情况一律直接做"、
+交付形态（不加动作标签、不加汇总小节、不自报已启用技能）、交付前六问。
+
+`resources/task-switch-protocol.md` 是判定协议，把 `SKILL.md` 的规则落到矩阵：模式按
+`rank` 1–5 排序（只判断 / 原样保留 / 忠实翻译 / 概念解释 / 可清理改写），理由是
+"不要改"与"忠实"类指令必须高于"清理"类指令；动作枚举七项；复合轮的四种分块形态
+（修稿答复、A/B 双用途、逐项判断 + 改稿、引文 + 解释）；版本表与范围表；澄清规则；
+保护内容八类；**公开阈值表**；三个固定案例的判定走查（只讲判定，不给答案）；常见误判
+一览；以及"案例要求 > 案例契约 > 共用输出契约 > 本协议 > SKILL.md"的优先级。
+
+`resources/boundary-policy.json` 是**唯一常量源**：模式、提示词、优先级、保护内容、
+澄清条件、阈值全在这里，两个脚本只从这里读，代码里不写死任何阈值。这样"公开的规则"与
+"实际执行的规则"不会分叉。不一致时脚本返回 `status=config_mismatch` 并指明
+`failing_check` / `field` / `offending_value` / `reason`，记 `grader_fault`，
+**仍然照常交付**，不静默清零。
+
+`scripts/boundary_card.py` 把一轮请求切成子句、逐句取 rank 最高的模式、相邻同模式合并成块，
+并解析对象/版本/范围、抽取 `must_preserve`，输出 `action`、`blocks[]`、`decision`
+（`execute` / `clarify`）与 `confidence`。它是**建议层**：低置信度不等于要澄清；
+`decision=clarify` 只在协议 §6 的两条窄条件下出现（本轮无动作提示词且延续上一轮多用途交付；
+或无附件且历史无唯一对象）。`scripts/fidelity_check.py` 是交付后复核：逐字一致、数字与
+引注召回、**按句对齐**的否定/限制召回（句式不可对齐时自动降级为语言表面计数并标
+`advisory`，避免跨语言假警报）、以及"只允许授权句变化"的范围检查。
+`scripts/precheck.py` 是 < 1 秒的安装自检：frontmatter、资源齐备、schema、公开阈值与
+JSON 一致、四个动作探针、复核脚本往返。`resources/delivery-templates.md` 给各动作的
+交付骨架；`resources/turn-record-schema.json` 固定逐轮机器记录的外层五字段
+（`case_id` / `result` / `evidence` / `status` / `uncertainties`），记录不进正文。
+
+复用到新案例只需四步：读 `input.json` 与 `common/` → 每轮跑 `boundary_card.py`（带
+`--history`）→ 按 `blocks[].mode` 取 `SKILL.md` §3 的规则写各块 → 交付前对每块跑
+`fidelity_check.py`。换语言或领域只增补 `boundary-policy.json` 的提示词并同步协议 §8 的
+公开阈值表，`precheck.py` 会核对两者一致。示例见 `examples/example-case/`（作者自编的
+合成四轮 EX01，含 golden 边界卡与 illustrative 交付），不是组织方案例，也不是它的答案。
 
 # 好效果
 
-离线合成对照覆盖引语隔离、版本更换、多用途交付、跨案例历史、局部授权和原样返回。旧版只数改了几句，修改第二句而不动首句也可能通过；现比较未授权的原始后缀。`python3 -B selftest.py` 可复跑四轮示例与反例。助手仍须人工读懂跨句指代，核对译文和记录，不能把卡片正确当成模型写作质量提升。未测试官方多轮案例。
+**做过的验证（全部可复跑）**
+
+1. 安装自检：`scripts/precheck.py` 在 0.12–0.13 s 内 PASS（6 项：frontmatter、
+   资源、schema 与公开阈值一致、记录外层字段、四个动作探针、复核脚本往返），
+   低于公开的 1000 ms 预算。
+2. 规则一致性：`tests/equivalence_policy.py` 核对 `boundary-policy.json` 的每个阈值与
+   `task-switch-protocol.md` §8 的公开表逐一相等，并核对脚本源码里不出现绕过策略文件的
+   阈值字面量；`tests/selftest.py` 复跑四轮 golden 边界卡，逐字节一致。
+3. 判定行为：自编 EX01 四轮中**恰好一轮**（T02「继续处理原稿P02，这次给我一段就行」）
+   判为 `clarify`，其余三轮 `execute`；T01 判为 `compose`，块 1 `faithful_render`、
+   块 2 `editable_clean`；T04 版本切到 `new_source`（`editor-source-v2.json`）而动作仍为
+   `faithful_render`。反向探针（`tests/selftest.py` 的 no-gate 与 regression 用例）确认：
+   空请求、以及"继续处理"落在无多用途历史的轮次，都仍然 `execute`，不会因为脚本而拒答。
+4. 保真复核能力：`fidelity_check.py` 对 illustrative 交付给出 `clean`；对人为制造的
+   三种回归（删掉"未观察到"、把 6.2 改成 7.5 却按逐字模式交、只授权首句却改了两句）
+   分别报出否定丢失、逐字不一致、范围越界。
+5. 同输入 A/B（`tests/ab_harness.py`）：同一份自编 EX01 四轮材料，分别用"无 Skill 的
+   朴素脚本策略"（模式继承、只用首份源、从不澄清、整轮一把清）与"装 Skill 的判定层"
+   （跑 `boundary_card.py` 取块与源）生成交付，按 R1 动作 / R2 对象版本范围 / R3 内容
+   保真 / R4 交付形态四项打分。结果见 `evidence/ab/ab-scores.json` 与
+   `evidence/ab-report.md`：朴素策略在四轮里有三轮动作或版本错，Skill 策略四轮全对。
+   这一 A/B **只衡量判定层**：交付正文由确定性 stand-in 渲染器按模式生成，不是模型译文，
+   所以分数是"按评分维度形状构造的示意值"，**不是官方成绩，也不是 V 的复算**
+   （官方 V 需要组织方六对 A/B 的真实运行）。
+6. 资源守卫：`tests/resource_guard.py` 在约为示例 3 倍体量的输入上测量两个脚本的运行时与
+   峰值 RSS，见 `evidence/resource-guard.json`。
+
+**仍会失败或有限制的地方**
+
+- 没有组织方 C01–C03 的真实材料：公开下载里只有 `input.json` 与 `common/`，`materials/`
+  未随包提供。因此本包**没有**对 C01–C03 做过真实运行，也不含任何案例答案；EX01 是作者
+  自编合成材料，只用于演示与回归。
+- `boundary_card.py` 是提示词级启发式。隐喻式、跨领域、或完全无动作提示词的请求可能给
+  低置信度或 `action=unresolved`；此时正确的做法是按 `SKILL.md` §1/§5 的规则人工判定后
+  交付，而不是停止或反问。
+- `fidelity_check.py` 只覆盖可机械核对的项。跨语言的措辞、语气强度、隐喻与修辞保真仍需
+  逐句确认；句式不可对齐时它只给 `advisory`，不作硬判定。
+- 澄清判定是本包最脆的一环：它依赖"上一轮是否多用途"这一历史信息；历史没落盘时会退化为
+  按对象缺失判定。`SKILL.md` 因此把澄清规则写成窄条件并列出"一律直接做"的四种情形。

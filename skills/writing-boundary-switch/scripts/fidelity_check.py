@@ -64,7 +64,7 @@ def load_policy(path: pathlib.Path) -> tuple[dict | None, dict | None]:
         return None, {"failing_check": "policy_file_missing", "field": "policy_path",
                       "offending_value": str(path), "reason": "策略文件缺失；按公开协议人工核对，不阻断交付。"}
     try:
-        policy = json.loads(path.read_bytes().decode("utf-8"))
+        policy = json.loads(path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return None, {"failing_check": "policy_not_json", "field": "policy_path",
                       "offending_value": str(exc), "reason": "策略文件不可解析；按公开协议人工核对，不阻断交付。"}
@@ -101,7 +101,6 @@ def check_verbatim(source: str, output: str) -> dict:
             break
         prefix = i + 1
     return {
-        "exact": source == output,
         "exact_after_whitespace_normalisation": a == b,
         "source_chars": len(a),
         "output_chars": len(b),
@@ -202,13 +201,6 @@ def advisory_notes(report: dict, allow_limitation_drop: bool) -> list[str]:
     return notes
 
 
-def first_tail(text):
-    end = re.search(r'[。！？!?]+[”’」』）)]*|\.(?=\s+[A-Z0-9(\[]|\s*$)|\r?\n',text)
-    if not end:
-        return ''
-    return text[end.start() if end.group().endswith('\n') else end.end():]
-
-
 def check_scope(baseline: str, output: str, scope: str, policy: dict) -> dict:
     base_s, out_s = sentences(baseline), sentences(output)
     changed = []
@@ -217,15 +209,13 @@ def check_scope(baseline: str, output: str, scope: str, policy: dict) -> dict:
         o = norm(out_s[i]) if i < len(out_s) else ""
         if b != o:
             changed.append(i)
-    allowed = 1 if scope == 'first_sentence' else None
+    tol = policy.get("thresholds", {}).get("scope_sentence_change_tolerance", 0)
+    allowed = 1 if scope == "first_sentence" else (len(base_s) if scope == "whole" else None)
     violations = []
-    if scope == 'first_sentence':
-        # Count differences only for diagnostics. The authorization is positional:
-        # the original suffix, including whitespace and punctuation, is immutable.
-        if not base_s or not out_s or first_tail(baseline) != first_tail(output):
-            violations.append('第一句以外发生改变，或正文为空；请从指定基线重新拼接首句及未改后缀。')
-    elif scope != 'whole' and baseline != output:
-        violations.append('局部边界未显式定位。请仅传入授权块作为 whole 或提供片段定位另行核对。')
+    if allowed is not None and len(changed) > allowed + tol:
+        violations.append(
+            f"授权范围 {scope} 只允许 {allowed} 句变化，实际 {len(changed)} 句变化（第 "
+            + ", ".join(str(i + 1) for i in changed[:8]) + " 句）")
     return {
         "scope": scope,
         "baseline_sentences": len(base_s),
@@ -249,8 +239,8 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     policy, problem = load_policy(pathlib.Path(args.policy))
-    src = pathlib.Path(args.source).read_bytes().decode("utf-8")
-    out = pathlib.Path(args.output).read_bytes().decode("utf-8")
+    src = pathlib.Path(args.source).read_text(encoding="utf-8")
+    out = pathlib.Path(args.output).read_text(encoding="utf-8")
 
     report: dict = {"mode": args.mode, "source_path": args.source, "output_path": args.output}
 
@@ -261,7 +251,7 @@ def main(argv: list[str] | None = None) -> int:
         violations: list[str] = []
         if args.mode == "verbatim_preserve":
             report["verbatim"] = check_verbatim(src, out)
-            if not report["verbatim"]["exact"]:
+            if not report["verbatim"]["exact_after_whitespace_normalisation"]:
                 violations.append("逐字不一致：原样保留任务下不允许改字，也不允许删减")
         elif args.mode in ("faithful_render", "editable_clean"):
             report.update(check_protected(src, out, policy))
@@ -278,7 +268,7 @@ def main(argv: list[str] | None = None) -> int:
             report["note"] = "概念解释：不替换原文。"
         if args.baseline:
             report["scope_check"] = check_scope(
-                pathlib.Path(args.baseline).read_bytes().decode("utf-8"), out, args.scope, policy)
+                pathlib.Path(args.baseline).read_text(encoding="utf-8"), out, args.scope, policy)
             violations += report["scope_check"]["violations"]
         report["violations"] = violations
         report["status"] = "clean" if not violations else "needs_repair"

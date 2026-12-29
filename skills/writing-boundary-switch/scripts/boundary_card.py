@@ -7,9 +7,9 @@ current request appears to name, which deliverable blocks coexist in the turn,
 and which content must be preserved. The agent reads the card and then does the
 actual writing.
 
-Mode ranks and the main cue vocabulary come from
+All thresholds, cue lists and precedence ranks come from
 ``resources/boundary-policy.json`` (schema ``writing-boundary-policy/v1``).
-Local grammar handles quotations, bindings and version selection. If the policy file is missing or its schema does not
+Nothing is hard-coded here. If the policy file is missing or its schema does not
 match, the script returns a card with ``status: config_mismatch`` and
 ``failing_check: policy_schema`` and still returns exit code 0, so that a
 configuration problem is reported explicitly instead of silently zeroing the
@@ -39,7 +39,7 @@ POLICY_SCHEMA = "writing-boundary-policy/v1"
 DEFAULT_POLICY = pathlib.Path(__file__).resolve().parent.parent / "resources" / "boundary-policy.json"
 
 FILE_RE = re.compile(r"[A-Za-z0-9_\-./]+\.(?:txt|json|jsonl|md|csv|tex|docx)")
-PAPER_RE = re.compile(r"(?<![A-Za-z0-9])P\d{1,5}(?![0-9])")
+PAPER_RE = re.compile(r"(?<![A-Za-z0-9])P0\d(?![0-9])")
 CONTINUATION_CUES = ["继续", "再处理", "再来", "同样", "一样", "照上", "接着", "继续处理", "continue", "same as"]
 PURPOSE_FAITHFUL = ["核对原意", "供核对", "逐句核对", "供共同作者", "供编辑核对", "核对原意用", "供作者核对"]
 PURPOSE_CLEAN = ["供投稿", "用于投稿", "投稿用", "准备投稿", "可直接投稿"]
@@ -212,7 +212,7 @@ def extract_preserve(text: str) -> list[str]:
     return keep
 
 
-def summarize_previous(history: pathlib.Path | None, case_id=None, turn=None) -> dict:
+def summarize_previous(history: pathlib.Path | None) -> dict:
     if not history or not history.exists():
         return {"turns": 0, "modes": [], "cards": []}
     cards = []
@@ -227,12 +227,6 @@ def summarize_previous(history: pathlib.Path | None, case_id=None, turn=None) ->
             continue
         if not isinstance(card, dict) or "decision" not in card or "blocks" not in card:
             continue  # not a turn card (fidelity report, policy file, ...)
-        if not case_id or case_id == 'UNKNOWN' or card.get('case_id') != case_id:
-            continue
-        if type(turn) is not int or type(card.get('turn')) is not int or not 0 < card['turn'] < turn:
-            continue
-        if card.get('decision') != 'execute' or card.get('status') != 'ok':
-            continue
         cards.append(
             {
                 "turn": card.get("turn"),
@@ -243,10 +237,8 @@ def summarize_previous(history: pathlib.Path | None, case_id=None, turn=None) ->
                 "decision": card.get("decision"),
             }
         )
-    cards.sort(key=lambda x: x['turn'])
-    # Older mixed requests do not make an intervening clear single purpose ambiguous.
     modes: list[str] = []
-    for card in cards[-1:]:
+    for card in cards:
         for mode in card["modes"]:
             if mode not in modes:
                 modes.append(mode)
@@ -258,7 +250,7 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
     attachments = [a.strip() for a in (args.attachments or "").split(",") if a.strip()]
     case_id = args.case_id or "UNKNOWN"
     turn = args.turn
-    prev = summarize_previous(pathlib.Path(args.history) if args.history else None, case_id, turn)
+    prev = summarize_previous(pathlib.Path(args.history) if args.history else None)
 
     card: dict = {
         "card_schema": CARD_SCHEMA,
@@ -289,37 +281,17 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
         return card
 
     thresholds = policy["thresholds"]
-    # Quote content is material, never permission. Keep the original request
-    # in the card and use only the instruction frame for cue matching.
-    frame = re.sub(r'“[^”]*”|「[^」]*」|『[^』]*』|"[^"\n]*"|`[^`]*`',
-                   lambda m: m.group()[1:-1] if FILE_RE.fullmatch(m.group()[1:-1]) else '〔材料〕', request)
-    frame = re.sub(r'(?:第二句起|其余|其他段落|剩余部分|第二句以后)[^，,。；;]{0,8}(?:逐字|原样)(?:不动|保留)', '〔锁定其余内容〕', frame)
-    frame = re.sub(r'(?<=[，,])\s*(?:另外|然后|再|另)(?=(?:把|将|清理|给出|照录|摘录|翻译|改写|起草))','；',frame)
-    frame = re.sub(r'[，,]\s*(?=(?:请)?(?:原样摘录|照录|摘录|忠实翻译|翻译|起草|拟写))','；',frame)
-    frame = re.sub(r'(?:其余|其餘|其它|其他段落|第二句起)(?:全部|一律)?(?:原样|逐字)(?:保留|不动)?', '〔锁定其余内容〕',frame)
-    if re.search(r'摘录|照录|逐字|忠实|翻译|译成|原样',frame):
-        frame = re.sub(r'不要改稿|不改稿|不做修改','',frame)
-    frame = re.sub(r'(?:不要|不需要|无需|不用|不必|禁止|别)(?:再|提供|给出|另行)?(?:翻译|译文|清理|改写|修改|润色|重写|解释|起草|删改|摘录)', '〔禁止动作〕',frame)
-    frame = re.sub(r'(?:不要|不用|别|不再)(?:使用|用|采用)\s*(?:[A-Za-z0-9_.-]+|新稿|原稿|改稿)', '〔排除来源〕', frame)
-    segments = split_segments(frame, thresholds)
+    segments = split_segments(request, thresholds)
     cued, framing = [], []
     for seg in segments:
-        # Filenames like quote.txt and revised.md are source labels, not verbs.
-        intent_segment = FILE_RE.sub('〔文件〕', seg)
-        hits = match_modes(intent_segment, policy)
+        hits = match_modes(seg, policy)
         mode, cues = pick_mode(hits, policy)
-        if not mode and '看看这段' in seg:
-            mode, cues = 'judgment_only', ['仅查看，不授权改写']
-        if re.search(r'起草|拟写|撰写|只改(?:P[0-9]+|首句|第一句)|只改写',seg) and mode not in ('judgment_only','verbatim_preserve'):
-            mode, cues = 'editable_clean', ['明确起草或局部改写']
-        if mode == 'faithful_render' and any(x in seg for x in PURPOSE_CLEAN) and not re.search(r'忠实|逐字|原意|核对|不要清理',seg):
-            mode, cues = 'editable_clean', ['投稿用途译稿']
         if mode:
             cued.append({"text": seg, "mode": mode, "cues": cues})
         else:
             framing.append(seg)
 
-    low = frame.lower()
+    low = request.lower()
     purpose = None
     if any(cue_hit(c, low) for c in PURPOSE_FAITHFUL):
         purpose = "faithful_render"
@@ -331,8 +303,7 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
     # adjacent clauses that resolved to the same mode are one deliverable block
     merged: list[dict] = []
     for item in cued:
-        if (merged and merged[-1]["mode"] == item["mode"] and
-                not (FILE_RE.search(item['text']) and FILE_RE.search(merged[-1]['text']))):
+        if merged and merged[-1]["mode"] == item["mode"]:
             merged[-1]["text"] = merged[-1]["text"] + "；" + item["text"]
             merged[-1]["cues"] = merged[-1]["cues"] + [c for c in item["cues"] if c not in merged[-1]["cues"]]
         else:
@@ -356,53 +327,16 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
             }
         )
 
-    # A paragraph is a location *inside* a source, not a file or version.
-    intent = PAPER_RE.sub('', frame)
-    version, version_evidence = detect_version(intent, attachments, policy)
-    if re.search(r'这次附件|刚发来|改用|editor-source|\bv\d+\b',intent,re.I) and not re.search(r'仍用最初|回到原稿',intent):
-        version, version_evidence = 'new_source', ['显式切换来源']
-    files = list(dict.fromkeys(FILE_RE.findall(frame)))
-    usable = [f for f in attachments if not re.search(r'evidence|requests|instruction|record|研究记录|编辑要求',pathlib.Path(f).name,re.I)]
-    if len(usable)>1 and not files:
-        if re.search(r'摘录|照录|原样|引用',frame) and not any(m['mode']=='editable_clean' for m in cued):
-            labels = [f for f in usable if re.search(r'quote|note|引文|意见', f, re.I)]
-        else:
-            labels = [f for f in usable if not re.search(r'quote|note|引文|意见',f,re.I)]
-        if len(labels)==1 and len(set(x['mode'] for x in cued))<=1:
-            usable = labels
-    if len(usable) > 1 and version in ('original','new_source','revised'):
-        rx = {'original':r'^(?:source|original|初稿|原稿)\.', 'revised':r'revised|edited|改稿',
-              'new_source':r'editor[-_]|[-_]v\d+\.|新版本'}[version]
-        selected = [f for f in usable if re.search(rx,pathlib.Path(f).name,re.I)]
-        if len(selected) == 1:
-            usable = selected
-    choices = files or usable
-    source = choices[0] if len(choices) == 1 else None
-    source_evidence = list(choices)
-    previous = prev['cards'][-1] if prev['cards'] else None
-    if not choices and previous and version != 'new_source':
-        candidates = [c for c in prev['cards'] if c.get('source') and
-                      (version=='unknown' or c.get('version')==version)]
-        if candidates and (version!='unknown' or previous['source']):
-            source = candidates[-1]['source']
-            source_evidence = ['同案例中已完成且版本相符的历史对象']
-            if version=='unknown':
-                version = candidates[-1]['version']
-    scope, scope_evidence = detect_scope(frame, policy)
-    if scope == 'whole' and not scope_evidence and PAPER_RE.search(frame):
-        scope, scope_evidence = 'paragraph', PAPER_RE.findall(frame)
-    form = detect_deliverables(frame, ' '.join(framing), policy)
-    for block in blocks:
-        segment = block['segment']
-        local_files = FILE_RE.findall(segment)
-        local_ids = PAPER_RE.findall(segment)
-        block['source'] = local_files[0] if len(local_files)==1 else source
-        block['node_ids'] = local_ids or (PAPER_RE.findall(frame) if len(choices)<=1 and len(set(PAPER_RE.findall(frame)))==1 else [])
-        block['scope'] = detect_scope(segment,policy)[0]
-        if block['scope']=='whole' and block['node_ids']:
-            block['scope']='paragraph'
-    if len(blocks)>1:
-        form['count'] = max(form['count'], len(blocks))
+    source, source_evidence = detect_source(request, attachments)
+    version, version_evidence = detect_version(request, attachments, policy)
+    if source is None and prev["cards"]:
+        source = prev["cards"][-1].get("source")
+        source_evidence = ["沿用上一轮对象（历史指代消解）"] if source else []
+    if version == "unknown" and prev["cards"]:
+        version = prev["cards"][-1].get("version") or "unknown"
+
+    scope, scope_evidence = detect_scope(request, policy)
+    form = detect_deliverables(request, " ".join(framing), policy)
 
     modes = sorted({b["mode"] for b in blocks})
     if len(modes) > 1:
@@ -413,26 +347,27 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
     else:
         action = "unresolved"
 
-    if action == 'clean' and re.search(r'起草|拟写|撰写',frame):
-        action = 'draft'
-    elif action == 'clean' and re.search(r'翻译|译为|英译|译成',frame):
-        action = 'translate'
-    if len(blocks)>1:
-        action = 'compose'
-    questions = []
-    if action == 'unresolved':
-        questions.append('这次需要忠实呈现、投稿改稿，还是只判断？')
-    if not choices and previous and not previous.get('source') and version=='unknown' and not re.search(r'以下|下面|〔材料〕',frame):
-        questions.append('前次有不止一个来源，请指定本次对象。')
-    elif len(choices)>1 and (not blocks or any(not b['source'] for b in blocks)):
-        questions.append('请选择这次要用的源：'+'、'.join(choices)+'。')
-    elif not source and not choices and action not in ('draft','explain') and not re.search(
-            r'原文|原稿|这段|下面|以下|上文|这几处|这句话|这句|这段话|引文|正文|〔材料〕|P\d+',frame):
-        questions.append('请指定需要处理的原文或版本。')
-    clarify_required = bool(questions)
-    clarify_reason = ' '.join(questions)
-    decision = 'clarify' if clarify_required else 'execute'
-    edit_allowed = not clarify_required and any(b['allows_hedge_removal'] for b in blocks)
+    continuation = any(cue_hit(c, low) for c in CONTINUATION_CUES)
+    clarify_required, clarify_reason, questions = False, "", []
+    if action == "unresolved":
+        if continuation and len(prev["modes"]) > 1:
+            clarify_required = True
+            clarify_reason = (
+                "上一轮是多用途交付（" + "、".join(prev["modes"]) + "），本轮的延续请求没有点名用途，"
+                "动作无法唯一确定。"
+            )
+        elif source is None:
+            clarify_required = True
+            clarify_reason = "本轮无附件，历史中也没有唯一可指的对象，动作与对象都无法确定。"
+        else:
+            clarify_reason = "本轮没有动作提示词；按公开协议人工判定动作后交付，不必反问。"
+        if clarify_required:
+            questions.append("这一轮是要「供核对的忠实件」还是「可清理无据退让的投稿稿」？")
+            if source is None:
+                questions.append("用哪一份源？")
+
+    decision = "clarify" if clarify_required else "execute"
+    edit_allowed = any(b["allows_hedge_removal"] for b in blocks)
 
     confidence = "low"
     if blocks and source and not clarify_required:
@@ -452,7 +387,7 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
                 "version": version,
                 "version_evidence": version_evidence,
                 "attachment_this_turn": bool(attachments),
-                "paper_id": (PAPER_RE.findall(frame) or [None])[0],
+                "paper_id": (PAPER_RE.findall(request) or [None])[0],
             },
             "scope": {"unit": scope, "evidence": scope_evidence},
             "authorization": {

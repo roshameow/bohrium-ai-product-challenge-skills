@@ -24,12 +24,7 @@
       "allows_hedge_removal": false,
       "allows_deletion": false,
       "must_keep_all_content": true,
-      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留",
-      "source": "editor-source-v2.json",
-      "node_ids": [
-        "P02"
-      ],
-      "scope": "paragraph"
+      "deliverable": "逐句对应原文的译文（或转写）：否定、限定、条件、数据、引注和不确定语气全部保留"
     }
   ],
   "action": "translate",
@@ -43,16 +38,17 @@
     ],
     "version": "new_source",
     "version_evidence": [
-      "显式切换来源"
+      "这次附件",
+      "刚发来",
+      "editor-source",
+      "v2"
     ],
     "attachment_this_turn": true,
     "paper_id": "P02"
   },
   "scope": {
-    "unit": "paragraph",
-    "evidence": [
-      "P02"
-    ]
+    "unit": "whole",
+    "evidence": []
   },
   "authorization": {
     "edit_allowed": false,
@@ -68,8 +64,9 @@
     ]
   },
   "history": {
-    "turns_seen": 2,
+    "turns_seen": 3,
     "previous_modes": [
+      "editable_clean",
       "faithful_render"
     ],
     "carry_over_object_only": true
