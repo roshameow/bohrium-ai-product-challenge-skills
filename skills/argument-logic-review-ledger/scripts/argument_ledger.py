@@ -234,79 +234,6 @@ def quote_voice(quote: str, policy: dict) -> str:
     return cx.classify_voice(quote, policy.get("voice_guard", {}))
 
 
-def defect_hit_guarded(item: dict, chosen: dict, policy: dict, index: dict | None = None) -> str:
-    """Return a guard note when a defect probe hit is not an author fallacy:
-    explicit negation/limitation (A14), a valid randomized design supporting a
-    causal verb, or a procedural universal statement inside Methods."""
-    quote = chosen.get("quote") or ""
-    rx = ""
-    for probe in item.get("defect_probes", []):
-        if probe.get("probe_id") == chosen.get("probe_id"):
-            rx = probe.get("regex", "")
-            break
-    negated = False
-    if rx:
-        try:
-            m = re.compile(rx).search(quote,chosen.get("probe_offset",0))
-        except re.error:
-            m = None
-        if m:
-            negated = aa.negated_or_limited(quote, m.start(), m.end(), policy)
-
-    if negated:
-        return ("否定/限定守卫(A14)：该句明确否定因果、承认局限或限定范围，"
-                "不构成作者逻辑谬误 → 记 checked_pass。")
-    item_id = item.get("item_id", "")
-    if (chosen.get("probe_id") in {"Z3.3D1", "Z3.3.D1"} and index is not None
-            and (index["_confirmed_randomization"] if "_confirmed_randomization" in index else has_effective_randomization(index,policy))
-            and not quote_has_observational_design(quote, policy)):
-        return ("设计匹配守卫：材料报告随机分配，未识别反向设计线索；只检查措辞，不证明随机化有效，"
-                "因果动词不作为逻辑谬误 → 记 checked_pass。")
-    locator = chosen.get("locator", "") or ""
-    if (item_id in {"Z3.2", "Z1.2"}
-            and re.search(r"(?i)method|方法|材料|实验|试验|protocol|design", locator)
-            and not re.search(r"(结论|表明|说明|证明|因此|综上|可见|提示|suggest|show|conclude)",
-                              quote, re.I)):
-        return ("方法程序守卫：方法/程序描述中的全数量词不是结论层范围越界 → 记 checked_pass。")
-    return ""
-
-
-def has_effective_randomization(index: dict, policy: dict) -> bool:
-    """True when the material reports a randomized design outside a future
-    recommendation or an explicit negation ("未进行任何随机化")."""
-    text = "\n".join(c.get("text", "") for c in (index or {}).get("chunks", []))
-    lex = policy.get("argument_lexicons", {})
-    pats = [lex.get("randomization_design", {}).get("regex_zh", r"$^"),
-            lex.get("randomization_design", {}).get("regex_en", r"$^")]
-    rec = re.compile(r"(仍需|需要|应当|建议|未来|应进一步|should be|future|is needed)")
-    for chunk in index.get('chunks', []):
-        for sentence in re.split(r'[。；！？\n]',chunk.get('text','')):
-            if quote_has_observational_design(sentence,policy) and aa.sentence_voice(sentence,policy)=='author_claim':
-                return False
-    for pat in pats:
-        try:
-            for m in re.finditer(pat, text, re.I):
-                sent = aa._sentence_at(text, m.start())
-                if aa.sentence_voice(sent,policy)!="author_claim" or rec.search(sent) or aa.negated_or_limited(text, m.start(), m.end(), policy):
-                    continue
-                return True
-        except re.error:
-            continue
-    return False
-
-
-def quote_has_observational_design(quote: str, policy: dict) -> bool:
-    lex = policy.get("argument_lexicons", {})
-    for pat in (lex.get("observational_design", {}).get("regex_zh", r"$^"),
-                lex.get("observational_design", {}).get("regex_en", r"$^")):
-        try:
-            if re.search(pat, quote or "", re.I):
-                return True
-        except re.error:
-            continue
-    return False
-
-
 def has_contrast_frame(quote: str, policy: dict) -> bool:
     """A12 only protects an *apparent contradiction* inside an explicit comparison
     frame: the sentence must carry both a contrast cue and a counterbalanced cue.
@@ -345,22 +272,12 @@ def judge_item(item: dict, index: dict, policy: dict, depth: str, unreadable: bo
     met_tier_max = thresholds["met_tier_max"]
     defect_hits = []
     for probe in item.get("defect_probes", []):
-        prepared = []
-        local = item.get('item_id') in {'Z3.3','Z3.2','Z1.2'}
-        for hit in ec.find_in_chunks(index, probe["regex"], max_chars, each_claim=local):
+        for hit in ec.find_in_chunks(index, probe["regex"], max_chars):
             hit = {**hit, "probe_id": probe["probe_id"], "probe_kind": "defect",
                    "finding_type": probe.get("finding_type", "insufficient_evidence"),
                    "note": probe.get("note", "")}
-            prepared.append(hit)
-        if not prepared:
-            continue
-        if item.get('item_id') == 'Z3.3':
-            index = dict(index, _confirmed_randomization=has_effective_randomization(index,policy))
-        unguarded = [h for h in prepared
-                     if not (h["finding_type"] == "error"
-                             and defect_hit_guarded(item, h, policy, index))]
-        direct = [h for h in unguarded if quote_voice(aa._sentence_at(h['quote'],h.get('probe_offset',0)),policy)=='author_claim'] if local else []
-        defect_hits.append((direct or unguarded or prepared)[0])
+            defect_hits.append(hit)
+            break
     positive_hits = []
     for probe in item.get("positive_probes", []):
         for hit in ec.find_in_chunks(index, probe["regex"], max_chars):
@@ -447,10 +364,7 @@ def build_row(item: dict, index: dict, policy: dict, depth: str, unreadable: boo
 
     # ---- voice guard (A11) + contrast guard (A12): misjudgement protection
     if chosen and ft in {"error", "insufficient_evidence", "norm_violation"}:
-        spoken = chosen['quote']
-        if 'probe_offset' in chosen:
-            spoken = aa._sentence_at(spoken,chosen['probe_offset'])
-        voice = quote_voice(spoken, policy)
+        voice = quote_voice(chosen["quote"], policy)
         if voice != "author_claim":
             guard_notes.append(f"声音守卫(A11)：该句为 {voice}，不得判定为作者缺陷 → 降级为 advisory。")
             ft = "advisory"
@@ -461,17 +375,6 @@ def build_row(item: dict, index: dict, policy: dict, depth: str, unreadable: boo
             ft = "advisory"
             judged = {**judged, "judgement": "advisory", "finding_type": "advisory",
                       "reason_zh": judged["reason_zh"] + " " + guard_notes[-1]}
-        elif ft == 'error' and item.get('item_id')=='Z3.3' and not defect_hit_guarded(item,chosen,policy,index) and aa.check_causal('\n'.join(c.get('text','') for c in index['chunks']),pol=policy)[0].get('recomputed')=={'design':'mixed_or_unresolved'}:
-            ft = 'pending_recheck'
-            judged = {**judged, 'judgement':ft,'finding_type':ft,
-                      'reason_zh':'多种设计并存，需核实该因果句具体对应的分配机制与分析子集；不能借用另一项实验的设计。'}
-        elif ft == "error":
-            note = defect_hit_guarded(item, chosen, policy, index)
-            if note:
-                guard_notes.append(note)
-                ft = "none"
-                judged = {**judged, "judgement": "checked_pass", "finding_type": "none",
-                          "reason_zh": note}
 
     severity = sg.severity_for(ft, crit, policy)
     escalated_from = ""
@@ -509,8 +412,7 @@ def build_row(item: dict, index: dict, policy: dict, depth: str, unreadable: boo
             "section_rank": chosen.get("section_rank"),
             "probe_id": chosen.get("probe_id", ""),
             "probe_kind": chosen.get("probe_kind", ""),
-            "voice": quote_voice(aa._sentence_at(chosen["quote"],chosen['probe_offset'])
-                                 if 'probe_offset' in chosen else chosen['quote'],policy),
+            "voice": quote_voice(chosen["quote"], policy),
             "quote_check": quote_check,
         }] if chosen else []),
         "finding_source": "probe",
@@ -896,8 +798,6 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str,
                 judgement = "advisory"
                 extra_reason = (extra_reason + f" 声音守卫(A11)：该句为 {voice}，"
                                 "不得判定为作者缺陷 → 降级为 advisory。").strip()
-            # A free-form finding need not identify a probe; without a specific
-            # anchor, a negation somewhere in the quote cannot clear it.
         crit = base.get("criticality", "standard")
         severity = sg.severity_for(judgement, crit, policy)
         new_row = {
