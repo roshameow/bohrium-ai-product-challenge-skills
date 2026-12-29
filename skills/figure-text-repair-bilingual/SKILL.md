@@ -119,19 +119,12 @@ Order (published as `fonts.fallback_order`):
 4. otherwise the codepoint is reported as **missing** — never faked.
 
 `³²⁻¹` style superscripts/subscripts are composed from ASCII digits when the
-Unicode form is unavailable (recorded as backend `composite_script`; the script
-size is raised to the smallest size the font can really render so tiny labels do
-not fail). Fonts are resolved per character class (`cjk/latin/digit/punct/symbol/
-space`); if the bound class font lacks a codepoint, another discovered font that
-really covers that exact codepoint is used before reporting `glyph_missing`. A
-rejected family and the reason ("no file carries that family name" / "the file
-does not cover a CJK sample") are recorded in `font_provenance` and in row L5.
+Unicode form is unavailable (recorded as backend `composite_script`). A rejected
+family and the reason ("no file carries that family name" / "the file does not
+cover a CJK sample") are recorded in `font_provenance` and in row L5.
 
-The language mode may be declared in `case.json` / `capability_scope.json`, in
-the `language_mode` field of the agent-written `targets.json`, or stated in
-`task.md` (recorded source `targets_file_field` for the targets file). When the
-required language mode is **bilingual** and the supplied text carries only one
-side, the confirmed term list (`terms.json`) supplies the missing side in either
+When the required language mode is **bilingual** and the supplied text carries only
+one side, the confirmed term list (`terms.json`) supplies the missing side in either
 direction (English→Chinese or Chinese→English), recorded as decision
 `glossary_bilingual_completed`; no free translation is attempted.
 
@@ -144,18 +137,10 @@ text is drawn on a transparent layer and composited through a box mask, so no pi
 outside the target box can change. The measured ink bounding box of the drawn text
 is then translated back inside the box when it fits (`typography.ink_fit_translate_enabled`),
 so glyph descenders are not clipped at the box edge. When the required text cannot fit even at
-`typography.min_font_px`, `typography.max_box_growth` defaults to `[1.0, 1.0]`, so
-the declared target box is never expanded and no pixel outside it changes; an
-explicit policy override may allow ink-free growth (`growth_requires_free_ink`).
-Otherwise the plan falls back to the smallest tested size and the fit row fails
-honestly instead of clipping the text silently. Thin, long line-like components
-inside the box (leader lines, arrows, rules) are kept as structure even when they
-do not touch the padded border, and the new text is shifted inside the box to
-avoid overlapping them when space permits. This includes lines crossing the box.
-Inspect `L6` for actual clipping and `L9` for pre-composite overlaps. If the
-text cannot be moved out of the way, preserve the source pixels and report
-partial rather than declaring the label corrected. Review the exported image
-at the intended size: a connected text/axis component may retain old ink. If a line interferes, the renderer tries smaller sizes down to the published minimum. On light backgrounds, neutral interior strokes connected to saturated border ink may be separated as lettering. This is a heuristic: check connected symbols, colored rules and possible ghost strokes manually. Never reconstruct a hidden line segment from a guess. A **relative anchor** (`右下角`, `中央` …) is a coarse region, not a label:
+`typography.min_font_px`, the box is first grown — but only into space that adds
+**zero** ink pixels from the figure (`typography.growth_requires_free_ink`); if
+growth cannot help either, the fit row fails honestly instead of clipping the text
+silently. A **relative anchor** (`右下角`, `中央` …) is a coarse region, not a label:
 when the original text is supplied, the ink components inside the region that do not
 touch the padded border are grouped into text rows, and the row matching the
 original text's character count becomes the real label box

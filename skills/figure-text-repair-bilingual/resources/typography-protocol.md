@@ -99,12 +99,9 @@ glyph (`typography.script_scale`, `typography.script_rise_em`).
   `verification.preserved_outside_targets_max_changed_px` can be 0.
 * a deletion target (no replacement text, box present) removes the label ink and
   draws nothing; its non-applicable rows say so in the `method`.
-* when the text cannot fit: `typography.max_box_growth` defaults to `[1.0, 1.0]`
-  (no expansion outside the declared target box); only an explicit policy override
-  may grow the box by `typography.growth_step`, into space that adds **zero** ink
-  pixels (`typography.growth_requires_free_ink`); otherwise use the smallest tested
-  size and report L6 as failing. Thin long line-like components inside the box are
-  protected structure and the text is shifted inside the box to avoid them.
+* when the text cannot fit: grow the box by `typography.growth_step` up to
+  `typography.max_box_growth`, but only into space that adds **zero** ink pixels
+  (`typography.growth_requires_free_ink`); otherwise report L6 as failing.
 
 ## 6. Measurement and honesty
 

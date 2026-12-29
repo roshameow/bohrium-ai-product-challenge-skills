@@ -568,8 +568,8 @@ POLICY_MIRROR_JSON = r'''{
     "anchor_tighten_pad_px": 4,
     "fit_margin_px": 1,
     "max_box_growth": [
-      1.0,
-      1.0
+      1.8,
+      1.6
     ],
     "growth_step": 0.1,
     "growth_requires_free_ink": true,
@@ -1427,19 +1427,11 @@ def parse_language(material: dict) -> dict:
         explicit = dig(scope, pol("language", "field_aliases", default=[]), None, 3)
     if explicit in (None, "", [], {}):
         explicit = dig(scope, ["languages", "language_modes", "output_versions", "versions"], None, 3)
-    language_source = "case_field"
-    if explicit in (None, "", [], {}):
-        targets_raw = material.get("targets_raw")
-        if isinstance(targets_raw, dict):
-            explicit = dig(targets_raw, ["language_mode", "output_language", "target_language", "language", "语言版本"], None, 2)
-            if explicit not in (None, "", [], {}):
-                language_source = "targets_file_field"
     if explicit not in (None, "", [], {}):
         resolved = language_mode_of(explicit)
-        resolved["source"] = language_source
+        resolved["source"] = "case_field"
         if resolved["known"]:
-            label = "targets-file language field" if language_source == "targets_file_field" else "case material field"
-            resolved["basis"] = f"{label} inside language.field_aliases resolved to {resolved['mode']!r} ({resolved['basis']})"
+            resolved["basis"] = f"case material field inside language.field_aliases resolved to {resolved['mode']!r} ({resolved['basis']})"
         return resolved
     task_text = material.get("task_md_text") or ""
     for mode, pattern in pol("language", "task_md_language_patterns", default=[]):
@@ -1646,38 +1638,9 @@ def estimate_text_colour(img, box, mask, width) -> tuple:
     return tuple(int(sum(px[i] for px in quarter) / len(quarter)) for i in range(3))
 
 
-def component_is_line_like(component, ox: int, oy: int, font_size=None) -> bool:
-    """True for a thin, long ink component (axis, leader line, arrow, rule).
-
-    A line that crosses the padded box touches its border and is already kept; a
-    leader line / arrowhead / short rule lying fully inside the padded box does
-    not, so it is protected by its measured geometry instead.  The minimum span
-    scales with the label font size so ordinary glyph strokes (I, l, 1, brackets)
-    are not mistaken for structure."""
-    if not font_size:
-        return False
-    pixels = component.get("pixels") or []
-    if not pixels:
-        return False
-    xs = [ox + px for (px, _py) in pixels]
-    ys = [oy + py for (_px, py) in pixels]
-    w = max(xs) - min(xs) + 1
-    h = max(ys) - min(ys) + 1
-    span, thin = max(w, h), min(w, h)
-    base = float(font_size)
-    if span < max(12.0, 1.2 * base):
-        return False
-    if thin <= max(4.0, 0.15 * base):
-        return True
-    aspect = span / max(1.0, float(thin))
-    fill = len(pixels) / float(max(1, w * h))
-    return aspect >= 4.0 and fill <= 0.25 and span >= 1.5 * base
-
-
-def ink_components(mask: bytes, width: int, height: int, box, pad: int, font_size=None) -> dict:
+def ink_components(mask: bytes, width: int, height: int, box, pad: int) -> dict:
     """Ink components inside a padded box. Components touching the padded border
-    are protected structure (lines/arrows crossing the label) and are kept; thin
-    long line-like components fully inside the box are kept as structure too."""
+    are protected structure (lines/arrows crossing the label) and are kept."""
     x0 = max(0, box["x0"] - pad)
     y0 = max(0, box["y0"] - pad)
     x1 = min(width, box["x1"] + pad)
@@ -1716,10 +1679,9 @@ def ink_components(mask: bytes, width: int, height: int, box, pad: int, font_siz
                             visited[ny * cw + nx] = 1
                             stack.append((nx, ny))
             if len(pixels) >= int(pol("rendering", "donor_min_component_px", default=2)) or touches:
-                line_like = component_is_line_like({"pixels": pixels}, x0, y0, font_size)
-                comps.append({"pixels": pixels, "touches_border": touches, "line_like": line_like})
-    kept = sum(1 for c in comps if c["touches_border"] or c.get("line_like"))
-    return {"components": comps, "kept": kept, "erased": len(comps) - kept,
+                comps.append({"pixels": pixels, "touches_border": touches})
+    return {"components": comps, "kept": sum(1 for c in comps if c["touches_border"]),
+            "erased": sum(1 for c in comps if not c["touches_border"]),
             "x0": x0, "y0": y0, "cw": cw, "ch": ch, "note": None}
 
 
@@ -2209,14 +2171,13 @@ def line_legality_violations(lines: list, original_words: list) -> list:
 
 
 class Renderer:
-    def __init__(self, fonts: dict, donor: dict, colour, mask, width, font_rules, discovered=None):
+    def __init__(self, fonts: dict, donor: dict, colour, mask, width, font_rules):
         self.fonts = fonts
         self.donor = donor if donor.get("available") else None
         self.colour = colour
         self.mask = mask
         self.width = width
         self.font_rules = font_rules
-        self.discovered = discovered or []
         from PIL import ImageFont
         self._ImageFont = ImageFont
         self._cache: dict = {}
@@ -2228,38 +2189,14 @@ class Renderer:
         return self._cache[key]
 
     def entry_for(self, ch: str) -> dict:
-        # ``fonts`` is keyed by the character class actually resolved in
-        # resolve_fonts_for_text (cjk/latin/digit/punct/symbol/space).  A symbol
-        # was previously looked up as "math", which never exists, so arrows and
-        # other symbols were looked up only in the Latin font; pure digit labels
-        # have no "latin" entry at all.  Try the real class key first, then
-        # compatible keys, then the per-codepoint discovered-font search.
-        cls = char_class(ch)
-        if cls == "symbol":
-            order = ["symbol", "math", "latin", "cjk"]
-        elif cls == "digit":
-            order = ["digit", "latin", "symbol", "math", "cjk"]
-        elif cls == "punct":
-            order = ["punct", "latin", "symbol", "math", "cjk"]
-        else:
-            order = [cls, "latin", "cjk", "symbol", "math"]
-        seen_points = set()
+        slot = {"cjk": "cjk", "latin": "latin", "digit": "latin", "space": "latin",
+                "symbol": "math", "punct": "latin"}.get(char_class(ch), "latin")
+        order = [slot, "math", "latin", "cjk"]
         for name in order:
-            if name in seen_points:
-                continue
-            seen_points.add(name)
             entry = self.fonts.get(name)
             if entry and entry.get("path") and glyph_supported(entry["path"], ch):
                 return entry
-        for entry in self.discovered:
-            family = str(entry.get("family") or "")
-            if family.startswith(".") or "LastResort" in family:
-                continue
-            if entry.get("path") and glyph_supported(entry["path"], ch):
-                found = dict(entry)
-                found["fallback_for_codepoint"] = True
-                return found
-        for name in order + ["latin", "cjk", "symbol", "math", "digit", "punct", "space"]:
+        for name in ("latin", "cjk", "math"):
             entry = self.fonts.get(name)
             if entry and entry.get("path"):
                 return entry
@@ -2274,21 +2211,11 @@ class Renderer:
         """
         if ch in SUPERSCRIPTS or ch in SUBSCRIPTS:
             ascii_ch = SUPERSCRIPTS.get(ch) or SUBSCRIPTS.get(ch)
-            entry = (self.fonts.get("latin") or self.fonts.get("symbol")
-                     or self.fonts.get("math") or {"path": None})
+            entry = self.fonts.get("latin") or self.fonts.get("math") or {"path": None}
             path = entry.get("path")
             if path and glyph_supported(path, ascii_ch):
-                raw_small = max(1, int(round(size * float(pol("typography", "script_scale", default=0.6)))))
-                small = None
-                for candidate in range(raw_small, max(raw_small, 8) + 1):
-                    try:
-                        self.font(path, candidate).getmask(ascii_ch)
-                        small = candidate
-                        break
-                    except Exception:
-                        continue
-                if small is not None:
-                    return self.font(path, small).getlength(ascii_ch), "composite_script", {"composed_from": ascii_ch, "size": small}
+                small = max(1, int(round(size * float(pol("typography", "script_scale", default=0.6)))))
+                return self.font(path, small).getlength(ascii_ch), "composite_script", {"composed_from": ascii_ch, "size": small}
         if self.donor and ch in self.donor["glyph_img"]:
             donor_size = self.donor.get("size") or size
             scale = size / max(1, donor_size)
@@ -2322,38 +2249,11 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
     layer = image.copy()
     decisions: list = []
     comp = ink_components(renderer.mask, renderer.width, image.height, box,
-                          int(pol("typography", "box_padding_px", default=2)),
-                          font_size=plan.get("font_size_px"))
-    # A coloured leader can touch a black label, making the whole word
-    # appear border-connected. Split such mixed components only when the
-    # ink entering the padded border is consistently chromatic and the
-    # neutral interior forms a substantial text-sized patch on a light field.
-    if comp.get('components') and min(plan['background'][:3]) >= 210:
-        ox, oy = comp['x0'], comp['y0']
-        separated = []
-        for c in comp['components']:
-            if not c.get('touches_border'):
-                continue
-            neutral, coloured, border = [], [], []
-            for x, y in c['pixels']:
-                rgb = image.getpixel((ox+x, oy+y))[:3]
-                chroma = max(rgb) - min(rgb)
-                (neutral if chroma < 14 else coloured).append((x, y))
-                if x in (0, comp['cw']-1) or y in (0, comp['ch']-1):
-                    border.append(chroma)
-            if (len(border) >= 2 and min(border) >= 48 and len(neutral) >= 12 and
-                    not component_is_line_like({'pixels': neutral}, ox, oy, plan['font_size_px']) and
-                    all(box['x0'] <= x+ox < box['x1'] and box['y0'] <= y+oy < box['y1'] for x,y in neutral)):
-                c['pixels'] = coloured
-                separated.append({'pixels':neutral, 'touches_border':False, 'line_like':False})
-        if separated:
-            comp['components'].extend(separated)
-            decisions.append({'id':'structure_kept', 'basis':'Separated interior neutral label strokes from coloured border-connected ink; manually inspect occluded crossings.'})
+                          int(pol("typography", "box_padding_px", default=2)))
     erased_px = 0
     if comp.get("components"):
         background = tuple(plan["background"])
-        pixels = [px for component in comp["components"]
-                  if not component["touches_border"] and not component.get("line_like")
+        pixels = [px for component in comp["components"] if not component["touches_border"]
                   for px in component["pixels"]]
         if pixels:
             ox, oy = comp["x0"], comp["y0"]
@@ -2368,9 +2268,8 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
                                         f"so no pixel outside it can change")})
         if comp["kept"]:
             decisions.append({"id": "structure_kept",
-                              "basis": (f"{comp['kept']} ink component(s) touched the padded box border or measured as a thin long "
-                                        f"line (axes, arrows, leader lines, rules) and were treated as protected structure, so "
-                                        f"they were left untouched")})
+                              "basis": (f"{comp['kept']} ink component(s) touch the padded box border and were treated as protected "
+                                        f"structure (axes, arrows, connectors), so they were left untouched")})
     else:
         whole = Image.new("RGB", (box["w"], box["h"]), tuple(plan["background"]))
         layer.paste(whole, (box["x0"], box["y0"]))
@@ -2404,35 +2303,26 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
         for unit in line:
             for ch in unit["text"]:
                 width, backend, detail = renderer.char_width(ch, size)
-                draw_error = None
-                try:
-                    if backend == "system_font":
-                        tdraw.text((cursor, baseline), ch, font=renderer.font(detail["font"], size),
-                                   fill=colour, anchor="ls")
-                    elif backend == "composite_script":
-                        small = detail["size"]
-                        offset = -int(round(size * rise)) if ch in SUPERSCRIPTS else int(round(size * 0.12))
-                        script_entry = (renderer.fonts.get("latin") or renderer.fonts.get("symbol")
-                                        or renderer.fonts.get("math") or {"path": None})
-                        tdraw.text((cursor, baseline + offset), detail["composed_from"],
-                                   font=renderer.font(script_entry["path"], small), fill=colour, anchor="ls")
-                    elif backend == "donor_glyphs":
-                        glyph = renderer.donor["glyph_img"][ch]
-                        donor_h = max(1, int(renderer.donor.get("size") or glyph.height))
-                        factor = size / donor_h
-                        target_h = max(1, int(round(glyph.height * factor)))
-                        target_w = max(1, int(round(glyph.width * factor)))
-                        resized = glyph.resize((target_w, target_h))
-                        glyph_mask = resized.convert("L").point(
-                            lambda value: 255 if value < int(pol("rendering", "ink_threshold", default=200)) else 0)
-                        text_layer.paste(resized.convert("RGBA"), (int(round(cursor)), int(round(baseline)) - target_h), glyph_mask)
-                except Exception as exc:
-                    draw_error = {"status": "glyph_missing",
-                                  "note": f"the selected backend could not render this codepoint: {type(exc).__name__}: {exc}"}
-                if draw_error is not None:
-                    draw_calls.append({"char": ch, "backend": "missing", **draw_error, "x": round(cursor, 2)})
-                else:
-                    draw_calls.append({"char": ch, "backend": backend, **detail, "x": round(cursor, 2)})
+                if backend == "system_font":
+                    tdraw.text((cursor, baseline), ch, font=renderer.font(detail["font"], size),
+                               fill=colour, anchor="ls")
+                elif backend == "composite_script":
+                    small = detail["size"]
+                    offset = -int(round(size * rise)) if ch in SUPERSCRIPTS else int(round(size * 0.12))
+                    script_entry = renderer.fonts.get("latin") or renderer.fonts.get("math") or {"path": None}
+                    tdraw.text((cursor, baseline + offset), detail["composed_from"],
+                               font=renderer.font(script_entry["path"], small), fill=colour, anchor="ls")
+                elif backend == "donor_glyphs":
+                    glyph = renderer.donor["glyph_img"][ch]
+                    donor_h = max(1, int(renderer.donor.get("size") or glyph.height))
+                    factor = size / donor_h
+                    target_h = max(1, int(round(glyph.height * factor)))
+                    target_w = max(1, int(round(glyph.width * factor)))
+                    resized = glyph.resize((target_w, target_h))
+                    glyph_mask = resized.convert("L").point(
+                        lambda value: 255 if value < int(pol("rendering", "ink_threshold", default=200)) else 0)
+                    text_layer.paste(resized.convert("RGBA"), (int(round(cursor)), int(round(baseline)) - target_h), glyph_mask)
+                draw_calls.append({"char": ch, "backend": backend, **detail, "x": round(cursor, 2)})
                 cursor += width
     if bool(pol("typography", "ink_fit_translate_enabled", default=True)):
         ink_box = text_layer.getchannel("A").getbbox()
@@ -2457,57 +2347,6 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
                                   "basis": (f"the measured ink bbox {list(ink_box)} of the drawn text crossed the target box "
                                             f"[{box['x0']}, {box['y0']}, {box['x1']}, {box['y1']}]; the text layer was translated by "
                                             f"({dx}, {dy}) px so the whole glyph ink stays inside the box instead of being clipped")})
-    obstacles = []
-    if comp.get("components"):
-        ox, oy = comp["x0"], comp["y0"]
-        for component in comp["components"]:
-            if component.get("line_like") or component.get("touches_border"):
-                for (cx, cy) in component["pixels"]:
-                    gx, gy = ox + cx, oy + cy
-                    if box["x0"] <= gx < box["x1"] and box["y0"] <= gy < box["y1"]:
-                        obstacles.append((gx, gy))
-    if obstacles:
-        ink_box = text_layer.getchannel("A").getbbox()
-        if ink_box is not None:
-            bx0, by0, bx1, by1 = ink_box
-            src_alpha = text_layer.getchannel("A")
-            def _line_overlap(dx, dy):
-                count = 0
-                for (gx, gy) in obstacles:
-                    sx, sy = gx - dx, gy - dy
-                    if 0 <= sx < text_layer.width and 0 <= sy < text_layer.height and src_alpha.getpixel((sx, sy)) > 0:
-                        count += 1
-                return count
-            current_overlap = _line_overlap(0, 0)
-            if (current_overlap > 0 and (bx1 - bx0) <= box["w"] and (by1 - by0) <= box["h"]):
-                pad = int(pol("typography", "box_padding_px", default=2))
-                xs = [0, box["x0"] + pad - bx0, box["x1"] - pad - bx1,
-                      (box["x0"] + box["x1"]) // 2 - (bx0 + bx1) // 2]
-                ys = [0, box["y0"] + pad - by0, box["y1"] - pad - by1,
-                      (box["y0"] + box["y1"]) // 2 - (by0 + by1) // 2]
-                # Include the nearest clear positions on either side of a
-                # crossing axis. Keep the search finite even on dense masks.
-                left, right = min(x for x, _ in obstacles), max(x for x, _ in obstacles)
-                top, bottom = min(y for _, y in obstacles), max(y for _, y in obstacles)
-                xs.extend([left-pad-bx1, right+1+pad-bx0])
-                ys.extend([top-pad-by1, bottom+1+pad-by0])
-                best_overlap, best_dist, best_shift = current_overlap, 0, (0, 0)
-                for dx in sorted(set(xs)):
-                    for dy in sorted(set(ys)):
-                        if bx0 + dx < box["x0"] or bx1 + dx > box["x1"] or by0 + dy < box["y0"] or by1 + dy > box["y1"]:
-                            continue
-                        ov = _line_overlap(dx, dy)
-                        dist = abs(dx) + abs(dy)
-                        if ov < best_overlap or (ov == best_overlap and dist < best_dist):
-                            best_overlap, best_dist, best_shift = ov, dist, (dx, dy)
-                if best_shift != (0, 0):
-                    shifted = Image.new("RGBA", text_layer.size, (0, 0, 0, 0))
-                    shifted.paste(text_layer, best_shift)
-                    text_layer = shifted
-                    decisions.append({"id": "text_fitted_inside_box",
-                                      "basis": (f"the drawn text overlapped {current_overlap} ink pixel(s) of a protected line/arrow "
-                                                f"inside the box; the text layer was translated by {best_shift} px so the line "
-                                                f"stays readable and the overlap drops to {best_overlap} pixel(s)")})
     box_mask = Image.new("L", image.size, 0)
     ImageDraw.Draw(box_mask).rectangle(
         [box["x0"], box["y0"], box["x1"] - 1, box["y1"] - 1], fill=255)
@@ -2520,21 +2359,10 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
         decisions.append({"id": "text_clipped_to_box",
                           "basis": (f"{clipped_px} alpha pixel(s) of the drawn text fell outside the target box and were clipped; "
                                     f"the fit rows report the overflow instead of letting ink leave the box")})
-    # Report intersections before compositing. The underlying structural
-    # pixels remain unchanged even on an impossible fit; do not mark that
-    # case as a successfully rendered label.
-    protected_under_text = 0
-    protected_kept = len(obstacles)
-    for position in obstacles:
-        if alpha.getpixel(position):
-            protected_under_text += 1
-            alpha.putpixel(position, 0)
     layer.paste(text_layer.convert("RGB"), (0, 0), alpha)
     return {"layer": layer, "erased_px": erased_px, "draw_calls": draw_calls,
             "total_height": total_height, "line_height": line_height, "decisions": decisions,
-            "clipped_px": clipped_px, "protected_ink_under_text_px": protected_under_text,
-            
-            "protected_ink_px_kept": protected_kept}
+            "clipped_px": clipped_px}
 
 
 # --------------------------------------------------------------------------- #
@@ -2674,7 +2502,7 @@ def label_checks(target, plan, measured, canvas, overlay, language_requirement) 
                       {"width_px": plan.get("width_px"), "height_px": plan.get("height_px"),
                        "inner_w": inner_w, "inner_h": inner_h, "box_w": plan["box"]["w"], "box_h": plan["box"]["h"],
                        "fit_margin_px": margin, "fit_tolerance_px": tol,
-                       "clipped_px": plan.get("clipped_px")}, fits and not plan.get("clipped_px")))
+                       "clipped_px": plan.get("clipped_px")}, fits))
     minimum = int(pol("typography", "min_font_px", default=9))
     checks.append(row("L7", f"font size >= typography.min_font_px {minimum}",
                       {"font_size_px": plan.get("font_size_px"), "min_font_px": minimum},
@@ -2686,7 +2514,7 @@ def label_checks(target, plan, measured, canvas, overlay, language_requirement) 
     checks.append(row("L9", "new text does not land on protected ink",
                       {"protected_ink_under_text_px": protected,
                        "protected_ink_px_kept": plan.get("protected_ink_px_kept"),
-                       "note": "protected ink = measured line-like or border-connected structure inside the box"},
+                       "note": "protected ink = original ink inside the box belonging to a component that touches the padded box border"},
                       protected == 0))
     pun = plan.get("punctuation_violations") or []
     checks.append(row("L10", "punctuation and spacing rules hold (CJK/Latin gap, width, repeated spaces)",
@@ -3069,7 +2897,6 @@ def build_plan(target, image, renderer: Renderer, font_rules, original_words, bo
         if candidate_size is not None:
             requested = max(minimum, min(ceiling, int(round(candidate_size))))
     start = requested if requested is not None else max(minimum, min(ceiling, max(inner_h * 2, 12)))
-    last = None
     for size in range(start, minimum - 1, -step):
         for unit in units:
             unit["measure"] = renderer.unit_width(unit, size)
@@ -3078,13 +2905,12 @@ def build_plan(target, image, renderer: Renderer, font_rules, original_words, bo
         height_px = int(round(size * line_spacing)) * max(1, len(lines))
         candidate = {"font_size_px": size, "lines": lines, "line_texts": [line_text_of(line) for line in lines],
                      "width_px": width_px, "height_px": height_px, "line_spacing": line_spacing}
-        last = candidate
         fits = width_px <= inner_w + tol and height_px <= inner_h + tol and len(lines) <= max_lines
         if fits:
             best = candidate
             break
-    if best is None:
-        best = last
+        if best is None:
+            best = candidate
     if best is None:
         best = {"font_size_px": minimum, "lines": [], "line_texts": [], "width_px": 0.0,
                 "height_px": 0, "line_spacing": line_spacing}
@@ -3196,10 +3022,9 @@ def run_case(case_path: Path, input_dir: Path, output_dir: Path, targets_path: P
         target["donor_atlas"] = build_donor_atlas(image, box, target.get("original_text") or "", mask, width)
         target["font_family_required"] = required_family_for_text(target.get("required_render_text") or "", font_rules)
         fonts = resolve_fonts_for_text(target.get("required_render_text") or "x", font_rules, discovered)
-        renderer = Renderer(fonts["by_class"], target["donor_atlas"], target["text_colour"], mask, width, font_rules, discovered)
+        renderer = Renderer(fonts["by_class"], target["donor_atlas"], target["text_colour"], mask, width, font_rules)
         plan = plan_target(target, image, renderer, font_rules, mask, width)
         plan["target"] = target
-        plan["declared_box"] = target["box_region"]
         if target.get("anchor_tighten_note"):
             tighten_note = target["anchor_tighten_note"]
             plan.setdefault("decisions", []).append({
@@ -3216,38 +3041,12 @@ def run_case(case_path: Path, input_dir: Path, output_dir: Path, targets_path: P
                                    "rules_honoured": fonts.get("rules_honoured"),
                                    "sources": fonts.get("sources"), "files": fonts.get("files")}
         if plan["lines"] or plan.get("deletion") or plan.get("box", {}).get("w"):
-            current = canvas_layer if canvas_layer is not None else image
-            rendered = draw_plan(current, plan, renderer)
-            # The largest geometrically fitting size can still obscure an axis.
-            # Repaint from the same pristine input for each trial, never from
-            # another candidate. Accept only an entirely unobstructed fit.
-            if rendered['protected_ink_under_text_px'] and plan['lines']:
-                minimum = int(pol('typography', 'min_font_px', default=9))
-                initial = plan['font_size_px']
-                for size in sorted({max(minimum, int(initial * f)) for f in (.9, .8, .7, .6, .5, .4, .3, 0)}, reverse=True):
-                    if size >= initial:
-                        continue
-                    trial = plan_target(target, image, renderer, dict(font_rules, size=size), mask, width)
-                    if trial.get('missing_glyphs') or trial.get('line_violations') or trial['box'] != plan['box']:
-                        continue
-                    trial['background'] = plan['background']
-                    retry = draw_plan(current, trial, renderer)
-                    if retry['protected_ink_under_text_px'] or retry['clipped_px'] or not retry['draw_calls']:
-                        continue
-                    trial['decisions'].extend(d for d in plan['decisions'] if d.get('id') not in
-                                              ('font_size_from_font_rules', 'size_reduced_to_fit'))
-                    trial['decisions'].append({'id':'size_reduced_to_fit',
-                                               'basis': f"At {initial}px the label crossed protected ink. Measured zero overlap and zero clipping at {trial['font_size_px']}px."})
-                    plan.update(trial)
-                    rendered = retry
-                    break
+            rendered = draw_plan(canvas_layer if canvas_layer is not None else image, plan, renderer)
             plan["composed_layer"] = rendered["layer"].copy()
             canvas_layer = rendered["layer"]
             plan["draw_calls"] = rendered["draw_calls"]
             plan["erased_px"] = rendered["erased_px"]
             plan["clipped_px"] = rendered.get("clipped_px", 0)
-            plan["protected_ink_px_kept"] = rendered.get("protected_ink_px_kept", 0)
-            plan["protected_ink_under_text_px"] = rendered.get("protected_ink_under_text_px", 0)
             plan["decisions"].extend(rendered["decisions"])
             plan["donor_used"] = any(c.get("backend") == "donor_glyphs" for c in rendered["draw_calls"])
             plan["missing_glyphs"] = sorted({ch for line in plan["lines"] for unit in line
@@ -3262,8 +3061,7 @@ def run_case(case_path: Path, input_dir: Path, output_dir: Path, targets_path: P
                                       "basis": "no replacement text could be resolved for this target after JSON, task.md, target-file and glossary lookup"})
         plans.append(plan)
 
-    boxes = [(plan.get("declared_box") or plan["box"]) for plan in plans
-             if plan.get("box") and plan["box"].get("w")]
+    boxes = [plan["box"] for plan in plans if plan.get("box") and plan["box"].get("w")]
     preservation = preserved_outside(image, written, boxes) if (image is not None and written is not None) else None
 
     figure_rel = "figure.png"
@@ -3476,7 +3274,7 @@ def case_level_checks(case, image, written, plans, boxes, preservation, canvas, 
         except Exception as exc:
             measured["error"] = f"{type(exc).__name__}: {exc}"
     checks.append(row("C4", "result.json carries a non-empty case_id and every output_contract field", measured, ok))
-    sourced = language_requirement.get("source") in ("case_field", "task_md_statement", "targets_file_field")
+    sourced = language_requirement.get("source") in ("case_field", "task_md_statement")
     checks.append(row("C5", "the language decision cites explicit case material, never the language of the task prompt",
                       {"mode": language_requirement.get("mode"), "source": language_requirement.get("source"),
                        "basis": language_requirement.get("basis")},

@@ -506,8 +506,8 @@
     "anchor_tighten_pad_px": 4,
     "fit_margin_px": 1,
     "max_box_growth": [
-      1.0,
-      1.0
+      1.8,
+      1.6
     ],
     "growth_step": 0.1,
     "growth_requires_free_ink": true,
