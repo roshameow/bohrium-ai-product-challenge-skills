@@ -257,11 +257,11 @@ def skewness(xs):
     if n < 3:
         return None
     m = mean(xs)
-    s = std(xs)
-    if not s or s == 0:
+    m2 = sum((x - m) ** 2 for x in xs) / n
+    if m2 <= 0:
         return None
     m3 = sum((x - m) ** 3 for x in xs) / n
-    return m3 / (s ** 3)
+    return m3 / (m2 ** 1.5)
 
 
 def kurtosis_excess(xs):
@@ -269,11 +269,11 @@ def kurtosis_excess(xs):
     if n < 4:
         return None
     m = mean(xs)
-    s = std(xs)
-    if not s or s == 0:
+    m2 = sum((x - m) ** 2 for x in xs) / n
+    if m2 <= 0:
         return None
     m4 = sum((x - m) ** 4 for x in xs) / n
-    return m4 / (s ** 4) - 3.0
+    return m4 / (m2 ** 2) - 3.0
 
 
 def describe(xs):
@@ -445,6 +445,9 @@ def kruskal_wallis(groups):
         (sum(ranks[sum(len(g2) for g2 in usable[:i]):sum(len(g2) for g2 in usable[:i + 1])]) ** 2) / len(g)
         for i, g in enumerate(usable)
     ) - 3 * (n + 1)
+    if len(counts)==1:
+        return {'statistic':None,'p_value':None,'df':k-1,'epsilon_squared':None,
+                'note':'All observations tied; no rank variation to test.'}
     if tie_sum:
         H /= (1 - tie_sum / (n ** 3 - n))
     df = k - 1
@@ -504,12 +507,12 @@ def mann_whitney_u(x, y):
                 "u1": rnd(u1), "u2": rnd(u2), "statistic": rnd(u),
                 "p_value": None, "note": "zero variance under ties",
                 "method": "normal approximation"}
-        z = (u - mu + 0.5) / math.sqrt(var)
+        z = max(0.0, mu - u - 0.5) / math.sqrt(var)
         p = min(1.0, 2.0 * norm_sf(abs(z)))
     return {
         "u1": rnd(u1), "u2": rnd(u2), "statistic": rnd(u),
         "p_value": rnd(p), "method": method,
-        "rank_biserial": rnd(2 * u / (n1 * n2) - 1) if n1 * n2 else None,
+        "rank_biserial": rnd(2 * u1 / (n1 * n2) - 1) if n1 * n2 else None,
         "n1": n1, "n2": n2,
     }
 
@@ -694,11 +697,12 @@ def correlation_matrix(columns, numeric_data, alpha=0.05):
         adj = min(1.0, pairs[idx]["pearson_p"] * (m - rank_i))
         prev = max(prev, adj)
         pairs[idx]["pearson_p_holm"] = rnd(prev)
+    available={name:sum(x is not None for x in numeric_data[name]) for name in names}
     return {"pairs": pairs, "n_variables": len(names), "n_pairs": len(pairs),
             "multiple_testing": "Holm-Bonferroni across all Pearson pair p-values",
             "matrix_r": [[_lookup_r(pairs, names[i], names[j], "pearson_r")
                           for j in range(len(names))] for i in range(len(names))],
-            "matrix_n": [[_pair_n(pairs, names[i], names[j], names[i])
+            "matrix_n": [[_pair_n(pairs, names[i], names[j], available[names[i]])
                           for j in range(len(names))] for i in range(len(names))]}
 
 

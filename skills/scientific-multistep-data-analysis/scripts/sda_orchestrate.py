@@ -320,6 +320,8 @@ def build_report(result, bundle):
             L("经跨变量 Holm 校正后 p<0.05 的指标：" + "；".join(
                 f"`{c}`（{e['method_selected']}, p={fmt_p(e['selected_p_value'])}, p_Holm={fmt_p(e['p_holm_across_variables'])}）"
                 for c, e in sig[:8]) + "。")
+        elif not any(e.get('p_holm_across_variables') is not None for e in gc['by_numeric'].values()):
+            L('本次没有可计算的组间主检验；不能据此判断是否存在组间差异。')
         else:
             L("没有指标在跨变量 Holm 校正后达到 p<0.05；见下方完整检验表与置信区间，不作“无差异”的绝对结论。")
     if m.get("correlations") and m["correlations"].get("status") == "ok":
@@ -477,11 +479,25 @@ def build_report(result, bundle):
             effect_txt = "；".join(f"{k}={fmt_num(v,3)}" for k, v in es.items()
                                   if isinstance(v, (int, float)) and k in {
                                       "cohens_d", "hedges_g", "eta_squared", "omega_squared", "epsilon_squared"}) or "NA"
+            if sel=='mann_whitney_u':
+                effect_txt='rank_biserial='+fmt_num(es.get('rank_biserial'),3)
             L(f"| `{col}` | {e.get('n_groups')} ({e.get('n_rows_used')}) | "
-              f"{'pass' if ac.get('normal_flag') else ('reject' if ac.get('normal_flag') is False else 'NA')} | "
+              f"{'未拒绝' if ac.get('normal_flag') else ('reject' if ac.get('normal_flag') is False else 'NA')} | "
               f"{fmt_p(ac.get('levene_p'))} | {sel} | {fmt_num(stat,4)} | "
               f"{fmt_p(e.get('selected_p_value'))} | {fmt_p(e.get('p_holm_across_variables'))} | {effect_txt} |")
         L("")
+        rank_items=[(col,e) for col,e in gc['by_numeric'].items() if e.get('status')=='ok' and e.get('method_selected')=='mann_whitney_u']
+        if rank_items:
+            L('**两组秩比较**：效应量为第一组数值大于第二组的样本对比例减去小于第二组的比例。同值对相抵；正值表示第一组更常取较大值。不能直接解释为均值差或因果效应。')
+            L('')
+            for col,e in rank_items:
+                names=e['group_order'];stats=e['group_summary']
+                detail='；'.join(f"{str(name).replace('|','｜')}：n={stats[name]['n']}，中位数={fmt_num(stats[name]['median'],4)}" for name in names)
+                mw=e['tests']['mann_whitney_u']
+                L(f"- `{col}`：{detail}。U₁={fmt_num(mw['u1'],3)}，U₂={fmt_num(mw['u2'],3)}；表内统计量取两者较小值。{mw['method']}。")
+            L('')
+        L('正态性筛查未拒绝不代表已证明正态，尤其是小样本；检验选择与多重比较结果属于探索性分析。')
+        L('')
         # Pairwise for >2 groups (top variable only to keep report readable)
         for col, e in list(gc["by_numeric"].items())[:1]:
             if e.get("pairwise"):
