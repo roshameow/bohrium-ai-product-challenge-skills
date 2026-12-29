@@ -1,90 +1,104 @@
 ---
-name: curve-image-digitizer
-version: 3.0.0
-description: Execute a supplied PNG/JPG line or vertical-bar chart case by reading the real case, metadata, and image; building a case-specific three-argument digitizer; and inspecting editable CSV/SVG outputs.
+name: curve-image-data-recovery
+description: Recover readable line and vertical-bar chart data from a PNG/JPG image plus meta.json, and write editable data.csv, vector figure.svg, and result.json using the bundled root-level digitize.py CLI.
 ---
 
-# Execute the real chart case
+# curve-image-data-recovery
 
-Do not answer with advice or only run a package self-test. Finish the real files in `/app/output`.
+Use this skill when the user has a **2-D PNG/JPG line chart or vertical-bar chart**
+and a companion `meta.json` describing axes/series, and wants the visually readable
+data recovered as `series,x,y` CSV plus an editable SVG redraw.  The bundled
+`digitize.py` is a complete general-purpose CLI: **run it directly**.  Do not
+generate a case-specific digitizer, and do not guess or hardcode chart values.
 
-## 1. Read before coding
+## Contract
 
-```bash
-mkdir -p /app/work /app/output
-find /input -maxdepth 3 -type f -print | sort
-```
-
-Read complete `case.json` (if present), task text, and every referenced JSON. Open the actual PNG/JPG with the harness image viewer or another available image-inspection tool. Do not select by filename alone.
-
-Write `/app/work/observations.md` with real paths for `CASE`, `IMAGE`, and `META`; exact `case_id` and `output_contract`; image format/dimensions; plot bounds; axis ranges/scales/labels; series names/colors/types; legend and bar baseline; visible shape, overlap, compression, grid, and ambiguity. Record missing facts instead of inventing them.
-
-## 2. Save partial artifacts now
-
-Use the real case path; if there is no separate case file, use the metadata JSON.
+The script lives at the package root and accepts exactly three positional arguments:
 
 ```bash
-python3 /skills/weekly-skill/artifact_guard.py init --case "$CASE" --output /app/output
+python3 -B /skills/weekly-skill/digitize.py <image> <meta.json> <output_dir>
 ```
 
-Never leave `/app/output` empty if later work fails.
+It can be invoked from any current working directory.  It writes three files into
+`<output_dir>`:
 
-## 3. Probe what is actually installed
+| file | content |
+| --- | --- |
+| `data.csv` | UTF-8 CSV with exact header `series,x,y`, one recovered pixel-estimate point per row |
+| `figure.svg` | pure-text editable SVG: `<text>` labels/ticks/legend, `<polyline>`/`<rect>`/`<circle>` data objects |
+| `result.json` | status (`success`/`partial`/`failed`), calibration evidence, per-series summaries, warnings, uncertainty, and echoed `output_contract` fields |
+
+## Execution steps
+
+1. Locate the real image (`.png`, `.jpg`, or `.jpeg`) and metadata (`.json`).  Read the
+   metadata; keep any `case_id` / `output_contract` fields in the file (the script
+   echoes them automatically).  Do not copy case data into this skill.
+2. Run the three-argument command above from the harness working directory.  Use the
+   already-installed Python environment; do not install packages or use the network.
+3. Check the outputs:
+   - `data.csv` has the exact `series,x,y` header and finite numeric rows;
+   - `figure.svg` contains `<text>` and vector primitives, and contains no `<image>`,
+     `data:image`, `base64`, `foreignObject`, or `<script>`;
+   - `result.json` reports `status`, `calibration`, `series`, `warnings`, and
+     `uncertainty`.  Read warnings rather than assuming success.
+4. Report what was recovered, using `success`, `partial`, or `failed` honestly.
+   Values are estimates read from pixels, not recovered original measurements.
+
+## What the bundled digitizer handles
+
+- **Plot bounds**: uses metadata pixel bounds when present, otherwise auto-detects
+  the left/bottom (and optional top/right) axis spines from pixels, including light
+  or dark grid lines, legends, and partial spine occlusion.
+- **Calibration**: linear x and linear / log10 / normalized (frame-height fraction) /
+  relative / percent y; accepts explicit axis min/max, domains/ranges/limits, tick
+  lists (numeric or label strings), tick pixel anchors, and separate tick
+  value/label/pixel arrays.  If limits are missing it matches declared tick values
+  to detected tick marks.  If no numeric calibration exists it records a transparent
+  low-confidence fraction fallback instead of inventing numbers.
+- **Series**: declared colors as hex (`#rgb`, `#rrggbb`, `#rrggbbaa`), `rgb(...)`,
+  arrays, color dicts, or common CSS/matplotlib color names (including `tab:*`, `C0`..`C9`);
+  line and filled/hollow vertical bars; optional per-series baseline; multiple series
+  separated by nearest-declared-color with an anti-alias/JPEG blend model.
+- **Distractors**: light/medium neutral grid lines, legend swatches inside a corner,
+  tick marks, and neutral axes are filtered from series masks.
+- **Metadata variants**: top-level or nested (`metadata`, `meta`, `plot`, `chart`, etc.),
+  series under `series`/`curves`/`datasets`/`lines`, top-level or nested axes, and
+  flat keys such as `x_ticks`, `xlim`, `x_label`, `x_scale`.
+- **Output SVG**: editable text for title, axis labels, ticks (preserving supplied
+  tick labels), and legend; data drawn as real `<polyline>` / `<rect>` / `<circle>`
+  primitives in declared colors and metadata axis ranges.
+
+## Dependencies
+
+Python 3 with `numpy` and `Pillow` only.  No network, OCR engine, OpenCV, or
+Matplotlib is required at runtime.
+
+## Self-test
+
+The package includes a synthetic pixel-readback test that creates temporary charts
+outside the package, runs the real three-argument CLI from an unrelated working
+directory, and checks data errors and SVG editability:
 
 ```bash
-python3 - <<'PY'
-import importlib.util
-for n in ('PIL','cv2','numpy','imageio','matplotlib'):
-    print(n, bool(importlib.util.find_spec(n)))
-PY
-for x in python3 magick convert identify ffmpeg; do command -v "$x" || true; done
-file "$IMAGE"
+python3 -B tests/selftest.py
 ```
 
-Use installed tools only; do not install packages or use the network. Confirm the chosen decoder opens this image.
+## Honest limitations
 
-## 4. Create `/app/work/digitize.py`
+- No OCR: axis numeric calibration requires metadata limits/domains or numeric tick
+  values (or tick pixel anchors).  If only unlabeled pixels exist, the script emits a
+  low-confidence fraction fallback and warns.
+- Two series with effectively identical colors, or a curve crossed by a same-colored
+  annotation, cannot be separated reliably by color.
+- Very low-resolution images, heavy JPEG artifacts, semi-transparent overlaps,
+  stacked bars, multi-panel/subplot figures, 3-D charts, photographs, or charts whose
+  frame is not a long straight axis line may fail or need manual review.
+- Legend-covered curve segments are left as gaps (not interpolated), because
+  reconstructing hidden data would be guessing.
+- Non-white backgrounds, colored frames that are neither neutral-dark nor long
+  straight non-background lines, and rotated/sheared plots are outside reliable scope.
 
-Read `/skills/weekly-skill/reference_digitizer.py`. Copy it to `/app/work/digitize.py` only if its assumptions fit the observed case: declared colors, explicit plot bounds, linear x, linear/log/normalized y, and colored lines or filled vertical bars. Adapt it for the actual metadata shape, decoder, legend/grid, color tolerance, and chart type. If the assumptions fail, write a smaller case-specific replacement.
+### Wrapper and quality check
+If a separate `case.json` declares `case_id` or `output_contract`, read it before invoking the CLI. Merge those fields into a **working copy** of the metadata, keep all original chart fields and confirm the final result against the actual contract. Do not treat defaults or undeclared coordinates as observations. If calibration is missing, verify the reported fallback units and keep a partial status. When running outside an installed harness, replace the script path with the actual local package path. Legends are drawn outside the axes so that upper-right peaks remain editable and visible.
 
-Create `/app/work/effective_meta.json` from the actual metadata, preserving exact `case_id` and `output_contract`; normalize only fields the runtime needs. Never use bundled examples as case data.
-
-The runtime must accept exactly:
-
-```text
-digitize.py <image> <meta.json> <output_dir>
-```
-
-Calibrate pixels from supplied bounds/anchors. For y pixel `p`, visible height fraction is `(bottom-p)/(bottom-top)`; apply the declared linear, log-space, or normalized mapping. Separate declared colors with antialias/JPEG tolerance, preserve real gaps, and recover bar centers/endpoints relative to the declared or observed baseline.
-
-SVG text must be `<text>` and data must be real `<polyline>`, `<path>`, `<circle>`, `<line>`, or `<rect>` objects. Never embed the source bitmap, base64, `foreignObject`, or scripts.
-
-## 5. Execute exactly three arguments
-
-```bash
-python3 /app/work/digitize.py "$IMAGE" /app/work/effective_meta.json /app/output
-```
-
-Required finals:
-
-- `data.csv`, exact header `series,x,y`;
-- `figure.svg`, editable text and vector data;
-- `result.json`, exact case/contract fields plus honest status, evidence, warnings, and uncertainty.
-
-## 6. Inspect meaning, not just exit code
-
-```bash
-wc -l /app/output/data.csv
-head -n 12 /app/output/data.csv
-cat /app/output/result.json
-python3 /skills/weekly-skill/artifact_guard.py validate --case "$CASE" --output /app/output
-```
-
-Then:
-
-1. Compare each series' CSV count, x/y range, turning points, gaps, or bar heights with the actual image and metadata.
-2. Parse and render/open the SVG; compare axes, labels, colors, legend, and curve/bar shapes with the source. Confirm editable vectors and no raster.
-3. Check at least three recovered values per nonempty series by converting their source pixels through the calibration.
-4. Repair `digitize.py` or `effective_meta.json`, rerun the exact command, and re-inspect when wrong.
-
-Use `success` only for useful data and a matching editable redraw; `partial` for meaningful incomplete recovery; `failed` when no defensible data can be recovered. Always retain the three artifacts and exact reason.
+Always choose a fresh, dedicated output directory. On failure the three named outputs are replaced with a failed receipt and explicit empty placeholders to avoid leaking values from an earlier chart. Read stderr for diagnosis.
