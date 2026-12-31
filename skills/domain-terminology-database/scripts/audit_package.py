@@ -25,7 +25,7 @@ REQUIRED_TOP = [
     "README.md",
     "LICENSE",
     "GITHUB_URL.txt",
-    "MANIFEST.txt",
+    "MANIFEST.sha256",
     "config/domain.json",
     "config/term-catalog.json",
     "scripts/terminology_pipeline.py",
@@ -63,17 +63,6 @@ def parse_summary_count(text, label):
 
 
 def audit(root=ROOT):
-    import tempfile
-    from reference_results import unpack
-    root=Path(root).resolve()
-    if (root/'results').exists():return _audit(root,root/'results')
-    with tempfile.TemporaryDirectory() as tmp:
-        results=Path(tmp)/'results'
-        unpack(root,results)
-        return _audit(root,results)
-
-
-def _audit(root,results):
     root = Path(root).resolve()
     errors = []
     checks = []
@@ -147,7 +136,7 @@ def _audit(root,results):
     ok("catalog has unique IDs, resolvable relations and no alias collisions")
 
     for case in CASES:
-        case_dir = results / case
+        case_dir = root / "results" / case
         for name in CASE_FILES:
             if not (case_dir / name).is_file():
                 fail(f"{case}: missing {name}")
@@ -389,7 +378,7 @@ def _audit(root,results):
                 return term["usage_boundary"], term["definition"]
         return "", ""
 
-    c03_terms = load(results / "C03/terms.json")["terms"] if (results / "C03/terms.json").is_file() else []
+    c03_terms = load(root / "results/C03/terms.json")["terms"] if (root / "results/C03/terms.json").is_file() else []
     for source_terms, label in [(catalog["terms"], "catalog"), (c03_terms, "C03")]:
         boundary_004, _ = term_boundary("PM-GAS-004", source_terms)
         boundary_005, _ = term_boundary("PM-GAS-005", source_terms)
@@ -435,14 +424,14 @@ def _audit(root,results):
         if re.search(r"\bsk-[A-Za-z0-9]{20,}", text):
             fail(f"possible API key: {path.relative_to(root)}")
 
-    manifest_path = root / "MANIFEST.txt"
+    manifest_path = root / "MANIFEST.sha256"
     if manifest_path.is_file():
         listed = {}
         for line in manifest_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             if "  " not in line:
-                fail("MANIFEST.txt has a malformed line")
+                fail("MANIFEST.sha256 has a malformed line")
                 continue
             digest, relative = line.split("  ", 1)
             listed[relative] = digest
@@ -450,15 +439,15 @@ def _audit(root,results):
         missing = expected_files - set(listed)
         extra = set(listed) - expected_files
         if missing:
-            fail(f"MANIFEST.txt is missing {len(missing)} package files")
+            fail(f"MANIFEST.sha256 is missing {len(missing)} package files")
         if extra:
-            fail(f"MANIFEST.txt lists {len(extra)} files that are not present")
+            fail(f"MANIFEST.sha256 lists {len(extra)} files that are not present")
         for relative, digest in listed.items():
             path = root / relative
             if path.is_file() and sha256(path) != digest:
-                fail(f"MANIFEST.txt hash mismatch: {relative}")
+                fail(f"MANIFEST.sha256 hash mismatch: {relative}")
         if not missing and not extra:
-            ok("MANIFEST.txt covers every package file with matching hashes")
+            ok("MANIFEST.sha256 covers every package file with matching hashes")
 
     if not errors:
         checks.append("package audit passed")

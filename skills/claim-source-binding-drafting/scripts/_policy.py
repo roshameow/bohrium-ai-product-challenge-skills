@@ -106,28 +106,12 @@ UNIT_SYMBOLS = (
 )
 
 _NUM_RE = re.compile(r"[-+\u2212]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
-_UNIT_RE = re.compile(r"(?:[%‰]|(?:[a-zA-Zµμ°][a-zA-Zµμ°/^·\-]*(?:[+\-]?\d+)?))")
-_UNIT_PUNCT = ("/", "^", "·", "°", "%", "‰", "µ", "μ")
-
-
-def _looks_like_unit(candidate: str) -> bool:
-    """Only accept a real unit symbol, not an arbitrary short English word.
-
-    Scientific prose often has a licensed number followed by a connector such as
-    "at", "in", "over" or "plots"; treating those as units breaks N04 licensing
-    when the material and draft use different filler words.
-    """
-    return (candidate in UNIT_SYMBOLS
-            or re.fullmatch(r'[kKMGTmnuµμ]?(?:Hz|Pa|W|V|A|J|N|F|s|m|g|L|T|Ω)',candidate) is not None
-            or any(ch in candidate for ch in _UNIT_PUNCT)
-            or candidate[-1:].isdigit())
+_UNIT_RE = re.compile(r"(?:[%‰]|(?:[a-zA-Zµμ°][a-zA-Zµμ°/^·\-]*(?:\d)?))")
 
 
 def extract_numbers(text: str) -> list[dict]:
     out: list[dict] = []
-    consumed = 0
     for m in _NUM_RE.finditer(text or ""):
-        if m.start()<consumed:continue
         raw = m.group(0).replace("\u2212", "-")
         try:
             value = float(raw)
@@ -138,9 +122,8 @@ def extract_numbers(text: str) -> list[dict]:
         unit = ""
         if um:
             candidate = um.group(0)
-            if _looks_like_unit(candidate):
+            if candidate in UNIT_SYMBOLS or len(candidate) <= 5:
                 unit = candidate
-                consumed = m.end() + len(tail)-len(tail.lstrip()) + len(candidate)
         ctx = re.sub(r"\s+", " ", (text or "")[max(0, m.start() - 30):m.end() + 30])
         out.append({"raw": raw, "value": value, "unit": unit, "context": ctx,
                     "start": m.start(), "end": m.end()})
