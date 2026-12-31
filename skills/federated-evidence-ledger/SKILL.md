@@ -12,6 +12,10 @@ description: >-
 
 Build one auditable literature set from the **actual local materials supplied for the case**. Do not claim live database access, global recall, latest-publication coverage, or facts absent from those materials.
 
+## Snapshot coverage
+
+Check returned record count against the declared total, not just the current page count. Inspect nested response metadata, cursors and explicit continuation flags. A partial local snapshot is not proof that no additional sources exist. Keep proposed query syntax separate from executed searches and never infer remote execution from an exported file alone.
+
 ## Runtime contract
 
 Read `/input/case.json`, the case task, every supplied material under `/input`, and `environment/resources.yaml` when present. Work in `/app/work`; final artifacts belong in `/app/output`. Preserve the exact `case_id` and every original `output_contract` field/name/type in `/app/output/result.json`. A failed source makes the run `partial`, not silently complete.

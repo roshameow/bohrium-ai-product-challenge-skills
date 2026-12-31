@@ -286,10 +286,11 @@ FIELD_ALIASES = {
     "year": ["year", "pub_year", "publication_year", "published_year",
              "issued", "publication_date", "first_publication_date",
              "pubyear", "pubdate", "yearofpublication", "print_year",
-             "online_year"],
+             "online_year", "published", "pub_date"],
     "venue": ["venue", "journal", "container_title", "journal_title",
               "journaltitle", "publication", "book_title",
-              "proceedings_title", "fulljournalname", "journal_name"],
+              "proceedings_title", "fulljournalname", "journal_name",
+              "journal_ref", "journal-ref"],
     "abstract": ["abstract", "abstract_text", "abstracttext", "summary"],
     "type": ["type", "publication_type", "pubtype", "article_type",
              "item_type", "publicationtype"],
@@ -392,6 +393,9 @@ def normalize_author(item):
         name = norm_space(item)
         if not name or name.lower() in UNKNOWN_SENTINELS:
             return None
+        if "," in name and all(p.strip() for p in name.split(",", 1)):
+            family, given = [p.strip() for p in name.split(",", 1)]
+            return {"family": family, "given": given, "display": name}
         parts = name.replace(",", " ").split()
         family = parts[-1] if parts else name
         given = " ".join(parts[:-1])
@@ -544,6 +548,10 @@ def infer_kind(source_id, blob=None):
         return "europe_pmc"
     if "pubmed" in s or "medline" in s:
         return "pubmed"
+    if "arxiv" in s or "astro_ph" in s:
+        return "arxiv"
+    if re.search(r"(^|_)(ads|adsabs|nasa_ads)($|_)", s):
+        return "ads"
     if "reference" in s or "citation_graph" in s or "citationgraph" in s:
         return "reference_graph"
     if "publisher" in s or "elsevier" in s or "springer" in s or "wiley" in s or "ieee" in s:
@@ -590,6 +598,12 @@ def source_capabilities(kind, declared, case):
                        "abstract", "pmid", "doi"],
             "supports_reference_traversal": False,
         }
+    elif kind == "arxiv":
+        caps = {"syntax_family": "arxiv_api_query", "query_fields": ["search_query", "id_list"], "filter_fields": ["submittedDate", "category"],
+                "pagination": {"type": "start_max_results", "page_size": 50, "max_pages": 2}, "supports_reference_traversal": False}
+    elif kind == "ads":
+        caps = {"syntax_family": "ads_search_query", "query_fields": ["q", "abs", "title", "author", "bibstem"], "filter_fields": ["year", "bibstem", "doctype"],
+                "pagination": {"type": "start_rows", "page_size": 50, "max_pages": 2}, "supports_reference_traversal": False}
     elif kind == "reference_graph":
         caps = {
             "syntax_family": "reference_graph_traversal",
@@ -658,6 +672,56 @@ def _source_status(entry):
     return "unknown"
 
 
+PAGINATION_TOTAL_KEYS = {"numfound", "totalresults", "totalhits", "totalcount",
+                         "totalfound", "hitcount", "total", "count"}
+PAGINATION_NEXT_KEYS = {"next", "nextcursor", "nextcursormark", "nextpage",
+                        "nextpagetoken", "nexttoken", "scrollid", "nextlink"}
+PAGINATION_CONTAINERS = {"response", "resultlist", "hits", "message", "meta",
+                         "pagination", "result", "data", "payload", "esearchresult"}
+
+
+def _declared_pagination(entry):
+    meta, stack = {}, [(entry, 0)]
+    page_count = None
+    while stack:
+        obj, depth = stack.pop()
+        if not isinstance(obj, dict) or depth > 2:
+            continue
+        for key, val in obj.items():
+            nk = norm_key(key)
+            if nk in PAGINATION_TOTAL_KEYS:
+                if nk == 'total' and isinstance(val,dict):val=val.get('value')
+                count = val if isinstance(val, int) and not isinstance(val, bool) else (
+                    int(val.strip()) if isinstance(val, str) and val.strip().isdigit() else None)
+                if count is not None and count >= 0:
+                    if nk == 'count':page_count=count
+                    else:meta['total_results']=max(meta.get('total_results',0),count)
+            elif nk in PAGINATION_NEXT_KEYS and val is True:
+                meta['has_next']=True
+            elif nk in PAGINATION_NEXT_KEYS and "next" not in meta and not isinstance(val, (bool, dict, list)) and val not in (None, ""):
+                if val != 0 and str(val).strip():meta['next']=str(val).strip()
+            elif (nk in {"hasmore", "hasnext", "hasnextpage", "more"} and val is True) or (nk == "complete" and val is False):
+                meta["has_next"] = True
+            elif isinstance(val, dict) and nk in PAGINATION_CONTAINERS:
+                stack.append((val, depth + 1))
+    if page_count is not None:meta.setdefault('total_results',page_count)
+    return meta
+
+
+def snapshot_truncation(src):
+    pd, supplied = src.get("pagination_declared") or {}, len(src.get("records") or [])
+    total = pd.get("total_results")
+    reasons = []
+    if isinstance(total, int) and total > supplied:
+        reasons.append("declared total %d exceeds supplied %d record(s)" % (total, supplied))
+    if pd.get("next") or pd.get("has_next"):
+        reasons.append("source declares a further page/cursor")
+    if not reasons:
+        return None
+    return {"declared_total_records": total, "supplied_records": supplied,
+            "reason": "; ".join(reasons)}
+
+
 def discover_sources(case, records_pointer=None):
     """Discover declared and implicit source bundles without network access."""
     sources = []
@@ -715,6 +779,7 @@ def discover_sources(case, records_pointer=None):
                      if isinstance(entry, dict) else None),
             "records": recs,
             "records_pointer": rec_ptr or pointer,
+            "pagination_declared": _declared_pagination(entry) if isinstance(entry, dict) else {},
             "entry": entry,
         })
         if rec_ptr:
@@ -793,6 +858,9 @@ def discover_sources(case, records_pointer=None):
                 merged[sid]["status_declared"] = "failed"
             elif src["status_declared"] == "partial" and merged[sid]["status_declared"] == "ok":
                 merged[sid]["status_declared"] = "partial"
+            pd = merged[sid].setdefault("pagination_declared", {})
+            for k, v in src.get("pagination_declared", {}).items():
+                pd[k] = max(pd.get(k, 0), v) if k == "total_results" else (pd.get(k) or v)
         else:
             merged[sid] = src
             order.append(sid)
@@ -991,6 +1059,16 @@ def build_plans(case, sources, task_text=""):
             plan["pagination"] = caps.get("pagination", {})
             plan["adaptation_notes"].append(
                 "PubMed uses bracketed field tags and retstart/retmax paging.")
+        elif kind in {"arxiv", "ads"}:
+            q = " AND ".join(('%s:"%s"' % ("all" if kind == "arxiv" else "abs", t)) for t in terms) if terms else "<no-question-terms-supplied>"
+            if kind == "ads" and (dr.get("from") or dr.get("to")):
+                q += " year:%s-%s" % (dr.get("from", "*"), dr.get("to", "*"))
+            plan["query_expression"] = ("search_query=%s&start=0&max_results=50" % q
+                                        if kind == "arxiv" else "q=%s" % q)
+            plan["pagination"] = caps.get("pagination", {})
+            plan["adaptation_notes"].append(
+                "arXiv uses search_query=all:/ti:/abs:/au: with start/max_results paging." if kind == "arxiv"
+                else "ADS uses field-scoped q= with bibstem/year/doctype filters and start/rows paging.")
         elif kind == "publisher":
             template = caps.get("query_template")
             param = caps.get("query_param", "q")
@@ -2073,8 +2151,12 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
                 "coverage_rate_present": rate,
                 "note": "presence in the supplied local snapshot, not global completeness",
             }
+        trunc = snapshot_truncation(src)
         by_source[sid] = {
             "declared": src.get("declared", False),
+            "declared_total_records": (trunc or {}).get("declared_total_records"),
+            "snapshot_incomplete": bool(trunc),
+            "incomplete_snapshot_reason": trunc["reason"] if trunc else None,
             "status": src.get("status_declared", "unknown"),
             "kind": src.get("kind"),
             "records_supplied": len(recs),
@@ -2120,6 +2202,12 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
                      "impact": "cannot distinguish zero results from a missing response",
                      "action": "confirm the source status in the case material"})
     for sid in source_ids:
+        if by_source[sid]["snapshot_incomplete"]:
+            gaps.append({"type": "incomplete_pagination_snapshot", "source_id": sid,
+                         "declared_total_records": by_source[sid]["declared_total_records"],
+                         "supplied_records": by_source[sid]["records_supplied"],
+                         "impact": by_source[sid]["incomplete_snapshot_reason"],
+                         "action": "supply the remaining page/cursor; do not treat snapshot as complete coverage"})
         for field, info in by_source[sid]["field_coverage"].items():
             if info.get("state") == "not_measured":
                 continue
@@ -2154,6 +2242,7 @@ def coverage_report(sources, records, clusters, merged_by_id, plans, case):
             "mode": plan["mode"],
             "query_expression": plan.get("query_expression"),
             "records_in_snapshot": plan["execution"].get("records_in_snapshot", 0),
+            "snapshot_incomplete": by_source.get(plan["source_id"], {}).get("snapshot_incomplete", False),
             "pages_observed": plan["execution"].get("pages_observed", 0),
             "import_batches_observed": plan["execution"].get(
                 "import_batches_observed", []),
@@ -2469,6 +2558,12 @@ def run_pipeline(case, out_dir, task_text="", records_pointer=None):
         issues.append({"type": "source_partial", "source_id": s["source_id"],
                        "impact": "source response may be incomplete",
                        "action": "check pagination/error and retry"})
+    for s in sources:
+        trunc = snapshot_truncation(s)
+        if trunc:
+            issues.append({"type": "incomplete_pagination_snapshot", "source_id": s["source_id"],
+                           "impact": trunc["reason"],
+                           "action": "supply the remaining page/cursor before treating coverage as complete"})
 
     status = "complete"
     if not sources:
