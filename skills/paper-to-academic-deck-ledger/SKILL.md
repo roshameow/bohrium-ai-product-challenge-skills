@@ -27,6 +27,10 @@ names, domain labels, this Skill and any web text are navigation aids. **实际�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
+## Closing slide evidence
+
+Check the last page after fitting the presentation to its requested length. Prefer an explicit conclusion over an introductory contribution, a bare heading or a reference to a later section. Follow its quotation to the correct page and section; if the section is uncertain, cite just the page. Additional figures and results belong before the closing statement. Do not promote an unsupported implication into a reported result.
+
 ## Measurement fidelity
 
 Inspect text boxes and native table cells, not only titles and bullets. Verify each number together with its unit in the cited slice. A unit elsewhere on the page is not a match; if the displayed unit differs, show the conversion and inspect the corresponding source quantity before delivery.

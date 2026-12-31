@@ -29,28 +29,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as C  # noqa: E402
 
 
-CLAUSE_SPLIT = re.compile(r"(?<=[，,；;、])\s*|(?<=[。.!?！？])\s*")
+CLAUSE_SPLIT = re.compile(r'(?<=[，；;、。!?！？])|(?<=[.,])(?!\d)')
 
 
 def shorten(text: str, limit: int) -> str:
-    """Shorten at a clause boundary. Never rewrites numbers or units."""
+    """Keep the original slice and avoid severing decimal/exponent tokens."""
     t = C.normalize_ws(text)
     if len(t) <= limit:
         return t
-    parts = [p.strip() for p in CLAUSE_SPLIT.split(t) if p.strip()]
-    out = ""
-    for p in parts:
-        candidate = (out + ("，" if out and not out.endswith(("。", "，", ",", "；", ";")) else "") + p)
-        if len(candidate) > limit:
+    cut = max(0,limit-1)
+    ends = [m.end() for m in CLAUSE_SPLIT.finditer(t) if cut//2 < m.end() <= cut]
+    if ends:
+        return t[:ends[-1]].rstrip('，,；;、')+'…'
+    for m in re.finditer(r'[+−-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+−-]?\d+)?(?:\s?(?:[%‰℃°]|[a-zA-Zµμ]+)(?:/[A-Za-z]+)?)?', t):
+        if m.start()<cut<m.end():
+            cut=m.start()
             break
-        out = candidate
-    if not out:
-        cut = t[: max(1, limit)].rstrip()
-        space = cut.rfind(" ")
-        if space > limit // 2:
-            cut = cut[:space]
-        out = cut.rstrip("，,；;、") + "…"
-    return out
+    if cut and cut<len(t) and t[cut].isalpha() and t[cut-1].isalpha() and t[cut].isascii():
+        space=t.rfind(' ',0,cut)
+        if space>cut//2: cut=space
+    return t[:cut].rstrip(' ，,；;、')+'…'
 
 
 def limits_for(kind: str, language: str, policy: dict[str, Any]) -> int:
@@ -104,10 +102,17 @@ def source_from(paper: dict[str, Any], sentence: dict[str, Any], sid: str,
     loc = f"p.{page}"
     if section:
         loc += f" {section}"
-    for sec in paper.get("sections", []):
-        if sec.get("page") == page:
-            loc = sec.get("locator", loc)
-            break
+    if section == 'Conclusion':
+        loc = f'p.{page}'
+        for sec in paper.get('sections', []):
+            if sec.get('page') == page and re.match(r'(?i)^(?:conclusions?\b|结论|总结)',sec.get('name','')):
+                loc=sec.get('locator') or loc
+                break
+    else:
+        for sec in paper.get('sections', []):
+            if sec.get('page') == page:
+                loc = sec.get('locator', loc)
+                break
     return {"id": sid, "locator": loc, "page": page, "quote": sentence.get("text", ""),
             "kind": sentence.get("kind", "interpretation"), "section": section}
 
@@ -157,8 +162,15 @@ def build_draft(profile: dict[str, Any], paper: dict[str, Any], policy: dict[str
     abstract_rows = [r for r in paper.get("claims", []) if r.get("page", 9) <= 2]
     contribs = paper.get("contributions", [])
     limitations = paper.get("limitations", [])
-    conclusions = [r for r in paper.get("claims", [])
-                   if any(re.search(p, r.get("text", "").casefold()) for p in probes["conclusion"])]
+    conclusions = list(paper.get("conclusions") or [])
+    if not conclusions:
+        conclusions = [r for r in paper.get("claims", [])
+                       if any(re.search(p, r.get("text", "").casefold()) for p in probes["conclusion"])]
+    # A section heading or a reference to a later conclusion is not a result.
+    conclusions = [r for r in conclusions if r.get('text','').strip()
+                   and not re.fullmatch(r'(?i)[#\d.\s]*(?:conclusions?|结论|总结)[:：.。]?', r['text'].strip())]
+    direct = [r for r in conclusions if re.search(r'(?i)\b(?:in conclusion|we conclude)\b|综上|结论[:：]',r['text'])]
+    if direct:conclusions=direct
     method_rows = [r for r in paper.get("claims", []) if r.get("page", 9) <= 4]
     number_rows = [r for r in paper.get("claims", []) if r.get("kind") == "reported_fact"]
 
@@ -228,6 +240,21 @@ def build_draft(profile: dict[str, Any], paper: dict[str, Any], policy: dict[str
     candidates.append(draft_slide("conclusion", con_claim, paper, policy, language,
                                   (conclusions[:3] or contribs[:2]), "Conclusion", "C1"))
 
+    close = candidates[-1]
+    if conclusions:
+        summary = re.sub(r'(?i)^in conclusion,\s*|^综上[，,：:]*', '', con_claim).strip()
+        if summary:
+            close['title'] = title_for(summary,policy,language)
+            limit = limits_for('bullet',language,policy)
+            if len(summary) > limit and len(close['bullets']) < policy['thresholds']['max_bullets_per_slide']:
+                split = list(re.finditer(r'(?i)\s+(?=(?:over|across|during|under|within|for|at)\s)',summary))
+                pivot = next((m for m in split if m.start() <= limit and len(summary)-m.end() <= limit),None)
+                if pivot:
+                    close['bullets'].insert(1,{'text':summary[pivot.end():],'level':0})
+                    summary = summary[:pivot.start()]
+            close['bullets'][0]['text'] = shorten(summary,limit)
+            if close['title'].endswith('…'):
+                close['title'] = '论文结论' if language == 'zh' else 'Study conclusion'
     required_types = policy["slide_types"]["required_for_mainline"]
     by_type: dict[str, list[dict[str, Any]]] = {}
     for cand in candidates:
@@ -237,9 +264,12 @@ def build_draft(profile: dict[str, Any], paper: dict[str, Any], policy: dict[str
         if by_type.get(t):
             keep.append(by_type[t][0])
     extras = [c for c in candidates if c not in keep]
-    keep = keep + extras
-    if len(keep) > slide_count:
-        keep = keep[: slide_count]
+    closing = [row for row in keep if row['slide_type']=='conclusion']
+    body = [row for row in keep + extras if row['slide_type']!='conclusion']
+    if closing and slide_count >= 2:
+        keep = body[:slide_count-1] + closing[:1]
+    else:
+        keep = (keep+extras)[:slide_count]
     # pad to the fixed page count with additional source-supported pages, inserted before the conclusion
     used_texts = {k.get("claim") for k in keep} | {
         (s.get("sources") or [{}])[0].get("quote") for s in keep if s.get("sources")}
