@@ -31,6 +31,10 @@ Three things decide whether this review is useful, and this Skill answers exactl
 2. the **severity matches the nature of the defect**, instead of everything becoming "major";
 3. a second reviewer can **re-run the record** and obtain the same review sheet.
 
+## Probability attribution
+
+Anchor a reported probability to the same test and sentence. Read inequalities as bounds, not equalities. Retain complete exponents, and verify the first local comparison before using a later test. For multiple endpoints with uncertain attribution, quote the original and request clarification rather than issuing a numerical contradiction.
+
 ## Denominator and inference checks
 
 For paired continuous outcomes count **complete pairs**, not rows. Use `paired: true`, `n_pairs`, and for power planning use the standardized within-pair difference or the SD of those differences, not either marginal SD. This is a normal approximation. Paired proportions require discordance data. Do not force an unadjusted 95% interval to agree with a multiplicity-adjusted decision, different contrast or one-sided test. A rounded endpoint at the null is inconclusive. Check denominators before combining subgroup counts or percentages.

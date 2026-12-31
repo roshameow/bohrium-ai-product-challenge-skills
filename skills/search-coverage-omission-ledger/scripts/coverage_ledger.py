@@ -1090,11 +1090,21 @@ def window_continuity(case: dict, refset: dict, query_bundle: dict) -> dict:
                      q["query_id"]) for q in executed
                     if window_years(q["date_window"])["from_year"] and window_years(q["date_window"])["to_year"]),
                    key=lambda item: (item[0], item[1], item[2]))
+    spans = [span for span in spans if span[0] <= span[1]]
+    merged_spans: list = []
+    for start, end, _ in spans:
+        if merged_spans and start <= merged_spans[-1][1] + 1:
+            merged_spans[-1][1] = max(merged_spans[-1][1], end)
+        else:
+            merged_spans.append([start, end])
     gaps = []
     ratio = None
-    if scope_years["from_year"] and scope_years["to_year"]:
+    if (scope_years['from_year'] and scope_years['to_year']
+            and scope_years['from_year'] <= scope_years['to_year']):
         pointer = scope_years["from_year"]
-        for start, end, query_id in spans:
+        for start, end in merged_spans:
+            if start > scope_years['to_year'] or pointer > scope_years['to_year']:
+                break
             if start > pointer:
                 gaps.append({"from_year": pointer, "to_year": min(start - 1, scope_years["to_year"]),
                              "kind": "no_executed_query_covers"})
@@ -1103,17 +1113,17 @@ def window_continuity(case: dict, refset: dict, query_bundle: dict) -> dict:
             gaps.append({"from_year": pointer, "to_year": scope_years["to_year"],
                          "kind": "no_executed_query_covers"})
         span_length = scope_years["to_year"] - scope_years["from_year"] + 1
+        # Union of covered years (merged spans), never the sum of overlapping spans.
         covered = sum(max(0, min(end, scope_years["to_year"]) - max(start, scope_years["from_year"]) + 1)
-                      for start, end, _ in spans if start and end)
+                      for start, end in merged_spans)
         covered = min(covered, span_length)
         ratio = frac(covered, span_length)
     eligible = [row for row in refset["records"] if row["eligible"]]
     outside = []
-    if spans:
-        lowest = min(start for start, _, _ in spans)
-        highest = max(end for _, end, _ in spans)
+    if merged_spans:
         outside = [row["ref_id"] for row in eligible
-                   if row["year"] is not None and not (lowest <= row["year"] <= highest)]
+                   if row["year"] is not None
+                   and not any(start <= row["year"] <= end for start, end in merged_spans)]
     narrower = [{"query_id": q["query_id"], "query_window": q["date_window"],
                  "narrower_than_scope": bool(scope_years["from_year"] and window_years(q["date_window"])["from_year"]
                                              and window_years(q["date_window"])["from_year"] > scope_years["from_year"]

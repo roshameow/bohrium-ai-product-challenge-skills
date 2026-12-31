@@ -35,6 +35,7 @@ import math
 import pathlib
 import re
 import sys
+from decimal import Decimal
 
 # ---------------------------------------------------------------- constants ---
 # Mirrors of resources/review-policy.json `thresholds` + `numeric_audit`.
@@ -227,9 +228,12 @@ def z_quantile(p: float) -> float:
 
 def p_rounding_tolerance(reported: float) -> float:
     """Tolerance implied by the *reported precision* of a P value: a P printed to
-    3 decimals has already been rounded by up to 5e-4."""
+    3 decimals has already been rounded by up to 5e-4. Scientific notation keeps
+    the precision of its mantissa exponent instead of being read as an integer."""
     s = f"{reported!r}"
-    if "." in s:
+    if "e" in s or "E" in s:
+        decimals = max(0, -int(Decimal(s).as_tuple().exponent))
+    elif "." in s:
         decimals = len(s.split(".")[1].rstrip("0"))
     else:
         decimals = 0
@@ -355,18 +359,23 @@ def _unverifiable(check_id, kind, reason, locator="", text=""):
 NUM = r"-?\d+(?:\.\d+)?"
 INT = r"\d{1,6}"
 PCT = r"(?:[0-9]{1,3}(?:\.\d{1,3})?|[0-9]{1,3}\.[0-9]{1,3})"
-PCV = rf"(?:p|P)\s*[=＝]\s*({PCT}(?:\s*e-?\d+)?|<+\s*0?\.\d+|<+\s*{INT}|0?\.\d+)"
+PVAL = r"(?:\d+(?:\.\d+)?|\.\d+)(?:\s*[eE][+-]?\d+)?"
+PCV = rf"(?:p|P)\s*[=＝]\s*((?:<|≤)?\s*{PVAL})"
 LABEL_STOP = r"[^\n。；]{0,120}"
+
+
+def _p_token_float(token: str) -> float:
+    return float(re.sub(r"\s+", "", token))
 
 
 def _p_from_group(raw: str) -> tuple[float | None, str]:
     raw = (raw or "").strip()
-    m = re.match(rf"(?:<|≤)\s*({PCT})", raw)
+    m = re.match(rf"(?:<|≤)\s*({PVAL})", raw)
     if m:
-        return float(m.group(1)), "upper_bound"
-    m = re.match(rf"({PCT}(?:\s*e-?\d+)?)", raw)
+        return _p_token_float(m.group(1)), "upper_bound"
+    m = re.match(rf"({PVAL})", raw)
     if m:
-        return float(m.group(1).replace(" e", "e")), "exact"
+        return _p_token_float(m.group(1)), "exact"
     return None, "none"
 
 
@@ -379,19 +388,13 @@ def _reported_p_after(text: str, start: int, window: int = 220) -> tuple[float |
     """A reported P is only attributed to the estimate when it sits in the same
     sentence — otherwise it belongs to a different test."""
     raw = text[start:start + window]
-    end = len(raw)
-    for i, ch in enumerate(raw):
-        if ch in "。;；\n":
-            end = i
-            break
-    seg = raw[:end]
-    m = re.search(rf"(?i)(?:p|P)\s*[=＝]\s*({PCT}(?:\s*e-?\d+)?)", seg)
-    if m:
-        return float(m.group(1)), "exact"
-    m = re.search(rf"(?i)(?:p|P)\s*[<<＝=]\s*({PCT}|0?\.0*\d+)", seg)
-    if m:
-        return float(m.group(1)), "upper_bound"
-    return None, "none"
+    seg = re.split(r'[。;；!?！？\n]|\.(?=\s|$)',raw,1)[0]
+    # Read in source order. An equality in a later clause must not overwrite
+    # the first upper bound. A trailing p in a word is not a test label.
+    match = re.search(rf'(?i)(?<![A-Za-z0-9_])p\s*(<=|≤|<|=|＝)\s*({PVAL})(?![.0-9eE]\d)',seg)
+    if match:
+        return _p_token_float(match[2]), 'exact' if match[1] in ('=', '＝') else 'upper_bound'
+    return None, 'none'
 
 
 # --- N01 percent_of_count ----------------------------------------------------
