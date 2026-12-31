@@ -636,6 +636,44 @@ def _auto_quote(sent, labels, max_quote):
     end = min(len(sent), max(start + max_quote, last + 20))
     return sent[start:end].strip()
 
+_NEGATION_RE = re.compile(
+    r"(?<![a-z])(?:"
+    r"(?:not|never|no|nor|neither|without|cannot|can't|can\u2019t|couldn't|didn't|doesn't|"
+    r"don't|isn't|wasn't|weren't|aren't|won't|wouldn't|shouldn't|hardly|rarely|seldom|none)"
+    r"|(?:fail|fails|failed|failing|unable)\s+to|lacks?|lacking)"
+    r"(?:(?:\s*,\s*|\s+)(?:significantly|statistically|directly|consistently|clearly|"
+    r"substantially|markedly|much|any|really|actually|also|necessarily|however|further|"
+    r"apparently|still|yet|longer|always|generally|truly|fully|completely|entirely|totally|"
+    r"been|be|being|is|was|were|are|shown|observed|found|seen|demonstrated|able|to)){0,4}"
+    r"\s*,?\s*$"
+)
+_NEGATION_ZH_RE = re.compile(
+    r"(?:并未|并不是|并不|并没有|没有|未能|不能|无法|不再|不|未|没|非)"
+    r"(?:显著地?|明显地?|直接|完全|大幅)?$"
+)
+
+
+def _cue_is_negated(sent_low, cue_start):
+    """True when a negation in the same clause scopes over the cue at cue_start."""
+    prefix = sent_low[:cue_start]
+    for sep in ".!?;:()":
+        pos = prefix.rfind(sep)
+        if pos >= 0:
+            prefix = prefix[pos + 1:]
+    tail = prefix.strip()
+    # Preserve polarity across a short parenthetical qualifier, but do not
+    # transfer it across a new assertion or an explicit contrast.
+    scope = re.split(r'[.!?;:。；！？]|\b(?:but|whereas|however)\b|但是|然而',
+                     re.sub(r'\([^()]{0,90}\)', ' ', sent_low[:cue_start]))[-1].strip()
+    if re.search(r"(?:\bnot only|不仅|不但)$",scope):return False
+    if _NEGATION_RE.search(scope):return True
+    if re.search(r"(?:\b(?:no evidence|no indication|no proof) ?(?:that(?: it| this)?|of)?|\b(?:isn|wasn|weren|aren|didn|doesn|couldn|wouldn|shouldn|don)ʼ?t|(?:未发现|未证实|未显示|并无证据表明)(?:其|该方法)?)$",scope.replace('’','').replace("'",'')):
+        return True
+    if _NEGATION_ZH_RE.search(tail):
+        return True
+    return _NEGATION_RE.search(tail) is not None
+
+
 def _metric_entity_and_edge(sentence, ents_in_sentence, source_id, paragraph_id, policy, entities, relations):
     """Ground a reported metric value in the sentence.
 
@@ -1032,12 +1070,33 @@ def auto_extract(paragraphs, policy, decisions=None, abstentions=None):
                 if rtype == "reports_metric":
                     continue  # handled with numeric grounding above
                 cue_hit = None
+                negated_hit = None
                 for cue in spec.get("cues", []):
-                    idx = sent_low.find(cue.casefold())
-                    if idx >= 0:
-                        cue_hit = (cue, idx)
+                    cue_low = cue.casefold()
+                    start = 0
+                    while True:
+                        idx = sent_low.find(cue_low, start)
+                        if idx < 0:
+                            break
+                        if _cue_is_negated(sent_low, idx):
+                            if negated_hit is None:
+                                negated_hit = (cue, idx)
+                        else:
+                            cue_hit = (cue, idx)
+                            break
+                        start = idx + max(1, len(cue_low))
+                    if cue_hit:
                         break
                 if not cue_hit:
+                    if negated_hit is not None and abst_count[source_id] < max_abst:
+                        cue, _ = negated_hit
+                        _new_abstention(
+                            abstentions, "%s cue '%s' negated in: %s" % (rtype, cue, sent[:120]),
+                            "negated_relation_cue", source_id=source_id, paragraph_id=paragraph_id,
+                            quote=sent, field="relation", offending_value=cue,
+                            limit="a negated cue does not assert the positive relation",
+                            quote_verified=True, origin="auto")
+                        abst_count[source_id] += 1
                     continue
                 cue, cidx = cue_hit
                 before = [(pos, info) for pos, info in ent_list if pos < cidx]

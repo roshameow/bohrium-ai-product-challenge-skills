@@ -13,7 +13,7 @@ The candidate was produced in isolated MacBook staging with `opencode-go/deepsee
 ## Pi corrections
 
 - Case execution is deterministic Python, so final run logs record `model: null` and list OpenCode/Pi under authoring collaboration rather than claiming model inference during execution.
-- Validation commands now refresh `MANIFEST.sha256` after case regeneration and before package audit.
+- Validation commands now refresh `MANIFEST.txt` after case regeneration and before package audit.
 - Added corruption tests that directly verify evidence-to-term mismatch and blank collected boundary fields are rejected.
 - Replaced the pre-publication placeholder with the exact public Skill directory; anonymous access must be checked before submission.
 

@@ -9,6 +9,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import audit_package  # noqa: E402
+from reference_results import unpack
+# Preserve negative tests against an unpacked copy; audit the distributed
+# manifest before constructing the independent modifiable copy.
+SOURCE=ROOT
+scratch=tempfile.TemporaryDirectory()
+ROOT=Path(scratch.name)/'example'
+shutil.copytree(SOURCE,ROOT)
+unpack(ROOT,ROOT/'results')
+subprocess.run([sys.executable,str(ROOT/'scripts/update_manifest.py')],check=True,capture_output=True)
 
 
 def load(path):
@@ -16,6 +25,9 @@ def load(path):
 
 
 class PipelineTest(unittest.TestCase):
+    def test_source_manifest(self):
+        self.assertEqual(audit_package.audit(SOURCE)[0],[])
+
     def test_declared_counts_and_ids(self):
         expected = {
             "C01": {"collected": 6, "pending": 1, "ids": {"PM-GAS-001", "PM-GAS-002", "PM-GAS-003", "PM-GAS-004", "PM-GAS-005", "PM-GAS-006"}},

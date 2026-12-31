@@ -81,7 +81,25 @@ def dedupe_sources(sources):
     works = []
     for work_id, group in grouped.items():
         chosen = sorted(group, key=rank)[0]
-        canonical.append(copy.deepcopy(chosen))
+        canonical_entry = copy.deepcopy(chosen)
+        seen_excerpts = {
+            excerpt.get("excerpt_id") for excerpt in canonical_entry.get("excerpts", [])
+        }
+        for source in group:
+            if source["source_id"] == chosen["source_id"]:
+                continue
+            for excerpt in source.get("excerpts", []):
+                excerpt_id = excerpt.get("excerpt_id")
+                merged = copy.deepcopy(excerpt)
+                if excerpt_id in seen_excerpts:
+                    prior = next(x for x in canonical_entry['excerpts'] if x['excerpt_id']==excerpt_id)
+                    if (prior.get('quote'),prior.get('locator')) == (excerpt.get('quote'),excerpt.get('locator')):continue
+                    name = str(source['source_id']) + ':' + str(excerpt_id)
+                    while name in seen_excerpts:name += ':alternate'
+                    merged.update(excerpt_id=name,original_source_id=source['source_id'],original_excerpt_id=excerpt_id)
+                canonical_entry.setdefault('excerpts', []).append(merged)
+                seen_excerpts.add(merged['excerpt_id'])
+        canonical.append(canonical_entry)
         source_ids = [s["source_id"] for s in group]
         for source in group:
             if source["source_id"] != chosen["source_id"]:
@@ -116,6 +134,10 @@ def canonical_source_ids(dsrc):
     for work in dsrc["works"]:
         for source_id in work["source_ids"]:
             mapping[source_id] = work["canonical_source_id"]
+    for source in dsrc['sources']:
+        for item in source.get('excerpts',[]):
+            if 'original_source_id' in item:
+                mapping[item['original_source_id'],item['original_excerpt_id']]=item['excerpt_id']
     return mapping
 
 
@@ -146,7 +168,7 @@ def make_evidence(term, excerpts, canonical_of):
             "evidence_id": f"EV-{term['term_id']}-{index:02d}",
             "term_id": term["term_id"],
             "source_id": canonical_id,
-            "excerpt_id": excerpt_id,
+            "excerpt_id": canonical_of.get((source_id,excerpt_id),excerpt_id),
             "quote": excerpt["quote"],
             "locator": excerpt["locator"],
             "support_type": ref["support_type"],

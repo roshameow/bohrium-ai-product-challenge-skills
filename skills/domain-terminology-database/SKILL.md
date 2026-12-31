@@ -8,6 +8,14 @@ description: Build, audit and maintain an evidence-linked Chinese-English termin
 
 # Traceable bilingual terminology library
 
+## Reference results
+
+Read `reference-results.json` or use `python3 scripts/reference_results.py /tmp/example-results` with an unused destination to recover the 42 original text files. The audit and tests unpack those files in temporary storage automatically. No private inputs are required.
+
+## Multiple copies of one work
+
+Count a work only once. Retain unique excerpts from alternate copies and resolve local excerpt-ID collisions by preserving the original source and ID. Reopen each emitted source/excerpt pair and compare both the exact quote and the locator, not just the work identifier. A second repository record is not an independent citation.
+
 ## Scope
 
 Use this Skill for the declared domain **porous-material gas adsorption and pore characterization** (多孔材料的气体吸附与孔结构表征), covering:
