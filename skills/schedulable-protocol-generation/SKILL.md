@@ -5,6 +5,10 @@ description: Turn a research goal into a plan a bench scientist can actually sch
 
 # Schedulable Experimental Protocol Generation and Revision
 
+## Non-executable assessments
+
+A derived value that cannot be evaluated does not pass a constraint. Retain the engine error with its evidence, mark unresolved checks and keep the plan out of the executable shortlist. Reconcile failed hard checks with attribution even when a supplied summary is empty. Re-evaluate from the original model after correcting inputs, not by editing the decision label.
+
 ## 1. What this skill produces
 
 A plan version that an operator can put in a calendar, plus the arithmetic and the

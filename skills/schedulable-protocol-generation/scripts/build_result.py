@@ -187,6 +187,7 @@ def build_assessment(
     checks: list[dict[str, Any]] | None,
     attribution: list[dict[str, Any]] | None,
     offending_field: str | None = None,
+    evaluation_error: str | None = None,
     evidence_ids: list[str] | None = None,
     claims: list[str] | None = None,
     schedule: dict[str, Any] | None = None,
@@ -196,7 +197,21 @@ def build_assessment(
     selection_rules: list[str] | None = None,
     objective: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    checks = checks or []
+    checks = list(checks or [])
+    unresolved = status in ('unknown','indeterminate','engine_error') or bool(evaluation_error)
+    domain_already_explains = any((item.get('check_id') or item.get('failing_check')) in ('DOMAIN-MEMBERSHIP','DOMAIN-COMPLETENESS') for item in attribution or [])
+    if unresolved and not domain_already_explains and not any(c.get('state') == 'unknown' for c in checks):
+        checks.append({
+            "id": "DERIVED-EVALUATION",
+            "expression": "every declared derived quantity is evaluable",
+            "kind": "parameter",
+            "state": "unknown",
+            "reason": evaluation_error or (
+                "the engine reported this version as unknown without a failing check; "
+                "unknown is never satisfied and is never relabelled feasible"
+            ),
+            "evidence_ids": evidence_ids or [],
+        })
     attribution = attribution or []
     catalog = catalog or {}
     artifacts = artifacts or area_artifacts(model)
@@ -262,6 +277,12 @@ def build_assessment(
             "reason": f"the version does not state {offending_field}",
         })
 
+    # If a failed check was not copied to attribution, it still blocks release.
+    seen_failures = {item.get('check_id') for item in hard_failures}
+    for check in checks:
+        if check.get('state') == 'fail' and check.get('id') not in seen_failures and check.get('kind') != 'soft':
+            hard_failures.append(enrich(dict(check, check_id=check.get('id'))))
+            seen_failures.add(check.get('id'))
     decision = decision_for(hard_failures, unknowns, conditionals)
     areas = seven_area_review(model, checks, artifacts, domain_attributions)
     area_states = {area: area_state(rows) for area, rows in areas.items()}
@@ -379,6 +400,7 @@ def assemble(
             checks=item.get("checks"),
             attribution=item.get("attribution"),
             offending_field=item.get("offending_field"),
+            evaluation_error=item.get("error"),
             evidence_ids=item.get("evidence_ids"),
             claims=item.get("claims"),
             schedule=item.get("schedule"),
@@ -425,6 +447,7 @@ def assemble(
                 checks=item.get("checks"),
                 attribution=item.get("attribution"),
                 offending_field=item.get("offending_field"),
+                evaluation_error=item.get("error"),
                 evidence_ids=item.get("evidence_ids"),
                 claims=item.get("claims"),
                 schedule=item.get("schedule"),
