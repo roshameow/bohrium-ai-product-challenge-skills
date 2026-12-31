@@ -1,0 +1,157 @@
+{
+  "schema_version": "traceable-terminology-run/v2",
+  "case_id": "C03",
+  "mode": "maintain",
+  "model": null,
+  "harness": "Python CLI deterministic case runner",
+  "authoring_collaboration": [
+    "OpenCode opencode-go/deepseek-v4.1-flash in isolated staging",
+    "Pi coding-agent review; Pi model identifier not asserted in package"
+  ],
+  "started_at": "2026-12-10T10:22:22+00:00",
+  "ended_at": "2026-12-10T10:22:22+00:00",
+  "execution_engine": "Python standard library deterministic pipeline; no model inference during case execution",
+  "tools": [
+    "python3",
+    "scripts/terminology_pipeline.py"
+  ],
+  "network_used_during_case_run": false,
+  "network_calls": [],
+  "source_collection_note": "Public source URLs were checked during fixture authoring before the case run. The case run itself made no network calls and used only frozen short excerpts.",
+  "human_revision": false,
+  "raw_preserved": true,
+  "fixture_disclosure": "public-cases/ are submission-authored frozen fixtures; they are not the omitted organizer materials.",
+  "inputs_read": [
+    {
+      "path": "public-cases/C03/input.json",
+      "sha256": "7639fc6dff1e3ea99e70afa50a341f8c069437bea1f0dd2507f9ea50831db9f0",
+      "role": "case input"
+    },
+    {
+      "path": "public-cases/C03/materials/sources.json",
+      "sha256": "d5a76d49c2a5cd53bffb1895e7c516b826e7dfdc8e5a1c9cbafd5a3162722a07",
+      "role": "source index"
+    },
+    {
+      "path": "public-cases/C03/materials/existing-library.json",
+      "sha256": "0299926017fbce7f5f8c9b714381d034cc8b130969c2f1eb6f3cb02a1d8edfc3",
+      "role": "legacy library"
+    },
+    {
+      "path": "public-cases/C03/materials/existing-evidence.json",
+      "sha256": "8ffb57c1d8780568fbcaa20a30878f4f10e60b36668af9abfbfd6fb0a3c8fdb0",
+      "role": "legacy evidence"
+    },
+    {
+      "path": "public-cases/C03/materials/change-requests.json",
+      "sha256": "9ea4c932fe2c280fe4a264fb292d1e7a0ca69ed5763c4e59ee4570c4097349e4",
+      "role": "change requests"
+    }
+  ],
+  "declared_counts": {
+    "collected": 7,
+    "pending_terms": 1,
+    "source_gaps": 1,
+    "changes": 10
+  },
+  "actual_counts": {
+    "collected": 7,
+    "pending_terms": 1,
+    "source_gaps": 1,
+    "changes": 10
+  },
+  "audit_findings": [],
+  "build_scope": {},
+  "request_coverage": [
+    {
+      "request_id": "CR-01",
+      "action": "verify_mapping",
+      "target": "PM-GAS-004",
+      "status": "resolved",
+      "change_ids": [
+        "CH-004"
+      ],
+      "source_gap_ids": [],
+      "note": "核对孔容是否应对应 pore volume，而不是 porosity。"
+    },
+    {
+      "request_id": "CR-02",
+      "action": "merge_duplicate",
+      "target": "PM-GAS-006-DUP",
+      "status": "resolved",
+      "change_ids": [
+        "CH-006",
+        "CH-007"
+      ],
+      "source_gap_ids": [],
+      "note": "合并重复词形并记录去向。"
+    },
+    {
+      "request_id": "CR-03",
+      "action": "deduplicate_source",
+      "target": "SRC-EN-IUPAC-2015-ALT",
+      "status": "resolved",
+      "change_ids": [
+        "CH-009"
+      ],
+      "source_gap_ids": [],
+      "note": "同一论文不同入口按 work_id 合并，不能重复计数。"
+    },
+    {
+      "request_id": "CR-04",
+      "action": "verify_boundary",
+      "target": "PM-GAS-001,PM-GAS-002,PM-GAS-003",
+      "status": "resolved",
+      "change_ids": [
+        "CH-001",
+        "CH-002",
+        "CH-003"
+      ],
+      "source_gap_ids": [],
+      "note": "核对孔宽边界并保留约值语义。"
+    },
+    {
+      "request_id": "CR-05",
+      "action": "add_term",
+      "target": "hysteresis-loop",
+      "status": "resolved",
+      "change_ids": [
+        "CH-008"
+      ],
+      "source_gap_ids": [],
+      "note": "尝试新增滞后环/回滞环，证据不足则转待补证。"
+    },
+    {
+      "request_id": "CR-06",
+      "action": "record_access_limit",
+      "target": "SRC-CN-JIA-2019",
+      "status": "resolved",
+      "change_ids": [
+        "CH-010"
+      ],
+      "source_gap_ids": [
+        "SRC-CN-JIA-2019"
+      ],
+      "note": "说明未取得全文的影响，不得编造引文。"
+    }
+  ],
+  "source_gaps": [
+    {
+      "source_id": "SRC-CN-JIA-2019",
+      "work_id": "W-JIA-2019",
+      "access_status": "access_failed",
+      "read_scope": "Landing page was JavaScript-only during collection; no full-text quote used.",
+      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration.",
+      "request_ids": [
+        "CR-06"
+      ]
+    }
+  ],
+  "known_limitations": [
+    "The downloaded organizer public manifest omitted every referenced materials/ file; these are disclosed submission fixtures, not reconstructed organizer files.",
+    "Only bounded short quotations and declared read scopes were used; no paper full text or figure is redistributed.",
+    "Structure validation does not constitute independent scholarly peer review.",
+    "No external search is claimed for the build case; the run used the frozen excerpts only.",
+    "The access-limited source remains excluded from evidence and is reported as a source gap."
+  ]
+}

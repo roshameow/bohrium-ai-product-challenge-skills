@@ -1,0 +1,378 @@
+{
+  "changes": [
+    {
+      "change_id": "CH-001",
+      "action": "modify",
+      "term_id": "PM-GAS-001",
+      "before": {
+        "term_id": "PM-GAS-001",
+        "zh": "微孔",
+        "en": "micropore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "小于2 nm的孔。",
+        "usage_boundary": "未记录约值和孔宽口径。",
+        "aliases": [],
+        "evidence_ids": [
+          "OLD-E01"
+        ],
+        "status": "collected",
+        "status_reason": "旧表收录"
+      },
+      "after": {
+        "term_id": "PM-GAS-001",
+        "zh": "微孔",
+        "en": "micropore",
+        "topic": "micropore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽不超过约 2 nm 的孔。",
+        "usage_boundary": "约 2 nm 是约定边界；原始中文文献写作 <2 nm，IUPAC 用 about 2 nm。依据是孔宽（pore width），不是任意仪器给出的平均孔径。不得把“微孔材料”这一材料类别、微孔体积或狭缝孔形状当作同一术语。",
+        "aliases": {
+          "zh": [],
+          "en": [
+            "micropores"
+          ]
+        },
+        "concept_relations": {
+          "related_to": [
+            "PM-GAS-002",
+            "PM-GAS-003"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-001-01",
+          "EV-PM-GAS-001-02"
+        ],
+        "status": "collected",
+        "status_reason": "Bilingual pore-class usage and the IUPAC about-2-nm pore-width definition are both present; the approximate nature of the boundary is recorded."
+      },
+      "reason": "Recorded the approximate IUPAC pore-width boundary and removed non-equivalent material-class and pore-shape aliases.",
+      "evidence_ids": [
+        "EV-PM-GAS-001-01",
+        "EV-PM-GAS-001-02"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-002",
+      "action": "modify",
+      "term_id": "PM-GAS-002",
+      "before": {
+        "term_id": "PM-GAS-002",
+        "zh": "介孔",
+        "en": "mesopore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "2-50 nm的孔。",
+        "usage_boundary": "未说明中孔别名。",
+        "aliases": [
+          "中孔"
+        ],
+        "evidence_ids": [
+          "OLD-E02"
+        ],
+        "status": "collected",
+        "status_reason": "旧表收录"
+      },
+      "after": {
+        "term_id": "PM-GAS-002",
+        "zh": "介孔",
+        "en": "mesopore",
+        "topic": "mesopore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽约为 2–50 nm 的孔。",
+        "usage_boundary": "2 nm 与 50 nm 是近似约定，不是由某一种等温线类型反推的精确截断。中文“中孔”保留为别名；IV 型等温线提示介孔，但不等于所有孔均为介孔。",
+        "aliases": {
+          "zh": [
+            "中孔"
+          ],
+          "en": [
+            "mesopores"
+          ]
+        },
+        "concept_relations": {
+          "related_to": [
+            "PM-GAS-001",
+            "PM-GAS-003"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-002-01",
+          "EV-PM-GAS-002-02"
+        ],
+        "status": "collected",
+        "status_reason": "Bilingual pore-class usage and the IUPAC 2–50 nm pore-width definition are present; approximate boundary wording is recorded."
+      },
+      "reason": "Recorded the approximate 2–50 nm boundary, retained 中孔 as an alias and removed a dubious non-standard alias.",
+      "evidence_ids": [
+        "EV-PM-GAS-002-01",
+        "EV-PM-GAS-002-02"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-003",
+      "action": "modify",
+      "term_id": "PM-GAS-003",
+      "before": {
+        "term_id": "PM-GAS-003",
+        "zh": "大孔",
+        "en": "macropore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "大于50 nm的孔。",
+        "usage_boundary": "未说明宏孔别名。",
+        "aliases": [
+          "宏孔"
+        ],
+        "evidence_ids": [
+          "OLD-E03"
+        ],
+        "status": "collected",
+        "status_reason": "旧表收录"
+      },
+      "after": {
+        "term_id": "PM-GAS-003",
+        "zh": "大孔",
+        "en": "macropore",
+        "topic": "macropore",
+        "subfield": "孔尺度与孔径分布",
+        "definition": "在本库采用的 IUPAC 气体物理吸附分类中，孔宽超过约 50 nm 的孔。",
+        "usage_boundary": "约 50 nm 是近似边界；中文“宏孔”保留为别名。粒间空隙、压汞法测得的大孔与气体吸附可测范围应分别说明，不能未经模型核对就全部标成大孔。",
+        "aliases": {
+          "zh": [
+            "宏孔"
+          ],
+          "en": [
+            "macropores"
+          ]
+        },
+        "concept_relations": {
+          "related_to": [
+            "PM-GAS-001",
+            "PM-GAS-002"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-003-01",
+          "EV-PM-GAS-003-02"
+        ],
+        "status": "collected",
+        "status_reason": "Bilingual pore-class usage and the IUPAC about-50-nm pore-width definition are present; approximate boundary wording is recorded."
+      },
+      "reason": "Recorded the approximate >50 nm boundary, retained 宏孔 as an alias and removed a porous-solid alias that could denote interparticle voids.",
+      "evidence_ids": [
+        "EV-PM-GAS-003-01",
+        "EV-PM-GAS-003-02"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-004",
+      "action": "modify",
+      "term_id": "PM-GAS-004",
+      "before": {
+        "term_id": "PM-GAS-004",
+        "zh": "孔容",
+        "en": "porosity",
+        "subfield": "孔容与表面积",
+        "definition": "孔的总体积或比例。",
+        "usage_boundary": "旧表混淆体积量与比例量。",
+        "aliases": [
+          "孔体积"
+        ],
+        "evidence_ids": [
+          "OLD-E04"
+        ],
+        "status": "collected",
+        "status_reason": "需核对中英对应"
+      },
+      "after": {
+        "term_id": "PM-GAS-004",
+        "zh": "孔容",
+        "en": "pore volume",
+        "topic": "pore-volume",
+        "subfield": "孔容与表面积",
+        "definition": "样品孔隙所对应的体积量；具体数值必须连同吸附质、温度、模型、压力点和归一化基准报告。",
+        "usage_boundary": "pore volume 是有量纲的体积量（常以 cm3/g 表示）；porosity（孔隙率，PM-GAS-008）是总孔体积与颗粒或聚集体体积之比，是无量纲量。二者不是同义词。总孔容、微孔孔容和模型累计孔容也不能无条件互换。",
+        "aliases": {
+          "zh": [
+            "孔体积"
+          ],
+          "en": []
+        },
+        "concept_relations": {
+          "contrast_with": [
+            "PM-GAS-008"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-004-01",
+          "EV-PM-GAS-004-02",
+          "EV-PM-GAS-004-03",
+          "EV-PM-GAS-004-04"
+        ],
+        "status": "collected",
+        "status_reason": "Bilingual usage and an operational pore-volume definition are present; the IUPAC porosity statement supplies the contrast boundary."
+      },
+      "reason": "Corrected the bilingual mapping: 孔容 is pore volume (a volume quantity), not porosity (a dimensionless ratio).",
+      "evidence_ids": [
+        "EV-PM-GAS-004-01",
+        "EV-PM-GAS-004-02",
+        "EV-PM-GAS-004-03",
+        "EV-PM-GAS-004-04"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-005",
+      "action": "modify",
+      "term_id": "PM-GAS-005",
+      "before": {
+        "term_id": "PM-GAS-005",
+        "zh": "BET比表面积",
+        "en": "BET surface area",
+        "subfield": "孔容与表面积",
+        "definition": "BET方法得到的面积。",
+        "usage_boundary": "未区分一般比表面积与模型限定量。",
+        "aliases": [],
+        "evidence_ids": [
+          "OLD-E05"
+        ],
+        "status": "collected",
+        "status_reason": "旧表收录"
+      },
+      "after": {
+        "term_id": "PM-GAS-005",
+        "zh": "BET比表面积",
+        "en": "BET surface area",
+        "topic": "bet-surface-area",
+        "subfield": "孔容与表面积",
+        "definition": "按 BET 模型由吸附等温线数据计算的比表面积，通常以 m2/g 报告。",
+        "usage_boundary": "BET 比表面积是模型限定下的具体量，不是一般 specific surface area（PM-GAS-010）的同义词；也不等于外比表面积、微孔表面积或几何表面积。BET 拟合所用压力区间和拟合质量应随数值报告。",
+        "aliases": {
+          "zh": [
+            "BET 比表面积"
+          ],
+          "en": [
+            "BET-specific surface area"
+          ]
+        },
+        "concept_relations": {
+          "narrower_than": [
+            "PM-GAS-010"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-005-01",
+          "EV-PM-GAS-005-02",
+          "EV-PM-GAS-005-03"
+        ],
+        "status": "collected",
+        "status_reason": "BET surface area is supported as a model-specific reported quantity in both languages; the broader specific-surface-area concept is kept separate (PM-GAS-010)."
+      },
+      "reason": "Kept BET surface area as a model-specific narrower term instead of treating it as an alias of general specific surface area.",
+      "evidence_ids": [
+        "EV-PM-GAS-005-01",
+        "EV-PM-GAS-005-02",
+        "EV-PM-GAS-005-03"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-006",
+      "action": "modify",
+      "term_id": "PM-GAS-006",
+      "before": {
+        "term_id": "PM-GAS-006",
+        "zh": "吸附-脱附等温线",
+        "en": "adsorption-desorption isotherm",
+        "subfield": "吸附表征曲线",
+        "definition": "吸附和脱附曲线。",
+        "usage_boundary": "未记录吸附等温线单支概念。",
+        "aliases": [],
+        "evidence_ids": [
+          "OLD-E06"
+        ],
+        "status": "collected",
+        "status_reason": "旧表收录"
+      },
+      "after": {
+        "term_id": "PM-GAS-006",
+        "zh": "吸附-脱附等温线",
+        "en": "adsorption-desorption isotherm",
+        "topic": "adsorption-desorption-isotherm",
+        "subfield": "吸附表征曲线",
+        "definition": "在恒温条件下同时记录吸附支与脱附支的曲线，展示吸附量随平衡压力的变化及两支之间的差异。",
+        "usage_boundary": "adsorption isotherm 可只指吸附关系，是本库单列的一般概念（PM-GAS-009）；不得把 adsorption isotherm 当作本词的别名。只有资料确实给出吸附与脱附两支时才使用 adsorption-desorption isotherm。sorption isotherm 还可能涵盖吸收，也不宜无条件当作同义词。",
+        "aliases": {
+          "zh": [
+            "吸脱附等温线",
+            "吸附脱附等温线"
+          ],
+          "en": [
+            "adsorption-desorption isotherms"
+          ]
+        },
+        "concept_relations": {
+          "contrast_with": [
+            "PM-GAS-009"
+          ],
+          "related_to": [
+            "PM-GAS-007"
+          ]
+        },
+        "evidence_ids": [
+          "EV-PM-GAS-006-01",
+          "EV-PM-GAS-006-02",
+          "EV-PM-GAS-006-03"
+        ],
+        "status": "collected",
+        "status_reason": "Paired Chinese and English usage is present; the general adsorption isotherm is kept as a separate concept."
+      },
+      "reason": "Removed adsorption isotherm from the alias list; the paired term now explicitly contrasts with PM-GAS-009.",
+      "evidence_ids": [
+        "EV-PM-GAS-006-01",
+        "EV-PM-GAS-006-02",
+        "EV-PM-GAS-006-03"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    },
+    {
+      "change_id": "CH-007",
+      "action": "merge",
+      "term_id": "PM-GAS-006-DUP",
+      "merged_into": "PM-GAS-006",
+      "before": {
+        "term_id": "PM-GAS-006-DUP",
+        "zh": "吸附脱附等温线",
+        "en": "adsorption-desorption isotherms",
+        "subfield": "吸附表征曲线",
+        "definition": "吸脱附曲线。",
+        "usage_boundary": "与PM-GAS-006重复。",
+        "aliases": [],
+        "evidence_ids": [
+          "OLD-E07"
+        ],
+        "status": "collected",
+        "status_reason": "疑似重复词形"
+      },
+      "after": {
+        "merged_into": "PM-GAS-006",
+        "status": "merged"
+      },
+      "reason": "Duplicate word form maps to the same canonical concept; the destination and evidence links are retained.",
+      "evidence_ids": [
+        "EV-PM-GAS-006-01",
+        "EV-PM-GAS-006-02",
+        "EV-PM-GAS-006-03"
+      ],
+      "request_ids": [],
+      "actor": "pipeline"
+    }
+  ],
+  "request_coverage": []
+}

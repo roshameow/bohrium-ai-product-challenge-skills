@@ -1,0 +1,31 @@
+{
+  "terms": [
+    {
+      "term_id": "PENDING-HYST-001",
+      "zh": "回滞环",
+      "en": "hysteresis loop",
+      "subfield": "吸附表征曲线",
+      "definition": "",
+      "usage_boundary": "",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "concept_relations": {},
+      "evidence_ids": [],
+      "status": "pending",
+      "pending_kind": "unverified_personal_note",
+      "candidate_locator": "provenance.json#LAB-NOTE-01",
+      "status_reason": "Only an unverified personal note was present; no current academic quotation or locator supports promotion to the collected table."
+    }
+  ],
+  "source_gaps": [
+    {
+      "source_id": "SRC-CN-JIA-2019",
+      "work_id": "W-JIA-2019",
+      "access_status": "access_failed",
+      "read_scope": "Landing page was JavaScript-only during collection; no full-text quote used.",
+      "impact": "No readable full-text excerpt or locator was obtained from this entry, so it contributes no accepted term and is not counted as independent corroboration."
+    }
+  ]
+}

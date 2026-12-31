@@ -32,65 +32,12 @@ ATTRIBUTION_CUES = ["已有研究", "既往研究", "据报道", "文献", "综�
                     "according to"]
 
 
-_ABBREV_END = re.compile(
-    r"(?:\bet\s+al|\be\.g|\bi\.e|\bfig|\beq|\bvs|\bno|\bdr|\bmr|\bmrs|\bms|\bprof)$",
-    re.IGNORECASE)
-_INITIAL_END = re.compile(r"(?:^|[^A-Za-z])[A-Z]$")
-_REF_ENTRY_PREFIX = re.compile(r"^\s*(?:\[\d+\]|【\d+】)\s+")
-
-
-def _period_is_boundary(text: str, idx: int) -> bool:
-    if idx + 1 < len(text) and not text[idx + 1].isspace():
-        return False
-    before = text[max(0, idx - 12):idx]
-    return not (_ABBREV_END.search(before) or _INITIAL_END.search(before))
-
-
-def _sentence_bounds(text: str) -> list[tuple[int, int]]:
-    bounds: list[tuple[int, int]] = []
-    start = 0
-    for i, ch in enumerate(text):
-        if ch in "。！？!?\n;；" or (ch == "." and _period_is_boundary(text, i)):
-            bounds.append((start, i + 1))
-            start = i + 1
-    if start < len(text):
-        bounds.append((start, len(text)))
-    return bounds
-
-
 def sentence_span(text: str, pos: int) -> tuple[int, int, str]:
-    text = text or ""
-    for start, end in _sentence_bounds(text):
-        if start <= pos < end:
-            return start, end, P.norm_ws(text[start:end])
-    return 0, len(text), P.norm_ws(text)
-
-
-def _reference_entry_marker(text: str, pos: int) -> bool:
-    line_start = text.rfind("\n", 0, pos) + 1
-    if text[line_start:pos].strip():
-        return False
-    line_end = text.find("\n", pos)
-    if line_end == -1:
-        line_end = len(text)
-    line = text[pos:line_end]
-    if not _REF_ENTRY_PREFIX.match(line):
-        return False
-    # A year in a sentence is not a bibliography heading.
-    context = text[:line_start].splitlines()
-    for previous in reversed(context):
-        label = previous.strip().lstrip('#').strip().rstrip(':：').casefold()
-        if label in {'references','bibliography','参考文献','引用文献'}:
-            return True
-        if previous.lstrip().startswith('#'):
-            break
-    return bool(re.search(r'(?i)\bdoi\s*:\s*10\.\d{4,9}/', line)
-                and re.search(r'\((?:19|20)\d{2}[a-z]?\)\.',line))
-
-
-def prose_citation_markers(text: str, policy: dict) -> list[dict]:
-    return [m for m in P.citation_markers(text or "", policy)
-            if not _reference_entry_marker(text or "", m["start"])]
+    left = max((text.rfind(c, 0, pos) for c in "。！？\n.；;"), default=-1)
+    right_candidates = [text.find(c, pos) for c in "。！？\n"]
+    right_candidates = [r for r in right_candidates if r != -1]
+    right = min(right_candidates) if right_candidates else len(text)
+    return left, right, P.norm_ws(text[left + 1:right + 1])
 
 
 def resolve_marker(marker: dict, ledger: dict) -> list[dict]:
@@ -133,19 +80,15 @@ def audit(draft: str, ledger: dict, policy: dict) -> list[dict]:
     overlap_min = th.get("locator_overlap_min", 2)
     over_count = th.get("overcitation_marker_count", 3)
     entries = ledger.get("citations", [])
-    markers = prose_citation_markers(draft or "", policy)
+    markers = P.citation_markers(draft or "", policy)
 
     by_sentence: dict[tuple[int, int], list[dict]] = {}
-    spans = _sentence_bounds(draft or '')
-    cursor = 0
-    for m in sorted(markers, key=lambda x: x['start']):
-        while cursor+1 < len(spans) and spans[cursor][1] <= m['start']:
-            cursor += 1
-        key = spans[cursor]
+    for m in markers:
+        key = sentence_span(draft or "", m["start"])[:2]
         by_sentence.setdefault(key, []).append(m)
 
     for (lo, hi), group in by_sentence.items():
-        sent = P.norm_ws(draft[lo:hi])
+        _, _, sent = sentence_span(draft or "", group[0]["start"])
         claim_role = P.claim_role_of(sent, ledger)
         if len(group) > over_count:
             findings.append({
@@ -245,7 +188,7 @@ def main(argv: list[str] | None = None) -> int:
     for f in findings:
         counts[f["finding_type"]] = counts.get(f["finding_type"], 0) + 1
     payload = {"schema": "citation-binding-report/v1",
-               "markers": len(prose_citation_markers(draft, policy)),
+               "markers": len(P.citation_markers(draft, policy)),
                "entries": len(ledger.get("citations", [])),
                "counts": counts, "findings": findings,
                "verdict": "review" if any(f["finding_type"] in

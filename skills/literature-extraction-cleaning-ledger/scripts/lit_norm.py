@@ -309,11 +309,6 @@ def context_columns(columns, policy, case_dict=None):
         for col in columns:
             if col == name and col not in out:
                 out.append(col)
-    if declared and out:
-        # an explicit context_fields declaration is authoritative; inferred
-        # aliases must not pull measured metrics (e.g. temperature_degC) into
-        # the condition key and split otherwise comparable rows.
-        return out
     for col in columns:
         if role_of(col, policy, case_dict) == "context" and col not in out:
             out.append(col)

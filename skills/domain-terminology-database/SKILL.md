@@ -8,14 +8,6 @@ description: Build, audit and maintain an evidence-linked Chinese-English termin
 
 # Traceable bilingual terminology library
 
-## Example directory layout
-
-The example outputs (including the raw snapshots) are distributed as UTF-8 text in `reference-results.json`. References below to `results/` are to the expanded tree. Materialize them in a **new** directory with `python3 scripts/reference_results.py /tmp/demo-results` (choose a fresh path). Package tests and audit expand in temporary storage automatically. Do not unpack into the installed skill or overwrite your own outputs.
-
-## 双语旧表冲突
-
-先按已声明领域和子领域限定缩写候选，再核对限定关系。中英字段若指向不相关的两个概念，保留旧表证据进入 pending，不凭列顺序裁决。上位与下位不能相互替代。检查 pending、changes 与原未匹配行的对应关系；缺少来源时不自动晋升术语。
-
 ## Scope
 
 Use this Skill for the declared domain **porous-material gas adsorption and pore characterization** (多孔材料的气体吸附与孔结构表征), covering:
