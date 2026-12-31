@@ -2096,56 +2096,21 @@ def punctuation_violations(text: str) -> list:
 def break_units(text: str) -> list:
     units: list = []
     keep = bool(pol("typography", "keep_units_with_number", default=True))
-    runs = segment_runs(text)
-    index = 0
-    while index < len(runs):
-        cls, payload = runs[index]["class"], runs[index]["text"]
+    for run in segment_runs(text):
+        cls, payload = run["class"], run["text"]
         if cls == "space":
             units.append({"text": " ", "class": "space", "break_before": True, "measure": None})
         elif cls == "cjk":
             for ch in payload:
                 units.append({"text": ch, "class": "cjk", "break_before": True, "measure": None})
         elif cls in ("latin", "digit", "symbol"):
-            # Adjacent letters/digits/symbols without whitespace are one token:
-            # e.g. "°C", "L⁻¹", "cm⁻²", "10⁻⁶" must never be split across lines.
-            merged = payload
-            index += 1
-            while index < len(runs) and runs[index]["class"] in ("latin", "digit", "symbol"):
-                merged += runs[index]["text"]
-                index += 1
-            first_cls = char_class(merged[0])
             previous = next((u for u in reversed(units) if u["class"] != "space"), None)
             bond = (keep and previous is not None and previous["class"] == "digit"
-                    and first_cls in ("symbol", "latin") and len(merged) <= 4)
-            units.append({"text": merged, "class": first_cls, "break_before": not bond, "bond": bond, "measure": None})
-            continue
+                    and cls in ("symbol", "latin") and len(payload) <= 4)
+            units.append({"text": payload, "class": cls, "break_before": not bond, "bond": bond, "measure": None})
         else:
             for ch in payload:
                 units.append({"text": ch, "class": cls, "break_before": True, "measure": None})
-        index += 1
-    # Keep the decimal point, exponent and compound unit as a single wrap atom.
-    quantity = re.compile(r'(?<![A-Za-z0-9])[+−-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?(?: *(?:[kMGmnµμp]?(?:Pa|Hz|V|W|J|N|g|m|s|A|K|Ω|L|T|F)|°C|°|%|Å)(?![a-zA-Z])[0-9⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺^−-]*(?:[·/][A-Za-zμµΩ°0-9⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺^−-]+)*)?')
-    normalized = ''.join(u['text'] for u in units)
-    spans = {m.start():m.end() for m in quantity.finditer(normalized) if keep}
-    packed = []
-    pos = i = 0
-    while i < len(units):
-        unit = units[i]
-        end = spans.get(pos,pos)
-        stop = pos + len(unit['text'])
-        j = i+1
-        while stop < end and j < len(units):
-            stop += len(units[j]['text']);j += 1
-        if stop == end and j>i+1:
-            unit = dict(unit,text=normalized[pos:stop],measure=None)
-        else:j=i+1
-        if ' ' in unit['text'] and j>i+1:
-            number,sep,suffix=unit['text'].partition(' ')
-            packed.extend([dict(unit,text=number),{'text':sep,'class':'space','measure':None,'break_before':False},
-                           dict(unit,text=suffix,break_before=False,bond=True)])
-        else:packed.append(unit)
-        pos += len(unit['text']);i=j
-    units = packed
     if keep:
         for index in range(len(units) - 1, 0, -1):
             if units[index].get("bond") and units[index - 1]["class"] == "space":
@@ -2158,10 +2123,7 @@ def line_text_of(line: list) -> str:
 
 
 def line_width_of(line: list) -> float:
-    end = len(line)
-    while end and line[end - 1]["class"] == "space":
-        end -= 1
-    return sum(u.get("measure") or 0.0 for u in line[:end])
+    return sum(u.get("measure") or 0.0 for u in line)
 
 
 def wrap_lines(units: list, box_w: float, max_lines: int) -> list:
@@ -2169,11 +2131,7 @@ def wrap_lines(units: list, box_w: float, max_lines: int) -> list:
     end_forbidden = set(pol("typography", "line_end_forbidden", default=[]))
     lines: list = [[]]
     for unit in units:
-        if unit["class"] == "space":
-            # A line never starts with whitespace, and a break happens before the
-            # next word (so the separating space stays at the end of the prior line).
-            if lines[-1]:
-                lines[-1].append(unit)
+        if unit["class"] == "space" and not lines[-1]:
             continue
         provisional = lines[-1] + [unit]
         if lines[-1] and len(lines) < max_lines and unit["break_before"] and line_width_of(provisional) > box_w:
@@ -2377,15 +2335,18 @@ def draw_plan(image, plan, renderer: Renderer) -> dict:
                 elif bx1 > box["x1"]:
                     dx = box["x1"] - bx1
             if (by1 - by0) <= box["h"]:
-                dy = box["y0"] + (box["h"] - (by1 - by0)) // 2 - by0
+                if by0 < box["y0"]:
+                    dy = box["y0"] - by0
+                elif by1 > box["y1"]:
+                    dy = box["y1"] - by1
             if dx or dy:
                 shifted = Image.new("RGBA", text_layer.size, (0, 0, 0, 0))
                 shifted.paste(text_layer, (dx, dy))
                 text_layer = shifted
                 decisions.append({"id": "text_fitted_inside_box",
-                                  "basis": (f"the measured ink bbox {list(ink_box)} of the drawn text was placed inside the "
-                                            f"target box [{box['x0']}, {box['y0']}, {box['x1']}, {box['y1']}] (centred vertically; "
-                                            f"translated by ({dx}, {dy}) px) so the whole glyph ink stays inside the box instead of being clipped")})
+                                  "basis": (f"the measured ink bbox {list(ink_box)} of the drawn text crossed the target box "
+                                            f"[{box['x0']}, {box['y0']}, {box['x1']}, {box['y1']}]; the text layer was translated by "
+                                            f"({dx}, {dy}) px so the whole glyph ink stays inside the box instead of being clipped")})
     box_mask = Image.new("L", image.size, 0)
     ImageDraw.Draw(box_mask).rectangle(
         [box["x0"], box["y0"], box["x1"] - 1, box["y1"] - 1], fill=255)

@@ -36,7 +36,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import label_relayout as engine  # noqa: E402
 
-EXPECTED_GITHUB = "https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"
+EXPECTED_GITHUB = "https://github.com/roshameow/bohr-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"
 CREDENTIAL_PATTERNS = [
     r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"][^'\"]{8,}",
     r"\bsk-[A-Za-z0-9]{16,}",
