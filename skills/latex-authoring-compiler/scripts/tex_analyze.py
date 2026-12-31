@@ -76,7 +76,11 @@ def _find_command_arg(text, name, start=0):
 
 
 def _masked(text):
-    return C.mask_verbatim(C.strip_comments(text))
+    # A percent sign inside an inline example is literal. Mask the example
+    # before stripping comments; preserve all character and line offsets.
+    token = re.compile(r'\\\\|\\%|%[^\n]*|\\verb\*?([^a-zA-Z\s])[^\n]*?\1')
+    masked = token.sub(lambda m:' '*len(m[0]) if m[1] else m[0],text)
+    return C.mask_verbatim(C.strip_comments(masked))
 
 
 def _read_tree(root, max_files):
@@ -885,6 +889,8 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
 
     expanded_lines, includes = _expand_includes(main_file, dict(tex_map), input_root)
     expanded_text, offsets = _line_lookup(expanded_lines)
+    # structural analysis must ignore LaTeX comments and verbatim bodies
+    expanded_text = _masked(expanded_text)
 
     # --- preamble / front matter -------------------------------------------------
     doc_rec = C.find_commands(main_masked, ["documentclass"])

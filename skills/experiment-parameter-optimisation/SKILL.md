@@ -5,6 +5,10 @@ description: Turn a bounded experimental parameter question into an executable o
 
 # Constrained Experimental Parameter Optimisation
 
+## Guarded constraints
+
+Respect the stated guard on a conditional constraint: do not require a standby setting to evaluate a ratio with a zero denominator. An undefined operation in a required branch is still an error. Compare decimal thresholds using the printed precision for both the decision and the reported slack. Numerical precision does not establish measurement precision.
+
 ## 1. What this skill produces
 
 A recommended operating point that a bench scientist can hand to an operator, plus

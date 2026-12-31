@@ -28,6 +28,10 @@ Three capabilities beyond plain checking:
   sum against the text-width guard, `\resizebox` scaling flag, numbered-equation
   labels (`C04`/`C11`).
 
+## Literal examples
+
+Distinguish live markup from examples inside comments, verbatim environments and inline `\verb` or `\verb*` spans. A percent sign inside a literal example does not comment out the rest of the line. Check live labels against the original file and line. Unclosed examples require manual review, not speculative rewriting.
+
 ## 0. Quick start (3 commands)
 
 ```bash

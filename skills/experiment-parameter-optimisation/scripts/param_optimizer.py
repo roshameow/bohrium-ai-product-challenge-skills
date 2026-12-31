@@ -152,6 +152,7 @@ class SafeEvaluator:
             tree = ast.parse(expression, mode="eval")
         except SyntaxError as exc:
             raise ModelError("invalid expression %r: %s" % (expression, exc)) from exc
+        self.expression = expression
         return self.visit(tree.body)
 
     def visit(self, node: ast.AST) -> Any:
@@ -168,6 +169,9 @@ class SafeEvaluator:
     def visit_Constant(self, node: ast.Constant) -> Any:
         if isinstance(node.value, bool):
             return node.value
+        if isinstance(node.value, float) and hasattr(self,'expression'):
+            token = ast.get_source_segment(self.expression,node)
+            if token:return to_decimal(token.replace('_',''))
         if isinstance(node.value, (int, float)):
             return to_decimal(node.value)
         raise ModelError("unsupported literal: %r" % (node.value,))
@@ -214,11 +218,21 @@ class SafeEvaluator:
         raise ModelError("unsupported binary operator")
 
     def visit_BoolOp(self, node: ast.BoolOp) -> bool:
-        values = [bool(self.visit(v)) for v in node.values]
+        # Python's `and`/`or` short-circuit: a later operand that divides by
+        # zero or references a missing name must not turn a decided Boolean
+        # into an evaluation error. This preserves the language semantics of
+        # the accepted expression subset and still lets genuinely undecided
+        # expressions surface as `unknown`.
         if isinstance(node.op, ast.And):
-            return all(values)
+            for value in node.values:
+                if not bool(self.visit(value)):
+                    return False
+            return True
         if isinstance(node.op, ast.Or):
-            return any(values)
+            for value in node.values:
+                if bool(self.visit(value)):
+                    return True
+            return False
         raise ModelError("unsupported Boolean operator")
 
     def visit_Compare(self, node: ast.Compare) -> bool:
@@ -297,8 +311,10 @@ def evaluate_constraint(expression: str, env: dict[str, Any]) -> tuple[bool, Dec
     body = tree.body
     passed = evaluate_boolean(expression, env)
     if isinstance(body, ast.Compare) and len(body.ops) == 1:
-        left = SafeEvaluator(env).visit(body.left)
-        right = SafeEvaluator(env).visit(body.comparators[0])
+        visitor = SafeEvaluator(env)
+        visitor.expression = expression
+        left = visitor.visit(body.left)
+        right = visitor.visit(body.comparators[0])
         if isinstance(left, bool) or isinstance(right, bool):
             return passed, None
         left = to_decimal(left)
