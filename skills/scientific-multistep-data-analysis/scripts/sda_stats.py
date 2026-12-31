@@ -653,7 +653,7 @@ def spearman(x, y):
     n = len(x)
     if n < 3:
         return {"n": n, "rho": None, "p_value": None, "note": "n < 3"}
-    if len(set(round(v, 12) for v in x)) == 1 or len(set(round(v, 12) for v in y)) == 1:
+    if min(x) == max(x) or min(y) == max(y):
         return {"n": n, "rho": None, "p_value": None, "note": "constant variable"}
     rx = rank_average(x)
     ry = rank_average(y)
@@ -787,19 +787,17 @@ def ols_regression(predictor_names, X, y):
     if n < 3 or p < 1:
         return {"status": "skipped", "reason": "need >=3 observations and >=1 predictor",
                 "n": n, "predictors": predictor_names}
-    if n <= p + 1:
-        return {"status": "skipped", "reason": "n <= predictors + 1; residual df <= 0",
-                "n": n, "predictors": predictor_names}
-
     # Center and scale predictors for numerical stability, then transform back.
     xmeans = [sum(X[i][j] for i in range(n)) / n for j in range(p)]
-    xsd = []
+    xsd = {}
     usable = []
     for j in range(p):
+        if all(row[j] == X[0][j] for row in X):
+            continue
         v = sum((X[i][j] - xmeans[j]) ** 2 for i in range(n)) / (n - 1)
         s = math.sqrt(v) if v > 0 else 0.0
         if s > 0:
-            xsd.append(s)
+            xsd[j] = s
             usable.append(j)
     if not usable:
         return {"status": "skipped", "reason": "all predictors are constant", "n": n}
@@ -809,9 +807,8 @@ def ols_regression(predictor_names, X, y):
         return {"status": "skipped", "reason": "not enough residual df after dropping constant predictors",
                 "n": n, "predictors": names_u}
     ybar = sum(y) / n
-    Z = [[(X[i][j] - xmeans[j]) / xsd[j] for j in range(p)] for i in range(n)]
-    # Keep only usable columns in Z order
-    Zu = [[row[j] for j in usable] for row in Z]
+    # Scales are keyed by original column index, even after omissions.
+    Zu = [[(row[j] - xmeans[j]) / xsd[j] for j in usable] for row in X]
     ZtZ = [[sum(Zu[i][a] * Zu[i][b] for i in range(n)) for b in range(k)] for a in range(k)]
     Zty = [sum(Zu[i][a] * (y[i] - ybar) for i in range(n)) for a in range(k)]
     inv = _invert_matrix(ZtZ)
@@ -907,7 +904,7 @@ def ols_regression(predictor_names, X, y):
         for jj, j in enumerate(usable):
             v = sum((Xtr[i][j] - xm[jj]) ** 2 for i in range(nt)) / (nt - 1)
             s = math.sqrt(v) if v > 0 else 0.0
-            if s <= 0:
+            if s <= 0 or all(row[j] == Xtr[0][j] for row in Xtr):
                 ok = False
             xs.append(s)
         if ok and nt > k + 1:
