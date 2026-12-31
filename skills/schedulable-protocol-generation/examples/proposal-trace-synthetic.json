@@ -10369,7 +10369,7 @@
               "limit": "2026-02-06",
               "slack": "-3.4583333333",
               "unit": "days",
-              "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+              "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
             }
           ],
           "derived": {
@@ -10623,7 +10623,7 @@
               "limit": "2026-02-06",
               "slack": "-3.4583333333",
               "unit": "days",
-              "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+              "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
             }
           ],
           "derived": {
@@ -10922,7 +10922,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 2,
@@ -10945,7 +10945,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 3,
@@ -10968,7 +10968,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 4,
@@ -10984,7 +10984,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 5,
@@ -11014,7 +11014,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 6,
@@ -11037,7 +11037,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 7,
@@ -11060,7 +11060,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 8,
@@ -11076,7 +11076,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 9,
@@ -11099,7 +11099,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 10,
@@ -11115,7 +11115,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 11,
@@ -11131,7 +11131,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 12,
@@ -11140,7 +11140,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 13,
@@ -11163,7 +11163,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 14,
@@ -11179,7 +11179,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 15,
@@ -11195,7 +11195,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 16,
@@ -11204,7 +11204,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 17,
@@ -11241,7 +11241,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 18,
@@ -11271,7 +11271,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 19,
@@ -11301,7 +11301,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 20,
@@ -11324,7 +11324,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 21,
@@ -11354,7 +11354,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 22,
@@ -11377,7 +11377,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 23,
@@ -11400,7 +11400,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 24,
@@ -11416,7 +11416,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 25,
@@ -11446,7 +11446,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 26,
@@ -11469,7 +11469,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 27,
@@ -11492,7 +11492,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 28,
@@ -11508,7 +11508,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 29,
@@ -11531,7 +11531,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 30,
@@ -11547,7 +11547,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 31,
@@ -11563,7 +11563,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 32,
@@ -11572,7 +11572,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 33,
@@ -11595,7 +11595,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 34,
@@ -11611,7 +11611,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 35,
@@ -11627,7 +11627,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 36,
@@ -11636,7 +11636,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 37,
@@ -11673,7 +11673,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 38,
@@ -11703,7 +11703,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 39,
@@ -11733,7 +11733,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 40,
@@ -11756,7 +11756,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 41,
@@ -11786,7 +11786,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 42,
@@ -11809,7 +11809,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 43,
@@ -11832,7 +11832,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 44,
@@ -11848,7 +11848,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 45,
@@ -11878,7 +11878,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 46,
@@ -11901,7 +11901,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 47,
@@ -11924,7 +11924,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 48,
@@ -11940,7 +11940,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 49,
@@ -11963,7 +11963,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 50,
@@ -11979,7 +11979,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 51,
@@ -11995,7 +11995,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 52,
@@ -12004,7 +12004,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 53,
@@ -12027,7 +12027,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 54,
@@ -12043,7 +12043,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 55,
@@ -12059,7 +12059,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 56,
@@ -12068,7 +12068,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 57,
@@ -12105,7 +12105,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 58,
@@ -12135,7 +12135,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 59,
@@ -12165,7 +12165,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         },
         {
           "candidate_id": 60,
@@ -12188,7 +12188,7 @@
           "limit": "2026-02-06",
           "slack": "-3.4583333333",
           "unit": "days",
-          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)"
+          "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)"
         }
       ],
       "effect_on_conclusion_scope": {

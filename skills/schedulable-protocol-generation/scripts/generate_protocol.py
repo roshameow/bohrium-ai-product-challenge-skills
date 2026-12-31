@@ -278,8 +278,8 @@ def compute_schedule(model: dict[str, Any], env: dict[str, Any]) -> dict[str, An
         )
         return result
 
-    runs = to_decimal(env[runs_expr])
     try:
+        runs = to_decimal(env[runs_expr])
         earliest = parse_dt(schedule["earliest_slot"])
     except (KeyError, ModelError) as exc:
         result["reason"] = f"schedule.earliest_slot unusable: {exc}"
@@ -287,29 +287,85 @@ def compute_schedule(model: dict[str, Any], env: dict[str, Any]) -> dict[str, An
     allowed = [str(d) for d in schedule.get("days", [])] or [
         "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun",
     ]
-    per_day = to_decimal(schedule.get("runs_per_day", "1"))
-    run_hours = to_decimal(schedule.get("run_hours", "0")) if schedule.get("run_hours") else Decimal(0)
+    try:
+        per_day = to_decimal(schedule.get("runs_per_day", "1"))
+        run_hours = (
+            to_decimal(schedule.get("run_hours", "0"))
+            if schedule.get("run_hours") else Decimal(0)
+        )
+    except ModelError as exc:
+        result["reason"] = f"schedule parameters unusable: {exc}"
+        return result
     weekday_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-
-    remaining = runs
-    day = earliest
-    placed = 0
-    guard = 0
-    while remaining > 0 and guard < 4000:
-        guard += 1
-        if weekday_names[day.weekday()] in allowed:
-            take = min(remaining, per_day)
-            remaining -= take
-            placed += int(take)
-            if remaining > 0:
-                day = day + timedelta(days=1)
-        else:
-            day = day + timedelta(days=1)
-    if remaining > 0:
-        result["reason"] = "no bookable slot found within the search guard"
+    valid_weekdays = {d for d in allowed if d in weekday_names}
+    if not all(v.is_finite() for v in (runs,per_day,run_hours)) or runs>1000000 or run_hours>876000:
+        result['reason']='Nonfinite or excessive scheduling request; verify run count and duration.'
+        return result
+    if len(valid_weekdays) and any(day not in weekday_names for day in allowed):
+        result['reason']='Mixed valid and unrecognized weekday names; correct the calendar before booking.'
+        return result
+    if runs < 0 or runs != runs.to_integral_value():
+        result["reason"] = (
+            f"schedule runs expression {runs_expr!r} produced {short(runs)}; "
+            "run count must be a non-negative whole number, so no run was placed"
+        )
+        return result
+    if per_day <= 0 or per_day != per_day.to_integral_value():
+        result["reason"] = (
+            f"schedule.runs_per_day={short(per_day)} must be a positive whole number; "
+            "no executable slot capacity can be placed"
+        )
+        return result
+    if run_hours < 0:
+        result["reason"] = (
+            f"schedule.run_hours={short(run_hours)} is negative; a run cannot finish "
+            "before it starts"
+        )
+        return result
+    if not valid_weekdays:
+        result["verdict"] = "fail"
+        result["reason"] = (
+            f"schedule.days={allowed} contains no valid weekday name from "
+            f"{weekday_names}; no run can be placed (no feasible schedule)"
+        )
         return result
 
-    completion = day + timedelta(hours=float(run_hours))
+    total_runs = int(runs)
+    max_starts = int(per_day)
+    duration = timedelta(hours=float(run_hours))
+    if run_hours and not duration:
+        result['reason']='Run duration below clock resolution.'
+        return result
+    slot_time = earliest.time()
+    cursor = earliest
+    starts: dict[Any, int] = {}
+    placed = 0
+    guard = 0
+    guard_limit = max(4000, min(total_runs * 8 + 8, 1_000_000))
+    while placed < total_runs and guard < guard_limit:
+        guard += 1
+        day = cursor.date()
+        if day.year >= 9999 or duration >= datetime.max - cursor:
+            result['reason']='Insufficient calendar range for requested schedule.'
+            return result
+        if weekday_names[day.weekday()] in valid_weekdays:
+            day_start = datetime.combine(day, slot_time)
+            if cursor < day_start:
+                cursor = day_start
+            if starts.get(day, 0) < max_starts:
+                placed += 1
+                starts[day] = starts.get(day, 0) + 1
+                cursor = cursor + duration
+                continue
+        cursor = datetime.combine(day + timedelta(days=1), slot_time)
+    if placed < total_runs:
+        result["reason"] = (
+            f"only {placed} of {total_runs} run(s) could be placed within the search "
+            "guard; feasibility beyond this search remains unknown"
+        )
+        return result
+
+    completion = cursor
     try:
         deadline_dt = parse_dt(deadline)
     except ModelError as exc:
@@ -459,8 +515,12 @@ def evaluate_row(
                 "slack": schedule["slack_days"],
                 "unit": "days",
                 "reason": (
-                    f"completion {schedule['completion']} is after the deadline "
-                    f"{schedule['deadline']} by {schedule['slack_days']} day(s)"
+                    schedule.get("reason")
+                    if schedule.get("completion") is None or schedule.get("slack_days") is None
+                    else (
+                        f"completion {schedule['completion']} is after the deadline "
+                        f"{schedule['deadline']}; signed slack {schedule['slack_days']} day(s)"
+                    )
                 ),
             })
     elif schedule.get("verdict") == "unknown":

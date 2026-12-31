@@ -5,6 +5,10 @@ description: Turn a research goal into a plan a bench scientist can actually sch
 
 # Schedulable Experimental Protocol Generation and Revision
 
+## Booking check for one shared instrument
+
+Treat `runs_per_day` as a cap on **starts**, not a count of parallel machines. Supply the per-run occupancy in `run_hours`; missing or zero means a slot-only projection, not evidence of instantaneous processing. `earliest_slot` fixes the daily opening time. A job may finish overnight; the next starts only after release and on an allowed day. Do not infer weekend staffing or unattended-operation clearance. Compare completion and signed slack to the actual deadline before endorsing a plan. Multiple machines or closing-time constraints require an explicit separate resource review.
+
 ## 1. What this skill produces
 
 A plan version that an operator can put in a calendar, plus the arithmetic and the
