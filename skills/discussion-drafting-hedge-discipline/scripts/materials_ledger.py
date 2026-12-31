@@ -137,12 +137,10 @@ TEXT_KEYS_SKIP = ("id", "item_id", "case_id", "record_id", "key", "status", "typ
 
 def walk_json(node, pointer: str, out: list[tuple[str, str]]) -> None:
     if isinstance(node, dict):
-        text_key = next((k for k in TEXT_KEYS if isinstance(node.get(k), str) and len(node[k]) >= 8), None)
-        if text_key:
-            out.append((f"{pointer}/{text_key}" or "/", node[text_key]))
-            return
+        # Distinct sibling claims and nested observations both carry evidence.
         for key, value in node.items():
-            walk_json(value, f"{pointer}/{key}", out)
+            token = str(key).replace('~','~0').replace('/','~1')
+            walk_json(value, f"{pointer}/{token}", out)
     elif isinstance(node, list):
         for index, value in enumerate(node):
             walk_json(value, f"{pointer}/{index}", out)

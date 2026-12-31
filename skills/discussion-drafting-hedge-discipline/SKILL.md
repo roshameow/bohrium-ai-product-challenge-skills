@@ -12,6 +12,10 @@ description: 从研究记录与讨论提纲起草科研论文讨论正文时，�
 **（二）把没有材料支持的退让、示弱和抒情收尾写进了正文。**
 本 Skill 在**起草时**就预防这两类问题，而不是等稿子写完再删。
 
+## Check completeness before drafting
+
+Compare the material ledger with both the summary and the nested result rows. Preserve sibling notes and limitations at their own JSON pointers (`~1` encodes a slash, `~0` a tilde). Do not cite a container's description as support for a numerical result buried in a child row. Reconcile contrary observations and tentative notes before choosing the wording of a discussion claim.
+
 ## 0. 用途、条件与适用对象
 
 **用途**：把「研究记录 + 来源状态明确的讨论提纲 + 文体与范围要求」起草成一版可继续编辑的完整讨论正文，写清研究观察到了什么、结论适用于什么条件，并保住设计边界、阴性结果与真实限制。
