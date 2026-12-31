@@ -14,6 +14,10 @@ description: >-
 
 # Nanopublication Evidence Skill
 
+## Text evidence from JSON files
+
+Use the original text or page representation, not escaped serialization. Preserve page numbers and paragraph locators. Check warnings for unusable or malformed blocks before citing. Do not use field names or file metadata as evidence. Treat an empty text layer as missing evidence, never as support for an assertion.
+
 ## Numeric provenance review
 
 Compare complete signed numbers and scientific exponents in each located quotation. Treat a flag as a request to check the original source, not a finding of error. Thousands grouping (comma every three digits) assumes English notation; inspect ambiguous decimal commas, ranges, converted units, percentages and rounded equivalence manually. Presence of a matching number alone is never evidence of entailment.

@@ -72,7 +72,10 @@ def _load_material_blocks(mat: dict, base_dir: pathlib.Path, warnings: list[str]
         for i, blk in enumerate(mat["blocks"], 1):
             if isinstance(blk, str):
                 blk = {"locator": f"block-{i}", "text": blk}
-            text = _first(blk, ["text", "content", "quote"])
+            if not isinstance(blk,dict):
+                warnings.append(f'block {i} malformed; skipped')
+                continue
+            text = next((blk[k] for k in ('text','content','quote') if isinstance(blk.get(k),str) and blk[k].strip()), None)
             if not isinstance(text, str):
                 warnings.append(f"block {i} has no string text; skipped")
                 continue
@@ -81,13 +84,14 @@ def _load_material_blocks(mat: dict, base_dir: pathlib.Path, warnings: list[str]
                 loc = f"block-{i}"
                 warnings.append(f"block {i} missing locator; assigned {loc}")
             blocks.append({"locator": loc.strip(), "text": _normalize_text(text)})
-        return blocks, "inline_blocks", "ok"
+        if blocks:return blocks, "inline_blocks", "ok"
+        warnings.append('No usable blocks; checking alternate text representations.')
 
     if isinstance(mat.get("pages"), list) and mat["pages"]:
         for pidx, page in enumerate(mat["pages"], 1):
             if isinstance(page, dict):
                 pnum = page.get("page", page.get("page_number", pidx))
-                ptext = page.get("text", page.get("content", ""))
+                ptext = page.get('text') or page.get('content') or page.get('excerpt')
             else:
                 pnum, ptext = pidx, page
             if not isinstance(ptext, str) or not ptext.strip():
@@ -125,8 +129,22 @@ def _load_material_blocks(mat: dict, base_dir: pathlib.Path, warnings: list[str]
                 loaded = json.loads(path.read_text(encoding="utf-8"))
             except Exception as exc:  # noqa: BLE001
                 return [], f"json_material_unreadable:{type(exc).__name__}", "unreadable"
-            if isinstance(loaded, dict) and isinstance(loaded.get("blocks"), list):
-                return _load_material_blocks(loaded, base_dir, warnings)
+            if isinstance(loaded, dict):
+                # A JSON material file using the same documented shape as an
+                # inline material (blocks / pages / text) must be loaded with
+                # that loader, not flattened through json.dumps into one text
+                # block (which corrupts newlines/quotes and page locators).
+                recognized = (
+                    isinstance(loaded.get("blocks"), list)
+                    or (isinstance(loaded.get("pages"), list) and bool(loaded.get("pages")))
+                    or any(isinstance(loaded.get(k), str) and loaded.get(k).strip()
+                           for k in ("text", "content", "excerpt"))
+                )
+                if recognized:
+                    safe = {k:v for k,v in loaded.items() if k in ('pages','text','blocks','excerpt','content')}
+                    return _load_material_blocks(safe, base_dir, warnings)
+                return _load_material_blocks(
+                    {"text": json.dumps(loaded, ensure_ascii=False)}, base_dir, warnings)
             if isinstance(loaded, list):
                 return _load_material_blocks({"blocks": loaded}, base_dir, warnings)
             return _load_material_blocks({"text": json.dumps(loaded, ensure_ascii=False)}, base_dir, warnings)
