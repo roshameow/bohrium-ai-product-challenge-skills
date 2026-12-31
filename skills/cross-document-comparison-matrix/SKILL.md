@@ -37,10 +37,6 @@ description: >-
 
 中间那两条是**说得清**：一致或冲突都要落到一个被指名的差异轴上。
 
-## Measurement conditions
-
-Bind values to the conditions in their own source clause. Distinguish sub-zero from positive temperatures; compare Celsius and Kelvin only through the declared offset. Preserve measurable differences in pH. A real change in conditions is not a within-condition contradiction. If one statement describes multiple experiments, split the evidence before grouping values.
-
 ## Recompute the denominator before reporting a composite
 
 Use distinct document IDs. Reconcile measurement time, medium, denominator and units before comparing values. Report original and normalized numbers alongside one another. Do not silently average a subset when any included value lacks a conversion to the requested unit. Return to the source if units or conditions remain ambiguous; do not infer them from a typical numerical range.

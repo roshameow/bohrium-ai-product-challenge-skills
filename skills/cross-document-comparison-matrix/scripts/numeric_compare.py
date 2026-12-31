@@ -116,79 +116,23 @@ def metric_value_in(value, unit: str, canonical: str, policy: dict):
     return converted
 
 
-def _cond_num(token: str) -> str:
-    try:
-        return f"{float(token):.12g}"
-    except (TypeError, ValueError):
-        return str(token).strip()
-
-
 def condition_key(policy: dict, quote: str) -> str:
-    """A compact measurement-condition key from the sentence itself.
-
-    Every reported condition field that can be parsed from the sentence belongs in
-    the key: two printed values are only a same-condition contradiction when the
-    time, medium, pH, temperature, initial concentration, catalyst dosage and light
-    source also match.  Otherwise a paper that reports pH-dependent (or otherwise
-    condition-dependent) efficiencies is wrongly flagged as printing two
-    irreconcilable values for one condition.
-    """
-    flat = quote.replace("\n", " ").replace("−", "-")
+    """A compact measurement-condition key from the sentence itself."""
+    flat = quote.replace("\n", " ")
     parts: list[str] = []
-
-    def add(part: str) -> None:
-        if part not in parts:
-            parts.append(part)
-
     time_match = re.search(r"(?i)\b(?:at|after|over)\s*([0-9]+(?:\.[0-9]+)?)\s*"
                            r"(min|minutes|minute|h|hours|hour)\b", flat)
-    if not time_match:
-        time_match = re.search(r"(?i)\breaction\s+time(?:\s+budget)?\s*"
-                               r"(?:was|of|=|:)?\s*([0-9]+(?:\.[0-9]+)?)\s*"
-                               r"(min|minutes|minute|h|hours|hour)\b", flat)
     if time_match:
         unit = "min" if time_match.group(2).lower().startswith("min") else "h"
         converted, _pair = convert(float(time_match.group(1)), unit, "min", policy)
-        add(f"t={round(converted, 3) if converted is not None else time_match.group(0).lower()}")
-
-    for match in re.finditer(r"(?i)\bpH\s*(?:of|was|is|=|:)?\s*"
-                             r"([0-9]+(?:\.[0-9]+)?)", flat):
-        add(f"ph={_cond_num(match.group(1))}")
-
-    for match in re.finditer(r"(?<![A-Za-z0-9.+-])([+-]?[0-9]+(?:\.[0-9]+)?)\s*"
-                             r"(degC|°C|℃|C|K)\b", flat):
-        unit = "K" if match.group(2) == "K" else "degC"
-        converted, _pair = convert(float(match.group(1)), unit, "K", policy)
-        if converted is not None:
-            add(f"tempK={converted:.12g}")
-
-    conc = re.search(r"(?i)initial\s+concentration[^0-9\n]{0,45}?"
-                     r"([0-9]+(?:\.[0-9]+)?)\s*"
-                     r"(mg/L|ppm|g/L|µg/L|ug/L|mg\s*L-1|g\s*L-1)", flat)
-    if conc:
-        converted, _pair = convert(float(conc.group(1)), conc.group(2), "mg/L", policy)
-        add(f"conc_mgL={round(converted, 6):g}" if converted is not None
-            else f"conc={_cond_num(conc.group(1))}{conc.group(2)}")
-
-    dosage = re.search(r"(?i)(?:catalyst\s+)?dosage[^0-9\n]{0,45}?"
-                       r"([0-9]+(?:\.[0-9]+)?)\s*(g/L|mg/L|g\s*L-1)", flat)
-    if dosage:
-        converted, _pair = convert(float(dosage.group(1)), dosage.group(2), "mg/L", policy)
-        add(f"dosage_mgL={round(converted, 6):g}" if converted is not None
-            else f"dosage={_cond_num(dosage.group(1))}{dosage.group(2)}")
-
-    light = re.search(r"(?i)\b([0-9]{2,4})\s*W\s+"
-                      r"(xenon|mercury|halogen|tungsten)\b", flat)
-    if light:
-        add(f"light={int(light.group(1))}W-{light.group(2).lower()}")
-
+        parts.append(f"t={round(converted, 3) if converted is not None else time_match.group(0).lower()}")
     if re.search(r"(?i)real\s+(?:textile\s+)?(?:wastewater|effluent)|textile\s+effluent|"
                  r"真实(?:印染)?废水|真实尾水", flat):
-        add("medium=real")
+        parts.append("medium=real")
     elif re.search(r"(?i)laborator(?:y|ies)|synthetic\s+wastewater|deionis|deioniz|"
                    r"ultrapure|实验室|合成废水|去离子水", flat):
-        add("medium=lab")
-    return "|".join(sorted(parts))
+        parts.append("medium=lab")
+    return "|".join(parts)
 
 
 def rounding_tolerance(value: float, printed: str) -> float:
