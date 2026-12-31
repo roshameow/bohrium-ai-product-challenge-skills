@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-EXPECTED_GITHUB = "https://github.com/roshameow/bohr-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"
+EXPECTED_GITHUB = "https://github.com/roshameow/bohrium-ai-product-challenge-skills/tree/main/skills/figure-text-repair-bilingual"
 FORBIDDEN_SUFFIXES = {".jsonl", ".ndjson", ".sha256"}
 MAX_FILES, MAX_TOTAL, MAX_FILE = 50, 2_000_000, 500_000
 CREDENTIAL_PATTERNS = [

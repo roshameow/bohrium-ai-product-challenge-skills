@@ -11,6 +11,10 @@ byte-for-byte identical, and a generated figure cannot promise that. This Skill
 edits the label ink in place, draws the required text with a font that really
 covers it, and then re-opens the written file to measure what is actually there.
 
+## Measurement labels
+
+Check line breaks at the decimal point, exponent sign, superscripts and unit separators. Treat a measured value and its compound unit as a single layout atom; if it will not fit, revise box placement or flag for manual layout instead of truncating the exponent. Compare outside-mask pixels to the original.
+
 ## Runtime contract
 
 ```bash
