@@ -100,6 +100,26 @@ def _word_pattern(col):
     return r"(?<![A-Za-z0-9_])" + r"[\s_\-/]+".join(re.escape(t) for t in tokens) + r"(?![A-Za-z0-9_])"
 
 
+def _resolve_dictionary_meta(col, dictionary_meta):
+    """Resolve a column to dictionary metadata by exact key, then canonical/alias match."""
+    if not dictionary_meta:return None,{}
+    ck=canonical_key(col)
+    tiers=[[],[],[]]
+    for key,raw in dictionary_meta.items():
+        meta=dict(raw) if isinstance(raw,dict) else {'description':str(raw)}
+        aliases=meta.get('aliases') or []
+        if isinstance(aliases,str):aliases=aliases.split(';')
+        if not isinstance(aliases,(list,tuple)):aliases=[]
+        aliases=[a.strip() for a in aliases if isinstance(a,str) and a.strip()]
+        if 'aliases' in meta:meta['aliases']=aliases
+        if key==col:tiers[0].append((key,meta))
+        elif ck and canonical_key(key)==ck:tiers[1].append((key,meta))
+        elif ck and any(canonical_key(a)==ck for a in aliases):tiers[2].append((key,meta))
+    for candidates in tiers:
+        if candidates:return candidates[0] if len(candidates)==1 else (None,{})
+    return None,{}
+
+
 def _mention_columns(text, columns, dictionary_meta):
     """Find columns explicitly mentioned in task text or dictionary labels."""
     if not text:
@@ -126,7 +146,7 @@ def _mention_columns(text, columns, dictionary_meta):
             except re.error:
                 pass
         if not matched and dictionary_meta:
-            meta = dictionary_meta.get(col, {})
+            _dict_key, meta = _resolve_dictionary_meta(col, dictionary_meta)
             for alias in [meta.get("description", "")] + list(meta.get("aliases", []) or []):
                 ck_a = canonical_key(alias)
                 if ck_a and len(ck_a) >= 4 and ck_a in norm_text:
@@ -216,7 +236,7 @@ def profile_dataset(ds, dictionary_meta, config):
         raw_vals = [r.get(col) for r in ds.rows]
         non_missing = [v for v in raw_vals if not is_missing(v)]
         n_missing = n - len(non_missing)
-        dict_meta = dictionary_meta.get(col, {}) if dictionary_meta else {}
+        dict_key, dict_meta = _resolve_dictionary_meta(col, dictionary_meta)
         explicit_role = bool(role_overrides.get(col) or dict_meta.get("role"))
         role_input = role_overrides.get(col) or dict_meta.get("role")
         role = normalize_role(role_input, col, raw_vals)
@@ -309,26 +329,16 @@ def profile_dataset(ds, dictionary_meta, config):
         "dictionary_mapping": [],
     }
     if dictionary_meta:
+        matched_keys = set()
         for col in columns:
-            if col in dictionary_meta:
-                schema["dictionary_mapping"].append({
-                    "column": col, "matched": True, "dictionary_key": col,
-                    "meta": dictionary_meta[col]})
-            else:
-                # Try alias / canonical matching to document unmatched fields
-                ck = canonical_key(col)
-                match = None
-                for dk, dm in dictionary_meta.items():
-                    if canonical_key(dk) == ck or ck in [canonical_key(a) for a in (dm.get("aliases") or [])]:
-                        match = dk
-                        break
-                schema["dictionary_mapping"].append({
-                    "column": col, "matched": bool(match),
-                    "dictionary_key": match,
-                    "meta": dictionary_meta.get(match) if match else None})
+            match, meta = _resolve_dictionary_meta(col, dictionary_meta)
+            if match is not None:
+                matched_keys.add(match)
+            schema["dictionary_mapping"].append({
+                "column": col, "matched": match is not None,
+                "dictionary_key": match, "meta": meta if match is not None else None})
         for dk in dictionary_meta:
-            if dk not in columns and not any(
-                    canonical_key(dk) in [canonical_key(m.get("dictionary_key") or "") for m in schema["dictionary_mapping"]]):
+            if dk not in columns and dk not in matched_keys:
                 schema["dictionary_mapping"].append({
                     "column": None, "matched": False, "dictionary_key": dk,
                     "note": "dictionary field not found in data header"})
