@@ -131,14 +131,20 @@ def recover_panels(doc, data):
             if rec:
                 xs.append(rec.center[0])
         if xs:
+            # The raw midpoint of a clipped zoom trace can fall inside the
+            # neighbouring axes. Require a unique, well-supported tick interval.
             medx = statistics.median(xs)
-            for l, r in intervals:
-                if l - 0.1 * (r - l) <= medx <= r + 0.1 * (r - l):
-                    if p not in assignment or assignment[p] != (l, r):
-                        # curves decide when available, ticks confirm otherwise
-                        if p not in curve_ext:
-                            assignment[p] = (l, r)
-                    break
+            votes = []
+            for l,r in intervals:
+                pad = .05*(r-l)
+                inside = [x for x in xs if l-pad <= x <= r+pad]
+                if inside and l-pad <= medx <= r+pad:
+                    votes.append((len(inside),(l,r)))
+            votes.sort(reverse=True)
+            if votes and (len(votes)==1 or votes[0][0]>votes[1][0]):
+                count,iv=votes[0]
+                if p not in assignment or (len(set(xs))>=3 and count*3>=len(xs)*2):
+                    assignment[p]=iv
 
     # if two intervals and no/partial assignment, use spatial order
     if len(intervals) == 2:

@@ -7,6 +7,10 @@ description: Audit and repair dual-panel XRD figures from measured data and temp
 
 在投稿前核查已知模板的双面板衍射图。适用于全谱与局部放大图、可选标准卡片、可编辑 SVG 文本；不是峰拟合工具，不推断物相，也不从图像反推原始实验数据。
 
+## Zoomed and clipped paths
+
+A clipped path can extend far beyond the visible panel. Compare the panel's own tick centers with the drawn horizontal spines before interpreting a raw path midpoint. Conflicting or sparse tick evidence requires visual review. Do not alter measured coordinates, resize axes or transfer peak labels across panels just to force alignment.
+
 ## Angle and intensity evidence
 
 Reconcile the 2θ title with the actual degree range and ticks. A radian or gradian legend on a degree axis is a label error; do not reposition measured curves to suit it. Never infer a scale change from relative peak heights alone. If data registration itself is questionable, preserve the measured coordinates and request source verification rather than shifting or resampling peaks.
