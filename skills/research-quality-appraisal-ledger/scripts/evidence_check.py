@@ -87,6 +87,8 @@ def build_index(document_text: str, source_id: str = "S1", rel_path: str = "") -
     bounds = sorted({b for b in bounds}, key=lambda item: (item[0], item[1]))
     marks = [(pos, label) for pos, label in bounds]
     chunks = []
+    page_marks = [(m.end(),m.group(1)) for m in PAGE_MARKER.finditer(text)]
+    active_page = -1
     for i, (pos, label) in enumerate(marks):
         end = marks[i + 1][0] if i + 1 < len(marks) else len(text)
         body = text[pos:end]
@@ -98,10 +100,9 @@ def build_index(document_text: str, source_id: str = "S1", rel_path: str = "") -
             if m:
                 heading = m.group(1).strip()
                 break
-        page = ""
-        pm = re.search(r"p\.([0-9]+)", label)
-        if pm:
-            page = f"p.{pm.group(1)}"
+        while active_page+1 < len(page_marks) and page_marks[active_page+1][0] <= pos:
+            active_page += 1
+        page = ('p.' + page_marks[active_page][1]) if active_page >= 0 else ''
         locator = " ".join(x for x in (page, f"§{heading}" if heading else "") if x) or "document"
         chunks.append({
             "chunk_id": f"{source_id}-C{len(chunks) + 1:02d}",
@@ -146,21 +147,15 @@ def select_scope(index: dict, locator: str) -> tuple[list[dict], str]:
     scoped = []
     kind = "document_wide"
     if parsed["page"]:
-        scoped = [c for c in chunks if f"p.{parsed['page']}" in c["locator"]]
-        if scoped:
-            kind = "page"
-    if parsed["section"]:
-        by_section = [c for c in chunks
-                      if parsed["section"].casefold() in (c.get("heading") or "").casefold()]
-        if by_section:
-            if scoped:
-                both = [c for c in by_section if c in scoped]
-                scoped = both or by_section
-                kind = "page+section" if both else "section"
-            else:
-                scoped = by_section
-                kind = "section"
-    return (scoped or chunks, kind)
+        page_re = re.compile(rf"(?:^|\s)p\.{re.escape(parsed['page'])}(?:\s|$)")
+        scoped = [c for c in chunks if page_re.search(c["locator"] or "")]
+        kind = 'page'
+    else:
+        scoped = chunks
+    if parsed['section']:
+        scoped = [c for c in scoped if parsed['section'].casefold() in (c.get('heading') or '').casefold()]
+        kind = 'page+section' if parsed['page'] else 'section'
+    return scoped, kind
 
 
 def check_quote(quote: str, index: dict, locator: str = "") -> dict:

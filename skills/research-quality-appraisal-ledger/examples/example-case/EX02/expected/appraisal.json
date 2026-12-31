@@ -32,10 +32,7 @@
               "declaration_context": false
             }
           ],
-          "alternatives": [
-            "secondary_data",
-            "systematic_review"
-          ],
+          "alternatives": [],
           "standards": [
             "STARD"
           ],
@@ -1006,10 +1003,7 @@
                 "declaration_context": false
               }
             ],
-            "alternatives": [
-              "secondary_data",
-              "systematic_review"
-            ],
+            "alternatives": [],
             "standards": [
               "STARD"
             ],
@@ -2328,10 +2322,7 @@
             "declaration_context": false
           }
         ],
-        "alternatives": [
-          "secondary_data",
-          "systematic_review"
-        ],
+        "alternatives": [],
         "standards": [
           "STARD"
         ],

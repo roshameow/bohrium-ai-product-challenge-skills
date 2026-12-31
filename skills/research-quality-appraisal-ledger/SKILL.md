@@ -24,6 +24,10 @@ The challenge asks three things and this Skill answers exactly those three:
 2. the dimension coverage matches the checkpoints the document's own design requires;
 3. a second reviewer can reproduce the same judgement from the record.
 
+## Separate evidence gaps from negative evidence
+
+Check the declared page **and** section. A quote on another page is misplaced; do not silently repair the pointer. A low-tier contradiction or a statement that an item cannot be assessed is not by itself a confirmed bias. Distinguish case-declared non-applicability from an applicable but undocumented item. Require unique header support for metadata; when two records fit, disambiguate manually. Keep original excerpts available for human reassessment and never treat a title match alone as full-text evidence.
+
 ## 用途与适用对象（what this Skill does / does not do）
 
 适用对象：需要对**给定材料**做可复核研究质量评价的使用者与 Agent；输入是案例 JSON 与其指名的材料文件。
