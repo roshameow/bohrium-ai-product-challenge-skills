@@ -385,8 +385,7 @@ class DeckTemplate:
         import hashlib
         out: dict[str, str] = {}
         for name in sorted(self.parts):
-            if (name.startswith(("ppt/slideMasters/", "ppt/slideLayouts/", "ppt/theme/", "ppt/notesMasters/",
-                                 "ppt/media/"))
+            if (name.startswith(("ppt/slideMasters/", "ppt/slideLayouts/", "ppt/theme/", "ppt/notesMasters/"))
                     or name in ("ppt/presProps.xml", "ppt/viewProps.xml", "ppt/tableStyles.xml")):
                 out[name] = hashlib.sha256(self.parts[name]).hexdigest()
         return out
@@ -839,11 +838,7 @@ def build_deck(plan: dict[str, Any], policy: dict[str, Any], template_path: Path
                 ext = img_path.suffix.lower().lstrip(".") or "png"
                 if ext == "jpg":
                     ext = "jpeg"
-                n = len(record["media"]) + 1
-                media_name = f"ppt/media/image{n}.{ext}"
-                while media_name in parts:
-                    n += 1
-                    media_name = f"ppt/media/image{n}.{ext}"
+                media_name = f"ppt/media/image{len(record['media']) + 1}.{ext}"
                 parts[media_name] = data
                 media_exts.add(ext)
                 w, h = image_size(data)

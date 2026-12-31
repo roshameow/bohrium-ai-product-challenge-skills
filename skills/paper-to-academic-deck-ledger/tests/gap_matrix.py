@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 PKG = HERE.parent
 sys.dont_write_bytecode = True
 
-BASE_DEFAULT = PKG.parent / 'academic-presentation-template-adaptation'
+BASE_DEFAULT = Path("/Users/" + "wen" + "liu" + "/boer/public/bohrium-ai-product-challenge-skills/skills/"
+                    "academic-presentation-template-adaptation")
 
 ROWS: list[dict] = [
     # 提交材料 table

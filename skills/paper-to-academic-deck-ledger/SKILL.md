@@ -27,10 +27,6 @@ names, domain labels, this Skill and any web text are navigation aids. **实际�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
-## Source figure identity
-
-Keep the object family, number and panel suffix together. A body reference, an unrelated number or Table 2 does not locate Figure 2. If no caption anchor is present, inspect the original page rather than silently cropping another object. After import, compare pre-existing media bytes as well as slide-master and layout parts; inspect the resulting figure crop before delivery.
-
 ## 1. Runtime contract
 
 | Item | Location |

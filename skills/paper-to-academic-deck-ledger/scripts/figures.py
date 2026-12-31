@@ -84,18 +84,19 @@ def region_for_object(page: dict[str, Any], object_id: str, radius_pt: float = 8
     obj_parts = normalize_object_id(object_id).split()
     if not obj_parts:
         return {"ok": False, "reason": "empty object id"}
-    num_m = re.search(r"(\d+)\s*([A-Za-z]?)", normalize_object_id(object_id))
-    num, suffix = (num_m.group(1), num_m.group(2)) if num_m else (re.sub(r"\D", "", object_id), "")
-    num_re = re.compile(r"(?i)(?<![A-Za-z0-9])0*" + re.escape(num) + re.escape(suffix) + r"(?![A-Za-z0-9])")
-    family = normalize_object_id(object_id).lower()
-    prefix = (r'(?:table|tab\.?|表)' if family.startswith(('tab','表')) else
-              r'(?:figure|fig\.?|图)' if family.startswith(('fig','图')) else
-              re.escape(obj_parts[0]))
-    caption = re.compile(r'^\s*' + prefix + r'\s*0*' + re.escape(num) + re.escape(suffix)
-                         + r'(?![A-Za-z0-9])',re.I)
-    candidates = [row for row in rows if num and caption.search(row['text'])]
-    cap_row = next((row for row in candidates if re.match(r'^[.:：、—-]',caption.sub('',row['text']).strip())),
-                   candidates[0] if candidates else None)
+    num = re.sub(r"\D", "", object_id)
+    cap_row = None
+    for row in rows:
+        text = row["text"]
+        if num and re.search(r"(?i)(\b|^)" + re.escape(obj_parts[0]) + r"\b", text) and re.search(r"\b" + num + r"\b", text):
+            if len(text) >= 8:
+                cap_row = row
+                break
+    if cap_row is None:
+        for row in rows:
+            if num and re.search(r"\b" + num + r"\b", row["text"]) and len(row["text"]) >= 8:
+                cap_row = row
+                break
     if cap_row is None:
         return {"ok": False, "reason": "caption line not found for this object on this page"}
 
