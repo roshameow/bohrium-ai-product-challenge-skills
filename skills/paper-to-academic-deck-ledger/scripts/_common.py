@@ -158,7 +158,7 @@ def extract_numbers(text: str) -> list[dict[str, Any]]:
         num = m.group(0)
         tail = flat[end : min(len(flat), end + 6)]
         unit = ""
-        um = re.match(r"\s*(" + UNIT_RE.pattern + r")", tail, re.UNICODE)
+        um = re.match(r"\s*((?:m/s|km/h|" + UNIT_RE.pattern + r"))(?![A-Za-z/])", tail, re.UNICODE)
         if um:
             unit = um.group(1)
         rows.append({"value": num, "unit": unit, "context": window.strip()})

@@ -218,6 +218,21 @@ def check_evidence(plan: dict[str, Any], pages: list[dict[str, Any]],
     return records, findings
 
 
+def _numbers_text(slide: dict[str, Any], blocks: dict[str, Any]) -> str:
+    """Text that is actually delivered on the page: title, bullets, text blocks and table cells."""
+    parts = [blocks["title"], *blocks["bullets"], *blocks["blocks"]]
+    table = slide.get("table")
+    if isinstance(table, dict):
+        for row in table.get("rows") or []:
+            if isinstance(row, (list, tuple)):
+                parts.extend("" if cell is None else str(cell) for cell in row)
+            elif isinstance(row, dict):
+                parts.extend("" if cell is None else str(cell) for cell in row.values())
+            elif row is not None:
+                parts.append(str(row))
+    return " ".join(parts)
+
+
 def check_numbers(plan: dict[str, Any], records: list[dict[str, Any]],
                   paper: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
@@ -225,7 +240,10 @@ def check_numbers(plan: dict[str, Any], records: list[dict[str, Any]],
     for slide, rec in zip(plan.get("slides", []), records):
         blocks = slide_text_blocks(slide)
         quotes = " ".join(str(s.get("quote", "")) for s in rec["sources"])
-        numbers = C.extract_numbers(blocks["title"] + " " + " ".join(blocks["bullets"]))
+        numbers = C.extract_numbers(_numbers_text(slide, blocks))
+        quoted = C.extract_numbers(quotes)
+        pairs = {(C.normalize_number(x['value']),x['unit']) for x in quoted if x['unit']}
+        measured = {value for value,_unit in pairs}
         for num in numbers:
             val = C.normalize_number(num["value"])
             if not val or len(num["value"]) > 12:
@@ -237,7 +255,11 @@ def check_numbers(plan: dict[str, Any], records: list[dict[str, Any]],
                                    num["value"], "number must appear in the cited source slice or the paper index",
                                    None,
                                    f"number {num['value']}{num['unit']} appears on the page but in neither the cited quotes nor the extracted paper numbers"))
-            if num["unit"] and not in_quote and num["unit"] not in quotes:
+            if num['unit'] and val in measured and (val,num['unit']) not in pairs:
+                out.append(finding('figure_reference',slide['index'],'partial','unit_on_page',
+                                   num['value']+' '+num['unit'],'verify the value and unit together',None,
+                                   'The quoted value has a different unit. Check the individual measurement or show the conversion.'))
+            elif num["unit"] and not in_quote and num["unit"] not in quotes:
                 out.append(finding("figure_reference", slide["index"], "partial", "unit_on_page",
                                    num["unit"], "unit must be preserved from the source", None,
                                    "unit not found in the cited slice"))

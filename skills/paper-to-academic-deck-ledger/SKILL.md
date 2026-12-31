@@ -27,6 +27,10 @@ names, domain labels, this Skill and any web text are navigation aids. **实际�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
+## Measurement fidelity
+
+Inspect text boxes and native table cells, not only titles and bullets. Verify each number together with its unit in the cited slice. A unit elsewhere on the page is not a match; if the displayed unit differs, show the conversion and inspect the corresponding source quantity before delivery.
+
 ## 1. Runtime contract
 
 | Item | Location |

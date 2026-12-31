@@ -42,7 +42,7 @@ FORBIDDEN_DIRS = {"__pycache__", ".git", "node_modules", ".venv", "venv"}
 EXIT_SCRIPTS = ["ingest.py", "plan.py", "figures.py", "check.py", "build.py",
                 "render.py", "result.py", "precheck.py", "self_test.py",
                 "resource_guard.py", "ab_harness.py"]
-HOME_HINT = "/Users/" + "wen" + "liu"
+HOME_HINT = re.compile(r"/(?:Users|home)/[^/\s]+/")
 
 
 def frontmatter(path: Path) -> dict[str, str]:
@@ -160,7 +160,7 @@ def hygiene(root: Path) -> tuple[list[str], dict[str, Any]]:
             problems.append(f"forbidden resource type: {rel}")
         if any(part in FORBIDDEN_DIRS for part in p.parts):
             problems.append(f"forbidden directory: {rel}")
-        if HOME_HINT in rel or rel.startswith("/Users"):
+        if HOME_HINT.search(rel) or rel.startswith("/Users"):
             problems.append(f"home path in name: {rel}")
         size = p.stat().st_size
         total += size
@@ -171,7 +171,7 @@ def hygiene(root: Path) -> tuple[list[str], dict[str, Any]]:
         except UnicodeDecodeError:
             problems.append(f"not UTF-8 text: {rel}")
             continue
-        if HOME_HINT in text and not rel.startswith("resources/generated-template.json"):
+        if HOME_HINT.search(text) and not rel.startswith("resources/generated-template.json"):
             problems.append(f"home path inside: {rel}")
     if len(files) > 50:
         problems.append(f"file count {len(files)} > 50")
