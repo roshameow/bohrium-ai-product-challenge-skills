@@ -57,13 +57,13 @@ UNIT_PAIRS = [
      "pattern": r"(?i)(glucose|血糖|葡萄糖)"},
     {"quantity": "cholesterol", "a": "mg/dL", "b": "mmol/L", "factor": 38.67,
      "pattern": r"(?i)(cholesterol|胆固醇|甘油三酯|triglyceride)"},
-    {"quantity": "haemoglobin", "a": "g/dL", "b": "g/L", "factor": 10.0, "b_per_a": True,
+    {"quantity": "haemoglobin", "a": "g/dL", "b": "g/L", "factor": 10.0,
      "pattern": r"(?i)(h[ae]moglobin|hemoglobin|血红蛋白)"},
-    {"quantity": "creatinine", "a": "mg/dL", "b": "umol/L", "factor": 88.4, "b_per_a": True,
+    {"quantity": "creatinine", "a": "mg/dL", "b": "umol/L", "factor": 88.4,
      "pattern": r"(?i)(creatinine|肌酐)"},
     {"quantity": "pressure", "a": "mmHg", "b": "kPa", "factor": 7.5006,
      "pattern": r"(?i)(blood pressure|systolic|diastolic|血压|收缩压|舒张压)"},
-    {"quantity": "mass", "a": "kg", "b": "lb", "factor": 2.20462, "b_per_a": True,
+    {"quantity": "mass", "a": "kg", "b": "lb", "factor": 2.20462,
      "pattern": r"(?i)(weight|body mass|体重)"},
 ]
 
@@ -902,7 +902,7 @@ def dual_unit_patterns() -> list[tuple[dict, re.Pattern]]:
     made = []
     for pair in UNIT_PAIRS:
         a, b = re.escape(pair["a"]), re.escape(pair["b"])
-        keyword = re.compile(pair["pattern"],re.IGNORECASE)
+        keyword = re.compile(pair["pattern"].replace(" (?i)", "").replace("(?i)", "", 1))
         for first, second, forward in ((a, b, True), (b, a, False)):
             rx = re.compile(rf"({NUM})\s*{first}\s*(?:[(（]\s*({NUM})\s*{second}\s*[)）]|"
                             rf"[,，]\s*({NUM})\s*{second}(?![A-Za-z]))")
@@ -916,9 +916,6 @@ def _enclosing_sentence(text: str, start: int, end: int, span: int = 260) -> str
     to its value while still refusing to borrow another quantity's name."""
     left = text[max(0, start - span):start]
     right = text[end:end + span]
-    # Never borrow the matching quantity from a different English sentence.
-    left = re.split(r'[!?]|\.(?=\s|$)',left)[-1]
-    right = re.split(r'[!?]|\.(?=\s|$)',right,1)[0]
     cut_at = max((left.rfind(c) for c in "。;；！？"), default=-1)
     par = left.rfind("\n\n")
     cut_at = max(cut_at, par)
@@ -936,14 +933,6 @@ def _enclosing_sentence(text: str, start: int, end: int, span: int = 260) -> str
 DUAL_UNIT_PATTERNS = dual_unit_patterns()
 
 
-def a_to_b_factor(pair: dict) -> float:
-    """Multiplier converting a value in unit `a` to unit `b`.
-
-    Most entries publish a = factor * b (e.g. glucose: mg/dL = 18 * mmol/L);
-    the entries marked b_per_a publish b = factor * a (e.g. 1 kg = 2.20462 lb)."""
-    return pair["factor"] if pair.get("b_per_a") else 1.0 / pair["factor"]
-
-
 def check_unit_pairs(text: str, locator: str = "") -> list[dict]:
     out = []
     for pair, rx in DUAL_UNIT_PATTERNS:
@@ -953,8 +942,8 @@ def check_unit_pairs(text: str, locator: str = "") -> list[dict]:
                 continue            # a different quantity that happens to share the units
             v1 = float(m.group(1))
             v2 = float(m.group(2) if m.group(2) is not None else m.group(3))
-            a_to_b = a_to_b_factor(pair)
-            factor = a_to_b if pair["_forward"] else 1.0 / a_to_b
+            # a = factor * b, so b = a / factor: going a -> b divides, b -> a multiplies
+            factor = (1.0 / pair["factor"]) if pair["_forward"] else pair["factor"]
             unit1 = pair["a"] if pair["_forward"] else pair["b"]
             unit2 = pair["b"] if pair["_forward"] else pair["a"]
             expected = v1 * factor
@@ -1212,8 +1201,8 @@ def audit_claim(claim: dict, index: int = 0) -> dict:
             return fin("N12", kind, "unverifiable", claim, None,
                        "unit_pair_rel_tolerance", UNIT_PAIR_REL_TOLERANCE,
                        f"no published conversion pair for {u1!r}/{u2!r}")
-        a_to_b = a_to_b_factor(pair)
-        factor = a_to_b if str(u1).lower() == str(pair["a"]).lower() else 1.0 / a_to_b
+        factor = (1.0 / pair["factor"]) if str(u1).lower() == pair["a"].lower() \
+            else pair["factor"]
         expected = float(v1) * factor
         rel = abs(expected - float(v2)) / max(abs(expected), abs(float(v2)), 1e-12)
         return fin("N12", kind,

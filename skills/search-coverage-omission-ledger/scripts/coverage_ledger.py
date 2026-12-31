@@ -626,7 +626,7 @@ def build_reference_set(case: dict, case_path: pathlib.Path, materials: list, po
             same_title = bool(a["title_key"]) and a["title_key"] == b["title_key"]
             same_author = (not a["author_family_key"] and not b["author_family_key"]) or \
                 (a["author_family_key"] == b["author_family_key"])
-            year_ok = False
+            year_ok = True
             if a["year"] is not None and b["year"] is not None:
                 year_ok = abs(a["year"] - b["year"]) <= thresholds["ta_year_window"]
             if shared_id and not id_conflict:
@@ -956,15 +956,19 @@ def adjudicate_records(records: list, hits: dict, policy) -> list:
                 sim = similarity(record["title_key"], hit["title_key"], cache)
                 author_ok = bool(record["author_family_key"]) and bool(hit["author_family_key"]) and \
                     record["author_family_key"] == hit["author_family_key"]
-                year_ok = (record["year"] is not None and hit["year"] is not None
-                           and abs(record["year"] - hit["year"]) <= thresholds["ta_year_window"])
-                if sim >= thresholds['title_similarity_threshold'] and author_ok and year_ok:
-                    # A provisional title-only candidate is not a confirmed hit.
-                    if status != 'matched':matched.clear()
+                year_ok = True
+                if record["year"] is not None and hit["year"] is not None:
+                    year_ok = abs(record["year"] - hit["year"]) <= thresholds["ta_year_window"]
+                if sim >= 1.0 and author_ok and year_ok:
                     matched.append(hit_id)
-                    status, level, rule = 'matched', 'title_author_year', 'M2'
-                    evidence = {'field':'title+authors+year','value':record['title_key'],
-                                'matched_hit_id':hit_id,'similarity':sim}
+                    status, level, rule = "matched", "title_author_year", "M2"
+                    evidence = {"field": "title+authors+year", "value": record["title_key"],
+                                "matched_hit_id": hit_id, "similarity": sim}
+                elif sim >= thresholds["title_similarity_threshold"] and (author_ok and year_ok):
+                    matched.append(hit_id)
+                    status, level, rule = "matched", "title_author_year", "M2"
+                    evidence = {"field": "title+authors+year", "value": record["title_key"],
+                                "matched_hit_id": hit_id, "similarity": sim}
                 elif sim >= thresholds["title_similarity_threshold"] and not (author_ok and year_ok):
                     if status != "matched":
                         matched.append(hit_id)
