@@ -225,26 +225,33 @@ def build_template(index):
     return tmpl
 
 
-def find_reading(readings_objects, ids, kind, ambiguous=None):
+def find_reading(readings_objects, ids, kind):
     """Match a readings object entry by exact id, basename, or its own `file` field."""
-    ambiguous = set(ambiguous or ())
-    wanted = {str(v) for v in ids if v} - ambiguous
-    names = {pathlib.Path(v).name for v in wanted} - ambiguous
-    stems = {pathlib.Path(v).stem for v in wanted} - ambiguous
-    if isinstance(readings_objects,dict):
-        pairs = readings_objects.items()
-    elif isinstance(readings_objects,list):
-        pairs = [(None,v) for v in readings_objects]
-    else:return None
-    tiers = [[],[],[]]
-    for key,value in pairs:
-        if not isinstance(value,dict):continue
-        tokens = {str(t) for t in (key,value.get('file'),value.get('object_id'),value.get('table_id'),value.get('id')) if t} - ambiguous
-        if tokens & wanted:tiers[0].append(value)
-        elif any(pathlib.Path(v).name in names for v in tokens):tiers[1].append(value)
-        elif any(pathlib.Path(v).stem in stems for v in tokens):tiers[2].append(value)
-    for tier in tiers:
-        if tier:return tier[0] if len(tier)==1 else None
+    if not isinstance(readings_objects, dict):
+        # allow list form
+        lst = readings_objects if isinstance(readings_objects, list) else []
+        tmp = {}
+        for i, item in enumerate(lst):
+            if isinstance(item, dict):
+                key = item.get("object_id") or item.get("file") or item.get("table_id") or item.get("id") or f"item{i}"
+                tmp[str(key)] = item
+        readings_objects = tmp
+    for key in ids:
+        if not key:
+            continue
+        if key in readings_objects:
+            return readings_objects[key]
+    names = {pathlib.Path(i).name for i in ids if isinstance(i, str)}
+    stems = {pathlib.Path(i).stem for i in ids if isinstance(i, str)}
+    for k, v in readings_objects.items():
+        if k in ids or pathlib.Path(str(k)).name in names or pathlib.Path(str(k)).stem in stems:
+            return v
+    for k, v in readings_objects.items():
+        if not isinstance(v, dict):
+            continue
+        f = v.get("file") or v.get("object_id") or v.get("table_id") or v.get("id") or ""
+        if f in ids or pathlib.Path(str(f)).name in names or pathlib.Path(str(f)).stem in stems:
+            return v
     return None
 
 
@@ -295,24 +302,6 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
         case_id = readings.get("case_id") or (index.get("case") or {}).get("case_id")
 
     readings_objects = readings.get("objects") or {}
-    # Tokens shared by more than one required object (e.g. two station figures both
-    # named wind.png in different directories) cannot safely resolve a reading.
-    token_owners = {}
-    for rec in index.get("images", []):
-        toks = set()
-        for i in (rec.get("file") or "", rec.get("resolved_path") or ""):
-            if i:
-                toks.update({i, pathlib.Path(i).name, pathlib.Path(i).stem})
-        for tok in toks:
-            token_owners[tok] = token_owners.get(tok, 0) + 1
-    for trec in index.get("tables", []):
-        toks = set()
-        for i in (trec.get("table_id") or "", trec.get("source") or ""):
-            if i:
-                toks.update({i, pathlib.Path(i).name, pathlib.Path(i).stem})
-        for tok in toks:
-            token_owners[tok] = token_owners.get(tok, 0) + 1
-    ambiguous_tokens = {tok for tok, n in token_owners.items() if n > 1}
     objects_out, table_readings, image_readings = [], [], []
     table_claims, image_claims = [], []
     auto_uncertainties = list(issues)
@@ -324,8 +313,7 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
         analysis = next((a for a in index.get("image_analysis", [])
                          if a.get("file") == file_id), {})
         reading = find_reading(readings_objects, [file_id, rec.get("resolved_path") or "",
-                                                  pathlib.Path(file_id).name], "image",
-                               ambiguous=ambiguous_tokens)
+                                                  pathlib.Path(file_id).name], "image")
         reading = dict(reading) if isinstance(reading, dict) else {}
         exists = bool(rec.get("resolved_path"))
         obj = {
@@ -425,8 +413,7 @@ def assemble(case_path: pathlib.Path, input_dir: pathlib.Path, work_dir: pathlib
     # ---------------------------------------------------------------- tables
     for trec in index.get("tables", []):
         tid = trec["table_id"]
-        reading = find_reading(readings_objects, [tid, trec.get("source") or ""], "table",
-                               ambiguous=ambiguous_tokens)
+        reading = find_reading(readings_objects, [tid, trec.get("source") or ""], "table")
         reading = dict(reading) if isinstance(reading, dict) else {}
         headers = reading.get("headers") or trec.get("headers") or []
         rows = reading.get("rows") or trec.get("rows") or []
