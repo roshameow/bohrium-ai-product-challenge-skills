@@ -7,6 +7,10 @@ description: Compile scientific sources or an existing deck into a target PowerP
 
 Treat adaptation as a checked compilation, not recoloring. Read the actual case, scientific files, target template, and starting deck. Work under `/app/work`; put all final artifacts in `/app/output`.
 
+## Picture crop transfer
+
+Fit the visible rectangle, not the original bitmap. Negative fractions down to −1 represent padding and must be preserved. Review any crop error against the source: opposing crops must leave positive width and height. Do not silently clamp, stretch a plot to fill a slot, or treat a failed placement as transferred. Inspect the final exported slides in the intended application.
+
 ## Required final bundle
 
 Produce as many as the case permits:

@@ -20,6 +20,10 @@ This Skill focuses on **multi-column reading order and text extraction with
 provenance for every unit**. It also reconstructs the surrounding structure
 (headings, tables, captions, references) so the ordered text is usable.
 
+## Cross-page quotations
+
+Intersect a quotation with the source character ranges of the merged paragraph. Inspect every returned provenance segment, especially when a phrase occurs more than once. Do not infer the page from the paragraph start. If multiple fragments lack usable offsets, withhold the page-specific answer and request the original pages for inspection.
+
 ## Runtime contract
 
 Read the actual input, never a label:

@@ -424,12 +424,25 @@ def add_block(slide, block: dict[str, Any], box: tuple[int, int, int, int], them
             result["error"] = f"missing image: {path_value or 'source blob'}"
         else:
             from PIL import Image
-            with Image.open(ip) as im: iw, ih = im.size
-            ratio = min(w / max(iw, 1), h / max(ih, 1)); pw, ph = int(iw * ratio), int(ih * ratio)
-            pic = slide.shapes.add_picture(str(ip), x + (w - pw)//2, y + (h - ph)//2, pw, ph)
             crop = block.get("crop")
-            if isinstance(crop, list) and len(crop) == 4:
-                pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = [float(v) for v in crop]
+            try:
+                if crop is not None and (not isinstance(crop,(list,tuple)) or len(crop)!=4):raise ValueError
+                crop_values = [float(v) for v in crop] if crop is not None else None
+                cl, ct, cr, cb = crop_values or [0.0]*4
+                if (not all(math.isfinite(v) and -1 <= v < 1 for v in (cl,ct,cr,cb))
+                        or cl+cr >= 1 or ct+cb >= 1):raise ValueError
+            except (ValueError, TypeError, OverflowError):
+                result['error']='Invalid source crop: check all four fractions and visible extent.'
+                return mapped, result
+            with Image.open(ip) as im: iw, ih = im.size
+            # Crop fractions select the visible source region; fit that region, otherwise the
+            # cropped content is stretched into the uncropped aspect ratio when rendered.
+            vis_w = iw * (1.0 - cl - cr); vis_h = ih * (1.0 - ct - cb)
+            ratio = min(w / vis_w, h / vis_h)
+            pw, ph = max(1, int(round(vis_w * ratio))), max(1, int(round(vis_h * ratio)))
+            pic = slide.shapes.add_picture(str(ip), x + (w - pw)//2, y + (h - ph)//2, pw, ph)
+            if crop_values:
+                pic.crop_left, pic.crop_top, pic.crop_right, pic.crop_bottom = crop_values
                 result["source_crop_preserved"] = True
             pic.name = "Adapted figure (aspect preserved)"; result["target_shape"] = pic.name
             result["aspect_preserved"] = True

@@ -348,9 +348,15 @@ class Assembler(object):
         # only when the two blocks share a column range (not a jump across a figure)
         if unit["prov"][0]["bbox"][1] > self.page_index[unit["page_from"]]["height"] * 0.35:
             return
-        joined = prev_text + " " + unit["text"].lstrip()
+        chunk = unit["text"].lstrip()
+        joined = prev_text + " " + chunk
         self.norm("N08", prev_text[-40:], unit["text"][:40], unit["page_from"],
                   [s for p in prev_unit["prov"] + unit["prov"] for s in p["seg_ids"]])
+        if not any("unit_span" in p for p in prev_unit["prov"]):
+            prev_unit["prov"][-1]["unit_span"] = [0, len(prev_text)]
+        offset = len(prev_text) + 1
+        for p in unit["prov"]:
+            p["unit_span"] = [offset, offset + len(chunk)]
         prev_unit["text"] = joined
         prev_unit["page_to"] = unit["page_to"]
         prev_unit["prov"].extend(unit["prov"])

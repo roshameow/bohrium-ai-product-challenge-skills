@@ -608,14 +608,32 @@ def answer_question(q, docs):
                      "reason_zh": "\u5019\u9009\u53e5\u4e0e\u539f\u6587\u4e0d\u4e00\u81f4\uff0c\u4e3b\u52a8\u5f03\u6743\u3002",
                      "abstention_kind": "quote_not_found"})
         return base
-    prov = cand["prov"][0] if cand["prov"] else None
+    provs = cand.get("prov") or []
+    occurrences = [(m.start(),m.end()) for m in re.finditer(re.escape(sent),cand['text'])]
+    hit = []
+    for p in provs:
+        us = p.get('unit_span')
+        if us and any(start < us[1] and end > us[0] for start,end in occurrences):
+            hit.append(p)
+    if not hit and len(provs)==1:
+        hit = provs
+    if not hit and len(provs)>1:
+        base.update(status='abstained',answer_text=None,evidence=None,quote_verbatim=False,
+                    reason_zh='跨页原文缺少可验证的字符范围，不能指定页码。',abstention_kind='quote_not_found')
+        return base
+    prov = hit[0] if hit else None
+    ev = {"unit_id": cand["unit_id"], "kind": cand["kind"],
+          "page": prov["page"] if prov else None,
+          "bbox": prov["bbox"] if prov else None,
+          "span": prov["span"] if prov else None,
+          "quote_verbatim": True,
+          "quote_verified_in_unit_text": sent in cand["text"]}
+    if len(hit) > 1:
+        ev["pages"] = list(dict.fromkeys(p["page"] for p in hit))
+        ev["match_count"] = len(occurrences)
+        ev["prov"] = hit
     base.update({"status": "answered", "answer_text": sent,
-                 "evidence": {"unit_id": cand["unit_id"], "kind": cand["kind"],
-                              "page": prov["page"] if prov else None,
-                              "bbox": prov["bbox"] if prov else None,
-                              "span": prov["span"] if prov else None,
-                              "quote_verbatim": True,
-                              "quote_verified_in_unit_text": sent in cand["text"]},
+                 "evidence": ev,
                  "quote_verbatim": True, "matched_terms": sorted(hits),
                  "basis": "extractive retrieval over the parsed units; the quote is verbatim"})
     return base
