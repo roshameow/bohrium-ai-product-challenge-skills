@@ -26,6 +26,10 @@ description: >-
 | **全得起来** | 模板要求的章节或声明字段缺失、缺失项没被标注 | 学科模板注册表 + 声明字段矩阵，缺失显式标注 |
 | **改得动** | 改完拉平了层级、丢了图注编号、混用了引用格式 | 交付形态规则 + 形态丢失检查 |
 
+## Citation scope before finalizing
+
+Separate numbered bibliography entries from line-initial citations in prose. A year alone does not establish a reference entry. Inspect decimals, abbreviations, and changes of sentence or semicolon before accepting a citation: overlap elsewhere in the same paragraph is not support for this claim. Use explicit bibliography headings and review unconventional citation styles manually.
+
 ## 0. 用途、适用条件与调用方式
 
 **用途**：把「研究材料 + 任务与章节约束」写成可继续编辑的章节稿（摘要/引言/方法/结果/讨论/结论/

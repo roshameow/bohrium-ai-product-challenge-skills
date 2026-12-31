@@ -5,6 +5,10 @@ description: Audit supplied scholarly manuscripts and their sources for citation
 
 # Source-bound citation and fact audit
 
+## Hand off unresolved citations
+
+After validating the result, run `python3 review_queue.py /app/output/result.json > /app/work/review-queue.json` for an internal queue. Check source IDs, page/line locators and requested evidence before release. Uncertain OCR requires the original image. A missing source stays unverified and is not evidence of a contradiction. The queue never edits findings or replaces the contracted deliverable.
+
 ## Purpose
 
 Turn a research-quality review into a reproducible evidence audit. A valid audit does **not** merely notice that a citation is present. It decomposes the manuscript claim, compares every material component with the cited source, checks source identity and status, and records an evidence chain another reviewer can follow.

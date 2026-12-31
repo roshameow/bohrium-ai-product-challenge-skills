@@ -171,6 +171,10 @@ def validate_finding(v: Validation, f: Any, idx: int, seen: set[str]) -> None:
         if not isinstance(revision.get("evidence_needed"), list):
             v.err(f"{p}.revision.evidence_needed", "must be an array")
 
+    if f.get('verification_state') == 'verified' and isinstance(manuscript,list):
+        if any(isinstance(e,dict) and e.get('extraction_quality')=='ocr_uncertain' for e in manuscript):
+            v.warn(p, 'Uncertain OCR in a verified finding: compare with the original page before release')
+
     if f.get("primary_category") == "citation_support":
         cs = f.get("citation_support")
         if not require_keys(v, cs, {"label", "matched_components", "unmatched_components"}, f"{p}.citation_support"):
@@ -181,11 +185,16 @@ def validate_finding(v: Validation, f: Any, idx: int, seen: set[str]) -> None:
             for key in ("matched_components", "unmatched_components"):
                 if not isinstance(cs.get(key), list):
                     v.err(f"{p}.citation_support.{key}", "must be an array")
-            if cs.get("label") == "not_verifiable" and f.get("verification_state") == "verified":
-                v.err(p, "not_verifiable citation cannot have verification_state=verified")
+            if cs.get("label") == "not_verifiable":
+                if f.get("disposition") != "needs_verification":
+                    v.err(p, "not_verifiable citation must use disposition=needs_verification")
+                if f.get("verification_state") != "unverified":
+                    v.err(p, "not_verifiable citation must have verification_state=unverified")
 
     if f.get("verification_state") == "unverified" and f.get("disposition") not in {"needs_verification", "advisory"}:
         v.err(p, "unverified item must be needs_verification or advisory")
+    if f.get("disposition") == "needs_verification" and f.get("verification_state") == "verified":
+        v.err(p, "needs_verification cannot have verification_state=verified")
     if f.get("severity") == "advisory" and f.get("disposition") != "advisory":
         v.warn(p, "advisory severity normally pairs with advisory disposition")
 

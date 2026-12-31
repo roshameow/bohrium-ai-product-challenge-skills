@@ -132,27 +132,9 @@ python3 -B tests/run_suite.py
 gap-probe-base / gap-probe-candidate / gap-table / regen-manifest / verify-manifest /
 package-audit / preflight / bundle-artifact-check。
 
-## 9. 真实轨迹与 dry-run
+## 9. 独立复查
 
-```bash
-python3 ~/boer/scripts/pi_session_to_playground_trace.py <真实 Pi 会话> trace/trace.jsonl
-playground trace validate --trace trace/trace.jsonl
-```
-
-`evidence/trace-validate.json`：**121 events，121 usable，`valid: true`**（真实 Pi 会话导出，不伪造）。
-
-```bash
-HTTPS_PROXY=http://127.0.0.1:7890 playground submit --challenge-id challenge-308a6fdc \
-  --outputs outputs --trace trace/trace.jsonl --model deepseek-v4.1-flash --harness pi \
-  --bundle-out playground-arm.zip --dry-run
-```
-
-`evidence/dry-run-receipt.json`：**exit 0**，`status: dry_run`，41 artifacts；
-整包字节数与哈希随 run_id 变，精确值见该回执；**逐文件负载哈希**才是稳定判据。
-`evidence/bundle-artifact-check.json`：**PASS**，bundle 内 40/40 个文件的 SHA-256 与
-`MANIFEST.txt` 一致（`MANIFEST.txt` 自身由 `regen_manifest.py --check` 单独验证）。
-
-**本轮未创建任何 attempt**：只跑 `--dry-run`，不消耗提交次数。
+在包目录运行 `python3 -B scripts/precheck.py` 和 `python3 -B scripts/self_test.py`，以实际检查报告而非退出码判断。提交平台的私有运行记录不属于工作流依赖，也不包含在本包内。
 
 ## 10. 已知限制与未验证项（诚实清单）
 
