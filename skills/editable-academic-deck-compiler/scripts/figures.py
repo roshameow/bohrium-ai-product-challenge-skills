@@ -91,6 +91,11 @@ def chart_from_table(group: dict) -> dict | None:
             if _is_number(token):
                 values.append(float(token.replace(",", "")))
                 source_values.append(token)
+            else:
+                # keep a positional gap: a missing cell must not shift later rows onto
+                # the wrong category in the chart cache or the embedded workbook
+                values.append(None)
+                source_values.append(None)
         if values:
             series.append({"name": str(label), "column": column, "values": values,
                            "source_values": source_values})

@@ -598,9 +598,24 @@ def chart_data(pkg: Package, chart_part: str) -> dict:
                 for pt in cache.findall("{%s}pt" % NS["c"]):
                     token_v = pt.findtext("{%s}v" % NS["c"]) or ""
                     try:
-                        vals.append(float(token_v))
+                        value_v = float(token_v)
                     except ValueError:
-                        vals.append(token_v)
+                        value_v = token_v
+                    try:
+                        slot = int(pt.get("idx") or 0)
+                    except ValueError:
+                        slot = len(vals)
+                    if slot < 0 or slot >= 1048576:raise ValueError('invalid chart slot')
+                    while len(vals) < slot:            # keep positional gaps aligned
+                        vals.append(None)
+                    if slot < len(vals):
+                        vals[slot] = value_v
+                    else:
+                        vals.append(value_v)
+                count = cache.find('{%s}ptCount' % NS['c'])
+                size = int(count.get('val')) if count is not None else len(cats)
+                if not 0 <= size <= 1048576:raise ValueError('invalid point count')
+                vals.extend([None] * max(0,size-len(vals)))
         out["series"].append({"name": name, "values": vals})
         if cats and not out["categories"]:
             out["categories"] = cats
@@ -840,8 +855,9 @@ def chart_xml(categories: list[str], series: list[dict], title: str,
         cats = "".join('<c:pt idx="%d"><c:v>%s</c:v></c:pt>' % (i, _escape(str(item)))
                        for i, item in enumerate(categories))
         vals = "".join('<c:pt idx="%d"><c:v>%s</c:v></c:pt>' % (i, _escape(str(value)))
-                       for i, value in enumerate(entry.get("values", [])))
-        values_count = len(entry.get("values", []))
+                       for i, value in enumerate(entry.get("values", []))
+                       if isinstance(value, (int, float)) and not isinstance(value, bool))
+        values_count = len(categories) or len(entry.get("values", []))
         rows_end = len(categories) + 1
         ser_xml.append(
             '<c:ser><c:idx val="' + str(s_index) + '"/><c:order val="' + str(s_index) + '"/>'
@@ -889,13 +905,17 @@ def workbook_xml(categories: list[str], series: list[dict], sheet_name: str = "S
                + [_escape(str(entry.get("name", ""))) for entry in entries])
     header = "".join('<c r="%s1" t="s"><v>%d</v></c>' % (chr(66 + i), len(categories) + i)
                      for i in range(len(entries)))
-    cells = header
+    cells = '<row r="1">' + header + '</row>'
     for r_index, cat in enumerate(categories):
+        cells += '<row r="%d">' % (r_index+2)
         cells += ('<c r="A%d" t="s"><v>%d</v></c>' % (r_index + 2, r_index))
         for s_index, entry in enumerate(entries):
             values = entry.get("values", [])
-            if r_index < len(values):
-                cells += '<c r="%s%d"><v>%s</v></c>' % (chr(66 + s_index), r_index + 2, values[r_index])
+            if r_index < len(values) and values[r_index] is not None \
+                    and values[r_index] != "":
+                cells += '<c r="%s%d"><v>%s</v></c>' % (chr(66 + s_index), r_index + 2,
+                                                        values[r_index])
+        cells += '</row>'
     sheet = (XML_DECL + '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
              "<sheetPr/><dimension ref=\"A1:%s%d\"/><sheetViews><sheetView workbookViewId=\"0\"/>"
              "</sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"

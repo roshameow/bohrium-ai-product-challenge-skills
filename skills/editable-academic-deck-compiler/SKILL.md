@@ -33,6 +33,10 @@ navigation aids. **实际输入文件和原论文是事实依据；不依据错�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
+## Empty chart cells
+
+Keep an explicit slot for every category, including trailing blanks. Use absent numeric points, not zeros or a shortened vector. Reopen the native chart cache and the embedded spreadsheet independently; verify that the same category owns each value and every cell belongs to a worksheet row. If a value is censored or uncertain, retain the qualifier in the source table and notes.
+
 ## 用途与适用对象（what this does / does not do）
 
 **触发（trigger）**：case 提供科研材料（正文/PDF/表格/既有演示稿）+ 目标母版 + 固定页数/听众/时长，
