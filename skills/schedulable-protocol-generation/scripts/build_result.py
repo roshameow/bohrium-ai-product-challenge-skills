@@ -48,11 +48,27 @@ def load(path: Path) -> Any:
 # assessment helpers
 # ---------------------------------------------------------------------------
 def open_confirmation_items(model: dict[str, Any]) -> list[dict[str, Any]]:
-    return [
-        item for item in model.get("confirmation_items", [])
-        if str(item.get("state", "open")).lower() != "closed"
-        and str(item.get("state", "open")).lower() != "not_applicable"
-    ]
+    sources = {}
+    for source in model.get('sources') or []:
+        if not isinstance(source,dict):continue
+        key = source.get('evidence_id')
+        if not isinstance(key,str) or not key.strip():continue
+        sources[key] = source if key not in sources else None
+    def documented(ref):
+        record = sources.get(ref) if isinstance(ref,str) else None
+        if not record or not str(record.get('locator') or '').strip():return False
+        if not str(record.get('quote_or_value') or '').strip():return False
+        scope = record.get('supports') or []
+        return not scope or 'confirmation_items' in scope
+    items = []
+    for item in model.get('confirmation_items') or []:
+        state = str(item.get('state','open')).strip().lower()
+        if state=='not_applicable':continue
+        refs=item.get('evidence_ids') or []
+        if isinstance(refs,str):refs=[refs]
+        if state=='confirmed' and isinstance(refs,list) and any(documented(r) for r in refs):continue
+        items.append(item)
+    return items
 
 
 def decision_for(
@@ -111,7 +127,7 @@ def area_artifacts(model: dict[str, Any]) -> dict[str, list[str]]:
             ["risks"] if model.get("risks") else []
         ),
         "ethics_and_safety": (
-            ["confirmation_items"] if open_confirmation_items(model) else []
+            ["confirmation_items"] if model.get("confirmation_items") else []
         ),
     }
 
