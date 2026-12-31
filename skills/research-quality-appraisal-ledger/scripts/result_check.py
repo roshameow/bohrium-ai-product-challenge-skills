@@ -138,11 +138,7 @@ def check(result: dict | None, ledger: dict | None, case: dict | None, policy: d
             if not grade.get("derivation"):
                 issue("E-GRADE-NODERIVATION", f"{did} 等级没有 grade_derivation", did)
         bias = doc.get("bias_domains") or {}
-        signals = {v.get("signal") for v in bias.values() if not (
-            v.get('judgement') == v.get('risk_level') == 'not_applicable'
-            and v.get('signal') == '不适用'
-            and any(row.get('item_id') == v.get('item_id') and row.get('judgement') == 'not_applicable' for row in rows)
-        )} if bias else set()
+        signals = {v.get("signal") for v in bias.values()} if bias else set()
         ok(f"{did}:bias_domains", bool(bias) and signals <= set(policy["bias_levels"]),
            f"signals={sorted(signals)}")
         if not bias:

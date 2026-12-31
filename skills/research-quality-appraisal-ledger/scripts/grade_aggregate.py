@@ -108,20 +108,11 @@ def bias_domains(rows: list[dict], policy: dict) -> dict:
     mapping = policy["bias_domain_map"]
     levels = policy["bias_levels"]
     to_signal = {"met": "未见迹象", "partially_met": "可能存在", "not_met": "明确存在",
-                 "unclear": "证据不足", "not_reported": "证据不足"}
+                 "unclear": "证据不足", "not_reported": "证据不足", "not_applicable": "证据不足"}
     out = {}
     for item_id, domain in mapping.items():
         row = next((r for r in rows if r.get("item_id") == item_id), None)
         judgement = row.get("judgement") if row else "not_reported"
-        if judgement == "not_applicable":
-            out[domain] = {
-                "item_id": item_id,
-                "signal": "不适用",
-                "risk_level": "not_applicable",
-                "judgement": judgement,
-                "rule": "该检查点由案例声明不适用，离开偏倚信号计算（不是证据不足）。",
-            }
-            continue
         signal = to_signal.get(judgement, "证据不足")
         out[domain] = {
             "item_id": item_id,

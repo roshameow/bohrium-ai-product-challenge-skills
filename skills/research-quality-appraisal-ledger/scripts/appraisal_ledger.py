@@ -86,26 +86,12 @@ def judge(hits_positive: list[dict], hits_negative: list[dict], tiers: dict) -> 
     negative = sorted(hits_negative, key=_hit_key)
     positive = sorted(hits_positive, key=_hit_key)
     if negative:
-        strong = [h for h in negative if h["tier"] <= met_tier_max]
-        if not strong:
-            return {"judgement": "unclear", "basis": "low_tier_negative",
-                    "reason_zh": "反驳证据仅位于摘要/题录/补充引用（层级高于 met_tier_max），不足以判定明确不成立或明确存在偏倚。",
-                    "abstain": True,
-                    "best_positive_tier": min((h["tier"] for h in positive), default=None)}
-        def _cannot_assess(h: dict) -> bool:
-            note = (h.get("note") or "").casefold()
-            return "无法评估" in note or "cannot be assessed" in note or "unable to assess" in note
-        if all(_cannot_assess(h) for h in strong):
-            return {"judgement": "not_reported", "basis": "negative_not_reported",
-                    "reason_zh": "作者自述未报告该要素，按探针说明只能判损耗/要素无法评估，而非明确存在偏倚。",
-                    "abstain": True,
-                    "best_positive_tier": min((h["tier"] for h in positive), default=None)}
         return {"judgement": "not_met", "basis": "negative_probe",
                 "reason_zh": "命中正向反驳证据（negative probe），该检查点在本文献中明确不成立/明确存在缺口。",
                 "best_positive_tier": min((h["tier"] for h in positive), default=None)}
     if positive:
         best = min(positive, key=lambda h: h["tier"])
-        best = {"tier": best["tier"], "locator": best["locator"]}
+        best = {"tier": best["tier"], "locator": positive[0]["locator"]}
         if best["tier"] <= met_tier_max:
             return {"judgement": "met", "basis": "positive_probe", "best_positive_tier": best["tier"],
                     "reason_zh": f"证据位于 {best['locator']}（层级 {best['tier']}），达到 met 所需层级。"}
@@ -178,16 +164,15 @@ def build_row(item: dict, index: dict, policy: dict, design: str, level: str) ->
             "quote_check": ec.check_quote(hit["quote"], index, hit["locator"]),
         }
 
-    abstain = bool(verdict.get("abstain")) or judgement in {"unclear", "not_reported"}
     evidence = []
-    if not abstain:
-        ordering = (["contradicting", "supporting"] if judgement == "not_met"
-                    else ["supporting", "contradicting"])
-        for role in ordering:
-            rows = (negatives[:1] if role == "contradicting" else positives[:2])
-            for hit in rows:
-                print_role = "contradicting" if role == "contradicting" else "supporting"
-                evidence.append(evidence_row(hit, print_role))
+    ordering = (["contradicting", "supporting"] if judgement == "not_met"
+                else ["supporting", "contradicting"])
+    for role in ordering:
+        rows = (negatives[:1] if role == "contradicting" else positives[:2])
+        for hit in rows:
+            print_role = "contradicting" if role == "contradicting" else "supporting"
+            evidence.append(evidence_row(hit, print_role))
+    abstain = bool(verdict.get("abstain")) or judgement in {"unclear", "not_reported"}
     row = {
         "item_id": item.get("item_id") or item.get("id"),
         "level": level,
@@ -578,34 +563,17 @@ def build(case: dict, case_path: pathlib.Path, policy: dict, policy_sha: str) ->
             docs.append({"document_id": pathlib.Path(entry["path"]).stem, "source_id": entry["source_id"],
                          "path": entry["path"], "extraction": entry["extraction"],
                          "not_applicable_items": list(entry.get("not_applicable_items") or [])})
-    metadata_sources = []
+    metadata_index = None
     for entry in materials:
         if entry["role"] == "metadata_records" and entry.get("data") is not None:
-            metadata_sources.append((entry, records_of(entry)))
-
-    def doc_metadata_index(doc: dict) -> dict | None:
-        index = indexes[doc["source_id"]]
-        # Design must not bleed across citations or adjacent metadata rows.
-        header = ec.normalise(index['chunks'][0]['text'][:450]) if index['chunks'] else ''
-        links = []
-        for entry, records in metadata_sources:
-            for record in records:
-                title = ec.normalise(str(record.get('title') or ''))
-                doi = ec.normalise(str(record.get('doi') or ''))
-                if (len(doi)>=6 and re.search(re.escape(doi)+r'(?![a-z0-9./_-])',header)) or (len(title)>=8 and title in header):
-                    links.append((entry,record))
-        if len(links)==1:
-            entry,payload=links[0]
-            meta_index = ec.build_index(json.dumps(payload, ensure_ascii=False, indent=2),
-                                        entry["source_id"], entry["path"])
-            meta_index["default_tier"] = policy["thresholds"]["metadata_only_tier"]
-            for chunk in meta_index["chunks"]:
+            metadata_index = ec.build_index(json.dumps(entry["data"], ensure_ascii=False, indent=2),
+                                            entry["source_id"], entry["path"])
+            metadata_index["default_tier"] = policy["thresholds"]["metadata_only_tier"]
+            for chunk in metadata_index["chunks"]:
                 chunk["tier"] = policy["thresholds"]["metadata_only_tier"]
-            return meta_index
-        return None
+            break
 
-    readback = [appraise_document(doc, indexes[doc["source_id"]], policy, doc_metadata_index(doc))
-                for doc in docs]
+    readback = [appraise_document(doc, indexes[doc["source_id"]], policy, metadata_index) for doc in docs]
     selection = build_selection(materials, case, policy)
 
     corpus = ga.overall([r for d in readback for r in d["rows"]], policy["grades"],
