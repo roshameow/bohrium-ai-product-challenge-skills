@@ -7,6 +7,10 @@ description: Decide whether each script-flagged AI-like expression in a scientif
 
 Use this Skill only when a task supplies a manuscript and a declared candidate list or anchors. The goal is diagnosis, not de-AI rewriting.
 
+## Feature labels are not replacement prose
+
+Preserve quoted source labels, decimal measurements, and abbreviated references in a diagnosis. Distinguish a quoted fragment being discussed from a full replacement offered in quotation marks. A label may identify the feature and the allowed scope; do not draft a new sentence in this task. Review ambiguous quotations against the original paragraph.
+
 ## Hard rules
 
 1. Read the actual case JSON, common instructions, full Word body, tables, native comments, author scope, locked requirements, and terminology/research-design notes. Never infer manuscript content from a filename or genre summary.

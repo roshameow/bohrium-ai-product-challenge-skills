@@ -32,9 +32,14 @@ FORBIDDEN_KEYS = {
 }
 EDIT_SCOPE_PREFIX = re.compile(r"^(?:only|仅限|仅处理)\s*[:：]", re.I)
 KEEP_SCOPE_PREFIX = re.compile(r"^(?:none|无)\s*[:：]", re.I)
-SENTENCE_END = re.compile(r"[。.!！?？]")
+# A period ends a sentence only when it terminates prose, not a decimal or a
+# citation/method abbreviation such as "et al.", "i.e.", "Fig." or "Eq.".
+SENTENCE_END = re.compile(r"[。!！?？]|\.(?=\s+[A-Z\"'“‘(]|\s*$)")
+QUOTED_SPAN = re.compile(r"\"[^\"]*\"|'[^']*'|“[^”]*”|‘[^’]*’|「[^」]*」|『[^』]*』|`[^`]*`")
+DOTTED_ABBREV = re.compile(r"\b(?:et\s+al|e\.g|i\.e|cf|vs|Eqs?|Figs?|Refs?|Vols?|Nos?|pp|approx|ca)\.", re.I)
+DECIMAL = re.compile(r"(?<=\d)\.(?=\d)")
 REPLACEMENT_LIKE = re.compile(
-    r"\b(?:is|are|was|were|shows?|suggests?|indicates?|demonstrates?|finds?|found|causes?|leads?)\b"
+    r"\b(?:is|are|was|were|shows?|suggests?|indicates?|demonstrates?|finds?|found|causes?|leads?)\b(?!-)"
     r"|(?:本研究|该研究|结果|数据显示).{0,30}(?:表明|显示|说明|发现|证明)"
     , re.I,
 )
@@ -51,6 +56,23 @@ def nonempty(value) -> bool:
 
 def norm(value: str) -> str:
     return re.sub(r"\s+", "", str(value)).casefold()
+
+
+def mention_cleaned(text: str) -> str:
+    """Drop quoted source mentions and non-terminal periods before prose checks.
+
+    A short feature label legitimately names the flagged artifact, including
+    quoted engineering citations, method phrases and data-report clauses
+    ("... found", "... show"), citation abbreviations and measured decimals.
+    """
+    # Quoting a proposed replacement does not make it a feature label.
+    def keep_replacement(match):
+        left=text[:match.start()].strip()
+        if (not left or re.fullmatch(r'(?i)(?:only|仅限|修改为|改为|替换为|replace with)[:：]?',left)
+                or re.search(r'(?i)(?:replace with|rewrite as|change to|改成|改为|重写为|替换为)[:：]?$',left)):
+            return match.group()[1:-1]
+        return ' '
+    return DECIMAL.sub(':',DOTTED_ABBREV.sub(' ',QUOTED_SPAN.sub(keep_replacement,text)))
 
 
 def forbidden_keys(value, path: str = "$") -> List[str]:
@@ -149,13 +171,13 @@ def validate_candidate(row: dict, source: Dict[str, dict], candidate_index: Dict
         if decision in ACTIONS and action not in ACTIONS[decision]:
             add(problems, "error", "action_mismatch", f"{decision} cannot use action {action!r}", cid)
         edit_scope = str(direction.get("edit_scope", ""))
-        if not edit_scope.strip() or len(edit_scope) > 180 or "\n" in edit_scope or SENTENCE_END.search(edit_scope):
+        if not edit_scope.strip() or len(edit_scope) > 180 or "\n" in edit_scope or SENTENCE_END.search(mention_cleaned(edit_scope)):
             add(problems, "error", "bad_edit_scope", "edit_scope must be a short scope label, not sentence-like replacement prose", cid)
         elif decision == "revise" and not EDIT_SCOPE_PREFIX.search(edit_scope.strip()):
             add(problems, "error", "edit_scope_not_directive", "revise edit_scope must start with 'only:' or '仅限：'", cid)
         elif decision == "keep" and not KEEP_SCOPE_PREFIX.search(edit_scope.strip()):
             add(problems, "error", "keep_scope_not_retain", "keep edit_scope must start with 'none:' or '无：'", cid)
-        elif REPLACEMENT_LIKE.search(edit_scope.split(":", 1)[-1].split("：", 1)[-1]):
+        elif REPLACEMENT_LIKE.search(mention_cleaned(edit_scope.split(":", 1)[-1].split("：", 1)[-1])):
             add(problems, "error", "replacement_prose_in_scope", "edit_scope looks like replacement prose rather than a feature label", cid)
         for field in ("must_preserve", "do_not"):
             values = direction.get(field)
