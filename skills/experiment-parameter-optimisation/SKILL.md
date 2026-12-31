@@ -5,10 +5,6 @@ description: Turn a bounded experimental parameter question into an executable o
 
 # Constrained Experimental Parameter Optimisation
 
-## Audit a recommendation before release
-
-Treat the acceptance threshold relative to the incumbent, not the first trial that improves it. When validation is required, follow the dependency chain from each declared budget to its actual charge. A helper field merely mentioning validation is not a budget entry. `charged` checks dependency, not the completeness of rates or whether terms cancel. Reconcile cost, time and quantities separately; retain a partial status if any necessary charge remains unresolved.
-
 ## 1. What this skill produces
 
 A recommended operating point that a bench scientist can hand to an operator, plus

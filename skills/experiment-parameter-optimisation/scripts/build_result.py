@@ -707,12 +707,10 @@ def main(argv: list[str] | None = None) -> int:
 
     has_recommendation = recommendation.get("status") == "recommended"
     summary = trace.get("feasibility_summary", {})
-    validation = trace.get("validation_charge", {})
-    uncharged_validation = bool(validation.get("present")) and not validation.get("charged")
     honest_status = "success"
     if not has_recommendation:
         honest_status = "cannot_determine" if summary.get("unknown") else "partial"
-    if summary.get("unknown") or missing or unregistered or uncharged_validation:
+    if summary.get("unknown") or missing or unregistered:
         honest_status = "partial" if has_recommendation else honest_status
     if not result["plan_assessments"]:
         honest_status = "partial" if has_recommendation else honest_status

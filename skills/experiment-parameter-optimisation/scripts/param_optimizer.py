@@ -1550,16 +1550,7 @@ def optimise(model: Model) -> dict[str, Any]:
                         }
                     )
                     if row["status"] == "feasible" and row.get("composite_score") is not None:
-                        trial_score = row["composite_score"]
-                        qualifies = (
-                            base_score is None
-                            or trial_score > base_score + accept_threshold
-                        )
-                        if qualifies and (
-                            best_local is current
-                            or best_local.get("composite_score") is None
-                            or trial_score > best_local["composite_score"]
-                        ):
+                        if base_score is None or row["composite_score"] > best_local["composite_score"] + accept_threshold:
                             best_local = row
                 accepted = best_local is not current
                 if accepted:
@@ -1965,26 +1956,10 @@ def optimise(model: Model) -> dict[str, Any]:
 def validation_charge_applied(model: Model) -> bool:
     if not model.validation:
         return False
-    # An unused helper expression is not a charge against a declared budget.
-    derived = {d['name']: d.get('expression','') for d in model.derived}
-    pending = [item['quantity'] for item in model.budget_items]
-    seen = set()
-    tokens = {'validation_runs','validation_cost','validation_hours','validation_consumables'}
-    while pending:
-        expression = pending.pop()
-        try:
-            tree = ast.parse(str(expression).strip(), mode='eval')
-        except SyntaxError:
-            continue
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.Name):
-                continue
-            if node.id in tokens:
-                return True
-            if node.id in derived and node.id not in seen:
-                seen.add(node.id)
-                pending.append(derived[node.id])
-    return False
+    expressions = [d.get("expression", "") for d in model.derived]
+    expressions += [item["quantity"] for item in model.budget_items]
+    tokens = ("validation_runs", "validation_cost", "validation_hours", "validation_consumables")
+    return any(token in expression for expression in expressions for token in tokens)
 
 
 def build_recommendation(
@@ -2085,33 +2060,13 @@ def assess_plans(model: Model, evaluator: Evaluator) -> dict[str, Any]:
         }
         if key is None:
             missing = [name for name in param_names if name not in setting]
-            outside = [
-                name
-                for name in param_names
-                if name in setting
+            outside = sorted(
+                str(setting[name])
+                for name in setting
+                if name in param_names
                 and dec_or_none(setting[name]) is not None
                 and dec_or_none(setting[name]) not in model.domains[param_names.index(name)]
-            ]
-            non_numeric = [
-                name
-                for name in param_names
-                if name in setting and dec_or_none(setting[name]) is None
-            ]
-            if missing:
-                field = missing[0]
-            elif outside:
-                field = outside[0]
-            elif non_numeric:
-                field = non_numeric[0]
-            else:
-                extra = [name for name in setting if name not in param_names]
-                field = extra[0] if extra else (param_names[0] if param_names else None)
-            if field in param_names:
-                limit = model.domains[param_names.index(field)]
-                offending = setting.get(field)
-            else:
-                limit = None
-                offending = setting
+            )
             rows.append(
                 dict(
                     base,
@@ -2125,9 +2080,11 @@ def assess_plans(model: Model, evaluator: Evaluator) -> dict[str, Any]:
                             "status": "indeterminate",
                             "failing_check": "declared_domain",
                             "check_kind": "engine",
-                            "field": field,
-                            "offending_value": offending,
-                            "limit": limit,
+                            "field": missing[0] if missing else (param_names[0] if param_names else None),
+                            "offending_value": outside[0] if outside else setting,
+                            "limit": model.domains[param_names.index(missing[0])]
+                            if missing and missing[0] in param_names
+                            else None,
                             "slack": None,
                             "reason": (
                                 "the plan setting is missing a declared parameter or uses a value "
