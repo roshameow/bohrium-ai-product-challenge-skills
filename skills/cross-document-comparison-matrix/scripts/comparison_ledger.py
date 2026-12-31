@@ -137,12 +137,31 @@ def declared_dimensions(workorder: dict, policy: dict) -> list[str]:
 # --------------------------------------------------------------------------- #
 # value extraction
 # --------------------------------------------------------------------------- #
+def _alias_pattern(alias: str) -> str:
+    """Escape an identity alias and anchor token-like aliases to word boundaries so
+    short aliases such as ``MB``/``MO`` do not match inside ordinary words
+    (``number``, ``removal``).  Lowercase stem aliases (e.g. ``photocataly``) keep
+    their prefix match, and CJK aliases keep plain substring matching."""
+    escaped = re.escape(alias)
+    if alias and re.match(r"[A-Za-z0-9]", alias[0]):
+        escaped = r"(?<![A-Za-z0-9])" + escaped
+    if (alias and re.match(r"[A-Za-z0-9]", alias[-1])
+            and (len(alias)<=3 or re.search(r"[A-Z0-9]", alias))):
+        escaped = escaped + r"(?![A-Za-z0-9])"
+    return escaped
+
+
 def _identity_lookup(policy: dict, table: str, quote: str) -> tuple[str, str]:
-    for entry in policy["identity_tables"].get(table, []):
-        for alias in entry.get("aliases", []):
-            if re.search(re.escape(alias), quote, re.I):
-                return entry["identity_id"], alias
-    return "other", ""
+    hits = []
+    for entry in policy['identity_tables'].get(table, []):
+        for alias in entry.get('aliases', []):
+            if not alias:continue
+            for match in re.finditer(_alias_pattern(alias),quote,re.I):
+                hits.append((match.start(),match.end(),entry['identity_id'],alias))
+    hits.sort(key=lambda x: (x[0],-x[1]))
+    # Prefer a longer named identity over a nested alias at the same location.
+    if hits:return hits[0][2:]
+    return 'other',''
 
 
 def _numeric(text: str) -> float | None:
@@ -228,7 +247,7 @@ def document_identity_choice(policy: dict, field: dict, index: dict,
         aliases = [a for a in entry.get("aliases", []) if a]
         if not aliases:
             continue
-        pattern = re.compile("|".join(re.escape(a) for a in
+        pattern = re.compile("|".join(_alias_pattern(a) for a in
                                       sorted(aliases, key=len, reverse=True)), re.I)
         deny = entry.get("deny_context")
         candidates = []

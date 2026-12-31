@@ -37,7 +37,9 @@ import sys
 DEFAULT_POLICY = pathlib.Path(__file__).resolve().parent.parent / "resources" / "boundary-policy.json"
 POLICY_SCHEMA = "writing-boundary-policy/v1"
 
-NUM_RE = re.compile(r"(?<![A-Za-z0-9])\d+(?:[.,]\d+)?\s?(?:%|‰)?(?![A-Za-z])")
+NUM_RE = re.compile(
+    r"(?<![A-Za-z0-9.])[-−+]?(?:\d+(?:[.,]\d+)?|\.\d+)(?:[eE][+\-−]?\d+)?(?:\s?[%‰])?(?![A-Za-z0-9])"
+)
 ATTRIB_RE = re.compile(
     r"\[[0-9, \-]+\]|\([A-Z][A-Za-z.\-]+(?:\s+et al\.)?,?\s*\d{4}[a-z]?\)|[A-Z][A-Za-z\-]+\s+et al\."
 )
@@ -138,8 +140,14 @@ def check_protected(source: str, output: str, policy: dict) -> dict:
     def recall_terms(need: list[str], have: list[str]) -> tuple[float, list[str]]:
         if not need:
             return 1.0, []
-        have_n = [norm(x) for x in have]
-        missing = [x for x in need if norm(x) not in have_n]
+        canon = lambda x: norm(x).replace("−", "-")
+        from collections import Counter
+        remaining = Counter(canon(x) for x in have)
+        missing = []
+        for term in need:
+            token=canon(term)
+            if remaining[token]:remaining[token]-=1
+            else:missing.append(term)
         return round(1 - len(missing) / len(need), 4), missing
 
     qty_recall, missing_qty = recall_terms(src_nums, out_nums)

@@ -10,6 +10,10 @@ description: 多轮科研写作对话里的"先认清这一轮做什么，再动
 写得好不好是第二步；这一轮该不该改、改哪份、改到哪里，是第一步。踩错第一步，
 再漂亮的稿子也是错的交付。
 
+## Quantity fidelity
+
+Count repeated values separately, including exponent signs and percent marks. A single retained number does not prove that two reported observations survived. Reconcile each quantity against the relevant sentence; matching totals alone cannot rule out a swap between groups. Do not silently remove a negative sign during translation or polishing.
+
 ## 0. 动笔前必须回答的四个问题
 
 | 问题 | 判据 | 缺失的后果 |
