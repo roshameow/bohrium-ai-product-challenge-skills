@@ -25,6 +25,10 @@ description: >-
 uncertainties`），每条主要结论都附 `paragraph_id` + 原文短引文 `quote` + 条件 `condition`，
 未报告/未提供/读不出的内容写进 `uncertainties` 与 `gaps`，**绝不编造**。
 
+## Same-name figures
+
+Prefer full source paths and table IDs. If two readings match the same alias at the same priority, leave the reading unresolved and ask for the full relative path. Never transfer another station's axis labels or values based solely on a shared filename. Check both the input inventory and the submitted readings for duplicates.
+
 ## 用途与适用条件
 
 **适用**：任务给出固定科研材料（图片：照片/示意图/显微图/坐标图；`material.json` 内的字面
