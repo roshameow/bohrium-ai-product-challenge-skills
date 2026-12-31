@@ -531,11 +531,24 @@ def detect_bars(img: dict, roi, baseline_px: int, y1: int, v1: float, y2: int, v
             hist[v] = hist.get(v, 0) + 1
     bg_l = (max(hist.items(), key=lambda kv: kv[1])[0] << 4) + 8 if hist else 255
 
+    # Skip a full-width axis/frame line at the baseline: its pixels belong to the
+    # axis, not to bars.  Otherwise a 2-3 px axis passed at its bottom edge makes
+    # every background column look like a 2 px bar and merges the whole plot.
+    scan_top = baseline_px - 1
+    span_x = max(1, x1 - x0)
+    while scan_top > max(y0, baseline_px - 9):
+        row = scan_top * w
+        hits = sum(1 for x in range(x0, x1)
+                   if abs(lum[row + x] - bg_l) > ink_threshold)
+        if hits / span_x < 0.95:
+            break
+        scan_top -= 1
+
     tops = {}
     for x in range(x0, x1):
         # the bar must touch the baseline (within 3 px above it)
         start = None
-        for yy in range(baseline_px - 1, max(y0 - 1, baseline_px - 4), -1):
+        for yy in range(scan_top, max(y0 - 1, scan_top - 3), -1):
             if abs(lum[yy * w + x] - bg_l) > ink_threshold:
                 start = yy
                 break
@@ -553,10 +566,11 @@ def detect_bars(img: dict, roi, baseline_px: int, y1: int, v1: float, y2: int, v
                 if gap > 2:
                     break
             y -= 1
-        if (baseline_px - top) >= 2:
-            cnt = sum(1 for yy in range(top, baseline_px)
+        baseline_eff = scan_top + 1
+        if (baseline_eff - top) >= 2:
+            cnt = sum(1 for yy in range(top, baseline_eff)
                       if abs(lum[yy * w + x] - bg_l) > ink_threshold)
-            if cnt >= 0.5 * (baseline_px - top):
+            if cnt >= 0.5 * (baseline_eff - top):
                 tops[x] = top
     xs = sorted(tops)
     runs = []
@@ -575,23 +589,22 @@ def detect_bars(img: dict, roi, baseline_px: int, y1: int, v1: float, y2: int, v
         vals = sorted(tops[x] for x in run[max(0, int(n * 0.2)): max(1, int(n * 0.8))])
         top_px = vals[len(vals) // 2] if vals else tops[run[n // 2]]
         value = calibrate_px(top_px, y1, v1, y2, v2, scale)
-        # derivative for quantisation error (+-0.5 px)
-        try:
-            dv = abs(calibrate_px(top_px + 0.5, y1, v1, y2, v2, scale) -
-                     calibrate_px(top_px - 0.5, y1, v1, y2, v2, scale)) / 2.0
-        except Exception:
-            dv = 0.0
+        # Project both half-pixel endpoints; a log scale is asymmetric.
+        bounds = sorted(calibrate_px(top_px + q, y1, v1, y2, v2, scale)
+                        for q in (-0.5, 0.5))
+        dv = max(abs(x - r4(value)) for x in bounds)
+        dv = math.ceil(dv * 10000) / 10000
         bars.append({
             "x_start_px": int(run[0]), "x_end_px": int(run[-1]),
             "x_center_norm": r4(((run[0] + run[-1]) / 2.0) / w),
             "width_px": int(run[-1] - run[0] + 1),
-            "top_px": int(top_px), "height_px": int(baseline_px - top_px),
-            "top_norm": r4(top_px / h),
+            "top_px": int(top_px), "height_px": int(scan_top + 1 - top_px),
+            "top_norm": r4(top_px / h), "half_pixel_interval": bounds,
             "value": r4(value), "quantisation_error": r4(dv),
             "value_with_error_zh": f"{value:.3g} ± {dv:.2g}（±0.5 px 像素量化）",
         })
     return {"schema": "figure-scan-bars/v2", "image": None,
-            "roi_px": [x0, y0, x1, y1r], "baseline_px": baseline_px,
+            "roi_px": [x0, y0, x1, y1r], "baseline_px": baseline_px, "bar_base_px": scan_top + 1,
             "calibration": {"y1_px": y1, "v1": v1, "y2_px": y2, "v2": v2, "scale": scale},
             "background_luminance": bg_l, "ink_threshold": ink_threshold,
             "bar_count": len(bars), "bars": bars,
