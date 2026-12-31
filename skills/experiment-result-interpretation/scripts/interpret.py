@@ -310,6 +310,16 @@ COLUMN_EVIDENCE_PATTERNS = {
 }
 
 
+def _column_has_values(tbl, idx):
+    """A header alone is not evidence: blank/missing cells do not supply a label."""
+    missing = set(S.MISSING_TOKENS) | {"n/d", "<loq", ">loq", "<dl"}
+    for raw in tbl.raw(idx):
+        v = str(raw).strip().lower()
+        if v and v not in missing and not v.startswith(("<", ">", "≤", "≥")) and v not in {"n.a.","not reported","未记录","缺失","未提供","n.d","未检出"}:
+            return True
+    return False
+
+
 def evidence_inventory(tables, roles_by_name, case, spec, kinds):
     evidence = {k: False for k in COLUMN_EVIDENCE_PATTERNS}
     evidence.update({"declared_range": False, "declared_bounds": False, "units_declared": True,
@@ -330,14 +340,15 @@ def evidence_inventory(tables, roles_by_name, case, spec, kinds):
         roles = roles_by_name[t.name]
         for i, col in enumerate(t.columns):
             low = str(col).lower()
+            has_values = _column_has_values(t, i)
             for key, pats in COLUMN_EVIDENCE_PATTERNS.items():
-                if any(re.search(p, low) for p in pats):
+                if has_values and any(re.search(p, low) for p in pats):
                     evidence[key] = True
-            if re.search(r"raw|acquisition|instrument export", low):
+            if has_values and re.search(r"raw|acquisition|instrument export", low):
                 evidence["raw_instrument_export"] = True
         if kinds.get(t.name) == "curve":
             evidence["physical_table"] = True
-            if len(roles["responses"]) >= 2:
+            if sum(_column_has_values(t,j) for j in roles["responses"]) >= 2:
                 # two different measurands on the same object can corroborate an event;
                 # two scores of the same model cannot
                 evidence["independent_channel"] = True
@@ -359,7 +370,7 @@ def evidence_inventory(tables, roles_by_name, case, spec, kinds):
             unit, how = resolve_unit(t, i, spec.get("units"))
             if how == "undeclared":
                 responses_without_unit.append(nm)
-        if roles["x"] is not None:
+        if roles["x"] is not None and _column_has_values(t, roles["x"]):
             evidence["axes"] = True
             if re.search(r"time|date|stamp|clock|t_s|second", t.columns[roles["x"]].lower()):
                 evidence["time_order"] = True
@@ -625,8 +636,12 @@ def analyze(input_dir, work_dir, output_dir, spec=None, cfg=None, write=True):
         elif kind in ("metrics", "matrix") and roles["responses"]:
             cells = CV.group_cells(t, roles, cfg)
             det_resp = sorted({c["response"] for c in cells})
+            condition, _ = S.key_roles(t, roles)
+            comparable = any(len({s.strip() for s in t.labels(i)
+                                  if s.strip().lower() not in S.MISSING_TOKENS}) > 1
+                             for i in condition)
             for resp in det_resp:
-                det.r09_cells(t, cells, resp)
+                det.r09_cells(t, cells, resp, comparable=comparable)
             if cells and len({(c["response"], c["cell_label"]) for c in cells}) <= 30:
                 cell_median = {}
                 for resp in sorted({c["response"] for c in cells}):
