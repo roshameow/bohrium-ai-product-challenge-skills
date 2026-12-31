@@ -582,12 +582,20 @@ def _timing(node, window, policy):
     if precision in ("year", "month"):
         timing["relation"] = "coarse_publication_date"
         timing["basis"] = "coarse_publication_date_%s" % precision
-        if published_instant < window["start"]:
-            timing["late_index"] = True
-            timing["late_index_days"] = int(
-                (window["start"] - published_instant).days)
-            timing["basis"] = "coarse_publication_date_before_window"
-            timing["relation"] = "before_window"
+        # Anchoring for storage is not proof that a whole period is old.
+        if published_instant >= window["end"]:
+            timing.update(relation="after_window_end", basis="coarse_publication_date_after_window")
+        elif published_instant < window["start"] and published_instant.year < 9999:
+            advance_year = precision == "year" or published_instant.month == 12
+            end_exclusive = published_instant.replace(
+                year=published_instant.year + int(advance_year),
+                month=1 if advance_year else published_instant.month + 1, day=1)
+            if end_exclusive <= window["start"]:
+                lag = (window["start"] - end_exclusive).total_seconds() / 86400.0
+                timing.update(relation="before_window", basis="coarse_publication_date_before_window",
+                              late_index=lag >= late_days,
+                              late_index_days=int((window["start"] - published_instant).total_seconds()/86400),
+                              lag_lower_exclusive_days=lag)
         return timing
     start, end = window["start"], window["end"]
     if in_window(published_instant, start, end):
