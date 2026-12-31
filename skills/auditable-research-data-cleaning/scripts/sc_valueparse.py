@@ -46,8 +46,8 @@ NOT_DETECTED_TOKENS = {
     "nd", "n.d.", "not detected", "notdetected", "未检出", "未检测到",
     "undetected", "non-detect", "nondetect",
 }
-BELOW_LOD_PREFIX = ("<", "≤", "<=", "≪")
-OVER_RANGE_PREFIX = (">", "≥", ">=", "≫")
+BELOW_LOD_PREFIX = ("<=", "≤", "<", "≪")
+OVER_RANGE_PREFIX = (">=", "≥", ">", "≫")
 BELOW_WORDS = {"bdl", "below lod", "below loq", "below detection limit",
                "below reporting limit", "低于检出限", "低于定量限"}
 OVER_WORDS = {"above ul", "above loq", "over range", "above range",
@@ -226,17 +226,41 @@ def _iso(dt, label):
     return dt.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _numeric_head(text):
+    """True when ``text`` is a number, value +/- uncertainty, or censored."""
+    s = str(text).strip()
+    if parse_number(s)[0] is not None:
+        return True
+    for pref in BELOW_LOD_PREFIX + OVER_RANGE_PREFIX:
+        if s.startswith(pref) and parse_number(s[len(pref):])[0] is not None:
+            return True
+    pm = _PM_RE.match(s)
+    return bool(pm and parse_number(pm.group(1).strip())[0] is not None)
+
+
 def _unit_and_number(text):
     """Split '12.5 mg/L' -> ('12.5', 'mg/L'). Returns (num_text, unit)."""
     s = str(text).strip()
+    # Keep the censoring prefix attached to the numeric head while splitting
+    # the unit, so '<0.02 mg/L' retains its detection limit.
+    for pref in BELOW_LOD_PREFIX + OVER_RANGE_PREFIX:
+        if s.startswith(pref):
+            tail = s[len(pref):].strip()
+            if tail.startswith(BELOW_LOD_PREFIX + OVER_RANGE_PREFIX):return s,None
+            sub, unit = _unit_and_number(tail)
+            return pref + sub, unit
     # Bracketed unit: '12.5 (mg/L)' or '12.5 [mg/L]'.
     m_par = re.match(r"^(.*?)\s*[\(\[]\s*([^()\[\]]+?)\s*[\)\]]$", s)
-    if m_par and parse_number(m_par.group(1).strip())[0] is not None:
+    if m_par and _numeric_head(m_par.group(1).strip()):
         return m_par.group(1).strip(), m_par.group(2).strip()
     # A token that already parses as a number has no unit (this keeps
     # scientific notation such as '1.2E2' from being read as value 1.2, unit E2).
     if parse_number(s)[0] is not None:
         return s, None
+    # Isolate a complete exponent before interpreting E/e as a unit letter.
+    scientific = re.fullmatch(r'(.+?[eE][+-]?\d+)\s*([A-Za-z%µμ][A-Za-z0-9%µμ/^*·.\- ]*)', s)
+    if scientific and _numeric_head(scientific.group(1)):
+        return scientific.group(1), scientific.group(2).strip()
     m = _UNIT_TAIL_RE.match(s)
     if not m:
         return s, None
@@ -244,8 +268,7 @@ def _unit_and_number(text):
     if head == "":
         return s, None
     # Only treat as a unit when the head is numeric-ish.
-    probe, _ = parse_number(head)
-    if probe is None:
+    if not _numeric_head(head):
         return s, None
     return head, tail
 
@@ -328,6 +351,7 @@ def parse_cell(token, field=None):
                                     field.get("decimal_separator"),
                                     field.get("thousands_separator"))
             out["kind"] = "below_lod"
+            out["qualifier"] = pref
             out["value"] = inner
             out["flags"].append("below_lod_qualified")
             return out
@@ -337,6 +361,7 @@ def parse_cell(token, field=None):
                                     field.get("decimal_separator"),
                                     field.get("thousands_separator"))
             out["kind"] = "over_range"
+            out["qualifier"] = pref
             out["value"] = inner
             out["flags"].append("over_range_qualified")
             return out
@@ -351,6 +376,10 @@ def parse_cell(token, field=None):
                                   field.get("thousands_separator"))
             out["kind"] = "number"
             out["value"] = val
+            if unc is None or unc < 0:
+                out.update(kind='unparseable',value=None)
+                out['flags'].append('invalid_uncertainty')
+                return out
             out["uncertainty"] = unc
             out["flags"].append("value_with_uncertainty")
             out["flags"].extend(meta["flags"])

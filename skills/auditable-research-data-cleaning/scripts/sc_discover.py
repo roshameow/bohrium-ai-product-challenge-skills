@@ -216,10 +216,9 @@ def _normalise_field(name, spec):
     if role in ("primary_key", "key", "id", "identifier", "index") or \
             spec.get("is_key") or spec.get("primary_key") or spec.get("is_primary_key"):
         out["is_key"] = True
-    name_l = str(name).lower()
-    if name_l in ("id", "sample_id", "sampleid", "record_id", "key") or \
-            name_l.endswith("_id") or name_l.endswith("_key"):
-        out.setdefault("is_key", True)
+    # Only an explicitly declared key is a primary key. Guessing from a name
+    # such as site_id silently merges distinct time-series observations; a key
+    # named by the workorder is still inferred in run_pipeline.
     return out
 
 

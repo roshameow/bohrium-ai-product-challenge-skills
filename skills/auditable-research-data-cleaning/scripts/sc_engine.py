@@ -276,7 +276,10 @@ def clean_table(table, fields, qc_by_metric, unit_rules, policy, table_index,
             provenance = None
 
             # --- unit canonicalisation -----------------------------------
-            if kind == "number" and value is not None:
+            # A censored cell's numeric threshold (e.g. <0.02 ug/mL) is a
+            # real quantity in the source unit and is canonicalised too.
+            if (kind == "number" or kind in ("below_lod", "over_range")) \
+                    and value is not None:
                 target = resolve_target_unit(spec, unit_rules,
                                              metric_key(col, spec))
                 src_unit = cell.get("unit") or spec.get("unit")
@@ -401,6 +404,27 @@ def clean_table(table, fields, qc_by_metric, unit_rules, policy, table_index,
                                 "value lies outside the declared physical/QC "
                                 "bound; retained (not treated as error)",
                             })
+
+            # --- preserve censoring limit and measurement precision ------
+            final_unit = (provenance.get("to_unit") if provenance
+                          else (cell.get("unit") or spec.get("unit")))
+            if kind in ("below_lod", "over_range"):
+                rec.setdefault("_censoring", {})[col] = {
+                    "kind": kind,
+                    "operator": cell.get("qualifier") or
+                                ("<" if kind == "below_lod" else ">"),
+                    "limit": value,
+                    "unit": final_unit,
+                }
+            if cell.get("uncertainty") is not None:
+                unc = cell["uncertainty"]
+                factor = (provenance.get("factor")
+                          if provenance else None)
+                if factor is not None:
+                    unc = unc * factor
+                rec.setdefault("_uncertainty", {})[col] = {
+                    "value": unc, "unit": final_unit,
+                }
 
             # --- assemble cell ------------------------------------------
             if kind in ("number", "datetime", "text", "boolean"):

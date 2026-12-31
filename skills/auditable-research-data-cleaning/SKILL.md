@@ -28,6 +28,10 @@ the complete result.
 The engine is standard-library-only, offline and deterministic: identical input
 and decisions produce a byte-identical `result.json`.
 
+## Thresholds and repeated locations
+
+Do not deduplicate station IDs across sampling times without a declared row key. Preserve the original qualifier, including equality, and convert the threshold, not a fabricated measurement. Inspect `_censoring` and `_uncertainty` beside the raw value; an exponent belongs to the number. For affine conversions, scale the uncertainty without adding the offset. Negative reported uncertainties require source review.
+
 ## Runtime contract
 
 | Item | Value |

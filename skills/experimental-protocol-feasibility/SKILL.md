@@ -5,6 +5,10 @@ description: Audit and compare versioned experimental plans against source-groun
 
 # Versioned Experimental Feasibility Review
 
+## Decision consistency
+
+Join recommendations and eligible alternatives by both plan ID and version. An obsolete version cannot borrow a replacement's feasibility. Reconcile the rubric matrix with the seven-area review before ranking. A hard failure blocks execution even for the lowest-cost option; keep unresolved constraints visible. Prefer explicit `plan_id` and `version` objects to prose references.
+
 ## Goal and boundary
 
 Produce a reproducible go/no-go review, not a plausible-sounding protocol. Inspect the actual fixed-case files, compare every supplied plan version under the same case contract, expose arithmetic, and identify exactly what can start, what must change, and what still needs expert confirmation.
