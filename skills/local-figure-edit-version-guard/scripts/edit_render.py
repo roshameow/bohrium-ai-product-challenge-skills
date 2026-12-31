@@ -14,8 +14,9 @@ Supported deterministic edits (from the plan's edit list):
   declared destination colour (``to_rgb`` or ``to`` hex); the source colour is
   ``from_rgb`` / ``from`` hex, or the dominant colour inside the target region.
 * ``asset_replace``: copy the declared replacement asset (for example
-  ``reference.png``) into the target region, aligned by the target's normalised
-  box when the canvases differ in size.
+  ``reference.png``) into the target region. An asset declared as a patch, or matching the box in pixels, is fitted whole;
+  a differently-sized full-canvas reference is aligned by the target's
+  normalised box.
 
 All paths are resolved relative to the plan's base image directory when needed.
 The tool is advisory: it always exits 0 and reports honestly what it applied.
@@ -234,7 +235,7 @@ def apply_colour(pix, target_mask, protect_mask, width, height, edit):
     return changed, None
 
 
-def apply_asset(pix, base_w, base_h, target, target_mask, protect_mask, width, height, asset_path):
+def apply_asset(pix, base_w, base_h, target, target_mask, protect_mask, width, height, asset_path, layout="auto"):
     try:
         aw, ah, apix = pngkit.read_png(asset_path)
     except pngkit.RasterError as exc:
@@ -245,10 +246,17 @@ def apply_asset(pix, base_w, base_h, target, target_mask, protect_mask, width, h
     if bbox is None:
         return 0, "target region is empty"
     tx0, ty0, tx1, ty1 = bbox
-    if (aw, ah) == (base_w, base_h):
+    tw = max(1, tx1 - tx0)
+    th = max(1, ty1 - ty0)
+    if layout not in ('auto', 'canvas', 'patch'):
+        return 0, 'asset_layout must be auto, canvas or patch'
+    if layout=='patch' or (layout=='auto' and (aw,ah)==(tw,th)):
+        sx0, sy0, sx1, sy1 = 0, 0, aw, ah
+    elif (aw, ah) == (base_w, base_h):
         sx0, sy0, sx1, sy1 = tx0, ty0, tx1, ty1
     else:
         coord = target.get("coord") if isinstance(target, dict) else None
+        # A scaled canvas can have the same aspect ratio as the target.
         if isinstance(coord, (list, tuple)) and len(coord) == 4:
             sx0, sy0, sx1, sy1 = pngkit.norm_to_px(coord, aw, ah)
         else:
@@ -258,8 +266,6 @@ def apply_asset(pix, base_w, base_h, target, target_mask, protect_mask, width, h
             sy1 = max(sy0 + 1, int(round(ty1 / float(base_h) * ah)))
     sw = max(1, sx1 - sx0)
     sh = max(1, sy1 - sy0)
-    tw = max(1, tx1 - tx0)
-    th = max(1, ty1 - ty0)
     changed = 0
     for y in range(ty0, ty1):
         sy = sy0 + min(sh - 1, int((y - ty0) * sh / th))
@@ -354,7 +360,7 @@ def render(plan, out_path):
                                               "reason": "replacement asset not found"})
                     continue
                 changed, reason = apply_asset(pix, width, height, target, target_mask, protect_mask,
-                                              width, height, asset_path)
+                                              width, height, asset_path, edit.get("asset_layout", "auto"))
                 if reason:
                     report["skipped"].append({"edit_id": edit.get("edit_id"), "reason": reason})
                 else:

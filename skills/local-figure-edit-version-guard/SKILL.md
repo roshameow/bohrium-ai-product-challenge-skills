@@ -33,6 +33,10 @@ description: >-
 3. **前几轮已确认的修改还在吗** → 底图必须是本轮指定版本且为已确认的最新版；已确认区域
    仍需与 round-0 原图不同（`inherited_region_min_ratio`）。
 
+## Reference canvas or cropped panel?
+
+For an `asset_replace` edit set `asset_layout` to `canvas` for a full reference image or `patch` for a cropped replacement. `auto` accepts a pixel-exact target-sized patch, otherwise uses the canvas mapping. An aspect ratio alone cannot distinguish them. Inspect the rendered edges and all protected pixels before approving. Prefer `canvas` when a scaled full reference happens to match the box dimensions.
+
 ## 评分维度对齐（与题面四个计分口径一一对应）
 
 | 题面计分口径 | 本包对应的可实测证据 |

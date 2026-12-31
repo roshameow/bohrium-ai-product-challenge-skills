@@ -392,6 +392,16 @@ def lint(result_path: Path, case_path: Path | None, constants_path: Path | None)
             "W-STATUS-HONESTY",
             "status is success although no candidate is feasible",
         )
+    validation_charge = (result.get("cost_and_time") or {}).get("required_validation_charge") or {}
+    if (
+        validation_charge.get("present")
+        and not validation_charge.get("charged")
+        and payload.get("status") == "success"
+    ):
+        issue(
+            "W-STATUS-HONESTY",
+            "status is success although the required validation charge is not wired into the budget",
+        )
     if rec_status == "recommended" and payload.get("status") == "failed":
         issue("W-STATUS-HONESTY", "status is failed although a recommendation is reported")
     if counts["unknown"] and payload.get("status") == "success":
