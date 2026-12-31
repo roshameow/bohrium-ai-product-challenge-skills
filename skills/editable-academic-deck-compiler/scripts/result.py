@@ -81,9 +81,10 @@ def build_compliance(work: pathlib.Path, policy: dict, plan: dict, material: dic
             judgement, confirmed = "pending_recheck", False
         else:
             judgement, confirmed = ("error" if finding_type in finding_types else "advisory"), True
-        severity = dc.derive_severity(policy, "checked_pass" if judgement == "checked_pass"
-                                      else (judgement if judgement in finding_types else "advisory"),
-                                      criticality, confirmed)
+        severity_key = (finding_type if judgement == "error" and finding_type in finding_types
+                        else (judgement if judgement in policy.get("severity_matrix", {})
+                              else "advisory"))
+        severity = dc.derive_severity(policy, severity_key, criticality, confirmed)
         rows.append({"item_id": item_id, "surface": surface, "criticality": criticality,
                      "judgement": judgement, "status": dc.judgement_to_status(policy, judgement),
                      "severity": severity["severity"], "severity_weight": severity["severity_weight"],
@@ -114,10 +115,11 @@ def build_compliance(work: pathlib.Path, policy: dict, plan: dict, material: dic
         {"field": "content_map.pages[].sources[].quote_check", "value": len(unverified),
          "limit": 0}, "unsupported_claim", ["evidence-map.json"])
     count_limit = int(workorder.get("slide_count") or 0) or len(slides)
-    add("C3", len(slides) == count_limit,
+    unknown_types=[s.get('index') for s in slides if s.get('slide_type') not in taxonomy]
+    add("C3", len(slides) == count_limit and not unknown_types,
         "页数 %d / workorder %d；页型全部来自公开分类：%s"
         % (len(slides), count_limit, all(s.get("slide_type") in taxonomy for s in slides)),
-        {"field": "slide_count", "value": len(slides), "limit": count_limit},
+        {"field": "slide_count", "value": len(slides), "limit": count_limit, "unknown_type_pages": unknown_types},
         "structure_deviation", ["slide-plan.json"])
     multi = [s.get("index") for s in slides if (s.get("claim") or "").count("。") > 1]
     add("C4", not multi, "一页多主张的页：%s" % multi,
@@ -164,11 +166,13 @@ def build_compliance(work: pathlib.Path, policy: dict, plan: dict, material: dic
         "caption_mismatch", ["numeric-audit.json"])
     notes_records = (build_record or {}).get("notes", [])
     slide_parts = {s["part"] for s in (build_record or {}).get("slides", [])}
-    notes_separate = all(n["part"] not in slide_parts for n in notes_records)
+    note_parts = [n.get('part') for n in notes_records]
+    notes_separate = (len(set(note_parts))==len(notes_records)
+                      and all(isinstance(part,str) and part.startswith('ppt/notesSlides/') and part not in slide_parts for part in note_parts))
     add("C9", len(notes_records) == len(slides) and notes_separate,
         "notes 部件 %d / 页 %d，与 slide 部件分离：%s"
         % (len(notes_records), len(slides), notes_separate),
-        {"field": "notes_slides[]", "value": len(notes_records), "limit": len(slides)},
+        {"field": "notes_slides[]", "value": len(notes_records), "limit": len(slides), "distinct_parts":len(set(note_parts))},
         "taxonomy_violation", ["build-record.json"])
     duration = int(workorder.get("duration_seconds") or 0)
     total_time = sum(int(s.get("time_seconds") or 0) for s in slides)

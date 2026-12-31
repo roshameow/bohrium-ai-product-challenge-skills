@@ -33,6 +33,10 @@ navigation aids. **实际输入文件和原论文是事实依据；不依据错�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
+## Compliance readback
+
+A complete run can still contain an unsound deck. Read the grade independently of execution status. Check the published severity matrix by actual defect category; the word “error” alone is not a category. Confirm page types as well as page count and verify that each page has its own distinct notes part, not a reused notes file.
+
 ## Empty chart cells
 
 Keep an explicit slot for every category, including trailing blanks. Use absent numeric points, not zeros or a shortened vector. Reopen the native chart cache and the embedded spreadsheet independently; verify that the same category owns each value and every cell belongs to a worksheet row. If a value is censored or uncertain, retain the qualifier in the source table and notes.
