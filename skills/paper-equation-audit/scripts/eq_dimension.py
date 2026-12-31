@@ -349,20 +349,6 @@ def unit_dimension_matches(unit_text, dim_text, policy):
     return out, u["dim"]
 
 
-def _indexed_dimension(node, sym_dims, policy, findings, eq_field):
-    # Numeric and symbolic indices must use the evaluator's spelling.
-    name = E._subscript_name(node)
-    if name in sym_dims:
-        return sym_dims[name]
-    base = node.get('base') or {}
-    root = base.get('name')
-    if name and root and any(k.startswith(root+'_') for k in sym_dims):
-        # A partially specified family does not assign the bare symbol's
-        # dimension to every unseen subscript.
-        return None
-    return infer_expr_dim(base, sym_dims, policy, findings, eq_field)
-
-
 def _apply_scripts_dim(base_dim, node, sym_dims, policy, findings, eq_field):
     """Handle superscript/subscript for dimension inference."""
     t = node.get("type")
@@ -386,10 +372,22 @@ def _apply_scripts_dim(base_dim, node, sym_dims, policy, findings, eq_field):
             return None
         return dim_scale(bd, fac)
     if t == "subscript":
-        return _indexed_dimension(node, sym_dims, policy, findings, eq_field)
-    if t == 'subsup':
-        exp = node.get('sup')
-        bd = _indexed_dimension(node, sym_dims, policy, findings, eq_field)
+        base = node.get("base")
+        sub = node.get("sub")
+        nm = None
+        if isinstance(base, dict) and base.get("type") == "identifier" and isinstance(sub, dict) and sub.get("type") == "identifier":
+            nm = str(base.get("name")) + "_" + str(sub.get("name"))
+        if nm and nm in sym_dims:
+            return sym_dims.get(nm)
+        return infer_expr_dim(base, sym_dims, policy, findings, eq_field)
+    if t == "subsup":
+        base = node.get("base")
+        sub = node.get("sub")
+        exp = node.get("sup")
+        nm = None
+        if isinstance(base, dict) and base.get("type") == "identifier" and isinstance(sub, dict) and sub.get("type") == "identifier":
+            nm = str(base.get("name")) + "_" + str(sub.get("name"))
+        bd = sym_dims.get(nm) if (nm and nm in sym_dims) else infer_expr_dim(base, sym_dims, policy, findings, eq_field)
         exp_dim = infer_expr_dim(exp, sym_dims, policy, findings, eq_field)
         if exp_dim is not None and exp_dim != zero_dim(policy):
             findings.append(E.make_finding(
