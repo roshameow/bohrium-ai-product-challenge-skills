@@ -5,10 +5,6 @@ description: Turn a research goal into a plan a bench scientist can actually sch
 
 # Schedulable Experimental Protocol Generation and Revision
 
-## Confirmation evidence
-
-Keep the confirmation register, including closed items. Only release a confirmed condition when its reference resolves to a unique source with a locator and quoted evidence that can support the confirmation. A missing, ambiguous or unrelated ID is not proof of approval. Preserve the unresolved item, role and required artifact. Human review must still check the substance of the cited approval.
-
 ## 1. What this skill produces
 
 A plan version that an operator can put in a calendar, plus the arithmetic and the
