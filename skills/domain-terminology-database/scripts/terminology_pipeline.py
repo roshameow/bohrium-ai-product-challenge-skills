@@ -174,15 +174,69 @@ def final_term(term, evidence):
     }
 
 
-def resolve_catalog_term(row, index, by_id):
-    zh_candidates = index.get(norm(row.get("zh", "")), set())
-    en_candidates = index.get(norm(row.get("en", "")), set())
+def abbreviation_candidates(value, terms):
+    text = str(value).strip()
+    if not re.match(r"^[A-Za-z][A-Za-z0-9./+-]{0,9}$", text) or not re.search(r"[A-Z]", text):
+        return set()
+    pattern = re.compile(rf"(?<![a-z0-9]){re.escape(text.casefold())}(?![a-z0-9])")
+    hits = set()
+    for term in terms:
+        values = [term.get(k, "") for k in ("zh", "en", "definition", "usage_boundary")]
+        values += term.get("aliases", {}).get("zh", []) + term.get("aliases", {}).get("en", [])
+        if any(pattern.search(str(v).casefold()) for v in values):
+            hits.add(term["term_id"])
+    return hits
+
+
+def boundary_conflict(first, second, by_id):
+    for a, b in ((first, second), (second, first)):
+        rel = by_id[a].get("concept_relations", {})
+        if b in rel.get("broader_than", []) or b in rel.get("narrower_than", []):
+            return True
+    return False
+
+
+def resolve_catalog_term(row, index, by_id, catalog, domain):
+    row_domain = str(row.get("domain", "")).strip()
+    row_subfield = str(row.get("subfield", "")).strip()
+    if row_domain and row_domain != domain.get("domain"):
+        return None, (f"Row domain {row_domain!r} is outside declared domain "
+                      f"{domain.get('domain')!r}; kept pending instead of cross-domain merge.")
+    scope = set(domain.get("scope", [])) | {domain.get("subfield", "")}
+    if row_subfield and row_subfield not in scope:
+        return None, (f"Row subfield {row_subfield!r} is outside declared scope; "
+                      "kept pending instead of cross-domain merge.")
+    active = [term for term in catalog['terms'] if not row_subfield or term.get('subfield')==row_subfield]
+    for field in ('zh','en'):
+        hits = abbreviation_candidates(row.get(field,''),active)
+        if len(hits)>1:
+            return None, f'Abbreviation {row.get(field)!r} is ambiguous across {len(hits)} scoped concepts; review context.'
+    zh_candidates = set(index.get(norm(row.get("zh", "")), set()))
+    en_candidates = set(index.get(norm(row.get("en", "")), set()))
+    if row_subfield:
+        zh_candidates = {tid for tid in zh_candidates if by_id[tid].get("subfield") == row_subfield}
+        en_candidates = {tid for tid in en_candidates if by_id[tid].get("subfield") == row_subfield}
     candidates = zh_candidates & en_candidates
-    if not candidates and len(zh_candidates) == 1:
-        candidates = zh_candidates
-    if not candidates and len(en_candidates) == 1:
-        candidates = en_candidates
-    return sorted(candidates)[0] if candidates else None
+    if len(candidates) > 1:
+        return None, f"Both language fields match multiple concepts ({', '.join(sorted(candidates))}); kept pending."
+    if candidates:
+        return next(iter(candidates)), None
+    if len(zh_candidates) > 1 or len(en_candidates) > 1:
+        ambiguous = zh_candidates if len(zh_candidates) > 1 else en_candidates
+        return None, (f"Language field matches multiple concepts ({', '.join(sorted(ambiguous))}); "
+                      "kept pending instead of guessing.")
+    if len(zh_candidates) == 1 and len(en_candidates) == 1:
+        zid, eid = next(iter(zh_candidates)), next(iter(en_candidates))
+        if boundary_conflict(zid, eid, by_id):
+            return None, (f"Bilingual fields point to qualified/narrower concepts {zid} and {eid}; "
+                          "kept pending instead of collapsing a qualified term boundary.")
+        if not any(b in by_id[a].get('concept_relations',{}).get('contrast_with',[]) for a,b in ((zid,eid),(eid,zid))):
+            return None, f'Bilingual conflict: unrelated concepts {zid} and {eid}; check both source fields.'
+    if len(zh_candidates) == 1:
+        return next(iter(zh_candidates)), None
+    if len(en_candidates) == 1:
+        return next(iter(en_candidates)), None
+    return None, "No unambiguous canonical concept match from both language fields."
 
 
 def change_reason(tid, by_id, mode):
@@ -372,7 +426,8 @@ def run(case_path, out_override=None):
 
     inputs = [(case_path, "case input"), (sources_path, "source index")]
     selected = []
-    pending = []
+    resolution_pending = []
+    unmatched_reasons = {}
     old_rows = []
     mapping = {}
     duplicated = {}
@@ -408,14 +463,24 @@ def run(case_path, out_override=None):
         seen = {}
         for row in old:
             old_rows.append(row)
-            tid = resolve_catalog_term(row, index, by_id)
+            tid, reason = resolve_catalog_term(row, index, by_id, catalog, domain)
             if not tid:
-                pending.append({
-                    **row,
+                reason = reason or "No unambiguous canonical concept match from both language fields."
+                unmatched_reasons[row.get("term_id")] = reason
+                resolution_pending.append({
                     "term_id": f"PENDING-{row.get('term_id', 'UNMATCHED')}",
+                    "source_term_id": row.get("term_id"),
+                    "zh": row.get("zh", ""),
+                    "en": row.get("en", ""),
+                    "subfield": row.get("subfield", ""),
+                    "definition": row.get("definition", ""),
+                    "usage_boundary": row.get("usage_boundary", ""),
+                    "aliases": {"zh": [], "en": []},
+                    "concept_relations": {},
+                    "evidence_ids": [],
                     "status": "pending",
                     "pending_kind": "no_canonical_concept_match",
-                    "status_reason": "No unambiguous canonical concept match from both language fields.",
+                    "status_reason": reason,
                 })
                 mapping[row.get("term_id")] = None
                 continue
@@ -450,7 +515,7 @@ def run(case_path, out_override=None):
         terms.append(item)
         term_by_id[tid] = item
 
-    pending = build_pending(case, cdir, selected, dsrc, mode)
+    pending = resolution_pending + build_pending(case, cdir, selected, dsrc, mode)
     source_gaps = source_gaps_for(dsrc, mode)
 
     changes = []
@@ -474,7 +539,7 @@ def run(case_path, out_override=None):
                     "term_id": old_id,
                     "before": row,
                     "after": None,
-                    "reason": "No unambiguous canonical concept match; retained in pending rather than guessed.",
+                    "reason": unmatched_reasons.get(old_id, "No unambiguous canonical concept match; retained in pending rather than guessed."),
                     "evidence_ids": [],
                     "actor": "pipeline",
                 })

@@ -2,6 +2,10 @@
 
 A text-only, offline-runnable Skill package for the declared domain **多孔材料的气体吸附与孔结构表征 / porous-material gas adsorption and pore characterization**. It contains a reusable Skill, a ten-concept evidence-linked catalog, deterministic audit/build/maintain scripts, disclosed public fixtures, generated C01-C03 results, package tests and a SHA-256 manifest.
 
+## Example directory layout
+
+The example outputs (including the raw snapshots) are distributed as UTF-8 text in `reference-results.json`. References below to `results/` are to the expanded tree. Materialize them in a **new** directory with `python3 scripts/reference_results.py /tmp/demo-results` (choose a fresh path). Package tests and audit expand in temporary storage automatically. Do not unpack into the installed skill or overwrite your own outputs.
+
 ## Important fixture disclosure
 
 The official downloaded `public-manifest.json` lists only the three `input.json` files and the three common instruction files. Those inputs reference `materials/` files, but **those files are absent from the manifest and were absent from a fresh authenticated download**. This package therefore does **not** pretend to reconstruct the omitted organizer files.
