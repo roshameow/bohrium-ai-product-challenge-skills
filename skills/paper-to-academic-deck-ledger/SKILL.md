@@ -27,6 +27,10 @@ names, domain labels, this Skill and any web text are navigation aids. **实际�
 
 Work in `/app/work`; final artifacts and `result.json` go to `/app/output`.
 
+## Presenter handoff
+
+Open the notes body, not just the visible slide text. Read the explanation, emphasis, scope, Q&A evidence and transition as separate prompts. Keep line breaks and source locators; never paste a serialized dictionary into the presenter view. When the template has no notes master, deliver the structured notes sidecar and identify this limitation explicitly.
+
 ## Closing slide evidence
 
 Check the last page after fitting the presentation to its requested length. Prefer an explicit conclusion over an introductory contribution, a bare heading or a reference to a later section. Follow its quotation to the correct page and section; if the section is uncertain, cite just the page. Additional figures and results belong before the closing statement. Do not promote an unsupported implication into a reported result.
