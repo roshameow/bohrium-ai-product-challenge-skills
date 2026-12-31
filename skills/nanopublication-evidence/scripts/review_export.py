@@ -57,6 +57,22 @@ DEDUP_STOPWORDS = {
 }
 
 
+
+def numeric_evidence(text):
+    """Return surface forms with signs/exponents; do not fold a decimal comma to an integer."""
+    import re
+    text = text.replace('−','-')
+    return set(re.findall(r'(?<![0-9.])[-+]?(?:[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?|[0-9]+(?:[.,][0-9]+)?|\.[0-9]+)(?:[eE][-+]?[0-9]+)?',text))
+
+
+def numeric_key(token):
+    import re
+    token = token.lower().lstrip('+')
+    if re.fullmatch(r'-?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:e[+-]?\d+)?',token):
+        return token.replace(',','')
+    return token
+
+
 def load_vocab():
     return json.loads((PKG_ROOT / "vocab" / "controlled_vocab.json").read_text(encoding="utf-8"))
 
@@ -591,11 +607,9 @@ def validate_assertion(a, sources, vocab, issues, warnings, review_flags, auto_c
         ) + " " + " ".join(
             (q.get("quote") or "") for q in rec["qualifiers"] if q["status"] == "located"
         )
-        claim_numbers = set(re.findall(r"\d+(?:[.,]\d+)?", claim))
-        missing_numbers = sorted(
-            n for n in claim_numbers
-            if n not in located_text and n.replace(",", "") not in located_text.replace(",", "")
-        )
+        claim_numbers = numeric_evidence(claim)
+        located = {numeric_key(n) for n in numeric_evidence(located_text)}
+        missing_numbers = sorted(n for n in claim_numbers if numeric_key(n) not in located)
         if claim_numbers and missing_numbers:
             flag = {"code": "number_not_in_located_text", "assertion_id": aid,
                     "numbers": missing_numbers,
