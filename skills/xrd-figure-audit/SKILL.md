@@ -7,6 +7,10 @@ description: Audit and repair dual-panel XRD figures from measured data and temp
 
 在投稿前核查已知模板的双面板衍射图。适用于全谱与局部放大图、可选标准卡片、可编辑 SVG 文本；不是峰拟合工具，不推断物相，也不从图像反推原始实验数据。
 
+## Swapped tick labels
+
+Check numerical order in the order the ticks appear on the axis. An unordered set of correct numbers is not evidence of a valid sequence. When positions already coincide with a regular calibrated grid and two labels are exchanged, correct the text while retaining its anchor and element identity. Do not move diffraction data to make labels fit.
+
 ## Zoomed and clipped paths
 
 A clipped path can extend far beyond the visible panel. Compare the panel's own tick centers with the drawn horizontal spines before interpreting a raw path midpoint. Conflicting or sparse tick evidence requires visual review. Do not alter measured coordinates, resize axes or transfer peak labels across panels just to force alignment.

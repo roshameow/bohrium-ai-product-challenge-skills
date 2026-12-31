@@ -67,6 +67,22 @@ CLAIM_ROLE_HINTS: dict[str, str] = {
     "primary_result": "primary_result", "negative": "negative_primary", "negative_primary": "negative_primary",
 }
 
+# Phrase-level template cues: a bare "trial"/"survey"/"qualitative" inside ordinary
+# scientific wording (field trial, photometric survey, qualitative agreement) does
+# not make a paper clinical or social-science.
+TEMPLATE_HINT_PATTERNS: list[tuple[str, str]] = [
+    ("imrad_clinical",
+     r"临床|知情同意|\bCONSORT\b|\brandomi[sz]ed\s+controlled\b|"
+     r"\bclinical\s+trials?\b|\brandomi[sz]ed\s+trials?\b"),
+    ("review_meta",
+     r"系统综述|荟萃|meta[- ]analysis|systematic\s+review|\bPRISMA\b"),
+    ("social_science",
+     r"问卷|社会科学|社会科学实证|访谈|\bquestionnaire\b|"
+     r"\bsurvey\s+(?:study|research|questionnaire)\b|"
+     r"\bcross[- ]sectional\s+survey\b|\bsocial\s+sciences?\b|"
+     r"\bqualitative\s+(?:stud(?:y|ies)|research|interviews?|analysis|methods?)\b"),
+]
+
 
 def infer_status(text: str, key_path: str, policy: dict) -> tuple[str, str]:
     """Return (status, how) where how ∈ explicit-marker / key-path / keyword / default."""
@@ -382,17 +398,18 @@ def main(argv: list[str] | None = None) -> int:
     template_id = None
     for key in ("template", "section_template", "discipline", "paper_type", "article_type"):
         if isinstance(case.get(key), str):
-            template_id = case[key]
-            break
+            candidate = case[key].strip().lower()
+            if candidate in templates.get('templates', {}):
+                template_id = candidate
+                break
     blob = " ".join([json.dumps(case, ensure_ascii=False)] + list(texts.values()))
     if not template_id or template_id not in templates.get("templates", {}):
-        hints = []
-        if P.has_any(blob, ["临床", "randomized controlled", "trial", "知情同意", "CONSORT"]):
-            hints.append("imrad_clinical")
-        if P.has_any(blob, ["系统综述", "荟萃", "meta-analysis", "systematic review", "PRISMA"]):
-            hints.append("review_meta")
-        if P.has_any(blob, ["问卷", "社会科学", "社会科学实证", "访谈", "survey", "qualitative"]):
-            hints.append("social_science")
+        # IDs, filenames and output schemas do not describe article genre.
+        genre = ' '.join([case.get(k,'') for k in ('title','task','paper_type','article_type','discipline') if isinstance(case.get(k),str)] + list(texts.values()))
+        hints = [tid for tid, pattern in TEMPLATE_HINT_PATTERNS
+                 if re.search(pattern, genre, re.IGNORECASE)]
+        if 'review_meta' in hints and re.search(r'(?i)systematic\s+review|meta[- ]analysis|系统综述|荟萃',genre):
+            hints = ['review_meta']
         template_id = hints[0] if hints else templates.get("default_template", "imrad")
     template = templates.get("templates", {}).get(template_id) or templates.get("templates", {}).get("imrad", {})
 

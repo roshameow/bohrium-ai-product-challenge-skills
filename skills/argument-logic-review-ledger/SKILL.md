@@ -38,6 +38,10 @@ answers exactly those three:
 3. 修改建议是否可执行 → 每条非通过行的 `revision_suggestion` 都落到“补什么证据 / 改哪一句 /
    把哪个结论的强度降到什么措辞”。
 
+## Significance with censored probabilities
+
+Use the whole reported inequality and exponent. A bound that straddles the significance threshold is inconclusive. Retain boundary cases as review notes under the published tolerance. Do not borrow a trailing letter from a field name as a P label, or call a value outside [0,1] an ordinary non-significant result.
+
 ## Percentage denominators
 
 Separate a printed subtotal from its components. Compare disjoint categories to that subtotal, not automatically to 100%. If several distributions share a paragraph or the denominators differ, separate the scopes first. Missing context is a review request, not an arithmetic contradiction.

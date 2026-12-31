@@ -650,10 +650,17 @@ class Auditor:
             numeric = [v for v in disp_vals if v is not None]
             disp_nice = len(numeric) == len(ticks) and len(set(round(v, 6) for v in numeric)) == len(numeric)
             if disp_nice:
-                sd = sorted(numeric)
+                # The labels are already in spatial order. Sorting values hides
+                # an inversion and can move a correctly positioned text object
+                # to the other tick instead of correcting the swapped strings.
+                sd = numeric
                 dd = [b - a for a, b in zip(sd[:-1], sd[1:])]
                 mean_d = statistics.mean(dd) if dd else 0.0
-                if mean_d <= 0 or any(abs(d - mean_d) > 0.15 * mean_d + 1e-6 for d in dd):
+                # Displayed ticks must form an almost exact arithmetic grid.
+                # The old 15% wobble allowed a mislabeled tick (e.g. 31 for 30
+                # on a 10-degree axis) to be treated as a displaced position.
+                tol_d = max(1e-6, 0.001 * abs(mean_d))
+                if mean_d <= 0 or any(abs(d - mean_d) > tol_d for d in dd):
                     disp_nice = False
             if disp_nice:
                 W = panel.x_right - panel.x_left

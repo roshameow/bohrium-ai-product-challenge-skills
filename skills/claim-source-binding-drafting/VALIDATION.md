@@ -107,52 +107,9 @@ python3 -B tests/gap_table.py
 `evidence/GAP_TABLE.md`：base **17/48** → candidate **48/48**（未闭合 0）。
 量测只读包内文件、计数与已落盘证据，不运行隐藏案例、不声称案例成绩。
 
-## 7. 包体、平台预检与 MANIFEST
+## 7. Portable checks
 
-```bash
-python3 -B tests/regen_manifest.py            # 对包的最后一次写入
-python3 -B tests/regen_manifest.py --check
-python3 -B tests/package_audit.py
-python3 -B ~/boer/scripts/boer_preflight.py outputs
-```
-
-- `evidence/package-audit.json`：`pass: true`，41 文件、40 条 MANIFEST、无符号链接、无绝对用户路径；
-  文件数/总字节/单文件最大值见该文件的最新一次测量。
-- `evidence/suite-preflight.stdout.txt`：`PASS precheck simulation`（boer 预检，exit 0）。
-- `evidence/suite-verify-manifest.stdout.txt`：`PASS MANIFEST.txt verified (40 entries)`。
-
-## 8. 全量套件
-
-```bash
-python3 -B tests/run_suite.py
-```
-
-`evidence/suite-results.json`：13 步 **全部 ok**，`all_pass: true`，`determinism_identical: true`。
-步骤：selftest / equivalence-policy / install-precheck / ab-harness / resource-guard /
-gap-probe-base / gap-probe-candidate / gap-table / regen-manifest / verify-manifest /
-package-audit / preflight / bundle-artifact-check。
-
-## 9. 真实轨迹与 dry-run
-
-```bash
-python3 ~/boer/scripts/pi_session_to_playground_trace.py <真实 Pi 会话> trace/trace.jsonl
-playground trace validate --trace trace/trace.jsonl
-```
-
-`evidence/trace-validate.json`：**121 events，121 usable，`valid: true`**（真实 Pi 会话导出，不伪造）。
-
-```bash
-HTTPS_PROXY=http://127.0.0.1:7890 playground submit --challenge-id challenge-308a6fdc \
-  --outputs outputs --trace trace/trace.jsonl --model deepseek-v4.1-flash --harness pi \
-  --bundle-out playground-arm.zip --dry-run
-```
-
-`evidence/dry-run-receipt.json`：**exit 0**，`status: dry_run`，41 artifacts；
-整包字节数与哈希随 run_id 变，精确值见该回执；**逐文件负载哈希**才是稳定判据。
-`evidence/bundle-artifact-check.json`：**PASS**，bundle 内 40/40 个文件的 SHA-256 与
-`MANIFEST.txt` 一致（`MANIFEST.txt` 自身由 `regen_manifest.py --check` 单独验证）。
-
-**本轮未创建任何 attempt**：只跑 `--dry-run`，不消耗提交次数。
+Run `python3 -B scripts/precheck.py` and `python3 -B scripts/self_test.py` from the package root. The earlier demonstration values describe historical synthetic cases only. Check the actual local verdicts. No external project tree is required.
 
 ## 10. 已知限制与未验证项（诚实清单）
 
