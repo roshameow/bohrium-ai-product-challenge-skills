@@ -22,10 +22,6 @@ It performs **zero network requests** and claims **no live, global or
 "latest publication" coverage**. Absence of a row in the supplied snapshot is
 reported as a coverage gap, never as absence of literature.
 
-## Publication month or year only
-
-Do not silently filter out a newly indexed paper because January 1 or the first day of its month is old. `late_index_days` for a completed coarse period is an upper estimate measured from that anchor. The backfill downgrade requires even the **latest** possible publication to exceed the threshold. `lag_lower_exclusive_days` measures the time from the next period boundary to the window start. When the period overlaps the window, distinguish discovery from publication and leave publication timing unresolved. Never count the anchor as evidence of first publication.
-
 ## When to use it
 
 - The task provides a research question plus dated snapshot material (one or
