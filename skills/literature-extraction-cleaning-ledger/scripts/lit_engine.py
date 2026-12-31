@@ -1223,12 +1223,41 @@ def _unchanged_proof(table, row_id, source_row, raw_map):
 # duplicates + conflicts (R17-R20)
 # ---------------------------------------------------------------------------
 
+def _cell_shape(kr, canon):
+    """Non-numeric identity of a cell for the decision key.
+
+    Null is not one value: ``missing``, ``not_detected``, ``below_lod`` and
+    ``over_range`` are four distinct states, and two censoring bounds such as
+    ``<0.01`` and ``<0.5`` are different records.  Regular numbers keep the
+    same shape so a converted duplicate (1500 µg/L vs 1.5 mg/L) still shares
+    one key."""
+    row = kr.get("row") or {}
+    kind = (row.get("_kinds") or {}).get(canon) or ""
+    if kind in ('unclear_number','pm','invalid_sentinel'):
+        # Different ambiguity sets and uncertainties cannot share a duplicate
+        # signature just because the point value (or null) happens to agree.
+        for op in (row.get('_provenance') or {}).get(canon,[]):
+            if op.get('rule_id') in ('R10','R09','R07'):
+                return [kind,_blob(op.get('components') or op.get('candidates') or op.get('raw_value'))]
+    if kind in ("below_lod", "over_range"):
+        for op in (row.get("_provenance") or {}).get(canon, []):
+            if op.get("rule_id") == "R08":
+                value = op.get('bound')
+                return [kind,op.get('operator'),_blob(value if value is not None else op.get('raw_value'))]
+        bound = (row.get("_bounds_or_interval") or {}).get(canon) or {}
+        return [kind, bound.get("raw")]
+    return [kind]
+
+
 def _row_signature(kr, metric_fields=None):
-    """Decision-key signature: substance + context + canonical metric values
-    and their target-normalised units.  Identity/locator/annotation columns
-    (replicates, remark, raw analyte spelling) are excluded so a re-extracted
-    copy with a new id or different metadata is still recognised, and two rows
-    of the same measurement reported in different scales share the key."""
+    """Decision-key signature: substance + context + canonical metric values,
+    their target-normalised units, and the cell kind/censoring bound.
+
+    Identity/locator/annotation columns (replicates, remark, raw analyte
+    spelling) are excluded so a re-extracted copy with a new id or different
+    metadata is still recognised, and two rows of the same measurement reported
+    in different scales share the key.  Missing, not-detected and censored
+    cells never collapse to one null-value key."""
     content = kr.get("content") or kr["values"]
     units = kr.get("content_units") or kr["units"]
     keys = sorted(content)
@@ -1238,7 +1267,8 @@ def _row_signature(kr, metric_fields=None):
             keys = filtered
     vals = []
     for canon in keys:
-        vals.append([canon, _blob(content[canon]), _blob(units.get(canon))])
+        vals.append([canon, _blob(content[canon]), _blob(units.get(canon)),
+                     _cell_shape(kr, canon)])
     return _blob([kr["context_key"], kr["substance"], vals])
 
 
@@ -1312,7 +1342,8 @@ def _detect_duplicates(keyed_rows, pol, thresholds, keep_rule,
             "conflicting_fields": differing,
             "basis": {"decision_key": sig[:160],
                       "segments": ["canonical_substance", "canonical_field values",
-                                   "context_key", "unit-normalised values"]},
+                                   "context_key", "unit-normalised values",
+                                   "cell_kind_and_censoring_bound"]},
             "rule_id": "R19",
         }
         duplicates["record_groups"].append(group_obj)

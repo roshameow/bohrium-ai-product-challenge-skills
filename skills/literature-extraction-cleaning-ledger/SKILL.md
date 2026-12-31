@@ -33,6 +33,10 @@ task statement asks are answered structurally, not by prose:
 Anything the tool cannot confirm is an **output** (`unclear` / `not_reported` /
 `manual_review`), never a refusal and never a guess.
 
+## Nulls and repeated measurements
+
+Do not interpret every blank canonical value as the same observation. Separate missing entries, non-detections, censoring limits and unresolved decimal formats. A shared central estimate with unequal reported uncertainties does not establish duplication. Preserve unresolved source tokens and compare their evidence before choosing a representative.
+
 ## Conditions versus observations
 
 A temperature can be a controlled setpoint or a measured outcome. Honor explicit context fields, including a unique unit-qualified header, before constructing duplicate keys. Never collapse two unit variants when the declaration is ambiguous. Keep incompatible measured values under identical conditions for human review instead of silently adding the measured value itself to the key.
