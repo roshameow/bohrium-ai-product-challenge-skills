@@ -38,6 +38,10 @@ answers exactly those three:
 3. 修改建议是否可执行 → 每条非通过行的 `revision_suggestion` 都落到“补什么证据 / 改哪一句 /
    把哪个结论的强度降到什么措辞”。
 
+## Separate study design from causal assertions
+
+Identify whether the author is asserting an effect, quoting a hypothesis, or reporting another study. A proposal to randomize is not randomization, and a negative result is not proof of the opposite direction. Separate site counts from observation counts and initial totals from retained measurements. When design cues overlap, inspect the source before assigning severity.
+
 ## 用途与适用对象（what this Skill does / does not do）
 
 **触发（trigger）**：任务要求对给定论文或科研材料做**逻辑与论证**审查，并逐条给出位置、

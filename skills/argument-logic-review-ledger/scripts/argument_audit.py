@@ -68,12 +68,12 @@ def _ctx(text: str, start: int, end: int, span: int = 0) -> str:
 def _sentence_bounds(text: str, pos: int) -> tuple[int, int]:
     left = 0
     for i in range(pos, max(0, pos - 600), -1):
-        if text[i - 1] in "。；！？\n":
+        if text[i - 1] in "。；！？;!?\n" or (text[i-1]=="." and text[i].isspace()):
             left = i
             break
     right = len(text)
     for i in range(pos, min(len(text), pos + 600)):
-        if text[i] in "。；！？":
+        if text[i] in "。；！？;!?" or (text[i]=="." and (i+1==len(text) or text[i+1].isspace())):
             right = i + 1
             break
         if text[i] == "\n":
@@ -121,6 +121,30 @@ def guarded(status: str, sentence: str, pol: dict, check_id: str) -> tuple[str, 
         return "note", (f"（声音守卫 A11）该句为 {voice}，不构成作者缺陷；"
                         f"{check_id} 记 note 交人工复核，不计为冲突。")
     return status, ""
+
+NEG_PREFIX = re.compile(
+    r"(?:未|未见|未发现|未观察到|没有|并无|并未|并非|无明显|无显著|不显著|不能|不会|"
+    r"\bnot\b|\bno\b|\bnever\b|\bwithout\b|\bdid not\b|\bfailed to\b|\babsence of\b)[^，。；,.;]{0,8}$", re.I)
+CONDITIONAL = re.compile(
+    r"(如果|假如|倘若|若是|若[^，。；\n]{0,12}(?:则|就|将|会|可能)|假设|假定|设想|思想实验|"
+    r"在极端情形下|最坏情况|\bif\b.{0,24}\b(?:then|would|will|might|could)\b)", re.I)
+HEDGE_BEFORE = re.compile(r"(可能|或许|也许|大约|would|might|could|may)\s*$", re.I)
+
+
+def _negated(sentence: str, pos: int) -> bool:
+    return bool(NEG_PREFIX.search(sentence[max(0, pos - 20):pos]))
+
+
+def _first_unnegated(pattern: str, sentence: str):
+    for m in re.finditer(pattern, sentence, re.I):
+        if not _negated(sentence, m.start()):
+            return m
+    return None
+
+
+def _conditional_or_hedged(sentence: str, pos: int) -> bool:
+    return bool(CONDITIONAL.search(sentence) or
+                HEDGE_BEFORE.search(sentence[max(0, pos - 10):pos]))
 
 
 def _last_decimal(value: float) -> float:
@@ -179,15 +203,16 @@ def check_direction_conflict(text: str, locator: str = "", pol: dict | None = No
         sent = _sentence_at(text, m.start())
         if val == 0:
             continue
-        says_pos = re.search(POS_WORDS, sent) is not None
-        says_neg = re.search(NEG_WORDS, sent) is not None
+        pos_m = _first_unnegated(POS_WORDS, sent)
+        neg_m = _first_unnegated(NEG_WORDS, sent)
+        says_pos, says_neg = pos_m is not None, neg_m is not None
         if says_pos == says_neg:
             continue                      # neither, or both -> not decidable here
         conflict = (val < 0 and says_pos) or (val > 0 and says_neg)
         out.append(result("L02", "direction_conflict",
                           "conflict" if conflict else "consistent",
                           observed={"estimate": val, "direction_word":
-                                    (re.search(POS_WORDS, sent) or re.search(NEG_WORDS, sent)).group(0)},
+                                    (pos_m if says_pos else neg_m).group(0)},
                           recomputed={"sign": "negative" if val < 0 else "positive"},
                           limit_key="direction_conflict_flag", limit=limit, locator=locator,
                           context=_ctx(text, m.start(), m.end())))
@@ -205,12 +230,32 @@ TOTAL_PATTERNS = [
 ]
 
 
+FLOW_CUES = re.compile(r"(剔除|排除|脱落|失访|随访|完成|有效|最终|可用于|纳入分析|分析集)")
+SITE_CUES = re.compile(r"(采样点|监测点|站点|样点|断面|样地|布设)")
+
+
+def _count_quantity(text: str, m: re.Match) -> dict:
+    sent = _sentence_at(text, m.start())
+    raw = m.group(0)
+    um = re.search(r"(例|名|人|份|个|块|组|孔|件|台|套)\s*$", raw)
+    unit = um.group(1) if um else ""
+    if SITE_CUES.search(sent):
+        role = "site"
+    elif FLOW_CUES.search(sent):
+        role = "flow"
+    else:
+        role = "total"
+    return {"unit": unit, "role": role}
+
+
 def _totals_with_sections(text: str, sections: list[dict] | None) -> list[dict]:
     hits: list[dict] = []
     for pat in TOTAL_PATTERNS:
         for m in pat.finditer(text):
+            q = _count_quantity(text, m)
             hits.append({"value": int(m.group(1)), "start": m.start(),
-                         "section": _section_of(m.start(), sections)})
+                         "section": _section_of(m.start(), sections),
+                         "unit": q["unit"], "role": q["role"]})
     hits.sort(key=lambda h: h["start"])
     return hits
 
@@ -236,20 +281,21 @@ def check_cross_section(text: str, locator: str = "", sections: list[dict] | Non
         return [result("L03", "cross_section_number", "note", observed=None, recomputed=None,
                        limit_key="n_flow_abs_tolerance", limit=limit, locator=locator,
                        note="材料中少于两个可解析的样本量表述；L03 无法判定，弃权。")]
-    # only compare *total* reports that live in different sections (abstract vs body)
-    by_section: dict[str, dict] = {}
+    # only compare like-for-like counts (same unit and same numerator/denominator role)
+    by_key: dict[tuple, dict[str, dict]] = {}
     for h in hits:
         if re.search(r"(参考文献|References|Bibliography)", h["section"] or "", re.I):
             continue
-        by_section.setdefault(h["section"], h)
-    if len(by_section) < 2:
-        return [result("L03", "cross_section_number", "note", observed=None, recomputed=None,
-                       limit_key="n_flow_abs_tolerance", limit=limit, locator=locator,
-                       note="可比较的样本量表述集中在同一章节（或只剩一处）；L03 弃权。")]
-    if len(by_section) < 2:
-        return [result("L03", "cross_section_number", "note", observed=None, recomputed=None,
-                       limit_key="n_flow_abs_tolerance", limit=limit, locator=locator,
-                       note="样本量表述集中在同一章节（可能是分组计数）；L03 弃权。")]
+        by_key.setdefault((h["unit"], h["role"]), {}).setdefault(h["section"], h)
+    comparable = {k: v for k, v in by_key.items() if len(v) >= 2}
+    if not comparable:
+        units = sorted({f"{h['unit'] or '?'}/{h['role']}" for h in hits})
+        return [result("L03", "cross_section_number", "note", observed={"quantities": units},
+                       recomputed=None, limit_key="n_flow_abs_tolerance", limit=limit,
+                       locator=locator,
+                       note="跨章节计数分属不同单位或口径（如采样点/完成检测/剔除后），不可直接比较；L03 弃权。")]
+    key = sorted(comparable, key=lambda k: (-len(comparable[k]), str(k)))[0]
+    by_section = comparable[key]
     values = {k: v["value"] for k, v in by_section.items()}
     ctx_hit = next(iter(by_section.values()))
     ctx_text = _sentence_at(text, ctx_hit["start"])
@@ -265,7 +311,8 @@ def check_cross_section(text: str, locator: str = "", sections: list[dict] | Non
                    recomputed={"max_minus_min": diffs[0], "expected": 0},
                    limit_key="n_flow_abs_tolerance", limit=limit, locator=locator,
                    context=ctx_text,
-                   note="不同章节报告的总样本量不一致（可能是摘要与正文口径不同，或分组计数被当作总数）；请人工确认后定级。" if diffs[0] > 0 else "")]
+                   note=("不同章节报告的同口径计数（单位=%s，口径=%s）不一致；请人工确认后定级。"
+                         % (key[0] or "?", key[1])) if diffs[0] > 0 else "")]
 
 
 # ------------------------------------------------------- L04 quantifier scope
@@ -303,6 +350,17 @@ def check_quantifier(text: str, locator: str = "", sections: list[dict] | None =
                        context=_ctx(text, n_univ[0].start(), n_univ[0].end()),
                        note="普适量词出现在非结论句；L04 弃权（避免把日常用语当作范围越界）。")]
     m, sent = strong
+    u_prefix = sent[:sent.find(m.group(0))]
+    scope = re.search(r"(?:在本|在本次|在该|在纳入的|在这些|within|in|among)"
+                      r"[^。；\n]{0,30}(?:中|内|里|sample|study|cohort|dataset|"
+                      r"experiment|sites|samples)[，,]?[^。；\n]{0,12}$", u_prefix, re.I)
+    if scope:
+        return [result("L04", "quantifier_scope", "note",
+                       observed={"universal_claim": sent[:200]},
+                       recomputed={"sentence_scoped": True, "scope_frame": scope.group(0).strip()},
+                       limit_key="quantifier_hit_min", limit=limit, locator=locator,
+                       context=_ctx(text, m.start(), m.end()),
+                       note="普适量词处于句内显式范围限定（本研究/采集的…中），不构成范围越界；L04 弃权。")]
     if n_narrow:
         nm = n_narrow[0]
         return [result("L04", "quantifier_scope", "conflict",
@@ -341,38 +399,62 @@ def check_causal(text: str, locator: str = "", pol: dict | None = None) -> list[
     o = list(obs.finditer(text)) + list(obs_en.finditer(text))
     rec = re.compile(r"(仍需|需要|应当|建议|未来|应进一步|should be|future|is needed)")
     r = [m for m in (list(rnd.finditer(text)) + list(rnd_en.finditer(text)))
-         if not rec.search(_sentence_at(text, m.start()))]
+         if not rec.search(_sentence_at(text, m.start()))
+         and not re.search(r'(?i)(?:非|未|未采用|未经|没有|并非|无|non[- ]?|not |without )\s*$',text[max(0,m.start()-14):m.start()])
+         and not re.match(r'(?i)非|未|non[- ]?',m.group(0))]
     if not c:
         return [result("L05", "causal_from_observational", "note", observed=None, recomputed=None,
                        limit_key="causal_from_observational_flag", limit=limit,
                        locator=locator, note="未检到因果动词；L05 弃权。")]
+    # judge each causal verb in its own sentence: counterfactual/conditional/hedged,
+    # negated or reported-view sentences are not the author's unconditional claim.
+    active = []
+    for m in c:
+        left, _ = _sentence_bounds(text, m.start())
+        sent = text[left:_sentence_bounds(text, m.start())[1]]
+        rel = m.start() - left
+        if (_conditional_or_hedged(sent, rel) or _negated(sent, rel)
+                or sentence_voice(sent, pol) != "author_claim"):
+            continue
+        active.append((m, sent))
+    if not active:
+        return [result("L05", "causal_from_observational", "note",
+                       observed={"causal_hits": len(c), "active_causal_hits": 0},
+                       recomputed={"design": "observational" if o else "unclassified"},
+                       limit_key="causal_from_observational_flag", limit=limit, locator=locator,
+                       context=_ctx(text, c[0].start(), c[0].end()),
+                       note="因果动词仅出现在条件/反事实、否定或转述语境；不判作者因果越界，L05 弃权。")]
+    am, _ = active[0]
     if not o:
         if r:
             return [result("L05", "causal_from_observational", "consistent",
-                           observed={"causal_hits": len(c), "randomization_hits": len(r)},
+                           observed={"causal_hits": len(active), "randomization_hits": len(r)},
                            recomputed={"design": "randomized"},
                            limit_key="causal_from_observational_flag", limit=limit,
                            locator=locator)]
         return [result("L05", "causal_from_observational", "note",
-                       observed={"causal_hits": len(c)}, recomputed={"design": "unclassified"},
+                       observed={"causal_hits": len(active)}, recomputed={"design": "unclassified"},
                        limit_key="causal_from_observational_flag", limit=limit, locator=locator,
-                       context=_ctx(text, c[0].start(), c[0].end()),
+                       context=_ctx(text, am.start(), am.end()),
                        note="因果动词存在但未识别到观察性设计线索；L05 弃权。")]
-    if r and len(c) <= len(o):
-        return [result("L05", "causal_from_observational", "consistent",
-                       observed={"causal_hits": len(c), "design_hits": len(o),
-                                 "randomization_hits": len(r)}, recomputed={"design": "randomized"},
-                       limit_key="causal_from_observational_flag", limit=limit, locator=locator)]
+    if r:
+        return [result("L05", "causal_from_observational", "note",
+                       observed={"causal_hits": len(active), "design_hits": len(o),
+                                 "randomization_hits": len(r)},
+                       recomputed={"design": "mixed", "randomization_present": True},
+                       limit_key="causal_from_observational_flag", limit=limit, locator=locator,
+                       context=_ctx(text, am.start(), am.end()),
+                       note="同时存在随机化与观察性设计线索；按现有设计线索无法判定因果越界，"
+                            "交人工确认设计层级（L05 弃权，不判 error）。")]
     # observational cues present and no randomization -> causal verbs are over-reach
     return [result("L05", "causal_from_observational", "conflict",
-                   observed={"causal_verb": c[0].group(0),
+                   observed={"causal_verb": am.group(0),
                              "design_cue": o[0].group(0),
                              "randomization_cues": len(r)},
                    recomputed={"design": "observational", "randomization_absent": len(r) == 0},
                    limit_key="causal_from_observational_flag", limit=limit, locator=locator,
-                   context=_ctx(text, c[0].start(), c[0].end()),
-                   note=("因果动词出现在观察性设计语境且无随机化线索；按 F05 判相关当因果。"
-                         if not r else "同时存在随机化与观察性线索；按 note 交人工确认设计层级。"))]
+                   context=_ctx(text, am.start(), am.end()),
+                   note="因果动词出现在观察性设计语境且无随机化线索；按 F05 判相关当因果。")]
 
 
 # ------------------------------------------------------- L06 citation resolve

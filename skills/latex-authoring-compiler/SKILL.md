@@ -28,6 +28,10 @@ Three capabilities beyond plain checking:
   sum against the text-width guard, `\resizebox` scaling flag, numbered-equation
   labels (`C04`/`C11`).
 
+## Multi-file replay
+
+Resolve included files relative to their containing file and the manuscript root, not the caller's working directory. Keep full relative paths in the audit, including the `@input/` prefix for secondary inputs. If the same basename occurs under multiple directories, inspect the reported origin before accepting its equation, label or table. An unresolved, circular or out-of-root dependency must be reviewed; a static scan alone is not compilation.
+
 ## 0. Quick start (3 commands)
 
 ```bash

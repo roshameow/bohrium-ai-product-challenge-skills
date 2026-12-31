@@ -113,11 +113,23 @@ def _resolve_candidates(base_dirs, target, extra_exts):
     return None
 
 
-def _expand_includes(main_rel, tex_map, input_root, max_depth=20):
-    """Return expanded lines [{file,line,text}] and include records."""
+def _expand_includes(main_rel, tex_map, input_root, max_depth=20, root=None):
+    """Return expanded lines [{file,line,text}] and include records.
+
+    ``root`` is the manuscript directory that ``main_rel`` and the tex_map
+    keys are relative to; it must be used for filesystem resolution so the
+    analyzer is independent of the process working directory.
+    """
     lines = []
     includes = []
     resolved = {}
+    base_root = pathlib.Path(root) if root is not None else pathlib.Path(".")
+
+    roots = [base_root.resolve()]
+    if input_root is not None:
+        roots.append(pathlib.Path(input_root).resolve())
+    origin = {k: (base_root / k).resolve() for k in tex_map}
+    by_path = {p:k for k,p in origin.items()}
 
     def walk(rel, stack):
         if rel not in tex_map:
@@ -136,7 +148,7 @@ def _expand_includes(main_rel, tex_map, input_root, max_depth=20):
                     inc["missing"] = True
                     includes.append(inc)
                     continue
-                bases = [pathlib.Path(rel).parent, pathlib.Path(".")]
+                bases = [origin[rel].parent, base_root]
                 if input_root is not None:
                     bases.append(pathlib.Path(input_root))
                 cand = _resolve_candidates(bases, target, [".tex"])
@@ -144,26 +156,26 @@ def _expand_includes(main_rel, tex_map, input_root, max_depth=20):
                     inc["missing"] = True
                     includes.append(inc)
                     continue
-                try:
-                    cand_rel = cand.resolve().relative_to(pathlib.Path(rel).resolve().parent).as_posix()
-                except Exception:  # noqa: BLE001
-                    cand_rel = cand.name
-                inc["resolved"] = cand_rel
-                includes.append(inc)
-                # Map resolved absolute path back to a tex_map key when possible
-                key = None
-                for k, v in tex_map.items():
-                    try:
-                        if pathlib.Path(k).resolve() == cand.resolve():
-                            key = k
-                            break
-                    except OSError:
-                        continue
+                path = cand.resolve()
+                root_id = next((i for i,r in enumerate(roots) if path == r or r in path.parents), None)
+                if root_id is None:
+                    inc['missing'] = True
+                    inc['outside_source_roots'] = True
+                    includes.append(inc)
+                    continue
+                key = by_path.get(path)
                 if key is None:
-                    t = C.read_text(cand)
-                    if t is not None:
-                        key = cand_rel
-                        tex_map[key] = t
+                    key = ('' if root_id==0 else '@input/') + path.relative_to(roots[root_id]).as_posix()
+                    text = C.read_text(path)
+                    if text is None or key in tex_map:
+                        inc['missing'] = True
+                        includes.append(inc)
+                        continue
+                    tex_map[key] = text
+                    origin[key] = path
+                    by_path[path] = key
+                inc['resolved'] = key
+                includes.append(inc)
                 if key in stack:
                     inc["cycle"] = True
                     includes[-1]["cycle"] = True
@@ -883,7 +895,8 @@ def analyze(manuscript_root, input_root, policy, hints=None, tex_override=None):
     main_text = tex_map.get(main_file, "")
     main_masked = _masked(main_text)
 
-    expanded_lines, includes = _expand_includes(main_file, dict(tex_map), input_root)
+    expanded_lines, includes = _expand_includes(main_file, dict(tex_map), input_root,
+                                                root=manuscript_root)
     expanded_text, offsets = _line_lookup(expanded_lines)
 
     # --- preamble / front matter -------------------------------------------------
