@@ -25,10 +25,6 @@ description: >-
 uncertainties`），每条主要结论都附 `paragraph_id` + 原文短引文 `quote` + 条件 `condition`，
 未报告/未提供/读不出的内容写进 `uncertainties` 与 `gaps`，**绝不编造**。
 
-## Check what a bar reading means
-
-Compare `baseline_px` (supplied) with `bar_base_px` (after skipping up to eight nearly full-ROI axis rows). Inspect the original image if bars cover ≥95% of the ROI, the axis is broken, the background is not dominant or a frame is thicker. Use the supplied tick coordinates for calibration, not the thickness of the axis. For log axes report `half_pixel_interval` rather than assuming symmetric data errors. This interval covers pixel quantisation only, not tick choice, compression, occlusion or calibration uncertainty.
-
 ## 用途与适用条件
 
 **适用**：任务给出固定科研材料（图片：照片/示意图/显微图/坐标图；`material.json` 内的字面
