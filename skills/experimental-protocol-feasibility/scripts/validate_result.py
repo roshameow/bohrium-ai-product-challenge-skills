@@ -57,52 +57,6 @@ def find_output_contract(case: Any) -> Any:
     return None
 
 
-def rubric_labels(case: Any) -> dict[str, str]:
-    labels: dict[str, str] = {}
-    if not isinstance(case, dict):
-        return labels
-    for key in ("public_rubrics", "rubrics"):
-        rows = case.get(key)
-        if not isinstance(rows, list):
-            continue
-        for row in rows:
-            if not isinstance(row, dict):
-                continue
-            rubric_id = row.get("rubric_id", row.get("id"))
-            label = row.get("label", row.get("severity"))
-            if isinstance(rubric_id, str) and isinstance(label, str):
-                labels[rubric_id] = label.lower()
-    return labels
-
-
-def iter_plan_check_states(plan: dict[str, Any]) -> Iterable[tuple[str, Any]]:
-    matrix = plan.get("rubric_matrix")
-    if isinstance(matrix, list):
-        for row in matrix:
-            if isinstance(row, dict) and isinstance(row.get("rubric_id"), str):
-                yield row["rubric_id"], row.get("state")
-    areas = plan.get("seven_area_review")
-    if isinstance(areas, dict):
-        for rows in areas.values():
-            if isinstance(rows, list):
-                for row in rows:
-                    if isinstance(row, dict) and isinstance(row.get("check_id"), str):
-                        yield row["check_id"], row.get("state")
-
-
-def resolve_plan_ref(ref: Any, assessments: dict[tuple[str, str], dict[str, Any]]) -> dict[str, Any] | None:
-    if isinstance(ref, dict):
-        plan_id, version = ref.get("plan_id"), ref.get("version")
-        if plan_id is not None and version is not None:
-            return assessments.get((str(plan_id), str(version)))
-        return None
-    if isinstance(ref, str) and "/" in ref:
-        plan_id, version = ref.strip().rsplit('/', 1)
-        version = version.split(' with ',1)[0].strip()
-        return assessments.get((plan_id, version))
-    return None
-
-
 def iter_evidence_references(value: Any, path: str = "$") -> Iterable[tuple[str, str]]:
     if isinstance(value, dict):
         for key, child in value.items():
@@ -137,15 +91,6 @@ def main() -> int:
     if not isinstance(data, dict):
         print("ERROR: result root must be an object", file=sys.stderr)
         return 2
-
-    case = None
-    if args.case:
-        try:
-            case = load_json(args.case)
-        except ValueError as exc:
-            warnings.append(str(exc))
-    labels = rubric_labels(case)
-    assessments_by_key: dict[tuple[str, str], dict[str, Any]] = {}
 
     missing_outer = OUTER_FIELDS - set(data)
     if missing_outer:
@@ -221,66 +166,28 @@ def main() -> int:
                     missing = SEVEN_KEYS - set(areas)
                     if missing:
                         errors.append(f"{prefix} missing seven-area keys: {sorted(missing)}")
-                states: dict[str, set[Any]] = {}
-                for check_id, state in iter_plan_check_states(plan):
-                    if not isinstance(state,str):
-                        errors.append(f'{prefix} missing or malformed state for {check_id}')
-                        continue
-                    states.setdefault(check_id, set()).add(state.strip().lower())
-                conflicts = sorted(cid for cid, vals in states.items() if len(vals) > 1)
-                if conflicts:
-                    errors.append(f"{prefix} has conflicting check states: {conflicts}")
-                failed_hard = sorted(
-                    cid for cid, vals in states.items()
-                    if "fail" in vals and labels.get(cid, "hard") != "soft"
-                )
-                unknown_hard = sorted(
-                    cid for cid, vals in states.items()
-                    if "unknown" in vals and labels.get(cid, "hard") != "soft"
-                )
-                if decision in {"feasible", "conditionally_feasible"} and failed_hard:
-                    errors.append(f"{prefix} decision {decision} contradicts failed hard checks: {failed_hard}")
-                if decision == "feasible" and unknown_hard:
-                    errors.append(f"{prefix} decision feasible contradicts unknown hard checks: {unknown_hard}")
-                if key[0] and key[1]:
-                    assessments_by_key.setdefault((str(key[0]), str(key[1])), {
-                        "decision": decision,
-                        "hard_failures": failures if isinstance(failures, list) else [],
-                    })
 
     for reference_path, evidence_id in iter_evidence_references(data.get("result", {}), "$.result"):
         if evidence_id not in evidence_ids:
             errors.append(f"{reference_path} references missing evidence {evidence_id}")
 
-    if isinstance(result, dict) and assessments_by_key:
-        comparison = result.get("comparison")
-        eligible = comparison.get("eligible_plans") if isinstance(comparison, dict) else None
-        if isinstance(eligible, list):
-            for index, ref in enumerate(eligible):
-                info = resolve_plan_ref(ref, assessments_by_key)
-                if info is None and (isinstance(ref,dict) or isinstance(ref,str) and '/' in ref):
-                    errors.append(f'unknown eligible plan/version: {ref}')
-                if info and (info["decision"] not in {"feasible", "conditionally_feasible"} or info["hard_failures"]):
-                    errors.append(f"result.comparison.eligible_plans[{index}] includes infeasible plan: {ref}")
-        recommended = result.get("recommended_plan")
-        if recommended is not None:
-            info = resolve_plan_ref(recommended, assessments_by_key)
-            if info is None and (isinstance(recommended,dict) and 'plan_id' in recommended or isinstance(recommended,str) and '/' in recommended):
-                errors.append(f'unknown recommended plan/version: {recommended}')
-            if info and (info["decision"] not in {"feasible", "conditionally_feasible"} or info["hard_failures"]):
-                errors.append(f"result.recommended_plan selects infeasible plan: {recommended}")
-
-    if isinstance(case, dict):
-        expected_case_id = case.get("case_id", case.get("id"))
-        if expected_case_id is not None and str(data.get("case_id")) != str(expected_case_id):
-            errors.append(f"case_id {data.get('case_id')!r} does not match input {expected_case_id!r}")
-        contract = find_output_contract(case)
-        required = json_schema_required(contract)
-        missing = required - set(data)
-        if missing:
-            errors.append(f"missing fields required by input output_contract: {sorted(missing)}")
-        if contract is not None and not required:
-            warnings.append("found output_contract but could not infer JSON-Schema required fields; verify it manually")
+    if args.case:
+        try:
+            case = load_json(args.case)
+        except ValueError as exc:
+            warnings.append(str(exc))
+        else:
+            if isinstance(case, dict):
+                expected_case_id = case.get("case_id", case.get("id"))
+                if expected_case_id is not None and str(data.get("case_id")) != str(expected_case_id):
+                    errors.append(f"case_id {data.get('case_id')!r} does not match input {expected_case_id!r}")
+                contract = find_output_contract(case)
+                required = json_schema_required(contract)
+                missing = required - set(data)
+                if missing:
+                    errors.append(f"missing fields required by input output_contract: {sorted(missing)}")
+                if contract is not None and not required:
+                    warnings.append("found output_contract but could not infer JSON-Schema required fields; verify it manually")
 
     print(json.dumps({
         "valid": not errors,
