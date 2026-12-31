@@ -33,6 +33,10 @@ task statement asks are answered structurally, not by prose:
 Anything the tool cannot confirm is an **output** (`unclear` / `not_reported` /
 `manual_review`), never a refusal and never a guess.
 
+## Conditions versus observations
+
+A temperature can be a controlled setpoint or a measured outcome. Honor explicit context fields, including a unique unit-qualified header, before constructing duplicate keys. Never collapse two unit variants when the declaration is ambiguous. Keep incompatible measured values under identical conditions for human review instead of silently adding the measured value itself to the key.
+
 ## 交表前先核对三个容易悄悄改掉结论的地方
 
 1. **保留实验身份。** 表头可以匹配别名，条件值不能按表头规则去标点：`-5C` 和 `5C`、`Site-03` 和 `Site 03` 都不是同一个键。先对照原文补齐来源、样品、时间、温度、压力等真正的条件列。缺条件时单列待核，不把多个空值当同一个实验。切勿把重复测量当作重复抽取直接删掉。

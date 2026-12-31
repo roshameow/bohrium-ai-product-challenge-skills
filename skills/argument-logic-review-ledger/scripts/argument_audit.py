@@ -728,11 +728,13 @@ def check_percent_sum(text: str, locator: str = "", pol: dict | None = None) -> 
             continue
         if re.search(r"[Pp]\s*[<≤=]|95\s*%\s*(CI|置信区间)", para):
             continue
-        vals = [float(x) for x in re.findall(r"(\d{1,3}(?:\.\d+)?)\s*%", para)]
-        if len(vals) < 3 or any(v > 100 for v in vals):
-            continue
+        totals = list(re.finditer(r'(?i)(?:合计|总计|共占|共|total(?:ling|ing)?|in all)\s*(?:为|是|[:：=]|of|is)?\s*(\d{1,3}(?:\.\d+)?)\s*[%％]',para))
+        if len(totals)>1:continue
+        m_explicit=totals[0] if totals else None
+        vals=[float(m[1]) for m in re.finditer(r'(?<![\d.])(\d{1,3}(?:\.\d+)?)\s*[%％]',para)
+              if not (m_explicit and m_explicit.start()<=m.start()<m_explicit.end())]
+        if len(vals)<(2 if m_explicit else 3) or any(v>100 for v in vals):continue
         total = round(sum(vals), 4)
-        m_explicit = re.search(r"(?:合计|总计|共)\s*(\d{1,3}(?:\.\d+)?)\s*%", para)
         expected = float(m_explicit.group(1)) if m_explicit else 100.0
         ok = abs(total - expected) <= limit
         out.append(result("L11", "percent_sum", "consistent" if ok else "conflict",

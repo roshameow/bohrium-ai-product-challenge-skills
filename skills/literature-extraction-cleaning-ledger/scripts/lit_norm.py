@@ -254,23 +254,61 @@ def canonical_substance(raw, policy):
 # context / identity roles
 # ---------------------------------------------------------------------------
 
+_NUMERIC_TYPES = ("number", "integer", "int", "float", "numeric")
+_METRIC_ROLES = ("value", "metric", "measure", "measurement", "result",
+                 "reading", "value_raw")
+
+
+def _is_numeric_measurement(raw_name, policy, entry):
+    """True when the column is a declared/published numeric measurement."""
+    if isinstance(entry, dict):
+        role = str(entry.get("role", "")).strip().lower()
+        if role in ("context", "condition", "group"):
+            return False
+        if role in _METRIC_ROLES:
+            return True
+        if str(entry.get("type", "")).lower() in _NUMERIC_TYPES:
+            return True
+        if entry.get("unit") or entry.get("canonical_unit"):
+            return True
+    base = split_field_unit(raw_name, policy)[0]
+    mk = match_key(base)
+    if not mk:
+        return False
+    for sy in policy.get("field_synonyms", []):
+        if str(sy.get("type", "")).lower() not in _NUMERIC_TYPES:
+            continue
+        keys = {match_key(sy.get("canonical"))}
+        keys.update(match_key(a) for a in sy.get("synonyms", []))
+        if mk in keys:
+            return True
+    return False
+
+
 def role_of(raw_name, policy, case_dict=None):
     """Classify a raw column as ``row_identity``, ``context``, ``substance`` or None."""
     entry = _case_dict_entry(case_dict, raw_name)
     if isinstance(entry, dict):
-        r = str(entry.get("role", "")).lower()
+        r = str(entry.get("role", "")).strip().lower()
         if r in ("primary_key", "key", "row_identity", "id"):
             return "row_identity"
-        if r in ("context", "condition", "group"):
+        if r in ("context", "condition", "group", "covariate", "setpoint", "controlled_variable"):
             return "context"
         if r in ("substance", "analyte"):
             return "substance"
+        if r:
+            return None
     mk = match_key(split_field_unit(raw_name, policy)[0])
     for n in policy.get("row_identity_names", []):
         if match_key(n) == mk:
             return "row_identity"
     for n in policy.get("context_field_names", []):
         if match_key(n) == mk:
+            # A numeric measurement (temperature/pressure/pH/...) whose name
+            # also appears in the context-name list is a metric, not an
+            # implicit context; explicit context_fields/role=context still win.
+            if _is_numeric_measurement(raw_name, policy, entry):
+                return None
             return "context"
     for n in policy.get("substance_field_names", []):
         if match_key(n) == mk:
@@ -305,10 +343,15 @@ def context_columns(columns, policy, case_dict=None):
     """Columns that form the condition/source context key (R17)."""
     out = []
     declared = policy.get("_declared_context_fields") or []
+    if isinstance(declared,str):declared=[declared]
     for name in declared:
-        for col in columns:
-            if col == name and col not in out:
-                out.append(col)
+        if name in columns:
+            matches=[name]
+        else:
+            matches=[col for col in columns if match_key(col)==match_key(name)]
+            if not matches:
+                matches=[col for col in columns if match_key(split_field_unit(col,policy)[0])==match_key(name)]
+        if len(matches)==1 and matches[0] not in out:out.append(matches[0])
     for col in columns:
         if role_of(col, policy, case_dict) == "context" and col not in out:
             out.append(col)

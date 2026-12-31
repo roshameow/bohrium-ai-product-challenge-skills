@@ -38,6 +38,10 @@ answers exactly those three:
 3. 修改建议是否可执行 → 每条非通过行的 `revision_suggestion` 都落到“补什么证据 / 改哪一句 /
    把哪个结论的强度降到什么措辞”。
 
+## Percentage denominators
+
+Separate a printed subtotal from its components. Compare disjoint categories to that subtotal, not automatically to 100%. If several distributions share a paragraph or the denominators differ, separate the scopes first. Missing context is a review request, not an arithmetic contradiction.
+
 ## Separate study design from causal assertions
 
 Identify whether the author is asserting an effect, quoting a hypothesis, or reporting another study. A proposal to randomize is not randomization, and a negative result is not proof of the opposite direction. Separate site counts from observation counts and initial totals from retained measurements. When design cues overlap, inspect the source before assigning severity.
