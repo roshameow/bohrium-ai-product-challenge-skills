@@ -32,10 +32,6 @@ Turn a supplied research question into **one auditable coverage record**: 冻结
 2. **每一条漏检能否指认**是哪一次查询、哪一个字段、哪一个来源、哪一个时间窗造成的；
 3. **补检之后遗漏是否真的下降**，残余遗漏是否有解释。
 
-## Time coverage
-
-Count each year at most once. For the initial round, intersect the union of executed windows with the declared scope; list internal gaps as well as missing boundary years. Supplementary searches are not retroactive evidence. Reject inverted windows for coverage purposes, inspect raw dates, and do not report a numerical ratio for a reversed scope.
-
 ## Source-local hit identifiers
 
 Preserve the original export. When a source reuses a hit ID, inspect the query-qualified collision keys before counting additional hits. Distinct strong IDs cannot be joined by a title-only bridge. An ambiguous title match may remain separate and must be resolved by a reviewer. Assess the initial coverage on the original pool, and audit final recovery against the union of **executed** searches, never merely planned searches.
