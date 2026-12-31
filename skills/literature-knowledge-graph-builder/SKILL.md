@@ -11,6 +11,10 @@ supplied at `/input` into an evidence-bound knowledge graph and a complete
 every node and edge is grounded in a verbatim quote from a paragraph
 that was read from disk.
 
+## Evidence scope before graph consolidation
+
+A shared label is not a join key. Recheck the node conditions on both sides even when an alignment suggests a merge. Missing conditions cannot be borrowed from another paper. Compare opposing statements by actual endpoints and the same set of constraints, not by label alone or by the order of condition tags. Check ambiguous attribution against the original paragraph before promoting a relationship.
+
 ## 0. Quick start (3 commands)
 
 ```bash

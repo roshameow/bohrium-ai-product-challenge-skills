@@ -224,13 +224,25 @@ def find_condition_strings(sentence, policy):
     return out[: int(policy.get("limits", {}).get("max_values_per_condition", 6))]
 
 
+def _cue_in_text(cue, low):
+    c = normalize_ws(cue).casefold().strip()
+    if not c:
+        return False
+    pat = re.escape(c)
+    if c[0].isascii() and c[0].isalnum():
+        pat = r"(?<![a-z0-9_])" + pat
+    if c[-1].isascii() and c[-1].isalnum():
+        pat = pat + r"(?![a-z0-9_])"
+    return re.search(pat, low) is not None
+
+
 def infer_attribution(sentence, policy):
     low = " " + normalize_ws(sentence).casefold() + " "
     for cue in policy.get("cited_other_cues", []):
-        if cue.casefold() in low:
+        if _cue_in_text(cue, low):
             return "cited_other", "cited_other_cue:" + cue
     for cue in policy.get("author_claim_cues", []):
-        if cue.casefold() in low:
+        if _cue_in_text(cue, low):
             return "author_claim", "author_claim_cue:" + cue.strip()
     return "unknown", "no_attribution_cue"
 

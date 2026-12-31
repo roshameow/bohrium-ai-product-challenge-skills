@@ -516,13 +516,14 @@ def _parse_alignment(raw, idx, paragraphs, policy, decisions, abstentions):
                     "MERGE_BASIS_INSUFFICIENT", "evidence_a/evidence_b",
                     {"a_ok": bool(ev_a and ev_a.get("ok")), "b_ok": bool(ev_b and ev_b.get("ok"))},
                     "two_sided_verified_quote", "alignment downgraded to candidate_same_concept; no cross-paper merge"))
-        if mp.get("never_merge_on_condition_diff") and cond_a and cond_b and set(cond_a) != set(cond_b):
+        if mp.get("never_merge_on_condition_diff") and (cond_a or cond_b) and set(cond_a) != set(cond_b):
             dec = "not_merged"
-            reasons.append("different_conditions_or_samples")
+            reasons.append("different_conditions_or_samples" if (cond_a and cond_b)
+                           else "conditions_reported_in_only_one_paper_not_transferable")
             decisions.append(C.decision(
                 "MERGE_BLOCKED_CONDITION_DIFF", "conditions", {"a": cond_a, "b": cond_b},
                 "identical conditions for a cross-paper merge",
-                "conditions differ; nodes stay separate and are recorded as a non-merge conflict"))
+                "conditions differ or are reported only in one paper; nodes stay separate"))
         if mp.get("never_merge_on_type_mismatch") and type_a and type_b and type_a.casefold() != type_b.casefold():
             dec = "not_merged"
             reasons.append("type_mismatch")

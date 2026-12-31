@@ -249,9 +249,26 @@ def build_graph(case_id, sources, paragraphs, validated, auto_result, policy, de
             hb = _groups_for(sb, al.get("term_b"))
             ta = {cands[groups[group_keys[x]][0]]["type"] for x in ha}
             tb = {cands[groups[group_keys[x]][0]]["type"] for x in hb}
-            if len(ha) == 1 and len(hb) == 1 and ha[0] != hb[0] and ta == tb:
+            def _group_conditions(hits):
+                return sorted({c for x in hits for ci in groups[group_keys[x]]
+                               for c in (cands[ci].get("conditions") or [])})
+            ca = _group_conditions(ha) if len(ha) == 1 else []
+            cb = _group_conditions(hb) if len(hb) == 1 else []
+            cond_diff = len(ha) == 1 and len(hb) == 1 and (ca or cb) and set(ca) != set(cb)
+            if len(ha) == 1 and len(hb) == 1 and ha[0] != hb[0] and ta == tb and not cond_diff:
                 g_uf.union(g_index[group_keys[ha[0]]], g_index[group_keys[hb[0]]])
                 accepted_cross_merges.append(al)
+            elif cond_diff and ha[0] != hb[0] and ta == tb:
+                al["decision"] = "not_merged"
+                prev = [r for r in (al.get("reasons") or []) if r != "two_sided_verified_basis"]
+                al["reasons"] = prev + [
+                    "different_conditions_or_samples" if (ca and cb)
+                    else "conditions_reported_in_only_one_paper_not_transferable",
+                    "blocked_by_node_conditions"]
+                graph_decisions.append(C.decision(
+                    "MERGE_BLOCKED_NODE_CONDITION_DIFF", "conditions", {"a": ca, "b": cb},
+                    "identical node conditions for a cross-paper merge",
+                    "candidate node conditions differ; cross-paper merge downgraded to not_merged"))
             else:
                 al["decision"] = "candidate_same_concept"
                 al["reasons"] = list(al.get("reasons") or []) + ["cross_merge_target_not_uniquely_grounded"]
@@ -868,18 +885,19 @@ def build_graph(case_id, sources, paragraphs, validated, auto_result, policy, de
     polarity = {}
     for e in edges:
         if e.get("type") in ("supports", "contradicts"):
-            polarity.setdefault((C.label_key(e["subject_label"]), C.label_key(e["object_label"])), []).append(e)
-    for pair, elist in sorted(polarity.items()):
+            pkey = (e.get("subject"), e.get("object"), tuple(sorted(set(e.get("conditions") or []))))
+            polarity.setdefault(pkey, []).append(e)
+    for pkey, elist in sorted(polarity.items()):
         types = {e["type"] for e in elist}
-        src_set = {e["source_id"] for e in elist}
         if "supports" in types and "contradicts" in types:
             a = next(e for e in elist if e["type"] == "supports")
             b = next(e for e in elist if e["type"] == "contradicts")
-            _new_conflict(conflict_records, "supports_vs_contradicts", "%s / %s" % pair,
+            _new_conflict(conflict_records, "supports_vs_contradicts",
+                          "%s / %s" % (a["subject_label"], a["object_label"]),
                           a["source_id"], b["source_id"], "recorded_not_resolved",
                           ["conflicting_evidence_across_edges"],
                           evidence_a=a["evidence"][0], evidence_b=b["evidence"][0],
-                          basis="opposite polarity assertions were both preserved and not collapsed into one conclusion")
+                          basis="opposite polarity assertions on the same nodes/conditions were both preserved and not collapsed into one conclusion")
 
     # ------------------------------------------------------------------ #
     # 5. uncertainty + summary + decisions finalisation
