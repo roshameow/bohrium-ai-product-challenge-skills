@@ -26,6 +26,10 @@ cannot answer instead of filling the gap. Every number carries the interval it
 came from, the unit, the effective digits, and a pointer (file, sheet, 1-based
 rows, column) that a reviewer can open.
 
+## Physical declarations
+
+Match bounds to the named response channel and unit, not the entire table. Check input declarations as well as the analysis specification. Bounds can be pairs or min/max objects. Treat reversed, malformed or missing declarations as unresolved, not evidence that values are safe. Verify the triggering cells before attributing the cause of a violation.
+
 ## Before attributing a signal to a batch or setting
 
 Inspect actual nonmissing values. Column names are not measurements. A batch header without labels does not support a batch explanation; specimen identity alone does not establish a designed condition contrast. A second populated channel is a lead to check, not proof of its independence. Verify overlap, calibration and censored values before attributing an anomaly; request missing logs rather than inventing them.

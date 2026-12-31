@@ -19,6 +19,10 @@ or target explicitly. Never train on an outcome copied into the features.
 Read the actual dictionary and compare row counts and units with the source;
 do not treat a successful rerun as proof of a correct study design.
 
+## Mode imputation
+
+For numerical columns, count equivalent numerical representations together and insert a number, not a string. For ties use the first observed tied value and report the imputed cell count. Keep categorical labels distinct. Compare the effective sample size with and without imputation; repeated imputed values are not new independent measurements.
+
 ## Before reporting a calibration model
 
 Inspect `dropped_constant_predictors`, the retained columns and residual degrees of freedom. A fixed setting has no identifiable slope; report it as fixed, not as evidence of no effect. Keep it in the cleaned data. For rank correlations preserve the recorded precision until after ranking; a change of measurement units must not turn ordered readings into a constant. A missing holdout score is not a zero error. Run `python3 selftest.py` for fixed controls in multiple column orders and precision checks.

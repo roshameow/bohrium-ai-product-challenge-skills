@@ -335,6 +335,17 @@ def profile_dataset(ds, dictionary_meta, config):
     return schema, numeric_values, category_values
 
 
+def numeric_mode(values):
+    """Count numeric equivalents together. Resolve a tie by source order."""
+    import math
+    counts = Counter()
+    for value in values:
+        val = to_float(value)
+        if val is not None and math.isfinite(val):
+            counts[val] += 1
+    return counts.most_common(1)[0][0] if counts else None
+
+
 def clean_dataset(ds, schema, config, anomalies):
     """Apply documented cleaning rules and return cleaned rows plus audit trail."""
     rules = []
@@ -508,7 +519,11 @@ def clean_dataset(ds, schema, config, anomalies):
                     continue
                 fill = st.median(nums) if method == "median" else st.mean(nums)
             else:
-                fill = Counter([str(v) for v in vals]).most_common(1)[0][0]
+                if col in numeric_cols:
+                    fill = numeric_mode(vals)
+                    if fill is None:continue
+                else:
+                    fill = Counter(str(v) for v in vals).most_common(1)[0][0]
             cnt = 0
             for r in rows:
                 if r.get(col) is None:

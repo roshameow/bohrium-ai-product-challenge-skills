@@ -195,7 +195,7 @@ def _peer_contradictions(anomaly_list, curve_pool):
     return {k: v for k, v in out.items() if v}
 
 
-def _deep_get(case, keys, max_depth=4):
+def _deep_get(case, keys, max_depth=4, allow_mapping=False):
     """Depth-first search for the first of `keys` (case-insensitive)."""
     lowered = [k.lower() for k in keys]
 
@@ -204,7 +204,8 @@ def _deep_get(case, keys, max_depth=4):
             return None
         if isinstance(node, dict):
             for k, v in node.items():
-                if str(k).lower() in lowered and isinstance(v, (str, int, float, list, tuple)):
+                if str(k).lower() in lowered and (isinstance(v, (str, int, float, list, tuple))
+                                                 or (allow_mapping and isinstance(v, dict))):
                     if isinstance(v, str) and len(v) > 4000:
                         continue
                     return v
@@ -381,7 +382,8 @@ def evidence_inventory(tables, roles_by_name, case, spec, kinds):
                                           "range_full_scale", "load_cell_rating", "量程", "满量程"]))
     declared_bounds = spec.get("bounds") or _deep_get(case, ["bounds", "physical_bounds",
                                                             "physical_limits", "limits",
-                                                            "有效范围", "物理边界"])
+                                                            "有效范围", "物理边界"],
+                                                     allow_mapping=True)
     evidence["declared_range"] = bool(declared_range)
     evidence["declared_bounds"] = bool(declared_bounds)
     if declared_range:
@@ -483,6 +485,21 @@ def analyze(input_dir, work_dir, output_dir, spec=None, cfg=None, write=True):
 
     curve_tables = [t for t in tables if kinds[t.name] == "curve"]
     inventory = evidence_inventory(tables, roles_by_name, case, spec, kinds)
+    # case-level physical declarations are input metadata, not only spec overrides
+    effective_bounds = {}
+    for mapping in (inventory.get('declared_bounds'), spec.get('bounds')):
+        if not isinstance(mapping,dict):continue
+        for channel, pair in mapping.items():
+            if isinstance(pair,dict):pair=[pair.get('min'),pair.get('max')]
+            if not isinstance(pair,(list,tuple)) or len(pair)!=2:continue
+            if any(v is not None and (type(v) not in (int,float) or not __import__('math').isfinite(v)) for v in pair):continue
+            if pair==[None,None] or (None not in pair and pair[0]>pair[1]):continue
+            effective_bounds[channel]=pair
+    effective_non_negative=set()
+    for declared in (_deep_get(case, ['non_negative','nonnegative','non_negative_columns','must_be_non_negative']),spec.get('non_negative')):
+        if isinstance(declared,str):declared=[declared]
+        if isinstance(declared,(list,tuple)):
+            effective_non_negative.update(k for k in declared if isinstance(k,str))
 
     det = A.attach_cell_rule(A.Detector(cfg, digits))
     table_records, trend_records, quant_items = [], [], []
@@ -527,8 +544,8 @@ def analyze(input_dir, work_dir, output_dir, spec=None, cfg=None, write=True):
         det.r03_zero_variance(t, roles)
         det.r04_scale_jump(t, roles)
         det.r15_order(t, roles)
-        det.r07_bounds(t, roles, spec.get("bounds") or {})
-        det.r08_negative(t, roles, set(spec.get("non_negative") or []))
+        det.r07_bounds(t, roles, effective_bounds)
+        det.r08_negative(t, roles, effective_non_negative)
 
         if kind in ("curve", "matrix") and roles["responses"] and roles["x"] is not None:
             series = S.build_series(t, roles)
