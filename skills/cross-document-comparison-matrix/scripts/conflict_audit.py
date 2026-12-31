@@ -170,6 +170,10 @@ def question_rows(policy: dict, workorder: dict, cells: list[dict],
             comparable = list(considered)
         else:
             comparable = ca.largest_comparable_subset(policy, vectors, considered)
+        canonical_unit = next(((by_key.get(f"cell:metric_value@{d}") or {}).get("unit", "")
+                               for d in comparable
+                               if (by_key.get(f"cell:metric_value@{d}") or {}).get("value") is not None
+                               and (by_key.get(f"cell:metric_value@{d}") or {}).get("unit")), "")
         members: list[dict] = []
         for document_id in comparable:
             cell = by_key.get(f"cell:metric_value@{document_id}") or {}
@@ -178,13 +182,16 @@ def question_rows(policy: dict, workorder: dict, cells: list[dict],
             direction = direction_cell.get("value") or ""
             sign = normalized_direction(policy, direction)
             value = cell.get("value")
+            converted = nc.metric_value_in(value, cell.get("unit", ""), canonical_unit, policy)
             members.append({
                 "source_document_id": document_id,
                 "value": value,
                 "unit": cell.get("unit", ""),
+                "canonical_value": converted,
+                "canonical_unit": canonical_unit,
                 "metric_identity": cell.get("metric_identity", ""),
                 "metric_direction": direction,
-                "normalized": (float(value) * sign) if (value is not None and sign) else None,
+                "normalized": (float(converted) * sign) if (converted is not None and sign) else None,
                 "claim_direction": claim_cell.get("value"),
                 "cell_id": cell.get("cell_id"),
                 "locator": cell.get("locator", ""),

@@ -283,17 +283,23 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
     by_key = {c.get("cell_id"): c for c in cells}
     decisions = []
     for target in targets:
-        members = list(target.get("member_document_ids", []))
+        members = list(dict.fromkeys(target.get("member_document_ids", [])))
         vectors = vectors_by_target[target["target_id"]]
         available = [d for d in members
                      if (by_key.get(f"cell:metric_value@{d}") or {}).get("value") is not None]
+        unreported = {d for d in members if d not in available}
         set_verdict = comparability_for_set(policy, vectors, members)
+        available_verdict = (comparability_for_set(policy, vectors, available)
+                             if available else None)
         if len(available) < minimum:
             decision, pooled = "not_attempted", []
             reason = f"报告的成员取值少于 {minimum} 个，没有可合并的目标。"
-        elif set_verdict["verdict"] == "comparable":
+        elif not unreported and set_verdict["verdict"] == "comparable":
             decision, pooled = "poolable", members
             reason = "全部成员在六个决定性轴上一致。"
+        elif available_verdict and available_verdict["verdict"] == "comparable":
+            decision, pooled = "subset_only", sorted(available)
+            reason = "完整成员集不可比或有成员未报告可取比较值；只在可比的已报告子集内合并。"
         else:
             subset = largest_comparable_subset(policy, vectors, available)
             if len(subset) >= minimum:
@@ -306,7 +312,19 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
         values = [(d, (by_key.get(f"cell:metric_value@{d}") or {}).get("value"),
                    (by_key.get(f"cell:metric_value@{d}") or {}).get("unit", ""))
                   for d in pooled]
-        numeric = [v for _d, v, _u in values if v is not None]
+        canonical = target.get("canonical_unit") or next(
+            (u for _d, v, u in values if v is not None and u), "")
+        numeric = []
+        for _d, value, unit in values:
+            if value is None:
+                continue
+            converted = nc.metric_value_in(value, unit, canonical, policy)
+            if converted is not None:
+                numeric.append(converted)
+        if pooled and len(numeric) != len(pooled):
+            decision, pooled, numeric, values = 'must_not_pool', [], [], []
+            excluded = list(members)
+            reason = '成员原单位缺失或无法换算为目标单位；不可将部分成员的均值冒充整组合并值。'
         decisions.append({
             "target_id": target["target_id"],
             "question": target.get("question", ""),
@@ -317,13 +335,16 @@ def pooling_decisions(policy: dict, targets: list[dict], cells: list[dict],
             "pooled_document_ids": pooled,
             "excluded_document_ids": excluded,
             "comparable_subset": sorted(pooled) if decision == "subset_only" else [],
-            "member_values": [{"source_document_id": d, "value": v, "unit": u}
+            "member_values": [{"source_document_id": d, "value": v, "unit": u,
+                               "canonical_value": nc.metric_value_in(v, u, canonical, policy),
+                               "canonical_unit": canonical}
                               for d, v, u in values],
             "pooled_value": (round(sum(numeric) / len(numeric), 6) if numeric else None),
-            "pooled_unit": values[0][2] if values else "",
+            "pooled_unit": canonical or (values[0][2] if values else ""),
             "set_verdict": set_verdict["verdict"],
             "blocking_axes": set_verdict["blocking_axes"],
-            "exclusion_reasons": _exclusion_reasons(policy, vectors, members, pooled),
+            "exclusion_reasons": _exclusion_reasons(policy, vectors, members, pooled,
+                                                    unreported),
             "basis_zh": reason,
             "value_domain_note_zh": ("合并只对同一指标、同一单位、同一条件域成立；"
                                      "成员以外的条件仍保留在矩阵中（A08）。"),
@@ -339,7 +360,7 @@ def _attribution_id(policy: dict, field_id) -> str:
 
 
 def _exclusion_reasons(policy: dict, vectors: dict, members: list[str],
-                       pooled: list[str]) -> list[dict]:
+                       pooled: list[str], unreported: set[str] | None = None) -> list[dict]:
     reasons = []
     for document_id in members:
         if document_id in pooled:
@@ -362,6 +383,12 @@ def _exclusion_reasons(policy: dict, vectors: dict, members: list[str],
                                          "against": reference,
                                          "attribution_id": _attribution_id(policy, item.get("field_id")),
                                          "note_zh": item.get("note_zh", "")})
+        if document_id in (unreported or set()):
+            blocking.append({"axis": "metric", "field_id": "metric_value",
+                             "values": {"source_document_id": document_id, "reported": False},
+                             "limit": None, "against": None,
+                             "attribution_id": _attribution_id(policy, "metric_value"),
+                             "note_zh": "该成员没有报告可比较的指标取值，不进入合并池，但仍保留在矩阵中。"})
         seen = set()
         unique = []
         for item in blocking:
