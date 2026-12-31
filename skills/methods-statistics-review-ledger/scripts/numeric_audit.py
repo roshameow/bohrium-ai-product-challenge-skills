@@ -274,6 +274,62 @@ def unit_last_decimal(value: float) -> float:
     return 0.5 * 10 ** (-min(decimals, 9)) + 1e-9
 
 
+PAIRED_RE = re.compile(r"(?i)(\bpaired\b|配对|matched[- ]pairs?|self[- ]controlled|自身对照)")
+N_PAIRS_RE = re.compile(r"(?i)(?:\b(?:n|N)\s*[=＝]\s*)?(\d{1,5})\s*(?:paired\s+|matched\s+)?(?:pairs?|对子?|对)\b")
+CI_NEG_RE = re.compile(r"(?i)(no(?:t)?\s+(?:statistically\s+)?significant|non[- ]?significant|not\s+significantly|no\s+(?:significant\s+)?(?:difference|effect|association|evidence)|did\s+not\s+differ|failed\s+to\s+reach\s+significance|无(?:统计学)?显著|不显著|未见显著|无(?:明显)?(?:差异|关联|相关|效果))")
+CI_POS_RE = re.compile(r"(?i)(statistically\s+significant|\bsignificant(?:ly)?\b|p\s*<\s*0?\.05|显著|有统计学意义)")
+
+
+def _claim_paired(claim: dict) -> bool:
+    return (claim.get("paired") is True or str(claim.get("design", "")).lower() in ("paired", "matched", "配对")
+            or bool(PAIRED_RE.search(str(claim.get("quote", "") or ""))))
+
+
+def _local_result(text, start, end):
+    # Never borrow the next sentence's verdict. Keep decimal points inside estimates.
+    left = re.split(r'[。;；!?！？]|\.(?=\s|$)', text[max(0,start-180):start])[-1]
+    right = re.split(r'[。;；!?！？]|\.(?=\s|$)', text[end:end+180])[0]
+    return left + text[start:end] + right
+
+
+def _paired_df_check(text: str, start: int, end: int, df: int) -> dict | None:
+    seg = _local_result(text, start, end) if text else ""
+    if re.search(r'(?i)independent|unpaired|not paired|未配对|非配对|missing|excluded|排除|缺失', seg):
+        return None
+    m = N_PAIRS_RE.search(seg) if PAIRED_RE.search(seg) else None
+    if not m:
+        return None
+    n, expected = int(m.group(1)), int(m.group(1)) - 1
+    return {"n_pairs": n, "expected_df": expected, "reported_df": df} if expected > 0 and df != expected else None
+
+
+def _ci_conclusion_mismatch(text: str, start: int, end: int, lo: float, hi: float, null: float) -> dict | None:
+    seg = _local_result(text, start, end)
+    if (hi <= lo or lo == null or hi == null or
+        re.search(r'(?i)adjusted p|multiplicity|one[- ]sided|bonferroni|holm|校正后|单侧|多重比较',seg)
+        or len(re.findall(r'(?i)95\s*%\s*(?:CI|置信区间)',seg)) > 1):
+        return None
+    neg, pos = CI_NEG_RE.search(seg), None
+    if not neg:
+        pos = CI_POS_RE.search(seg)
+    if not neg and not pos:
+        return None
+    excludes = lo > null or hi < null
+    if excludes and neg:
+        return {"conclusion": neg.group(0), "claims_significant": False, "ci_excludes_null": True}
+    if not excludes and pos:
+        return {"conclusion": pos.group(0), "claims_significant": True, "ci_excludes_null": False}
+    return None
+
+
+def _mark_ci_mismatch(row: dict, text: str, start: int, end: int, lo: float, hi: float, null: float) -> None:
+    mis = _ci_conclusion_mismatch(text, start, end, lo, hi, null)
+    if mis:
+        row["status"] = "conflict"
+        row["note"] = "95% CI and the stated conclusion disagree: " + json.dumps(mis, ensure_ascii=False, sort_keys=True)
+        row["recomputed"]["conclusion_mismatch"] = mis
+
+
 # ------------------------------------------------------------------ results ---
 def result(check_id, kind, status, *, observed, recomputed, limit_key, limit,
            locator="", text="", note="", extra=None):
@@ -379,7 +435,7 @@ CI_LABEL_RE = re.compile(rf"(?i)({CI_LABELS})")
 CI_GENERIC = re.compile(
     rf"(?i)({CI_LABELS})\s*(?:[=＝:]|of|是|为)?\s*({NUM})\s*[,，]?\s*"
     rf"(?:95\s*%\s*(?:CI|confidence interval|置信区间)|[（(]\s*95\s*%\s*CI)"
-    rf"[^\n\d]{{0,25}}[（(]?\s*({NUM})\s*(?:to|[-–—~]|至|到|,)\s*({NUM})\s*[)）]?"
+    rf"[^\n\d-]{{0,25}}[（(]?\s*({NUM})\s*(?:to|[-–—~]|至|到|,)\s*({NUM})\s*[)）]?"
 )
 
 
@@ -420,6 +476,7 @@ def check_ci(text: str, locator: str = "") -> list[dict]:
                         row["status"] = "conflict"
                         row["limit"] = round(t, 6)
                     row["recomputed"]["p_spread_from_rounding"] = round(spread, 6)
+                _mark_ci_mismatch(row, text, m.start(), m.end(), lo, hi, 0.0)
                 out.append(row)
     return out
 
@@ -536,12 +593,17 @@ def _stat_result(check_id, kind, stat, df, praw, text, m, locator):
     status = "unverifiable"
     if pk == "exact" and p is not None:
         status = "consistent" if abs(rec - p) <= limit else "conflict"
-    return result(check_id, kind, status,
-                  observed={"statistic": stat, "df": df, "p_reported": p, "p_kind": pk},
-                  recomputed={"p_recomputed": round(rec, 6),
-                              "statistic_rounding_tolerance": round(stat_tol, 6)},
+    note = ""
+    pdf = _paired_df_check(text, m.start(), m.end(), df) if kind == "t_df_p" else None
+    obs = {"statistic": stat, "df": df, "p_reported": p, "p_kind": pk}
+    rec_out = {"p_recomputed": round(rec, 6), "statistic_rounding_tolerance": round(stat_tol, 6)}
+    if pdf:
+        status = "conflict"
+        note = f"paired t df must be n_pairs-1={pdf['expected_df']}, reported df={df}"
+        obs["paired_n_pairs"], rec_out["expected_df"] = pdf["n_pairs"], pdf["expected_df"]
+    return result(check_id, kind, status, observed=obs, recomputed=rec_out,
                   limit_key="p_tolerance", limit=round(limit, 6) if limit else None,
-                  locator=locator, text=_ctx(text, m.start(), m.end()))
+                  locator=locator, text=_ctx(text, m.start(), m.end()), note=note)
 
 
 # --- N07 OR/RR with CI -------------------------------------------------------
@@ -567,13 +629,15 @@ def check_or_rr(text: str, locator: str = "") -> list[dict]:
         center = (math.log(lo) + math.log(hi)) / 2.0
         delta = abs(center - math.log(est))
         status = "consistent" if delta <= CI_LOG_CENTER_TOLERANCE else "conflict"
-        out.append(result("N07", "or_rr_from_2x2", status,
-                          observed={"estimate": est, "ci": [lo, hi]},
-                          recomputed={"log_center": round(center, 6),
-                                      "log_estimate": round(math.log(est), 6),
-                                      "abs_delta_log": round(delta, 6)},
-                          limit_key="ci_log_center_tolerance", limit=CI_LOG_CENTER_TOLERANCE,
-                          locator=locator, text=_ctx(text, m.start(), m.end())))
+        row = result("N07", "or_rr_from_2x2", status,
+                     observed={"estimate": est, "ci": [lo, hi]},
+                     recomputed={"log_center": round(center, 6),
+                                 "log_estimate": round(math.log(est), 6),
+                                 "abs_delta_log": round(delta, 6)},
+                     limit_key="ci_log_center_tolerance", limit=CI_LOG_CENTER_TOLERANCE,
+                     locator=locator, text=_ctx(text, m.start(), m.end()))
+        _mark_ci_mismatch(row, text, m.start(), m.end(), lo, hi, 1.0)
+        out.append(row)
     return out
 
 
@@ -600,16 +664,23 @@ def or_rr_from_2x2(a: int, b: int, c: int, d: int) -> dict:
 # --- N08 sample size ---------------------------------------------------------
 def sample_size_per_group(alpha: float, power: float, *, effect_size: float | None = None,
                           delta: float | None = None, sd: float | None = None,
-                          p1: float | None = None, p2: float | None = None) -> dict:
-    """Required n per group, rounded up. Deterministic closed forms only."""
+                          p1: float | None = None, p2: float | None = None,
+                          paired: bool = False) -> dict:
+    """Required n per group (or pairs), rounded up. Deterministic closed forms only."""
     z_a = z_quantile(1 - alpha / 2.0)
     z_b = z_quantile(power)
+    mul, tag = (1, {"paired": True}) if paired else (2, {})
     if effect_size is not None and effect_size > 0:
-        return {"formula": "2*(z_a+z_b)^2/d^2", "z_alpha": z_a, "z_beta": z_b,
-                "n_per_group": math.ceil(2 * (z_a + z_b) ** 2 / effect_size ** 2)}
+        form = "(z_a+z_b)^2/d^2" if paired else "2*(z_a+z_b)^2/d^2"
+        return {"formula": form, "z_alpha": z_a, "z_beta": z_b,
+                "n_per_group": math.ceil(mul * (z_a + z_b) ** 2 / effect_size ** 2), **tag}
     if delta is not None and sd is not None and delta != 0 and sd > 0:
-        return {"formula": "2*(z_a+z_b)^2*sigma^2/delta^2", "z_alpha": z_a, "z_beta": z_b,
-                "n_per_group": math.ceil(2 * (z_a + z_b) ** 2 * sd ** 2 / delta ** 2)}
+        form = "(z_a+z_b)^2*sigma^2/delta^2" if paired else "2*(z_a+z_b)^2*sigma^2/delta^2"
+        return {"formula": form, "z_alpha": z_a, "z_beta": z_b,
+                "n_per_group": math.ceil(mul * (z_a + z_b) ** 2 * sd ** 2 / delta ** 2), **tag}
+    if paired:
+        return {"formula": None, "n_per_group": None, "paired": True,
+                "note": "paired proportions need discordant-pair inputs"}
     if p1 is not None and p2 is not None and 0 < p1 < 1 and 0 < p2 < 1 and p1 != p2:
         pbar = (p1 + p2) / 2.0
         n = (z_a * math.sqrt(2 * pbar * (1 - pbar)) + z_b * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 \
@@ -634,8 +705,11 @@ D_DECL_PATTERNS = [
 def check_sample_size_text(text: str, locator: str = "") -> list[dict]:
     n_pg_m = re.search(r"(?i)(?:n|N)\s*[=＝]\s*(\d{1,5})\s*(?:per\s+(?:group|arm)|每组|各组|组)", text)
     if not n_pg_m:
+        n_pg_m = re.search(r"(?i)(?:n|N)\s*[=＝]\s*(\d{1,5})\s*(?:paired\s+|matched\s+)?(?:pairs?|对子?|对)\b", text)
+    if not n_pg_m:
         return []
     reported = float(n_pg_m.group(1))
+    paired = bool(PAIRED_RE.search(_enclosing_sentence(text, n_pg_m.start(), n_pg_m.end(), 180)))
     a_m = ALPHA_DECL.search(text)
     p_m = POWER_DECL.search(text)
     alpha = float(a_m.group(1)) if a_m else ALPHA_DEFAULT
@@ -654,8 +728,9 @@ def check_sample_size_text(text: str, locator: str = "") -> list[dict]:
         return [_unverifiable("N08", "sample_size_arithmetic",
                               "no standardised effect size found near the sample-size claim",
                               locator, _ctx(text, n_pg_m.start(), n_pg_m.end()))]
-    calc = sample_size_per_group(alpha, power, effect_size=d)
-    return [make_sample_size_result(reported, calc, alpha, power, {"d": d}, locator,
+    calc = sample_size_per_group(alpha, power, effect_size=d, paired=paired)
+    inputs = {"d": d, **({"design": "paired"} if paired else {})}
+    return [make_sample_size_result(reported, calc, alpha, power, inputs, locator,
                                     _ctx(text, n_pg_m.start(), n_pg_m.end()))]
 
 
@@ -733,6 +808,12 @@ FLOW_DECL = re.compile(
 )
 
 
+FLOW_CONT = re.compile(
+    rf"(?i)^\s*(?:,|，|、|\band\b|和|与|及|/)\s*"
+    rf"(?!with\b|among\b|of\b|including\b|其中|随后|respectively\b)"
+    rf"(?:[A-Za-z\u4e00-\u9fff\-]+\s+){{0,1}}?(\d{{1,5}})\b")
+
+
 def check_n_flow_text(text: str, locator: str = "") -> list[dict]:
     out = []
     for m in FLOW_DECL.finditer(text):
@@ -741,11 +822,14 @@ def check_n_flow_text(text: str, locator: str = "") -> list[dict]:
         b = m.group(3) or m.group(5)
         if a is None or b is None:
             continue
-        a, b = float(a), float(b)
-        s = a + b
+        parts, rest = [float(a), float(b)], text[m.end():]
+        while (more := FLOW_CONT.match(rest)):
+            parts.append(float(more.group(1)))
+            rest = rest[more.end():]
+        s = sum(parts)
         status = "consistent" if abs(s - total) <= N_FLOW_ABS_TOLERANCE else "conflict"
         out.append(result("N10", "n_flow_sum", status,
-                          observed={"total": total, "parts": [a, b]},
+                          observed={"total": total, "parts": parts},
                           recomputed={"parts_sum": s, "abs_delta": abs(s - total)},
                           limit_key="n_flow_abs_tolerance", limit=N_FLOW_ABS_TOLERANCE,
                           locator=locator, text=_ctx(text, m.start(), m.end())))
@@ -760,17 +844,25 @@ STATED_TOTAL = re.compile(
     rf"(?i)(合计|总计|共计|总和|total|altogether|sum)\s*(?:为|is|=|＝|:)?\s*({PCT})\s*%")
 
 
+NESTED_CLAUSE = re.compile(
+    r"(?i)(?:;?\s*(?:among|of whom|of these|within|thereof)\b|其中|亚组|分层)")
+TOTAL_PCT_ANNOT = re.compile(
+    rf"(?i)(?:total|合计|总计|共计)\s*(?:N\s*)?(?:[=＝:：]\s*)?\d*\s*[（(]\s*{PCT}\s*%\s*[)）]")
+
+
 def check_percent_sum_text(text: str, locator: str = "") -> list[dict]:
     """A line that states a total next to a set of percentages is checked against
-    that total; with no stated total it is checked against 100."""
+    that total; top-level categories only (nested subgroup percentages excluded)."""
     out = []
     for line in text.splitlines():
         if not TOTAL_MARKER.search(line):
             continue
-        marker = STATED_TOTAL.search(line)
+        nested = NESTED_CLAUSE.search(line)
+        work = line[:nested.start()] if nested else line
+        marker = STATED_TOTAL.search(work)
         if marker:
             stated = float(marker.group(2))
-            rest = line[:marker.start()] + line[marker.end():]
+            rest = work[:marker.start()] + work[marker.end():]
             pcts = [float(x) for x in re.findall(rf"({PCT})\s*%", rest)]
             if len(pcts) < 2:
                 continue
@@ -784,7 +876,8 @@ def check_percent_sum_text(text: str, locator: str = "") -> list[dict]:
                               limit_key="pct_tolerance_pp", limit=1.0,
                               locator=locator, text=line.strip()[:200]))
             continue
-        pcts = [float(x) for x in re.findall(rf"({PCT})\s*%", line)]
+        work = TOTAL_PCT_ANNOT.sub("", work)
+        pcts = [float(x) for x in re.findall(rf"({PCT})\s*%", work)]
         if len(pcts) < 3:
             continue
         ssum = sum(pcts)
@@ -981,10 +1074,16 @@ def audit_claim(claim: dict, index: int = 0) -> dict:
         st = "unverifiable"
         if rep is not None:
             st = "consistent" if abs(rec - float(rep)) <= lim else "conflict"
-        return fin("N05", kind, st, {"t": t_stat, "df": df, "reported_p": rep},
-                   {"p_recomputed": round(rec, 6),
-                    "statistic_rounding_tolerance": round(stol, 6)},
-                   "p_tolerance", round(lim, 6) if lim else None)
+        row = fin("N05", kind, st, {"t": t_stat, "df": df, "reported_p": rep},
+                  {"p_recomputed": round(rec, 6),
+                   "statistic_rounding_tolerance": round(stol, 6)},
+                  "p_tolerance", round(lim, 6) if lim else None)
+        n_pairs = claim.get("n_pairs") if _claim_paired(claim) else None
+        if n_pairs is not None and int(n_pairs) > 1 and int(df) != int(n_pairs) - 1:
+            row["status"] = "conflict"
+            row["recomputed"]["expected_df"] = int(n_pairs) - 1
+            row["note"] = f"paired t df must be n_pairs-1={int(n_pairs)-1}, reported df={df}"
+        return row
     if kind == "f_df_p":
         f_stat = claim.get("statistic")
         d1, d2, rep = claim.get("df1"), claim.get("df2"), claim.get("reported_p")
@@ -1022,7 +1121,10 @@ def audit_claim(claim: dict, index: int = 0) -> dict:
                     for k, v in rec.items() if k not in {"counts"}},
                    "ci_log_center_tolerance", CI_LOG_CENTER_TOLERANCE, "; ".join(notes))
     if kind == "sample_size":
+        paired = _claim_paired(claim)
         reported = claim.get("reported_n_per_group")
+        if reported is None and paired:
+            reported = claim.get("reported_n_pairs", claim.get("n_pairs"))
         alpha = float(claim.get("alpha", ALPHA_DEFAULT))
         if alpha > 1:
             alpha /= 100.0
@@ -1032,7 +1134,8 @@ def audit_claim(claim: dict, index: int = 0) -> dict:
         calc = sample_size_per_group(alpha, power,
                                      effect_size=claim.get("effect_size"),
                                      delta=claim.get("delta"), sd=claim.get("sd"),
-                                     p1=claim.get("p1"), p2=claim.get("p2"))
+                                     p1=claim.get("p1"), p2=claim.get("p2"),
+                                     paired=paired)
         if reported is None:
             return fin("N08", kind, "unverifiable",
                        {"inputs": {k: claim.get(k) for k in

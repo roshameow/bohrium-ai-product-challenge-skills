@@ -748,6 +748,51 @@ def normalise_hit(obj: dict, query_id: str, index: int, policy, source: str) -> 
     }
 
 
+def same_hit_identity(a: dict, b: dict) -> bool:
+    """Two hit rows describe the same record: shared identifier, or same title with no id conflict."""
+    shared = False
+    for key in set(a["identifiers"]) | set(b["identifiers"]):
+        va, vb = a["identifiers"].get(key, ""), b["identifiers"].get(key, "")
+        if va and vb:
+            if va != vb:
+                return False
+            shared = True
+    if shared:
+        return True
+    return bool(a["title_key"]) and a["title_key"] == b["title_key"]
+
+
+def reconcile_hit_ids(records: list) -> None:
+    """Source-local hit_id reuse must not merge distinct records into one hit key."""
+    reserved = {hit["hit_id"] for row in records for hit in row["hits"]}
+    clusters = {}
+    for row in records:
+        if not row['executed']:
+            continue
+        for hit in row['hits']:
+            old = hit['hit_id']
+            groups = clusters.setdefault(old, [])
+            # Pairwise compatibility prevents a title-only bridge joining conflicting DOIs.
+            matches = [(key, members) for key,members in groups
+                       if all(same_hit_identity(h,hit) for h in members)]
+            if len(matches)==1:
+                key,members = matches[0]
+                hit['hit_id'] = key
+                members.append(hit)
+                continue
+            key=old
+            if groups:
+                prefix = f"{row['query_id']}:{old}"
+                key = prefix
+                suffix = 2
+                while key in reserved:
+                    key = f'{prefix}#{suffix}'
+                    suffix += 1
+                reserved.add(key)
+                hit['hit_id'] = key
+            groups.append((key,[hit]))
+
+
 QUERY_ID_KEYS = ("query_id", "id", "uid", "qid")
 
 
@@ -861,6 +906,7 @@ def build_query_records(case: dict, case_path: pathlib.Path, policy, corpus: dic
             "hit_count_mismatch": bool(str(declared_count or "").isdigit() and int(declared_count) != len(hits)),
             "raw_shape_keys": sorted(raw.keys()),
         })
+    reconcile_hit_ids(records)
     unexecuted = [row["query_id"] for row in records if not row["executed"]]
     global_hits: dict = {}
     all_hits: dict = {}
@@ -1532,7 +1578,7 @@ def closed_loop(refset: dict, query_bundle: dict, adj: list, omission: dict, pol
         record = next((r for r in refset["records"] if r["ref_id"] == ref_id), None)
         if record is None:
             continue
-        strict = adjudicate_records([record], query_bundle["hits_index"], policy)[0]
+        strict = adjudicate_records([record], query_bundle.get("hits_index_all", query_bundle["hits_index"]), policy)[0]
         original = row.get("status")
         agreements = strict["status"] == original and strict["match_level"] == row.get("match_level")
         second_pass.append({"ref_id": ref_id, "first_pass_status": original,
