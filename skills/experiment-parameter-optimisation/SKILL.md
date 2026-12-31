@@ -5,10 +5,6 @@ description: Turn a bounded experimental parameter question into an executable o
 
 # Constrained Experimental Parameter Optimisation
 
-## Account for every evaluated setting
-
-The evaluation cap applies to new points in all phases, including comparison and sensitivity sweeps. Cached settings do not consume another slot. Recommend the best feasible setting actually evaluated, and rebuild the local sensitivity summary around that setting. If a sweep is cut short, report observed coverage only. Do not claim a global optimum, a full operating interval or a failed constraint for an unevaluated setting.
-
 ## 1. What this skill produces
 
 A recommended operating point that a bench scientist can hand to an operator, plus

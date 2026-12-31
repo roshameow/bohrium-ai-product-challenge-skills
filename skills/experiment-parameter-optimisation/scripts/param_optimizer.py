@@ -831,8 +831,6 @@ class Evaluator:
         self.candidates: list[dict[str, Any]] = []
         self.by_key: dict[tuple[Decimal, ...], dict[str, Any]] = {}
         self.evaluations = 0
-        self.limit = model.search_config()['max_evaluations']
-        self.truncated_phases = set()
         self.ranges: dict[str, dict[str, Any]] = {}
 
     def setting_key(self, setting: dict[str, Any]) -> tuple[Decimal, ...] | None:
@@ -861,9 +859,6 @@ class Evaluator:
             row["phases"].append(phase)
             return row
         if not allow_new:
-            return None
-        if self.evaluations >= self.limit:
-            self.truncated_phases.add(phase)
             return None
         self.evaluations += 1
         candidate_id = "C-%04d" % self.evaluations
@@ -1797,21 +1792,6 @@ def optimise(model: Model) -> dict[str, Any]:
         stop_reason = "converged_and_stop_rules_satisfied"
 
     sensitivity_block = sensitivity(model, evaluator, best)
-    # One-at-a-time sweeps evaluate points that can extend the candidate set.
-    # If a sweep exposes a feasible point ranked above the current incumbent,
-    # promote it and rebuild sensitivity at the new incumbent so the reported
-    # recommendation is the best feasible candidate actually evaluated.
-    if best is not None:
-        while True:
-            updated = best_feasible(evaluator.candidates)
-            if updated is None or updated["candidate_id"] == best["candidate_id"]:
-                break
-            best = updated
-            sensitivity_block = sensitivity(model, evaluator, best)
-    if evaluator.truncated_phases:
-        sensitivity_block['coverage_warning'] = 'Evaluation limit reached; intervals describe observed feasible settings only.'
-        sensitivity_block['limited_phases'] = sorted(evaluator.truncated_phases)
-        if best is not None:stop_reason = 'max_evaluations_reached'
     recommendation = (
         build_recommendation(model, best, sensitivity_block, evaluator) if best else None
     )

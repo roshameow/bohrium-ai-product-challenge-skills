@@ -28,10 +28,6 @@ Three capabilities beyond plain checking:
   sum against the text-width guard, `\resizebox` scaling flag, numbered-equation
   labels (`C04`/`C11`).
 
-## Delimiter order
-
-Scan escaped backslashes as pairs. The bracketed spacing following a line break is not a display-math opener. Compare closing delimiters with the active opener, not just aggregate counts. Check any reported mismatch in its source file before compiling; static balance is not proof that expansion or typesetting will succeed.
-
 ## 0. Quick start (3 commands)
 
 ```bash
