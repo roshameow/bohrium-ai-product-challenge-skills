@@ -1260,11 +1260,37 @@ def appraise_record(record, fields, blocks):
 # Synthesis
 # ---------------------------------------------------------------------------
 
+_NEGATED_DIRECTION_CUES = [
+    r"\bno\s+(?:significant\s+|statistically\s+significant\s+|detectable\s+|meaningful\s+)?"
+    r"(?:increase|decrease|rise|reduction|improvement|change|difference|effect)\b",
+    r"\b(?:did|does|do|was|were|is|are|has|have)\s+not\s+(?:significantly\s+|statistically\s+)?"
+    r"(?:increase|decrease|change|improve|reduce|alter|differ|higher|lower|greater|better|worse)\b",
+    r"\bnot\s+(?:significantly|statistically)\s+(?:higher|lower|greater|better|worse|increased|decreased|improved|reduced)\b",
+    r"\bwithout\s+(?:a\s+|any\s+)?(?:significant\s+|detectable\s+)?"
+    r"(?:increase|decrease|change|reduction|improvement)\b",
+    r"(?:无|没有|未见|未发现|未)(?:显著|明显)(?:升高|增加|提高|降低|减少|变化|差异|改善|增强|减弱|抑制)?",
+]
+
+
 def classify_direction(text):
     """Classify the verb-level direction only; no clinical valence is assigned."""
-    increase = sum(1 for cue in INCREASE_CUES if re.search(cue, text, re.I))
-    decrease = sum(1 for cue in DECREASE_CUES if re.search(cue, text, re.I))
-    null = sum(1 for cue in NULL_CUES if re.search(cue, text, re.I))
+    text = text or ""
+    # Non-inferiority is not equivalence. Questions and objectives do not report effects.
+    if re.match(r'(?i)^\s*(?:whether\b|does\b|can\b|to (?:assess|evaluate|test)\b|研究目的|探讨是否)',text) and not re.search(r'[。;；]|\.\s',text):
+        return 'not_classified'
+    masked = re.sub(r'(?i)\b(?:non[- ]?inferior|not inferior|not superior|not equivalent)\b|不劣于|非劣于|不优于', ' ',text)
+    negated = 0
+    for cue in _NEGATED_DIRECTION_CUES:
+        masked, count = re.subn(cue, " ", masked, flags=re.I)
+        negated += count
+    masked_for_null = masked
+    for cue in NULL_CUES:
+        masked = re.sub(cue, " ", masked, flags=re.I)
+    null = bool(negated) or any(re.search(cue, masked_for_null, re.I) for cue in NULL_CUES)
+    increase = sum(1 for cue in INCREASE_CUES if re.search(cue, masked, re.I))
+    decrease = sum(1 for cue in DECREASE_CUES if re.search(cue, masked, re.I))
+    if null and (increase or decrease):
+        return 'mixed'
     if null and not increase and not decrease:
         return "no_significant_difference"
     if increase and not decrease:
@@ -1378,7 +1404,8 @@ def synthesise(records, extractions, appraisals, blocks, policy, scope,
                               % (consensus, len(classified),
                                  _DIRECTION_WORD.get(direction_name, direction_name), group,
                                  (" (and %d report no significant difference)" % len(nulls))
-                                 if nulls else "")),
+                                 if nulls and direction_name != "no_significant_difference"
+                                 else "")),
                 "support": [m["record_id"] for m in classified if m["direction"] == direction_name],
                 "confidence": "moderate" if agreement >= 0.75 and len(classified) >= 3 else "low",
                 "basis": {"field": "direction_agreement",

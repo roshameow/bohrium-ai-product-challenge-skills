@@ -11,6 +11,10 @@ data recovered as `series,x,y` CSV plus an editable SVG redraw.  The bundled
 `digitize.py` is a complete general-purpose CLI: **run it directly**.  Do not
 generate a case-specific digitizer, and do not guess or hardcode chart values.
 
+## Edge audit
+
+For a dark curve, compare the first and last recovered coordinates to the original crop. A short inward tick is not an observation. Review any frame-filtering warning, especially for flat readings coincident with the plot boundary or low-resolution plots. Do not extrapolate through a removed border segment or treat the axis range as recovered data coverage.
+
 ## Contract
 
 The script lives at the package root and accepts exactly three positional arguments:

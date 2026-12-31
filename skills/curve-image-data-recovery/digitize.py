@@ -1315,6 +1315,30 @@ def remove_legend_components(mask, bounds, kind):
     return keep
 
 
+def remove_frame_ticks(mask, max_tick):
+    """Strip leaked frame edges and short axis-aligned tick segments from a line mask."""
+    h, w = mask.shape
+    out = mask.copy()
+    if min(w,h) < 24:
+        return out
+    # A sparse edge can be a real endpoint. Suppress only long frame strokes.
+    for idx in (0,1,-1,-2):
+        if mask[idx,:].mean() >= .92: out[idx,:]=False
+        if mask[:,idx].mean() >= .92: out[:,idx]=False
+    max_tick = max(4, min(max_tick, max(h, w) // 4))
+    for c in label_components(out):
+        x0, x1, y0, y1 = c["xmin"], c["xmax"], c["ymin"], c["ymax"]
+        cw, ch = x1 - x0 + 1, y1 - y0 + 1
+        near = ((x0 < 3 or x1 >= w-3) and cw >= 2*ch
+                or (y0 < 3 or y1 >= h-3) and ch >= 2*cw)
+        if not near or cw > max_tick or ch > max_tick or c["count"] > 2 * max_tick:
+            continue
+        if (ch <= 3 and cw >= 2 * ch) or (cw <= 3 and ch >= 2 * cw):
+            for y, x in c["pts"]:
+                out[y, x] = False
+    return out
+
+
 def extract_series_masks(arr, bounds, declared, bg, warnings):
     h, w = arr.shape[:2]
     left = max(0, int(math.floor(bounds["left"])) + 1)
@@ -1352,6 +1376,11 @@ def extract_series_masks(arr, bounds, declared, bg, warnings):
                 p = crop.astype(np.int16)
                 mean = (p[:, :, 0] + p[:, :, 1] + p[:, :, 2]) / 3.0
                 m &= ~(gm & (mean > 95))
+            max_tick = max(6, min(14, int(0.025 * max(crop_h, crop_w)) + 3))
+            original_count = int(m.sum())
+            m = remove_frame_ticks(m, max_tick)
+            if int(m.sum()) < original_count:
+                warnings.append('Frame/tick filtering removed %d pixels. Verify black curves coinciding with a spine.' % (original_count-int(m.sum())))
         # remove legend swatches
         m = remove_legend_components(m, sub_bounds, item["type"])
         # embed back into full-size boolean mask

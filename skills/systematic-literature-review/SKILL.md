@@ -15,6 +15,10 @@ database hits or benchmark numbers.
 The authoritative inputs are the actual `/input/case.json`, `task.md` and every
 file they name. Read those files; do not infer content from a case label.
 
+## Directional synthesis
+
+Separate objectives from results. Do not turn “did not significantly increase” into a positive finding, or non-inferiority into equality. Read statements with positive and null results together as mixed signals and split them by endpoint before drawing a conclusion. A direction count is neither a pooled effect nor a quality weight. Record the source outcome, comparison and time for every resolved conflict.
+
 ## When to use / when not to
 
 Use when the task supplies a finite set of bibliographic records and/or source
