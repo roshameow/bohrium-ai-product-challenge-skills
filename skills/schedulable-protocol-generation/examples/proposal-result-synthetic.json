@@ -6765,7 +6765,7 @@
             "limit": "2026-02-06",
             "slack": "-3.4583333333",
             "unit": "days",
-            "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)",
+            "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)",
             "evidence_ids": [
               "EV-BOOK-01"
             ]
@@ -7231,7 +7231,7 @@
             "limit": "2026-02-06",
             "slack": "-3.4583333333",
             "unit": "days",
-            "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06; signed slack -3.4583333333 day(s)",
+            "reason": "completion 2026-02-09T11:00 is after the deadline 2026-02-06 by -3.4583333333 day(s)",
             "evidence_ids": [
               "EV-BOOK-01"
             ]
