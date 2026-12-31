@@ -566,29 +566,7 @@ def _slide_xml(shapes: list[str]) -> str:
     )
 
 
-def _notes_lines(value: Any) -> list[str]:
-    """Use one editable paragraph per cue, preserving literal values and line breaks."""
-    if isinstance(value,dict):
-        labels={'explain':'讲解','emphasis':'强调','caveat':'适用边界',
-                'qa_backup':'问答依据','transition':'过渡'}
-        chinese=any('\u4e00' <= c <= '\u9fff' for c in str(value.get('explain','')))
-        result=[]
-        for key in [*labels,*(k for k in value if k not in labels)]:
-            lines=[line for line in _notes_lines(value.get(key)) if line]
-            if lines:
-                label=labels.get(key,key)+'：' if chinese else str(key)+': '
-                result.append(label+lines[0])
-                result.extend(lines[1:])
-        return result or ['']
-    if isinstance(value,(list,tuple)):
-        return [line for v in value for line in _notes_lines(v) if line] or ['']
-    text='' if value is None else str(value)
-    return [line.strip() for line in text.splitlines() if line.strip()] or ['']
-
-
-def _notes_xml(lines: list[str] | dict[str, Any] | str, body_idx: str, size_pt: float) -> str:
-    if isinstance(lines, (dict, str)):
-        lines = _notes_lines(lines)
+def _notes_xml(lines: list[str], body_idx: str, size_pt: float) -> str:
     paras = "".join(_para(line, size_pt, bullet=False) for line in (lines or [""]))
     return (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
@@ -880,8 +858,7 @@ def build_deck(plan: dict[str, Any], policy: dict[str, Any], template_path: Path
                 record["limitations"].append(f"slide {i}: figure_path missing: {img_path}")
                 record["status"] = "partial"
         slide_parts.append({"index": i, "layout_part": layout["part"], "shapes": shapes,
-                            "notes_lines": _notes_lines(
-                                slide.get("speaker_notes") or slide.get("notes") or ""),
+                            "notes": slide.get("speaker_notes") or slide.get("notes") or "",
                             "overflow": slide_overflow, "slide_type": slide_type})
 
     # serialise slides (allocate media rIds per slide here)
@@ -918,23 +895,23 @@ def build_deck(plan: dict[str, Any], policy: dict[str, Any], template_path: Path
         parts[sname] = _slide_xml(rendered).encode("utf-8")
         parts[f"ppt/slides/_rels/slide{i}.xml.rels"] = _rels_xml(rels).encode("utf-8")
         ct_slide_names.append(sname)
-        notes_text = "\n".join(sp["notes_lines"])
         if notes_name:
             area = {
-                "slide": i, "notes": notes_text,
-                "notes_chars": len(notes_text),
+                "slide": i, "notes": str(sp["notes"]),
+                "notes_chars": len(str(sp["notes"])),
                 "notes_mode": "embedded+sidecar",
             }
             record["slides"].append(area)
-            parts[notes_name] = _notes_xml(sp["notes_lines"], body_idx, th["notes_font_pt"]).encode("utf-8")
+            lines = str(sp["notes"]).split("\n") if str(sp["notes"]).strip() else [""]
+            parts[notes_name] = _notes_xml(lines, body_idx, th["notes_font_pt"]).encode("utf-8")
             nrels = [("rId1", REL_TYPE["notesMaster"],
                       "../" + Path(tpl.notes_master_part).relative_to("ppt").as_posix()),
                      ("rId2", REL_TYPE["slide"], f"../slides/slide{i}.xml")]
             parts[f"ppt/notesSlides/_rels/notesSlide{i}.xml.rels"] = _rels_xml(nrels).encode("utf-8")
             ct_notes_names.append(notes_name)
         if not notes_on:
-            record["slides"].append({"slide": i, "notes": notes_text,
-                                     "notes_chars": len(notes_text), "notes_mode": "sidecar_only"})
+            record["slides"].append({"slide": i, "notes": str(sp["notes"]),
+                                     "notes_chars": len(str(sp["notes"])), "notes_mode": "sidecar_only"})
         if sp["overflow"]:
             for ov in sp["overflow"]:
                 record["overflow"].append({"slide": i, **ov})
