@@ -20,6 +20,10 @@ This Skill focuses on **multi-column reading order and text extraction with
 provenance for every unit**. It also reconstructs the surrounding structure
 (headings, tables, captions, references) so the ordered text is usable.
 
+## Tables with spanning headers
+
+Use the complete body rows to identify column positions. A merged heading does not establish a single data column. Check values against both left- and right-aligned rows; preserve the heading once at the first covered column and inspect the recorded colspan. If the body grid is irregular, review the source crop before using any value in a comparison.
+
 ## Cross-page quotations
 
 Intersect a quotation with the source character ranges of the merged paragraph. Inspect every returned provenance segment, especially when a phrase occurs more than once. Do not infer the page from the paragraph start. If multiple fragments lack usable offsets, withhold the page-specific answer and request the original pages for inspection.
