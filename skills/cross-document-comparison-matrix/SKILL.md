@@ -37,10 +37,6 @@ description: >-
 
 中间那两条是**说得清**：一致或冲突都要落到一个被指名的差异轴上。
 
-## Identity before comparison
-
-Do not match short abbreviations inside ordinary words. Prefer the longer qualified name at the same position; a short shared prefix cannot establish identity. Split a passage with multiple entities into separate, anchored observations before comparing values. Keep unmatched aliases unresolved rather than assigning the first catalog entry.
-
 ## Recompute the denominator before reporting a composite
 
 Use distinct document IDs. Reconcile measurement time, medium, denominator and units before comparing values. Report original and normalized numbers alongside one another. Do not silently average a subset when any included value lacks a conversion to the requested unit. Return to the source if units or conditions remain ambiguous; do not infer them from a typical numerical range.
