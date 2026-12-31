@@ -29,7 +29,7 @@ as a failure.
 from __future__ import annotations
 
 import argparse
-from contrast import build_index, hedge_marker_hits, reconcile
+from contrast import build_index, reconcile
 import json
 import os
 import pathlib
@@ -195,7 +195,7 @@ def infer_redundant_function(text: str, policy: dict, stack_threshold: int,
         hits_by_function["unreported_distractor"] = count_cues(text, lexicon.get("distractor_cues", []), 1)
     stack = []
     for clause in CLAUSE_SPLIT_RE.split(text or ""):
-        markers = hedge_marker_hits(clause, policy)
+        markers = count_cues(clause, lexicon.get("hedge_stack_markers", []), 1)
         if len(markers) >= stack_threshold:
             stack.extend(markers)
     if stack:
@@ -298,40 +298,6 @@ def resolve_material(base: pathlib.Path, declared: str) -> pathlib.Path:
     return candidate
 
 
-def _line_segments(line: str) -> list[tuple[str, str]]:
-    segments: list[tuple[str, str]] = []
-    start = i = 0
-    n = len(line)
-    while i < n:
-        ch, j = line[i], i
-        if ch in "。！？!?":
-            while j < n and line[j] in "。！？!?": j += 1
-        elif ch == "." and (i + 1 == n or line[i + 1].isspace()):
-            # Figure, table and author abbreviations do not end the claim.
-            if re.search(r'(?i)(?:\b(?:figs?|eqs?|refs?|dr|prof|mr|mrs|ms|vs|no|approx|et al|e\.g|i\.e)|\b[A-Z])\.$',line[:i+1]):
-                i += 1
-                continue
-            k = i + 1
-            while k < n and line[k].isspace(): k += 1
-            nxt = line[k] if k < n else ""
-            if not (not nxt or nxt.isupper() or "\u3400" <= nxt <= "\u9fff" or nxt in "“\"'"):
-                i += 1
-                continue
-            j = i + 1
-        else:
-            i += 1
-            continue
-        raw = line[start:j]
-        body = raw.rstrip("。！？!?.").rstrip()
-        segments.append((body, raw[len(body):]))
-        start = i = j
-    if start < n:
-        raw = line[start:]
-        body = raw.rstrip("。！？!?.").rstrip()
-        segments.append((body, raw[len(body):]))
-    return segments
-
-
 def segment_manuscript(text: str, min_chars: int) -> list[dict]:
     """Sentence-level spans with P<para>.S<sent> and line locators."""
     spans: list[dict] = []
@@ -345,15 +311,15 @@ def segment_manuscript(text: str, min_chars: int) -> list[dict]:
             paragraph += 1
             last_blank = False
             sentence_index = 0
-        for body, ending in _line_segments(line):
-            chunk = body.strip()
+        for part in re.finditer(r'([^。！？!?]+)([。！？!?]*)', line):
+            chunk = part.group(1).strip()
             if len(chunk) < min_chars:
                 continue
             sentence_index += 1
             spans.append({
                 "locator": f"P{paragraph}.S{sentence_index}",
                 "line": line_no,
-                "ending": ending,
+                "ending": part.group(1)[len(part.group(1).rstrip()):] + part.group(2),
                 "paragraph": paragraph,
                 "section": "",
                 "truncated": len(chunk) > int(_POLICY_LIMITS.get("span_text_max_chars", 400)),
