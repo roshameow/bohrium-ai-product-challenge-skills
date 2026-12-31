@@ -195,6 +195,7 @@ def build_assessment(
     state_id: str | None = None,
     selection_rules: list[str] | None = None,
     objective: dict[str, Any] | None = None,
+    origin: str | None = None,
 ) -> dict[str, Any]:
     checks = checks or []
     attribution = attribution or []
@@ -279,7 +280,9 @@ def build_assessment(
         "plan_id": plan_id,
         "version": version,
         "label": label,
-        "origin": "supplied_candidate_plan" if plan_id.startswith("P-") else "generated_from_goal",
+        "origin": origin or (
+            "supplied_candidate_plan" if plan_id.startswith("P-") else "generated_from_goal"
+        ),
         "revision_state": state_id or "base",
         "case_candidate_status": status,
         "decision": decision,
@@ -384,6 +387,7 @@ def assemble(
             schedule=item.get("schedule"),
             artifacts=artifacts,
             rubrics=rubrics,
+            origin="supplied_candidate_plan",
         ))
 
     def add_generated(items: list[dict[str, Any]], state_id: str) -> None:
@@ -406,6 +410,7 @@ def assemble(
                 state_id=state_id,
                 selection_rules=item.get("selection_rules"),
                 objective=item.get("objective"),
+                origin="generated_from_goal",
             ))
 
     add_generated(trace.get("generated_versions", []), "base")
@@ -431,6 +436,7 @@ def assemble(
                 artifacts=artifacts,
                 rubrics=rubrics,
                 state_id=revision.get("state_id"),
+                origin="supplied_candidate_plan",
             ))
         add_generated(revision.get("generated_versions", []), revision.get("state_id"))
         revision_summary.append({
@@ -482,6 +488,16 @@ def assemble(
             "open_conditions": [c.get("item_id") for c in conditionals],
         }
 
+    # Plan IDs are local to the supplying source. Include disambiguation in
+    # every summary if different origins or revisions share the same key.
+    from collections import Counter
+    identity_counts=Counter((a['plan_id'],a['version']) for a in assessments)
+    def identity(a):
+        key=(a['plan_id'],a['version'])
+        if identity_counts[key]>1:
+            return {'origin':a['origin'],'revision_state':a['revision_state']}
+        return {}
+
     # ---- protocol steps ---------------------------------------------------
     steps = trace.get("steps", [])
     blocking_items = [c.get("item_id") for c in conditionals]
@@ -492,7 +508,7 @@ def assemble(
             "contract_id": (case or {}).get("contract_id"),
             "task": (case or {}).get("task"),
             "versions_assessed": [
-                {"plan_id": a["plan_id"], "version": a["version"], "decision": a["decision"]}
+                {"plan_id": a["plan_id"], "version": a["version"], "decision": a["decision"], **identity(a)}
                 for a in assessments
             ],
             "generation_enabled": bool((model.get("generation") or {}).get("enabled", True)),
@@ -618,6 +634,7 @@ def assemble(
                     "plan_id": a["plan_id"],
                     "version": a["version"],
                     "decision": a["decision"],
+                    **identity(a),
                     "hard_failure_count": len(a["hard_failures"]),
                     "unresolved_count": len(a["unresolved_hard_checks"]),
                     "failing_checks": [f["check_id"] for f in a["hard_failures"]],
@@ -625,7 +642,7 @@ def assemble(
                 for a in assessments
             ],
             "eligible_plans": [
-                {"plan_id": a["plan_id"], "version": a["version"], "decision": a["decision"]}
+                {"plan_id": a["plan_id"], "version": a["version"], "decision": a["decision"], **identity(a)}
                 for a in eligible
             ],
             "tie_break_application": (

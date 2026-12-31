@@ -5,6 +5,10 @@ description: Turn a research goal into a plan a bench scientist can actually sch
 
 # Schedulable Experimental Protocol Generation and Revision
 
+## Plan provenance
+
+Use the input collection, not the plan name, to distinguish supplied candidates from generated alternatives. When an ID and version are reused across origins or revisions, inspect both the origin and revision state before joining the assessment, eligibility and hard-gate summaries. Never relabel a supplied alternative as a generated recommendation.
+
 ## 1. What this skill produces
 
 A plan version that an operator can put in a calendar, plus the arithmetic and the
