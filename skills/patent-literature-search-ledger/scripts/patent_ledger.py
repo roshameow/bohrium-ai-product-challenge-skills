@@ -63,6 +63,7 @@ DOI_KEYS = ("doi", "DOI", "document_id")
 CLAIM_KEYS = ("claims", "claim_versions", "claim_text", "current_claims")
 FAMILY_LINK_KEYS = ("family_links", "family", "links", "relations", "family_members",
                     "priority_links", "continuity")
+FAMILY_ID_KEYS = ("simple_family_id", "simpleFamilyId")
 SOURCE_LIKE_KEYS = ("source", "sources", "database", "databases", "provider", "licence",
                     "license", "authorization", "access")
 
@@ -565,19 +566,26 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             source_objs.append((pointer, obj))
 
     def dedupe(collection):
-        """One entry per distinct object; the first (sorted) pointer wins."""
-        by_content = {}
+        """Drop only repeated discovery of the same object; keep distinct duplicate records."""
+        by_identity = {}
         for pointer, obj in collection:
-            key = json.dumps(obj, ensure_ascii=False, sort_keys=True)
-            if key not in by_content or pointer < by_content[key][0]:
-                by_content[key] = (pointer, obj)
-        return sorted(by_content.values(), key=lambda pair: pair[0])
+            marker = id(obj)
+            if marker not in by_identity or pointer < by_identity[marker][0]:
+                by_identity[marker] = (pointer, obj)
+        return sorted(by_identity.values(), key=lambda pair: pair[0])
 
     patent_objs, paper_objs = dedupe(patent_objs), dedupe(paper_objs)
     query_objs, source_objs = dedupe(query_objs), dedupe(source_objs)
 
     # ---- identifier ledger
     records = []
+    used_ids = set()
+    def unique_id(raw, fallback):
+        base = mask(raw or fallback); value, suffix = base, 2
+        while value in used_ids:
+            value, suffix = f"{base}#{suffix}", suffix + 1
+        used_ids.add(value)
+        return value
     for index, (pointer, obj) in enumerate(patent_objs):
         number_raw = None
         number_role = None
@@ -589,7 +597,7 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
                 break
         office_hint = find_key(obj, OFFICE_KEYS)[1]
         kind_hint = find_key(obj, KIND_HINT_KEYS)[1]
-        record_id = mask(find_key(obj, ("record_id", "id", "patent_id", "doc_id"))[1] or f"P{index+1:02d}")
+        record_id = unique_id(find_key(obj, ("record_id", "id", "patent_id", "doc_id"))[1], f"P{index+1:02d}")
         entry = {
             "record_id": record_id,
             "record_type": "patent",
@@ -612,6 +620,8 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         pri_raw = find_key(obj, PRIORITY_KEYS)[1]
         if pri_raw and pri_raw != app_raw and pri_raw != number_raw:
             entry["priority_identifiers"] = [normalise_number(pri_raw, policy, office_hint, "priority")]
+        explicit_family_id = mask(find_key(obj, FAMILY_ID_KEYS)[1] or "") or None
+        if explicit_family_id: entry["simple_family_id"] = explicit_family_id
         statuses, status_key = status_entries_from(obj, case, snippet_cap)
         entry["status_field"] = status_key
         entry["status_entries"] = statuses
@@ -620,7 +630,7 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         records.append(entry)
 
     for index, (pointer, obj) in enumerate(paper_objs):
-        record_id = mask(find_key(obj, ("record_id", "id", "paper_id", "doi"))[1] or f"T{index+1:02d}")
+        record_id = unique_id(find_key(obj, ("record_id", "id", "paper_id", "doi"))[1], f"T{index+1:02d}")
         records.append({
             "record_id": record_id,
             "record_type": "technical",
@@ -639,6 +649,14 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         })
 
     # ---- merge text / OCR derived evidence into the same records
+    def core_keys(ident):
+        if not ident or not ident.get("core_number"):
+            return []
+        keys = [f"core:{ident.get('office')}:{ident['core_number']}"]
+        keys += [f"core:{a.upper()}:{ident['core_number']}" for a in re.findall(
+            r"PCT\s*/\s*([A-Z]{2})", str(ident.get("raw") or ""), re.I)]
+        return list(dict.fromkeys(keys))
+
     fingerprint_to_record = {}
     for entry in records:
         if entry["record_type"] != "patent":
@@ -650,9 +668,8 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
                 continue
             if ident.get("fingerprint"):
                 fingerprint_to_record.setdefault(ident["fingerprint"], entry["record_id"])
-            if ident.get("core_number"):
-                fingerprint_to_record.setdefault("core:" + str(ident["core_number"]),
-                                                 entry["record_id"])
+            for key in core_keys(ident):
+                fingerprint_to_record.setdefault(key, entry["record_id"])
     record_by_id = {entry["record_id"]: entry for entry in records}
     text_record_seq = 0
 
@@ -660,8 +677,8 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
         if not ident:
             return None
         target = fingerprint_to_record.get(ident.get("fingerprint"))
-        if target is None and ident.get("core_number"):
-            target = fingerprint_to_record.get("core:" + str(ident["core_number"]))
+        for key in core_keys(ident):
+            if target is None: target = fingerprint_to_record.get(key)
         return target
 
     for analysis in text_analyses:
@@ -699,8 +716,8 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
                 record_by_id[record_id] = entry
                 if ident.get("fingerprint"):
                     fingerprint_to_record.setdefault(ident["fingerprint"], record_id)
-                if ident.get("core_number"):
-                    fingerprint_to_record.setdefault("core:" + str(ident["core_number"]), record_id)
+                for key in core_keys(ident):
+                    fingerprint_to_record.setdefault(key, record_id)
                 target_id = record_id
             entry = record_by_id[target_id]
             texts = entry.setdefault("text_sources", [])
@@ -848,20 +865,41 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             key = entry["identifier"]["normalized"]
         family_key_of[entry["record_id"]] = key
 
-    simple = {}
-    for entry in records:
-        if entry["record_type"] != "patent":
-            continue
-        key = family_key_of.get(entry["record_id"])
-        simple.setdefault(key or f"unassigned:{entry['record_id']}", []).append(entry["record_id"])
-
+    simple_id_of = {r["record_id"]: r.get("simple_family_id") for r in records if r["record_type"] == "patent"}
+    parent = {rid: rid for rid in family_key_of}
+    def find(rid):
+        while parent[rid] != rid:
+            parent[rid] = parent[parent[rid]]; rid = parent[rid]
+        return rid
+    # Retain the particular shared key that witnessed each direct edge;
+    # a path through a family is not evidence of a common application.
+    buckets = {}
     edges = []
-    for simple_key, members in sorted(simple.items()):
-        if len(members) > 1:
-            anchor = sorted(members)[0]
-            for other in sorted(members)[1:]:
-                edges.append({"from": anchor, "to": other, "type": "same_application_number",
-                              "source_locator": "normalised application number"})
+    for rid, base_key in sorted(family_key_of.items()):
+        tokens=[]
+        if base_key:
+            tokens.append(('same_application_number',base_key))
+        if simple_id_of.get(rid):
+            tokens.append(('same_simple_family',simple_id_of[rid]))
+        for token in tokens:
+            other = buckets.setdefault(token,rid)
+            ra, rb = find(other), find(rid)
+            if ra == rb:continue
+            edges.append({'from':other,'to':rid,'type':token[0],
+                'source_locator':'explicit simple_family_id' if token[0]=='same_simple_family' else 'normalised application number'})
+            parent[max(ra, rb)] = min(ra, rb)
+    grouped = {}
+    for rid in sorted(family_key_of): grouped.setdefault(find(rid), []).append(rid)
+    simple = {}
+    for members in grouped.values():
+        keys = sorted({family_key_of[m] or f"unassigned:{m}" for m in members})
+        explicit = sorted({simple_id_of[m] for m in members if simple_id_of.get(m)})
+        canonical = keys[0] if len(keys) == 1 else (explicit[0] if explicit else keys[0])
+        if canonical in simple:
+            canonical = f'family:{members[0]}:{canonical}'
+        for member in members: family_key_of[member] = canonical
+        simple[canonical] = sorted(members)
+
     for entry in records:
         for link in entry.get("family_links", []):
             ltype = link.get("type") or "priority"
@@ -876,11 +914,15 @@ def build_ledger(case, case_dir: pathlib.Path, policy, ocr_dir: pathlib.Path | N
             target_id = fingerprint_index.get(guess["fingerprint"])
             if target_id is None:
                 bare = re.sub(r"[^0-9A-Z]", "", unicodedata.normalize("NFKC", mask(target)).upper())
+                guess_keys = set(core_keys(guess))
                 for candidate in records:
                     ident = candidate.get("identifier") or {}
-                    if ident.get("core_number") and ident["core_number"] == guess.get("core_number"):
+                    if guess_keys & set(core_keys(ident)):
                         target_id = candidate["record_id"]
                         break
+            if target_id == entry['record_id']:
+                notes.append(f"{target_id}: observed self-reference; not a family edge")
+                continue
             if target_id:
                 edges.append({"from": entry["record_id"], "to": target_id, "type": ltype,
                               "source_locator": entry["source_locator"]})
@@ -1332,7 +1374,7 @@ def date_staleness(row, case, policy):
         r = datetime.date.fromisoformat(reference[:10])
         days = (r - q).days
         row["staleness"] = {"days": days, "warn_days": warn,
-                            "flagged": days > warn}
+                            "flagged": days > warn or days < 0}
     except Exception:
         row["staleness"] = "unbounded"
 

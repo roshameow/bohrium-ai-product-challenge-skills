@@ -515,6 +515,7 @@ def run(input_dir, decisions=None, policy_path=None):
                                       "note": "case carries no analyte column"}}
             substance = sub_info["canonical"] or ""
             values, raws, units, kinds, flags, prov, cens = {}, {}, {}, {}, {}, {}, {}
+            bounds_map = {}
             norm_units = {}
             changed = False
             raw_map = {}
@@ -532,8 +533,9 @@ def run(input_dir, decisions=None, policy_path=None):
                     or fm.get("unit")
                 raw_map[canon] = raw_cell
                 cell = lit_value.parse_cell(raw_cell, spec, pol)
-                value, conf, kind, fl = _normalise_cell(
+                value, conf, kind, fl, row_bounds = _normalise_cell(
                     cell, canon, spec, target_unit, pol, thresholds, rid, locator)
+                bounds_map[canon] = row_bounds
                 if cell.get("notes"):
                     conf.insert(0, _op("R02", "storage_repair", rid, canon,
                                        raw_cell, cell.get("value"),
@@ -714,9 +716,8 @@ def run(input_dir, decisions=None, policy_path=None):
                 row_obj["_provenance"] = {k: v for k, v in prov.items() if v}
             for canon, k in kinds.items():
                 if k in ("range", "pm", "below_lod", "over_range"):
-                    b = values.get(canon)
                     cens.setdefault(canon, {"kind": k, "raw": raws.get(canon),
-                                            "bounds": (b if k in ("range", "pm") else None),
+                                            "bounds": bounds_map.get(canon),
                                             "unit": units.get(canon)})
             if cens:
                 row_obj["_bounds_or_interval"] = cens
@@ -988,12 +989,13 @@ def run(input_dir, decisions=None, policy_path=None):
 # ---------------------------------------------------------------------------
 
 def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locator):
-    """Return ``(value, ops, kind, flags)``; value is None when undecidable."""
+    """Return ``(value, ops, kind, flags, row_bounds)``; value is None when undecidable."""
     conf = []
     kind = cell["kind"]
     flags = list(cell.get("flags") or [])
     target = target_unit
     value = None
+    row_bounds = None
 
     def unit_op(op_name, rule_id, extra):
         base = {"rule_id": rule_id, "op": op_name, "field": canon,
@@ -1002,6 +1004,7 @@ def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locato
                 "result": extra.get("result"), "factor": extra.get("factor"),
                 "offset": extra.get("offset"), "formula": extra.get("formula"),
                 "exact": extra.get("exact"), "decimals": cell.get("precision"),
+                "component": extra.get("component"),
                 "basis": extra.get("basis"), "note": extra.get("note"),
                 "locator": locator}
         if extra.get("prefixes"):
@@ -1064,6 +1067,7 @@ def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locato
                             "formula": conv["formula"], "exact": conv["exact"],
                             "note": conv["note"] + " (component %s)" % which,
                             "prefixes": conv["from"]["prefixes_folded"],
+                            "component": which,
                             "basis": {"field": "unit_rule",
                                       "offending_value": raw_unit,
                                       "limit": "canonical_unit=%s" % target}}))
@@ -1072,8 +1076,26 @@ def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locato
                     flags.append("unit_conversion_unsupported")
             else:
                 converted.append(_round(bv))
+        if 'unit_conversion_unsupported' in flags:
+            # Preserve the literal interval only in its source unit, not as a
+            # comparable pair on the target axis.
+            conf.append({'rule_id':'R09','op':'range_preserved','field':canon,
+                         'raw_value':cell['raw'],'raw_unit':cell.get('unit'),
+                         'result':None,'locator':locator,
+                         'basis':{'field':'unit_dimension','offending_value':cell.get('unit'),
+                                  'limit':target}})
+            return None, conf, kind, list(dict.fromkeys(flags)), None
+        row_bounds = [converted[0], converted[1]]
         if kind == "pm":
-            value = _round(cell["value"])
+            if converted[0] is not None and converted[1] is not None:
+                value = _round((converted[0] + converted[1]) / 2.0)
+            else:
+                raw_unit = cell.get("unit")
+                conv = lit_units.convert(cell["value"], raw_unit, target, pol) \
+                    if (target and raw_unit) else {"ok": False}
+                value = _round(conv["value"] if conv["ok"] else cell["value"])
+                if not conv["ok"] and target and raw_unit:
+                    flags.append("unit_conversion_unsupported")
         else:
             value = [converted[0], converted[1]]
         conf.append({
@@ -1100,18 +1122,20 @@ def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locato
                         "exact": conv["exact"],
                         "note": conv["note"] + " (censoring bound)",
                         "prefixes": conv["from"]["prefixes_folded"],
+                        "component": "bound",
                         "basis": {"field": "unit_rule", "offending_value": raw_unit,
                                   "limit": "canonical_unit=%s" % target}}))
             else:
-                bound_value = _round(bv)
+                bound_value = None
                 flags.append("unit_conversion_unsupported")
         elif bv is not None:
             bound_value = _round(bv)
+        row_bounds = bound_value
         conf.append({
             "rule_id": "R08", "op": "censored_marked", "field": canon,
             "raw_value": cell["raw"], "operator": b.get("operator"),
             "bound": bound_value, "bound_raw": bv,
-            "unit": target or raw_unit, "result": None, "locator": locator,
+            "unit": raw_unit if "unit_conversion_unsupported" in flags else target or raw_unit, "result": None, "locator": locator,
             "basis": {"field": "censoring_operator", "offending_value": cell["raw"],
                       "limit": "a censored value is never a point value"},
         })
@@ -1171,7 +1195,7 @@ def _normalise_cell(cell, canon, spec, target_unit, pol, thresholds, rid, locato
         value = None
     else:
         value = cell.get("value")
-    return value, conf, kind, flags
+    return value, conf, kind, flags, row_bounds
 
 
 def _public_path(path):

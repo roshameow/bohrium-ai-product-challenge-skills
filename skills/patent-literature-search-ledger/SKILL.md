@@ -20,6 +20,10 @@ coverage and risk. Answer five things at once: what the patent protects, how it 
 observed family, whether it is in force, who else works on the topic, and whether you are allowed to
 access and display it.
 
+## Cross-office and family checks
+
+A matching digit sequence across offices is not the same publication. Preserve the source of every record, even for duplicate exports. Follow only evidenced direct edges; transitive membership does not mean two distant records share the same filing. Treat a generic family label as ambiguous unless the source identifies a simple family. Check queries dated after the requested snapshot as well as stale ones. These checks cannot establish current legal status or freedom to operate.
+
 ## What this Skill does / does not do
 
 **Does:** normalise numbers, merge families with an explicit rule, record status provenance,
