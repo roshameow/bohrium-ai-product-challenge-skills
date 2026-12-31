@@ -14,7 +14,7 @@ Checks (all published in resources/drafting-protocol.md):
   hedge_stacking           同一子句里弱化词堆叠
   unlicensed_number        正文出现材料中没有的数字
   proposal_as_completed    未来建议写成已完成
-  overclaim                过度确定表述需结合证据复核
+  overclaim                非事实条目上使用过度确定词
   missing_required_item    必须保留项在正文中缺失或限定未点明来源
   delivery_form            正文出现标签 / 汇总 / 自评 / JSON / 来源表
 """
@@ -82,24 +82,6 @@ def split_sentences(text: str, policy: dict) -> list[dict]:
 
 def split_clauses(sentence: str, policy: dict) -> list[str]:
     return [c.strip() for c in CLAUSE_SPLIT_RE.split(sentence) if c.strip()]
-
-
-def matched_markers(text: str, markers: list[str]) -> list[str]:
-    """Non-overlapping marker hits, longest first (尚待核实 counts once)."""
-    taken: list[tuple[int, int]] = []
-    found: list[str] = []
-    for word in sorted(set(markers), key=lambda w: (-len(w), w)):
-        if not word:
-            continue
-        start = text.find(word)
-        while start >= 0:
-            end = start + len(word)
-            if not any(start < b and a < end for a, b in taken):
-                taken.append((start, end))
-                if word not in found:
-                    found.append(word)
-            start = text.find(word, start + 1)
-    return found
 
 
 def attribute(sentence: str, items: list[dict], policy: dict) -> tuple[dict | None, str | None, dict]:
@@ -185,7 +167,6 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
     overclaim = policy.get("overclaim_lexicon", [])
     stacking_threshold = policy.get("thresholds", {}).get("hedge_stacking_threshold", 2)
     phrase_sets = required_phrase_sets(policy)
-    licensed_markers = {m for markers in phrase_sets.values() for m in markers}
 
     # ---- per-sentence checks -------------------------------------------------
     for sent in sentences:
@@ -210,29 +191,20 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
                 break
 
         # B. redundant defensive hedging
-        attached_status = item["status"] if item is not None else None
-        hedge_markers = list(redundant)
-        if attached_status in {"established_fact", "negative_result"}:
-            # bare uncertainty markers also weaken a direct finding; markers that
-            # are licensed status wording (e.g. 待核实) are left to the status check.
-            hedge_markers += [m for m in uncertainty
-                              if m not in licensed_markers and m not in hedge_markers]
-        # a source-linked open question keeps its own epistemic hedging (保留限定)
-        necessary_question = (attached_status == "unresolved_question" and
-                              any(m in text for m in phrase_sets.get(attached_status, [])))
-        matched = [] if necessary_question else matched_markers(text, hedge_markers)
-        for word in matched:
-            rationale = "该限定没有指向材料中已声明的不确定来源（§3 第 3 问）"
-            extra = {"marker": word, "item_id": item["item_id"] if item else None}
-            if attached_status in {"established_fact", "negative_result"}:
-                rationale = f"该限定削弱了材料中已确立的 {item['item_id']}（{attached_status}），属削弱已确立事实"
-                extra["item_id"] = item["item_id"]
-                extra["attached_status"] = attached_status
-            add("redundant_defensive_hedge", locator, text, rationale, "advisory", extra)
+        for word in redundant:
+            if word in text:
+                attached_status = item["status"] if item is not None else None
+                rationale = "该限定没有指向材料中已声明的不确定来源（§3 第 3 问）"
+                extra = {"marker": word, "item_id": item["item_id"] if item else None}
+                if attached_status in {"established_fact", "negative_result"}:
+                    rationale = f"该限定削弱了材料中已确立的 {item['item_id']}（{attached_status}），属削弱已确立事实"
+                    extra["item_id"] = item["item_id"]
+                    extra["attached_status"] = attached_status
+                add("redundant_defensive_hedge", locator, text, rationale, "advisory", extra)
 
         # C. hedge stacking
         for clause in split_clauses(text, policy):
-            hits = sorted(matched_markers(clause, redundant + uncertainty))
+            hits = sorted({w for w in (redundant + uncertainty) if w in clause})
             if len(hits) >= stacking_threshold:
                 add("hedge_stacking", locator, clause,
                     f"同一子句出现 {len(hits)} 个弱化词（{'、'.join(hits)}），同一弱化意思重复堆叠",
@@ -247,21 +219,12 @@ def check(draft_text: str, ledger: dict, policy: dict, case_id: str,
                         "high", {"item_id": item["item_id"], "trigger": word})
                     break
 
-        # A negated claim is a limit, not an assertion. Check each occurrence.
+        # F. overclaim on something that is not an established fact
         for word in overclaim:
-            affirmative = False
-            for occurrence in re.finditer(re.escape(word), text):
-                prefix = text[max(0, occurrence.start() - 18):occurrence.start()]
-                if re.search(r'(?:未能|未曾|尚未|并未|并不|未|无法|不|不能|不足以|不宜|难以|尚待|仍需|有待|没有|无从|不代表|并非|不一定|是否|不可|不应)(?:直接|完全|据此|进一步|明确|充分|得到|被|已|可以|能够|经|就|能|是|可|足以|足够|说明|其|会|意味着|同时|还|再|独立|\s)*$', prefix):
-                    continue
-                if word == '证明' and text[occurrence.end():].startswith(('材料','文件','书')):
-                    continue
-                affirmative = True
-                break
-            if affirmative:
-                add('overclaim', locator, text,
-                    f'「{word}」表达较强确定性，请核实材料是否支持这一范围和因果力度；勿自动删改。',
-                    'high', {'item_id': item['item_id'] if item else None, 'trigger': word})
+            if word in text and item is not None and item["status"] != "established_fact":
+                add("overclaim", locator, text,
+                    f"在 {item['item_id']}（{item['status']}）上使用过度确定词「{word}」",
+                    "high", {"item_id": item["item_id"], "trigger": word})
                 break
 
         # H. delivery form
