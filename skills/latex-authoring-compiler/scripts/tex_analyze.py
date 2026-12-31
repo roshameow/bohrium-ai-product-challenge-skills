@@ -279,6 +279,9 @@ def _check_balance(rel, text):
         issues.append({"kind": "unclosed_brace", "file": rel, "line": 1, "depth": depth})
     # math delimiters (ignore \$ and escaped)
     dollars = 0
+    open_p = close_p = open_b = close_b = 0
+    math_stack = []
+    mismatch = None
     i = 0
     n = len(masked)
     first_odd = None
@@ -286,8 +289,21 @@ def _check_balance(rel, text):
         ch = masked[i]
         if ch == "\\" and i + 1 < n:
             nxt = masked[i + 1]
-            if nxt in "()[]":
-                pass
+            if nxt in '([':
+                math_stack.append(nxt)
+            elif nxt in ')]':
+                expected = '(' if nxt==')' else '['
+                if not math_stack or math_stack[-1]!=expected:
+                    if mismatch is None:mismatch = i
+                else:math_stack.pop()
+            if nxt == "(":
+                open_p += 1
+            elif nxt == ")":
+                close_p += 1
+            elif nxt == "[":
+                open_b += 1
+            elif nxt == "]":
+                close_b += 1
             i += 2
             continue
         if ch == "$":
@@ -302,11 +318,11 @@ def _check_balance(rel, text):
     if dollars % 2 == 1:
         issues.append({"kind": "unbalanced_dollar", "file": rel,
                        "line": C.find_line(masked, first_odd or 0), "count": dollars})
-    open_p, close_p = len(re.findall(r"\\\(", masked)), len(re.findall(r"\\\)", masked))
+    if mismatch is not None and open_p==close_p and open_b==close_b:
+        issues.append({'kind':'misordered_math_delimiter','file':rel,'line':C.find_line(masked,mismatch)})
     if open_p != close_p:
         issues.append({"kind": "unbalanced_round_math", "file": rel, "line": 1,
                        "open": open_p, "close": close_p})
-    open_b, close_b = len(re.findall(r"\\\[", masked)), len(re.findall(r"\\\]", masked))
     if open_b != close_b:
         issues.append({"kind": "unbalanced_bracket_math", "file": rel, "line": 1,
                        "open": open_b, "close": close_b})

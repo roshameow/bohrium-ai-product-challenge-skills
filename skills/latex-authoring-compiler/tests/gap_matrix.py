@@ -13,6 +13,7 @@ open. Diagnostic only: always exits 0.
 from __future__ import annotations
 
 import sys
+import re
 
 sys.dont_write_bytecode = True
 
@@ -109,8 +110,7 @@ def build_rows():
             ("SUBMISSION blocks", lambda: has_all("SUBMISSION.md", ["## 好任务", "## 好作品", "## 好效果"])),
             ("text only", lambda: all(p.suffix.lower() not in {".pdf", ".docx", ".pptx", ".zip"} for p in files)),
             ("no secrets/home paths", lambda: all(
-                (("/" + "Users" + "/wenliu") not in text(p.relative_to(ROOT).as_posix()))
-                and (("/" + "home" + "/wenliu") not in text(p.relative_to(ROOT).as_posix()))
+                not re.search(r'/(?:Users|home)/[A-Za-z0-9_.-]+/',text(p.relative_to(ROOT).as_posix()))
                 for p in files if p.is_file())),
         ])
 
