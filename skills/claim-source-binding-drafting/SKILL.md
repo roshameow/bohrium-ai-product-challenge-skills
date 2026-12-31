@@ -26,10 +26,6 @@ description: >-
 | **全得起来** | 模板要求的章节或声明字段缺失、缺失项没被标注 | 学科模板注册表 + 声明字段矩阵，缺失显式标注 |
 | **改得动** | 改完拉平了层级、丢了图注编号、混用了引用格式 | 交付形态规则 + 形态丢失检查 |
 
-## Manuscript genre
-
-Follow an explicit supported section template before inferring one from article text. Do not infer genre from file names, output field names or record identifiers. A telescope survey or wind-tunnel trial is not by itself evidence for a specialized reporting template. For a review of a study type, distinguish the review design from the design of the included work.
-
 ## 0. 用途、适用条件与调用方式
 
 **用途**：把「研究材料 + 任务与章节约束」写成可继续编辑的章节稿（摘要/引言/方法/结果/讨论/结论/

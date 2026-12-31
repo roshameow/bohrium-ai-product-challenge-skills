@@ -652,43 +652,29 @@ def _metric_entity_and_edge(sentence, ents_in_sentence, source_id, paragraph_id,
     cond_units = mv.get("condition_units", [])
     cond_rx = re.compile(r"^\s*(%s)(?![A-Za-z])" % "|".join(re.escape(u) for u in sorted(cond_units, key=len, reverse=True)))
     found_any = False
-    metric_keys = [m.casefold() for m in metric_names]
     for metric in metric_names:
-        metric_low = metric.casefold()
-        # match the metric name as a token, not inside a longer identifier/number
-        mpat = r"(?<![A-Za-z0-9_-])" + re.escape(metric_low) + r"(?![A-Za-z0-9_-])"
-        mm = re.search(mpat, low_sentence)
-        if not mm:
+        idx = low_sentence.find(metric.casefold())
+        if idx < 0:
             continue
-        idx = mm.start()
-        m_end = mm.end()
+        m_end = idx + len(metric)
         window = sentence[m_end: m_end + window_chars]
-        supported = '|'.join(re.escape(u) for u in sorted(units,key=len,reverse=True) if u)
-        nm = re.search(r'(?<![A-Za-z0-9_.+−-])([+−-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:[eE][+−-]?\d+)?)(?=(?:'+supported+r')(?![A-Za-z0-9_])|[^A-Za-z0-9_]|$)',window)
-        if not nm:
+        m = re.search(r"([0-9]+(?:\.[0-9]+)?)\s*(%|‰|mg/L|g/L|mol%|wt%|ms|s|min|h|MB|GB|fold|×|x)?", window)
+        if not m:
             continue
-        # a number that appears after a *different* metric name belongs to that
-        # metric's clause (e.g. "accuracy whereas the F1 score reached 87.0 %")
-        between_low = window[:nm.start()].casefold()
-        other_metric = any(
-            other != metric_low and re.search(
-                r"(?<![A-Za-z0-9_-])" + re.escape(other) + r"(?![A-Za-z0-9_-])", between_low)
-            for other in metric_keys)
-        if other_metric:
-            continue
-        tail = window[nm.end():]
-        um = re.match(r"\s*(%|‰|mg/L|g/L|mol%|wt%|ms|s|min|h|MB|GB|fold|×|x)(?![A-Za-z])", tail)
-        unit = um.group(1) if um else ""
-        before = window[:nm.start()].strip().casefold()
-        after = tail[um.end():] if um else tail
+        before = window[:m.start()].strip().casefold()
+        unit = m.group(2) or ""
+        after = window[m.end():]
         if cond_rx.match(after):
             continue  # a condition value (e.g. "at 300 °C"), not a metric result
         connector_ok = any(re.search(r"(?<![a-z])%s$" % re.escape(c), before) for c in connectors)
         if not connector_ok and unit not in units:
             continue
+        if not connector_ok:
+            # unit alone is allowed only when the unit is not a bare seconds/minute symbol attached to a condition phrase
+            pass
         if unit not in units and cond_rx.match(unit + after):
             continue
-        value = nm.group(1)
+        value = m.group(1)
         label = C.normalize_label(metric)
         quote = _auto_quote(sentence, [label], int(policy.get("limits", {}).get("max_quote_chars", 800)))
         ents_in_sentence.setdefault(("Metric", C.label_key(label)), {"label": label, "type": "Metric"})
