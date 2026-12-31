@@ -370,8 +370,10 @@ def build_paper_index(pages: list[dict[str, Any]], policy: dict[str, Any], langu
         text = p.get("text", "")
         for m in OBJECT_RE.finditer(text):
             oid = normalize_object_id(m.group(0))
-            key = ({"figure": "fig", "图": "fig", "table": "tbl", "表": "tbl", "公式": "eq"}
-                   .get(oid.split(" ")[0].casefold(), oid.split(" ")[0].casefold()), int(re.sub(r"\D", "", oid) or 0))
+            fam = {"figure": "fig", "图": "fig", "table": "tbl", "表": "tbl", "公式": "eq"}.get(
+                oid.split(" ")[0].casefold(), oid.split(" ")[0].casefold())
+            desig = re.search(r"(\d+)\s*([a-zA-Z]?)", oid)
+            key = (fam, (desig.group(1) + desig.group(2).casefold()) if desig else oid.casefold())
             if key in seen:
                 continue
             seen.add(key)
