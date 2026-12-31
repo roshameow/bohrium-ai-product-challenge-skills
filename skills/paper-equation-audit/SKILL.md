@@ -37,6 +37,10 @@ description: >-
 4. **算得回** → 量纲/单位一致性（`scripts/eq_dimension.py`）与代数恒等式、显式指标条件、
    带单位的数值代入（`scripts/eq_algebra.py`）全部确定性复算，命中问题即写 finding。
 
+## Indexed physical quantities
+
+Check the identity of the full indexed quantity before raising its unit to a power. A bare base symbol is not a licence to fill gaps in a partially specified family. If only some indices have dimensions, leave an undeclared sibling unresolved and request its definition. Distinguish insufficient context from an actual dimensional contradiction.
+
 ## 评分维度对齐（与题面计分口径一一对应）
 
 | 题面计分口径 | 本包对应的可实测证据 |

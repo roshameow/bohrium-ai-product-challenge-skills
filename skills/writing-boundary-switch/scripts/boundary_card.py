@@ -44,6 +44,12 @@ CONTINUATION_CUES = ["继续", "再处理", "再来", "同样", "一样", "照�
 PURPOSE_FAITHFUL = ["核对原意", "供核对", "逐句核对", "供共同作者", "供编辑核对", "核对原意用", "供作者核对"]
 PURPOSE_CLEAN = ["供投稿", "用于投稿", "投稿用", "准备投稿", "可直接投稿"]
 PRESERVE_CUES = ["保留", "必须", "须", "不得", "不要删", "不能删", "keep", "must", "preserve"]
+# A comma followed by an additive coordinator opens a second deliverable inside
+# the same sentence ("…意见原样照录，并清理…正文"). Only these boundaries are split,
+# so a plain comma continues the current clause instead of inventing a block.
+COORDINATOR_RE = re.compile(r"^(?:并且|并|同时|另外|此外|以及|然后|而且|还要|再|另)")
+# "不要修改" / "别清理" is a no-edit constraint, not an edit authorization.
+NEGATED_EDIT_RE = re.compile(r"(?:不要|不得|不必|无需|不用|不许|不予|不做|勿|别|未|不|非|无|没|禁止|不能|严禁|拒绝|\bcannot|\bnot|n't|\bnever|\bwithout)(?:\s|直接|擅自|随意|再次|自动|再|对其|进行|自行|继续|simply|automatically)*$")
 
 
 def load_policy(path: pathlib.Path) -> tuple[dict | None, dict | None]:
@@ -118,12 +124,42 @@ def cue_hit(cue: str, low: str) -> bool:
     return cl in low
 
 
+def split_compound_clause(seg: str) -> list[str]:
+    """Split one clause at a comma whose right side opens with an additive
+    coordinator so that two coexisting deliverables (e.g. verbatim quote +
+    editable draft) stay two blocks instead of collapsing into one top mode."""
+    out = []
+    start = 0
+    nested = []
+    pairs = {'“':'”', '「':'」','《':'》','（':'）', '(' : ')','[':']', '"':'"','`':'`'}
+    for i,ch in enumerate(seg):
+        if nested and ch == nested[-1]:
+            nested.pop()
+        elif ch in pairs:
+            nested.append(pairs[ch])
+        elif ch in ',，' and not nested and COORDINATOR_RE.match(seg[i+1:].lstrip()):
+            if seg[start:i].strip(): out.append(seg[start:i].strip())
+            start=i+1
+    if seg[start:].strip(): out.append(seg[start:].strip())
+    return out
+
+
+def edit_cue_negated(cue: str, low: str) -> bool:
+    """True when every occurrence of an edit cue is directly negated."""
+    starts = [m.start() for m in re.finditer(re.escape(cue.lower()), low)]
+    return bool(starts) and all(NEGATED_EDIT_RE.search(low[max(0, i - 24):i]) for i in starts)
+
+
 def match_modes(seg: str, policy: dict) -> list[tuple[str, int, list[str]]]:
     low = seg.lower()
     min_len = policy.get("thresholds", {}).get("min_cue_chars", 2)
     hits: list[tuple[str, int, list[str]]] = []
     for mode in policy["modes"]:
-        found = [c for c in mode.get("cues", []) if len(c) >= min_len and cue_hit(c, low)]
+        found = [
+            c for c in mode.get("cues", [])
+            if len(c) >= min_len and cue_hit(c, low)
+            and not (mode.get("allows_deletion") and edit_cue_negated(c, low))
+        ]
         if found:
             hits.append((mode["id"], len(found), found))
     return hits
@@ -154,10 +190,23 @@ def detect_scope(text: str, policy: dict) -> tuple[str, list[str]]:
 
 def detect_version(text: str, attachments: list[str], policy: dict) -> tuple[str, list[str]]:
     low = text.lower()
-    for version, cues in policy["version_markers"].items():
-        found = [c for c in cues if cue_hit(c, low)]
-        if found:
-            return version, found
+
+    def first_match(include_node_ids: bool) -> tuple[str | None, list[str]]:
+        for version, cues in policy["version_markers"].items():
+            found = [c for c in cues
+                     if (include_node_ids or not PAPER_RE.fullmatch(c.strip())) and cue_hit(c, low)]
+            if found:
+                return version, found
+        return None, []
+
+    # A paragraph/node id such as P01 locates a block, it does not name a version:
+    # "改稿里的 P01" is the revised text, not the original. Node ids count only as
+    # a last-resort fallback when no real version marker is present.
+    version, found = first_match(False)
+    if version is None:
+        version, found = first_match(True)
+    if version is not None:
+        return version, found
     if attachments:
         return "specified_in_turn", [f"本轮附件: {', '.join(attachments)}"]
     return "unknown", []
@@ -281,9 +330,12 @@ def build_card(args, policy: dict | None, problem: dict | None) -> dict:
         return card
 
     thresholds = policy["thresholds"]
-    segments = split_segments(request, thresholds)
+    units: list[str] = []
+    for seg in split_segments(request, thresholds):
+        pieces = split_compound_clause(seg) if len({h[0] for h in match_modes(seg, policy)}) > 1 else []
+        units.extend(pieces if len(pieces) > 1 else [seg])
     cued, framing = [], []
-    for seg in segments:
+    for seg in units:
         hits = match_modes(seg, policy)
         mode, cues = pick_mode(hits, policy)
         if mode:
