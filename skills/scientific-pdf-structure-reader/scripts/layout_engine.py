@@ -412,29 +412,12 @@ def _skeleton_compatible(row_a, row_b, x_tol_em):
 
 
 def _build_table(rows, page_no, limits, index):
-    # Column bands come from the finest row skeleton (most cells, least overlap).
-    # Unioning every cell interval lets a merged/colspan header bridge adjacent
-    # columns and collapse them into a single band.
-    max_cells = max(len(row["cells"]) for row in rows)
-    ref_rows = [row for row in rows if len(row["cells"]) == max_cells]
-
-    def _overlap(row):
-        cells = row["cells"]
-        total = 0.0
-        for i in range(len(cells)):
-            for j in range(i + 1, len(cells)):
-                total += max(0.0, min(cells[i]["x1"], cells[j]["x1"])
-                             - max(cells[i]["x0"], cells[j]["x0"]))
-        return total
-
-    # Use the ordered cells of complete rows to recover the full extent of
-    # each column. A single narrow first row can otherwise drop right-aligned
-    # cells or leave no intersection with later left-aligned values.
-    skeleton = [sorted(row['cells'],key=lambda c:c['x0']) for row in ref_rows if not _overlap(row)]
-    if not skeleton:skeleton=[sorted(min(ref_rows,key=_overlap)['cells'],key=lambda c:c['x0'])]
-    bands = [(min(c['x0'] for c in col),max(c['x1'] for c in col)) for col in zip(*skeleton)]
-    if any(l[1]>=r[0] for l,r in zip(bands,bands[1:])):
-        bands = [(c['x0'],c['x1']) for c in skeleton[0]]
+    # column bands: merged x intervals across rows
+    intervals = []
+    for row in rows:
+        for c in row["cells"]:
+            intervals.append((c["x0"], c["x1"]))
+    bands = merge_intervals(intervals, gap=-1e-6)
     # merge bands that are separated by a tiny gap (< 0.4 em) to avoid col split noise
     size = max((c["size"] for row in rows for c in row["cells"]), default=10.0)
     tol = float(limits.get("table_col_x_tolerance_em", 1.0)) * size
@@ -467,9 +450,8 @@ def _build_table(rows, page_no, limits, index):
             if best_ov / width >= 0.5:
                 aligned += 1
             covered = [k for k, (a, b) in enumerate(bands)
-                       if max(0.0, min(c["x1"], b) - max(c["x0"], a)) > 0.25 * min(width,b-a)]
+                       if max(0.0, min(c["x1"], b) - max(c["x0"], a)) > 0.25 * width]
             if len(covered) > 1:
-                best_idx = min(covered)
                 spans[best_idx] = len(covered)
             if out[best_idx]:
                 out[best_idx] += " " + c["text"]
