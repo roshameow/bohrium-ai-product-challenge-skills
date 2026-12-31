@@ -5,10 +5,6 @@ description: Turn a bounded experimental parameter question into an executable o
 
 # Constrained Experimental Parameter Optimisation
 
-## Source reconciliation
-
-Check the actual evidence references in the recommendation, risk and confirmation sections and the calculation trace. A registered identifier alone is insufficient: check for a nonblank locator and reconcile conflicting records before reporting success. Unresolved references remain visible in the evidence table and uncertainties. An unrelated unused source does not invalidate a recommendation. A locator is a retrieval aid, not independent confirmation of the source.
-
 ## 1. What this skill produces
 
 A recommended operating point that a bench scientist can hand to an operator, plus

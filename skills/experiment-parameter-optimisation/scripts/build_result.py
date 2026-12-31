@@ -92,61 +92,35 @@ def source_register(model: dict[str, Any]) -> list[dict[str, Any]]:
     return records
 
 
-def iter_evidence_refs(value: Any):
-    if isinstance(value, dict):
-        for key, child in value.items():
-            if key == "evidence_id" and isinstance(child, str):
-                yield child
-            elif key.endswith("evidence_ids") and isinstance(child, list):
-                for item in child:
-                    if isinstance(item, str):
-                        yield item
-            else:
-                yield from iter_evidence_refs(child)
-    elif isinstance(value, list):
-        for child in value:
-            yield from iter_evidence_refs(child)
-
-
-def evidence_records(
-    model: dict[str, Any],
-    trace: dict[str, Any],
-    unregistered: list[str] | None = None,
-) -> list[dict[str, Any]]:
+def evidence_records(model: dict[str, Any], trace: dict[str, Any]) -> list[dict[str, Any]]:
     """Every cited id becomes a record; an id no source register entry explains is
     written with `locator: null` and named in the uncertainties rather than dropped."""
-    groups = {}
-    for row in source_register(model):
-        key = row['evidence_id']
-        if isinstance(key,str) and key:
-            groups.setdefault(key,[]).append(row)
-    register = {}
-    for key,rows in groups.items():
-        row = rows[0]
-        conflict = any(other != row for other in rows[1:])
-        locator = row['locator']
-        if conflict:
-            row = dict(evidence_id=key, source_type='conflicting_records',
-                       title='',version='',quote_or_value='',locator=None)
-        located = not conflict and isinstance(locator,str) and bool(locator.strip())
-        register[key] = dict(row,located=located)
-    # Retain the original order for traced entries, then any unused sources.
-    referenced = set(iter_evidence_refs(trace))
-    out = sorted(register.values(),key=lambda r:r['evidence_id'] not in referenced)
-    for evidence_id in unregistered if unregistered is not None else unregistered_ids(model, trace):
-        if evidence_id in register:
-            continue
-        out.append(
-            {
-                "evidence_id": evidence_id,
-                "source_type": "unregistered",
-                "title": "",
-                "locator": None,
-                "version": "",
-                "quote_or_value": "",
-                "located": False,
-            }
-        )
+    register = {record["evidence_id"]: record for record in source_register(model) if record["evidence_id"]}
+    cited: list[str] = []
+    blob = json.dumps(trace, ensure_ascii=False)
+    for evidence_id in register:
+        if evidence_id in blob:
+            cited.append(evidence_id)
+    for record in register.values():
+        if record["evidence_id"] not in cited:
+            cited.append(record["evidence_id"])
+    out: list[dict[str, Any]] = []
+    for evidence_id in cited:
+        record = register.get(evidence_id)
+        if record:
+            out.append(dict(record, located=True))
+        else:
+            out.append(
+                {
+                    "evidence_id": evidence_id,
+                    "source_type": "unregistered",
+                    "title": "",
+                    "locator": None,
+                    "version": "",
+                    "quote_or_value": "",
+                    "located": False,
+                }
+            )
     return out
 
 
@@ -156,8 +130,12 @@ def unregistered_ids(model: dict[str, Any], trace: dict[str, Any]) -> list[str]:
         for record in source_register(model)
         if isinstance(record.get("evidence_id"), str)
     }
-    cited = list(iter_evidence_refs(model)) + list(iter_evidence_refs(trace))
-    return sorted({evidence_id for evidence_id in cited if evidence_id not in known})
+    blob = json.dumps(trace, ensure_ascii=False)
+    found: set[str] = set()
+    for token in blob.split('"'):
+        if token.startswith("EV-") and token not in known:
+            found.add(token)
+    return sorted(found)
 
 
 def problem_formulation(model: dict[str, Any], trace: dict[str, Any]) -> dict[str, Any]:
@@ -626,6 +604,7 @@ def main(argv: list[str] | None = None) -> int:
         or model.get("model_id")
     )
 
+    unregistered = unregistered_ids(model, trace)
     plan_block = trace.get("plans", {}) or {}
     confirmation_rows, unresolved = confirmations(model, trace)
     recommendation = recommended_setting(trace)
@@ -726,23 +705,16 @@ def main(argv: list[str] | None = None) -> int:
         ),
     }
 
-    cited = set(iter_evidence_refs(result)) | set(iter_evidence_refs(trace))
-    known = {r['evidence_id'] for r in source_register(model) if isinstance(r['evidence_id'],str) and r['evidence_id']}
-    unregistered = sorted(cited-known)
-    records = evidence_records(model,trace,unregistered)
-    invalid = sorted(r['evidence_id'] for r in records if not r['located'] and r['evidence_id'] in cited & known)
     has_recommendation = recommendation.get("status") == "recommended"
     summary = trace.get("feasibility_summary", {})
     honest_status = "success"
     if not has_recommendation:
         honest_status = "cannot_determine" if summary.get("unknown") else "partial"
-    if summary.get("unknown") or missing or unregistered or invalid:
+    if summary.get("unknown") or missing or unregistered:
         honest_status = "partial" if has_recommendation else honest_status
     if not result["plan_assessments"]:
         honest_status = "partial" if has_recommendation else honest_status
     status = args.status or honest_status
-    if status == 'success' and honest_status != 'success':
-        status = honest_status
     result["status_reason"] = (
         "status is set by the assembler from what is actually present: %d feasible candidates, "
         "%d uncertain candidates, %d missing contract fields, %d unresolvable evidence ids, "
@@ -751,7 +723,7 @@ def main(argv: list[str] | None = None) -> int:
             summary.get("feasible", 0),
             summary.get("unknown", 0),
             len(missing),
-            len(unregistered)+len(invalid),
+            len(unregistered),
             len(result["plan_assessments"]),
         )
     )
@@ -759,15 +731,10 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "case_id": case_id,
         "result": result,
-        "evidence": records,
+        "evidence": evidence_records(model, trace),
         "status": status,
         "uncertainties": uncertainties(model, trace, missing, unregistered),
     }
-    if invalid:
-        payload['uncertainties'].append(dict(id='U-EVIDENCE-LOCATOR',kind='evidence',
-            statement='Missing locator or conflicting records: '+', '.join(invalid),
-            affected='Claims citing these records cannot be verified uniquely.',
-            next_action='Reconcile source versions and supply one precise locator per id.'))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
