@@ -7,6 +7,10 @@ description: Audit and repair dual-panel XRD figures from measured data and temp
 
 在投稿前核查已知模板的双面板衍射图。适用于全谱与局部放大图、可选标准卡片、可编辑 SVG 文本；不是峰拟合工具，不推断物相，也不从图像反推原始实验数据。
 
+## Angle and intensity evidence
+
+Reconcile the 2θ title with the actual degree range and ticks. A radian or gradian legend on a degree axis is a label error; do not reposition measured curves to suit it. Never infer a scale change from relative peak heights alone. If data registration itself is questionable, preserve the measured coordinates and request source verification rather than shifting or resampling peaks.
+
 ## 运行
 
 使用 Python 3.10+、NumPy、Pillow、lxml、Matplotlib 和 PyMuPDF。离线执行，无需重新编写代码。先确认输入目录内有 `data.json`、`figure.svg` 和配套 `figure.png`，输出使用单独的新目录。

@@ -227,12 +227,14 @@ class Auditor:
         t = text or ""
         if re.search(r"intens|强度", t, re.I):
             return False
-        return bool(re.search(r"2\s*[θΘ]|2\s*theta|2-theta", t, re.I)) or "2θ" in t
+        # A plain 2-theta label without a unit is not proof of a wrong scale.
+        if re.search(r'(?i)(?:m?rad(?:ian)?s?|grad(?:ian)?s?|弧度)',t):return False
+        return bool(re.search(r'(?i)(?<![0-9])2[\s-]*(?:θ|theta)(?![a-zA-Z0-9])', t))
 
     @staticmethod
     def _valid_ylabel(text):
         t = text or ""
-        if re.search(r"2\s*[θΘ]", t):
+        if re.search(r"(?i)2[\s-]*(?:θ|theta)", t):
             return False
         return bool(re.search(r"intens|强度|counts|a\.?u\.?", t, re.I))
 
