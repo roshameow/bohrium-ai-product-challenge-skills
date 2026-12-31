@@ -528,7 +528,7 @@ def check_citations(text: str, locator: str = "", pol: dict | None = None) -> li
 
 
 # ------------------------------------------------------- L07 significance
-P_RE = re.compile(r'(?<![A-Za-z0-9_])[Pp]\s*(<=|>=|[<>≤≥⩽⩾=＝＜＞])\s*((?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+−-]?\d+)?)(?![0-9eE])')
+P_RE = re.compile(r"[Pp]\s*([<≤=＞>=])\s*(0?\.\d+|\d+(?:\.\d+)?)")
 
 
 def check_significance(text: str, locator: str = "", pol: dict | None = None) -> list[dict]:
@@ -541,8 +541,7 @@ def check_significance(text: str, locator: str = "", pol: dict | None = None) ->
     sig_en = re.compile(lex.get("significance_claim", {}).get("regex_en", r"$^"), re.I)
     out: list[dict] = []
     for m in P_RE.finditer(text):
-        op, raw = m.group(1), m.group(2).replace('−','-')
-        op = {'<=':'≤','>=':'≥','⩽':'≤','⩾':'≥'}.get(op,op)
+        op, raw = m.group(1), m.group(2)
         try:
             val = float(raw)
         except ValueError:
@@ -556,9 +555,12 @@ def check_significance(text: str, locator: str = "", pol: dict | None = None) ->
             continue
         ctext = claim.group(0)
         says_sig = not re.search(r"(无|不|not\s+)(统计学(意义|显著)|significant|显著)", ctext)
-        if not 0<=val<=1:
-            out.append(_unverifiable('L07','significance_consistency','P 值超出概率范围',locator,_ctx(text,m.start(),m.end())))
-            continue
+        if op in {"<", "≤", "<="}:
+            significant = val <= alpha
+        elif op in {"＞", ">"}:
+            significant = val > alpha
+        else:
+            significant = val < alpha
         if abs(val - alpha) <= p_tol:
             out.append(result("L07", "significance_consistency", "note",
                               observed={"p_text": m.group(0), "claim": ctext},
@@ -567,31 +569,12 @@ def check_significance(text: str, locator: str = "", pol: dict | None = None) ->
                               context=_ctx(text, m.start(), m.end()),
                               note="P 值落在 α 的容差带内；不判冲突，弃权。"))
             continue
-        # A one-sided bound is not a point estimate: e.g. P<0.10 or P>0.01 can sit
-        # on either side of alpha, so it cannot by itself contradict the claim.
-        if op in {"<", "≤", "＜"}:
-            decidable, significant = val <= alpha, True
-        elif op in {">", "≥", "⩾", "＞"}:
-            decidable, significant = val >= alpha, False
-        else:
-            decidable, significant = True, val < alpha
-        if not decidable:
-            out.append(result("L07", "significance_consistency", "note",
-                              observed={"p_text": m.group(0), "claim": ctext,
-                                        "claimed_significant": says_sig},
-                              recomputed={"alpha": alpha, "bound_spans_alpha": True,
-                                          "bound_operator": op},
-                              limit_key="p_tolerance", limit=p_tol, locator=locator,
-                              context=_ctx(text, m.start(), m.end()),
-                              note="单侧 P 值界限横跨 α，无法据此判定是否显著；L07 弃权，不判冲突。"))
-            continue
         conflict = significant != says_sig
         out.append(result("L07", "significance_consistency",
                           "conflict" if conflict else "consistent",
                           observed={"p_text": m.group(0), "claim": ctext,
                                     "claimed_significant": says_sig},
-                          recomputed={"significant_by_alpha": significant, "alpha": alpha,
-                                      "bound_operator": op},
+                          recomputed={"significant_by_alpha": significant, "alpha": alpha},
                           limit_key="p_tolerance", limit=p_tol, locator=locator,
                           context=_ctx(text, m.start(), m.end())))
     if not out:
